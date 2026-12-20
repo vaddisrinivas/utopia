@@ -1,0 +1,173 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "photo-edits",
+  "name": "Edit Queue",
+  "icon": "image-frame",
+  "color": "#7209b7",
+  "category": "Hobbies",
+  "desc": "Photos waiting to be edited.",
+  "item": "photo",
+  "items": "photos",
+  "fields": [
+   {
+    "key": "photo",
+    "label": "Photo",
+    "type": "text"
+   },
+   {
+    "key": "preset",
+    "label": "Preset",
+    "type": "choice",
+    "options": [
+     "Moody",
+     "Bright",
+     "B&W",
+     "Film",
+     "Natural"
+    ]
+   },
+   {
+    "key": "rating",
+    "label": "Rating",
+    "type": "number"
+   },
+   {
+    "key": "exported",
+    "label": "Exported",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "photo": "Harbour dusk",
+    "preset": "Moody",
+    "rating": 4,
+    "exported": false
+   },
+   {
+    "id": "s2",
+    "photo": "Aunt's portrait",
+    "preset": "Natural",
+    "rating": 5,
+    "exported": true
+   },
+   {
+    "id": "s3",
+    "photo": "Rainy tram",
+    "preset": "B&W",
+    "rating": 3,
+    "exported": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "photo",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/photos"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "preset": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🖼️ Edit Queue\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "photo"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "photos": {
+     "text": "photo"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "8f0842d07cfaec63"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "photo": "",
+    "preset": [
+     "Moody"
+    ],
+    "rating": 1,
+    "exported": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "photo"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

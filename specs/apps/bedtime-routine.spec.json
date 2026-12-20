@@ -1,0 +1,280 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "bedtime-routine",
+  "name": "Bedtime Routine",
+  "icon": "weather-night",
+  "color": "#4338ca",
+  "category": "Family",
+  "desc": "Tick off bath, teeth, story and lights.",
+  "item": "step",
+  "items": "steps",
+  "fields": [
+   {
+    "key": "step",
+    "label": "Step",
+    "type": "text"
+   },
+   {
+    "key": "kid",
+    "label": "Kid",
+    "type": "text"
+   },
+   {
+    "key": "mins",
+    "label": "Mins",
+    "type": "number"
+   },
+   {
+    "key": "done",
+    "label": "Done",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "step": "Bath",
+    "kid": "Leo",
+    "mins": 15,
+    "done": true
+   },
+   {
+    "id": "s2",
+    "step": "Brush teeth",
+    "kid": "Ava",
+    "mins": 3,
+    "done": false
+   },
+   {
+    "id": "s3",
+    "step": "Story",
+    "kid": "Sam",
+    "mins": 10,
+    "done": false
+   },
+   {
+    "id": "s4",
+    "step": "Lights out",
+    "kid": "Leo",
+    "mins": 1,
+    "done": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/steps"
+     },
+     "by": "kid",
+     "field": "mins"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "step",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/steps"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "kid": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/step"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Step is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/steps",
+         "top": true,
+         "item": {
+          "step": {
+           "@path": "/draft/step"
+          },
+          "kid": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/kid"
+            }
+           }
+          },
+          "mins": {
+           "@path": "/draft/mins"
+          },
+          "done": {
+           "@path": "/draft/done"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/steps",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "step": {
+           "@path": "/draft/step"
+          },
+          "kid": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/kid"
+            }
+           }
+          },
+          "mins": {
+           "@path": "/draft/mins"
+          },
+          "done": {
+           "@path": "/draft/done"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Step saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🌙 Bedtime Routine\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "step"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "steps": {
+     "text": "step"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "fadd0c5f4aa70c5e"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "step": "",
+    "kid": [
+     "Sam"
+    ],
+    "mins": 1,
+    "done": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "step"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

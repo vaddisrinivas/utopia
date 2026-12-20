@@ -6,12 +6,12 @@ import { library } from "../../../packages/device/device";
 import { schedules } from "../../../packages/runtime/package";
 import { links } from "../../../packages/runtime/perms";
 import { callable, linksOn } from "../../../packages/runtime/runlink";
-import app from "../../../apps/system/flows.utopia.json";
-import { one, tile } from "./kit";
+import { one, tile, lazyApp } from "./kit";
 import { ops, provide, system } from "../capabilities";
 
 import { w, nm } from "../strings/localize";
 import { locale } from "../strings";
+const app = lazyApp("flows");
 const tried: Record<string, string> = {}; // each rule's last dry run, shown under it
 const rules = () => ((library.data("workflows")?.flows ?? []) as Flow[]).filter((f) => f && typeof f === "object");
 

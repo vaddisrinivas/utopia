@@ -47,28 +47,32 @@
      "name": "Stir fry",
      "day": "2026-12-01",
      "kind": "Quick",
-     "mins": 20
+     "mins": 20,
+     "notes": ""
     },
     {
      "id": "s2",
      "name": "Roast chicken",
      "day": "2026-12-03",
      "kind": "Slow",
-     "mins": 90
+     "mins": 90,
+     "notes": ""
     },
     {
      "id": "s3",
      "name": "Pizza night",
      "day": "2026-12-05",
      "kind": "Takeout",
-     "mins": 0
+     "mins": 0,
+     "notes": ""
     },
     {
      "id": "demo-new",
      "name": "Stir fry",
      "day": "2026-12-01",
      "kind": "Quick",
-     "mins": 20
+     "mins": 20,
+     "notes": ""
     }
    ]
   },
@@ -80,6 +84,34 @@
    "do": "tap",
    "target": {
     "label": "+ Meal"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Keep screen on"
    }
   },
   {

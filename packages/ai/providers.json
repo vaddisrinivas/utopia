@@ -1,0 +1,14 @@
+{
+  "model": "claude-opus-5-5",
+  "known": [
+    { "prefix": "sk-ant-", "name": "Claude", "url": "https://api.anthropic.com/v1", "model": "claude-opus-5-5" },
+    { "prefix": "AIza", "name": "Gemini", "url": "https://generativelanguage.googleapis.com/v1beta/openai", "model": "gemini-flash-latest" },
+    { "prefix": "sk-or-", "name": "OpenRouter", "url": "https://openrouter.ai/api/v1", "model": "openrouter/auto" },
+    { "prefix": "", "name": "OpenAI", "url": "https://api.openai.com/v1", "model": "gpt-5.5" }
+  ],
+  "prices": [
+    { "match": "opus-5-5", "input": 4, "cached": 0.2, "output": 20 },
+    { "match": "sonnet-5-5", "input": 2, "cached": 0.1, "output": 10 },
+    { "match": "haiku-5-5", "input": 0.1, "cached": 0.01, "output": 0.5 }
+  ]
+}

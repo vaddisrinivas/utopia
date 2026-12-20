@@ -55,3 +55,8 @@ A conversion never changes what an app means; what a standard cannot say is kept
 - **RRULE:** only FREQ, BYDAY (daily, weekly), BYHOUR with BYMINUTE and `BYMONTHDAY=1` (monthly runs on the 1st) compile. Any other part (BYMONTHDAY=15, INTERVAL, COUNT...) leaves the entry as written and `check()` refuses the app.
 - **JSON Schema:** a v1 field type holds a name only, so a constraint on a list field or setting that v1 has no field for (minimum on a list field, pattern, enum, maxLength, required...) is refused by `check()`, not dropped. Settings keep `minimum`, `maximum`, `multipleOf`, `enum`/`oneOf` and the time pattern.
 - **Theme tokens** use DTCG 2025.10 value shapes: a color is `{colorSpace, components, alpha?, hex?}`, a dimension is `{value, unit}`; `theme.schema.json` checks them and the reader still takes the older string form.
+
+## Update (NATIVE2, ADR 0083)
+Phones bundle the spec 2 files and list them without a `url`; `library.fetchApp` now compiles such a listing with `catalogFile` (same as a download) so `computed`, `functions` and the rest reach the runtime. Before, native apps with computed values failed to open.
+
+- R87 (ADR 0085): an app saved as a raw spec 2 file before compile-on-install is compiled once when the library reads it (library.get), keeping its data.

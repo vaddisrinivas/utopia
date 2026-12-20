@@ -1,0 +1,417 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "quizzard-streak",
+  "name": "Trivia Streak Log",
+  "icon": "fire",
+  "color": "#d0503a",
+  "category": "Fun",
+  "desc": "Log daily trivia results and streak.",
+  "item": "game",
+  "items": "games",
+  "fields": [
+   {
+    "key": "topic",
+    "label": "Topic",
+    "type": "text"
+   },
+   {
+    "key": "day",
+    "label": "Day",
+    "type": "date"
+   },
+   {
+    "key": "score",
+    "label": "Score",
+    "type": "number"
+   },
+   {
+    "key": "cat",
+    "label": "Cat",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "topic": "Space",
+    "day": "2026-12-03",
+    "score": 8,
+    "cat": "Science"
+   },
+   {
+    "id": "s2",
+    "topic": "Kings",
+    "day": "2026-12-04",
+    "score": 6,
+    "cat": "History"
+   },
+   {
+    "id": "s3",
+    "topic": "Rivers",
+    "day": "2026-12-05",
+    "score": 9,
+    "cat": "Geography"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/games"
+     },
+     "by": "cat",
+     "field": "score"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "day",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/games"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "cat": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/s/week": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/games"
+         },
+         "above": {
+          "day": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "days": -7
+           }
+          }
+         }
+        }
+       },
+       "field": "score"
+      }
+     },
+     "digits": 2
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🔥 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/topic"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Topic is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/games",
+         "top": true,
+         "item": {
+          "topic": {
+           "@path": "/draft/topic"
+          },
+          "day": {
+           "@path": "/draft/day"
+          },
+          "score": {
+           "@path": "/draft/score"
+          },
+          "cat": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/cat"
+            }
+           }
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/games",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "topic": {
+           "@path": "/draft/topic"
+          },
+          "day": {
+           "@path": "/draft/day"
+          },
+          "score": {
+           "@path": "/draft/score"
+          },
+          "cat": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/cat"
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/day"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🔥 ${/draft/topic}"
+           }
+          },
+          "body": "Trivia Streak Log reminder",
+          "at": {
+           "@path": "/draft/day"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Game saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🔥 Trivia Streak Log\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "topic"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/day",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/topic"
+        },
+        "at": {
+         "@path": "/draft/day"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "13d02dad2e8dfb68"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "topic": "",
+    "day": "",
+    "score": 0,
+    "cat": [
+     "Science"
+    ],
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "day"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

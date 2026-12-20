@@ -197,7 +197,7 @@ newer data kept: 2
     Image#sin_photo_img url="" description="Photo for "
     Button#sin_photo action=sphoto_photo{}
       Text#sin_photo_t text="📷 Photo"
-    DateTimeInput#sin_nextDate label="Next due date" value="" enableDate=true
+    DateTimeInput#sin_nextDate label="Next due date" value="" enableDate=true quick=true
     TextField#sin_nextKm label="Next due at (km)" value=null variant="number"
     CheckBox#sin_remind label="Remind me on the due date" value=false
     TextField#sin_notes label="Notes" value="" variant="longText"
@@ -217,7 +217,7 @@ newer data kept: 2
     Image#sin_photo_img url="" description="Photo for "
     Button#sin_photo action=sphoto_photo{}
       Text#sin_photo_t text="📷 Photo"
-    DateTimeInput#sin_nextDate label="Next due date" value="" enableDate=true
+    DateTimeInput#sin_nextDate label="Next due date" value="" enableDate=true quick=true
     TextField#sin_nextKm label="Next due at (km)" value=null variant="number"
     CheckBox#sin_remind label="Remind me on the due date" value=false
     TextField#sin_notes label="Notes" value="" variant="longText"

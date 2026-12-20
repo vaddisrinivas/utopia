@@ -1,0 +1,287 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "kanban-bug-lane",
+  "name": "Bug Lanes",
+  "icon": "bug-outline",
+  "color": "#ef4444",
+  "category": "Work",
+  "desc": "Triage bugs by severity and status.",
+  "item": "bug",
+  "items": "bugs",
+  "fields": [
+   {
+    "key": "title",
+    "label": "Title",
+    "type": "text"
+   },
+   {
+    "key": "sev",
+    "label": "Sev",
+    "type": "text"
+   },
+   {
+    "key": "state",
+    "label": "State",
+    "type": "text"
+   },
+   {
+    "key": "owner",
+    "label": "Owner",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "title": "Crash on save",
+    "sev": "Critical",
+    "state": "Fixing",
+    "owner": "Ana"
+   },
+   {
+    "id": "s2",
+    "title": "Typo in footer",
+    "sev": "Low",
+    "state": "Open",
+    "owner": "Raj"
+   },
+   {
+    "id": "s3",
+    "title": "Slow search",
+    "sev": "Medium",
+    "state": "Open",
+    "owner": "Mei"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/bugs"
+     },
+     "field": "sev"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "title",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/bugs"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "sev": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/title"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Bug is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/bugs",
+         "top": true,
+         "item": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "sev": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/sev"
+            }
+           }
+          },
+          "state": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/state"
+            }
+           }
+          },
+          "owner": {
+           "@path": "/draft/owner"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/bugs",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "sev": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/sev"
+            }
+           }
+          },
+          "state": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/state"
+            }
+           }
+          },
+          "owner": {
+           "@path": "/draft/owner"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Bug saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🐞 Bug Lanes\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "title"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "bugs": {
+     "text": "title"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "61ac2fbea59ea1ba"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "title": "",
+    "sev": [
+     "Low"
+    ],
+    "state": [
+     "Open"
+    ],
+    "owner": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "title"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

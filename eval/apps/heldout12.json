@@ -1,0 +1,452 @@
+{
+ "tier": 0,
+ "name": "AGE3 held-out",
+ "prompts": [
+  {
+   "id": "h-plants",
+   "prompt": "Houseplant care log: each plant with name, room, last watered date and light needs, and a button to log watering today.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "name",
+     "what": "a plant name",
+     "kind": "field",
+     "arg": "name|plant"
+    },
+    {
+     "id": "water",
+     "what": "a last watered date",
+     "kind": "field",
+     "arg": "water"
+    },
+    {
+     "id": "light",
+     "what": "light needs",
+     "kind": "field",
+     "arg": "light|sun"
+    },
+    {
+     "id": "add",
+     "what": "a way to add a plant",
+     "kind": "action",
+     "arg": "add|save|new|log|record"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "h-bookclub",
+   "prompt": "Book club tracker: the books we read, who picked each, the month, a rating out of 5 and notes.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "title",
+     "what": "a book title",
+     "kind": "field",
+     "arg": "title|book|name"
+    },
+    {
+     "id": "picker",
+     "what": "who picked it",
+     "kind": "field",
+     "arg": "pick|chosen|by"
+    },
+    {
+     "id": "rating",
+     "what": "a rating",
+     "kind": "field",
+     "arg": "rating|stars|score"
+    },
+    {
+     "id": "add",
+     "what": "a way to add a book",
+     "kind": "action",
+     "arg": "add|save|new|log|record"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "h-running",
+   "prompt": "Running log: date, distance in km, duration, route and shoes used, with the total distance shown.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "dist",
+     "what": "a distance",
+     "kind": "field",
+     "arg": "dist|km"
+    },
+    {
+     "id": "dur",
+     "what": "a duration",
+     "kind": "field",
+     "arg": "dur|time|minutes"
+    },
+    {
+     "id": "calc",
+     "what": "a total or other calculation",
+     "kind": "computed"
+    },
+    {
+     "id": "add",
+     "what": "a way to add a run",
+     "kind": "action",
+     "arg": "add|save|new|log|record"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "h-recipes",
+   "prompt": "Recipe box: recipes with ingredients, cook time, servings and a favorite flag.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "ingr",
+     "what": "ingredients",
+     "kind": "field",
+     "arg": "ingred"
+    },
+    {
+     "id": "time",
+     "what": "a cook time",
+     "kind": "field",
+     "arg": "time|cook|minutes"
+    },
+    {
+     "id": "fav",
+     "what": "a favorite flag",
+     "kind": "field",
+     "arg": "fav|star"
+    },
+    {
+     "id": "add",
+     "what": "a way to add a recipe",
+     "kind": "action",
+     "arg": "add|save|new|log|record"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "h-toollend",
+   "prompt": "Tool lending among neighbours: a list of tools and a list of neighbours, and loans linking a tool to a neighbour with the date out and date back. A tool that is out on loan can't be deleted.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 2 list(s) of records",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "rel",
+     "what": "a relation between two lists",
+     "kind": "relation"
+    },
+    {
+     "id": "block",
+     "what": "a related record can't be removed while others depend on it",
+     "kind": "relation_rule",
+     "arg": "block"
+    },
+    {
+     "id": "out",
+     "what": "a date out",
+     "kind": "field",
+     "arg": "out|lent|borrow"
+    },
+    {
+     "id": "add",
+     "what": "a way to add a loan",
+     "kind": "action",
+     "arg": "add|save|new|log|record|lend"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "h-wedding",
+   "prompt": "Wedding planner: guests, tables with a seat count, and each guest assigned to a table. A table with guests can't be deleted and a guest needs a name.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 2 list(s) of records",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "rel",
+     "what": "a relation between two lists",
+     "kind": "relation"
+    },
+    {
+     "id": "block",
+     "what": "a related record can't be removed while others depend on it",
+     "kind": "relation_rule",
+     "arg": "block"
+    },
+    {
+     "id": "rule",
+     "what": "a required or unique rule",
+     "kind": "rule"
+    },
+    {
+     "id": "seats",
+     "what": "a seat count",
+     "kind": "field",
+     "arg": "seat|capacity"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "h-gymclass",
+   "prompt": "Gym classes: members, classes, and bookings linking a member to a class. A member can't book the same class twice, and each class shows how many bookings it has.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 3 list(s) of records",
+     "kind": "lists",
+     "arg": 3
+    },
+    {
+     "id": "rel",
+     "what": "a relation between two lists",
+     "kind": "relation"
+    },
+    {
+     "id": "rule",
+     "what": "a unique rule",
+     "kind": "rule"
+    },
+    {
+     "id": "count",
+     "what": "a count",
+     "kind": "computed"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "h-bakery",
+   "prompt": "Bakery orders: customers and their orders with item, quantity and price, the total of each order and the total still unpaid.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 2 list(s) of records",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "rel",
+     "what": "a relation between two lists",
+     "kind": "relation"
+    },
+    {
+     "id": "qty",
+     "what": "a quantity",
+     "kind": "field",
+     "arg": "qty|quantity|count"
+    },
+    {
+     "id": "price",
+     "what": "a price",
+     "kind": "field",
+     "arg": "price|cost|amount"
+    },
+    {
+     "id": "calc",
+     "what": "a total",
+     "kind": "computed"
+    },
+    {
+     "id": "paid",
+     "what": "a paid flag",
+     "kind": "field",
+     "arg": "paid"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "h-tickets",
+   "prompt": "Support tickets with the status open, in progress or resolved. A ticket can't be resolved without a resolution note, and I get a daily reminder of how many are open.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "state",
+     "what": "a status flow",
+     "kind": "state"
+    },
+    {
+     "id": "need",
+     "what": "a move that needs a field",
+     "kind": "state_need"
+    },
+    {
+     "id": "notify",
+     "what": "a reminder or notify",
+     "kind": "notify"
+    },
+    {
+     "id": "sched",
+     "what": "a schedule",
+     "kind": "schedule"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "h-jobs",
+   "prompt": "Job applications: company, role and stage (applied, interview, offer, rejected), and a reminder to follow up a week after applying.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "state",
+     "what": "a status flow",
+     "kind": "state"
+    },
+    {
+     "id": "company",
+     "what": "a company",
+     "kind": "field",
+     "arg": "company|employer"
+    },
+    {
+     "id": "notify",
+     "what": "a reminder or notify",
+     "kind": "notify"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "h-chores",
+   "prompt": "Household chores for the whole family: each chore with who does it, a due day and done, and the chore list offered to other apps.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "who",
+     "what": "who does it",
+     "kind": "field",
+     "arg": "who|assign|person"
+    },
+    {
+     "id": "due",
+     "what": "a due day",
+     "kind": "field",
+     "arg": "due|day"
+    },
+    {
+     "id": "share",
+     "what": "the list is shared",
+     "kind": "shares"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "h-mole",
+   "prompt": "A whack-a-mole game: moles pop up, tap them for points, and three misses end the game.",
+   "features": [
+    {
+     "id": "game",
+     "what": "a Game block",
+     "kind": "component",
+     "arg": "^Game$"
+    },
+    {
+     "id": "score",
+     "what": "a score",
+     "kind": "text",
+     "arg": "score"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  }
+ ]
+}

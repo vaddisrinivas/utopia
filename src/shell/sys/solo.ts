@@ -1,13 +1,13 @@
 import { tell } from "../undo";
-import app from "../../../apps/system/solo.utopia.json";
 import { addToLauncher, library } from "../../../packages/device/device";
 import { lockedApp } from "../../../packages/device/lock";
 import { isChild, setChild, showAsOne, soloApp, stopSolo } from "../../../packages/device/solo";
-import { apps } from "./kit";
+import { apps, lazyApp } from "./kit";
 import { ops, provide, system } from "../capabilities";
 import { reset } from "./nav";
 
 import { w } from "../strings/localize";
+const app = lazyApp("solo");
 const pkg = (id: unknown) => { const p = library.get(String(id ?? "")); if (!p) throw new Error(w("Choose an app first")); return p; };
 
 /** Settings › Show as one app (solo.ts): Utopia opens straight into one app and wears it; and apps of their own on the device's launcher (T12). */

@@ -79,7 +79,13 @@ An app uses the device through `{"native": "<op>", "args": …, "into": "/path"}
 | `serialRead` | serial |  | What the open port sent since the last read: `{hex, text}`. |
 | `serialClose` | serial |  | Close the open port. |
 | `background` | background |  | Ask to run one of the app's actions every hour, day, week or month: `{run, every?, at?, days?}`; `off: true` stops; with no `run` it lists them. Runs like a `schedule` entry, and the app needs the `background` permission. |
+| `agent` | background |  | Runs an agent on the app's behalf: one call with a goal, the tools it may use (an allow-list), a budget and approvals; the run is kept in the runner ledger. |
 | `arStart` | ar | screen | Starts an AR session for `ARScene` (it calls this itself; apps need not): `{models?}`. Needs permission ar and the screen. |
+| `webrtc.call` | — |  | Start or end a live audio/video call in a room with up to 3 peers (`room`, `peers`, `video`, `audio`, `ice`, `end`); a device without the feature answers a typed `unsupported` error. |
+| `media.render` | — |  | Convert a media file to mp4, m4a, wav or webm (`src`, `to`, optional `width`, `height`, `kbps`, `into`); `unsupported` where the device cannot. |
+| `media.trim` | — |  | Cut a media file between two times in seconds (`src`, `from`, `to`, optional `into`); `unsupported` where the device cannot. |
+| `audio.spatial` | — |  | Play a sound placed in space (`source`, `pan` -1 to 1, `position` x/y/z, `gain`, `refDistance`); `unsupported` where the device cannot. |
+| `video.seek` | — |  | Jump a video player to a time in seconds (`player`, `to`); `unsupported` where the device cannot. |
 
 From `apps/tip-and-split.utopia.json`, a native op, with the permission it needs:
 
@@ -129,5 +135,6 @@ From `apps/tip-and-split.utopia.json`, a native op, with the permission it needs
 | `health` | Read health data. | `health` |
 | `bluetooth` | Find and talk to Bluetooth LE devices. | `bleScan`, `bleConnect`, `bleRead`, `bleWrite`, `bleSubscribe`, `bleDisconnect` |
 | `serial` | Talk to a USB serial device (Chrome and Edge). | `serialOpen`, `serialWrite`, `serialRead`, `serialClose` |
-| `background` | Run its own actions every hour, day, week or month in the background. | `background` |
+| `background` | Run its own actions every hour, day, week or month in the background. | `background`, `agent` |
 | `ar` | Use the camera for augmented reality (ARScene), through WebXR, AR Quick Look or Scene Viewer. | `arStart` |
+| `rtc` | Live voice and video calls and data channels between devices (WebRTC). | — |

@@ -1,7 +1,7 @@
 // The feature map (RELEASE-2.7 §17, ADR 0059): one generated tree, feature -> subfeature -> setting, read from the code only, with each row's status on the
 // eight device classes and which of the 10 locked showcase apps use it. Built on scripts/first-class.mts (its cells are reused, not recomputed).
 // Sources: packages/spec/v2/capabilities.json (capability families and their ops), the component and native-op lists, OS surfaces (first-class), the workflow
-// triggers (packages/runner/flows.ts) and an app's own triggers, the action ops (packages/spec/src/language.gen.ts), connector presets (connections.ts),
+// triggers (packages/runner/flows.ts) and an app's own triggers, the action ops (packages/spec/src/language.gen.ts), connector presets (src/shell/sys/mcp-presets.json),
 // Settings sections (src/shell/settings/catalog.ts) with their screens' controls (apps/system/*.utopia.json), the config keys (`utopia:*`, the runner config),
 // shell commands (src/shell/commands.ts), keyboard shortcuts (keys.web.ts, utopia.keys) and voice (packages/device/voice.ts, src/shell/voice.ts).
 //   npx tsx scripts/features.mts              write docs/reference/features.md and .json
@@ -206,7 +206,7 @@ export function draft(): { drafts: Draft[]; unmapped: string[] } {
   for (const t of flowTriggers()) out.push({ feature: "Triggers", sub: "Workflow when", leaf: t, kind: "trigger", id: t, about: "", devices: shell, used: (u) => u.when.has(t) });
   for (const t of ["schedule", "events", "accepts"]) out.push({ feature: "Triggers", sub: "App triggers", leaf: t, kind: "trigger", id: `triggers.${t}`, about: one(JSON.parse(read("packages/spec/v2/triggers.schema.json")).description.split("`" + t + "`: ")[1] ?? ""), devices: shell, used: (u) => u.trig.has(t) });
   // Connectors: the one-tap MCP presets, plus how an app uses a connector
-  const presets = [...read("src/shell/sys/connections.ts").matchAll(/^  \{ name: "([^"]+)", base: "([^"]+)", auth: "(\w+)"/gm)];
+  const presets = (JSON.parse(read("src/shell/sys/mcp-presets.json")) as { name: string; base: string; auth: string }[]).map((x) => [x.name, x.name, x.base, x.auth]);
   for (const m of presets) out.push({ feature: "Connectors", sub: "MCP presets", leaf: m[1], kind: "connector", id: m[1], about: `${m[2]} (auth ${m[3]})`, devices: shell, used: (u) => u.conn });
   out.push({ feature: "Connectors", sub: "App connectors", leaf: "utopia.connectors", kind: "connector", id: "utopia.connectors", about: "an app's own connectors and the MCP servers it names", devices: shell, used: (u) => u.conn });
   // Actions: the ops

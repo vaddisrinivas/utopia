@@ -2,7 +2,7 @@
 // System apps (apps/system/*.utopia.json): the shell's own screens as A2UI packages, run like any app. Each reads Utopia
 // at /$sys (read-only, rebuilt after every op) and changes it with {"native": "sys.<id>.<op>"}; only these packages get
 // that host. A section's module (./<id>.ts) holds its state and ops; other natives go to the device as Utopia's own.
-import notfoundApp from "../../../apps/system/notfound.utopia.json";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { system as onRegistry } from "../capabilities";
 import { publish } from "./publish";
 import { share } from "./share";
@@ -15,7 +15,7 @@ import { chat } from "./chat";
 import { create } from "./create";
 import { intro } from "./intro";
 import { scan } from "./scan";
-import { type Sys } from "./kit";
+import { type Sys, lazyApp } from "./kit";
 import "./nav";
 import "./shared"; // the capabilities many system apps share
 import { lock } from "./lock";
@@ -23,6 +23,7 @@ import { discover } from "./discover";
 import { inbox } from "./inbox";
 import { history } from "./history";
 import { conflict, conflicts } from "./conflicts";
+import { requests } from "./requests";
 import { removed } from "./removed";
 import { flows } from "./flows";
 import { find } from "./find";
@@ -72,4 +73,14 @@ import { whatsnew } from "./whatsnew";
 const DEBUG = process.env.EXPO_PUBLIC_UTOPIA_DEBUG === "1";
 // eslint-disable-next-line @typescript-eslint/no-require-imports -- a static import would bundle them everywhere
 const DEV = (): Record<string, Sys> => { const d: typeof import("./dev") = require("./dev"); return { design: d.design, eval: d.evalScreen, debug: d.debugScreen }; };
-export const SYSTEM: Record<string, Sys> = { lock, discover, inbox, history, conflicts, conflict, removed, flows, find, features, import: imports, notion, appearance, accessibility, language, shortcuts, help, data, diagnostics, sources, ai, connections, home, start, consent, locked, solo, privacy, backup, storage, devices, sync, games, backseat, game, live, car, play, sections, applist, appsettings, appframe, navbar, publish, share, open, oauth, notfound: onRegistry("notfound", notfoundApp), run, voice: voiceApp, docs, chat, create, intro, scan, banner, keepnote, you, modes: modesApp, quick: quickApp, bootstrap: bootstrapApp, workspaces, whatsnew, widgetnew, ...(DEBUG ? DEV() : {}) };
+export const SYSTEM: Record<string, Sys> = { lock, discover, inbox, history, conflicts, conflict, requests, removed, flows, find, features, import: imports, notion, appearance, accessibility, language, shortcuts, help, data, diagnostics, sources, ai, connections, home, start, consent, locked, solo, privacy, backup, storage, devices, sync, games, backseat, game, live, car, play, sections, applist, appsettings, appframe, navbar, publish, share, open, oauth, notfound: onRegistry("notfound", lazyApp("notfound")), run, voice: voiceApp, docs, chat, create, intro, scan, banner, keepnote, you, modes: modesApp, quick: quickApp, bootstrap: bootstrapApp, workspaces, whatsnew, widgetnew, ...(DEBUG ? DEV() : {}) };
+
+/** True once the system app `id` has its package (PERF3: apps/system JSON loads when first opened; later opens are at once, so nothing flashes). A failed load throws to the nearest error boundary. */
+const ping = new Set<() => void>(); // a package arrived: every screen waiting for one reads again (a promise-driven setState was dropped on a route still opening)
+export function useLoaded(id: string): boolean {
+  const sys = SYSTEM[id], [err, fail] = useState<unknown>();
+  useEffect(() => void (sys.load && !sys.ready?.() && sys.load().then(() => ping.forEach((f) => f()), fail)), [sys]);
+  const ready = useSyncExternalStore((f) => (ping.add(f), () => void ping.delete(f)), () => !sys.load || !!sys.ready?.());
+  if (err) throw err;
+  return ready;
+}

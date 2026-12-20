@@ -1,0 +1,400 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "sub-sweeper",
+  "name": "Sub Sweeper",
+  "icon": "broom",
+  "color": "#8e5bd6",
+  "category": "Money",
+  "desc": "List subscriptions and cancel the ones you do not use.",
+  "item": "subscription",
+  "items": "subscriptions",
+  "fields": [
+   {
+    "key": "name",
+    "label": "Name",
+    "type": "text"
+   },
+   {
+    "key": "cost",
+    "label": "Cost",
+    "type": "number"
+   },
+   {
+    "key": "renew",
+    "label": "Renew",
+    "type": "date"
+   },
+   {
+    "key": "use",
+    "label": "Use",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "name": "Video streaming",
+    "cost": 9,
+    "renew": "2026-12-16",
+    "use": "Weekly"
+   },
+   {
+    "id": "s2",
+    "name": "Music",
+    "cost": 14,
+    "renew": "2026-12-11",
+    "use": "Daily"
+   },
+   {
+    "id": "s3",
+    "name": "Cloud storage",
+    "cost": 20,
+    "renew": "2026-12-03",
+    "use": "Daily"
+   },
+   {
+    "id": "s4",
+    "name": "Meal kit",
+    "cost": 25,
+    "renew": "2026-12-20",
+    "use": "Never"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/subscriptions"
+     },
+     "by": "use",
+     "field": "cost"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "renew",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/subscriptions"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "use": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🧹 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Service is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/subscriptions",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "cost": {
+           "@path": "/draft/cost"
+          },
+          "renew": {
+           "@path": "/draft/renew"
+          },
+          "use": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/use"
+            }
+           }
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/subscriptions",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "cost": {
+           "@path": "/draft/cost"
+          },
+          "renew": {
+           "@path": "/draft/renew"
+          },
+          "use": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/use"
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/renew"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🧹 ${/draft/name}"
+           }
+          },
+          "body": "Sub Sweeper reminder",
+          "at": {
+           "@path": "/draft/renew"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Subscription saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🧹 Sub Sweeper\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/renew",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/name"
+        },
+        "at": {
+         "@path": "/draft/renew"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "subscriptions": {
+     "text": "name",
+     "date": "renew"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "fe98536959f0eb7f"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "name": "",
+    "cost": 0,
+    "renew": "",
+    "use": [
+     "Daily"
+    ],
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "renew"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

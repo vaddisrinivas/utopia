@@ -11,14 +11,14 @@ Sending someone an app file is different. That is covered in [Making apps](makin
 
 ## What you need
 
-- A relay: a small server you run (`scripts/relay.mts`). You type its address when you start sharing.
+- Nothing to set up: leave **Relay URL** blank and Utopia uses the public Nostr relays (end-to-end sealed; they only see ciphertext). To use your own relay (`scripts/relay.mts`), type its address instead.
 - The app you want to share, already installed.
 
 ## Share an app's data
 
 1. Open the app.
 2. Open its menu → **Settings**, and go to **People**.
-3. Enter the **Relay URL**.
+3. Leave the **Relay URL** blank (public relays), or enter your own.
 4. Optionally type **Your name**. The others see it next to your device code. It defaults to this device's name.
 5. Tap **Start sharing**.
 
@@ -143,3 +143,6 @@ What it does not do:
 - It does not undo what a call already did, and it does not replace asking you before an action that takes something away.
 - It is only as safe as the device key that signed it. A lost device is handled by removing it from Your devices.
 - A call that carries no pass is judged by the same rules as before; per-app permissions are unchanged.
+
+## Shared team board (Workspace Together)
+The shared Workspace board shows tasks per person and lets any member add a task. Each task's owner can edit and delete it; teammates can edit it but not delete it, and a refused delete comes back as a conflict you can review (ADR 0088).

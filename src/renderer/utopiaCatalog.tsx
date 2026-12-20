@@ -5,6 +5,7 @@ import { basicRendererCatalog } from "./basicCatalog";
 import type { ComponentRenderer, NodeApi, RendererCatalog } from "./Surface";
 import { Board } from "./board";
 import { withMotion } from "./animate";
+import { renderers as kitRenderers } from "../../packages/kit";
 import { DRAW } from "./draw";
 import { CAP_RENDERERS } from "./capabilities.gen";
 import { KIT } from "./kit";
@@ -88,6 +89,6 @@ const Section: ComponentRenderer = ({ def, node }) => {
 /** Basic catalog + Utopia components, under the Utopia catalog id. */
 export const utopiaRendererCatalog: RendererCatalog = {
   id: CATALOG_ID,
-  components: Object.fromEntries(Object.entries({ ...basicRendererCatalog.components, Stat, Chart, Progress, Board, Page, Section, ...KIT, ...DRAW, ...CAP_RENDERERS, ...DOC_RENDERERS, Sketch }).map(([k, r]) => [k, withMotion(r)])),
+  components: Object.fromEntries(Object.entries({ ...basicRendererCatalog.components, Stat, Chart, Progress, Board, Page, Section, ...KIT, ...DRAW, ...CAP_RENDERERS, ...DOC_RENDERERS, Sketch, ...kitRenderers() }).map(([k, r]) => [k, withMotion(r)])),
 };
 frameCatalog.current = utopiaRendererCatalog; // a Frame (the database page) draws with the same renderers

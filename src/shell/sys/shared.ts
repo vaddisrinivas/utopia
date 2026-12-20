@@ -6,10 +6,11 @@ import { command } from "../commands";
 import "./nav";
 import { ops } from "../capabilities";
 import { choose, pills } from "./kit";
+import { accept, ask, decline, Request } from "../../../packages/sync/requests";
 
 const PREFS: Record<string, [key: string, fallback: string]> = {
   mode: [THEME_KEY, "system"], accent: [ACCENT_KEY, "default"], density: [DENSITY_KEY, "comfortable"], font: [FONT_KEY, "system"], pack: [THEME_PACK_KEY, "none"], look: [LOOK_KEY, DEFAULT_LOOK],
-  scale: [TEXT_SCALE_KEY, "default"], contrast: [HIGH_CONTRAST_KEY, "off"], motion: [REDUCE_MOTION_KEY, "system"], target: [TARGET_SIZE_KEY, "default"], eink: [EINK_KEY, "off"],
+  scale: [TEXT_SCALE_KEY, "default"], contrast: [HIGH_CONTRAST_KEY, "off"], motion: [REDUCE_MOTION_KEY, "system"], speed: ["utopia:motionSpeed", "normal"], style: ["utopia:motionStyle", "gentle"], target: [TARGET_SIZE_KEY, "default"], eink: [EINK_KEY, "off"],
 };
 const look = new Set(["mode", "accent", "density", "font", "pack", "look"]);
 /** A pref as saved on this device (what a row of pills shows chosen). */
@@ -22,12 +23,27 @@ export const pick = (what: string, keys: readonly string[], label: (k: string) =
 export const lang = () => globalThis.localStorage.getItem(LANG_KEY) ?? "device";
 
 ops("settings", {
-  set: ["Change a look, accessibility or language pref (mode accent density font pack look scale contrast motion target eink lang digits); it saves and reloads Utopia", "what:string v:string", (a) => {
+  set: ["Change a look, accessibility or language pref (mode accent density font pack look scale contrast motion speed style target eink lang digits); it saves and reloads Utopia", "what:string v:string", (a) => {
     const what = String(a.what), v = String(a.v);
     if (what === "digits") return command("set_digits", { on: v === "native" });
     if (what === "calendar") return command("set_calendar", { value: v });
     if (what === "lang") return v !== lang() && command("set_language", { value: v });
     if (!PREFS[what]) throw new Error(`No setting ${what}`);
     return choose(PREFS[what][0], v, now(what), look.has(what) ? "Appearance changed" : "Accessibility changed");
+  }],
+});
+
+/** A recipient asks for a change; the creator accepts or declines. Stored by the caller (the record stays the creator's until accepted). */
+ops("requests", {
+  ask: ["A recipient asks the creator to change a shared record (id app record from base change note?); it is sent to the creator over the share's own relay", "id:string app:string record:string from:string base:any change:any note?:string", async (a) => {
+    const req = ask({ id: String(a.id), app: String(a.app), record: String(a.record), from: String(a.from), at: Date.now(), base: a.base as Record<string, unknown>, change: a.change as Record<string, unknown>, note: a.note as string | undefined });
+    const { library } = await import("../../../packages/device/device"), share = library.shareOf(req.app);
+    if (share && share.role !== "owner") await (await import("../../../packages/sync/shared")).sendRequest(share, req);
+    else if (share) (await import("../../../packages/sync/requests")).makeRequests(globalThis.localStorage).add(req); // the creator asking on their own share: straight to their list
+    return req;
+  }],
+  review: ["Creator accepts or declines a request against the current record; a newer edit is never overwritten (status conflict)", "request:any current:any accept:boolean", (a) => {
+    const req = Request.parse(a.request);
+    return a.accept ? accept(req, a.current as Record<string, unknown>) : { request: decline(req), record: a.current, clashes: [] };
   }],
 });

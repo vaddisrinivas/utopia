@@ -116,7 +116,7 @@ newer data kept: 2
     Image#in_photo_img url="" description="Photo for "
     Button#in_photo action=photo_photo{}
       Text#in_photo_t text="📷 Photo"
-    DateTimeInput#in_nextDate label="Next due date" value="" enableDate=true
+    DateTimeInput#in_nextDate label="Next due date" value="" enableDate=true quick=true
     TextField#in_nextKm label="Next due at (km)" value=null variant="number"
     CheckBox#in_remind label="Remind me on the due date" value=false
     TextField#in_notes label="Notes" value="" variant="longText"
@@ -136,7 +136,7 @@ newer data kept: 2
     Image#in_photo_img url="" description="Photo for "
     Button#in_photo action=photo_photo{}
       Text#in_photo_t text="📷 Photo"
-    DateTimeInput#in_nextDate label="Next due date" value="" enableDate=true
+    DateTimeInput#in_nextDate label="Next due date" value="" enableDate=true quick=true
     TextField#in_nextKm label="Next due at (km)" value=null variant="number"
     CheckBox#in_remind label="Remind me on the due date" value=false
     TextField#in_notes label="Notes" value="" variant="longText"

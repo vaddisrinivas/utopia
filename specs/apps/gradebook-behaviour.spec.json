@@ -1,0 +1,576 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "studio",
+  "id": "gradebook-behaviour",
+  "name": "Behaviour Notes",
+  "icon": "clipboard",
+  "color": "#d0813a",
+  "category": "Study",
+  "desc": "Record positive and concerning behaviour moments.",
+  "item": "note",
+  "items": "notes",
+  "fields": [
+   {
+    "key": "student",
+    "label": "Student",
+    "type": "text"
+   },
+   {
+    "key": "day",
+    "label": "Day",
+    "type": "date"
+   },
+   {
+    "key": "kind",
+    "label": "Kind",
+    "type": "text"
+   },
+   {
+    "key": "detail",
+    "label": "Detail",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "student": "Ava Lee",
+    "day": "2026-12-01",
+    "kind": "Positive",
+    "detail": "Helped a classmate"
+   },
+   {
+    "id": "s2",
+    "student": "Ben Cruz",
+    "day": "2026-12-02",
+    "kind": "Concern",
+    "detail": "Talking in quiet time"
+   },
+   {
+    "id": "s3",
+    "student": "Cleo Dang",
+    "day": "2026-12-04",
+    "kind": "Positive",
+    "detail": "Great presentation"
+   }
+  ],
+  "omit": [
+   "lock",
+   "ai",
+   "bg"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/notes"
+     },
+     "field": "kind"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "day",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/notes"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "kind": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "scan": [
+    {
+     "native": "scan",
+     "into": "/draft/code"
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "look": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/code"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Scan a code first"
+      }
+     ],
+     "else": [
+      {
+       "native": "openUrl",
+       "args": {
+        "@call": "formatString",
+        "args": {
+         "value": "https://www.google.com/search?q=${/$event/code}"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/detail",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/detail"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/detail"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/student"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Student is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/notes",
+         "top": true,
+         "item": {
+          "student": {
+           "@path": "/draft/student"
+          },
+          "day": {
+           "@path": "/draft/day"
+          },
+          "kind": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/kind"
+            }
+           }
+          },
+          "detail": {
+           "@path": "/draft/detail"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "code": {
+           "@path": "/draft/code"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/notes",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "student": {
+           "@path": "/draft/student"
+          },
+          "day": {
+           "@path": "/draft/day"
+          },
+          "kind": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/kind"
+            }
+           }
+          },
+          "detail": {
+           "@path": "/draft/detail"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "code": {
+           "@path": "/draft/code"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/day"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "📋 ${/draft/student}"
+           }
+          },
+          "body": "Behaviour Notes reminder",
+          "at": {
+           "@path": "/draft/day"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Note saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "📋 Behaviour Notes\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "student"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "📋 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/day",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_scan",
+     "component": "Button",
+     "child": "f_scan_t",
+     "action": {
+      "event": {
+       "name": "scan"
+      }
+     }
+    },
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_scan_t",
+     "component": "Text",
+     "text": "🔳 Scan barcode / QR"
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate detail"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_scan",
+     "component": "Button",
+     "child": "f_scan_t",
+     "action": {
+      "event": {
+       "name": "scan"
+      }
+     }
+    },
+    {
+     "id": "f_look",
+     "component": "Button",
+     "child": "f_look_t",
+     "action": {
+      "event": {
+       "name": "look",
+       "context": {
+        "code": {
+         "@path": "/draft/code"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_scan_t",
+     "component": "Text",
+     "text": "🔳 Scan barcode / QR"
+    },
+    {
+     "id": "f_look_t",
+     "component": "Text",
+     "text": "🔎 Look up code"
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate detail"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "14ff8cec8060c0f2"
+   }
+  },
+  "permissions": [
+   "camera",
+   "web"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf",
+   "add_by_voice",
+   "speak_add",
+   "after_save"
+  ],
+  "data": {
+   "draft": {
+    "student": "",
+    "day": "",
+    "kind": [
+     "Positive"
+    ],
+    "detail": "",
+    "remind": false,
+    "photo": "",
+    "code": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "day"
+    ],
+    "said": "",
+    "added": "",
+    "heard": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

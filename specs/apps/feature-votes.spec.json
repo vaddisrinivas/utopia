@@ -1,0 +1,280 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "listed",
+  "id": "feature-votes",
+  "name": "Feature Votes",
+  "desc": "Vote on what Utopia builds next. Votes are your data: they sync between your devices and feed the public roadmap page.",
+  "icon": "vote-outline",
+  "color": "#3b6fc0",
+  "category": "Social"
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/ballots"
+     },
+     "by": "title",
+     "field": "n"
+    }
+   }
+  },
+  "actions": {
+   "vote": [
+    {
+     "add": "/ballots",
+     "item": {
+      "title": {
+       "@path": "/$event/title"
+      },
+      "n": 1
+     }
+    },
+    {
+     "toast": "Vote counted"
+    }
+   ],
+   "suggest": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/title"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Say what you want first"
+      }
+     ],
+     "else": [
+      {
+       "add": "/features",
+       "top": true,
+       "item": {
+        "title": {
+         "@path": "/draft/title"
+        },
+        "note": "Suggested by you",
+        "status": "planned"
+       }
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "toast": "Suggested"
+      }
+     ]
+    }
+   ]
+  },
+  "lists": {
+   "features": {
+    "title": "text",
+    "note": "text",
+    "status": "text"
+   },
+   "ballots": {
+    "title": "text",
+    "n": "number"
+   }
+  },
+  "top": {
+   "shares": [
+    "features",
+    "ballots"
+   ]
+  },
+  "surfaces": [
+   {
+    "version": "1.0",
+    "createSurface": {
+     "surfaceId": "home",
+     "catalogId": "https://utopia.dev/catalog/v1",
+     "dataModel": {
+      "features": [
+       {
+        "id": "f1",
+        "title": "Offline maps",
+        "note": "Works with no signal",
+        "status": "planned"
+       },
+       {
+        "id": "f2",
+        "title": "Shared shopping lists",
+        "note": "Live with the household",
+        "status": "planned"
+       },
+       {
+        "id": "f3",
+        "title": "Watch complications",
+        "note": "Glance at today's tasks",
+        "status": "planned"
+       }
+      ],
+      "ballots": [],
+      "draft": {
+       "title": ""
+      },
+      "view": {}
+     },
+     "components": [
+      {
+       "id": "root",
+       "component": "Column",
+       "children": [
+        "title",
+        "note",
+        "list",
+        "empty",
+        "chart",
+        "new",
+        "add"
+       ]
+      },
+      {
+       "id": "title",
+       "component": "Text",
+       "text": "# Feature votes"
+      },
+      {
+       "id": "note",
+       "component": "Text",
+       "text": "Tap +1 on what you want next. Votes stay on your devices and sync like your other data; nothing goes to a server.",
+       "variant": "caption"
+      },
+      {
+       "id": "list",
+       "component": "List",
+       "children": {
+        "@path": "/features"
+       },
+       "item": {
+        "view": "r_body"
+       },
+       "primary": {
+        "label": "+1",
+        "action": {
+         "event": {
+          "name": "vote",
+          "context": {
+           "title": {
+            "@path": "title"
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "r_body",
+       "component": "Column",
+       "weight": 1,
+       "children": [
+        "r_title",
+        "r_meta"
+       ]
+      },
+      {
+       "id": "r_title",
+       "component": "Text",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "**${title}**"
+        }
+       }
+      },
+      {
+       "id": "r_meta",
+       "component": "Text",
+       "text": {
+        "@path": "note"
+       },
+       "variant": "caption"
+      },
+      {
+       "id": "empty",
+       "component": "Text",
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/features"
+           }
+          }
+         },
+         "then": "No features yet. Suggest one below.",
+         "else": ""
+        }
+       },
+       "variant": "caption"
+      },
+      {
+       "id": "chart",
+       "component": "Plot",
+       "variant": "bar",
+       "title": "Votes",
+       "data": {
+        "@path": "/view/chart"
+       }
+      },
+      {
+       "id": "new",
+       "component": "TextField",
+       "label": "Suggest a feature",
+       "variant": "shortText",
+       "value": {
+        "@path": "/draft/title"
+       },
+       "placeholder": "e.g. Dark mode for the calendar"
+      },
+      {
+       "id": "add",
+       "component": "Button",
+       "child": "add_t",
+       "variant": "primary",
+       "action": {
+        "event": {
+         "name": "suggest"
+        }
+       }
+      },
+      {
+       "id": "add_t",
+       "component": "Text",
+       "text": "Suggest"
+      }
+     ]
+    }
+   }
+  ],
+  "order": [
+   "v",
+   "id",
+   "icon",
+   "color",
+   "category",
+   "permissions",
+   "computed",
+   "lists",
+   "shares",
+   "actions"
+  ],
+  "rootOrder": [
+   "name",
+   "description",
+   "utopia",
+   "messages"
+  ]
+ }
+}

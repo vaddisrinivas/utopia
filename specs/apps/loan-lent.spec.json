@@ -1,0 +1,364 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "loan-lent",
+  "name": "Loans Lent",
+  "icon": "hand-heart-outline",
+  "color": "#9d8189",
+  "category": "Money",
+  "desc": "Remember money you lent and when it is due back.",
+  "item": "loan",
+  "items": "loans",
+  "fields": [
+   {
+    "key": "person",
+    "label": "Person",
+    "type": "text"
+   },
+   {
+    "key": "amount",
+    "label": "Amount",
+    "type": "number",
+    "unit": "$"
+   },
+   {
+    "key": "due",
+    "label": "Due",
+    "type": "date"
+   },
+   {
+    "key": "repaid",
+    "label": "Repaid",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "person": "Cousin Raj",
+    "amount": 200,
+    "due": "2026-12-20",
+    "repaid": false
+   },
+   {
+    "id": "s2",
+    "person": "Neighbour Ellie",
+    "amount": 40,
+    "due": "2026-11-30",
+    "repaid": true
+   },
+   {
+    "id": "s3",
+    "person": "Old friend Mo",
+    "amount": 500,
+    "due": "2027-01-15",
+    "repaid": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "due",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/loans"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🤲 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/person"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Person is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/loans",
+         "top": true,
+         "item": {
+          "person": {
+           "@path": "/draft/person"
+          },
+          "amount": {
+           "@path": "/draft/amount"
+          },
+          "due": {
+           "@path": "/draft/due"
+          },
+          "repaid": {
+           "@path": "/draft/repaid"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/loans",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "person": {
+           "@path": "/draft/person"
+          },
+          "amount": {
+           "@path": "/draft/amount"
+          },
+          "due": {
+           "@path": "/draft/due"
+          },
+          "repaid": {
+           "@path": "/draft/repaid"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/due"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🤲 ${/draft/person}"
+           }
+          },
+          "body": "Loans Lent reminder",
+          "at": {
+           "@path": "/draft/due"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Loan saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🤲 Loans Lent\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "person"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/due",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/person"
+        },
+        "at": {
+         "@path": "/draft/due"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "loans": {
+     "text": "person",
+     "date": "due"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "ba0d600d148c76c8"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "person": "",
+    "amount": 0,
+    "due": "",
+    "repaid": false,
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "due"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

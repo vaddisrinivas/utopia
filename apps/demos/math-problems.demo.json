@@ -47,28 +47,36 @@
      "problem": "Basel problem",
      "topic": "Calculus",
      "difficulty": 7,
-     "solved": true
+     "solved": true,
+     "date": "2026-12-15",
+     "notes": ""
     },
     {
      "id": "s2",
      "problem": "Birthday paradox",
      "topic": "Probability",
      "difficulty": 4,
-     "solved": true
+     "solved": true,
+     "date": "2026-12-16",
+     "notes": ""
     },
     {
      "id": "s3",
      "problem": "Fermat little theorem",
      "topic": "Number theory",
      "difficulty": 6,
-     "solved": false
+     "solved": false,
+     "date": "2026-12-17",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "problem": "Basel problem",
      "topic": "Calculus",
      "difficulty": 7,
-     "solved": true
+     "solved": true,
+     "date": "2026-12-15",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +88,34 @@
    "do": "tap",
    "target": {
     "label": "+ Problem"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Summarize"
    }
   },
   {

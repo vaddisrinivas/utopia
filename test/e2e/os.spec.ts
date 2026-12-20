@@ -88,6 +88,7 @@ test("the OS across two devices", async ({ person }) => {
   await phone.goto(`${url}/app/bird-sightings`, { waitUntil: "networkidle" });
   await phone.getByRole("button", { name: /Allow & open|^\+ / }).first().waitFor(); // the app installs from the catalog as the page opens: the consent or the app, whichever comes first
   if (await allow.count()) await allow.click();
+  await sample(phone); // a fresh log app starts on its empty state; the trend and "This week" need rows
   check("log apps show a two-week trend + this week", /Last 2 weeks|last 2 weeks/.test(await body(phone)) && (await body(phone)).includes("This week"));
   await phone.getByRole("button", { name: /^\+ / }).click();
   check("dates have Today/Tomorrow chips; numbers have −/+", (await phone.getByRole("button", { name: "Tomorrow" }).count()) > 0 && (await phone.getByRole("button", { name: /Increase/ }).count()) > 0);

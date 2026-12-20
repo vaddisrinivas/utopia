@@ -1,0 +1,417 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "boxing-rounds",
+  "name": "Boxing Rounds",
+  "icon": "boxing-glove",
+  "color": "#b71c1c",
+  "category": "Fitness",
+  "desc": "Log rounds on bag and pads.",
+  "item": "session",
+  "items": "sessions",
+  "fields": [
+   {
+    "key": "focus",
+    "label": "Focus",
+    "type": "text"
+   },
+   {
+    "key": "date",
+    "label": "Date",
+    "type": "date"
+   },
+   {
+    "key": "rounds",
+    "label": "Rounds",
+    "type": "number",
+    "unit": "rounds"
+   },
+   {
+    "key": "type",
+    "label": "Type",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "focus": "Jab-cross combos",
+    "date": "2026-11-03",
+    "rounds": 6,
+    "type": "Bag"
+   },
+   {
+    "id": "s2",
+    "focus": "Footwork",
+    "date": "2026-11-05",
+    "rounds": 4,
+    "type": "Shadow"
+   },
+   {
+    "id": "s3",
+    "focus": "Light sparring",
+    "date": "2026-11-10",
+    "rounds": 5,
+    "type": "Sparring"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/sessions"
+     },
+     "by": "type",
+     "field": "rounds"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "date",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/sessions"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "type": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/s/week": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/sessions"
+         },
+         "above": {
+          "date": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "days": -7
+           }
+          }
+         }
+        }
+       },
+       "field": "rounds"
+      }
+     },
+     "digits": 2
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🥊 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/focus"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Focus is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/sessions",
+         "top": true,
+         "item": {
+          "focus": {
+           "@path": "/draft/focus"
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "rounds": {
+           "@path": "/draft/rounds"
+          },
+          "type": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/type"
+            }
+           }
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/sessions",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "focus": {
+           "@path": "/draft/focus"
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "rounds": {
+           "@path": "/draft/rounds"
+          },
+          "type": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/type"
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/date"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🥊 ${/draft/focus}"
+           }
+          },
+          "body": "Boxing Rounds reminder",
+          "at": {
+           "@path": "/draft/date"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Session saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🥊 Boxing Rounds\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "focus"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/focus"
+        },
+        "at": {
+         "@path": "/draft/date"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "416ac50201fcd456"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "focus": "",
+    "date": "",
+    "rounds": 1,
+    "type": [
+     "Bag"
+    ],
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "date"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

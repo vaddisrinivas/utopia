@@ -1,0 +1,536 @@
+{
+ "name": "Practice Log",
+ "description": "Log music practice time and what you worked on.",
+ "utopia": {
+  "v": 1,
+  "id": "practice-log",
+  "icon": "music-note",
+  "color": "#7c4dff",
+  "category": "Hobbies",
+  "permissions": [],
+  "lists": {
+   "sessions": {
+    "piece": "text",
+    "focus": "choice",
+    "minutes": "number",
+    "notes": "longtext",
+    "date": "date"
+   }
+  },
+  "about": {
+   "purpose": "Keep a simple record of music practice: how long and what was worked on.",
+   "assumptions": [
+    "Each session has a piece, a focus area, minutes, and optional notes.",
+    "The date is set to today when saving."
+   ],
+   "doneWhen": "A session is saved; nothing is left pending.",
+   "nonGoals": [
+    "No streaks, scores or pressure to practise."
+   ],
+   "reasons": {
+    "piece_required": "A session needs a name for what was practised to be useful later."
+   }
+  },
+  "computed": {
+   "/view/total": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@path": "/sessions"
+     },
+     "field": "minutes"
+    }
+   },
+   "/view/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/sessions"
+     }
+    }
+   },
+   "/view/week": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/sessions"
+       },
+       "above": {
+        "date": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "days": -7
+         }
+        }
+       }
+      }
+     },
+     "field": "minutes"
+    }
+   },
+   "/view/sorted": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@path": "/sessions"
+     },
+     "by": "date",
+     "desc": true
+    }
+   },
+   "/view/byFocus": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/sessions"
+     },
+     "by": "focus",
+     "field": "minutes"
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/piece"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "What did you practise?"
+      }
+     ],
+     "else": [
+      {
+       "add": "/sessions",
+       "top": true,
+       "item": {
+        "piece": {
+         "@path": "/draft/piece"
+        },
+        "focus": {
+         "@path": "/draft/focus/0"
+        },
+        "minutes": {
+         "@path": "/draft/minutes"
+        },
+        "notes": {
+         "@path": "/draft/notes"
+        },
+        "date": {
+         "@call": "today",
+         "args": {}
+        }
+       }
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Session logged"
+      }
+     ]
+    }
+   ],
+   "delete": [
+    {
+     "remove": "/sessions",
+     "id": {
+      "@path": "/$event/id"
+     }
+    }
+   ]
+  },
+  "widget": [
+   {
+    "label": "Last 7 days (min)",
+    "value": "/view/week"
+   },
+   {
+    "label": "Total minutes",
+    "value": "/view/total"
+   }
+  ]
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "sessions": [
+      {
+       "id": "s1",
+       "at": "2026-01-05T18:00:00.000Z",
+       "piece": "Clair de Lune",
+       "focus": "Repertoire",
+       "minutes": 30,
+       "notes": "Left hand at bar 20 is smoother.",
+       "date": "2026-01-05"
+      },
+      {
+       "id": "s2",
+       "at": "2026-01-06T18:00:00.000Z",
+       "piece": "C major scales",
+       "focus": "Technique",
+       "minutes": 15,
+       "notes": "",
+       "date": "2026-01-06"
+      },
+      {
+       "id": "s3",
+       "at": "2026-01-07T18:00:00.000Z",
+       "piece": "New sight-reading book",
+       "focus": "Sight-reading",
+       "minutes": 20,
+       "notes": "Page 3",
+       "date": "2026-01-07"
+      }
+     ],
+     "draft": {
+      "piece": "",
+      "focus": [
+       "Repertoire"
+      ],
+      "minutes": 20,
+      "notes": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "stats",
+       "chart",
+       "list",
+       "empty"
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "title",
+       "add"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Practice Log",
+      "weight": 1
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "variant": "primary",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "go",
+        "context": {
+         "to": "add"
+        }
+       }
+      }
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+ Session"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "s_week",
+       "s_total",
+       "s_count"
+      ]
+     },
+     {
+      "id": "s_week",
+      "component": "Stat",
+      "label": "Last 7 days (min)",
+      "value": {
+       "@path": "/view/week"
+      }
+     },
+     {
+      "id": "s_total",
+      "component": "Stat",
+      "label": "Total minutes",
+      "value": {
+       "@path": "/view/total"
+      }
+     },
+     {
+      "id": "s_count",
+      "component": "Stat",
+      "label": "Sessions",
+      "value": {
+       "@path": "/view/count"
+      }
+     },
+     {
+      "id": "chart",
+      "component": "Plot",
+      "variant": "donut",
+      "title": "Minutes by focus",
+      "data": {
+       "@path": "/view/byFocus"
+      },
+      "labelKey": "label",
+      "valueKey": "value"
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/sorted"
+      },
+      "item": {
+       "view": "row"
+      },
+      "tap": false
+     },
+     {
+      "id": "row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "info",
+       "del"
+      ]
+     },
+     {
+      "id": "info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "r_t",
+       "r_m",
+       "r_n"
+      ]
+     },
+     {
+      "id": "r_t",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${piece}** · ${minutes} min"
+       }
+      }
+     },
+     {
+      "id": "r_m",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${focus} · ${date}"
+       }
+      }
+     },
+     {
+      "id": "r_n",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@path": "notes"
+      }
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "del_i",
+      "action": {
+       "event": {
+        "name": "delete",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Delete session"
+      }
+     },
+     {
+      "id": "del_i",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/sessions"
+          }
+         }
+        },
+        "then": "No sessions yet. Tap + Session to log your first.",
+        "else": ""
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "piece",
+       "focus",
+       "minutes",
+       "notes",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Log a session"
+     },
+     {
+      "id": "piece",
+      "component": "TextField",
+      "label": "Piece or exercise",
+      "placeholder": "e.g. Clair de Lune",
+      "value": {
+       "@path": "/draft/piece"
+      }
+     },
+     {
+      "id": "focus",
+      "component": "ChoicePicker",
+      "label": "Focus",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/draft/focus"
+      },
+      "options": [
+       {
+        "label": "Repertoire",
+        "value": "Repertoire"
+       },
+       {
+        "label": "Technique",
+        "value": "Technique"
+       },
+       {
+        "label": "Sight-reading",
+        "value": "Sight-reading"
+       },
+       {
+        "label": "Theory",
+        "value": "Theory"
+       },
+       {
+        "label": "Improvisation",
+        "value": "Improvisation"
+       }
+      ]
+     },
+     {
+      "id": "minutes",
+      "component": "Slider",
+      "label": "Minutes",
+      "min": 5,
+      "max": 180,
+      "steps": 35,
+      "value": {
+       "@path": "/draft/minutes"
+      }
+     },
+     {
+      "id": "notes",
+      "component": "TextField",
+      "variant": "longText",
+      "label": "Notes",
+      "value": {
+       "@path": "/draft/notes"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "variant": "primary",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  }
+ ]
+}

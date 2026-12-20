@@ -9,13 +9,13 @@ import { shownApps } from "../../../packages/device/modes";
 import { boxHits, type DataHit, type Hit } from "../../../packages/runtime/onebox";
 import type { UtopiaPackage } from "../../../packages/runtime/package";
 import { buildIndex, osItems } from "../../../packages/runtime/search";
-import app from "../../../apps/system/find.utopia.json";
 import { ops, provide, system } from "../capabilities";
 import { howToFix } from "../failure";
 import { openCode } from "../incoming";
 import { t as tr } from "../strings";
 import { localize, w } from "../strings/localize";
-import { tile } from "./kit";
+import { tile, lazyApp } from "./kit";
+const app = lazyApp("find");
 
 let q = "", store: UtopiaPackage[] = [], failed = ""; // what is typed, the apps to get, and why the last tap failed
 const SUGGEST = [["auto-awesome", "launch.askAI", "/chat"], ["add", "nav.create", "/create"], ["apps", "launch.discover", "/discover"], ["qr-code-scanner", "launch.scan", "/scan"]] as const;

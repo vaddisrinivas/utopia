@@ -1,0 +1,399 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "fit-daily-challenge",
+  "name": "Daily Challenge",
+  "icon": "medal-outline",
+  "color": "#f97316",
+  "category": "Fitness",
+  "desc": "Pick a daily fitness challenge and mark it done.",
+  "item": "challenge",
+  "items": "challenges",
+  "fields": [
+   {
+    "key": "name",
+    "label": "Name",
+    "type": "text"
+   },
+   {
+    "key": "level",
+    "label": "Level",
+    "type": "text"
+   },
+   {
+    "key": "date",
+    "label": "Date",
+    "type": "date"
+   },
+   {
+    "key": "done",
+    "label": "Done",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "name": "50 squats",
+    "level": "Medium",
+    "date": "2026-12-01",
+    "done": true
+   },
+   {
+    "id": "s2",
+    "name": "Plank 2 min",
+    "level": "Hard",
+    "date": "2026-12-02",
+    "done": true
+   },
+   {
+    "id": "s3",
+    "name": "10k steps",
+    "level": "Medium",
+    "date": "2026-12-03",
+    "done": false
+   },
+   {
+    "id": "s4",
+    "name": "Stretch 15 min",
+    "level": "Easy",
+    "date": "2026-12-04",
+    "done": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/challenges"
+     },
+     "field": "level"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "date",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/challenges"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "level": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🏅 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Challenge is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/challenges",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "level": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/level"
+            }
+           }
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "done": {
+           "@path": "/draft/done"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/challenges",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "level": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/level"
+            }
+           }
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "done": {
+           "@path": "/draft/done"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/date"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🏅 ${/draft/name}"
+           }
+          },
+          "body": "Daily Challenge reminder",
+          "at": {
+           "@path": "/draft/date"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Challenge saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🏅 Daily Challenge\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/name"
+        },
+        "at": {
+         "@path": "/draft/date"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "challenges": {
+     "text": "name",
+     "date": "date"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "58642e1a3076d89b"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "name": "",
+    "level": [
+     "Easy"
+    ],
+    "date": "",
+    "done": false,
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "date"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

@@ -1,0 +1,376 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "bulk-bins",
+  "name": "Bulk Bin Prices",
+  "icon": "circle-multiple-outline",
+  "color": "#a67c2d",
+  "category": "Food",
+  "desc": "Unit prices for bulk bin items.",
+  "item": "bin",
+  "items": "bins",
+  "fields": [
+   {
+    "key": "name",
+    "label": "Name",
+    "type": "text"
+   },
+   {
+    "key": "price",
+    "label": "Price",
+    "type": "number"
+   },
+   {
+    "key": "store",
+    "label": "Store",
+    "type": "text"
+   },
+   {
+    "key": "seen",
+    "label": "Seen",
+    "type": "date"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "name": "Almonds",
+    "price": 14,
+    "store": "Co-op",
+    "seen": "2026-12-02"
+   },
+   {
+    "id": "s2",
+    "name": "Oats",
+    "price": 3,
+    "store": "Co-op",
+    "seen": "2026-12-02"
+   },
+   {
+    "id": "s3",
+    "name": "Lentils",
+    "price": 4,
+    "store": "Market",
+    "seen": "2026-12-05"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "seen",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/bins"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   },
+   "/view/trend": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/bins"
+     },
+     "date": "seen",
+     "days": 14
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🪙 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Item is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/bins",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "price": {
+           "@path": "/draft/price"
+          },
+          "store": {
+           "@path": "/draft/store"
+          },
+          "seen": {
+           "@path": "/draft/seen"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/bins",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "price": {
+           "@path": "/draft/price"
+          },
+          "store": {
+           "@path": "/draft/store"
+          },
+          "seen": {
+           "@path": "/draft/seen"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/seen"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🪙 ${/draft/name}"
+           }
+          },
+          "body": "Bulk Bin Prices reminder",
+          "at": {
+           "@path": "/draft/seen"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Bin saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🪙 Bulk Bin Prices\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/seen",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/name"
+        },
+        "at": {
+         "@path": "/draft/seen"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "bins": {
+     "text": "name",
+     "date": "seen"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "e086d1d9a3a64bb9"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "name": "",
+    "price": 0,
+    "store": "",
+    "seen": "",
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "seen"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

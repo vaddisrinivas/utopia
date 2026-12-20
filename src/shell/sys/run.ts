@@ -4,9 +4,10 @@ import { actionName } from "../../../packages/runner/schedule";
 import { toast } from "../../renderer/ui";
 import { library } from "../../../packages/device/device";
 import { agree, refuse, runFromLink, runLink, type RunLink } from "../../../packages/runtime/runlink";
-import app from "../../../apps/system/run.utopia.json";
 import { ops, provide, system } from "../capabilities";
 import { w } from "../strings/localize";
+import { lazyApp } from "./kit";
+const app = lazyApp("run");
 
 // the web app framed by another page (an Embed, any site) or opened by one: a link from there never runs anything
 const framed = () => Platform.OS === "web" && (globalThis.top !== globalThis.self || !!globalThis.opener);

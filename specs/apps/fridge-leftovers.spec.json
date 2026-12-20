@@ -1,0 +1,422 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "fridge-leftovers",
+  "name": "Leftovers",
+  "icon": "food-takeout-box-outline",
+  "color": "#e07a5f",
+  "category": "Food",
+  "desc": "Eat leftovers before they go off.",
+  "item": "leftover",
+  "items": "leftovers",
+  "fields": [
+   {
+    "key": "dish",
+    "label": "Dish",
+    "type": "text"
+   },
+   {
+    "key": "made",
+    "label": "Made",
+    "type": "date"
+   },
+   {
+    "key": "days",
+    "label": "Days",
+    "type": "number"
+   },
+   {
+    "key": "eaten",
+    "label": "Eaten",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "dish": "Chili",
+    "made": "2026-11-20",
+    "days": 4,
+    "eaten": false
+   },
+   {
+    "id": "s2",
+    "dish": "Roast chicken",
+    "made": "2026-11-21",
+    "days": 3,
+    "eaten": false
+   },
+   {
+    "id": "s3",
+    "dish": "Rice",
+    "made": "2026-11-19",
+    "days": 2,
+    "eaten": true
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "made",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/leftovers"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   },
+   "/view/trend": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/leftovers"
+     },
+     "date": "made",
+     "days": 14
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🥡 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/dish"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Dish is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/leftovers",
+         "top": true,
+         "item": {
+          "dish": {
+           "@path": "/draft/dish"
+          },
+          "made": {
+           "@path": "/draft/made"
+          },
+          "days": {
+           "@path": "/draft/days"
+          },
+          "eaten": {
+           "@path": "/draft/eaten"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/leftovers",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "dish": {
+           "@path": "/draft/dish"
+          },
+          "made": {
+           "@path": "/draft/made"
+          },
+          "days": {
+           "@path": "/draft/days"
+          },
+          "eaten": {
+           "@path": "/draft/eaten"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/made"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🥡 ${/draft/dish}"
+           }
+          },
+          "body": "Leftovers reminder",
+          "at": {
+           "@path": "/draft/made"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Leftover saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🥡 Leftovers\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "dish"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/made",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/dish"
+        },
+        "at": {
+         "@path": "/draft/made"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "leftovers": {
+     "text": "dish",
+     "date": "made"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "ea211d388bf2e6ec"
+   }
+  },
+  "permissions": [
+   "camera",
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "dish": "",
+    "made": "",
+    "days": 1,
+    "eaten": false,
+    "photo": "",
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "made"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

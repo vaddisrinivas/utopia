@@ -1,0 +1,269 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "listed",
+  "id": "workspace-ai",
+  "name": "Workspace Assistant",
+  "desc": "Say what you need: it adds the task, the event or the expense.",
+  "icon": "creation",
+  "color": "#6d5bd0",
+  "category": "Tools"
+ },
+ "extras": {
+  "actions": {
+   "say": [
+    {
+     "ask": {
+      "@call": "formatString",
+      "args": {
+       "value": "Turn this into one JSON object with title and due (YYYY-MM-DD) and nothing else: ${/ui/q}"
+      }
+     },
+     "into": "/ui/parsed",
+     "json": true
+    },
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/parsed/title"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "I couldn't read a task in that"
+      }
+     ],
+     "else": [
+      {
+       "add": "/tasks",
+       "top": true,
+       "item": {
+        "title": {
+         "@path": "/ui/parsed/title"
+        },
+        "stage": "Todo",
+        "owner": "",
+        "due": {
+         "@path": "/ui/parsed/due"
+        },
+        "priority": "Medium",
+        "points": 1
+       }
+      },
+      {
+       "set": "/ui/q",
+       "to": ""
+      },
+      {
+       "toast": "Task added"
+      }
+     ]
+    }
+   ]
+  },
+  "lists": {
+   "tasks": {
+    "title": "text",
+    "stage": "choice",
+    "owner": "longtext",
+    "due": "date",
+    "priority": "choice",
+    "points": "number"
+   },
+   "events": {
+    "title": "text",
+    "date": "date",
+    "time": "longtext",
+    "mins": "number",
+    "place": "longtext",
+    "notes": "longtext"
+   },
+   "ledger": {
+    "name": "text",
+    "amount": "number",
+    "kind": "choice",
+    "cat": "choice",
+    "date": "date"
+   }
+  },
+  "permissions": [
+   "ai"
+  ],
+  "surfaces": [
+   {
+    "version": "1.0",
+    "createSurface": {
+     "surfaceId": "home",
+     "catalogId": "https://utopia.dev/catalog/v1",
+     "components": [
+      {
+       "id": "root",
+       "component": "Column",
+       "children": [
+        "h",
+        "q",
+        "b"
+       ]
+      },
+      {
+       "id": "h",
+       "component": "Text",
+       "text": "# What do you need?"
+      },
+      {
+       "id": "q",
+       "component": "TextField",
+       "label": "e.g. task: send invites by Friday",
+       "variant": "longText",
+       "value": {
+        "@path": "/ui/q"
+       }
+      },
+      {
+       "id": "b_t",
+       "component": "Text",
+       "text": "Do it"
+      },
+      {
+       "id": "b",
+       "component": "Button",
+       "child": "b_t",
+       "action": {
+        "event": {
+         "name": "say"
+        }
+       },
+       "variant": "primary"
+      }
+     ],
+     "dataModel": {
+      "tasks": [
+       {
+        "id": "k1",
+        "title": "Plan the launch",
+        "stage": "Doing",
+        "owner": "Ana",
+        "due": "2026-12-18",
+        "priority": "High",
+        "points": 3
+       },
+       {
+        "id": "k2",
+        "title": "Write the release notes",
+        "stage": "Todo",
+        "owner": "Raj",
+        "due": "2026-12-20",
+        "priority": "Medium",
+        "points": 2
+       },
+       {
+        "id": "k3",
+        "title": "Book the venue",
+        "stage": "Done",
+        "owner": "Mei",
+        "due": "2026-12-10",
+        "priority": "Low",
+        "points": 1
+       },
+       {
+        "id": "k4",
+        "title": "Send invites",
+        "stage": "Todo",
+        "owner": "Ana",
+        "due": "2026-12-19",
+        "priority": "High",
+        "points": 1
+       }
+      ],
+      "events": [
+       {
+        "id": "e1",
+        "title": "Team stand-up",
+        "date": "2026-12-16",
+        "time": "09:30",
+        "mins": 30,
+        "place": "Room 2",
+        "notes": "Daily sync"
+       },
+       {
+        "id": "e2",
+        "title": "Launch review",
+        "date": "2026-12-17",
+        "time": "14:00",
+        "mins": 60,
+        "place": "Main hall",
+        "notes": "Bring the plan"
+       },
+       {
+        "id": "e3",
+        "title": "Dinner with the team",
+        "date": "2026-12-18",
+        "time": "19:00",
+        "mins": 120,
+        "place": "Harbour Grill",
+        "notes": ""
+       }
+      ],
+      "ledger": [
+       {
+        "id": "m1",
+        "name": "Client retainer",
+        "amount": 2400,
+        "kind": "Income",
+        "cat": "Work",
+        "date": "2026-12-01"
+       },
+       {
+        "id": "m2",
+        "name": "Venue deposit",
+        "amount": 600,
+        "kind": "Expense",
+        "cat": "Events",
+        "date": "2026-12-05"
+       },
+       {
+        "id": "m3",
+        "name": "Software",
+        "amount": 90,
+        "kind": "Expense",
+        "cat": "Tools",
+        "date": "2026-12-06"
+       },
+       {
+        "id": "m4",
+        "name": "Printing",
+        "amount": 45,
+        "kind": "Expense",
+        "cat": "Events",
+        "date": "2026-12-09"
+       }
+      ],
+      "ui": {
+       "q": "",
+       "parsed": {}
+      }
+     }
+    }
+   }
+  ],
+  "order": [
+   "v",
+   "id",
+   "icon",
+   "color",
+   "category",
+   "permissions",
+   "lists",
+   "actions"
+  ],
+  "rootOrder": [
+   "name",
+   "description",
+   "messages",
+   "utopia"
+  ]
+ }
+}

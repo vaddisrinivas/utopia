@@ -178,6 +178,7 @@ function Node({ id, scope, ancestors, parentType }: NodeInput): ReactElement | n
     style: {
       ...((parentType === "Row" || parentType === "Column") && typeof def.weight === "number" && { flex: def.weight }),
       ...(parentType === "Surface" && typeof def.weight === "number" && { flexGrow: def.weight }), // the root takes the height its host gives it (a sidebar panel), and a page that scrolls still takes its own (ADR 0063)
+      ...(typeof def.maxWidth === "number" && { maxWidth: def.maxWidth }), ...(typeof def.gap === "number" && { gap: theme.space(def.gap) }), ...(typeof def.align === "string" && { alignSelf: ({ start: "flex-start", center: "center", end: "flex-end", stretch: "stretch" } as Record<string, "flex-start" | "center" | "flex-end" | "stretch">)[def.align] }), // layout tokens on any component
       ...(typeof def.width === "number" && { width: def.width }), // a fixed width, e.g. cards on a sideways shelf
       ...(def.pin === "end" && (parentType === "Column" ? { marginTop: "auto" as const } : parentType === "Row" ? { marginLeft: "auto" as const } : {})), // `pin: "end"`: sits at the end of its Column (a sidebar's places) or Row, whatever room is left
     },

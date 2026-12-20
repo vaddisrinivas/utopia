@@ -10,7 +10,7 @@ import { bytesToHex } from "@noble/hashes/utils.js";
 type Rec = Record<string, unknown>;
 const isObj = (v: unknown): v is Rec => !!v && typeof v === "object" && !Array.isArray(v);
 const ls = () => globalThis.localStorage;
-const read = <T,>(k: string, d: T): T => { try { return JSON.parse(ls().getItem(k) ?? "") as T; } catch { return d; } };
+const read = <T,>(k: string, d: T): T => { const raw = ls().getItem(k); if (raw == null) return d; try { return JSON.parse(raw) as T; } catch { return d; } };
 
 // ---- 1. needs and approval ----
 const COSMETIC = ["name", "alias", "ui", "enabled", "device", "id", "from", "initial_state"]; // changing these needs no new approval

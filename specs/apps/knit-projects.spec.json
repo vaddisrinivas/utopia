@@ -1,0 +1,274 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "knit-projects",
+  "name": "Knitting Projects",
+  "icon": "needle",
+  "color": "#e5989b",
+  "category": "Hobbies",
+  "desc": "Knitting projects, yarn and row progress.",
+  "item": "project",
+  "items": "projects",
+  "fields": [
+   {
+    "key": "project",
+    "label": "Project",
+    "type": "text"
+   },
+   {
+    "key": "type",
+    "label": "Type",
+    "type": "text"
+   },
+   {
+    "key": "progress",
+    "label": "Progress",
+    "type": "number",
+    "unit": "%"
+   },
+   {
+    "key": "finished",
+    "label": "Finished",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "project": "Cable cardigan",
+    "type": "Sweater",
+    "progress": 45,
+    "finished": false
+   },
+   {
+    "id": "s2",
+    "project": "Wool socks",
+    "type": "Socks",
+    "progress": 80,
+    "finished": false
+   },
+   {
+    "id": "s3",
+    "project": "Beanie",
+    "type": "Hat",
+    "progress": 100,
+    "finished": true
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/projects"
+     },
+     "by": "type",
+     "field": "progress"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "project",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/projects"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "type": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/project"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Project is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/projects",
+         "top": true,
+         "item": {
+          "project": {
+           "@path": "/draft/project"
+          },
+          "type": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/type"
+            }
+           }
+          },
+          "progress": {
+           "@path": "/draft/progress"
+          },
+          "finished": {
+           "@path": "/draft/finished"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/projects",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "project": {
+           "@path": "/draft/project"
+          },
+          "type": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/type"
+            }
+           }
+          },
+          "progress": {
+           "@path": "/draft/progress"
+          },
+          "finished": {
+           "@path": "/draft/finished"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Project saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🧶 Knitting Projects\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "project"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "projects": {
+     "text": "project"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "7897e0b680f1a0e2"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "project": "",
+    "type": [
+     "Sweater"
+    ],
+    "progress": 0,
+    "finished": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "project"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

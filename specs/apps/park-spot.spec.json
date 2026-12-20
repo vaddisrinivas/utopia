@@ -1,0 +1,467 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "park-spot",
+  "name": "Park Spot",
+  "icon": "parking",
+  "color": "#2a62c0",
+  "category": "Travel",
+  "desc": "Remember where you parked.",
+  "item": "spot",
+  "items": "spots",
+  "fields": [
+   {
+    "key": "name",
+    "label": "Name",
+    "type": "text"
+   },
+   {
+    "key": "where",
+    "label": "Where",
+    "type": "text"
+   },
+   {
+    "key": "until",
+    "label": "Until",
+    "type": "date"
+   },
+   {
+    "key": "paid",
+    "label": "Paid",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "name": "Mall garage",
+    "where": "P2 B14",
+    "until": "2026-12-01",
+    "paid": true
+   },
+   {
+    "id": "s2",
+    "name": "Airport",
+    "where": "Lot C 211",
+    "until": "2026-12-08",
+    "paid": true
+   },
+   {
+    "id": "s3",
+    "name": "Street",
+    "where": "Elm St",
+    "until": "2026-12-02",
+    "paid": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "until",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/spots"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "here": [
+    {
+     "native": "location",
+     "into": "/draft/place"
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "map": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/lat"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "No place saved for this one"
+      }
+     ],
+     "else": [
+      {
+       "native": "openUrl",
+       "args": {
+        "@call": "formatString",
+        "args": {
+         "value": "https://maps.google.com/?q=${/$event/lat},${/$event/lng}"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🅿️ ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Place is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/spots",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "where": {
+           "@path": "/draft/where"
+          },
+          "until": {
+           "@path": "/draft/until"
+          },
+          "paid": {
+           "@path": "/draft/paid"
+          },
+          "place": {
+           "@path": "/draft/place"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/spots",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "where": {
+           "@path": "/draft/where"
+          },
+          "until": {
+           "@path": "/draft/until"
+          },
+          "paid": {
+           "@path": "/draft/paid"
+          },
+          "place": {
+           "@path": "/draft/place"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/until"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🅿️ ${/draft/name}"
+           }
+          },
+          "body": "Park Spot reminder",
+          "at": {
+           "@path": "/draft/until"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Spot saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🅿️ Park Spot\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/until",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_here",
+     "component": "Button",
+     "child": "f_here_t",
+     "action": {
+      "event": {
+       "name": "here"
+      }
+     }
+    },
+    {
+     "id": "f_here_t",
+     "component": "Text",
+     "text": "📍 Use my location"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/name"
+        },
+        "at": {
+         "@path": "/draft/until"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_here",
+     "component": "Button",
+     "child": "f_here_t",
+     "action": {
+      "event": {
+       "name": "here"
+      }
+     }
+    },
+    {
+     "id": "f_map",
+     "component": "Button",
+     "child": "f_map_t",
+     "action": {
+      "event": {
+       "name": "map",
+       "context": {
+        "lat": {
+         "@path": "/draft/place/lat"
+        },
+        "lng": {
+         "@path": "/draft/place/lng"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    },
+    {
+     "id": "f_here_t",
+     "component": "Text",
+     "text": "📍 Use my location"
+    },
+    {
+     "id": "f_map_t",
+     "component": "Text",
+     "text": "🗺 Open in maps"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "spots": {
+     "text": "name",
+     "date": "until"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "0486bf5fe7f54e95"
+   }
+  },
+  "permissions": [
+   "location",
+   "web",
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "name": "",
+    "where": "",
+    "until": "",
+    "paid": false,
+    "place": "",
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "until"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

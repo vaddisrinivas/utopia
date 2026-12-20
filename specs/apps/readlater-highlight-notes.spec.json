@@ -1,0 +1,221 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "studio",
+  "id": "readlater-highlight-notes",
+  "name": "Highlights",
+  "icon": "palette-swatch-outline",
+  "color": "#eab308",
+  "category": "Tools",
+  "desc": "Keep highlighted passages from reading.",
+  "item": "highlight",
+  "items": "highlights",
+  "fields": [
+   {
+    "key": "quote",
+    "label": "Quote",
+    "type": "text"
+   },
+   {
+    "key": "source",
+    "label": "Source",
+    "type": "text"
+   },
+   {
+    "key": "note",
+    "label": "Note",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "quote": "Start small",
+    "source": "Habits",
+    "note": "Try it"
+   },
+   {
+    "id": "s2",
+    "quote": "Less is more",
+    "source": "Design",
+    "note": "Use"
+   },
+   {
+    "id": "s3",
+    "quote": "Ship early",
+    "source": "Startups",
+    "note": "Remember"
+   }
+  ],
+  "omit": [
+   "lock",
+   "ai",
+   "remind",
+   "digest",
+   "bg"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "quote",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/highlights"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/note",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/note"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/note"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🖍️ Highlights\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "quote"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate note"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate note"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "962839e328045d3b"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf",
+   "add_by_voice",
+   "speak_add"
+  ],
+  "data": {
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "quote"
+    ],
+    "said": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

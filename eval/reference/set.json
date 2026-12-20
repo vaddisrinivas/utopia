@@ -1,0 +1,306 @@
+{
+ "version": 1,
+ "seed": 28,
+ "items": [
+  {
+   "id": "kidchef-shopping",
+   "example": "benchwarmer-trades",
+   "prompt": "Make this app: Ingredient shopping list for kids' recipes."
+  },
+  {
+   "id": "goal-vision-board",
+   "example": "focus-break-timer",
+   "prompt": "Make this app: Collect dreams with why and target month."
+  },
+  {
+   "id": "agents-studio",
+   "example": "client-jobs",
+   "prompt": "Make this app: Define your own agents: goal, what each may touch, how often it runs."
+  },
+  {
+   "id": "waiting-on",
+   "example": "focus-distraction-log",
+   "prompt": "Make this app: Things other people owe you, so nothing slips."
+  },
+  {
+   "id": "bill-calendar",
+   "example": "action-items",
+   "prompt": "Make this app: See which household bills fall due when."
+  },
+  {
+   "id": "world-placements",
+   "example": "benchwarmer-trades",
+   "prompt": "Make this app: Objects you placed in real rooms."
+  },
+  {
+   "id": "action-items",
+   "example": "onboarding-list",
+   "prompt": "Make this app: Who owes what after meetings, with deadlines."
+  },
+  {
+   "id": "healthy-groceries",
+   "example": "onboarding-list",
+   "prompt": "Make this app: Shopping list for nourishing food."
+  },
+  {
+   "id": "snack-schedule",
+   "example": "grinder-dial",
+   "prompt": "Make this app: Who brings team snacks each game."
+  },
+  {
+   "id": "standup-async-updates",
+   "example": "focus-distraction-log",
+   "prompt": "Make this app: Post written async updates for remote teams."
+  },
+  {
+   "id": "draw-gallery",
+   "example": "automations-shared",
+   "prompt": "Make this app: One of each drawing block: SVG, Vega-Lite chart, Skia, Rive, animation and picture export."
+  },
+  {
+   "id": "hearth-birthday-party",
+   "example": "action-items",
+   "prompt": "Make this app: Plan a kid's birthday party."
+  },
+  {
+   "id": "benchwarmer-picks",
+   "example": "benchwarmer-trades",
+   "prompt": "Make this app: Fantasy league lineup notes and weekly picks."
+  },
+  {
+   "id": "project-risks",
+   "example": "focus-distraction-log",
+   "prompt": "Make this app: Risks to a project with likelihood and a mitigation."
+  },
+  {
+   "id": "ar-sports-ai",
+   "example": "group-plan",
+   "prompt": "Make this app: Ask for three tips from your own scores."
+  },
+  {
+   "id": "trip-packing",
+   "example": "benchwarmer-trades",
+   "prompt": "Make this app: Pack the right things for every trip."
+  },
+  {
+   "id": "world-haptics",
+   "example": "benchwarmer-trades",
+   "prompt": "Make this app: Haptic patterns you can feel."
+  },
+  {
+   "id": "onboarding-list",
+   "example": "action-items",
+   "prompt": "Make this app: First-week checklist for new hires or clients."
+  },
+  {
+   "id": "sheet-music",
+   "example": "painting-projects",
+   "prompt": "Make this app: Scores in your library and where to find them."
+  },
+  {
+   "id": "tech-reading",
+   "example": "painting-projects",
+   "prompt": "Make this app: Articles and papers to read later."
+  },
+  {
+   "id": "emergency-kit",
+   "example": "benchwarmer-trades",
+   "prompt": "Make this app: Stock the grab-bag for power cuts or storms."
+  },
+  {
+   "id": "idea-inbox",
+   "example": "focus-distraction-log",
+   "prompt": "Make this app: Capture business and side-project ideas before they vanish."
+  },
+  {
+   "id": "feature-votes",
+   "example": "automations-ai",
+   "prompt": "Make this app: Vote on what Utopia builds next. Votes are your data: they sync between your devices and feed the public roadmap page."
+  },
+  {
+   "id": "repair-jobs",
+   "example": "focus-distraction-log",
+   "prompt": "Make this app: Track customer repair jobs in a small shop."
+  },
+  {
+   "id": "world-toys",
+   "example": "benchwarmer-trades",
+   "prompt": "Make this app: Physics toys: bounce, stack, fling."
+  },
+  {
+   "id": "saved-spots",
+   "example": "benchwarmer-trades",
+   "prompt": "Make this app: Places you want to remember with notes."
+  },
+  {
+   "id": "energy-meter",
+   "example": "home-stock",
+   "prompt": "Make this app: Weekly meter readings for home power use."
+  },
+  {
+   "id": "flight-watch",
+   "example": "benchwarmer-trades",
+   "prompt": "Make this app: Flights booked with times and gates."
+  },
+  {
+   "id": "yoga-pose-library",
+   "example": "free-throws",
+   "prompt": "Make this app: Collect favorite poses with hold times and notes."
+  },
+  {
+   "id": "tabletop-score-sheet",
+   "example": "group-plan",
+   "prompt": "Make this app: Keep running scores for a game night."
+  },
+  {
+   "id": "followup-waiting-on",
+   "example": "focus-distraction-log",
+   "prompt": "Make this app: List things waiting on others with ask date."
+  },
+  {
+   "id": "pixelpile-achievements",
+   "example": "benchwarmer-trades",
+   "prompt": "Make this app: Track achievements and completion percentage."
+  },
+  {
+   "id": "standup-kudos-wall",
+   "example": "focus-distraction-log",
+   "prompt": "Make this app: Give shout-outs to teammates."
+  },
+  {
+   "id": "nap-log",
+   "example": "eye-rests",
+   "prompt": "Make this app: Track naps and how they affect your night."
+  },
+  {
+   "id": "house-meeting",
+   "example": "home-stock",
+   "prompt": "Make this app: Agenda and decisions for housemate meetings."
+  },
+  {
+   "id": "earbud-commute",
+   "example": "tabletop-score-sheet",
+   "prompt": "Make this app: Match episodes to your commute length."
+  },
+  {
+   "id": "promo-cal",
+   "example": "trip-split",
+   "prompt": "Make this app: Sales and promo events to plan buys around."
+  },
+  {
+   "id": "todo-daily-focus",
+   "example": "focus-distraction-log",
+   "prompt": "Make this app: Pick three tasks that matter today and tick them off."
+  },
+  {
+   "id": "poetry-drafts",
+   "example": "painting-projects",
+   "prompt": "Make this app: Poems in progress and their stage."
+  },
+  {
+   "id": "hackathon-teams",
+   "example": "focus-distraction-log",
+   "prompt": "Make this app: Register teams and track their project status."
+  },
+  {
+   "id": "seat-notes",
+   "example": "benchwarmer-trades",
+   "prompt": "Make this app: Favorite seats and airline quirks."
+  },
+  {
+   "id": "live-hub-ai",
+   "example": "feature-votes",
+   "prompt": "Make this app: Ask what you missed in the chat; it answers from the messages."
+  },
+  {
+   "id": "solar-output",
+   "example": "home-stock",
+   "prompt": "Make this app: Daily kWh produced by your panels."
+  },
+  {
+   "id": "tournament-bracket",
+   "example": "benchwarmer-trades",
+   "prompt": "Make this app: Track matches and winners in a tournament."
+  },
+  {
+   "id": "gratitude-notes",
+   "example": "eye-rests",
+   "prompt": "Make this app: Write down things you are thankful for."
+  },
+  {
+   "id": "baby-sleep-nap",
+   "example": "benchwarmer-trades",
+   "prompt": "Make this app: Log baby naps and night sleep."
+  },
+  {
+   "id": "pta-agenda",
+   "example": "benchwarmer-trades",
+   "prompt": "Make this app: Agenda items for school parent meetings."
+  },
+  {
+   "id": "fitness-shared",
+   "example": "fitness-glance",
+   "prompt": "Make this app: A live weekly challenge with friends: invite them, post your week, watch the board move."
+  },
+  {
+   "id": "home-repairs",
+   "example": "home-stock",
+   "prompt": "Make this app: Keep a running list of fixes around the house."
+  },
+  {
+   "id": "preg-hospital-bag",
+   "example": "benchwarmer-trades",
+   "prompt": "Make this app: Pack the hospital bag before the big day."
+  },
+  {
+   "id": "meeting-one-on-ones",
+   "example": "focus-distraction-log",
+   "prompt": "Make this app: Notes and topics for recurring 1:1s."
+  },
+  {
+   "id": "todo-weekly-reset",
+   "example": "focus-distraction-log",
+   "prompt": "Make this app: Recurring weekly chores and resets with day tags."
+  },
+  {
+   "id": "pagepulse-quotes",
+   "example": "painting-projects",
+   "prompt": "Make this app: Keep favourite passages from books with page numbers."
+  },
+  {
+   "id": "food-ai",
+   "example": "food-shared",
+   "prompt": "Make this app: Say or snap what you ate; it logs the calories and macros. Ask what to eat next."
+  },
+  {
+   "id": "solar-system",
+   "example": "benchwarmer-trades",
+   "prompt": "Make this app: The planets as spheres you can orbit."
+  },
+  {
+   "id": "basket-bounce",
+   "example": "benchwarmer-trades",
+   "prompt": "Make this app: Slide the basket to catch what falls; three misses end the run."
+  },
+  {
+   "id": "spatial-mix",
+   "example": "benchwarmer-trades",
+   "prompt": "Make this app: Place each sound in 3D space around the listener."
+  },
+  {
+   "id": "rowing-sessions",
+   "example": "free-throws",
+   "prompt": "Make this app: Erg and water row sessions."
+  },
+  {
+   "id": "stitch-patterns",
+   "example": "painting-projects",
+   "prompt": "Make this app: Stitches and patterns worth reusing."
+  },
+  {
+   "id": "care-circle",
+   "example": "trip-split",
+   "prompt": "Make this app: One shared list for a person you look after: check-ins, medication doses and who covers which day."
+  }
+ ]
+}

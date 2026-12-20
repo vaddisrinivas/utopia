@@ -1,0 +1,487 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "audiobooks",
+  "name": "Audiobooks",
+  "icon": "headphones",
+  "color": "#fb5607",
+  "category": "Fun",
+  "desc": "Audiobooks, hours and narrator.",
+  "item": "audiobook",
+  "items": "audiobooks",
+  "fields": [
+   {
+    "key": "title",
+    "label": "Title",
+    "type": "text"
+   },
+   {
+    "key": "hours",
+    "label": "Hours",
+    "type": "number",
+    "unit": "h"
+   },
+   {
+    "key": "status",
+    "label": "Status",
+    "type": "text"
+   },
+   {
+    "key": "credit",
+    "label": "Credit",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "title": "Project Hail Mary",
+    "hours": 16,
+    "status": "Finished",
+    "credit": true
+   },
+   {
+    "id": "s2",
+    "title": "Sapiens",
+    "hours": 15,
+    "status": "Listening",
+    "credit": true
+   },
+   {
+    "id": "s3",
+    "title": "Educated",
+    "hours": 12,
+    "status": "Queued",
+    "credit": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/audiobooks"
+     },
+     "by": "status",
+     "field": "hours"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "title",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/audiobooks"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "status": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "scan": [
+    {
+     "native": "scan",
+     "into": "/draft/code"
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "native": "fetch",
+     "args": {
+      "url": {
+       "@call": "formatString",
+       "args": {
+        "value": "https://openlibrary.org/isbn/${/draft/code}.json"
+       }
+      }
+     },
+     "into": "/ui/found"
+    },
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/title"
+          }
+         }
+        },
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/found/title"
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "set": "/draft/title",
+       "to": {
+        "@path": "/ui/found/title"
+       }
+      },
+      {
+       "toast": {
+        "@call": "formatString",
+        "args": {
+         "value": "Found ${/ui/found/title}"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "look": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/code"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Scan a code first"
+      }
+     ],
+     "else": [
+      {
+       "native": "openUrl",
+       "args": {
+        "@call": "formatString",
+        "args": {
+         "value": "https://www.google.com/search?q=${/$event/code}"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/title"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Title is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/audiobooks",
+         "top": true,
+         "item": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "hours": {
+           "@path": "/draft/hours"
+          },
+          "status": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/status"
+            }
+           }
+          },
+          "credit": {
+           "@path": "/draft/credit"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "code": {
+           "@path": "/draft/code"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/audiobooks",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "hours": {
+           "@path": "/draft/hours"
+          },
+          "status": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/status"
+            }
+           }
+          },
+          "credit": {
+           "@path": "/draft/credit"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "code": {
+           "@path": "/draft/code"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Audiobook saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🎧 Audiobooks\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "title"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_scan",
+     "component": "Button",
+     "child": "f_scan_t",
+     "action": {
+      "event": {
+       "name": "scan"
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_scan_t",
+     "component": "Text",
+     "text": "🔳 Scan barcode / QR"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_scan",
+     "component": "Button",
+     "child": "f_scan_t",
+     "action": {
+      "event": {
+       "name": "scan"
+      }
+     }
+    },
+    {
+     "id": "f_look",
+     "component": "Button",
+     "child": "f_look_t",
+     "action": {
+      "event": {
+       "name": "look",
+       "context": {
+        "code": {
+         "@path": "/draft/code"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_scan_t",
+     "component": "Text",
+     "text": "🔳 Scan barcode / QR"
+    },
+    {
+     "id": "f_look_t",
+     "component": "Text",
+     "text": "🔎 Look up code"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ]
+  },
+  "top": {
+   "hosts": [
+    "openlibrary.org"
+   ],
+   "accepts": {
+    "audiobooks": {
+     "text": "title"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "12957466ca72a277"
+   }
+  },
+  "permissions": [
+   "camera",
+   "web"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "title": "",
+    "hours": 1,
+    "status": [
+     "Queued"
+    ],
+    "credit": false,
+    "photo": "",
+    "code": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "title"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

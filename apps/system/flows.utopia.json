@@ -81,7 +81,7 @@
             "child": "appHead",
             "action": {"event": {"name": "open", "context": {"id": {"@path": "id"}, "section": "permissions"}}}
           },
-          {"id": "appHead", "component": "Row", "align": "center", "children": ["appTile", "appText", "appGo"]},
+          {"id": "appHead", "component": "Row", "align": "stretch", "children": ["appTile", "appText", "appGo"]},
           {
             "id": "appTile",
             "component": "Avatar",

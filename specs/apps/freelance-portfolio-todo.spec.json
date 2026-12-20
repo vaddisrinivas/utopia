@@ -1,0 +1,349 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "freelance-portfolio-todo",
+  "name": "Portfolio Work",
+  "icon": "image-frame",
+  "color": "#f43f5e",
+  "category": "Work",
+  "desc": "Plan case studies to add to your portfolio.",
+  "item": "piece",
+  "items": "pieces",
+  "fields": [
+   {
+    "key": "piece",
+    "label": "Piece",
+    "type": "text"
+   },
+   {
+    "key": "due",
+    "label": "Due",
+    "type": "date"
+   },
+   {
+    "key": "done",
+    "label": "Done",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "piece": "Nova rebrand",
+    "due": "2026-12-10",
+    "done": false
+   },
+   {
+    "id": "s2",
+    "piece": "Acme app",
+    "due": "2026-12-17",
+    "done": false
+   },
+   {
+    "id": "s3",
+    "piece": "Poster series",
+    "due": "2026-12-05",
+    "done": true
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "due",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/pieces"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🖼️ ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/piece"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Case study is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/pieces",
+         "top": true,
+         "item": {
+          "piece": {
+           "@path": "/draft/piece"
+          },
+          "due": {
+           "@path": "/draft/due"
+          },
+          "done": {
+           "@path": "/draft/done"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/pieces",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "piece": {
+           "@path": "/draft/piece"
+          },
+          "due": {
+           "@path": "/draft/due"
+          },
+          "done": {
+           "@path": "/draft/done"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/due"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🖼️ ${/draft/piece}"
+           }
+          },
+          "body": "Portfolio Work reminder",
+          "at": {
+           "@path": "/draft/due"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Piece saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🖼️ Portfolio Work\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "piece"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/due",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/piece"
+        },
+        "at": {
+         "@path": "/draft/due"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "pieces": {
+     "text": "piece",
+     "date": "due"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "6833c53f4518ef0f"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "piece": "",
+    "due": "",
+    "done": false,
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "due"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

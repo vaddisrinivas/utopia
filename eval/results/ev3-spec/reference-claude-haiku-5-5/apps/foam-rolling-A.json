@@ -1,0 +1,2393 @@
+{
+ "name": "Foam Roll Log",
+ "description": "Log foam rolling sessions for tight muscles after training.",
+ "utopia": {
+  "v": 1,
+  "id": "foam-roll-log",
+  "icon": "run",
+  "color": "#e76f51",
+  "category": "Fitness",
+  "permissions": [
+   "share",
+   "notify",
+   "calendar",
+   "biometrics",
+   "ai",
+   "microphone"
+  ],
+  "computed": {
+   "/view/sortBy": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/sort"
+       }
+      }
+     },
+     "then": "date",
+     "else": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@path": "/ui/sort"
+       }
+      }
+     }
+    }
+   },
+   "/view/desc": {
+    "@call": "or",
+    "args": {
+     "values": [
+      {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/view/sortBy"
+        },
+        "b": "date"
+       }
+      },
+      {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/view/sortBy"
+        },
+        "b": "minutes"
+       }
+      }
+     ]
+    }
+   },
+   "/view/list": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/view/sortBy"
+       },
+       "b": "_manual"
+      }
+     },
+     "then": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/view/base"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "tightness": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     },
+     "else": {
+      "@call": "sort",
+      "args": {
+       "by": {
+        "@path": "/view/sortBy"
+       },
+       "desc": {
+        "@path": "/view/desc"
+       },
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/view/base"
+         },
+         "search": {
+          "@path": "/ui/q"
+         },
+         "where": {
+          "tightness": {
+           "@path": "/ui/f/0"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/s/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/foam roll sessions"
+     }
+    }
+   },
+   "/view/base": {
+    "@path": "/foam roll sessions"
+   },
+   "/view/s/done": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/foam roll sessions"
+     },
+     "where": {
+      "afterTraining": true
+     }
+    }
+   },
+   "/view/s/total": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@path": "/foam roll sessions"
+       },
+       "field": "minutes"
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/s/avg": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "avg",
+      "args": {
+       "list": {
+        "@path": "/foam roll sessions"
+       },
+       "field": "minutes"
+      }
+     },
+     "digits": 1
+    }
+   },
+   "/view/trend": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/foam roll sessions"
+     },
+     "date": "date",
+     "days": 14,
+     "field": "minutes"
+    }
+   },
+   "/view/s/week": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/foam roll sessions"
+     },
+     "above": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": -7
+       }
+      }
+     }
+    }
+   },
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/foam roll sessions"
+     },
+     "by": "tightness",
+     "field": "minutes"
+    }
+   },
+   "/view/s/pct": {
+    "@call": "percent",
+    "args": {
+     "value": {
+      "@path": "/view/s/done"
+     },
+     "total": {
+      "@path": "/view/s/count"
+     }
+    }
+   },
+   "/view/s/dow": {
+    "@call": "weekday",
+    "args": {
+     "date": {
+      "@call": "today",
+      "args": {}
+     }
+    }
+   },
+   "/view/day": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/foam roll sessions"
+     },
+     "where": {
+      "date": {
+       "@path": "/ui/day"
+      }
+     }
+    }
+   },
+   "/view/history": {
+    "@call": "itemHistory",
+    "args": {
+     "list": "foam roll sessions",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    }
+   },
+   "/view/locked": {
+    "@call": "and",
+    "args": {
+     "values": [
+      {
+       "@path": "/settings/lock"
+      },
+      {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/ui/open"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "/view/ai_names": {
+    "@call": "join",
+    "args": {
+     "list": {
+      "@call": "pluck",
+      "args": {
+       "list": {
+        "@path": "/view/list"
+       },
+       "field": "title"
+      }
+     },
+     "sep": ", "
+    }
+   },
+   "/view/md": {
+    "@call": "concat",
+    "args": {
+     "values": [
+      "# Foam Roll Log\n\n- ",
+      {
+       "@call": "join",
+       "args": {
+        "list": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@path": "/view/list"
+          },
+          "field": "title"
+         }
+        },
+        "sep": "\n- "
+       }
+      }
+     ]
+    }
+   }
+  },
+  "actions": {
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "set": "/draft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "edit": [
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/draft",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/foam roll sessions"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/title"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Muscle group is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/foam roll sessions",
+         "top": true,
+         "item": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "minutes": {
+           "@path": "/draft/minutes"
+          },
+          "tightness": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/tightness"
+            }
+           }
+          },
+          "afterTraining": {
+           "@path": "/draft/afterTraining"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/foam roll sessions",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "minutes": {
+           "@path": "/draft/minutes"
+          },
+          "tightness": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/tightness"
+            }
+           }
+          },
+          "afterTraining": {
+           "@path": "/draft/afterTraining"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "call": "after_save"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Foam roll session saved"
+      }
+     ]
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/foam roll sessions",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Foam roll session deleted"
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "delete_row": [
+    {
+     "remove": "/foam roll sessions",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": "Foam roll session deleted"
+    }
+   ],
+   "dup": [
+    {
+     "add": "/foam roll sessions",
+     "top": true,
+     "item": {
+      "title": {
+       "@path": "/$event/title"
+      },
+      "date": {
+       "@path": "/$event/date"
+      },
+      "minutes": {
+       "@path": "/$event/minutes"
+      },
+      "tightness": {
+       "@path": "/$event/tightness"
+      },
+      "afterTraining": {
+       "@path": "/$event/afterTraining"
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "toast": "Foam roll session copied"
+    }
+   ],
+   "toggle": [
+    {
+     "patch": "/foam roll sessions",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "afterTraining": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/$event/v"
+        }
+       }
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "Foam Roll Log\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "title"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "quick": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/quick"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Type what to add"
+      }
+     ],
+     "else": [
+      {
+       "add": "/foam roll sessions",
+       "top": true,
+       "item": {
+        "@call": "parseText",
+        "args": {
+         "text": {
+          "@path": "/ui/quick"
+         },
+         "fields": [
+          "title",
+          "date"
+         ]
+        }
+       }
+      },
+      {
+       "set": "/ui/quick",
+       "to": ""
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "toast": "Foam roll session added"
+      }
+     ]
+    }
+   ],
+   "row_add": [
+    {
+     "add": "/foam roll sessions",
+     "top": true,
+     "item": {
+      "title": "New foam roll session",
+      "date": "",
+      "minutes": 0,
+      "tightness": "Low",
+      "afterTraining": false
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "move_up": [
+    {
+     "move": "/foam roll sessions",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "by": -1
+    }
+   ],
+   "move_down": [
+    {
+     "move": "/foam roll sessions",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "by": 1
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "Foam Roll Log: ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "unlock": [
+    {
+     "native": "unlock",
+     "into": "/ui/open"
+    }
+   ],
+   "ai_summary": [
+    {
+     "ask": {
+      "@call": "formatString",
+      "args": {
+       "value": "In three short lines summarize my foam roll sessions: ${/view/ai_names}"
+      }
+     },
+     "into": "/ui/ai"
+    }
+   ],
+   "ai_next_do": [
+    {
+     "ask": {
+      "@call": "formatString",
+      "args": {
+       "value": "From these foam roll sessions what should I do next, and why? One short paragraph. ${/view/ai_names}"
+      }
+     },
+     "into": "/ui/ai"
+    }
+   ],
+   "live": [
+    {
+     "native": "invite"
+    }
+   ],
+   "send_file": [
+    {
+     "native": "shareFile",
+     "args": {
+      "name": "foam-roll-log.md",
+      "text": {
+       "@path": "/view/md"
+      },
+      "mime": "text/markdown"
+     }
+    }
+   ],
+   "print": [
+    {
+     "native": "print",
+     "args": {
+      "title": "Foam Roll Log",
+      "text": {
+       "@path": "/view/md"
+      }
+     }
+    }
+   ],
+   "pdf": [
+    {
+     "native": "pdf",
+     "args": {
+      "title": "Foam Roll Log",
+      "text": {
+       "@path": "/view/md"
+      }
+     }
+    }
+   ],
+   "add_by_voice": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/text"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Say what to add"
+      }
+     ],
+     "else": [
+      {
+       "add": "/foam roll sessions",
+       "top": true,
+       "item": {
+        "title": {
+         "@path": "/$event/text"
+        }
+       }
+      },
+      {
+       "native": "haptic"
+      }
+     ]
+    }
+   ],
+   "speak_add": [
+    {
+     "native": "dictate",
+     "into": "/ui/said"
+    },
+    {
+     "call": "add_by_voice",
+     "args": {
+      "text": {
+       "@path": "/ui/said"
+      }
+     }
+    }
+   ],
+   "after_save": [
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/remind"
+        },
+        {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@call": "daysBetween",
+           "args": {
+            "from": {
+             "@call": "today",
+             "args": {}
+            },
+            "to": {
+             "@path": "/draft/date"
+            }
+           }
+          },
+          "b": 0
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "native": "notify",
+       "args": {
+        "id": {
+         "@call": "formatString",
+         "args": {
+          "value": "foam-roll-log-${/draft/title}"
+         }
+        },
+        "title": {
+         "@call": "formatString",
+         "args": {
+          "value": "Foam Roll Log: ${/draft/title}"
+         }
+        },
+        "body": "Foam Roll Log reminder",
+        "at": {
+         "@path": "/draft/date"
+        }
+       }
+      },
+      {
+       "toast": "Reminder set"
+      }
+     ]
+    }
+   ]
+  },
+  "lists": {
+   "foam roll sessions": {
+    "title": "text",
+    "date": "date",
+    "minutes": "number",
+    "tightness": "choice",
+    "afterTraining": "bool"
+   }
+  },
+  "widget": [
+   {
+    "label": "Foam roll sessions",
+    "value": "/view/s/count"
+   },
+   {
+    "label": "After training",
+    "value": "/view/s/done",
+    "of": "/view/s/count"
+   },
+   {
+    "label": "Total Duration",
+    "value": "/view/s/total",
+    "unit": "min"
+   }
+  ],
+  "contributes": {
+   "widget": [
+    {
+     "kind": "list",
+     "label": "Foam roll sessions",
+     "value": "/view/list",
+     "field": "title",
+     "max": 5
+    },
+    {
+     "label": "Foam roll sessions",
+     "value": "/view/s/count"
+    },
+    {
+     "label": "After training",
+     "value": "/view/s/done",
+     "of": "/view/s/count"
+    },
+    {
+     "label": "Total Duration",
+     "value": "/view/s/total",
+     "unit": "min"
+    }
+   ],
+   "home": {
+    "title": "Foam Roll Log",
+    "lines": [
+     {
+      "label": "Foam roll sessions",
+      "value": "/view/s/count"
+     },
+     {
+      "label": "Total Duration",
+      "value": "/view/s/total"
+     }
+    ]
+   },
+   "shortcuts": [
+    {
+     "label": "New foam roll session",
+     "action": "add_by_voice",
+     "phrase": "add a foam roll session"
+    }
+   ]
+  },
+  "accepts": {
+   "foam roll sessions": {
+    "text": "title",
+    "date": "date"
+   }
+  },
+  "keys": {
+   "n": {
+    "action": "new",
+    "label": "New foam roll session"
+   },
+   "s": {
+    "action": "share",
+    "label": "Share the list"
+   }
+  },
+  "settings": [
+   {
+    "label": "Ask for Face ID or fingerprint",
+    "type": "switch",
+    "path": "/settings/lock",
+    "default": false
+   }
+  ]
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "foam roll sessions": [
+      {
+       "id": "s1",
+       "title": "Quads",
+       "date": "2024-05-06",
+       "minutes": 10,
+       "tightness": "High",
+       "afterTraining": true
+      },
+      {
+       "id": "s2",
+       "title": "Calves",
+       "date": "2024-05-08",
+       "minutes": 5,
+       "tightness": "Medium",
+       "afterTraining": true
+      },
+      {
+       "id": "s3",
+       "title": "Upper back",
+       "date": "2024-05-11",
+       "minutes": 8,
+       "tightness": "Low",
+       "afterTraining": false
+      }
+     ],
+     "columns": [
+      {
+       "name": "Low",
+       "label": "Low",
+       "value": "Low"
+      },
+      {
+       "name": "Medium",
+       "label": "Medium",
+       "value": "Medium"
+      },
+      {
+       "name": "High",
+       "label": "High",
+       "value": "High"
+      }
+     ],
+     "draft": {
+      "title": "",
+      "date": "",
+      "minutes": 0,
+      "tightness": [
+       "Low"
+      ],
+      "afterTraining": false,
+      "remind": false
+     },
+     "ui": {
+      "q": "",
+      "editing": "",
+      "f": [
+       ""
+      ],
+      "sort": [
+       "date"
+      ],
+      "quick": "",
+      "day": "",
+      "added": "",
+      "open": false,
+      "ai": "",
+      "said": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "lock_row",
+       "stats",
+       "quick_row",
+       "tabs"
+      ]
+     },
+     {
+      "id": "tabs",
+      "component": "Tabs",
+      "tabs": [
+       {
+        "title": "Foam roll sessions",
+        "child": "t_list"
+       },
+       {
+        "title": "Board",
+        "child": "t_board"
+       },
+       {
+        "title": "Calendar",
+        "child": "t_cal"
+       },
+       {
+        "title": "Table",
+        "child": "t_tbl"
+       },
+       {
+        "title": "Order",
+        "child": "t_arr"
+       },
+       {
+        "title": "Chart",
+        "child": "vega_c"
+       },
+       {
+        "title": "Stats",
+        "child": "t_stats"
+       },
+       {
+        "title": "More",
+        "child": "t_more"
+       }
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "title",
+       "share",
+       "add"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Foam Roll Log",
+      "weight": 1
+     },
+     {
+      "id": "share",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "share_i",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      },
+      "@accessibility": {
+       "label": "Share foam roll sessions"
+      }
+     },
+     {
+      "id": "share_i",
+      "component": "Icon",
+      "name": "share-variant-outline"
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "variant": "primary",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      }
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+ Foam roll session"
+     },
+     {
+      "id": "t_list",
+      "component": "Column",
+      "children": [
+       "search",
+       "filters",
+       "sorts",
+       "list",
+       "empty"
+      ],
+      "visible": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/view/locked"
+        }
+       }
+      }
+     },
+     {
+      "id": "search",
+      "component": "TextField",
+      "label": "Search",
+      "placeholder": "Find foam roll sessions…",
+      "value": {
+       "@path": "/ui/q"
+      }
+     },
+     {
+      "id": "filters",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/ui/f"
+      },
+      "options": [
+       {
+        "label": "All",
+        "value": ""
+       },
+       {
+        "label": "Low",
+        "value": "Low"
+       },
+       {
+        "label": "Medium",
+        "value": "Medium"
+       },
+       {
+        "label": "High",
+        "value": "High"
+       }
+      ]
+     },
+     {
+      "id": "sorts",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "label": "Sort by",
+      "value": {
+       "@path": "/ui/sort"
+      },
+      "options": [
+       {
+        "label": "Muscle group",
+        "value": "title"
+       },
+       {
+        "label": "Date",
+        "value": "date"
+       },
+       {
+        "label": "Duration",
+        "value": "minutes"
+       },
+       {
+        "label": "Tightness before",
+        "value": "tightness"
+       },
+       {
+        "label": "Manual",
+        "value": "_manual"
+       }
+      ]
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "title": "title",
+       "meta": [
+        "date",
+        "minutes",
+        "tightness"
+       ]
+      },
+      "primary": {
+       "label": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@path": "afterTraining"
+         },
+         "then": "Reopen",
+         "else": "Done"
+        }
+       },
+       "action": {
+        "event": {
+         "name": "toggle",
+         "context": {
+          "id": {
+           "@path": "id"
+          },
+          "v": {
+           "@path": "afterTraining"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "a11y": "Edit foam roll session",
+        "action": {
+         "event": {
+          "name": "edit",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Duplicate",
+        "action": {
+         "event": {
+          "name": "dup",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "title": {
+            "@path": "title"
+           },
+           "date": {
+            "@path": "date"
+           },
+           "minutes": {
+            "@path": "minutes"
+           },
+           "tightness": {
+            "@path": "tightness"
+           },
+           "afterTraining": {
+            "@path": "afterTraining"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Delete",
+        "danger": true,
+        "a11y": "Delete foam roll session",
+        "action": {
+         "event": {
+          "name": "delete_row",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/foam roll sessions"
+          }
+         }
+        },
+        "then": "Nothing here yet. Tap + Foam roll session to add one.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/list"
+            }
+           }
+          },
+          "then": "No matches.",
+          "else": ""
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "tip",
+      "component": "Text",
+      "variant": "caption"
+     },
+     {
+      "id": "quick_row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "quick_f",
+       "quick_go"
+      ]
+     },
+     {
+      "id": "quick_f",
+      "component": "TextField",
+      "label": "Quick add",
+      "placeholder": "e.g. Quads tomorrow",
+      "value": {
+       "@path": "/ui/quick"
+      },
+      "weight": 1
+     },
+     {
+      "id": "quick_go",
+      "component": "Button",
+      "child": "quick_go_t",
+      "action": {
+       "event": {
+        "name": "quick"
+       }
+      }
+     },
+     {
+      "id": "quick_go_t",
+      "component": "Text",
+      "text": "Add"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_count",
+       "st_done",
+       "st_total"
+      ]
+     },
+     {
+      "id": "st_count",
+      "component": "Stat",
+      "label": "Foam roll sessions",
+      "value": {
+       "@path": "/view/s/count"
+      }
+     },
+     {
+      "id": "st_done",
+      "component": "Stat",
+      "label": "After training",
+      "value": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/s/done}/${/view/s/count}"
+       }
+      }
+     },
+     {
+      "id": "st_total",
+      "component": "Stat",
+      "label": "Total Duration",
+      "value": {
+       "@path": "/view/s/total"
+      },
+      "caption": "min"
+     },
+     {
+      "id": "t_stats",
+      "component": "Column",
+      "children": [
+       "progress",
+       "trend",
+       "chart",
+       "heat",
+       "stats_note"
+      ]
+     },
+     {
+      "id": "progress",
+      "component": "Ring",
+      "value": {
+       "@path": "/view/s/done"
+      },
+      "max": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "/view/s/count"
+        },
+        "then": {
+         "@path": "/view/s/count"
+        },
+        "else": 1
+       }
+      },
+      "size": 92,
+      "label": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/s/done} of ${/view/s/count} After training"
+       }
+      }
+     },
+     {
+      "id": "yay",
+      "component": "Confetti",
+      "when": {
+       "@call": "and",
+       "args": {
+        "values": [
+         {
+          "@path": "/view/s/count"
+         },
+         {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@path": "/view/s/done"
+           },
+           "b": {
+            "@path": "/view/s/count"
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "trend",
+      "component": "Plot",
+      "variant": "columns",
+      "title": "Last 2 weeks",
+      "data": {
+       "@path": "/view/trend"
+      }
+     },
+     {
+      "id": "chart",
+      "component": "Plot",
+      "variant": "donut",
+      "title": "By Tightness before",
+      "data": {
+       "@path": "/view/chart"
+      }
+     },
+     {
+      "id": "heat",
+      "component": "Heatmap",
+      "title": "Foam roll sessions by day",
+      "data": {
+       "@path": "/foam roll sessions"
+      },
+      "dateKey": "date",
+      "weeks": 12
+     },
+     {
+      "id": "stats_note",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/s/count} foam roll sessions"
+       }
+      }
+     },
+     {
+      "id": "t_board",
+      "component": "Column",
+      "children": [
+       "board"
+      ]
+     },
+     {
+      "id": "board",
+      "component": "Board",
+      "data": {
+       "@path": "/foam roll sessions"
+      },
+      "columns": {
+       "@path": "/columns"
+      },
+      "field": "tightness",
+      "titleKey": "title",
+      "due": "date",
+      "open": {
+       "event": {
+        "name": "edit",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Foam roll sessions board: hold a card and drag it to another column"
+      }
+     },
+     {
+      "id": "t_cal",
+      "component": "Column",
+      "children": [
+       "cal",
+       "day_hint",
+       "day"
+      ]
+     },
+     {
+      "id": "cal",
+      "component": "Calendar",
+      "data": {
+       "@path": "/foam roll sessions"
+      },
+      "dateKey": "date",
+      "value": {
+       "@path": "/ui/day"
+      }
+     },
+     {
+      "id": "day_hint",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/day"
+          }
+         }
+        },
+        "then": "Pick a day to see its foam roll sessions.",
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "${/ui/day}"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "day",
+      "component": "List",
+      "children": {
+       "path": "/view/day"
+      },
+      "item": {
+       "title": "title",
+       "meta": [
+        "date",
+        "minutes",
+        "tightness"
+       ]
+      },
+      "primary": {
+       "label": "Edit",
+       "a11y": "Edit foam roll session",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "t_tbl",
+      "component": "Column",
+      "children": [
+       "tbl"
+      ]
+     },
+     {
+      "id": "tbl",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "title": "title",
+       "edit": true,
+       "meta": [
+        {
+         "field": "date",
+         "label": "Date"
+        },
+        {
+         "field": "minutes",
+         "label": "Duration",
+         "editable": "number",
+         "total": "sum"
+        },
+        {
+         "field": "tightness",
+         "label": "Tightness before"
+        },
+        {
+         "field": "afterTraining",
+         "label": "After training",
+         "editable": "check"
+        }
+       ]
+      },
+      "primary": {
+       "label": "Edit",
+       "a11y": "Edit foam roll session",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "grid": {
+       "list": "/foam roll sessions",
+       "add": {
+        "label": "Add foam roll session",
+        "action": {
+         "event": {
+          "name": "row_add"
+         }
+        }
+       },
+       "remove": {
+        "label": "Remove",
+        "action": {
+         "event": {
+          "name": "delete_row",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "t_arr",
+      "component": "Column",
+      "children": [
+       "arr_hint",
+       "arr"
+      ]
+     },
+     {
+      "id": "arr_hint",
+      "component": "Text",
+      "variant": "caption",
+      "text": "Drag a row, or hold it on a touch screen, to put it where you want."
+     },
+     {
+      "id": "arr",
+      "component": "List",
+      "children": {
+       "componentId": "arr_row",
+       "path": "/foam roll sessions"
+      },
+      "drag": true
+     },
+     {
+      "id": "arr_row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "arr_t",
+       "arr_up",
+       "arr_dn"
+      ]
+     },
+     {
+      "id": "arr_t",
+      "component": "Text",
+      "text": "${title}",
+      "weight": 1
+     },
+     {
+      "id": "arr_up",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "arr_up_i",
+      "action": {
+       "event": {
+        "name": "move_up",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Move up"
+      }
+     },
+     {
+      "id": "arr_up_i",
+      "component": "Icon",
+      "name": "arrow-up"
+     },
+     {
+      "id": "arr_dn",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "arr_dn_i",
+      "action": {
+       "event": {
+        "name": "move_down",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Move down"
+      }
+     },
+     {
+      "id": "arr_dn_i",
+      "component": "Icon",
+      "name": "arrow-down"
+     },
+     {
+      "id": "vega_c",
+      "component": "VegaChart",
+      "spec": {
+       "mark": "bar",
+       "encoding": {
+        "x": {
+         "field": "date",
+         "type": "temporal"
+        },
+        "y": {
+         "field": "minutes",
+         "type": "quantitative",
+         "aggregate": "sum"
+        }
+       }
+      },
+      "data": {
+       "@path": "/foam roll sessions"
+      },
+      "width": 360,
+      "height": 220
+     },
+     {
+      "id": "lock_row",
+      "component": "Row",
+      "visible": {
+       "@path": "/view/locked"
+      },
+      "children": [
+       "lock_btn"
+      ]
+     },
+     {
+      "id": "lock_btn",
+      "component": "Button",
+      "child": "lock_btn_t",
+      "action": {
+       "event": {
+        "name": "unlock"
+       }
+      }
+     },
+     {
+      "id": "lock_btn_t",
+      "component": "Text",
+      "text": "Unlock"
+     },
+     {
+      "id": "ai_row",
+      "component": "Row",
+      "children": [
+       "ai_sum",
+       "ai_next"
+      ]
+     },
+     {
+      "id": "ai_sum",
+      "component": "Button",
+      "child": "ai_sum_t",
+      "action": {
+       "event": {
+        "name": "ai_summary"
+       }
+      }
+     },
+     {
+      "id": "ai_sum_t",
+      "component": "Text",
+      "text": "Summarize"
+     },
+     {
+      "id": "ai_next",
+      "component": "Button",
+      "child": "ai_next_t",
+      "action": {
+       "event": {
+        "name": "ai_next_do"
+       }
+      }
+     },
+     {
+      "id": "ai_next_t",
+      "component": "Text",
+      "text": "What next?"
+     },
+     {
+      "id": "ai_out",
+      "component": "Text",
+      "text": {
+       "@path": "/ui/ai"
+      }
+     },
+     {
+      "id": "share_row",
+      "component": "Row",
+      "children": [
+       "sh_live",
+       "sh_file",
+       "sh_print",
+       "sh_pdf"
+      ]
+     },
+     {
+      "id": "sh_live",
+      "component": "Button",
+      "child": "sh_live_t",
+      "action": {
+       "event": {
+        "name": "live"
+       }
+      }
+     },
+     {
+      "id": "sh_live_t",
+      "component": "Text",
+      "text": "Share live"
+     },
+     {
+      "id": "sh_file",
+      "component": "Button",
+      "child": "sh_file_t",
+      "action": {
+       "event": {
+        "name": "send_file"
+       }
+      }
+     },
+     {
+      "id": "sh_file_t",
+      "component": "Text",
+      "text": "Send file"
+     },
+     {
+      "id": "sh_print",
+      "component": "Button",
+      "child": "sh_print_t",
+      "action": {
+       "event": {
+        "name": "print"
+       }
+      }
+     },
+     {
+      "id": "sh_print_t",
+      "component": "Text",
+      "text": "Print"
+     },
+     {
+      "id": "sh_pdf",
+      "component": "Button",
+      "child": "sh_pdf_t",
+      "action": {
+       "event": {
+        "name": "pdf"
+       }
+      }
+     },
+     {
+      "id": "sh_pdf_t",
+      "component": "Text",
+      "text": "PDF"
+     },
+     {
+      "id": "voice_add",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "voice_add_t",
+      "action": {
+       "event": {
+        "name": "speak_add"
+       }
+      }
+     },
+     {
+      "id": "voice_add_t",
+      "component": "Text",
+      "text": "Add by voice"
+     },
+     {
+      "id": "t_more",
+      "component": "Column",
+      "children": [
+       "ai_row",
+       "ai_out",
+       "share_row",
+       "voice_add"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_title",
+       "in_date",
+       "in_minutes",
+       "in_tightness",
+       "in_afterTraining",
+       "f_remind",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## New foam roll session"
+     },
+     {
+      "id": "in_title",
+      "component": "TextField",
+      "label": "Muscle group",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/title"
+      },
+      "placeholder": "e.g. Quads",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/title"
+          }
+         }
+        },
+        "message": "Muscle group is required"
+       }
+      ],
+      "suggest": {
+       "@path": "/foam roll sessions"
+      },
+      "suggestKey": "title"
+     },
+     {
+      "id": "in_date",
+      "component": "DateTimeInput",
+      "label": "Date",
+      "enableDate": true,
+      "quick": false,
+      "value": {
+       "@path": "/draft/date"
+      }
+     },
+     {
+      "id": "in_minutes",
+      "component": "TextField",
+      "label": "Duration (min)",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/minutes"
+      }
+     },
+     {
+      "id": "in_tightness",
+      "component": "ChoicePicker",
+      "label": "Tightness before",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/tightness"
+      },
+      "options": [
+       {
+        "label": "Low",
+        "value": "Low"
+       },
+       {
+        "label": "Medium",
+        "value": "Medium"
+       },
+       {
+        "label": "High",
+        "value": "High"
+       }
+      ]
+     },
+     {
+      "id": "in_afterTraining",
+      "component": "CheckBox",
+      "label": "After training",
+      "value": {
+       "@path": "/draft/afterTraining"
+      }
+     },
+     {
+      "id": "f_remind",
+      "component": "CheckBox",
+      "label": "Remind me on the Date",
+      "value": {
+       "@path": "/draft/remind"
+      }
+     },
+     {
+      "id": "f_cal",
+      "component": "Button",
+      "child": "f_cal_t",
+      "action": {
+       "event": {
+        "name": "calendar",
+        "context": {
+         "title": {
+          "@path": "/draft/title"
+         },
+         "at": {
+          "@path": "/draft/date"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "f_cal_t",
+      "component": "Text",
+      "text": "Add to calendar"
+     },
+     {
+      "id": "f_hist_h",
+      "component": "Text",
+      "text": "### History"
+     },
+     {
+      "id": "f_hist",
+      "component": "List",
+      "children": {
+       "componentId": "h_row",
+       "path": "/view/history"
+      }
+     },
+     {
+      "id": "h_row",
+      "component": "Text",
+      "variant": "caption",
+      "text": "${why}"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "variant": "primary",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "variant": "borderless",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "text": "Cancel",
+      "component": "Text"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_title",
+       "in_date",
+       "in_minutes",
+       "in_tightness",
+       "in_afterTraining",
+       "f_remind",
+       "f_cal",
+       "f_hist_h",
+       "f_hist",
+       "save",
+       "del",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Edit foam roll session"
+     },
+     {
+      "id": "in_title",
+      "component": "TextField",
+      "label": "Muscle group",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/title"
+      },
+      "placeholder": "e.g. Quads",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/title"
+          }
+         }
+        },
+        "message": "Muscle group is required"
+       }
+      ],
+      "suggest": {
+       "@path": "/foam roll sessions"
+      },
+      "suggestKey": "title"
+     },
+     {
+      "id": "in_date",
+      "component": "DateTimeInput",
+      "label": "Date",
+      "enableDate": true,
+      "quick": false,
+      "value": {
+       "@path": "/draft/date"
+      }
+     },
+     {
+      "id": "in_minutes",
+      "component": "TextField",
+      "label": "Duration (min)",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/minutes"
+      }
+     },
+     {
+      "id": "in_tightness",
+      "component": "ChoicePicker",
+      "label": "Tightness before",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/tightness"
+      },
+      "options": [
+       {
+        "label": "Low",
+        "value": "Low"
+       },
+       {
+        "label": "Medium",
+        "value": "Medium"
+       },
+       {
+        "label": "High",
+        "value": "High"
+       }
+      ]
+     },
+     {
+      "id": "in_afterTraining",
+      "component": "CheckBox",
+      "label": "After training",
+      "value": {
+       "@path": "/draft/afterTraining"
+      }
+     },
+     {
+      "id": "f_remind",
+      "component": "CheckBox",
+      "label": "Remind me on the Date",
+      "value": {
+       "@path": "/draft/remind"
+      }
+     },
+     {
+      "id": "f_cal",
+      "component": "Button",
+      "child": "f_cal_t",
+      "action": {
+       "event": {
+        "name": "calendar",
+        "context": {
+         "title": {
+          "@path": "/draft/title"
+         },
+         "at": {
+          "@path": "/draft/date"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "f_cal_t",
+      "component": "Text",
+      "text": "Add to calendar"
+     },
+     {
+      "id": "f_hist_h",
+      "component": "Text",
+      "text": "### History"
+     },
+     {
+      "id": "f_hist",
+      "component": "List",
+      "children": {
+       "componentId": "h_row",
+       "path": "/view/history"
+      }
+     },
+     {
+      "id": "h_row",
+      "component": "Text",
+      "variant": "caption",
+      "text": "${why}"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "variant": "primary",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "remove"
+       }
+      }
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": "Delete foam roll session"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "variant": "borderless",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "text": "Cancel",
+      "component": "Text"
+     }
+    ]
+   }
+  }
+ ]
+}

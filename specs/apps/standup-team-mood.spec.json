@@ -1,0 +1,433 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "standup-team-mood",
+  "name": "Team Pulse",
+  "icon": "heart-multiple-outline",
+  "color": "#ec4899",
+  "category": "Work",
+  "desc": "Record the daily team mood.",
+  "item": "pulse",
+  "items": "pulses",
+  "fields": [
+   {
+    "key": "who",
+    "label": "Who",
+    "type": "text"
+   },
+   {
+    "key": "date",
+    "label": "Date",
+    "type": "date"
+   },
+   {
+    "key": "mood",
+    "label": "Mood",
+    "type": "text"
+   },
+   {
+    "key": "note",
+    "label": "Note",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "who": "Ana",
+    "date": "2026-12-01",
+    "mood": "Good",
+    "note": "Shipped"
+   },
+   {
+    "id": "s2",
+    "who": "Raj",
+    "date": "2026-12-01",
+    "mood": "Okay",
+    "note": "Busy"
+   },
+   {
+    "id": "s3",
+    "who": "Mei",
+    "date": "2026-12-02",
+    "mood": "Great",
+    "note": "Demo"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/pulses"
+     },
+     "field": "mood"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "date",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/pulses"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "mood": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "💗 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/who"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Who is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/pulses",
+         "top": true,
+         "item": {
+          "who": {
+           "@path": "/draft/who"
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "mood": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/mood"
+            }
+           }
+          },
+          "note": {
+           "@path": "/draft/note"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/pulses",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "who": {
+           "@path": "/draft/who"
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "mood": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/mood"
+            }
+           }
+          },
+          "note": {
+           "@path": "/draft/note"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/date"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "💗 ${/draft/who}"
+           }
+          },
+          "body": "Team Pulse reminder",
+          "at": {
+           "@path": "/draft/date"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Pulse saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "💗 Team Pulse\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "who"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/who"
+        },
+        "at": {
+         "@path": "/draft/date"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "0fcfc5d512d899b3"
+   }
+  },
+  "permissions": [
+   "camera",
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "who": "",
+    "date": "",
+    "mood": [
+     "Rough"
+    ],
+    "note": "",
+    "photo": "",
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "date"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

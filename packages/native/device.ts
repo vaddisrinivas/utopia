@@ -381,8 +381,14 @@ defineNative("shareFile", { run: async ({ a, web }: Call) => {
   return void (await Sharing.shareAsync(f.uri, { mimeType: f.mime || undefined, dialogTitle: f.name }));
 }
 } });
-defineNative("haptic", { run: async ({ web }: Call) => {
-  return web ? void navigator.vibrate?.(15) : void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+const BUZZ = { light: 15, medium: 30, heavy: 50, success: 40, warning: 60, error: 80, select: 8 } as const;
+defineNative("haptic", { run: async ({ web, a }: Call) => {
+  const kind = (typeof a.kind === "string" && a.kind in BUZZ ? a.kind : "light") as keyof typeof BUZZ, pattern = Array.isArray(a.pattern) ? (a.pattern as number[]) : null;
+  if (web) return void navigator.vibrate?.(pattern ?? BUZZ[kind]);
+  if (pattern) { for (const [i, ms] of pattern.entries()) if (i % 2 === 0) { void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); await new Promise((r) => setTimeout(r, ms + (pattern[i + 1] ?? 0))); } return; }
+  if (kind === "select") return void Haptics.selectionAsync();
+  if (kind === "success" || kind === "warning" || kind === "error") return void Haptics.notificationAsync(Haptics.NotificationFeedbackType[kind === "success" ? "Success" : kind === "warning" ? "Warning" : "Error"]);
+  return void Haptics.impactAsync(Haptics.ImpactFeedbackStyle[kind === "light" ? "Light" : kind === "medium" ? "Medium" : "Heavy"]);
 } });
 defineNative("share", { run: async ({ text, web }: Call) => {
   if (web) return navigator.share ? navigator.share({ text }).catch(() => undefined) : Clipboard.setStringAsync(text).then(() => undefined);
@@ -391,8 +397,8 @@ defineNative("share", { run: async ({ text, web }: Call) => {
 defineNative("clipboard", { run: async ({ text }: Call) => {
   return void (await Clipboard.setStringAsync(text));
 } });
-defineNative("speak", { run: async ({ text }: Call) => {
-  return void Speech.speak(text, { language: speechTag() });
+defineNative("speak", { run: async ({ text, a }: Call) => {
+  return void Speech.speak(text, { language: typeof a.lang === "string" ? a.lang : speechTag(), rate: typeof a.rate === "number" ? a.rate : undefined, pitch: typeof a.pitch === "number" ? a.pitch : undefined });
 } });
 defineNative("openUrl", { run: async ({ args, a }: Call) => {
   return void Linking.openURL(String(typeof args === "string" ? args : a.url));

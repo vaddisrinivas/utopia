@@ -1,0 +1,151 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "agents",
+  "id": "idea-inbox",
+  "name": "Idea Inbox",
+  "icon": "lightbulb-outline",
+  "color": "#fcc419",
+  "category": "Work",
+  "desc": "Capture business and side-project ideas before they vanish.",
+  "item": "idea",
+  "items": "ideas",
+  "fields": [
+   {
+    "key": "idea",
+    "label": "Idea",
+    "type": "text"
+   },
+   {
+    "key": "detail",
+    "label": "Detail",
+    "type": "text"
+   },
+   {
+    "key": "potential",
+    "label": "Potential",
+    "type": "number",
+    "min": 1
+   },
+   {
+    "key": "tried",
+    "label": "Tried",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "idea": "Meal-prep subscription",
+    "detail": "Weekly boxes for busy offices.",
+    "potential": 4,
+    "tried": false
+   },
+   {
+    "id": "s2",
+    "idea": "Template shop",
+    "detail": "Sell Notion templates.",
+    "potential": 3,
+    "tried": true
+   },
+   {
+    "id": "s3",
+    "idea": "Local tool rental",
+    "detail": "Peer-to-peer drill sharing.",
+    "potential": 2,
+    "tried": false
+   }
+  ],
+  "omit": [
+   "remind",
+   "digest",
+   "bg",
+   "lock"
+  ]
+ },
+ "extras": {
+  "top": {
+   "accepts": {
+    "ideas": {
+     "text": "idea",
+     "url": "detail"
+    }
+   }
+  },
+  "actions": {
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/detail",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/detail"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/detail"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate detail"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate detail"
+    }
+   ]
+  }
+ }
+}

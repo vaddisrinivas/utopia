@@ -1,11 +1,16 @@
 # solecase-pairs — Sole Case
 
 ## data
-start #f33ceb010a pairs:[3] draft:object ui:object view:object $me:object
+start #6eecca08c5 pairs:[3] draft:object ui:object view:object $me:object
+computed /view/sortBy = "name"
+computed /view/desc = false
 computed /view/list = [{"brand":"White/Green","id":"s1","name":"Court Classi…#f734d2d8a6
 computed /view/s/count = 3
+computed /view/base = [{"brand":"White/Green","id":"s1","name":"Court Classi…#33f983fec5
 computed /view/s/total = 27
 computed /view/s/avg = 9
+computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
+computed /view/md = "# Sole Case\n\n- Court Classic\n- High Top\n- Trail Runner"
 reload same; reopen same
 without /pairs: filled
 migrate 0→1: /$golden = 23; /$version = 1
@@ -16,53 +21,94 @@ newer data kept: 2
     Row#head align="center"
       Text#title text="# Sole Case" weight=1
       Button#share variant="borderless" action=share{} @accessibility={"label":"Share pairs"}
-        Icon#share_i name="share"
-      Button#add action=new{} variant="primary"
+        Icon#share_i name="share-variant-outline"
+      Button#add variant="primary" action=new{}
         Text#add_t text="+ Pair"
-    Text#tip text="Note size and colourway." variant="caption"
     Row#stats
       Stat#st_count label="Pairs" value=3
+      Stat#st_total label="Total Size" value=27
       Stat#st_avg label="Avg Size" value=9
-    TextField#search label="Search" placeholder="Find pairs…" value=""
-    List#list item={"view":"r_body"}
-      rows /view/list ×3
-        Row#r_body align="center"
-          Column#r_info weight=1
-            Text#r_title text="**Court Classic**"
-            Text#r_meta text="White/Green · 9 · 90 $" variant="caption"
-        … 2 more rows #a8b2a4150a
-      action "Edit" action=edit{"id":"s1"}
-    Text#empty text="" variant="caption"
+    Row#quick_row align="center"
+      TextField#quick_f label="Quick add" placeholder="e.g. Court Classic tomorrow" value="" weight=1
+      Button#quick_go action=quick{}
+        Text#quick_go_t text="Add"
+    Tabs#tabs tabs=["Pairs","Stats","More"]
+      tab 0:
+        Column#t_list
+          TextField#search label="Search" placeholder="Find pairs…" value=""
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["name"] options=[{"label":"Name","value":"name"},{"label":"Size","valu…#6219adaf0b
+          List#list item={"meta":["brand","size","paid"],"sub":"brand","title":"name"}
+            rows /view/list ×3
+              item title=["Court Classic"] sub=["White/Green"] meta=["White/Green",9,90]
+              … 2 more rows #ce63ef0263
+            primary "Edit" action=edit{"id":"s1"}
+            action "Duplicate" action=dup{"brand":"White/Green","id":"s1","name":"Court…#44ab02eceb
+            action "Delete" action=delete_row{"id":"s1"}
+          Text#empty variant="caption" text=""
+      tab 1:
+        Column#t_stats
+          Text#stats_note variant="caption" text="3 pairs"
+      tab 2:
+        Column#t_more
+          Row#share_row
+            Button#sh_live action=live{}
+              Text#sh_live_t text="Share live"
+            Button#sh_file action=send_file{}
+              Text#sh_file_t text="Send file"
+            Button#sh_print action=print{}
+              Text#sh_print_t text="Print"
+            Button#sh_pdf action=pdf{}
+              Text#sh_pdf_t text="PDF"
 
 ## screen add
   Column#root
     Text#title text="## New pair"
-    TextField#in_name label="Pair" variant="shortText" value="" placeholder="e.g. Court Classic" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bcd20d0c5b
-    TextField#in_brand label="Colourway" variant="shortText" value="" placeholder="e.g. White/Green"
-    Slider#in_size label="Size" min=3 max=16 steps=13 value=3
-    TextField#in_paid label="Paid ($)" variant="number" value=0
-    Button#save action=save{} variant="primary"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Court Classic" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
+    TextField#in_brand label="Brand" variant="shortText" value="" placeholder="e.g. White/Green"
+    TextField#in_size label="Size" variant="number" value=3
+    TextField#in_paid label="Paid" variant="number" value=0
+    Button#save variant="primary" action=save{}
       Text#save_t text="Save"
-    Button#cancel action=cancel{} variant="borderless"
+    Button#cancel variant="borderless" action=cancel{}
       Text#cancel_t text="Cancel"
 
 ## screen edit
   Column#root
     Text#title text="## Edit pair"
-    TextField#in_name label="Pair" variant="shortText" value="" placeholder="e.g. Court Classic" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bcd20d0c5b
-    TextField#in_brand label="Colourway" variant="shortText" value="" placeholder="e.g. White/Green"
-    Slider#in_size label="Size" min=3 max=16 steps=13 value=3
-    TextField#in_paid label="Paid ($)" variant="number" value=0
-    Button#save action=save{} variant="primary"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Court Classic" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
+    TextField#in_brand label="Brand" variant="shortText" value="" placeholder="e.g. White/Green"
+    TextField#in_size label="Size" variant="number" value=3
+    TextField#in_paid label="Paid" variant="number" value=0
+    Text#f_hist_h text="### History"
+    List#f_hist
+      rows /view/history ×1
+        Text#h_row variant="caption" text="${why}"
+    Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#del action=remove{}
       Text#del_t text="Delete pair"
-    Button#cancel action=cancel{} variant="borderless"
+    Button#cancel variant="borderless" action=cancel{}
       Text#cancel_t text="Cancel"
 
 ## actions
 cancel button={}
   headless ok "Done" #67e19d7b69
+delete_row button={"id":"s1"} toast=["Pair deleted"]
+  /pairs = [{"brand":"Grey/Orange","id":"s2","name":"Trail Runner…#336e828ece
+  /view/base = [{"brand":"Grey/Orange","id":"s2","name":"Trail Runner…#336e828ece
+  /view/list = [{"brand":"Black","id":"s3","name":"High Top","paid":1…#a4cf87e7a8
+  /view/md = "# Sole Case\n\n- High Top\n- Trail Runner"
+  /view/s/count = 2
+  /view/s/total = 18
+  headless ok "Pair deleted" #67e19d7b69
+dup button={"brand":"White/Green","id":"s1","name":"Court Classic","paid":90,"size":9} toast=["Pair copied"] native=[["haptic",null]]
+  /pairs = [{"at":"2026-03-14T15:09:26.000Z","brand":"White/Green…#242aa0b5b1
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","brand":"White/Green…#242aa0b5b1
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","brand":"White/Green…#956c697b83
+  /view/md = "# Sole Case\n\n- Court Classic\n- Court Classic\n- Hi…#f875760a68
+  /view/s/count = 4
+  /view/s/total = 36
+  headless ok "Pair copied" #24ca7a5366
 edit button={"id":"s1"} →edit
   /draft/brand = "White/Green"
   /draft/id = "s1"
@@ -70,24 +116,36 @@ edit button={"id":"s1"} →edit
   /draft/paid = 90
   /draft/size = 9
   /ui/editing = "s1"
+  /view/history/0/item = {"brand":"White/Green","id":"s1","name":"Court Classic…#44ab02eceb
   headless ok "Done" #e12a2c567e
+live button={} native=[["invite",null]]
 new button={} →add
   headless ok "Done" #67e19d7b69
+pdf button={} native=[["pdf",{"text":"# Sole Case\n\n- Court Classic\n- High Top\n- Trail Runner","title":"Sole Case"}]]
+print button={} native=[["print",{"text":"# Sole Case\n\n- Court Classic\n- High Top\n- Trail Runner","title":"Sole Case"}]]
+quick button={} toast=["Type what to add"]
+  headless ok "Type what to add" #67e19d7b69
 remove button={} toast=["Pair deleted"]
   headless ok "Pair deleted" #67e19d7b69
 save button={} toast=["Pair is required"]
   headless ok "Pair is required" #67e19d7b69
+send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"solecase-pairs.md","text":"# Sole Case\n\n- Court Classic\n- High Top\n- Trail Runner"}]]
 share button={} native=[["share","👟 Sole Case\n• Court Classic\n• High Top\n• Trail Runner"]]
 
-## expressions ×12
+## expressions ×17
+{"@call":"concat","args":{"values":["# Sol…#38a6d7ae73 → "# Sole Case\n\n- Court Classic\n- High Top\n- Trail Runner"
 {"@call":"concat","args":{"values":["👟 Sol…#a2d91fc7f7 → "👟 Sole Case\n• Court Classic\n• High Top\n• Trail Runner"
 {"@call":"find","args":{"id":{"@path":"/$e…#5ea003214e → null
-{"@call":"formatString","args":{"value":"$…#f84551c077 → " ·  ·  $"
-{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
-{"@call":"if","args":{"condition":{"@call"…#0783c1f9ba → ""
+{"@call":"formatString","args":{"value":"$…#1fe04c9251 → "3 pairs"
+{"@call":"if","args":{"condition":{"@call"…#2f204ed7c8 → ""
+{"@call":"if","args":{"condition":{"@call"…#e72de5ea1d → "name"
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/quick"}}} → true
+{"@call":"itemHistory","args":{"id":{"@pat…#6e70601693 → [{"at":"","changed":[],"item":null,"why":"now"}]
 {"@call":"length","args":{"value":{"@path":"/pairs"}}} → 3
+{"@call":"or","args":{"values":[{"@call":"…#9bf8872647 → false
+{"@call":"parseText","args":{"fields":["na…#2713ceaf36 → {}
 {"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#5f31352785 → 9
 {"@call":"round","args":{"digits":2,"value…#504e367600 → 27

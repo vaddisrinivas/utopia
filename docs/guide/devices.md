@@ -111,6 +111,8 @@ See also [Background Runs](background-runs.md) and [Storage](storage.md).
 
 ## Watch, TV and car (Android)
 
+In every list, a window 360 wide or narrower (a watch) gets 48 dp chips and buttons; a car screen draws list rows like a watch: one line each, no sub text or extra columns (FAM3, ADR 0083). The web never counts as a car: only the Android Automotive module says so. The watch width is read from the window at load (`globalThis.innerWidth`); an unknown width is never a watch.
+
 The Android build also runs on a Wear OS watch, an Android TV or Google TV, and in Android Auto, and the iPhone build carries an Apple Watch app. Apple TV shows what a phone or Mac sends it, and cars (CarPlay included) are on the [Cars](cars.md) page. How to install each: [Install on a TV, a watch or a car](install-devices.md).
 
 ### Apple Watch
@@ -122,7 +124,8 @@ The Apple Watch app (watchOS 10, from your iPhone) draws the same glance: **Toda
 A small watch app that shows your day. It needs Utopia on the paired phone: the phone sends what to show and does every change.
 
 - **Tile**: the number your first pinned app shows (a ring when it has a progress), else how many items are left today, and the first three. Tap to open the list, or **Speak**.
-- **Complication**: the same number, as a ring or as short text, on any watch face slot that takes either.
+- **Complication**: the same number, as a ring or as short text, on any watch face slot that takes either. Wear OS lists three in the picker: **Utopia today**, **Utopia water** (glasses against the goal; a tap opens the water app) and **Utopia tasks** (what is left; a tap opens the list).
+- **Rotary and always-on (Wear OS)**: every list scrolls on the rotary bezel and every number steps one click at a time with a tick of haptics (water +1 per click, timer +1 minute). In ambient mode screens turn black and gray with outlined buttons and drift a few pixels each minute against burn-in. Round and square screens both fit.
 - **List**: today's items (tap one to check it off), then a row per pinned app. A row opens that app's glance: its name, a ring, its numbers, what is open and its quick actions as buttons, like **Water up** or **Start timer**. Every app has one, made from its own data.
 - **Speak**: say "add milk to groceries" to add to a list. Anything else goes to the assistant, and the answer shows on the watch.
 - **Timer and heart rate**: a timer that taps your wrist (with **+1 min** and **Done** on its notification), and a heart-rate readout that runs only while you leave it on and never leaves the watch outside a live game. Every answer from the phone is a tap on the wrist.
@@ -191,7 +194,7 @@ Android Auto also shows audio, messages and saved places, and runs games while p
 
 | | Works | Not checked |
 | --- | --- | --- |
-| Wear OS 5 emulator | Tile, complication and list draw the glance; Speak opens the system speech input | Phone and watch talking: the emulators can't be paired without the companion app and a Google account |
+| Wear OS 5 emulator (round and square) | Tile, complications, rotary, always-on and list draw the glance; Speak opens the system speech input | Phone and watch talking: the emulators can't be paired without the companion app and a Google account |
 | Android TV 14 emulator | Banner in the launcher, the app opens wide, arrows move focus, centre button taps. `scripts/tv-check.mts` walks home, an app, its settings, back, the Games hub, a game and live play by remote keys only | A real remote (a long press on the centre button), Google TV's home row, a phone as the remote on the TV build |
 | Android Automotive 14 emulator | The car screens (the same Car App Library templates Android Auto draws) | Android Auto's head unit: the emulator's Android Auto is a stub until signed in to Google Play; dictation in a real car |
 

@@ -1,0 +1,155 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "chorechamps-board",
+  "name": "Chore Champs",
+  "icon": "broom",
+  "color": "#2f9e8f",
+  "category": "Family",
+  "desc": "Kids' chore chart with a tick for each done job.",
+  "item": "chore",
+  "items": "chores",
+  "fields": [
+   {
+    "key": "chore",
+    "label": "Chore",
+    "type": "text"
+   },
+   {
+    "key": "kid",
+    "label": "Kid",
+    "type": "text"
+   },
+   {
+    "key": "points",
+    "label": "Points",
+    "type": "number",
+    "unit": "pts"
+   },
+   {
+    "key": "done",
+    "label": "Done",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "chore": "Make bed",
+    "kid": "Mia",
+    "points": 1,
+    "done": true
+   },
+   {
+    "id": "s2",
+    "chore": "Feed the cat",
+    "kid": "Leo",
+    "points": 2,
+    "done": false
+   },
+   {
+    "id": "s3",
+    "chore": "Set the table",
+    "kid": "Mia",
+    "points": 2,
+    "done": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "chore",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/chores"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🧹 Chore Champs\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "chore"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "chores": {
+     "text": "chore"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "23ef453b050ba787"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "chore"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

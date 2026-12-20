@@ -10,7 +10,7 @@ import { AppRuntime } from "../packages/runtime/runtime";
 import * as web from "../packages/device/bundled.web";
 
 const FLAGSHIP = ["hearth-birthday-party", "plant-watering", "pet-vet-visits", "bike-ride-recorder", "gym-lift-log"]; // one per family, kept in the catalog
-const FAMILY = /^(hearth|plant|pet|bike|gym)-/;
+const FAMILY = /^(hearth|plant|pet|bike|gym)-(?!ar$)/; // plant-ar is a newer, unrelated AR app (EV6), not part of the retired plant-* family
 const gone = fullFiles("apps/retired"), presets = presetFiles("apps/retired/presets");
 const resolved = withPresets([...fullFiles("apps"), ...gone].map((f) => f.pkg), presets.map((p) => p.preset)).filter((p) => gone.some((g) => g.id === p.utopia.id) || presets.some((s) => s.id === p.utopia.id));
 const ids = resolved.map((p) => p.utopia.id).sort();

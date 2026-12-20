@@ -51,6 +51,7 @@ export const SECTION_META: SectionMeta[] = [
   { id: "shortcuts", category: "access", icon: "keyboard", title: "Keyboard shortcuts", summary: "Keys for a keyboard", keywords: "keys hotkeys accessibility bindings" },
 
   { id: "privacy", category: "privacy", icon: "shield-account-outline", title: "Privacy", summary: "What each app may use, read and send", keywords: "permissions revoke allow call log data access tracking dashboard shared locked apps lock again relock" },
+  { id: "requests", category: "privacy", icon: "inbox-arrow-down-outline", title: "Requests", summary: "Changes people you share with asked you to make", keywords: "requests accept decline shared edit change ask approve" },
   { id: "lock", category: "privacy", icon: "lock", title: "One app only", summary: "Lock Utopia to a single app", keywords: "lock kiosk single exit code pin focus child touch id windows hello guided access" },
 
   { id: "appearance", category: "look", icon: "palette", title: "Appearance", summary: "Light or dark, colour, font", keywords: "theme dark light mode accent colour color display font density" },

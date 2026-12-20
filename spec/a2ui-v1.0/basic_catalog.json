@@ -530,8 +530,8 @@
                         },
                         "displayStyle": {
                             "type": "string",
-                            "description": "The display style of the component.",
-                            "enum": ["checkbox", "chips"],
+                            "description": "The display style of the component; the menu style is a compact dropdown for long option lists.",
+                            "enum": ["checkbox", "chips", "menu"],
                             "default": "checkbox"
                         },
                         "filterable": {

@@ -1,0 +1,415 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "agents",
+  "id": "pagepulse-quotes",
+  "name": "Highlight Vault",
+  "icon": "creation",
+  "color": "#d49a1f",
+  "category": "Hobbies",
+  "desc": "Keep favourite passages from books with page numbers.",
+  "item": "highlight",
+  "items": "highlights",
+  "fields": [
+   {
+    "key": "quote",
+    "label": "Quote",
+    "type": "text"
+   },
+   {
+    "key": "book",
+    "label": "Book",
+    "type": "text"
+   },
+   {
+    "key": "page",
+    "label": "Page",
+    "type": "number"
+   },
+   {
+    "key": "saved",
+    "label": "Saved",
+    "type": "date"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "quote": "Not all those who wander are lost",
+    "book": "The Fellowship of the Ring",
+    "page": 1,
+    "saved": "2026-12-01"
+   },
+   {
+    "id": "s2",
+    "quote": "It does not do to dwell on dreams",
+    "book": "Harry Potter 1",
+    "page": 214,
+    "saved": "2026-12-02"
+   },
+   {
+    "id": "s3",
+    "quote": "Be kind",
+    "book": "Wonder",
+    "page": 90,
+    "saved": "2026-12-04"
+   }
+  ],
+  "omit": [
+   "bg",
+   "lock"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "saved",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/highlights"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   },
+   "/view/trend": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/highlights"
+     },
+     "date": "saved",
+     "days": 14
+    }
+   }
+  },
+  "actions": {
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/quote",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/quote"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/quote"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/book"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Book is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/highlights",
+         "top": true,
+         "item": {
+          "quote": {
+           "@path": "/draft/quote"
+          },
+          "book": {
+           "@path": "/draft/book"
+          },
+          "page": {
+           "@path": "/draft/page"
+          },
+          "saved": {
+           "@path": "/draft/saved"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/highlights",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "quote": {
+           "@path": "/draft/quote"
+          },
+          "book": {
+           "@path": "/draft/book"
+          },
+          "page": {
+           "@path": "/draft/page"
+          },
+          "saved": {
+           "@path": "/draft/saved"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/saved"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "✨ ${/draft/book}"
+           }
+          },
+          "body": "Highlight Vault reminder",
+          "at": {
+           "@path": "/draft/saved"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Highlight saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "✨ Highlight Vault\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "book"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "✨ ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/saved",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate quote"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate quote"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "702ece122d3e2cce"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf",
+   "add_by_voice",
+   "speak_add",
+   "after_save"
+  ],
+  "data": {
+   "draft": {
+    "quote": "",
+    "book": "",
+    "page": 1,
+    "saved": "",
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "saved"
+    ],
+    "added": "",
+    "said": "",
+    "heard": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

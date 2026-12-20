@@ -1,0 +1,910 @@
+{
+ "name": "Service Hours",
+ "description": "Log volunteer hours by organisation, track progress toward a goal, and share your total.",
+ "utopia": {
+  "v": 1,
+  "id": "service-hours",
+  "icon": "clock-outline",
+  "color": "#2f9e44",
+  "category": "Social",
+  "permissions": [
+   "share"
+  ],
+  "lists": {
+   "hours": {
+    "date": "date",
+    "hours": "number",
+    "org": "text",
+    "task": "text",
+    "note": "longtext"
+   }
+  },
+  "about": {
+   "purpose": "Keep an honest record of volunteer time for an organisation, a school or a personal goal.",
+   "doneWhen": "Every entry is logged and the goal is shown as reached or still ahead, with no pressure to log more.",
+   "nonGoals": [
+    "Ranking or comparing volunteers",
+    "Streaks or pressure to volunteer more"
+   ],
+   "reasons": {
+    "hours": "Each entry is one session, so totals can be checked against sign-in sheets.",
+    "goal": "An optional target lets the person see progress without making it a requirement."
+   },
+   "assumptions": [
+    "Hours are entered by hand; the app does not track time.",
+    "One goal covers all organisations."
+   ]
+  },
+  "computed": {
+   "/view/total": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@path": "/hours"
+     },
+     "field": "hours"
+    }
+   },
+   "/view/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/hours"
+     }
+    }
+   },
+   "/view/sorted": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@path": "/hours"
+     },
+     "by": "date",
+     "desc": true
+    }
+   },
+   "/view/recentList": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/hours"
+     },
+     "above": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": -30
+       }
+      }
+     }
+    }
+   },
+   "/view/last30": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@path": "/view/recentList"
+     },
+     "field": "hours"
+    }
+   },
+   "/view/orgs": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/hours"
+     },
+     "by": "org",
+     "field": "hours"
+    }
+   }
+  },
+  "widget": [
+   {
+    "label": "Last 30 days",
+    "value": "/view/last30"
+   },
+   {
+    "label": "All time",
+    "value": "/view/total",
+    "of": "/goal"
+   }
+  ],
+  "actions": {
+   "log": [
+    {
+     "set": "/entry/date",
+     "to": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/$event/date"
+         }
+        }
+       },
+       "then": {
+        "@path": "/draft/date"
+       },
+       "else": {
+        "@path": "/$event/date"
+       }
+      }
+     }
+    },
+    {
+     "set": "/entry/hours",
+     "to": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/$event/hours"
+         }
+        }
+       },
+       "then": {
+        "@path": "/draft/hours"
+       },
+       "else": {
+        "@path": "/$event/hours"
+       }
+      }
+     }
+    },
+    {
+     "set": "/entry/org",
+     "to": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/$event/org"
+         }
+        }
+       },
+       "then": {
+        "@path": "/draft/org"
+       },
+       "else": {
+        "@path": "/$event/org"
+       }
+      }
+     }
+    },
+    {
+     "set": "/entry/task",
+     "to": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/$event/task"
+         }
+        }
+       },
+       "then": {
+        "@path": "/draft/task"
+       },
+       "else": {
+        "@path": "/$event/task"
+       }
+      }
+     }
+    },
+    {
+     "set": "/entry/note",
+     "to": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/$event/note"
+         }
+        }
+       },
+       "then": {
+        "@path": "/draft/note"
+       },
+       "else": {
+        "@path": "/$event/note"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@path": "/entry/hours"
+          },
+          "b": 0
+         }
+        },
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/entry/org"
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "add": "/hours",
+       "item": {
+        "date": {
+         "@path": "/entry/date"
+        },
+        "hours": {
+         "@path": "/entry/hours"
+        },
+        "org": {
+         "@path": "/entry/org"
+        },
+        "task": {
+         "@path": "/entry/task"
+        },
+        "note": {
+         "@path": "/entry/note"
+        }
+       }
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "reset": "/entry"
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Hours logged"
+      }
+     ],
+     "else": [
+      {
+       "toast": "Enter the hours you gave and the organisation"
+      }
+     ]
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/hours",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": "Entry deleted"
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "formatString",
+      "args": {
+       "value": "I have given ${/view/total} volunteer hours."
+      }
+     }
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "hours": [
+      {
+       "id": "v1",
+       "at": "2026-11-02T09:00:00.000Z",
+       "date": "2026-11-02",
+       "hours": 3,
+       "org": "Food bank",
+       "task": "Sorting donations",
+       "note": ""
+      },
+      {
+       "id": "v2",
+       "at": "2026-11-09T09:00:00.000Z",
+       "date": "2026-11-09",
+       "hours": 2.5,
+       "org": "Animal shelter",
+       "task": "Dog walking",
+       "note": "Max was very happy"
+      },
+      {
+       "id": "v3",
+       "at": "2026-11-16T09:00:00.000Z",
+       "date": "2026-11-16",
+       "hours": 4,
+       "org": "Food bank",
+       "task": "Weekend distribution",
+       "note": ""
+      }
+     ],
+     "goal": 40,
+     "draft": {
+      "date": "2026-11-20",
+      "hours": 0,
+      "org": "",
+      "task": "",
+      "note": ""
+     },
+     "entry": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "sub",
+       "stats",
+       "goal_ring",
+       "chart",
+       "list_head",
+       "list",
+       "empty",
+       "actions"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Service hours"
+     },
+     {
+      "id": "sub",
+      "component": "Text",
+      "text": "Log each session as you finish it. Your goal is optional.",
+      "variant": "caption"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_total",
+       "st_month",
+       "st_count"
+      ]
+     },
+     {
+      "id": "st_total",
+      "component": "Stat",
+      "label": "All time",
+      "value": {
+       "@path": "/view/total"
+      }
+     },
+     {
+      "id": "st_month",
+      "component": "Stat",
+      "label": "Last 30 days",
+      "value": {
+       "@path": "/view/last30"
+      }
+     },
+     {
+      "id": "st_count",
+      "component": "Stat",
+      "label": "Sessions",
+      "value": {
+       "@path": "/view/count"
+      }
+     },
+     {
+      "id": "goal_ring",
+      "component": "Ring",
+      "value": {
+       "@path": "/view/total"
+      },
+      "max": {
+       "@path": "/goal"
+      },
+      "label": "Toward your goal",
+      "size": 120
+     },
+     {
+      "id": "chart",
+      "component": "Chart",
+      "title": "Hours by organisation",
+      "data": {
+       "@path": "/view/orgs"
+      },
+      "labelKey": "label",
+      "valueKey": "value"
+     },
+     {
+      "id": "list_head",
+      "component": "Text",
+      "text": "## Sessions"
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/sorted"
+      },
+      "item": {
+       "view": "row_body"
+      },
+      "tap": false
+     },
+     {
+      "id": "row_body",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "row_info",
+       "row_del"
+      ]
+     },
+     {
+      "id": "row_info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "row_title",
+       "row_meta"
+      ]
+     },
+     {
+      "id": "row_title",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${hours} h** · ${org}"
+       }
+      }
+     },
+     {
+      "id": "row_meta",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${date} · ${task}"
+       }
+      }
+     },
+     {
+      "id": "row_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "row_del_i",
+      "action": {
+       "event": {
+        "name": "remove",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Delete entry"
+      }
+     },
+     {
+      "id": "row_del_i",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/hours"
+          }
+         }
+        },
+        "then": "No hours yet. Tap Log hours after your next session.",
+        "else": ""
+       }
+      }
+     },
+     {
+      "id": "actions",
+      "component": "Row",
+      "justify": "spaceBetween",
+      "children": [
+       "new_btn",
+       "edit_btn",
+       "share_btn"
+      ]
+     },
+     {
+      "id": "new_btn",
+      "component": "Button",
+      "variant": "primary",
+      "child": "new_t",
+      "action": {
+       "event": {
+        "name": "go",
+        "context": {
+         "to": "new"
+        }
+       }
+      }
+     },
+     {
+      "id": "new_t",
+      "component": "Text",
+      "text": "Log hours"
+     },
+     {
+      "id": "edit_btn",
+      "component": "Button",
+      "child": "edit_t",
+      "action": {
+       "event": {
+        "name": "go",
+        "context": {
+         "to": "edit"
+        }
+       }
+      }
+     },
+     {
+      "id": "edit_t",
+      "component": "Text",
+      "text": "Edit"
+     },
+     {
+      "id": "share_btn",
+      "component": "Button",
+      "child": "share_t",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      }
+     },
+     {
+      "id": "share_t",
+      "component": "Text",
+      "text": "Share total"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "new",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_date",
+       "in_hours",
+       "in_org",
+       "in_task",
+       "in_note",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Log hours"
+     },
+     {
+      "id": "in_date",
+      "component": "DateTimeInput",
+      "label": "Date",
+      "value": {
+       "@path": "/draft/date"
+      },
+      "enableDate": true,
+      "enableTime": false
+     },
+     {
+      "id": "in_hours",
+      "component": "TextField",
+      "label": "Hours",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/hours"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@path": "/draft/hours"
+          },
+          "b": 0
+         }
+        },
+        "message": "Enter the hours you gave"
+       }
+      ]
+     },
+     {
+      "id": "in_org",
+      "component": "TextField",
+      "label": "Organisation",
+      "placeholder": "e.g. Food bank",
+      "value": {
+       "@path": "/draft/org"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/org"
+          }
+         }
+        },
+        "message": "Organisation is required"
+       }
+      ]
+     },
+     {
+      "id": "in_task",
+      "component": "TextField",
+      "label": "What you did",
+      "placeholder": "e.g. Sorting donations",
+      "value": {
+       "@path": "/draft/task"
+      }
+     },
+     {
+      "id": "in_note",
+      "component": "TextField",
+      "variant": "longText",
+      "label": "Note (optional)",
+      "value": {
+       "@path": "/draft/note"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "variant": "primary",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "log",
+        "context": {
+         "date": {
+          "@path": "/draft/date"
+         },
+         "hours": {
+          "@path": "/draft/hours"
+         },
+         "org": {
+          "@path": "/draft/org"
+         },
+         "task": {
+          "@path": "/draft/task"
+         },
+         "note": {
+          "@path": "/draft/note"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save entry"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "help",
+       "goal",
+       "elist",
+       "e_empty",
+       "done"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Edit"
+     },
+     {
+      "id": "help",
+      "component": "Text",
+      "text": "Changes save as you type.",
+      "variant": "caption"
+     },
+     {
+      "id": "goal",
+      "component": "TextField",
+      "label": "Goal hours (optional)",
+      "variant": "number",
+      "value": {
+       "@path": "/goal"
+      }
+     },
+     {
+      "id": "elist",
+      "component": "List",
+      "children": {
+       "path": "/hours"
+      },
+      "item": {
+       "view": "ebody"
+      },
+      "tap": false
+     },
+     {
+      "id": "ebody",
+      "component": "Column",
+      "children": [
+       "e_date",
+       "e_hours",
+       "e_org",
+       "e_task",
+       "e_note"
+      ]
+     },
+     {
+      "id": "e_date",
+      "component": "DateTimeInput",
+      "label": "Date",
+      "value": {
+       "@path": "date"
+      },
+      "enableDate": true,
+      "enableTime": false
+     },
+     {
+      "id": "e_hours",
+      "component": "TextField",
+      "label": "Hours",
+      "variant": "number",
+      "value": {
+       "@path": "hours"
+      }
+     },
+     {
+      "id": "e_org",
+      "component": "TextField",
+      "label": "Organisation",
+      "value": {
+       "@path": "org"
+      }
+     },
+     {
+      "id": "e_task",
+      "component": "TextField",
+      "label": "What you did",
+      "value": {
+       "@path": "task"
+      }
+     },
+     {
+      "id": "e_note",
+      "component": "TextField",
+      "variant": "longText",
+      "label": "Note",
+      "value": {
+       "@path": "note"
+      }
+     },
+     {
+      "id": "e_empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/hours"
+          }
+         }
+        },
+        "then": "No entries to edit yet.",
+        "else": ""
+       }
+      }
+     },
+     {
+      "id": "done",
+      "component": "Button",
+      "variant": "primary",
+      "child": "done_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "done_t",
+      "component": "Text",
+      "text": "Done"
+     }
+    ]
+   }
+  }
+ ]
+}

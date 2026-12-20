@@ -1,0 +1,211 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "listed",
+  "id": "workspace-glance",
+  "name": "Workspace Glance",
+  "desc": "Open tasks and the next event at a glance, on the home screen and the watch.",
+  "icon": "watch-variant",
+  "color": "#6d5bd0",
+  "category": "Tools"
+ },
+ "extras": {
+  "computed": {
+   "/view/ws/open": {
+    "@call": "sub",
+    "args": {
+     "a": {
+      "@call": "length",
+      "args": {
+       "value": {
+        "@path": "/tasks"
+       }
+      }
+     },
+     "b": {
+      "@call": "count",
+      "args": {
+       "list": {
+        "@path": "/tasks"
+       },
+       "where": {
+        "stage": "Done"
+       }
+      }
+     }
+    }
+   },
+   "/view/next": {
+    "@call": "first",
+    "args": {
+     "value": {
+      "@call": "sort",
+      "args": {
+       "list": {
+        "@path": "/events"
+       },
+       "by": "date"
+      }
+     }
+    }
+   }
+  },
+  "lists": {
+   "tasks": {
+    "title": "text",
+    "stage": "choice",
+    "owner": "longtext",
+    "due": "date",
+    "priority": "choice",
+    "points": "number"
+   },
+   "events": {
+    "title": "text",
+    "date": "date",
+    "time": "longtext",
+    "mins": "number",
+    "place": "longtext",
+    "notes": "longtext"
+   }
+  },
+  "top": {
+   "widget": [
+    {
+     "label": "Open tasks",
+     "value": "/view/ws/open"
+    }
+   ]
+  },
+  "surfaces": [
+   {
+    "version": "1.0",
+    "createSurface": {
+     "surfaceId": "home",
+     "catalogId": "https://utopia.dev/catalog/v1",
+     "components": [
+      {
+       "id": "root",
+       "component": "Column",
+       "children": [
+        "h",
+        "o",
+        "n"
+       ]
+      },
+      {
+       "id": "h",
+       "component": "Text",
+       "text": "# Today"
+      },
+      {
+       "id": "o",
+       "component": "Stat",
+       "label": "Open tasks",
+       "value": {
+        "@path": "/view/ws/open"
+       }
+      },
+      {
+       "id": "n",
+       "component": "Text",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "Next: ${/view/next/title} at ${/view/next/time}"
+        }
+       },
+       "variant": "caption"
+      }
+     ],
+     "dataModel": {
+      "tasks": [
+       {
+        "id": "k1",
+        "title": "Plan the launch",
+        "stage": "Doing",
+        "owner": "Ana",
+        "due": "2026-12-18",
+        "priority": "High",
+        "points": 3
+       },
+       {
+        "id": "k2",
+        "title": "Write the release notes",
+        "stage": "Todo",
+        "owner": "Raj",
+        "due": "2026-12-20",
+        "priority": "Medium",
+        "points": 2
+       },
+       {
+        "id": "k3",
+        "title": "Book the venue",
+        "stage": "Done",
+        "owner": "Mei",
+        "due": "2026-12-10",
+        "priority": "Low",
+        "points": 1
+       },
+       {
+        "id": "k4",
+        "title": "Send invites",
+        "stage": "Todo",
+        "owner": "Ana",
+        "due": "2026-12-19",
+        "priority": "High",
+        "points": 1
+       }
+      ],
+      "events": [
+       {
+        "id": "e1",
+        "title": "Team stand-up",
+        "date": "2026-12-16",
+        "time": "09:30",
+        "mins": 30,
+        "place": "Room 2",
+        "notes": "Daily sync"
+       },
+       {
+        "id": "e2",
+        "title": "Launch review",
+        "date": "2026-12-17",
+        "time": "14:00",
+        "mins": 60,
+        "place": "Main hall",
+        "notes": "Bring the plan"
+       },
+       {
+        "id": "e3",
+        "title": "Dinner with the team",
+        "date": "2026-12-18",
+        "time": "19:00",
+        "mins": 120,
+        "place": "Harbour Grill",
+        "notes": ""
+       }
+      ]
+     }
+    }
+   }
+  ],
+  "order": [
+   "v",
+   "id",
+   "icon",
+   "color",
+   "category",
+   "permissions",
+   "computed",
+   "lists",
+   "actions",
+   "widget"
+  ],
+  "rootOrder": [
+   "name",
+   "description",
+   "messages",
+   "utopia"
+  ]
+ }
+}

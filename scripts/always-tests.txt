@@ -1,0 +1,11 @@
+# Fast whole-repo invariant tests: lane.sh check always runs these, whatever files changed (a lane once passed while master went red on strings/platform).
+test/strings.test.ts
+test/untranslated.test.ts
+test/platform.test.ts
+test/budget.test.ts
+test/budget-apps.test.ts
+test/size-code.test.ts
+test/words-no-english-copy.test.ts
+test/words-merge.test.ts
+test/brand.test.ts
+test/adr.test.ts

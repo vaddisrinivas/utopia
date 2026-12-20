@@ -1,0 +1,432 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "agents",
+  "id": "med-interaction-notes",
+  "name": "Medicine Notes",
+  "icon": "note-edit-outline",
+  "color": "#64748b",
+  "category": "Health",
+  "desc": "Notes on interactions and how to take each medicine.",
+  "item": "note",
+  "items": "notes",
+  "fields": [
+   {
+    "key": "name",
+    "label": "Name",
+    "type": "text"
+   },
+   {
+    "key": "with",
+    "label": "With",
+    "type": "text"
+   },
+   {
+    "key": "warning",
+    "label": "Warning",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "name": "Antibiotic",
+    "with": "Food",
+    "warning": "Avoid dairy near dose"
+   },
+   {
+    "id": "s2",
+    "name": "Iron",
+    "with": "Empty stomach",
+    "warning": "May darken stool"
+   },
+   {
+    "id": "s3",
+    "name": "Painkiller",
+    "with": "Food",
+    "warning": "Max four daily"
+   }
+  ],
+  "omit": [
+   "remind",
+   "digest",
+   "bg",
+   "lock"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/notes"
+     },
+     "field": "with"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "name",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/notes"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "with": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "scan": [
+    {
+     "native": "scan",
+     "into": "/draft/code"
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "look": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/code"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Scan a code first"
+      }
+     ],
+     "else": [
+      {
+       "native": "openUrl",
+       "args": {
+        "@call": "formatString",
+        "args": {
+         "value": "https://www.google.com/search?q=${/$event/code}"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/warning",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/warning"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/warning"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Medication is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/notes",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "with": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/with"
+            }
+           }
+          },
+          "warning": {
+           "@path": "/draft/warning"
+          },
+          "code": {
+           "@path": "/draft/code"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/notes",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "with": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/with"
+            }
+           }
+          },
+          "warning": {
+           "@path": "/draft/warning"
+          },
+          "code": {
+           "@path": "/draft/code"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Note saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "📝 Medicine Notes\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_scan",
+     "component": "Button",
+     "child": "f_scan_t",
+     "action": {
+      "event": {
+       "name": "scan"
+      }
+     }
+    },
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_scan_t",
+     "component": "Text",
+     "text": "🔳 Scan barcode / QR"
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate warning"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_scan",
+     "component": "Button",
+     "child": "f_scan_t",
+     "action": {
+      "event": {
+       "name": "scan"
+      }
+     }
+    },
+    {
+     "id": "f_look",
+     "component": "Button",
+     "child": "f_look_t",
+     "action": {
+      "event": {
+       "name": "look",
+       "context": {
+        "code": {
+         "@path": "/draft/code"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_scan_t",
+     "component": "Text",
+     "text": "🔳 Scan barcode / QR"
+    },
+    {
+     "id": "f_look_t",
+     "component": "Text",
+     "text": "🔎 Look up code"
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate warning"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "e0824fa94c7d194d"
+   }
+  },
+  "permissions": [
+   "camera",
+   "web"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf",
+   "add_by_voice",
+   "speak_add"
+  ],
+  "data": {
+   "draft": {
+    "name": "",
+    "with": [
+     "Food"
+    ],
+    "warning": "",
+    "code": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "name"
+    ],
+    "quick": "",
+    "said": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

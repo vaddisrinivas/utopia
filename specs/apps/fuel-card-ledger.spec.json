@@ -1,0 +1,466 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "fuel-card-ledger",
+  "name": "Fuel Card Ledger",
+  "icon": "card-account-details-outline",
+  "color": "#6a5a2a",
+  "category": "Travel",
+  "desc": "Fuel card transactions and monthly total.",
+  "item": "charge",
+  "items": "charges",
+  "fields": [
+   {
+    "key": "station",
+    "label": "Station",
+    "type": "text"
+   },
+   {
+    "key": "date",
+    "label": "Date",
+    "type": "date"
+   },
+   {
+    "key": "amt",
+    "label": "Amt",
+    "type": "number"
+   },
+   {
+    "key": "card",
+    "label": "Card",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "station": "Highway",
+    "date": "2026-12-01",
+    "amt": 55,
+    "card": "Work"
+   },
+   {
+    "id": "s2",
+    "station": "Corner",
+    "date": "2026-12-03",
+    "amt": 40,
+    "card": "Personal"
+   },
+   {
+    "id": "s3",
+    "station": "Highway",
+    "date": "2026-12-06",
+    "amt": 60,
+    "card": "Work"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/charges"
+     },
+     "by": "card",
+     "field": "amt"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "date",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/charges"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "card": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/s/week": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/charges"
+         },
+         "above": {
+          "date": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "days": -7
+           }
+          }
+         }
+        }
+       },
+       "field": "amt"
+      }
+     },
+     "digits": 2
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🪪 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/station"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Station is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/charges",
+         "top": true,
+         "item": {
+          "station": {
+           "@path": "/draft/station"
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "amt": {
+           "@path": "/draft/amt"
+          },
+          "card": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/card"
+            }
+           }
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/charges",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "station": {
+           "@path": "/draft/station"
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "amt": {
+           "@path": "/draft/amt"
+          },
+          "card": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/card"
+            }
+           }
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/date"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🪪 ${/draft/station}"
+           }
+          },
+          "body": "Fuel Card Ledger reminder",
+          "at": {
+           "@path": "/draft/date"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Charge saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🪪 Fuel Card Ledger\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "station"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/station"
+        },
+        "at": {
+         "@path": "/draft/date"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "f9010eb9c2d27a2d"
+   }
+  },
+  "permissions": [
+   "camera",
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "station": "",
+    "date": "",
+    "amt": 0,
+    "card": [
+     "Work"
+    ],
+    "photo": "",
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "date"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

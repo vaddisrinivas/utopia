@@ -12,6 +12,8 @@ export function golden(): Record<string, string> {
   const out: Record<string, string> = {}, O = "templates/workspace", aliases = rd(`${O}/aliases.json`), index = rd(`${O}/index.json`);
   for (const f of readdirSync("templates/short")) out[`short/${f}`] = sha(expandShort(parseText(readFileSync(`templates/short/${f}`, "utf8")) as never));
   for (const [id, a] of Object.entries<any>(aliases)) { const t = index.templates.find((x: any) => x.id === a.template); out[`ws/${id}`] = sha(expand(genericOf(t.shape, t.id, t.name, rd(`${O}/${t.id}.utopia.json`).description), a.options)); }
+  // Apps that began as aliases are now spec-backed (specs/apps/<id>.spec.json -> apps/<id>.utopia.json): pin each built app so folding aliases into real apps keeps the coverage.
+  for (const f of readdirSync("specs/apps").filter((x) => x.endsWith(".spec.json")).sort()) { const id = f.replace(/\.spec\.json$/, ""); out[`app/${id}`] = sha(rd(`apps/${id}.utopia.json`)); }
   return out;
 }
 if (process.argv[1]?.endsWith("levels-golden.mts")) writeFileSync(process.env.OUT ?? "test/golden/levels.json", JSON.stringify(golden(), null, 1) + "\n");

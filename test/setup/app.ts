@@ -3,6 +3,7 @@
 import { beforeAll, vi } from "vitest";
 import { net } from "../../packages/net/fetch";
 import { preloadLibs } from "../../packages/runtime/lazyLib";
+import { loadAllSysApps } from "../../src/shell/sys/lazyApp";
 import { LANGUAGES, loadWords } from "../../src/shell/strings/tables";
 
 // The `expo` root: its entry starts Metro's hot reload in any window (jsdom), and expo 58.1's setupHMR imports "./hmr" without an extension, which
@@ -10,5 +11,5 @@ import { LANGUAGES, loadWords } from "../../src/shell/strings/tables";
 vi.mock("expo", async () => ({ ...(await vi.importActual<object>("expo-modules-core")), requireOptionalNativeModule: () => null, reloadAppAsync: async () => undefined, isRunningInExpoGo: () => false }));
 vi.mock("../../packages/native/skiaReady", () => ({ skiaReady: () => Promise.reject(new Error("Skia needs a browser or a phone")) }));
 await Promise.all(Object.keys(LANGUAGES).map(loadWords));
-beforeAll(() => preloadLibs()); // libraries the app loads after Home (ADR 0063) are ready before a test calls them
+beforeAll(() => Promise.all([preloadLibs(), loadAllSysApps()])); // and every system app's package (PERF3 loads them when first opened; test/sys-lazy.test.ts covers that) // libraries the app loads after Home (ADR 0063) are ready before a test calls them
 net.retries = 0; // a failing request in a test fails once, at once (the retry is tested in test/net-resilience.test.ts)

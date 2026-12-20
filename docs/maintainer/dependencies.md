@@ -73,3 +73,7 @@ Vendored schemas under `spec/a2ui-v1.0/` are Apache-2.0 (a2ui-project/a2ui); kee
 
 - Deprecated app-file keys: [deprecation policy](deprecation.md).
 - Skipped or todo tests: [testing](../contributor/testing.md#skipped-tests).
+
+## Shell defaults as data (DATA1)
+
+AI model defaults and prices live in `packages/ai/providers.json`; the prompt example app in `packages/ai/example.utopia.json`. Edit the JSON, not code.

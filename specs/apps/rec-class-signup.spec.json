@@ -1,0 +1,423 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "rec-class-signup",
+  "name": "Class Signups",
+  "icon": "meditation",
+  "color": "#9a7fd1",
+  "category": "Study",
+  "desc": "Sign up participants for rec classes.",
+  "item": "signup",
+  "items": "signups",
+  "fields": [
+   {
+    "key": "name",
+    "label": "Name",
+    "type": "text"
+   },
+   {
+    "key": "class",
+    "label": "Class",
+    "type": "text"
+   },
+   {
+    "key": "date",
+    "label": "Date",
+    "type": "date"
+   },
+   {
+    "key": "paid",
+    "label": "Paid",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "name": "Pia",
+    "class": "Yoga",
+    "date": "2026-12-07",
+    "paid": true
+   },
+   {
+    "id": "s2",
+    "name": "Quinn",
+    "class": "Pottery",
+    "date": "2026-12-08",
+    "paid": false
+   },
+   {
+    "id": "s3",
+    "name": "Ray",
+    "class": "Karate",
+    "date": "2026-12-09",
+    "paid": true
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/s/soon": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/signups"
+     },
+     "above": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": -1
+       }
+      }
+     },
+     "below": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": 8
+       }
+      }
+     }
+    }
+   },
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/signups"
+     },
+     "field": "class"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "date",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/signups"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "class": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🧘 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Participant is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/signups",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "class": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/class"
+            }
+           }
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "paid": {
+           "@path": "/draft/paid"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/signups",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "class": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/class"
+            }
+           }
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "paid": {
+           "@path": "/draft/paid"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/date"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🧘 ${/draft/name}"
+           }
+          },
+          "body": "Class Signups reminder",
+          "at": {
+           "@path": "/draft/date"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Signup saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🧘 Class Signups\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/name"
+        },
+        "at": {
+         "@path": "/draft/date"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "signups": {
+     "text": "name",
+     "date": "date"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "3200603e466a6509"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "name": "",
+    "class": [
+     "Yoga"
+    ],
+    "date": "",
+    "paid": false,
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "date"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

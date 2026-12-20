@@ -12,6 +12,7 @@ import { glyph } from "./kit";
 import { GridAdd, gridcell, GridCell, GridRemove, GridTotals, useGridKeys, type Edit } from "./gridEdit";
 import { theme } from "./theme";
 import { useWindowClass } from "./layout";
+import { readCar } from "../shell/car";
 import { w } from "../shell/strings/localize";
 
 const { color: c, size: t, space: s, fontFamily: f, round: r } = theme;
@@ -21,10 +22,10 @@ type Item = { edit?: boolean; title?: string; sub?: string; icon?: string; color
 export type CollectionDef = { children?: unknown; item: Item; primary?: Act; actions?: Act[]; select?: unknown; bulk?: Act[]; sort?: string[]; tap?: boolean; grid?: { add?: { label?: unknown; action?: unknown }; remove?: { label?: unknown; action?: unknown }; list?: string } }; // grid: the editable table's add-row button and remove-row button // tap: false when the item holds its own controls
 
 /** desktop: a table; tablet: rows with buttons at the end; phone: rows you tap, hold or swipe; tv: rows you reach with the arrows; watch: one line each, tap or hold. */
-export type Mode = "desktop" | "tablet" | "phone" | "tv" | "watch";
+export type Mode = "desktop" | "tablet" | "phone" | "tv" | "watch" | "car"; // a car reads like a watch: one glance-sized line, no sub text
 function useMode(): Mode {
   const cls = useWindowClass(), width = useWindowDimensions().width;
-  return isTV() ? "tv" : width <= 320 ? "watch" : cls === "compact" ? "phone" : cls === "medium" ? "tablet" : "desktop";
+  return readCar().car ? "car" : isTV() ? "tv" : width <= 320 ? "watch" : cls === "compact" ? "phone" : cls === "medium" ? "tablet" : "desktop";
 }
 const field = (m: Meta) => (typeof m === "string" ? m : m.field);
 const text = (v: unknown) => (v === undefined || v === null ? "" : Array.isArray(v) ? v.join(", ") : String(v)), named = (row: Record<string, unknown>, k?: string) => text(row[k ?? "name"]) || text(Object.entries(row).find(([f, v]) => f !== "id" && typeof v === "string" && v.trim())?.[1]); // what a screen reader calls the item: its title, else its first text
@@ -35,7 +36,7 @@ const clickRow = (go?: () => void) => (go && Platform.OS === "web" ? ({ onClick:
 export function Collection({ def: given, node }: { def: CollectionDef; node: NodeApi }) {
   const main = given.primary ?? (given.actions?.length === 1 ? given.actions[0] : undefined), others = (given.actions ?? []).filter((a) => a !== main); // a lone action is the main one: tap on a phone, the button on a desktop
   const def = { ...given, primary: main?.danger ? undefined : main, actions: main?.danger ? [main, ...others] : others }; // a destructive one is never the row's tap: it waits in the menu, which asks first
-  const mode = useMode(), wide = mode === "desktop", path = (def.children as { path?: string } | undefined)?.path ?? "";
+  const mode = useMode(), wide = mode === "desktop", cards = wide && !!def.item.view, path = (def.children as { path?: string } | undefined)?.path ?? "";
   const raw = node.resolve({ "@path": path }), rows = (Array.isArray(raw) ? raw : []) as Record<string, unknown>[], picked = (() => { const v = node.resolve(def.select); return Array.isArray(v) ? v.map(String) : []; })(), canPick = def.select !== undefined;
   const [picking, setPicking] = useState(false), [menu, setMenu] = useState<number | null>(null), [by, setBy] = useState<{ k: string; up: boolean } | null>(null);
   const it = def.item, ref = (i?: number) => (i === undefined ? undefined : { path: { "@path": path }, index: i }), label = (a?: Act, i?: number) => node.string(a?.label, ref(i)); // labels and conditions are read in the item's scope (Pin / Unpin)
@@ -63,8 +64,8 @@ export function Collection({ def: given, node }: { def: CollectionDef; node: Nod
       {it.icon ? <Icon icon={text(row[it.icon])} color={it.color ? text(row[it.color]) : undefined} size={40} /> : null}
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text numberOfLines={1} style={{ color: c.text, fontFamily: f, fontSize: t.md, fontWeight: "600" }}>{text(row[it.title ?? "name"])}</Text>
-        {mode !== "watch" && it.sub && text(row[it.sub]) ? <Text numberOfLines={wide ? 1 : 2} style={{ color: c.muted, fontFamily: f, fontSize: t.sm }}>{text(row[it.sub])}</Text> : null}
-        {!wide && mode !== "watch" && meta.length ? <Text numberOfLines={1} style={{ color: c.muted, fontFamily: f, fontSize: t.xs }}>{meta.map((m) => (typeof m === "object" && m.editable === "check" ? (row[m.field] === true ? node.string(m.label ?? m.field) : "") : text(row[field(m)]))).filter(Boolean).join(" · ")}</Text> : null}
+        {mode !== "watch" && mode !== "car" && it.sub && text(row[it.sub]) ? <Text numberOfLines={wide ? 1 : 2} style={{ color: c.muted, fontFamily: f, fontSize: t.sm }}>{text(row[it.sub])}</Text> : null}
+        {!wide && mode !== "watch" && mode !== "car" && meta.length ? <Text numberOfLines={1} style={{ color: c.muted, fontFamily: f, fontSize: t.xs }}>{meta.map((m) => (typeof m === "object" && m.editable === "check" ? (row[m.field] === true ? node.string(m.label ?? m.field) : "") : text(row[field(m)]))).filter(Boolean).join(" · ")}</Text> : null}
       </View>
     </>
   );
@@ -82,8 +83,8 @@ export function Collection({ def: given, node }: { def: CollectionDef; node: Nod
   );
 
   const body = wide && (rows.length || grid) ? ( // an empty list draws no bare table head; an editable grid keeps its Add row
-    <View ref={gridKeys} role={grid ? "grid" : "table"} style={{ borderWidth: 1, borderColor: c.border, borderRadius: r.md, overflow: "hidden" }}>
-      <View role="row" style={{ flexDirection: "row", alignItems: "center", gap: s(3), paddingHorizontal: s(3), paddingVertical: s(2), backgroundColor: c.surface }}>
+    <View ref={gridKeys} role={grid ? "grid" : "table"} style={cards ? { flexDirection: "row", flexWrap: "wrap", gap: s(3) } : { borderWidth: 1, borderColor: c.border, borderRadius: r.md, overflow: "hidden" }}>
+      {cards ? null : <View role="row" style={{ flexDirection: "row", alignItems: "center", gap: s(3), paddingHorizontal: s(3), paddingVertical: s(2), backgroundColor: c.surface }}>
         {showPick ? <View role="columnheader"><Pressable role="checkbox" aria-checked={picked.length > 0 && picked.length === rows.length} accessibilityLabel={w("Select all")} onPress={() => node.write(def.select, picked.length === rows.length ? [] : rows.map(id))} style={{ padding: s(1) }}>{glyph(picked.length && picked.length === rows.length ? "check-box" : "check-box-outline-blank", 22, c.muted)}</Pressable></View> : null}
         {[it.title ?? "name", ...meta.map(field)].map((k, n) => {
           const m = n ? meta[n - 1] : undefined, name = n === 0 ? w("Name") : typeof m === "object" && m.label !== undefined ? node.string(m.label) : ""; // a field's own name is no heading: an unlabelled column has none
@@ -95,11 +96,11 @@ export function Collection({ def: given, node }: { def: CollectionDef; node: Nod
           );
         })}
         {END ? <View aria-hidden style={{ width: END }} /> : null}
-      </View>
+      </View>}
       {order.map(({ row, i }) => {
         const k = id(row, i), name = named(row, it.title);
         return (
-          <View key={k} role="row" {...held(items(i).length ? () => setMenu(i) : undefined)} {...clickRow(prim(i) ? () => run(def.primary, i) : undefined)} style={{ flexDirection: "row", alignItems: "center", gap: s(3), paddingHorizontal: s(3), paddingVertical: s(2), borderTopWidth: 1, borderTopColor: c.border, backgroundColor: picked.includes(k) ? c.raised : "transparent" }}>
+          <View key={k} role="row" {...held(items(i).length ? () => setMenu(i) : undefined)} {...clickRow(prim(i) ? () => run(def.primary, i) : undefined)} style={{ flexDirection: "row", alignItems: "center", gap: s(3), paddingHorizontal: s(3), paddingVertical: s(2), ...(cards ? { flexBasis: (def as { cards?: boolean }).cards === false ? "100%" : "30%", flexGrow: 1, minWidth: 260, borderWidth: 1, borderColor: c.border, borderRadius: r.md } : { borderTopWidth: 1, borderTopColor: c.border }), backgroundColor: picked.includes(k) ? c.raised : "transparent" }}>
             {showPick ? <View role="cell">{box(k, name)}</View> : null}
             {grid && it.edit ? <GridCell m={{ field: it.title ?? "name", editable: true, label: w("Name") }} row={row} base={base(row, i)} node={node} name={name} at={[order.findIndex((x) => x.i === i), 0]} grow={{ flex: 2, minWidth: 0 }} />
               : <View {...(grid ? gridcell : { role: "cell" })} style={{ flex: 2, flexDirection: "row", alignItems: "center", gap: s(3), minWidth: 0 }}>{head(row, i)}</View>}

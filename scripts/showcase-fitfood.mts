@@ -41,7 +41,7 @@ const lines: Record<string, [string, string[]]> = {
   "fitness-simple": ["Log set", ["Fitness Simple: one screen.", "Type the lift, tap Log set."]], "fitness-pro": ["Log set", ["Fitness Pro: tabs for log, progress and templates.", "Each set can carry RPE and a rest timer."]],
   "fitness-ai": ["Ask", ["Fitness Assistant: one box.", "Say what you lifted, or ask how a lift is going."]], "fitness-glance": ["+ Set", ["Fitness Glance: today at a glance.", "One tap adds a set."]],
   "fitness-shared": ["Post my week", ["Fitness Together: a challenge with friends.", "Invite them; the board is shared live."]],
-  "food-simple": ["Log", ["Food Simple: calories left, saved meals.", "Tap Log to add a saved meal."]], "food-pro": ["Recount with data tools", ["Food Pro: totals by the data tools.", "Barcode, label and photo logging are on the Add tab."]],
+  "food-pro": ["Recount with data tools", ["Food Pro: totals by the data tools.", "Barcode, label and photo logging are on the Add tab."]],
   "food-ai": ["What next?", ["Food Assistant: say what you ate.", "Or ask what to eat next."]], "food-glance": ["Log", ["Food Glance: calories left at a glance.", "Saved meals are one tap."]],
   "food-shared": ["Invite the household", ["Food Together: shared saved meals.", "Invite the household; anyone can log."]],
 };

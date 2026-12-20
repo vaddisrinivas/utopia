@@ -35,3 +35,4 @@ The shell is thin; the weight is in libraries that run one feature. Loading them
 
 - `scripts/bundle-budgets.json` falls to the new sizes; `scripts/perf-measure.mts` measures the matrix; a spec (`test/e2e/offline.spec.ts`) checks offline use and a later sync.
 - A lazy library's first sync call can answer empty; the feature works on the next call.
+- BLAZE2 (ADR 0089): ical.js (`packages/blocks/ical.ts`, a Proxy over `lazyLib`) and the built-in tools (`src/app/_layout.tsx` loads `packages/tools/register` with `import()`; it redraws the sidebar when it lands) joined the lazy set; entry 2117 → 2006 KB gzip. The starters were already lazy (PERF2).

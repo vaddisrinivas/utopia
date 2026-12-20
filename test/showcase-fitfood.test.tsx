@@ -23,7 +23,7 @@ registerTools({ apps: () => [], group: () => undefined, run: () => null, info: (
 afterEach(() => { cleanup(); localStorage.clear(); });
 
 const FAMILIES = ["simple", "pro", "ai", "glance", "shared"], APPS = ["fitness", "food"];
-const IDS = APPS.flatMap((a) => [a, ...FAMILIES.map((f) => `${a}-${f}`)]);
+const IDS = APPS.flatMap((a) => [a, ...FAMILIES.map((f) => `${a}-${f}`)]).filter((id) => id !== "food-simple"); // folded into food (ADR 0093)
 const file = (id: string) => JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8"));
 const demo = (id: string) => JSON.parse(readFileSync(`apps/demos/${id}.demo.json`, "utf8")) as DemoTrack;
 const pkg = (id: string) => parsePackage(file(id));
@@ -110,6 +110,7 @@ describe("one family, one set of data", () => {
     for (const a of APPS) {
       const base = file(a), seed = base.messages[0].createSurface.dataModel;
       for (const f of FAMILIES) {
+        if (`${a}-${f}` === "food-simple") continue;
         const m = file(`${a}-${f}`);
         for (const [name, def] of Object.entries(lists(m))) {
           expect(Object.keys(def.items.properties), `${a}-${f}.${name}`).toEqual(Object.keys(lists(base)[name].items.properties));

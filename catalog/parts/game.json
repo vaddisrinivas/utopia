@@ -1,0 +1,285 @@
+{
+ "id": "game",
+ "summary": "A catch game: score, three lives, a 60 s timer; every finished run is logged to the list.",
+ "needs": [
+  "num"
+ ],
+ "provides": [
+  "component:Game"
+ ],
+ "ui": {},
+ "data": {
+  "score": 0,
+  "level": 0
+ },
+ "components": [
+  {
+   "id": "play",
+   "component": "Game",
+   "label": "{{app}}: slide to catch, three misses end the run",
+   "width": 300,
+   "height": 460,
+   "score": {
+    "@path": "/score"
+   },
+   "level": {
+    "@path": "/level"
+   },
+   "onEnd": {
+    "event": {
+     "name": "run_end"
+    }
+   },
+   "game": {
+    "world": {
+     "w": 300,
+     "h": 460,
+     "background": "#14342b",
+     "gravity": [
+      0,
+      260
+     ]
+    },
+    "values": {
+     "missed": 0,
+     "t": 0
+    },
+    "entities": [
+     {
+      "id": "player",
+      "tags": [
+       "player"
+      ],
+      "sprite": {
+       "shape": "rect",
+       "fill": "#f59e0b",
+       "stroke": "#78350f",
+       "width": 2
+      },
+      "x": 150,
+      "y": 430,
+      "w": 70,
+      "h": 22,
+      "z": 2,
+      "body": {
+       "type": "kinematic"
+      }
+     }
+    ],
+    "templates": {
+     "drop": {
+      "tags": [
+       "drop"
+      ],
+      "sprite": {
+       "shape": "circle",
+       "fill": "#e11d48",
+       "stroke": "#4c0519",
+       "width": 2
+      },
+      "x": {
+       "@call": "randInt",
+       "args": {
+        "min": 30,
+        "max": 270
+       }
+      },
+      "y": -10,
+      "w": 20,
+      "body": {
+       "type": "dynamic",
+       "bounce": 0.4,
+       "density": 1
+      }
+     }
+    },
+    "sounds": {
+     "catch": {
+      "hz": 660,
+      "ms": 90
+     },
+     "miss": {
+      "hz": 150,
+      "ms": 200,
+      "wave": "square"
+     }
+    },
+    "input": [
+     {
+      "from": "drag",
+      "to": "finger"
+     },
+     {
+      "from": "key:ArrowLeft",
+      "to": "steer",
+      "scale": -1
+     },
+     {
+      "from": "key:ArrowRight",
+      "to": "steer",
+      "scale": 1
+     }
+    ],
+    "rules": [
+     {
+      "every": "tick",
+      "for": "player",
+      "then": [
+       {
+        "if": {
+         "@path": "/input/finger"
+        },
+        "then": [
+         {
+          "set": "/self/x",
+          "to": {
+           "@call": "mix",
+           "args": {
+            "a": {
+             "@path": "/self/x"
+            },
+            "b": {
+             "@path": "/input/fingerX"
+            },
+            "t": 0.35
+           }
+          }
+         }
+        ],
+        "else": [
+         {
+          "set": "/self/x",
+          "to": {
+           "@call": "clamp",
+           "args": {
+            "v": {
+             "@call": "add",
+             "args": {
+              "a": {
+               "@path": "/self/x"
+              },
+              "b": {
+               "@call": "mul",
+               "args": {
+                "a": {
+                 "@path": "/input/steer"
+                },
+                "b": 5
+               }
+              }
+             }
+            },
+            "min": 35,
+            "max": 265
+           }
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "every": 1,
+      "then": [
+       {
+        "spawn": "drop"
+       },
+       {
+        "inc": "/v/t"
+       }
+      ]
+     },
+     {
+      "on": "collide",
+      "tags": [
+       "player",
+       "drop"
+      ],
+      "then": [
+       {
+        "remove": "b"
+       },
+       {
+        "score": 10
+       },
+       {
+        "sound": "catch"
+       }
+      ]
+     },
+     {
+      "every": "tick",
+      "for": "drop",
+      "if": {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@path": "/self/y"
+        },
+        "b": 490
+       }
+      },
+      "then": [
+       {
+        "remove": "self"
+       },
+       {
+        "inc": "/v/missed"
+       },
+       {
+        "sound": "miss"
+       }
+      ]
+     },
+     {
+      "when": {
+       "@call": "gte",
+       "args": {
+        "a": {
+         "@path": "/v/missed"
+        },
+        "b": 3
+       }
+      },
+      "then": [
+       {
+        "lose": true
+       }
+      ]
+     },
+     {
+      "when": {
+       "@call": "gte",
+       "args": {
+        "a": {
+         "@path": "/v/t"
+        },
+        "b": 60
+       }
+      },
+      "then": [
+       {
+        "win": true
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "actions": {
+  "run_end": [
+   {
+    "add": "/{{items}}",
+    "top": true,
+    "item": "{{scoreItem}}"
+   }
+  ]
+ },
+ "top": [
+  {
+   "id": "play",
+   "order": 5
+  }
+ ]
+}

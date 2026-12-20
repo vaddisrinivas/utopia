@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Animated, Linking, ScrollView, View, type HostInstance, type ScrollViewProps } from "react-native";
-import { isWeb, pick } from "../../packages/device/platform";
+import { pick } from "../../packages/device/platform";
 import { CATALOG_IDS, type UtopiaPackage } from "../../packages/runtime/package";
 import { AppRuntime } from "../../packages/runtime/runtime";
 import { VirtualPage, type Page } from "./basicCatalog";
@@ -14,7 +14,7 @@ import { WidgetHost, embedRenderer } from "./embed";
 import { GridLayout } from "./gridlayout";
 import { nm } from "../shell/strings/localize";
 import { AppLookProvider } from "./look";
-import { useReduceMotion } from "./motion";
+import { useIn } from "./motion";
 import { theme } from "./theme";
 
 /** A live app inside a screen (Create's draft), never saving: `app` is the bound app file as JSON text; it starts again when the file changes. */
@@ -29,12 +29,7 @@ const HOST = { openUrl: (url: string) => void Linking.openURL(url) };
 
 /** A screen arriving: it fades in and settles up a few points. Nothing moves with reduced motion. It fills its host's height (flexGrow, so a page that scrolls still takes its own height): a surface with a weighted root, such as the sidebar, can then pin its last row to the bottom (ADR 0063). */
 function Arrive({ children }: { children: ReactNode }) {
-  const still = useReduceMotion(), [v] = useState(() => new Animated.Value(still ? 1 : 0));
-  useEffect(() => {
-    if (still) return void v.setValue(1);
-    Animated.timing(v, { toValue: 1, duration: theme.motion.base, useNativeDriver: !isWeb() }).start();
-  }, [v, still]);
-  return <Animated.View style={{ flexGrow: 1, opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }}>{children}</Animated.View>;
+  return <Animated.View style={[{ flexGrow: 1 }, useIn()]}>{children}</Animated.View>;
 }
 
 /** Renders whichever surface is on top of the app's navigation stack, under the app's own accent. */

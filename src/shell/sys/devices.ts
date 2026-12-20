@@ -1,11 +1,11 @@
-import app from "../../../apps/system/devices.utopia.json";
 import { defaultRelay } from "../../../packages/device/bundle";
 import { library, whoAmI } from "../../../packages/device/device";
 import { approveDevice, asks, devices as descriptors, info, recovery, recoverWith, removeDevice, rooms, turnOn } from "../../../packages/sync/devicesync";
 import { ops, provide, system } from "../capabilities";
 import { locale } from "../strings";
 import { w } from "../strings/localize";
-import { one, safe } from "./kit";
+import { one, safe, lazyApp } from "./kit";
+const app = lazyApp("devices");
 
 const cfg = () => library.syncConfig(), s = (v: unknown) => String(v ?? "").trim();
 const line = (name: string, check: string) => w("{name} wants to join · code {check}", { name, check });

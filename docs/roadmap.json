@@ -4,6 +4,8 @@
     { "title": "A frozen, versioned app format with a published JSON Schema", "status": "in progress", "note": "Apps keep working across versions; each format change ships with a migration test." },
     { "title": "Devices working together: hand-off, second screens, mixed groups", "status": "in progress", "note": "The shared shapes are written as contracts; the shell does not use them yet." },
     { "title": "Signed and notarized Mac and iOS builds", "status": "in progress", "note": "Build scripts exist; signing needs the owner's Apple accounts." },
+    { "title": "2.8 natives: calls, media trim and render, AR physics, spatial audio, game haptics", "status": "in progress", "note": "Contracts and ops are merged (ADR 0083, 0084, 0086, 0087); each ships with a guide page." },
+    { "title": "Per-record roles on merge and recipient requests", "status": "in progress", "note": "Roles are enforced when records merge (ADR 0088); a recipient can ask for a change instead of editing." },
     { "title": "Handing a shared app to another owner", "status": "planned", "note": "Today the person who shares an app stays its owner." },
     { "title": "OS home-screen widgets and Live Activities", "status": "planned", "note": "Today's widgets live on Utopia's own home; the watch has a tile and a complication." },
     { "title": "A bundled on-device model for chat", "status": "planned", "note": "Today: the AI you bring, or the browser's own model where it has one." }

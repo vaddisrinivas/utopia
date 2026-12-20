@@ -1,0 +1,398 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "listed",
+  "id": "fitness-shared",
+  "name": "Fitness Together",
+  "desc": "A live weekly challenge with friends: invite them, post your week, watch the board move.",
+  "icon": "trophy-outline",
+  "color": "#e11d48",
+  "category": "Fitness"
+ },
+ "extras": {
+  "computed": {
+   "/view/rank": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@path": "/rank"
+     },
+     "by": "pts",
+     "desc": true
+    }
+   },
+   "/view/me": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/rank"
+       },
+       "where": {
+        "me": true
+       }
+      }
+     },
+     "field": "pts"
+    }
+   }
+  },
+  "actions": {
+   "invite": [
+    {
+     "native": "invite"
+    }
+   ],
+   "post": [
+    {
+     "patch": "/rank",
+     "id": "r1",
+     "with": {
+      "pts": {
+       "@call": "round",
+       "args": {
+        "value": {
+         "@call": "div",
+         "args": {
+          "a": {
+           "@call": "sum",
+           "args": {
+            "list": {
+             "@path": "/lifts"
+            },
+            "field": "vol"
+           }
+          },
+          "b": 10
+         }
+        },
+        "digits": 0
+       }
+      },
+      "week": {
+       "@call": "today",
+       "args": {}
+      }
+     }
+    },
+    {
+     "toast": "Posted to the challenge"
+    }
+   ]
+  },
+  "lists": {
+   "lifts": {
+    "name": "text",
+    "date": "date",
+    "kg": "number",
+    "reps": "number",
+    "sets": "number",
+    "muscle": "choice",
+    "rpe": "number",
+    "e1rm": "number",
+    "vol": "number",
+    "warm": "bool"
+   },
+   "rank": {
+    "name": "text",
+    "pts": "number",
+    "me": "bool",
+    "week": "date"
+   }
+  },
+  "top": {
+   "shares": [
+    "rank"
+   ]
+  },
+  "surfaces": [
+   {
+    "version": "1.0",
+    "createSurface": {
+     "surfaceId": "home",
+     "catalogId": "https://utopia.dev/catalog/v1",
+     "components": [
+      {
+       "id": "root",
+       "component": "Column",
+       "children": [
+        "h",
+        "cn",
+        "cr",
+        "cl",
+        "cb"
+       ]
+      },
+      {
+       "id": "h",
+       "component": "Text",
+       "text": "# Challenge"
+      },
+      {
+       "id": "cn",
+       "component": "Text",
+       "text": {
+        "@path": "/sx/ch/name"
+       },
+       "variant": "caption"
+      },
+      {
+       "id": "cr",
+       "component": "Ring",
+       "value": {
+        "@path": "/view/me"
+       },
+       "max": {
+        "@path": "/sx/ch/goal"
+       },
+       "label": "pts",
+       "size": 120
+      },
+      {
+       "id": "cl",
+       "component": "List",
+       "children": {
+        "path": "/view/rank"
+       },
+       "item": {
+        "view": "cl_r"
+       }
+      },
+      {
+       "id": "cl_r",
+       "component": "Row",
+       "children": [
+        "cl_n",
+        "cl_p"
+       ],
+       "align": "center"
+      },
+      {
+       "id": "cl_n",
+       "component": "Text",
+       "text": {
+        "@path": "name"
+       },
+       "weight": 1
+      },
+      {
+       "id": "cl_p",
+       "component": "Badge",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "${pts} pts"
+        }
+       },
+       "tone": "accent"
+      },
+      {
+       "id": "cb",
+       "component": "Row",
+       "children": [
+        "cb_i",
+        "cb_p"
+       ],
+       "align": "center"
+      },
+      {
+       "id": "cb_i_t",
+       "component": "Text",
+       "text": "Invite friends"
+      },
+      {
+       "id": "cb_i",
+       "component": "Button",
+       "child": "cb_i_t",
+       "action": {
+        "event": {
+         "name": "invite"
+        }
+       },
+       "variant": "primary"
+      },
+      {
+       "id": "cb_p_t",
+       "component": "Text",
+       "text": "Post my week"
+      },
+      {
+       "id": "cb_p",
+       "component": "Button",
+       "child": "cb_p_t",
+       "action": {
+        "event": {
+         "name": "post"
+        }
+       }
+      }
+     ],
+     "dataModel": {
+      "lifts": [
+       {
+        "id": "l1",
+        "name": "Bench press",
+        "date": "2026-11-23",
+        "kg": 37.5,
+        "reps": 5,
+        "sets": 1,
+        "muscle": "Chest",
+        "rpe": 5,
+        "e1rm": 43.8,
+        "vol": 187.5,
+        "warm": true
+       },
+       {
+        "id": "l2",
+        "name": "Bench press",
+        "date": "2026-11-23",
+        "kg": 52.5,
+        "reps": 3,
+        "sets": 1,
+        "muscle": "Chest",
+        "rpe": 5,
+        "e1rm": 57.8,
+        "vol": 157.5,
+        "warm": true
+       },
+       {
+        "id": "l3",
+        "name": "Bench press",
+        "date": "2026-11-23",
+        "kg": 75,
+        "reps": 5,
+        "sets": 1,
+        "muscle": "Chest",
+        "rpe": 7,
+        "e1rm": 87.5,
+        "vol": 375,
+        "warm": false
+       },
+       {
+        "id": "l4",
+        "name": "Bench press",
+        "date": "2026-11-23",
+        "kg": 75,
+        "reps": 5,
+        "sets": 1,
+        "muscle": "Chest",
+        "rpe": 7.5,
+        "e1rm": 87.5,
+        "vol": 375,
+        "warm": false
+       },
+       {
+        "id": "l5",
+        "name": "Bench press",
+        "date": "2026-11-23",
+        "kg": 75,
+        "reps": 5,
+        "sets": 1,
+        "muscle": "Chest",
+        "rpe": 8,
+        "e1rm": 87.5,
+        "vol": 375,
+        "warm": false
+       },
+       {
+        "id": "l6",
+        "name": "Overhead press",
+        "date": "2026-11-23",
+        "kg": 45,
+        "reps": 5,
+        "sets": 1,
+        "muscle": "Shoulders",
+        "rpe": 7.5,
+        "e1rm": 52.5,
+        "vol": 225,
+        "warm": false
+       },
+       {
+        "id": "l7",
+        "name": "Overhead press",
+        "date": "2026-11-23",
+        "kg": 45,
+        "reps": 5,
+        "sets": 1,
+        "muscle": "Shoulders",
+        "rpe": 8,
+        "e1rm": 52.5,
+        "vol": 225,
+        "warm": false
+       },
+       {
+        "id": "l8",
+        "name": "Overhead press",
+        "date": "2026-11-23",
+        "kg": 45,
+        "reps": 5,
+        "sets": 1,
+        "muscle": "Shoulders",
+        "rpe": 8.5,
+        "e1rm": 52.5,
+        "vol": 225,
+        "warm": false
+       }
+      ],
+      "rank": [
+       {
+        "id": "r1",
+        "name": "You",
+        "pts": 6542,
+        "me": true,
+        "week": "2026-12-15"
+       },
+       {
+        "id": "r2",
+        "name": "Maya",
+        "pts": 2210,
+        "me": false,
+        "week": "2026-12-15"
+       },
+       {
+        "id": "r3",
+        "name": "Dev",
+        "pts": 1840,
+        "me": false,
+        "week": "2026-12-15"
+       },
+       {
+        "id": "r4",
+        "name": "Ines",
+        "pts": 1330,
+        "me": false,
+        "week": "2026-12-15"
+       }
+      ],
+      "sx": {
+       "ch": {
+        "name": "December volume challenge",
+        "goal": 4000
+       }
+      }
+     }
+    }
+   }
+  ],
+  "order": [
+   "v",
+   "id",
+   "icon",
+   "color",
+   "category",
+   "permissions",
+   "shares",
+   "computed",
+   "lists",
+   "actions"
+  ],
+  "rootOrder": [
+   "name",
+   "description",
+   "messages",
+   "utopia"
+  ]
+ }
+}

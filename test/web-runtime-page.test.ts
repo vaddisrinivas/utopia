@@ -1,3 +1,4 @@
+// @isolate: reads module-level state other files change when files share a worker (the key ring; natives other tests register; globalThis.location), so it gets its own module graph (vitest.config.mts DIRTY)
 // Utopia everywhere (ADR 0067): public/run.html + run.js turn a .utopia.json (URL or file) into a link the web app's open route runs, with nothing installed.
 // The test drives the page's own script headlessly with apps/notes.utopia.json, then opens the link the way the web app does and runs the app.
 import { readFileSync } from "node:fs";

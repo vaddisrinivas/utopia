@@ -117,7 +117,7 @@ newer data kept: 2
               Text#th_imp_t text="Import"
             Button#th_log action=log_open{}
               Text#th_log_t text="Log food"
-      Row#t_row1 columns={"compact":1,"expanded":2,"medium":2} align="start"
+      Row#t_row1 columns={"compact":1,"expanded":2,"medium":1} align="stretch"
         Card#tn animate={"opacity":1} from={"opacity":0} visible=true
           Column#tn_col
             Text#tn_h text="### Today's nutrition"
@@ -140,7 +140,7 @@ newer data kept: 2
                 Text#tp_add_t text="Plan a meal"
               Button#tp_fill action=plan_fill{}
                 Text#tp_fill_t text="Fill dinners"
-      Row#t_row2 columns={"compact":1,"expanded":2,"medium":2} align="start"
+      Row#t_row2 columns={"compact":1,"expanded":2,"medium":1} align="stretch"
         Card#ts animate={"opacity":1} from={"opacity":0} visible=false
           Column#ts_col
             Text#ts_h text="### Use these first"
@@ -436,7 +436,7 @@ newer data kept: 2
         Column#lg_e_c
           Text#lg_e_h text="### Nothing logged"
           Text#lg_e_t text="Log what you eat: pick one of your foods below, scan …#573b05310f variant="caption"
-      Row#lg_cards columns={"compact":1,"expanded":2,"medium":2} align="start"
+      Row#lg_cards columns={"compact":1,"expanded":2,"medium":1} align="start"
         Card#mf
           Column#mf_c
             Text#mf_h text="### My foods"
@@ -518,7 +518,7 @@ newer data kept: 2
           Button#sv_r action=serves_reset{} variant="borderless" animate={"opacity":1} from={"opacity":0} visible=true
             Text#sv_r_t text="Reset"
         ChoicePicker#un displayStyle="chips" value=[""] options=[{"label":"My units","value":""},{"label":"Metric","va…#adb230a882 variant="mutuallyExclusive"
-    Row#body_l columns={"compact":1,"expanded":2,"medium":2} align="start"
+    Row#body_l columns={"compact":1,"expanded":2,"medium":1} align="start"
       Card#in_card
         Column#in_c
           Text#in_h text="### Ingredients"
@@ -604,7 +604,7 @@ newer data kept: 2
     Image#e_photo url="" variant="mediumFeature" description="The recipe's photo" animate={"opacity":1} from={"opacity":0} visible=false
     Button#e_pb action=recipe_photo{}
       Text#e_pb_t text="Add a photo"
-    Row#e_nr align="end" columns={"compact":1,"expanded":2,"medium":2}
+    Row#e_nr align="end" columns={"compact":1,"expanded":2,"medium":1}
       TextField#e_name label="Recipe name" value="" placeholder="e.g. Lentil soup"
       TextField#e_emoji label="Icon" value="🍽️" width=70
     ChoicePicker#e_type displayStyle="chips" value=["Dinner"] options=[{"label":"Breakfast","value":"Breakfast"},{"label":"L…#12c4c8f9fd variant="mutuallyExclusive" label="Meal" direction="horizontal"
@@ -623,7 +623,7 @@ newer data kept: 2
     List#ei_l item={"view":"ei_row"} tap=false
       rows /draft/recipe/ingredients ×0
     Text#ei_e text="No ingredients yet: add them one at a time below." variant="caption" animate={"opacity":1} from={"opacity":0} visible=true
-    Row#ei_new align="end" columns={"compact":1,"expanded":2,"medium":2}
+    Row#ei_new align="end" columns={"compact":1,"expanded":2,"medium":1}
       TextField#ei_q label="Qty" value=1 variant="number" weight=1
       TextField#ei_n label="Ingredient" value="" placeholder="Lentils" weight=3
     ChoicePicker#ei_u displayStyle="chips" value=[""] options=[{"label":"no unit","value":""},{"label":"g","value":"…#f06f1947f4 variant="mutuallyExclusive" label="Unit" direction="horizontal"
@@ -719,12 +719,15 @@ newer data kept: 2
       Column#g_form
         ChoicePicker#g_slot displayStyle="chips" value=["Breakfast"] options=[{"label":"Breakfast","value":"Breakfast"},{"label":"L…#a8d18b8500 variant="mutuallyExclusive" label="Meal"
         TextField#g_name label="Food" value="" placeholder="e.g. Chicken wrap"
-        Row#g_r align="end" columns={"compact":2,"expanded":4,"medium":4}
-          TextField#g_k label="kcal" value=0 variant="number" weight=1
-          TextField#g_p label="Protein g" value=0 variant="number" weight=1
-          TextField#g_c label="Carbs g" value=0 variant="number" weight=1
-          TextField#g_f label="Fat g" value=0 variant="number" weight=1
-        CheckBox#g_save_c label="Keep it in My foods" value=false
+        TextField#g_k label="kcal" value=0 variant="number"
+        Button#g_more action=log_more{} variant="borderless" visible=true
+          Text#g_more_t text="More"
+        Column#g_extra visible=∅
+          Row#g_r2 align="end" columns={"compact":3,"expanded":3,"medium":3}
+            TextField#g_p label="Protein g" value=0 variant="number" weight=1
+            TextField#g_c label="Carbs g" value=0 variant="number" weight=1
+            TextField#g_f label="Fat g" value=0 variant="number" weight=1
+          CheckBox#g_save_c label="Keep it in My foods" value=false
         Button#g_save action=log_save{} variant="primary"
           Text#g_save_t text="Log it"
     Text#g_fh text="### Find a food"
@@ -1115,8 +1118,12 @@ log_meal args={} toast=["Logged "]
   /view/entries = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#d1b4e1bbc3
   /view/nEntries = 1
   headless ok "Logged Sample" #11c356e4fe
+log_more button={}
+  /ui/logMore = true
+  headless ok "Done" #af20938511
 log_open button={} →log_add
-  headless ok "Done" #f63ecda402
+  /ui/logMore = false
+  headless ok "Done" #04fd40c535
 log_save button={} toast=["What did you eat?"]
   headless ok "What did you eat?" #f63ecda402
 new_recipe button={} →edit
@@ -1377,7 +1384,7 @@ wk_prev button={}
   /view/wk0 = "2026-03-02"
   headless ok "Done" #fb244698a6
 
-## expressions ×346
+## expressions ×347
 {"@call":"add","args":{"a":{"@call":"add",…#0909cb455a → 0
 {"@call":"add","args":{"a":{"@call":"lengt…#29550f8ba7 → 1
 {"@call":"add","args":{"a":{"@call":"lengt…#f623d0fdfb → 14
@@ -1658,6 +1665,7 @@ wk_prev button={}
 {"@call":"not","args":{"value":{"@call":"i…#39e19eca72 → false
 {"@call":"not","args":{"value":{"@path":"/$event/fav"}}} → true
 {"@call":"not","args":{"value":{"@path":"/sel/fav"}}} → true
+{"@call":"not","args":{"value":{"@path":"/ui/logMore"}}} → true
 {"@call":"not","args":{"value":{"@path":"/view/thisWeek"}}} → false
 {"@call":"now","args":{}} → "2026-03-14T15:09:26.000Z"
 {"@call":"pick","args":{"list":{"@call":"f…#78a6ae44c6 → {"carbs":68,"cooked":21,"emoji":"🍛","fat":20,"…#bf560184f0

@@ -47,28 +47,36 @@
      "title": "Frieren",
      "episodes": 28,
      "status": "Watching",
-     "sub": true
+     "sub": true,
+     "date": "2026-12-15",
+     "notes": ""
     },
     {
      "id": "s2",
      "title": "Mob Psycho 100",
      "episodes": 37,
      "status": "Done",
-     "sub": true
+     "sub": true,
+     "date": "2026-12-16",
+     "notes": ""
     },
     {
      "id": "s3",
      "title": "Monster",
      "episodes": 74,
      "status": "Queue",
-     "sub": true
+     "sub": true,
+     "date": "2026-12-17",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "title": "Frieren",
      "episodes": 28,
      "status": "Watching",
-     "sub": true
+     "sub": true,
+     "date": "2026-12-15",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +88,34 @@
    "do": "tap",
    "target": {
     "label": "+ Anime"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
    }
   },
   {

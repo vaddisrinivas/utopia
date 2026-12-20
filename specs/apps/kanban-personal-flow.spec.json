@@ -1,0 +1,510 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "kanban-personal-flow",
+  "name": "Life Board",
+  "icon": "puzzle-outline",
+  "color": "#f59e0b",
+  "category": "Work",
+  "desc": "A personal board with backlog, next and finished columns.",
+  "item": "card",
+  "items": "cards",
+  "fields": [
+   {
+    "key": "title",
+    "label": "Title",
+    "type": "text"
+   },
+   {
+    "key": "col",
+    "label": "Col",
+    "type": "text"
+   },
+   {
+    "key": "prio",
+    "label": "Prio",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "title": "Plan trip",
+    "col": "Next",
+    "prio": "medium"
+   },
+   {
+    "id": "s2",
+    "title": "Declutter desk",
+    "col": "Doing",
+    "prio": "low"
+   },
+   {
+    "id": "s3",
+    "title": "Tax docs",
+    "col": "Backlog",
+    "prio": "high"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/cards"
+     },
+     "field": "col"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "title",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/cards"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "col": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "who": [
+    {
+     "native": "pickContact",
+     "into": "/draft/contact"
+    },
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/title"
+          }
+         }
+        },
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/contact"
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "set": "/draft/title",
+       "to": {
+        "@path": "/draft/contact/name"
+       }
+      }
+     ]
+    }
+   ],
+   "call": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/phone"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "No phone number saved — pick from contacts"
+      }
+     ],
+     "else": [
+      {
+       "native": "call",
+       "args": {
+        "@path": "/$event/phone"
+       }
+      }
+     ]
+    }
+   ],
+   "text": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/phone"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "No phone number saved — pick from contacts"
+      }
+     ],
+     "else": [
+      {
+       "native": "sms",
+       "args": {
+        "phone": {
+         "@path": "/$event/phone"
+        },
+        "text": ""
+       }
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/title"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Card is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/cards",
+         "top": true,
+         "item": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "col": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/col"
+            }
+           }
+          },
+          "prio": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/prio"
+            }
+           }
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "contact": {
+           "@path": "/draft/contact"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/cards",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "col": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/col"
+            }
+           }
+          },
+          "prio": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/prio"
+            }
+           }
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "contact": {
+           "@path": "/draft/contact"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Card saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🧩 Life Board\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "title"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_who",
+     "component": "Button",
+     "child": "f_who_t",
+     "action": {
+      "event": {
+       "name": "who"
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_who_t",
+     "component": "Text",
+     "text": "👤 Pick from contacts"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_who",
+     "component": "Button",
+     "child": "f_who_t",
+     "action": {
+      "event": {
+       "name": "who"
+      }
+     }
+    },
+    {
+     "id": "f_call",
+     "component": "Button",
+     "child": "f_call_t",
+     "action": {
+      "event": {
+       "name": "call",
+       "context": {
+        "phone": {
+         "@path": "/draft/contact/phone"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_text",
+     "component": "Button",
+     "child": "f_text_t",
+     "action": {
+      "event": {
+       "name": "text",
+       "context": {
+        "phone": {
+         "@path": "/draft/contact/phone"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_who_t",
+     "component": "Text",
+     "text": "👤 Pick from contacts"
+    },
+    {
+     "id": "f_call_t",
+     "component": "Text",
+     "text": "📞 Call"
+    },
+    {
+     "id": "f_text_t",
+     "component": "Text",
+     "text": "💬 Text"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    },
+    {
+     "id": "f_reach",
+     "component": "Row",
+     "children": [
+      "f_call",
+      "f_text"
+     ]
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "cards": {
+     "text": "title"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "9700ff86efec7259"
+   }
+  },
+  "permissions": [
+   "camera",
+   "contacts"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "title": "",
+    "col": [
+     "Backlog"
+    ],
+    "prio": [
+     "low"
+    ],
+    "photo": "",
+    "contact": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "title"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

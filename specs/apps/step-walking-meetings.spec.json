@@ -1,0 +1,494 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "step-walking-meetings",
+  "name": "Walking Meetings",
+  "icon": "walk",
+  "color": "#14b8a6",
+  "category": "Fitness",
+  "desc": "Log meetings taken on foot.",
+  "item": "meeting",
+  "items": "meetings",
+  "fields": [
+   {
+    "key": "name",
+    "label": "Name",
+    "type": "text"
+   },
+   {
+    "key": "date",
+    "label": "Date",
+    "type": "date"
+   },
+   {
+    "key": "mins",
+    "label": "Mins",
+    "type": "number"
+   },
+   {
+    "key": "steps",
+    "label": "Steps",
+    "type": "number",
+    "unit": "steps"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "name": "1:1 with Sam",
+    "date": "2026-12-01",
+    "mins": 30,
+    "steps": 3400
+   },
+   {
+    "id": "s2",
+    "name": "Project catch-up",
+    "date": "2026-12-03",
+    "mins": 25,
+    "steps": 2900
+   },
+   {
+    "id": "s3",
+    "name": "Design chat",
+    "date": "2026-12-05",
+    "mins": 40,
+    "steps": 4600
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "date",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/meetings"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   },
+   "/view/s/week": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/meetings"
+         },
+         "above": {
+          "date": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "days": -7
+           }
+          }
+         }
+        }
+       },
+       "field": "mins"
+      }
+     },
+     "digits": 2
+    }
+   }
+  },
+  "actions": {
+   "here": [
+    {
+     "native": "location",
+     "into": "/draft/place"
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "map": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/lat"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "No place saved for this one"
+      }
+     ],
+     "else": [
+      {
+       "native": "openUrl",
+       "args": {
+        "@call": "formatString",
+        "args": {
+         "value": "https://maps.google.com/?q=${/$event/lat},${/$event/lng}"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🚶 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Meeting is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/meetings",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "mins": {
+           "@path": "/draft/mins"
+          },
+          "steps": {
+           "@path": "/draft/steps"
+          },
+          "place": {
+           "@path": "/draft/place"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/meetings",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "mins": {
+           "@path": "/draft/mins"
+          },
+          "steps": {
+           "@path": "/draft/steps"
+          },
+          "place": {
+           "@path": "/draft/place"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/date"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🚶 ${/draft/name}"
+           }
+          },
+          "body": "Walking Meetings reminder",
+          "at": {
+           "@path": "/draft/date"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Meeting saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🚶 Walking Meetings\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_here",
+     "component": "Button",
+     "child": "f_here_t",
+     "action": {
+      "event": {
+       "name": "here"
+      }
+     }
+    },
+    {
+     "id": "f_here_t",
+     "component": "Text",
+     "text": "📍 Use my location"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/name"
+        },
+        "at": {
+         "@path": "/draft/date"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_here",
+     "component": "Button",
+     "child": "f_here_t",
+     "action": {
+      "event": {
+       "name": "here"
+      }
+     }
+    },
+    {
+     "id": "f_map",
+     "component": "Button",
+     "child": "f_map_t",
+     "action": {
+      "event": {
+       "name": "map",
+       "context": {
+        "lat": {
+         "@path": "/draft/place/lat"
+        },
+        "lng": {
+         "@path": "/draft/place/lng"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    },
+    {
+     "id": "f_here_t",
+     "component": "Text",
+     "text": "📍 Use my location"
+    },
+    {
+     "id": "f_map_t",
+     "component": "Text",
+     "text": "🗺 Open in maps"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "8e98ba51abeb8e77"
+   }
+  },
+  "permissions": [
+   "location",
+   "web",
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "name": "",
+    "date": "",
+    "mins": 5,
+    "steps": 0,
+    "place": "",
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "date"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

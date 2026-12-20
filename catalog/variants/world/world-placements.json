@@ -1,0 +1,65 @@
+{
+ "family": "world",
+ "id": "world-placements",
+ "name": "Placements",
+ "icon": "cube",
+ "color": "#3a86ff",
+ "category": "3D & AR",
+ "desc": "Objects you placed in real rooms.",
+ "item": "placement",
+ "items": "placements",
+ "tip": "Name the object and the room.",
+ "fields": [
+  {
+   "key": "object",
+   "label": "Object",
+   "type": "text"
+  },
+  {
+   "key": "room",
+   "label": "Room",
+   "type": "text"
+  },
+  {
+   "key": "scale",
+   "label": "Scale %",
+   "type": "number"
+  },
+  {
+   "key": "snapped",
+   "label": "Snapped to surface",
+   "type": "bool"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "object": "Armchair",
+   "room": "Living room",
+   "scale": 100,
+   "snapped": true,
+   "notes": ""
+  },
+  {
+   "object": "Floor lamp",
+   "room": "Bedroom",
+   "scale": 90,
+   "snapped": false,
+   "notes": ""
+  },
+  {
+   "object": "Bookshelf",
+   "room": "Study",
+   "scale": 110,
+   "snapped": true,
+   "notes": ""
+  }
+ ],
+ "omit": [
+  "dictate"
+ ]
+}

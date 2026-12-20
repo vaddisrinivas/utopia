@@ -1,4 +1,5 @@
 // Responsive hints (U040): an app file names how a Row adapts; the renderer reads the window, so one file fits phone, tablet, desktop and a folded or split window.
+import { createContext, useContext } from "react";
 import { useWindowDimensions } from "react-native";
 import { theme } from "./theme";
 
@@ -7,7 +8,10 @@ const WINDOW_CLASSES = ["compact", "medium", "expanded"] as const;
 export type WindowClass = (typeof WINDOW_CLASSES)[number];
 export const windowClass = (width: number): WindowClass => (width < theme.breakpoint.medium ? "compact" : width < theme.breakpoint.expanded ? "medium" : "expanded");
 /** The window class right now, following resizes (a split view, a fold, a rotated screen). */
-export const useWindowClass = (): WindowClass => windowClass(useWindowDimensions().width);
+export const Content = createContext<number | null>(null); // width left for the app after shell sidebars; null = the whole window
+export const useWindowClass = (): WindowClass => { const w = useWindowDimensions().width, c = useContext(Content); return windowClass(c ?? w); };
+/** The shell's own decision (sidebar, tabs) stays window-based: it makes the content width, so it cannot read it. */
+export const useShellClass = (): WindowClass => windowClass(useWindowDimensions().width);
 
 /** `stackBelow: "medium"` stacks a Row's children while the window is narrower than medium; unknown or absent: never. */
 export const stacked = (cls: WindowClass, stackBelow: unknown): boolean => WINDOW_CLASSES.includes(stackBelow as WindowClass) && WINDOW_CLASSES.indexOf(cls) < WINDOW_CLASSES.indexOf(stackBelow as WindowClass);

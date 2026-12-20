@@ -1,0 +1,350 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "agents",
+  "id": "yoga-sequence-builder",
+  "name": "Flow Sequences",
+  "icon": "weather-hurricane",
+  "color": "#8b5cf6",
+  "category": "Fitness",
+  "desc": "Compose yoga sequences from poses.",
+  "item": "sequence",
+  "items": "sequences",
+  "fields": [
+   {
+    "key": "name",
+    "label": "Name",
+    "type": "text"
+   },
+   {
+    "key": "mins",
+    "label": "Mins",
+    "type": "number"
+   },
+   {
+    "key": "focus",
+    "label": "Focus",
+    "type": "text"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "name": "Wake-up flow",
+    "mins": 20,
+    "focus": "Energy",
+    "notes": "Sun salutes, chair, lunge"
+   },
+   {
+    "id": "s2",
+    "name": "Hip opener",
+    "mins": 30,
+    "focus": "Flexibility",
+    "notes": "Low lunge, pigeon"
+   },
+   {
+    "id": "s3",
+    "name": "Wind down",
+    "mins": 15,
+    "focus": "Calm",
+    "notes": "Child, legs up wall"
+   }
+  ],
+  "omit": [
+   "remind",
+   "digest",
+   "bg",
+   "lock"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/sequences"
+     },
+     "by": "focus",
+     "field": "mins"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "name",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/sequences"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "focus": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/notes",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/notes"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/notes"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Sequence is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/sequences",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "mins": {
+           "@path": "/draft/mins"
+          },
+          "focus": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/focus"
+            }
+           }
+          },
+          "notes": {
+           "@path": "/draft/notes"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/sequences",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "mins": {
+           "@path": "/draft/mins"
+          },
+          "focus": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/focus"
+            }
+           }
+          },
+          "notes": {
+           "@path": "/draft/notes"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Sequence saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🌀 Flow Sequences\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate notes"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate notes"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "5b2e139ac3d74bc8"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf",
+   "add_by_voice",
+   "speak_add"
+  ],
+  "data": {
+   "draft": {
+    "name": "",
+    "mins": 5,
+    "focus": [
+     "Energy"
+    ],
+    "notes": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "name"
+    ],
+    "quick": "",
+    "said": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

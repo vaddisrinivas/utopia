@@ -1,0 +1,275 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "pin-lists",
+  "name": "Pin Lists",
+  "icon": "pin-outline",
+  "color": "#d94a6b",
+  "category": "Travel",
+  "desc": "Themed lists of places like date spots.",
+  "item": "pin",
+  "items": "pins",
+  "fields": [
+   {
+    "key": "name",
+    "label": "Name",
+    "type": "text"
+   },
+   {
+    "key": "list",
+    "label": "List",
+    "type": "text"
+   },
+   {
+    "key": "city",
+    "label": "City",
+    "type": "text"
+   },
+   {
+    "key": "visited",
+    "label": "Visited",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "name": "Wine bar",
+    "list": "Date night",
+    "city": "Austin",
+    "visited": true
+   },
+   {
+    "id": "s2",
+    "name": "Pancake house",
+    "list": "Brunch",
+    "city": "Austin",
+    "visited": false
+   },
+   {
+    "id": "s3",
+    "name": "Skyline deck",
+    "list": "Views",
+    "city": "Dallas",
+    "visited": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/pins"
+     },
+     "field": "list"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "name",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/pins"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "list": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Place is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/pins",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "list": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/list"
+            }
+           }
+          },
+          "city": {
+           "@path": "/draft/city"
+          },
+          "visited": {
+           "@path": "/draft/visited"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/pins",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "list": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/list"
+            }
+           }
+          },
+          "city": {
+           "@path": "/draft/city"
+          },
+          "visited": {
+           "@path": "/draft/visited"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Pin saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "📌 Pin Lists\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "pins": {
+     "text": "name"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "3e3492a27255a07d"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "name": "",
+    "list": [
+     "Date night"
+    ],
+    "city": "",
+    "visited": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "name"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

@@ -11,7 +11,7 @@ import { page } from "../device/page";
 import { onHome, widgetSnapshot, type WidgetSnapshot } from "../device/home";
 import { palettes } from "../../src/renderer/theme";
 import { link } from "../../src/brand";
-import { NAME, startActions, type ActionProps, type Tap } from "../../src/shell/actionWidget";
+import { NAME, quickKey, startActions, type ActionProps, type Tap } from "../../src/shell/actionWidget";
 
 /** The shell's colours for light and dark: the widget can't read theme.ts, so they go in its props. */
 const look = Object.fromEntries((["light", "dark"] as const).map((k) => [k, { bg: palettes[k].bg, text: palettes[k].text, muted: palettes[k].muted }])) as Record<"light" | "dark", { bg: string; text: string; muted: string }>;
@@ -78,12 +78,16 @@ const tapsOnIos = async (): Promise<Tap[]> => ((await actions.getTimeline()).at(
 
 // The "Utopia" widget (ADR 0060): draws the page's widgets as nodes (text, stat, ring, list, chart) in every size, lock screen included. Which one a placed widget shows:
 // expo-widgets has no App Intents configuration, so the closest is the order on Home (the first widget fills a small one, more fill larger ones); the person reorders them in Home.
-type UProps = WidgetsSnapshot & { look: typeof look; home: string };
+type UProps = WidgetsSnapshot & { look: typeof look; home: string; tapped: Tap[]; armed: string; said: string };
 const Utopia = (p: UProps, env: WidgetEnvironment) => {
   "widget";
   const c = p.look[env.colorScheme === "dark" ? "dark" : "light"], fam = env.widgetFamily as string, bg = containerBackground(c.bg, "widget");
   const fill = frame({ maxWidth: 1000, maxHeight: 1000, alignment: "topLeading" });
-  const lock = fam.startsWith("accessory"), n = lock || fam === "systemSmall" ? 1 : fam === "systemMedium" ? 2 : fam === "systemLarge" ? 3 : 4, ws = (p.widgets ?? []).slice(0, n);
+  // Per placed widget (iOS configuration in app.json): "slot" is "auto" (Home order) or "slot1".."slot8" = the Nth widget on Home. expo-widgets 58.0.32 exports no setConfigurationParameterEnum, so the choices can't be named at runtime.
+  const slot = Number(String((env as unknown as { configuration?: { slot?: string } }).configuration?.slot).replace("slot", "")), picked = slot >= 1 ? (p.widgets ?? []).slice(slot - 1, slot) : [];
+  const lock = fam.startsWith("accessory"), n = lock || fam === "systemSmall" || picked.length ? 1 : fam === "systemMedium" ? 2 : fam === "systemLarge" ? 3 : 4, ws = (picked.length ? picked : p.widgets ?? []).slice(0, n);
+  const tinted = env.widgetRenderingMode === "accented" && ws.some((w) => w.look?.tint === "wallpaper"); // tinted Home Screen: leave the background to the system so it takes the tint
+  const press = (k: string, confirm?: boolean) => (() => (confirm && p.armed !== k ? { armed: k, said: "Tap again" } : { armed: "", tapped: [...(p.tapped ?? []).slice(-19), { k, at: Date.now() }], said: "…" })) as () => void;
   if (!ws.length) return <Text modifiers={[font({ size: 13 }), foregroundStyle(c.muted), bg, widgetURL(p.home)]}>Add widgets to Home in Utopia.</Text>;
   const draw = (w: UProps["widgets"][number], rows: number) => (
     <VStack key={w.key} alignment="leading" spacing={3} modifiers={[fill, widgetURL(w.url)]}>
@@ -94,15 +98,18 @@ const Utopia = (p: UProps, env: WidgetEnvironment) => {
         <VStack key={i} alignment="leading" spacing={2}>{x.items.slice(0, lock ? 2 : 4).map((it, j) => <Text key={j} modifiers={[font({ size: 13 }), foregroundStyle(c.text), lineLimit(1)]}>{`• ${it}`}</Text>)}</VStack>
       ) : x.t === "chart" ? <Text key={i} modifiers={[font({ size: 11 }), foregroundStyle(c.muted), lineLimit(1)]}>{x.points.join(" · ")}</Text>
         : <Text key={i} modifiers={[font({ size: 13 }), foregroundStyle(c.text), lineLimit(2)]}>{x.text}</Text>)}
+      {lock ? null : w.buttons.map((b) => <Button key={b.k} label={p.armed === b.k ? "Tap again" : b.label} onPress={press(b.k, b.confirm)} modifiers={[buttonStyle("bordered"), frame({ minHeight: 32 })]} />)}
+      {[w.aiLeft].filter((x) => x !== undefined && !lock).map((x) => <Text key="ai" modifiers={[font({ size: 10 }), foregroundStyle(c.muted)]}>{`AI: ${x} left today`}</Text>)}
       <Spacer />
     </VStack>
   );
   const rows = lock ? 2 : fam === "systemSmall" ? 3 : 5;
-  return <VStack spacing={10} modifiers={[fill, bg]}>{ws.length > 1 && !lock ? <HStack spacing={10} alignment="top">{ws.slice(0, 2).map((w) => draw(w, rows))}</HStack> : draw(ws[0], rows)}{ws.length > 2 && !lock ? <HStack spacing={10} alignment="top">{ws.slice(2, 4).map((w) => draw(w, rows))}</HStack> : null}</VStack>;
+  return <VStack spacing={10} modifiers={tinted ? [fill] : [fill, bg]}>{ws.length > 1 && !lock ? <HStack spacing={10} alignment="top">{ws.slice(0, 2).map((w) => draw(w, rows))}</HStack> : draw(ws[0], rows)}{ws.length > 2 && !lock ? <HStack spacing={10} alignment="top">{ws.slice(2, 4).map((w) => draw(w, rows))}</HStack> : null}</VStack>;
 };
-const utopia = createWidget<UProps>("Utopia", Utopia, { v: 1, at: 0, widgets: [], look, home: link() });
+const utopia = createWidget<UProps>("Utopia", Utopia, { v: 1, at: 0, widgets: [], look, home: link(), tapped: [], armed: "", said: "" });
 let lastW = "";
-const pushWidgets = () => { const s = widgetsSnapshot(), key = JSON.stringify(s.widgets); if (key !== lastW) { lastW = key; void utopia.updateSnapshot({ ...s, look, home: link() }); } };
+const pushWidgets = () => { const s = widgetsSnapshot(8, quickKey), key = JSON.stringify(s.widgets); if (key !== lastW) { lastW = key; void utopia.updateSnapshot({ ...s, look, home: link(), tapped: [], armed: "", said: "" }); } };
+const tapsOnUtopia = async (): Promise<Tap[]> => ((await utopia.getTimeline()).at(-1)?.props.tapped ?? []);
 
 let last = "", timer: ReturnType<typeof setTimeout> | undefined;
 /** Writes the pinned apps' numbers when they changed (WidgetKit limits reloads, so the same numbers aren't sent twice). */
@@ -122,5 +129,6 @@ export function startWidget() {
   push(); pushWidgets();
   const offPage = page.on(() => setTimeout(pushWidgets, 1500));
   const offActions = startActions((a) => actions.updateSnapshot({ ...a, look, home: link() }), tapsOnIos);
-  return () => (offPage(), offSave(), offHome(), away.remove(), offActions(), clearTimeout(timer));
+  const offUtopia = startActions(() => ((lastW = ""), pushWidgets()), tapsOnUtopia, "Utopia"); // a widget's buttons run through the same tap path, then the widget redraws
+  return () => (offPage(), offSave(), offHome(), away.remove(), offActions(), offUtopia(), clearTimeout(timer));
 }

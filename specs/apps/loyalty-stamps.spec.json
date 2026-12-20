@@ -1,0 +1,630 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "loyalty-stamps",
+  "name": "Loyalty Stamps",
+  "icon": "ticket-confirmation-outline",
+  "color": "#e5989b",
+  "category": "Work",
+  "desc": "Stamp counts for customers on a digital loyalty card.",
+  "item": "customer",
+  "items": "customers",
+  "fields": [
+   {
+    "key": "name",
+    "label": "Name",
+    "type": "text"
+   },
+   {
+    "key": "stamps",
+    "label": "Stamps",
+    "type": "number"
+   },
+   {
+    "key": "redeemed",
+    "label": "Redeemed",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "name": "Nora",
+    "stamps": 9,
+    "redeemed": false
+   },
+   {
+    "id": "s2",
+    "name": "Felix",
+    "stamps": 4,
+    "redeemed": false
+   },
+   {
+    "id": "s3",
+    "name": "Iris",
+    "stamps": 10,
+    "redeemed": true
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "name",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/customers"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "who": [
+    {
+     "native": "pickContact",
+     "into": "/draft/contact"
+    },
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/name"
+          }
+         }
+        },
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/contact"
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "set": "/draft/name",
+       "to": {
+        "@path": "/draft/contact/name"
+       }
+      }
+     ]
+    }
+   ],
+   "call": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/phone"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "No phone number saved — pick from contacts"
+      }
+     ],
+     "else": [
+      {
+       "native": "call",
+       "args": {
+        "@path": "/$event/phone"
+       }
+      }
+     ]
+    }
+   ],
+   "text": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/phone"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "No phone number saved — pick from contacts"
+      }
+     ],
+     "else": [
+      {
+       "native": "sms",
+       "args": {
+        "phone": {
+         "@path": "/$event/phone"
+        },
+        "text": ""
+       }
+      }
+     ]
+    }
+   ],
+   "bump": [
+    {
+     "patch": "/customers",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "stamps": {
+       "@call": "add",
+       "args": {
+        "a": {
+         "@path": "/$event/v"
+        },
+        "b": 1
+       }
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Customer is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/customers",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "stamps": {
+           "@path": "/draft/stamps"
+          },
+          "redeemed": {
+           "@path": "/draft/redeemed"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "contact": {
+           "@path": "/draft/contact"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/customers",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "stamps": {
+           "@path": "/draft/stamps"
+          },
+          "redeemed": {
+           "@path": "/draft/redeemed"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "contact": {
+           "@path": "/draft/contact"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Customer saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🎟️ Loyalty Stamps\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_who",
+     "component": "Button",
+     "child": "f_who_t",
+     "action": {
+      "event": {
+       "name": "who"
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_who_t",
+     "component": "Text",
+     "text": "👤 Pick from contacts"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_who",
+     "component": "Button",
+     "child": "f_who_t",
+     "action": {
+      "event": {
+       "name": "who"
+      }
+     }
+    },
+    {
+     "id": "f_call",
+     "component": "Button",
+     "child": "f_call_t",
+     "action": {
+      "event": {
+       "name": "call",
+       "context": {
+        "phone": {
+         "@path": "/draft/contact/phone"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_text",
+     "component": "Button",
+     "child": "f_text_t",
+     "action": {
+      "event": {
+       "name": "text",
+       "context": {
+        "phone": {
+         "@path": "/draft/contact/phone"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_who_t",
+     "component": "Text",
+     "text": "👤 Pick from contacts"
+    },
+    {
+     "id": "f_call_t",
+     "component": "Text",
+     "text": "📞 Call"
+    },
+    {
+     "id": "f_text_t",
+     "component": "Text",
+     "text": "💬 Text"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    },
+    {
+     "id": "f_reach",
+     "component": "Row",
+     "children": [
+      "f_call",
+      "f_text"
+     ]
+    }
+   ],
+   "home": [
+    {
+     "id": "r_body",
+     "component": "Row",
+     "align": "center",
+     "children": [
+      "r_check",
+      "r_photo",
+      "r_info"
+     ]
+    },
+    {
+     "id": "r_check",
+     "component": "Button",
+     "child": "r_check_t",
+     "@accessibility": {
+      "label": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "redeemed"
+        },
+        "then": "Done",
+        "else": "Not done"
+       }
+      }
+     },
+     "action": {
+      "event": {
+       "name": "toggle",
+       "context": {
+        "id": {
+         "@path": "id"
+        },
+        "v": {
+         "@path": "redeemed"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "r_check_t",
+     "component": "Text",
+     "text": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@path": "redeemed"
+       },
+       "then": "✓",
+       "else": "  "
+      }
+     }
+    },
+    {
+     "id": "r_photo",
+     "component": "Image",
+     "variant": "avatar",
+     "url": {
+      "@path": "photo"
+     },
+     "description": {
+      "@call": "formatString",
+      "args": {
+       "value": "${name}"
+      }
+     }
+    },
+    {
+     "id": "r_info",
+     "component": "Column",
+     "weight": 1,
+     "children": [
+      "r_title",
+      "r_meta"
+     ]
+    },
+    {
+     "id": "r_title",
+     "component": "Text",
+     "text": {
+      "@call": "formatString",
+      "args": {
+       "value": "**${name}**"
+      }
+     }
+    },
+    {
+     "id": "r_meta",
+     "component": "Text",
+     "text": {
+      "@call": "formatString",
+      "args": {
+       "value": "${stamps}"
+      }
+     },
+     "variant": "caption"
+    }
+   ]
+  },
+  "props": {
+   "home": {
+    "list": {
+     "item": {
+      "view": "r_body"
+     },
+     "primary": {
+      "label": "+1",
+      "action": {
+       "event": {
+        "name": "bump",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "v": {
+          "@path": "stamps"
+         }
+        }
+       }
+      }
+     },
+     "actions": [
+      {
+       "label": "Edit",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       },
+       "a11y": "Edit customer"
+      }
+     ],
+     "tap": false
+    }
+   }
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "73e6e672e13af3a0"
+   }
+  },
+  "permissions": [
+   "camera",
+   "contacts"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "name": "",
+    "stamps": 0,
+    "redeemed": false,
+    "photo": "",
+    "contact": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "name"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

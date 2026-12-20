@@ -9,14 +9,26 @@ const js = "dist/_expo/static/js/web";
 describe.skipIf(!existsSync("dist/index.html"))("startup bundle", () => {
   const entry = () => readFileSync(`${js}/${readdirSync(js).find((f) => f.startsWith("entry-"))!}`, "utf8");
   it("stays inside scripts/bundle-budgets.json", () => expect(over(measure("dist"), budget as Sizes)).toEqual([]));
+  it("keeps ical.js, the tools list and the starter apps out of the entry JS (BLAZE2): each is its own chunk", () => {
+    const e = entry(), files = readdirSync(js);
+    expect(e).not.toContain("vtimezone"); // ical.js
+    expect(e).not.toContain("Make all letters capitals"); // packages/tools/list.json
+    expect(["ical-", "starters-"].every((p) => files.some((f) => f.startsWith(p)))).toBe(true);
+    expect(files.some((f) => f.startsWith("register-") && readFileSync(`${js}/${f}`, "utf8").includes("Make all letters capitals"))).toBe(true);
+  });
   it("keeps the entry chunk under its ceiling", () => expect(entry().length / 1024 / 1024).toBeLessThan(9)); // owner 2026-12-15: 8.57 MiB raw after 2.7; gzip start-up budget (2700 KB) is the real gate
   it("loads barcode encoders (bwip-js) and FIT files when used, not at start", () => {
     expect(entry()).not.toContain("bwipp_auspost");
     expect(readdirSync(js).some((f) => f.startsWith("bwip-js-")) && readdirSync(js).some((f) => f.startsWith("fit-parser-"))).toBe(true);
   });
+  it("keeps app JSON out of the entry JS: only the names in scripts/bundled-apps.json (a list that only shrinks; owner target 3); every system app but Home, its layout and Navigation is its own chunk (PERF3)", () => {
+    const found = new Set([...entry().matchAll(/spec:"2",name:"([^"]+)"/g)].map((m) => m[1]));
+    const allowed = new Set((JSON.parse(readFileSync("scripts/bundled-apps.json", "utf8")) as { names: string[] }).names);
+    expect([...found].filter((n) => !allowed.has(n))).toEqual([]);
+  });
   it("paints before any script: the page has its own colour and a mark", () => {
     const html = readFileSync("dist/index.html", "utf8");
-    expect(html).toContain('id="boot"');
+    expect(html).toContain('id="splash"');
     expect(html).toMatch(/<style>html,body\{background:#0b0f17\}/);
   });
 });

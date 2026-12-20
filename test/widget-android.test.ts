@@ -20,16 +20,17 @@ let tapHandler: ((e: { source: string; target: string }) => void) | undefined;
 const widgetSnapshotMock = vi.fn(() => snapshot);
 let saveCb: (() => void) | undefined;
 
+vi.mock("../packages/device/widgetNodes", () => ({ widgetsSnapshot: () => ({ v: 1, at: 0, widgets: [] }) }));
 vi.mock("../packages/native/widgetPics", () => ({ withPictures: async (x: unknown) => x }));
-vi.mock("@expo/ui/jetpack-compose", () => ({ Button: "Button", Image: "Image", Column: "Column", LinearProgressIndicator: "P", Row: "Row", Spacer: "Spacer", Text: "Text" }));
+vi.mock("@expo/ui/jetpack-compose", () => ({ Button: "Button", Image: "Image", Column: "Column", LinearProgressIndicator: "P", Checkbox: "Checkbox", LazyColumn: "LazyColumn", Row: "Row", Spacer: "Spacer", Text: "Text" }));
 vi.mock("@expo/ui/jetpack-compose/modifiers", () => ({ background: () => ({}), cornerRadius: () => ({}), fillMaxSize: () => ({}), fillMaxWidth: () => ({}), height: () => ({}), padding: () => ({}), weight: () => ({}) }));
 vi.mock("expo-widgets", () => ({
-  createWidget: () => ({ updateSnapshot }),
+  createWidget: (n: string) => ({ updateSnapshot: n === "Utopia" ? vi.fn() : updateSnapshot }),
   addUserInteractionListener: (cb: (e: { source: string; target: string }) => void) => ((tapHandler = cb), { remove: vi.fn() }),
 }));
-vi.mock("../src/shell/actionWidget", () => ({ NAME: "UtopiaActions", startActions: () => () => undefined }));
+vi.mock("../src/shell/actionWidget", () => ({ NAME: "UtopiaActions", quickKey: () => undefined, startActions: () => () => undefined }));
 vi.mock("expo", () => ({ requireOptionalNativeModule: () => null }));
-vi.mock("react-native", () => ({ AppState: { addEventListener: () => ({ remove: vi.fn() }) }, Linking: { openURL } }));
+vi.mock("react-native", () => ({ Appearance: { addChangeListener: () => ({ remove: vi.fn() }) }, AppState: { addEventListener: () => ({ remove: vi.fn() }) }, Linking: { openURL } }));
 vi.mock("../packages/device/device", () => ({ library: { onSave: (cb: () => void) => ((saveCb = cb), () => undefined), pinned: () => ["todo", "water_intake"] } }));
 vi.mock("../packages/device/home", () => ({ widgetSnapshot: widgetSnapshotMock, onHome: () => () => undefined }));
 vi.mock("../src/renderer/theme", () => ({ palettes: { light: { bg: "#fff", text: "#000", muted: "#888" }, dark: { bg: "#000", text: "#fff", muted: "#aaa" } }, theme: { size: { xs: 11, sm: 13, md: 14, lg: 16, xl: 22 }, round: { md: 12 } } }));

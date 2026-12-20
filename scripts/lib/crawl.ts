@@ -2,8 +2,8 @@
 import { createHash } from "node:crypto";
 
 export type Change = { path: string; before?: unknown; after?: unknown };
-export type Flag = "error" | "crash" | "dead" | "unlabeled" | "axe" | "overflow" | "clipped" | "shift" | "egress";
-export const FLAGS: Flag[] = ["error", "crash", "dead", "unlabeled", "axe", "overflow", "clipped", "shift", "egress"];
+export type Flag = "error" | "crash" | "dead" | "unlabeled" | "axe" | "overflow" | "clipped" | "shift" | "egress" | "a11y";
+export const FLAGS: Flag[] = ["error", "crash", "dead", "unlabeled", "axe", "overflow", "clipped", "shift", "egress", "a11y"];
 
 /** An a11y snapshot (Playwright's ariaSnapshot YAML) cut to its shape: roles and names, with digits collapsed so a clock or counter isn't a new screen. */
 export const treeShape = (tree: string) =>
@@ -62,7 +62,7 @@ export const controlKey = (c: Control, nth: number) => `${c.role}|${c.name}|${nt
 export const skipControl = (c: Control) => !!c.disabled || !!c.external;
 
 /** Flags for one step: what is wrong with it, in plain words. */
-export function flagsFor(s: { kind: string; errors: string[]; egress: string[]; crashed: boolean; ui: { added: string[]; removed: string[] }; data: Change[]; urlChanged: boolean; failed?: string; unlabeled: boolean; axe: string[]; overflow: string[]; clipped: string[]; shift: number }): { flag: Flag; note: string }[] {
+export function flagsFor(s: { kind: string; errors: string[]; egress: string[]; crashed: boolean; ui: { added: string[]; removed: string[] }; data: Change[]; urlChanged: boolean; failed?: string; unlabeled: boolean; axe: string[]; overflow: string[]; clipped: string[]; shift: number; a11y?: string[] }): { flag: Flag; note: string }[] {
   const f: { flag: Flag; note: string }[] = [];
   if (s.crashed) f.push({ flag: "crash", note: "page closed or showed an error screen" });
   if (s.errors.length) f.push({ flag: "error", note: s.errors.slice(0, 3).join(" | ") });
@@ -73,6 +73,7 @@ export function flagsFor(s: { kind: string; errors: string[]; egress: string[]; 
   if (s.overflow.length) f.push({ flag: "overflow", note: s.overflow.join(" ") });
   if (s.clipped.length) f.push({ flag: "clipped", note: s.clipped.join(" | ") });
   if (s.shift > 0.1) f.push({ flag: "shift", note: `layout shift ${s.shift.toFixed(2)}` });
+  if (s.a11y?.length) f.push({ flag: "a11y", note: s.a11y.slice(0, 6).join(" | ") });
   if (s.egress.length) f.push({ flag: "egress", note: s.egress.join(" ") });
   return f;
 }

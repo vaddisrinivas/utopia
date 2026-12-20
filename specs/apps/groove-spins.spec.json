@@ -1,0 +1,419 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "groove-spins",
+  "name": "Spin Log",
+  "icon": "repeat",
+  "color": "#a04a2f",
+  "category": "Hobbies",
+  "desc": "Log which records you played and when.",
+  "item": "spin",
+  "items": "spins",
+  "fields": [
+   {
+    "key": "title",
+    "label": "Title",
+    "type": "text"
+   },
+   {
+    "key": "day",
+    "label": "Day",
+    "type": "date"
+   },
+   {
+    "key": "stars",
+    "label": "Stars",
+    "type": "number"
+   },
+   {
+    "key": "side",
+    "label": "Side",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "title": "Kind of Blue",
+    "day": "2026-12-01",
+    "stars": 5,
+    "side": "Both"
+   },
+   {
+    "id": "s2",
+    "title": "Rumours",
+    "day": "2026-12-03",
+    "stars": 4,
+    "side": "A"
+   },
+   {
+    "id": "s3",
+    "title": "Blue",
+    "day": "2026-12-05",
+    "stars": 5,
+    "side": "B"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/spins"
+     },
+     "by": "side",
+     "field": "stars"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "day",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/spins"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "side": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/s/week": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/spins"
+         },
+         "above": {
+          "day": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "days": -7
+           }
+          }
+         }
+        }
+       },
+       "field": "stars"
+      }
+     },
+     "digits": 2
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🔁 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/title"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Album is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/spins",
+         "top": true,
+         "item": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "day": {
+           "@path": "/draft/day"
+          },
+          "stars": {
+           "@path": "/draft/stars"
+          },
+          "side": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/side"
+            }
+           }
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/spins",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "day": {
+           "@path": "/draft/day"
+          },
+          "stars": {
+           "@path": "/draft/stars"
+          },
+          "side": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/side"
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/day"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🔁 ${/draft/title}"
+           }
+          },
+          "body": "Spin Log reminder",
+          "at": {
+           "@path": "/draft/day"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Spin saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🔁 Spin Log\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "title"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/day",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/title"
+        },
+        "at": {
+         "@path": "/draft/day"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "4391add7cd8e8654"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "title": "",
+    "day": "",
+    "stars": 1,
+    "side": [
+     "A"
+    ],
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "day"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

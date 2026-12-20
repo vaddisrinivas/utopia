@@ -1,0 +1,2477 @@
+{
+ "name": "Coin Year Tracker",
+ "description": "Track which years you already have for a coin series and which are still missing.",
+ "utopia": {
+  "v": 1,
+  "id": "coin-year-tracker",
+  "icon": "cash-multiple",
+  "color": "#b8860b",
+  "category": "money",
+  "permissions": [
+   "share",
+   "notify",
+   "calendar",
+   "biometrics",
+   "ai",
+   "microphone"
+  ],
+  "computed": {
+   "/view/sortBy": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/sort"
+       }
+      }
+     },
+     "then": "dateAdded",
+     "else": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@path": "/ui/sort"
+       }
+      }
+     }
+    }
+   },
+   "/view/desc": {
+    "@call": "or",
+    "args": {
+     "values": [
+      {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/view/sortBy"
+        },
+        "b": "dateAdded"
+       }
+      },
+      {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/view/sortBy"
+        },
+        "b": "year"
+       }
+      }
+     ]
+    }
+   },
+   "/view/list": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/view/sortBy"
+       },
+       "b": "_manual"
+      }
+     },
+     "then": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/view/base"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "condition": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     },
+     "else": {
+      "@call": "sort",
+      "args": {
+       "by": {
+        "@path": "/view/sortBy"
+       },
+       "desc": {
+        "@path": "/view/desc"
+       },
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/view/base"
+         },
+         "search": {
+          "@path": "/ui/q"
+         },
+         "where": {
+          "condition": {
+           "@path": "/ui/f/0"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/s/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/coins"
+     }
+    }
+   },
+   "/view/base": {
+    "@path": "/coins"
+   },
+   "/view/s/done": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/coins"
+     },
+     "where": {
+      "owned": true
+     }
+    }
+   },
+   "/view/s/total": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@path": "/coins"
+       },
+       "field": "year"
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/s/avg": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "avg",
+      "args": {
+       "list": {
+        "@path": "/coins"
+       },
+       "field": "year"
+      }
+     },
+     "digits": 1
+    }
+   },
+   "/view/trend": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/coins"
+     },
+     "date": "dateAdded",
+     "days": 14,
+     "field": "year"
+    }
+   },
+   "/view/s/week": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/coins"
+     },
+     "above": {
+      "dateAdded": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": -7
+       }
+      }
+     }
+    }
+   },
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/coins"
+     },
+     "by": "condition",
+     "field": "year"
+    }
+   },
+   "/view/s/pct": {
+    "@call": "percent",
+    "args": {
+     "value": {
+      "@path": "/view/s/done"
+     },
+     "total": {
+      "@path": "/view/s/count"
+     }
+    }
+   },
+   "/view/s/dow": {
+    "@call": "weekday",
+    "args": {
+     "date": {
+      "@call": "today",
+      "args": {}
+     }
+    }
+   },
+   "/view/day": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/coins"
+     },
+     "where": {
+      "dateAdded": {
+       "@path": "/ui/day"
+      }
+     }
+    }
+   },
+   "/view/history": {
+    "@call": "itemHistory",
+    "args": {
+     "list": "coins",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    }
+   },
+   "/view/locked": {
+    "@call": "and",
+    "args": {
+     "values": [
+      {
+       "@path": "/settings/lock"
+      },
+      {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/ui/open"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "/view/ai_names": {
+    "@call": "join",
+    "args": {
+     "list": {
+      "@call": "pluck",
+      "args": {
+       "list": {
+        "@path": "/view/list"
+       },
+       "field": "title"
+      }
+     },
+     "sep": ", "
+    }
+   },
+   "/view/md": {
+    "@call": "concat",
+    "args": {
+     "values": [
+      "# Coin Year Tracker\n\n- ",
+      {
+       "@call": "join",
+       "args": {
+        "list": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@path": "/view/list"
+          },
+          "field": "title"
+         }
+        },
+        "sep": "\n- "
+       }
+      }
+     ]
+    }
+   }
+  },
+  "actions": {
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "set": "/draft/dateAdded",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "edit": [
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/draft",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/coins"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/title"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Coin is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/coins",
+         "top": true,
+         "item": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "year": {
+           "@path": "/draft/year"
+          },
+          "mintMark": {
+           "@path": "/draft/mintMark"
+          },
+          "condition": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/condition"
+            }
+           }
+          },
+          "owned": {
+           "@path": "/draft/owned"
+          },
+          "dateAdded": {
+           "@path": "/draft/dateAdded"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/coins",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "year": {
+           "@path": "/draft/year"
+          },
+          "mintMark": {
+           "@path": "/draft/mintMark"
+          },
+          "condition": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/condition"
+            }
+           }
+          },
+          "owned": {
+           "@path": "/draft/owned"
+          },
+          "dateAdded": {
+           "@path": "/draft/dateAdded"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "call": "after_save"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Coin saved"
+      }
+     ]
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/coins",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Coin deleted"
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "delete_row": [
+    {
+     "remove": "/coins",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": "Coin deleted"
+    }
+   ],
+   "dup": [
+    {
+     "add": "/coins",
+     "top": true,
+     "item": {
+      "title": {
+       "@path": "/$event/title"
+      },
+      "year": {
+       "@path": "/$event/year"
+      },
+      "mintMark": {
+       "@path": "/$event/mintMark"
+      },
+      "condition": {
+       "@path": "/$event/condition"
+      },
+      "owned": {
+       "@path": "/$event/owned"
+      },
+      "dateAdded": {
+       "@path": "/$event/dateAdded"
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "toast": "Coin copied"
+    }
+   ],
+   "toggle": [
+    {
+     "patch": "/coins",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "owned": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/$event/v"
+        }
+       }
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "Coin Year Tracker\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "title"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "quick": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/quick"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Type what to add"
+      }
+     ],
+     "else": [
+      {
+       "add": "/coins",
+       "top": true,
+       "item": {
+        "@call": "parseText",
+        "args": {
+         "text": {
+          "@path": "/ui/quick"
+         },
+         "fields": [
+          "title",
+          "dateAdded"
+         ]
+        }
+       }
+      },
+      {
+       "set": "/ui/quick",
+       "to": ""
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "toast": "Coin added"
+      }
+     ]
+    }
+   ],
+   "row_add": [
+    {
+     "add": "/coins",
+     "top": true,
+     "item": {
+      "title": "New coin",
+      "year": 1800,
+      "mintMark": "",
+      "condition": "Poor",
+      "owned": false,
+      "dateAdded": ""
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "move_up": [
+    {
+     "move": "/coins",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "by": -1
+    }
+   ],
+   "move_down": [
+    {
+     "move": "/coins",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "by": 1
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "Coin Year Tracker: ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "unlock": [
+    {
+     "native": "unlock",
+     "into": "/ui/open"
+    }
+   ],
+   "ai_summary": [
+    {
+     "ask": {
+      "@call": "formatString",
+      "args": {
+       "value": "In three short lines summarize my coins: ${/view/ai_names}"
+      }
+     },
+     "into": "/ui/ai"
+    }
+   ],
+   "ai_next_do": [
+    {
+     "ask": {
+      "@call": "formatString",
+      "args": {
+       "value": "From these coins what should I do next, and why? One short paragraph. ${/view/ai_names}"
+      }
+     },
+     "into": "/ui/ai"
+    }
+   ],
+   "live": [
+    {
+     "native": "invite"
+    }
+   ],
+   "send_file": [
+    {
+     "native": "shareFile",
+     "args": {
+      "name": "coin-year-tracker.md",
+      "text": {
+       "@path": "/view/md"
+      },
+      "mime": "text/markdown"
+     }
+    }
+   ],
+   "print": [
+    {
+     "native": "print",
+     "args": {
+      "title": "Coin Year Tracker",
+      "text": {
+       "@path": "/view/md"
+      }
+     }
+    }
+   ],
+   "pdf": [
+    {
+     "native": "pdf",
+     "args": {
+      "title": "Coin Year Tracker",
+      "text": {
+       "@path": "/view/md"
+      }
+     }
+    }
+   ],
+   "add_by_voice": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/text"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Say what to add"
+      }
+     ],
+     "else": [
+      {
+       "add": "/coins",
+       "top": true,
+       "item": {
+        "title": {
+         "@path": "/$event/text"
+        }
+       }
+      },
+      {
+       "native": "haptic"
+      }
+     ]
+    }
+   ],
+   "speak_add": [
+    {
+     "native": "dictate",
+     "into": "/ui/said"
+    },
+    {
+     "call": "add_by_voice",
+     "args": {
+      "text": {
+       "@path": "/ui/said"
+      }
+     }
+    }
+   ],
+   "after_save": [
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/remind"
+        },
+        {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@call": "daysBetween",
+           "args": {
+            "from": {
+             "@call": "today",
+             "args": {}
+            },
+            "to": {
+             "@path": "/draft/dateAdded"
+            }
+           }
+          },
+          "b": 0
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "native": "notify",
+       "args": {
+        "id": {
+         "@call": "formatString",
+         "args": {
+          "value": "coin-year-tracker-${/draft/title}"
+         }
+        },
+        "title": {
+         "@call": "formatString",
+         "args": {
+          "value": "Coin Year Tracker: ${/draft/title}"
+         }
+        },
+        "body": "Coin Year Tracker reminder",
+        "at": {
+         "@path": "/draft/dateAdded"
+        }
+       }
+      },
+      {
+       "toast": "Reminder set"
+      }
+     ]
+    }
+   ]
+  },
+  "lists": {
+   "coins": {
+    "title": "text",
+    "year": "number",
+    "mintMark": "text",
+    "condition": "choice",
+    "owned": "bool",
+    "dateAdded": "date"
+   }
+  },
+  "widget": [
+   {
+    "label": "Coins",
+    "value": "/view/s/count"
+   },
+   {
+    "label": "Owned",
+    "value": "/view/s/done",
+    "of": "/view/s/count"
+   },
+   {
+    "label": "This week",
+    "value": "/view/s/week"
+   }
+  ],
+  "contributes": {
+   "widget": [
+    {
+     "kind": "list",
+     "label": "Coins",
+     "value": "/view/list",
+     "field": "title",
+     "max": 5
+    },
+    {
+     "label": "Coins",
+     "value": "/view/s/count"
+    },
+    {
+     "label": "Owned",
+     "value": "/view/s/done",
+     "of": "/view/s/count"
+    },
+    {
+     "label": "This week",
+     "value": "/view/s/week"
+    }
+   ],
+   "home": {
+    "title": "Coin Year Tracker",
+    "lines": [
+     {
+      "label": "Coins",
+      "value": "/view/s/count"
+     },
+     {
+      "label": "This week",
+      "value": "/view/s/week"
+     }
+    ]
+   },
+   "shortcuts": [
+    {
+     "label": "New coin",
+     "action": "add_by_voice",
+     "phrase": "add a coin"
+    }
+   ]
+  },
+  "shares": [
+   "coins"
+  ],
+  "accepts": {
+   "coins": {
+    "text": "title",
+    "date": "dateAdded"
+   }
+  },
+  "keys": {
+   "n": {
+    "action": "new",
+    "label": "New coin"
+   },
+   "s": {
+    "action": "share",
+    "label": "Share the list"
+   }
+  },
+  "settings": [
+   {
+    "label": "Ask for Face ID or fingerprint",
+    "type": "switch",
+    "path": "/settings/lock",
+    "default": false
+   }
+  ]
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "coins": [
+      {
+       "id": "s1",
+       "title": "Lincoln Cent",
+       "year": 1959,
+       "mintMark": "D",
+       "condition": "Good",
+       "owned": true,
+       "dateAdded": "2024-03-02"
+      },
+      {
+       "id": "s2",
+       "title": "Lincoln Cent",
+       "year": 1960,
+       "mintMark": "P",
+       "condition": "Fine",
+       "owned": false,
+       "dateAdded": "2024-03-09"
+      },
+      {
+       "id": "s3",
+       "title": "Lincoln Cent",
+       "year": 1961,
+       "mintMark": "",
+       "condition": "Uncirculated",
+       "owned": true,
+       "dateAdded": "2024-04-14"
+      }
+     ],
+     "columns": [
+      {
+       "name": "Poor",
+       "label": "Poor",
+       "value": "Poor"
+      },
+      {
+       "name": "Fair",
+       "label": "Fair",
+       "value": "Fair"
+      },
+      {
+       "name": "Good",
+       "label": "Good",
+       "value": "Good"
+      },
+      {
+       "name": "Fine",
+       "label": "Fine",
+       "value": "Fine"
+      },
+      {
+       "name": "Uncirculated",
+       "label": "Uncirculated",
+       "value": "Uncirculated"
+      }
+     ],
+     "draft": {
+      "title": "",
+      "year": 1800,
+      "mintMark": "",
+      "condition": [
+       "Poor"
+      ],
+      "owned": false,
+      "dateAdded": "",
+      "remind": false
+     },
+     "ui": {
+      "q": "",
+      "editing": "",
+      "f": [
+       ""
+      ],
+      "sort": [
+       "dateAdded"
+      ],
+      "quick": "",
+      "day": "",
+      "added": "",
+      "open": false,
+      "ai": "",
+      "said": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "lock_row",
+       "stats",
+       "quick_row",
+       "tabs"
+      ]
+     },
+     {
+      "id": "tabs",
+      "component": "Tabs",
+      "tabs": [
+       {
+        "title": "Coins",
+        "child": "t_list"
+       },
+       {
+        "title": "Board",
+        "child": "t_board"
+       },
+       {
+        "title": "Calendar",
+        "child": "t_cal"
+       },
+       {
+        "title": "Table",
+        "child": "t_tbl"
+       },
+       {
+        "title": "Order",
+        "child": "t_arr"
+       },
+       {
+        "title": "Chart",
+        "child": "vega_c"
+       },
+       {
+        "title": "Stats",
+        "child": "t_stats"
+       },
+       {
+        "title": "More",
+        "child": "t_more"
+       }
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "title",
+       "share",
+       "add"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Coin Year Tracker",
+      "weight": 1
+     },
+     {
+      "id": "share",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "share_i",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      },
+      "@accessibility": {
+       "label": "Share coins"
+      }
+     },
+     {
+      "id": "share_i",
+      "component": "Icon",
+      "name": "share-variant-outline"
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "variant": "primary",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      }
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+ Coin"
+     },
+     {
+      "id": "t_list",
+      "component": "Column",
+      "children": [
+       "search",
+       "filters",
+       "sorts",
+       "list",
+       "empty"
+      ],
+      "visible": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/view/locked"
+        }
+       }
+      }
+     },
+     {
+      "id": "search",
+      "component": "TextField",
+      "label": "Search",
+      "placeholder": "Find coins…",
+      "value": {
+       "@path": "/ui/q"
+      }
+     },
+     {
+      "id": "filters",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/ui/f"
+      },
+      "options": [
+       {
+        "label": "All",
+        "value": ""
+       },
+       {
+        "label": "Poor",
+        "value": "Poor"
+       },
+       {
+        "label": "Fair",
+        "value": "Fair"
+       },
+       {
+        "label": "Good",
+        "value": "Good"
+       },
+       {
+        "label": "Fine",
+        "value": "Fine"
+       },
+       {
+        "label": "Uncirculated",
+        "value": "Uncirculated"
+       }
+      ]
+     },
+     {
+      "id": "sorts",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "label": "Sort by",
+      "value": {
+       "@path": "/ui/sort"
+      },
+      "options": [
+       {
+        "label": "Coin",
+        "value": "title"
+       },
+       {
+        "label": "Year",
+        "value": "year"
+       },
+       {
+        "label": "Condition",
+        "value": "condition"
+       },
+       {
+        "label": "Date added",
+        "value": "dateAdded"
+       },
+       {
+        "label": "Manual",
+        "value": "_manual"
+       }
+      ]
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "title": "title",
+       "sub": "mintMark",
+       "meta": [
+        "year",
+        "mintMark",
+        "condition",
+        "dateAdded"
+       ]
+      },
+      "primary": {
+       "label": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@path": "owned"
+         },
+         "then": "Reopen",
+         "else": "Done"
+        }
+       },
+       "action": {
+        "event": {
+         "name": "toggle",
+         "context": {
+          "id": {
+           "@path": "id"
+          },
+          "v": {
+           "@path": "owned"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "a11y": "Edit coin",
+        "action": {
+         "event": {
+          "name": "edit",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Duplicate",
+        "action": {
+         "event": {
+          "name": "dup",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "title": {
+            "@path": "title"
+           },
+           "year": {
+            "@path": "year"
+           },
+           "mintMark": {
+            "@path": "mintMark"
+           },
+           "condition": {
+            "@path": "condition"
+           },
+           "owned": {
+            "@path": "owned"
+           },
+           "dateAdded": {
+            "@path": "dateAdded"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Delete",
+        "danger": true,
+        "a11y": "Delete coin",
+        "action": {
+         "event": {
+          "name": "delete_row",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/coins"
+          }
+         }
+        },
+        "then": "Nothing here yet. Tap + Coin to add one.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/list"
+            }
+           }
+          },
+          "then": "No matches.",
+          "else": ""
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "tip",
+      "component": "Text",
+      "variant": "caption"
+     },
+     {
+      "id": "quick_row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "quick_f",
+       "quick_go"
+      ]
+     },
+     {
+      "id": "quick_f",
+      "component": "TextField",
+      "label": "Quick add",
+      "placeholder": "e.g. Lincoln Cent tomorrow",
+      "value": {
+       "@path": "/ui/quick"
+      },
+      "weight": 1
+     },
+     {
+      "id": "quick_go",
+      "component": "Button",
+      "child": "quick_go_t",
+      "action": {
+       "event": {
+        "name": "quick"
+       }
+      }
+     },
+     {
+      "id": "quick_go_t",
+      "component": "Text",
+      "text": "Add"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_count",
+       "st_done",
+       "st_week"
+      ]
+     },
+     {
+      "id": "st_count",
+      "component": "Stat",
+      "label": "Coins",
+      "value": {
+       "@path": "/view/s/count"
+      }
+     },
+     {
+      "id": "st_done",
+      "component": "Stat",
+      "label": "Owned",
+      "value": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/s/done}/${/view/s/count}"
+       }
+      }
+     },
+     {
+      "id": "st_week",
+      "component": "Stat",
+      "label": "This week",
+      "value": {
+       "@path": "/view/s/week"
+      }
+     },
+     {
+      "id": "t_stats",
+      "component": "Column",
+      "children": [
+       "progress",
+       "trend",
+       "chart",
+       "heat",
+       "stats_note"
+      ]
+     },
+     {
+      "id": "progress",
+      "component": "Ring",
+      "value": {
+       "@path": "/view/s/done"
+      },
+      "max": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "/view/s/count"
+        },
+        "then": {
+         "@path": "/view/s/count"
+        },
+        "else": 1
+       }
+      },
+      "size": 92,
+      "label": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/s/done} of ${/view/s/count} Owned"
+       }
+      }
+     },
+     {
+      "id": "yay",
+      "component": "Confetti",
+      "when": {
+       "@call": "and",
+       "args": {
+        "values": [
+         {
+          "@path": "/view/s/count"
+         },
+         {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@path": "/view/s/done"
+           },
+           "b": {
+            "@path": "/view/s/count"
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "trend",
+      "component": "Plot",
+      "variant": "columns",
+      "title": "Last 2 weeks",
+      "data": {
+       "@path": "/view/trend"
+      }
+     },
+     {
+      "id": "chart",
+      "component": "Plot",
+      "variant": "donut",
+      "title": "By Condition",
+      "data": {
+       "@path": "/view/chart"
+      }
+     },
+     {
+      "id": "heat",
+      "component": "Heatmap",
+      "title": "Coins by day",
+      "data": {
+       "@path": "/coins"
+      },
+      "dateKey": "dateAdded",
+      "weeks": 12
+     },
+     {
+      "id": "stats_note",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/s/count} coins"
+       }
+      }
+     },
+     {
+      "id": "t_board",
+      "component": "Column",
+      "children": [
+       "board"
+      ]
+     },
+     {
+      "id": "board",
+      "component": "Board",
+      "data": {
+       "@path": "/coins"
+      },
+      "columns": {
+       "@path": "/columns"
+      },
+      "field": "condition",
+      "titleKey": "title",
+      "due": "dateAdded",
+      "assignee": "mintMark",
+      "open": {
+       "event": {
+        "name": "edit",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Coins board: hold a card and drag it to another column"
+      }
+     },
+     {
+      "id": "t_cal",
+      "component": "Column",
+      "children": [
+       "cal",
+       "day_hint",
+       "day"
+      ]
+     },
+     {
+      "id": "cal",
+      "component": "Calendar",
+      "data": {
+       "@path": "/coins"
+      },
+      "dateKey": "dateAdded",
+      "value": {
+       "@path": "/ui/day"
+      }
+     },
+     {
+      "id": "day_hint",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/day"
+          }
+         }
+        },
+        "then": "Pick a day to see its coins.",
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "${/ui/day}"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "day",
+      "component": "List",
+      "children": {
+       "path": "/view/day"
+      },
+      "item": {
+       "title": "title",
+       "sub": "mintMark",
+       "meta": [
+        "year",
+        "mintMark",
+        "condition",
+        "dateAdded"
+       ]
+      },
+      "primary": {
+       "label": "Edit",
+       "a11y": "Edit coin",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "t_tbl",
+      "component": "Column",
+      "children": [
+       "tbl"
+      ]
+     },
+     {
+      "id": "tbl",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "title": "title",
+       "edit": true,
+       "meta": [
+        {
+         "field": "year",
+         "label": "Year",
+         "editable": "number",
+         "total": "sum"
+        },
+        {
+         "field": "mintMark",
+         "label": "Mint mark",
+         "editable": true
+        },
+        {
+         "field": "condition",
+         "label": "Condition"
+        },
+        {
+         "field": "dateAdded",
+         "label": "Date added"
+        },
+        {
+         "field": "owned",
+         "label": "Owned",
+         "editable": "check"
+        }
+       ]
+      },
+      "primary": {
+       "label": "Edit",
+       "a11y": "Edit coin",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "grid": {
+       "list": "/coins",
+       "add": {
+        "label": "Add coin",
+        "action": {
+         "event": {
+          "name": "row_add"
+         }
+        }
+       },
+       "remove": {
+        "label": "Remove",
+        "action": {
+         "event": {
+          "name": "delete_row",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "t_arr",
+      "component": "Column",
+      "children": [
+       "arr_hint",
+       "arr"
+      ]
+     },
+     {
+      "id": "arr_hint",
+      "component": "Text",
+      "variant": "caption",
+      "text": "Drag a row, or hold it on a touch screen, to put it where you want."
+     },
+     {
+      "id": "arr",
+      "component": "List",
+      "children": {
+       "componentId": "arr_row",
+       "path": "/coins"
+      },
+      "drag": true
+     },
+     {
+      "id": "arr_row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "arr_t",
+       "arr_up",
+       "arr_dn"
+      ]
+     },
+     {
+      "id": "arr_t",
+      "component": "Text",
+      "text": "${title}",
+      "weight": 1
+     },
+     {
+      "id": "arr_up",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "arr_up_i",
+      "action": {
+       "event": {
+        "name": "move_up",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Move up"
+      }
+     },
+     {
+      "id": "arr_up_i",
+      "component": "Icon",
+      "name": "arrow-up"
+     },
+     {
+      "id": "arr_dn",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "arr_dn_i",
+      "action": {
+       "event": {
+        "name": "move_down",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Move down"
+      }
+     },
+     {
+      "id": "arr_dn_i",
+      "component": "Icon",
+      "name": "arrow-down"
+     },
+     {
+      "id": "vega_c",
+      "component": "VegaChart",
+      "spec": {
+       "mark": "bar",
+       "encoding": {
+        "x": {
+         "field": "dateAdded",
+         "type": "temporal"
+        },
+        "y": {
+         "field": "year",
+         "type": "quantitative",
+         "aggregate": "sum"
+        }
+       }
+      },
+      "data": {
+       "@path": "/coins"
+      },
+      "width": 360,
+      "height": 220
+     },
+     {
+      "id": "lock_row",
+      "component": "Row",
+      "visible": {
+       "@path": "/view/locked"
+      },
+      "children": [
+       "lock_btn"
+      ]
+     },
+     {
+      "id": "lock_btn",
+      "component": "Button",
+      "child": "lock_btn_t",
+      "action": {
+       "event": {
+        "name": "unlock"
+       }
+      }
+     },
+     {
+      "id": "lock_btn_t",
+      "component": "Text",
+      "text": "Unlock"
+     },
+     {
+      "id": "ai_row",
+      "component": "Row",
+      "children": [
+       "ai_sum",
+       "ai_next"
+      ]
+     },
+     {
+      "id": "ai_sum",
+      "component": "Button",
+      "child": "ai_sum_t",
+      "action": {
+       "event": {
+        "name": "ai_summary"
+       }
+      }
+     },
+     {
+      "id": "ai_sum_t",
+      "component": "Text",
+      "text": "Summarize"
+     },
+     {
+      "id": "ai_next",
+      "component": "Button",
+      "child": "ai_next_t",
+      "action": {
+       "event": {
+        "name": "ai_next_do"
+       }
+      }
+     },
+     {
+      "id": "ai_next_t",
+      "component": "Text",
+      "text": "What next?"
+     },
+     {
+      "id": "ai_out",
+      "component": "Text",
+      "text": {
+       "@path": "/ui/ai"
+      }
+     },
+     {
+      "id": "share_row",
+      "component": "Row",
+      "children": [
+       "sh_live",
+       "sh_file",
+       "sh_print",
+       "sh_pdf"
+      ]
+     },
+     {
+      "id": "sh_live",
+      "component": "Button",
+      "child": "sh_live_t",
+      "action": {
+       "event": {
+        "name": "live"
+       }
+      }
+     },
+     {
+      "id": "sh_live_t",
+      "component": "Text",
+      "text": "Share live"
+     },
+     {
+      "id": "sh_file",
+      "component": "Button",
+      "child": "sh_file_t",
+      "action": {
+       "event": {
+        "name": "send_file"
+       }
+      }
+     },
+     {
+      "id": "sh_file_t",
+      "component": "Text",
+      "text": "Send file"
+     },
+     {
+      "id": "sh_print",
+      "component": "Button",
+      "child": "sh_print_t",
+      "action": {
+       "event": {
+        "name": "print"
+       }
+      }
+     },
+     {
+      "id": "sh_print_t",
+      "component": "Text",
+      "text": "Print"
+     },
+     {
+      "id": "sh_pdf",
+      "component": "Button",
+      "child": "sh_pdf_t",
+      "action": {
+       "event": {
+        "name": "pdf"
+       }
+      }
+     },
+     {
+      "id": "sh_pdf_t",
+      "component": "Text",
+      "text": "PDF"
+     },
+     {
+      "id": "voice_add",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "voice_add_t",
+      "action": {
+       "event": {
+        "name": "speak_add"
+       }
+      }
+     },
+     {
+      "id": "voice_add_t",
+      "component": "Text",
+      "text": "Add by voice"
+     },
+     {
+      "id": "t_more",
+      "component": "Column",
+      "children": [
+       "ai_row",
+       "ai_out",
+       "share_row",
+       "voice_add"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_title",
+       "in_year",
+       "in_mintMark",
+       "in_condition",
+       "in_owned",
+       "in_dateAdded",
+       "f_remind",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## New coin"
+     },
+     {
+      "id": "in_title",
+      "component": "TextField",
+      "label": "Coin",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/title"
+      },
+      "placeholder": "e.g. Lincoln Cent",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/title"
+          }
+         }
+        },
+        "message": "Coin is required"
+       }
+      ],
+      "suggest": {
+       "@path": "/coins"
+      },
+      "suggestKey": "title"
+     },
+     {
+      "id": "in_year",
+      "component": "TextField",
+      "label": "Year",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/year"
+      }
+     },
+     {
+      "id": "in_mintMark",
+      "component": "TextField",
+      "label": "Mint mark",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/mintMark"
+      },
+      "placeholder": "e.g. D"
+     },
+     {
+      "id": "in_condition",
+      "component": "ChoicePicker",
+      "label": "Condition",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/condition"
+      },
+      "options": [
+       {
+        "label": "Poor",
+        "value": "Poor"
+       },
+       {
+        "label": "Fair",
+        "value": "Fair"
+       },
+       {
+        "label": "Good",
+        "value": "Good"
+       },
+       {
+        "label": "Fine",
+        "value": "Fine"
+       },
+       {
+        "label": "Uncirculated",
+        "value": "Uncirculated"
+       }
+      ]
+     },
+     {
+      "id": "in_owned",
+      "component": "CheckBox",
+      "label": "Owned",
+      "value": {
+       "@path": "/draft/owned"
+      }
+     },
+     {
+      "id": "in_dateAdded",
+      "component": "DateTimeInput",
+      "label": "Date added",
+      "enableDate": true,
+      "quick": false,
+      "value": {
+       "@path": "/draft/dateAdded"
+      }
+     },
+     {
+      "id": "f_remind",
+      "component": "CheckBox",
+      "label": "Remind me on the Date added",
+      "value": {
+       "@path": "/draft/remind"
+      }
+     },
+     {
+      "id": "f_cal",
+      "component": "Button",
+      "child": "f_cal_t",
+      "action": {
+       "event": {
+        "name": "calendar",
+        "context": {
+         "title": {
+          "@path": "/draft/title"
+         },
+         "at": {
+          "@path": "/draft/dateAdded"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "f_cal_t",
+      "component": "Text",
+      "text": "Add to calendar"
+     },
+     {
+      "id": "f_hist_h",
+      "component": "Text",
+      "text": "### History"
+     },
+     {
+      "id": "f_hist",
+      "component": "List",
+      "children": {
+       "componentId": "h_row",
+       "path": "/view/history"
+      }
+     },
+     {
+      "id": "h_row",
+      "component": "Text",
+      "variant": "caption",
+      "text": "${why}"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "variant": "primary",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "variant": "borderless",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "text": "Cancel",
+      "component": "Text"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_title",
+       "in_year",
+       "in_mintMark",
+       "in_condition",
+       "in_owned",
+       "in_dateAdded",
+       "f_remind",
+       "f_cal",
+       "f_hist_h",
+       "f_hist",
+       "save",
+       "del",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Edit coin"
+     },
+     {
+      "id": "in_title",
+      "component": "TextField",
+      "label": "Coin",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/title"
+      },
+      "placeholder": "e.g. Lincoln Cent",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/title"
+          }
+         }
+        },
+        "message": "Coin is required"
+       }
+      ],
+      "suggest": {
+       "@path": "/coins"
+      },
+      "suggestKey": "title"
+     },
+     {
+      "id": "in_year",
+      "component": "TextField",
+      "label": "Year",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/year"
+      }
+     },
+     {
+      "id": "in_mintMark",
+      "component": "TextField",
+      "label": "Mint mark",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/mintMark"
+      },
+      "placeholder": "e.g. D"
+     },
+     {
+      "id": "in_condition",
+      "component": "ChoicePicker",
+      "label": "Condition",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/condition"
+      },
+      "options": [
+       {
+        "label": "Poor",
+        "value": "Poor"
+       },
+       {
+        "label": "Fair",
+        "value": "Fair"
+       },
+       {
+        "label": "Good",
+        "value": "Good"
+       },
+       {
+        "label": "Fine",
+        "value": "Fine"
+       },
+       {
+        "label": "Uncirculated",
+        "value": "Uncirculated"
+       }
+      ]
+     },
+     {
+      "id": "in_owned",
+      "component": "CheckBox",
+      "label": "Owned",
+      "value": {
+       "@path": "/draft/owned"
+      }
+     },
+     {
+      "id": "in_dateAdded",
+      "component": "DateTimeInput",
+      "label": "Date added",
+      "enableDate": true,
+      "quick": false,
+      "value": {
+       "@path": "/draft/dateAdded"
+      }
+     },
+     {
+      "id": "f_remind",
+      "component": "CheckBox",
+      "label": "Remind me on the Date added",
+      "value": {
+       "@path": "/draft/remind"
+      }
+     },
+     {
+      "id": "f_cal",
+      "component": "Button",
+      "child": "f_cal_t",
+      "action": {
+       "event": {
+        "name": "calendar",
+        "context": {
+         "title": {
+          "@path": "/draft/title"
+         },
+         "at": {
+          "@path": "/draft/dateAdded"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "f_cal_t",
+      "component": "Text",
+      "text": "Add to calendar"
+     },
+     {
+      "id": "f_hist_h",
+      "component": "Text",
+      "text": "### History"
+     },
+     {
+      "id": "f_hist",
+      "component": "List",
+      "children": {
+       "componentId": "h_row",
+       "path": "/view/history"
+      }
+     },
+     {
+      "id": "h_row",
+      "component": "Text",
+      "variant": "caption",
+      "text": "${why}"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "variant": "primary",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "remove"
+       }
+      }
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": "Delete coin"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "variant": "borderless",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "text": "Cancel",
+      "component": "Text"
+     }
+    ]
+   }
+  }
+ ]
+}

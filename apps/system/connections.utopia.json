@@ -139,7 +139,7 @@
             "variant": "borderless",
             "@accessibility": {"label": {"@path": "/$sys/t/settings.more"}}
           },
-          {"id": "moreRow", "component": "Row", "align": "center", "children": ["moreGlyph", "moreText"]},
+          {"id": "moreRow", "component": "Row", "align": "stretch", "children": ["moreGlyph", "moreText"]},
           {
             "id": "moreGlyph",
             "component": "Glyph",
@@ -178,7 +178,7 @@
             "variant": "borderless",
             "@accessibility": {"label": "Add MCP server"}
           },
-          {"id": "addInner", "component": "Row", "align": "center", "children": ["addGlyph", "addText"]},
+          {"id": "addInner", "component": "Row", "align": "stretch", "children": ["addGlyph", "addText"]},
           {"id": "addGlyph", "component": "Glyph", "name": "plus", "size": 22, "color": "accent"},
           {"id": "addText", "component": "Column", "weight": 1, "children": ["addTitle", "addSub"]},
           {"id": "addTitle", "component": "Text", "text": "Add MCP server"},
@@ -330,7 +330,7 @@
             "action": {"event": {"name": "off", "context": {"key": {"@path": "key"}}}},
             "@accessibility": {"label": {"@call": "formatString", "args": {"value": "Disconnect ${name}"}}}
           },
-          {"id": "offRow", "component": "Row", "align": "center", "children": ["offIcon", "offText"]},
+          {"id": "offRow", "component": "Row", "align": "stretch", "children": ["offIcon", "offText"]},
           {"id": "offIcon", "component": "Glyph", "name": "link-off", "size": 22},
           {"id": "offText", "component": "Text", "text": {"@call": "formatString", "args": {"value": "Disconnect ${name}"}}},
           {"id": "form", "component": "Column", "children": {"componentId": "fields", "path": "form"}},
@@ -449,7 +449,7 @@
             "@accessibility": {"label": {"@path": "text"}},
             "@checks": [{"condition": {"@path": "ok"}, "message": "Google accounts connect on the web for now"}]
           },
-          {"id": "alsoRow", "component": "Row", "align": "center", "children": ["alsoIcon", "alsoText"]},
+          {"id": "alsoRow", "component": "Row", "align": "stretch", "children": ["alsoIcon", "alsoText"]},
           {"id": "alsoIcon", "component": "Glyph", "name": "link", "size": 22},
           {"id": "alsoText", "component": "Text", "text": {"@path": "text"}},
           {"id": "help", "component": "Row", "children": {"componentId": "helpBtn", "path": "help"}},

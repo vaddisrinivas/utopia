@@ -1,0 +1,427 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "groove-vinyl",
+  "name": "Groove Crate",
+  "icon": "disc",
+  "color": "#2e2e3a",
+  "category": "Hobbies",
+  "desc": "Catalogue your vinyl records and their condition.",
+  "item": "record",
+  "items": "records",
+  "fields": [
+   {
+    "key": "title",
+    "label": "Title",
+    "type": "text"
+   },
+   {
+    "key": "artist",
+    "label": "Artist",
+    "type": "text"
+   },
+   {
+    "key": "cond",
+    "label": "Cond",
+    "type": "text"
+   },
+   {
+    "key": "paid",
+    "label": "Paid",
+    "type": "number",
+    "unit": "$"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "title": "Kind of Blue",
+    "artist": "Miles Davis",
+    "cond": "VG+",
+    "paid": 25
+   },
+   {
+    "id": "s2",
+    "title": "Rumours",
+    "artist": "Fleetwood Mac",
+    "cond": "VG",
+    "paid": 14
+   },
+   {
+    "id": "s3",
+    "title": "Blue",
+    "artist": "Joni Mitchell",
+    "cond": "Mint",
+    "paid": 30
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/records"
+     },
+     "by": "cond",
+     "field": "paid"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "title",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/records"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "cond": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "scan": [
+    {
+     "native": "scan",
+     "into": "/draft/code"
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "look": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/code"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Scan a code first"
+      }
+     ],
+     "else": [
+      {
+       "native": "openUrl",
+       "args": {
+        "@call": "formatString",
+        "args": {
+         "value": "https://www.google.com/search?q=${/$event/code}"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/title"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Album is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/records",
+         "top": true,
+         "item": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "artist": {
+           "@path": "/draft/artist"
+          },
+          "cond": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/cond"
+            }
+           }
+          },
+          "paid": {
+           "@path": "/draft/paid"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "code": {
+           "@path": "/draft/code"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/records",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "artist": {
+           "@path": "/draft/artist"
+          },
+          "cond": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/cond"
+            }
+           }
+          },
+          "paid": {
+           "@path": "/draft/paid"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "code": {
+           "@path": "/draft/code"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Record saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "💿 Groove Crate\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "title"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_scan",
+     "component": "Button",
+     "child": "f_scan_t",
+     "action": {
+      "event": {
+       "name": "scan"
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_scan_t",
+     "component": "Text",
+     "text": "🔳 Scan barcode / QR"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_scan",
+     "component": "Button",
+     "child": "f_scan_t",
+     "action": {
+      "event": {
+       "name": "scan"
+      }
+     }
+    },
+    {
+     "id": "f_look",
+     "component": "Button",
+     "child": "f_look_t",
+     "action": {
+      "event": {
+       "name": "look",
+       "context": {
+        "code": {
+         "@path": "/draft/code"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_scan_t",
+     "component": "Text",
+     "text": "🔳 Scan barcode / QR"
+    },
+    {
+     "id": "f_look_t",
+     "component": "Text",
+     "text": "🔎 Look up code"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "records": {
+     "text": "title"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "5101fbdaebbdacaf"
+   }
+  },
+  "permissions": [
+   "camera",
+   "web"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "title": "",
+    "artist": "",
+    "cond": [
+     "Mint"
+    ],
+    "paid": 0,
+    "photo": "",
+    "code": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "title"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

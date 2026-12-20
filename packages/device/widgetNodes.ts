@@ -5,9 +5,11 @@ import { nodesOf, type Node } from "./nodes";
 import { link } from "../../src/brand";
 import { page } from "./page";
 import { library } from "./device";
+import { aiUse } from "./aiBudget";
 import { custom, dataFor, findWidget, type WidgetDef } from "./widgets";
 
-export type PlacedWidget = { key: string; title: string; url: string; sizes: string[]; nodes: Node[] };
+/** `buttons` carry the Quick actions key (widget.ts saves each button there), so a tap is drained by the one tap path; `look` is the widget's tokens (tint: wallpaper or none); `aiLeft` only when the widget opted in to AI. */
+export type PlacedWidget = { key: string; title: string; url: string; sizes: string[]; nodes: Node[]; buttons: { label: string; k: string; confirm?: boolean }[]; look?: WidgetDef["look"]; aiLeft?: number };
 export type WidgetsSnapshot = { v: 1; at: number; widgets: PlacedWidget[] };
 
 /** A widget by reference ("yours" for a custom one). */
@@ -17,11 +19,11 @@ const defOf = (app: string, id: string): { def: WidgetDef; own?: ReturnType<type
   return p && d ? { def: d, own: p } : null;
 };
 /** The widgets placed on the OS home / lock screens: the person's choice in Home (the page's widget blocks, in order), at most `max`. A multi-source widget carries only the data its grants allow. */
-export function widgetsSnapshot(max = 8): WidgetsSnapshot {
+export function widgetsSnapshot(max = 8, keyOf: (label: string) => string | undefined = () => undefined): WidgetsSnapshot {
   const widgets = page.get().flatMap((b) => {
     if (b.type !== "widget") return [];
     const x = defOf(b.app, b.widget);
-    return x ? [{ key: b.id, title: x.def.title, url: x.own ? link(`app/${encodeURIComponent(b.app)}`) : link(), sizes: x.def.sizes, nodes: nodesOf(x.def, dataFor(x.def, x.own ?? undefined, x.def.id)) }] : [];
+    return x ? [{ key: b.id, title: x.def.title, url: x.own ? link(`app/${encodeURIComponent(b.app)}`) : link(), sizes: x.def.sizes, nodes: nodesOf(x.def, dataFor(x.def, x.own ?? undefined, x.def.id)), buttons: (x.def.buttons ?? []).flatMap((b) => { const k = keyOf(b.label); return k ? [{ label: b.label, k, ...(b.confirm && { confirm: true }) }] : []; }), ...(x.def.look && { look: x.def.look }), ...(x.def.ai && { aiLeft: aiUse.left(x.def.id, x.def.ai.perDay) }) }] : [];
   }).slice(0, max);
   return { v: 1, at: Date.now(), widgets };
 }

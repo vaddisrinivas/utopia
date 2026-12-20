@@ -2,9 +2,10 @@ import { ACCENTS, DENSITIES, FONTS, LOOKS, WALLPAPER_ACCENT_KEY, installThemePac
 import { lookThumb } from "./lookThumb";
 import { ops, provide, system } from "../capabilities";
 import { t, type StringKey } from "../strings";
-import app from "../../../apps/system/appearance.utopia.json";
 import { command } from "../commands";
 import { now, pick } from "./shared";
+import { lazyApp } from "./kit";
+const app = lazyApp("appearance");
 
 const ACCENT_IDS = ["default", ...Object.keys(ACCENTS).filter((k) => k !== "default"), "wallpaper"];
 

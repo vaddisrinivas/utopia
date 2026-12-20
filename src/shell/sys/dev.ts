@@ -1,14 +1,15 @@
 // The developer screens (ADR 0079, ADR 0076): design (every token and shell component), eval (the app-maker benchmark on this browser's own model) and debug (parity replays), as system apps.
 // Only in builds made with EXPO_PUBLIC_UTOPIA_DEBUG=1: the flag is inlined at build time, so any other build folds the require in registry.ts away (no recordings, no replayer, no benchmark in the bundle).
 import { Platform } from "react-native";
-import designApp from "../../../apps/system/design.utopia.json";
-import evalApp from "../../../apps/system/eval.utopia.json";
-import debugApp from "../../../apps/system/debug.utopia.json";
 import { deviceAI, onDevice } from "../../../packages/ai/ai";
 import { PROMPTS, TIERS, markdown, runOne, type Run, type Scorecard } from "../../../packages/ai/appEval";
 import { ACCENTS, theme, variants } from "../../renderer/theme";
 import { ops, provide, system } from "../capabilities";
 import { tell } from "../undo";
+import { lazyApp } from "./kit";
+const designApp = lazyApp("design");
+const evalApp = lazyApp("eval");
+const debugApp = lazyApp("debug");
 
 // --- design ---
 const ROLES = ["bg", "surface", "raised", "border", "text", "muted", "accent", "danger", "good", "warn"] as const, { size: t, round: r, space: s } = theme;

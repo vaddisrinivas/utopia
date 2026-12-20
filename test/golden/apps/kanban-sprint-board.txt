@@ -79,7 +79,7 @@ newer data kept: 2
     ChoicePicker#in_type label="Type" displayStyle="chips" value=["Feature"] options=[{"label":"Feature","value":"Feature"},{"label":"Bug",…#21c45332e9
     TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Ana"
     Slider#in_points label="Story points" min=0 max=13 steps=13 value=3
-    DateTimeInput#in_due label="Due" enableDate=true value=""
+    DateTimeInput#in_due label="Due" enableDate=true value="" quick=true
     CheckBox#in_cycle label="In sprint 12 (off: backlog)" value=true
     Image#f_photo variant="mediumFeature" url="" description="Attached photo"
     Button#f_shot action=photo{}
@@ -99,7 +99,7 @@ newer data kept: 2
     ChoicePicker#in_type label="Type" displayStyle="chips" value=["Feature"] options=[{"label":"Feature","value":"Feature"},{"label":"Bug",…#21c45332e9
     TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Ana"
     Slider#in_points label="Story points" min=0 max=13 steps=13 value=3
-    DateTimeInput#in_due label="Due" enableDate=true value=""
+    DateTimeInput#in_due label="Due" enableDate=true value="" quick=true
     CheckBox#in_cycle label="In sprint 12 (off: backlog)" value=true
     Image#f_photo variant="mediumFeature" url="" description="Attached photo"
     Button#f_shot action=photo{}

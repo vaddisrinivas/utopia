@@ -1,0 +1,270 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "game",
+  "id": "sheet-music",
+  "name": "Sheet Music",
+  "icon": "music",
+  "color": "#1b263b",
+  "category": "Hobbies",
+  "desc": "Scores in your library and where to find them.",
+  "item": "score",
+  "items": "scores",
+  "fields": [
+   {
+    "key": "score",
+    "label": "Score",
+    "type": "text"
+   },
+   {
+    "key": "composer",
+    "label": "Composer",
+    "type": "text"
+   },
+   {
+    "key": "format",
+    "label": "Format",
+    "type": "text"
+   },
+   {
+    "key": "printed",
+    "label": "Printed",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "score": "Moonlight Sonata",
+    "composer": "Beethoven",
+    "format": "PDF",
+    "printed": true
+   },
+   {
+    "id": "s2",
+    "score": "Autumn Leaves",
+    "composer": "Standard",
+    "format": "Print",
+    "printed": false
+   },
+   {
+    "id": "s3",
+    "score": "Cello Suite 1",
+    "composer": "Bach",
+    "format": "Book",
+    "printed": false
+   }
+  ],
+  "omit": []
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/scores"
+     },
+     "field": "format"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "score",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/scores"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "format": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/score"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Score is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/scores",
+         "top": true,
+         "item": {
+          "score": {
+           "@path": "/draft/score"
+          },
+          "composer": {
+           "@path": "/draft/composer"
+          },
+          "format": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/format"
+            }
+           }
+          },
+          "printed": {
+           "@path": "/draft/printed"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/scores",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "score": {
+           "@path": "/draft/score"
+          },
+          "composer": {
+           "@path": "/draft/composer"
+          },
+          "format": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/format"
+            }
+           }
+          },
+          "printed": {
+           "@path": "/draft/printed"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Score saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🎶 Sheet Music\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "score"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "scores": {
+     "text": "score"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "ce8578c061d4b2c5"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "score": "",
+    "composer": "",
+    "format": [
+     "Print"
+    ],
+    "printed": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "score"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

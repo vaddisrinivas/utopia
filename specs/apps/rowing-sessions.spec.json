@@ -1,0 +1,416 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "rowing-sessions",
+  "name": "Rowing Sessions",
+  "icon": "rowing",
+  "color": "#0277bd",
+  "category": "Fitness",
+  "desc": "Erg and water row sessions.",
+  "item": "session",
+  "items": "sessions",
+  "fields": [
+   {
+    "key": "piece",
+    "label": "Piece",
+    "type": "text"
+   },
+   {
+    "key": "date",
+    "label": "Date",
+    "type": "date"
+   },
+   {
+    "key": "m",
+    "label": "M",
+    "type": "number"
+   },
+   {
+    "key": "where",
+    "label": "Where",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "piece": "2k test",
+    "date": "2026-11-03",
+    "m": 2000,
+    "where": "Erg"
+   },
+   {
+    "id": "s2",
+    "piece": "Steady state",
+    "date": "2026-11-06",
+    "m": 8000,
+    "where": "Erg"
+   },
+   {
+    "id": "s3",
+    "piece": "Dawn on the river",
+    "date": "2026-11-09",
+    "m": 10000,
+    "where": "Water"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/sessions"
+     },
+     "by": "where",
+     "field": "m"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "date",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/sessions"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "where": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/s/week": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/sessions"
+         },
+         "above": {
+          "date": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "days": -7
+           }
+          }
+         }
+        }
+       },
+       "field": "m"
+      }
+     },
+     "digits": 2
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🚣 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/piece"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Piece is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/sessions",
+         "top": true,
+         "item": {
+          "piece": {
+           "@path": "/draft/piece"
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "m": {
+           "@path": "/draft/m"
+          },
+          "where": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/where"
+            }
+           }
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/sessions",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "piece": {
+           "@path": "/draft/piece"
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "m": {
+           "@path": "/draft/m"
+          },
+          "where": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/where"
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/date"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🚣 ${/draft/piece}"
+           }
+          },
+          "body": "Rowing Sessions reminder",
+          "at": {
+           "@path": "/draft/date"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Session saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🚣 Rowing Sessions\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "piece"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/piece"
+        },
+        "at": {
+         "@path": "/draft/date"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "5117eb7e91787730"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "piece": "",
+    "date": "",
+    "m": 0,
+    "where": [
+     "Erg"
+    ],
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "date"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

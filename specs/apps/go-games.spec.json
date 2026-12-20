@@ -1,0 +1,344 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "go-games",
+  "name": "Go Journal",
+  "icon": "circle",
+  "color": "#212529",
+  "category": "Fun",
+  "desc": "Go games and josekis learned.",
+  "item": "game",
+  "items": "games",
+  "fields": [
+   {
+    "key": "game",
+    "label": "Game",
+    "type": "text"
+   },
+   {
+    "key": "result",
+    "label": "Result",
+    "type": "text"
+   },
+   {
+    "key": "moves",
+    "label": "Moves",
+    "type": "number"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "game": "vs Kenji",
+    "result": "Win",
+    "moves": 212,
+    "notes": "Won the ko fight"
+   },
+   {
+    "id": "s2",
+    "game": "Online",
+    "result": "Loss",
+    "moves": 160,
+    "notes": "Lost corner life"
+   },
+   {
+    "id": "s3",
+    "game": "Club",
+    "result": "Win",
+    "moves": 190,
+    "notes": "Good yose"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/games"
+     },
+     "by": "result",
+     "field": "moves"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "game",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/games"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "result": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/notes",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/notes"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/notes"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/game"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Game is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/games",
+         "top": true,
+         "item": {
+          "game": {
+           "@path": "/draft/game"
+          },
+          "result": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/result"
+            }
+           }
+          },
+          "moves": {
+           "@path": "/draft/moves"
+          },
+          "notes": {
+           "@path": "/draft/notes"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/games",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "game": {
+           "@path": "/draft/game"
+          },
+          "result": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/result"
+            }
+           }
+          },
+          "moves": {
+           "@path": "/draft/moves"
+          },
+          "notes": {
+           "@path": "/draft/notes"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Game saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "⚫ Go Journal\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "game"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate notes"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate notes"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "a91ca75dc9910b6a"
+   }
+  },
+  "permissions": [
+   "microphone"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "game": "",
+    "result": [
+     "Win"
+    ],
+    "moves": 20,
+    "notes": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "game"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

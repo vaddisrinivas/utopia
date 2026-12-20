@@ -24,6 +24,7 @@ const INDEX = [
 // the fixture apps are the curated ones here; the real list is checked below
 vi.doMock("../packages/device/curated.json", () => ({ default: { ids: ["tea", "budget", "bills", "runs", "old", "bare", "odd"] } }));
 vi.doMock("../packages/device/bundled", () => ({ catalog: async () => INDEX }));
+await import("../src/shell/sys/shared"); // nav.go, which the Discover app declares, is a shared capability the shell loads once
 const { discover } = await import("../src/shell/sys/discover");
 const { fresh, links, rank } = await import("../packages/blocks/discover");
 const { common } = await import("../src/shell/sys/kit");
@@ -109,16 +110,9 @@ describe("Discover", () => {
     expect(rt.data.heading).toBe("No apps match.");
   });
 
-  it("New and updated: newest first, ties by score then name, capped, without the undated; hidden while searching", async () => {
+  it("fresh(): newest first, ties by score then name, capped, without the undated", async () => {
     expect(fresh(rank(INDEX)).map((e) => e.p.utopia.id)).toEqual(["tea", "runs", "bills", "budget", "old"]);
     expect(fresh(rank(INDEX), 2).map((e) => e.p.utopia.id)).toEqual(["tea", "runs"]);
-    const { rt, set } = await open(), shelf = () => (rt.data.shelf as { list: { id: string }[] }[]).flatMap((s) => s.list.map((r) => r.id));
-    expect(shelf()).toEqual(["tea", "runs", "bills", "budget", "old"]);
-    set("cat", ["Money"]);
-    expect(shelf()).toEqual([]); // one date for both: a bulk change
-    set("cat", ["All"]);
-    set("q", "tea");
-    expect(shelf()).toEqual([]);
   });
 
   it("New and updated leaves out a date most apps share (a bulk change), and is hidden when that's all there is", () => {
@@ -130,12 +124,11 @@ describe("Discover", () => {
     expect(fresh([])).toEqual([]);
   });
 
-  it("All is the store front (packs, new, a section per category); a category or a search is a results grid you can sort", async () => {
+  it("one results list always (All, a category or a search); you can sort it", async () => {
     const { rt, set } = await open(), results = () => (rt.data.resultRows as unknown[]).length, sorted = () => (rt.data.sorted as { id: string }[]).map((r) => r.id);
-    expect(results()).toBe(0); // All with no search: the sections show
-    expect((rt.data.rows as { id: string }[]).map((r) => r.id)).toEqual(["Food", "Money", "Fitness", "Work", "Other"]);
+    expect(results()).toBe(1); // DISC1: no shelves, one list
     set("cat", ["Money"]);
-    expect([results(), (rt.data.rows as unknown[]).length, (rt.data.shelf as unknown[]).length, (rt.data.packRows as unknown[]).length]).toEqual([1, 0, 0, 0]); // See all: only the results
+    expect(results()).toBe(1);
     expect(sorted()).toEqual(["bills", "budget"]); // Popular is the default: score, then name
     set("cat", ["All"]);
     set("q", "a"); // a search is a results view too
@@ -200,5 +193,15 @@ describe("App sheet", () => {
   it("has plain words for every permission", () => {
     expect(WHY.camera).toBe("Camera & photos");
     expect(Object.keys(WHY).length).toBeGreaterThanOrEqual(14);
+  });
+});
+
+describe("searching a word that is also a category or family", () => {
+  it("matches names and descriptions only, never the category or family a row carries", async () => {
+    const { set, ids } = await open();
+    set("q", "Money");
+    expect(ids()).toEqual([]); // Budget and Bills sit in Money, but neither says so in its name or description
+    set("q", "Bills");
+    expect(ids()).toEqual(["bills"]);
   });
 });

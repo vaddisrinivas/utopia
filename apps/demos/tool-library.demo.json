@@ -47,28 +47,32 @@
      "tool": "Ladder",
      "who": "Mr. Cho",
      "due": "2026-12-05",
-     "back": false
+     "back": false,
+     "notes": ""
     },
     {
      "id": "s2",
      "tool": "Drill",
      "who": "Beth A.",
      "due": "2026-11-28",
-     "back": true
+     "back": true,
+     "notes": ""
     },
     {
      "id": "s3",
      "tool": "Wheelbarrow",
      "who": "Ivan",
      "due": "2026-12-10",
-     "back": false
+     "back": false,
+     "notes": ""
     },
     {
      "id": "demo-new",
      "tool": "Ladder",
      "who": "Mr. Cho",
      "due": "2026-12-05",
-     "back": false
+     "back": false,
+     "notes": ""
     }
    ]
   },
@@ -80,6 +84,34 @@
    "do": "tap",
    "target": {
     "label": "+ Loan"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Tap a tag"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
    }
   },
   {

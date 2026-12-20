@@ -1,0 +1,275 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "snack-swaps",
+  "name": "Snack Swaps",
+  "icon": "seed-outline",
+  "color": "#a1887f",
+  "category": "Food",
+  "desc": "Healthier snacks to reach for.",
+  "item": "snack",
+  "items": "snacks",
+  "fields": [
+   {
+    "key": "name",
+    "label": "Name",
+    "type": "text"
+   },
+   {
+    "key": "swap",
+    "label": "Swap",
+    "type": "text"
+   },
+   {
+    "key": "kcal",
+    "label": "Kcal",
+    "type": "number"
+   },
+   {
+    "key": "stocked",
+    "label": "Stocked",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "name": "Roasted chickpeas",
+    "swap": "Chips",
+    "kcal": 130,
+    "stocked": true
+   },
+   {
+    "id": "s2",
+    "name": "Dates and nuts",
+    "swap": "Candy",
+    "kcal": 180,
+    "stocked": false
+   },
+   {
+    "id": "s3",
+    "name": "Frozen banana bites",
+    "swap": "Ice cream",
+    "kcal": 90,
+    "stocked": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/snacks"
+     },
+     "by": "swap",
+     "field": "kcal"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "name",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/snacks"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "swap": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Snack is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/snacks",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "swap": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/swap"
+            }
+           }
+          },
+          "kcal": {
+           "@path": "/draft/kcal"
+          },
+          "stocked": {
+           "@path": "/draft/stocked"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/snacks",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "swap": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/swap"
+            }
+           }
+          },
+          "kcal": {
+           "@path": "/draft/kcal"
+          },
+          "stocked": {
+           "@path": "/draft/stocked"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Snack saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🥜 Snack Swaps\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "snacks": {
+     "text": "name"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "7b952f5695547244"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "name": "",
+    "swap": [
+     "Chips"
+    ],
+    "kcal": 20,
+    "stocked": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "name"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

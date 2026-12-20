@@ -1,0 +1,416 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "meter-readings",
+  "name": "Meter Readings",
+  "icon": "flash",
+  "color": "#ffb703",
+  "category": "Home",
+  "desc": "Log gas, electric and water meter readings.",
+  "item": "reading",
+  "items": "readings",
+  "fields": [
+   {
+    "key": "note",
+    "label": "Note",
+    "type": "text"
+   },
+   {
+    "key": "meter",
+    "label": "Meter",
+    "type": "text"
+   },
+   {
+    "key": "value",
+    "label": "Value",
+    "type": "number"
+   },
+   {
+    "key": "date",
+    "label": "Date",
+    "type": "date"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "note": "Before heating on",
+    "meter": "Electric",
+    "value": 48210,
+    "date": "2026-11-01"
+   },
+   {
+    "id": "s2",
+    "note": "Monthly",
+    "meter": "Gas",
+    "value": 9120,
+    "date": "2026-11-01"
+   },
+   {
+    "id": "s3",
+    "note": "Monthly",
+    "meter": "Water",
+    "value": 612,
+    "date": "2026-11-01"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/readings"
+     },
+     "by": "meter",
+     "field": "value"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "date",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/readings"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "meter": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/s/week": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/readings"
+         },
+         "above": {
+          "date": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "days": -7
+           }
+          }
+         }
+        }
+       },
+       "field": "value"
+      }
+     },
+     "digits": 2
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "⚡ ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/note"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Note is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/readings",
+         "top": true,
+         "item": {
+          "note": {
+           "@path": "/draft/note"
+          },
+          "meter": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/meter"
+            }
+           }
+          },
+          "value": {
+           "@path": "/draft/value"
+          },
+          "date": {
+           "@path": "/draft/date"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/readings",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "note": {
+           "@path": "/draft/note"
+          },
+          "meter": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/meter"
+            }
+           }
+          },
+          "value": {
+           "@path": "/draft/value"
+          },
+          "date": {
+           "@path": "/draft/date"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/date"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "⚡ ${/draft/note}"
+           }
+          },
+          "body": "Meter Readings reminder",
+          "at": {
+           "@path": "/draft/date"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Reading saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "⚡ Meter Readings\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "note"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/note"
+        },
+        "at": {
+         "@path": "/draft/date"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "2e65eb0b03f4b8a1"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "note": "",
+    "meter": [
+     "Electric"
+    ],
+    "value": 0,
+    "date": "",
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "date"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

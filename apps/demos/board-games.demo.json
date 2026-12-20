@@ -47,28 +47,36 @@
      "game": "Wingspan",
      "players": 5,
      "weight": "Medium",
-     "played": true
+     "played": true,
+     "date": "2026-12-15",
+     "notes": ""
     },
     {
      "id": "s2",
      "game": "Gloomhaven",
      "players": 4,
      "weight": "Heavy",
-     "played": false
+     "played": false,
+     "date": "2026-12-16",
+     "notes": ""
     },
     {
      "id": "s3",
      "game": "Codenames",
      "players": 8,
      "weight": "Light",
-     "played": true
+     "played": true,
+     "date": "2026-12-17",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "game": "Wingspan",
      "players": 5,
      "weight": "Medium",
-     "played": true
+     "played": true,
+     "date": "2026-12-15",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +88,34 @@
    "do": "tap",
    "target": {
     "label": "+ Game"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Tap a tag"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
    }
   },
   {

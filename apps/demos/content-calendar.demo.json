@@ -47,28 +47,36 @@
      "topic": "Holiday gift guide",
      "channel": "Blog",
      "date": "2026-12-08",
-     "live": false
+     "live": false,
+     "until": "2026-12-10",
+     "notes": ""
     },
     {
      "id": "s2",
      "topic": "Behind the scenes",
      "channel": "Instagram",
      "date": "2026-12-05",
-     "live": true
+     "live": true,
+     "until": "2026-12-08",
+     "notes": ""
     },
     {
      "id": "s3",
      "topic": "Year in review",
      "channel": "Newsletter",
      "date": "2026-12-28",
-     "live": false
+     "live": false,
+     "until": "2027-01-01",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "topic": "Holiday gift guide",
      "channel": "Blog",
      "date": "2026-12-08",
-     "live": false
+     "live": false,
+     "until": "2026-12-10",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +88,34 @@
    "do": "tap",
    "target": {
     "label": "+ Post"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Send as calendar file"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Read a calendar file"
    }
   },
   {

@@ -1,0 +1,1014 @@
+{
+ "name": "Cooking with Kids",
+ "description": "Simple recipes kids can help with, with steps they can tick off in the kitchen.",
+ "utopia": {
+  "v": 1,
+  "id": "cooking-with-kids",
+  "icon": "chef-hat",
+  "color": "#f59f00",
+  "category": "Food",
+  "permissions": [
+   "share",
+   "camera"
+  ],
+  "about": {
+   "purpose": "Help families cook simple meals together, with a job for each child.",
+   "assumptions": [
+    "Recipes are for children aged 2 and up, with a grown-up at the stove or knife.",
+    "The family types in their own recipes and ages; nothing is fetched from the web."
+   ],
+   "doneWhen": "Every recipe is saved with its ingredients and steps, and the list shows them. Nothing else is asked for.",
+   "nonGoals": [
+    "No calorie or diet tracking.",
+    "No points, streaks or rewards for children."
+   ],
+   "reasons": {
+    "steps_markdown": "Steps are a plain checklist so children can follow them in the kitchen.",
+    "age_text": "Ages are free text so families can write 'toddler' or '4+'."
+   }
+  },
+  "lists": {
+   "recipes": {
+    "name": "text",
+    "minutes": "number",
+    "age": "text",
+    "ingredients": "longtext",
+    "steps": "longtext",
+    "photo": "image"
+   }
+  },
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/recipes"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     },
+     "by": "name",
+     "desc": false
+    }
+   },
+   "/view/s/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/recipes"
+     }
+    }
+   },
+   "/view/s/quick": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/recipes"
+     },
+     "below": {
+      "minutes": 20
+     }
+    }
+   },
+   "/view/s/avg": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "avg",
+      "args": {
+       "list": {
+        "@path": "/recipes"
+       },
+       "field": "minutes"
+      }
+     },
+     "digits": 0
+    }
+   },
+   "/view/ages": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/recipes"
+     },
+     "field": "age"
+    }
+   },
+   "/view/open": {
+    "@call": "find",
+    "args": {
+     "list": {
+      "@path": "/recipes"
+     },
+     "id": {
+      "@path": "/ui/open"
+     }
+    }
+   }
+  },
+  "actions": {
+   "open": [
+    {
+     "set": "/ui/open",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "go": "recipe"
+    }
+   ],
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "edit": [
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/draft",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/recipes"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Recipe name is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/recipes",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "minutes": {
+           "@path": "/draft/minutes"
+          },
+          "age": {
+           "@path": "/draft/age"
+          },
+          "ingredients": {
+           "@path": "/draft/ingredients"
+          },
+          "steps": {
+           "@path": "/draft/steps"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/recipes",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "minutes": {
+           "@path": "/draft/minutes"
+          },
+          "age": {
+           "@path": "/draft/age"
+          },
+          "ingredients": {
+           "@path": "/draft/ingredients"
+          },
+          "steps": {
+           "@path": "/draft/steps"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Recipe saved"
+      }
+     ]
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/recipes",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "set": "/ui/open",
+     "to": ""
+    },
+    {
+     "go": "home"
+    },
+    {
+     "toast": "Recipe deleted"
+    }
+   ],
+   "delete": [
+    {
+     "remove": "/recipes",
+     "id": {
+      "@path": "/ui/open"
+     }
+    },
+    {
+     "set": "/ui/open",
+     "to": ""
+    },
+    {
+     "go": "home"
+    },
+    {
+     "toast": "Recipe deleted"
+    }
+   ],
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🍳 ",
+        {
+         "@path": "/view/open/name"
+        },
+        "\n\nIngredients\n",
+        {
+         "@path": "/view/open/ingredients"
+        },
+        "\n\nSteps\n",
+        {
+         "@path": "/view/open/steps"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "widget": [
+   {
+    "label": "Recipes",
+    "value": "/view/s/count"
+   },
+   {
+    "label": "Under 20 min",
+    "value": "/view/s/quick"
+   }
+  ]
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "recipes": [
+      {
+       "id": "r1",
+       "at": "2026-11-20T08:00:00.000Z",
+       "name": "Rainbow fruit skewers",
+       "minutes": 10,
+       "age": "3+",
+       "ingredients": "- Grapes\n- Strawberries\n- Melon\n- Blueberries\n- Wooden skewers",
+       "steps": "- [ ] Wash the fruit (grown-up does the knife work)\n- [ ] Thread one colour onto each skewer\n- [ ] Make a rainbow pattern on the plate\n- [ ] Taste test!",
+       "photo": ""
+      },
+      {
+       "id": "r2",
+       "at": "2026-11-21T08:00:00.000Z",
+       "name": "Mini pizzas",
+       "minutes": 25,
+       "age": "5+",
+       "ingredients": "- 2 English muffins, split\n- 4 tbsp tomato sauce\n- 60 g grated cheese\n- Toppings the children choose",
+       "steps": "- [ ] Preheat the oven to 200 °C (grown-up)\n- [ ] Spread sauce on each muffin half\n- [ ] Children sprinkle cheese and toppings\n- [ ] Bake 8 to 10 minutes until bubbling",
+       "photo": ""
+      },
+      {
+       "id": "r3",
+       "at": "2026-11-22T08:00:00.000Z",
+       "name": "Banana oat pancakes",
+       "minutes": 20,
+       "age": "6+",
+       "ingredients": "- 1 ripe banana\n- 2 eggs\n- 4 tbsp oats\n- A little oil for the pan",
+       "steps": "- [ ] Mash the banana (any age)\n- [ ] Crack the eggs into a bowl and whisk\n- [ ] Stir in the oats\n- [ ] Grown-up fries spoonfuls for 2 minutes each side",
+       "photo": ""
+      }
+     ],
+     "draft": {
+      "name": "",
+      "minutes": "",
+      "age": "",
+      "ingredients": "",
+      "steps": "",
+      "photo": ""
+     },
+     "ui": {
+      "q": "",
+      "editing": "",
+      "open": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "tip",
+       "stats",
+       "chart",
+       "search",
+       "list",
+       "empty"
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "title",
+       "add"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Cooking with kids",
+      "weight": 1
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "variant": "primary",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      }
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+ Recipe"
+     },
+     {
+      "id": "tip",
+      "component": "Text",
+      "text": "Give each child one job: wash, stir, tear, sprinkle or taste.",
+      "variant": "caption"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_count",
+       "st_quick",
+       "st_avg"
+      ]
+     },
+     {
+      "id": "st_count",
+      "component": "Stat",
+      "label": "Recipes",
+      "value": {
+       "@path": "/view/s/count"
+      }
+     },
+     {
+      "id": "st_quick",
+      "component": "Stat",
+      "label": "Under 20 min",
+      "value": {
+       "@path": "/view/s/quick"
+      }
+     },
+     {
+      "id": "st_avg",
+      "component": "Stat",
+      "label": "Avg minutes",
+      "value": {
+       "@path": "/view/s/avg"
+      }
+     },
+     {
+      "id": "chart",
+      "component": "Chart",
+      "title": "Recipes by age",
+      "data": {
+       "@path": "/view/ages"
+      },
+      "labelKey": "label",
+      "valueKey": "value"
+     },
+     {
+      "id": "search",
+      "component": "TextField",
+      "label": "Search",
+      "placeholder": "Find a recipe…",
+      "value": {
+       "@path": "/ui/q"
+      }
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "view": "r_body"
+      },
+      "tap": false
+     },
+     {
+      "id": "r_body",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "r_info",
+       "r_open"
+      ]
+     },
+     {
+      "id": "r_info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "r_name",
+       "r_meta"
+      ]
+     },
+     {
+      "id": "r_name",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${name}**"
+       }
+      }
+     },
+     {
+      "id": "r_meta",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${minutes} min · ages ${age}"
+       }
+      }
+     },
+     {
+      "id": "r_open",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "r_open_t",
+      "action": {
+       "event": {
+        "name": "open",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "r_open_t",
+      "component": "Text",
+      "text": "Open"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/recipes"
+          }
+         }
+        },
+        "then": "No recipes yet. Tap + Recipe to add the first one.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/list"
+            }
+           }
+          },
+          "then": "No matches.",
+          "else": ""
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "recipe",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "r_top",
+       "r_title",
+       "r_meta",
+       "r_photo",
+       "r_ing_h",
+       "r_ing",
+       "r_steps_h",
+       "r_steps",
+       "r_actions"
+      ]
+     },
+     {
+      "id": "r_top",
+      "component": "Row",
+      "align": "center",
+      "justify": "spaceBetween",
+      "children": [
+       "r_back",
+       "r_share"
+      ]
+     },
+     {
+      "id": "r_back",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "r_back_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "r_back_t",
+      "component": "Text",
+      "text": "← Back"
+     },
+     {
+      "id": "r_share",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "r_share_i",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      },
+      "@accessibility": {
+       "label": "Share recipe"
+      }
+     },
+     {
+      "id": "r_share_i",
+      "component": "Icon",
+      "name": "share"
+     },
+     {
+      "id": "r_title",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "# ${/view/open/name}"
+       }
+      }
+     },
+     {
+      "id": "r_meta",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/open/minutes} min · ages ${/view/open/age}"
+       }
+      }
+     },
+     {
+      "id": "r_photo",
+      "component": "Image",
+      "variant": "mediumFeature",
+      "url": {
+       "@path": "/view/open/photo"
+      },
+      "description": "Photo of the finished dish",
+      "visible": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/open/photo"
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "r_ing_h",
+      "component": "Text",
+      "text": "## Ingredients"
+     },
+     {
+      "id": "r_ing",
+      "component": "Markdown",
+      "text": {
+       "@path": "/view/open/ingredients"
+      }
+     },
+     {
+      "id": "r_steps_h",
+      "component": "Text",
+      "text": "## Steps"
+     },
+     {
+      "id": "r_steps",
+      "component": "Markdown",
+      "text": {
+       "@path": "/view/open/steps"
+      }
+     },
+     {
+      "id": "r_actions",
+      "component": "Row",
+      "justify": "spaceBetween",
+      "children": [
+       "r_edit",
+       "r_del"
+      ]
+     },
+     {
+      "id": "r_edit",
+      "component": "Button",
+      "variant": "primary",
+      "child": "r_edit_t",
+      "action": {
+       "event": {
+        "name": "edit",
+        "context": {
+         "id": {
+          "@path": "/ui/open"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "r_edit_t",
+      "component": "Text",
+      "text": "✏️ Edit"
+     },
+     {
+      "id": "r_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "r_del_t",
+      "action": {
+       "event": {
+        "name": "delete"
+       }
+      }
+     },
+     {
+      "id": "r_del_t",
+      "component": "Text",
+      "text": "🗑 Delete"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "f_photo",
+       "f_shot",
+       "in_name",
+       "in_minutes",
+       "in_age",
+       "in_ing",
+       "in_steps",
+       "save",
+       "del",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/editing"
+          }
+         }
+        },
+        "then": "## New recipe",
+        "else": "## Edit recipe"
+       }
+      }
+     },
+     {
+      "id": "f_photo",
+      "component": "Image",
+      "variant": "mediumFeature",
+      "url": {
+       "@path": "/draft/photo"
+      },
+      "description": "Photo of the dish",
+      "visible": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "f_shot",
+      "component": "Button",
+      "child": "f_shot_t",
+      "action": {
+       "event": {
+        "name": "photo"
+       }
+      }
+     },
+     {
+      "id": "f_shot_t",
+      "component": "Text",
+      "text": "📷 Photo"
+     },
+     {
+      "id": "in_name",
+      "component": "TextField",
+      "label": "Recipe name",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/name"
+      },
+      "placeholder": "e.g. Rainbow fruit skewers",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/name"
+          }
+         }
+        },
+        "message": "Recipe name is required"
+       }
+      ]
+     },
+     {
+      "id": "in_minutes",
+      "component": "TextField",
+      "label": "Minutes",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/minutes"
+      }
+     },
+     {
+      "id": "in_age",
+      "component": "TextField",
+      "label": "Good for ages",
+      "variant": "shortText",
+      "placeholder": "e.g. 4+",
+      "value": {
+       "@path": "/draft/age"
+      }
+     },
+     {
+      "id": "in_ing",
+      "component": "TextField",
+      "label": "Ingredients (one per line)",
+      "variant": "longText",
+      "value": {
+       "@path": "/draft/ingredients"
+      }
+     },
+     {
+      "id": "in_steps",
+      "component": "RichText",
+      "label": "Steps (use - [ ] for a step children can tick)",
+      "placeholder": "- [ ] Wash the fruit",
+      "mode": "edit",
+      "value": {
+       "@path": "/draft/steps"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "variant": "primary",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "remove"
+       }
+      },
+      "visible": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/editing"
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": "Delete recipe"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  }
+ ]
+}

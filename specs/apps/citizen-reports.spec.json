@@ -1,0 +1,389 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "citizen-reports",
+  "name": "Civic Reports",
+  "icon": "bank-outline",
+  "color": "#556b9e",
+  "category": "Social",
+  "desc": "Track issues you've reported to the city.",
+  "item": "report",
+  "items": "reports",
+  "fields": [
+   {
+    "key": "issue",
+    "label": "Issue",
+    "type": "text"
+   },
+   {
+    "key": "type",
+    "label": "Type",
+    "type": "text"
+   },
+   {
+    "key": "date",
+    "label": "Date",
+    "type": "date"
+   },
+   {
+    "key": "fixed",
+    "label": "Fixed",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "issue": "Pothole on 5th",
+    "type": "Pothole",
+    "date": "2026-11-10",
+    "fixed": true
+   },
+   {
+    "id": "s2",
+    "issue": "Dark crosswalk",
+    "type": "Light",
+    "date": "2026-11-18",
+    "fixed": false
+   },
+   {
+    "id": "s3",
+    "issue": "Dumped couch",
+    "type": "Trash",
+    "date": "2026-11-25",
+    "fixed": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/reports"
+     },
+     "field": "type"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "date",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/reports"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "type": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🏛️ ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/issue"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Issue is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/reports",
+         "top": true,
+         "item": {
+          "issue": {
+           "@path": "/draft/issue"
+          },
+          "type": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/type"
+            }
+           }
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "fixed": {
+           "@path": "/draft/fixed"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/reports",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "issue": {
+           "@path": "/draft/issue"
+          },
+          "type": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/type"
+            }
+           }
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "fixed": {
+           "@path": "/draft/fixed"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/date"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🏛️ ${/draft/issue}"
+           }
+          },
+          "body": "Civic Reports reminder",
+          "at": {
+           "@path": "/draft/date"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Report saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🏛️ Civic Reports\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "issue"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/issue"
+        },
+        "at": {
+         "@path": "/draft/date"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "reports": {
+     "text": "issue",
+     "date": "date"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "9a3f86c08edb70ce"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "issue": "",
+    "type": [
+     "Pothole"
+    ],
+    "date": "",
+    "fixed": false,
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "date"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

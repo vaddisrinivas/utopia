@@ -1,0 +1,80 @@
+{
+ "family": "field",
+ "id": "field-survey",
+ "name": "Field Survey",
+ "icon": "clipboard-text-outline",
+ "color": "#3f8f6b",
+ "category": "Work",
+ "desc": "Fill survey forms offline with a place and a photo; they sync back later.",
+ "item": "response",
+ "items": "responses",
+ "tip": "Works offline; syncs when you are back online.",
+ "kind": "checklist",
+ "fields": [
+  {
+   "key": "name",
+   "label": "Respondent",
+   "type": "text"
+  },
+  {
+   "key": "when",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "kind",
+   "label": "Site type",
+   "type": "choice",
+   "options": [
+    "Home",
+    "Shop",
+    "School",
+    "Farm"
+   ]
+  },
+  {
+   "key": "count",
+   "label": "People",
+   "type": "number",
+   "min": 0,
+   "max": 500
+  },
+  {
+   "key": "done",
+   "label": "Complete",
+   "type": "bool"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "name": "Rao household",
+   "when": "2026-12-14",
+   "kind": "Home",
+   "count": 4,
+   "done": true,
+   "notes": ""
+  },
+  {
+   "name": "Corner shop",
+   "when": "2026-12-15",
+   "kind": "Shop",
+   "count": 2,
+   "done": false,
+   "notes": ""
+  }
+ ],
+ "with": [
+  "place",
+  "photo",
+  "scan",
+  "voice",
+  "person",
+  "files"
+ ],
+ "replaces": []
+}

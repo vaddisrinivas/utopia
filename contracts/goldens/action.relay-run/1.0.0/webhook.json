@@ -1,0 +1,1 @@
+{"id":"hook","app":"notes","action":"add","trigger":{"kind":"webhook","path":"inbox","secret":true},"args":{"text":"x"}}

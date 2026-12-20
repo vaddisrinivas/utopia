@@ -3,12 +3,15 @@
 // what the relay queued, and firing rules push through the headless `native` (push.mts). The loop just decides when a pass runs
 // and keeps going; it reuses, never reimplements, that logic. Injecting runBackground/now/timers keeps it testable with a fake relay.
 import type { RunnerConfig } from "./config";
+import { makeLedger, type Ledger } from "./runs";
 
 export type RunnerDeps = {
   /** One pass of the device background path. Throwing is fine: the loop logs it and keeps its schedule. */
   runBackground: (now: number) => Promise<unknown>;
   /** Jobs other devices sent (queue.ts): one pass fetches and runs what is due. Its failure is the pass's failure. */
   runJobs?: (now: number) => Promise<unknown>;
+  /** Where each pass is listed (runs.ts), so the result is in the runner's synced data even when no device was awake. */
+  ledger?: Ledger;
   now?: () => number;
   log?: (line: string) => void;
   setTimer?: (fn: () => void, ms: number) => unknown;
@@ -23,6 +26,7 @@ export function makeRunner(config: RunnerConfig, deps: RunnerDeps) {
   const log = deps.log ?? ((l: string) => console.log(l));
   const setTimer = deps.setTimer ?? ((fn, ms) => setTimeout(fn, ms));
   const clearTimer = deps.clearTimer ?? ((h) => clearTimeout(h as ReturnType<typeof setTimeout>));
+  const ledger = deps.ledger ?? (globalThis.localStorage ? makeLedger(globalThis.localStorage) : undefined); // the runner process has its data file as localStorage
   const stats: RunnerStats = { passes: 0, failures: 0, lastError: null, lastAt: null };
 
   const tick = async (): Promise<void> => {
@@ -33,9 +37,11 @@ export function makeRunner(config: RunnerConfig, deps: RunnerDeps) {
       await deps.runBackground(at);
       await deps.runJobs?.(at);
       stats.lastError = null;
+      ledger?.add({ at, ok: true });
     } catch (e) {
       stats.failures++;
       stats.lastError = e instanceof Error ? e.message : String(e);
+      ledger?.add({ at, ok: false, error: stats.lastError });
       log(`[runner] pass failed: ${stats.lastError}`); // kept going; a phone's background run swallows failures the same way
     }
   };

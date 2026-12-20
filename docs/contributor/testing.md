@@ -2,6 +2,18 @@
 
 Back to the [contributor guide](index.md).
 
+## What runs where (three tiers)
+
+| Tier | Where | Trigger | Runs |
+| --- | --- | --- | --- |
+| T1 fast | your Mac, lane loop | `scripts/lane.sh check`, `mirror.sh` | typecheck, lint, brand, size, contracts, knip, related tests only (`vitest related`) |
+| T2 full | GitHub, Linux (`ci.yml`) | push to main/master, pull requests, manual | `static`, vitest in 4 shards, coverage floors, data loss, web build, Playwright e2e (Chromium + WebKit), every app (`apps`), `pr` checks |
+| T3 slow | GitHub, Linux (`nightly-quality.yml`) | nightly 03:17 UTC, manual | Stryker mutation, long fuzz, 2,000-app perf, bundle budgets, custom build, knip and jscpd report (artifact `nightly-reports`) |
+
+Rule: a lane runs only T1. The full suite, e2e and anything over a few minutes run in T2 or T3, never in a lane loop. Linux screenshot baselines are not committed (`test/baselines/linux`), so T2 writes them to the `screens` artifact instead of comparing; it never commits them. Devices stay in `devices.yml`. A release stays gated by the `Mirror-Of` trailer; requiring a green T2 run on the tagged commit is not wired (release.yml must not run or query tests, `test/repo-health.test.ts`): check the CI run for the tag's commit before tagging.
+
+Cost (estimate, unverified on GitHub): Linux runners only, no macOS. T2 is roughly 4 x 5 min vitest shards plus ~20 min e2e and apps, about 60 to 80 runner-minutes per run. The Actions quota of the private repo's plan is unknown.
+
 ## The fast loop
 
 | Command | What it runs |
@@ -50,15 +62,18 @@ Raising a budget is a decision: say why in the commit. Lowering one after a win 
 
 ```bash
 npm run build:web && cp dist/index.html dist/404.html
-EXPO_PUBLIC_UTOPIA_DEBUG=1 npx expo export -p web --output-dir review/web-debug   # for the parity suite
+npm run build:editor; EXPO_PUBLIC_UTOPIA_DEBUG=1 npx expo export -p web --output-dir review/web-debug   # for the parity suite
 npm run e2e                           # os, device, shell, tabs, parity, screens, share, onebox
 npx playwright test --project=apps    # every bundled app at two sizes
+npx playwright test --project=use     # the 10 core apps used by keyboard: add, reload, cross-app (USE1; not in npm run e2e yet; Daily Journal stays test.fail until the consent route refresh, USEFIX1)
 npx playwright test --project=xr      # also: engines, tap, board, live, appsettings, scan, games:chromium
 ```
 
 Sharing, the one box and the apps also run in WebKit (`share:webkit`, ...) except on macOS, whose WebKit build asks the keychain for an item; `E2E_FIREFOX=1` adds Firefox. Screenshot baselines are rewritten with `E2E_UPDATE=1 npx playwright test --project=screens`. Shared helpers (a browser context per person, soft checks) are in `test/e2e/fixtures.ts`. A check that needs a phone or the network says why with `test.skip`.
 
-**The crawler** (`--project=crawl`, never in `npm run e2e`) clicks every control of every app, no model involved: `npx tsx scripts/crawl-bundle.mts --apps fuel-log --sizes phone,desktop --themes light [--zip] [--compare <run-id>]` (also `--family`, `--steps`, `--depth`, `--shard 1/4`, `--no-axe`; `E2E_URL=http://localhost:8194` serves this tree on another port). Per step it records the action, the a11y-tree and app-data diffs, a screenshot, console errors, network egress, timing and flags (error, crash, dead control, unlabeled, axe, overflow, clipped text, layout shift). The review page is `review/bundle/<run-id>/index.html`; the fixed clock, locale, reduced motion and typed sample values make two runs diff cleanly.
+**The crawler** (`--project=crawl`, never in `npm run e2e`) clicks every control of every app, no model involved: `npx tsx scripts/crawl-bundle.mts --apps fuel-log --sizes phone,desktop --themes light [--zip] [--compare <run-id>]` (also `--family`, `--steps`, `--depth`, `--shard 1/4`, `--no-axe`; `E2E_URL=http://localhost:8194` serves this tree on another port; set `E2E_DEBUG_URL=http://localhost:8195` too, or parity replays whatever build another tree serves on 8095). Per step it records the action, the a11y-tree and app-data diffs, a screenshot, console errors, network egress, timing and flags (error, crash, dead control, unlabeled, axe, overflow, clipped text, layout shift). The review page is `review/bundle/<run-id>/index.html`; the fixed clock, locale, reduced motion and typed sample values make two runs diff cleanly.
+
+**Element tree and screen-reader audit** (not in the gate): `npm run snap -- notes [--size 390x844] [--out dir] [--url http://localhost:8111]` writes a PNG and `<app>-<size>.tree.json` (role, accessible name, text, bounds, focusable, checked/expanded; format `scripts/schemas/a11y-tree.schema.json`, `"v":1`) from the served web build (`node scripts/serve.mjs dist 8111`). The crawler writes the same tree next to every step screenshot (`shots/NNN.tree.json`) and raises an `a11y` flag once per new screen: control with no name, duplicate names, no tab stop, touch target under 44x44 (48 at TV size). `npm run a11y:audit` runs it over the 10 core apps at 390x844 and prints findings by type. Tests: `test/a11yTree.test.ts`.
 
 A debug build (`EXPO_PUBLIC_UTOPIA_DEBUG=1`) carries the hidden `/debug` parity screen; the Pages build must never contain it, and CI checks that.
 
@@ -95,3 +110,6 @@ it.skip("…", () => { /* … */ });
 - Every `npm run <script>` named in the docs must exist in `package.json` (`test/docs-governance.test.ts`).
 - `npm run docs -- --check` must pass: it checks the generated reference, the Help bundle, and the known-limits page and roadmap.
 
+
+Pregate runs `e2e` and `e2e-apps` as two stages (both serve `dist` on 8094/8095, so in parallel the second dies with EADDRINUSE).
+The pregate build stage also builds `review/web-debug` via `gate_web_debug_build` (scripts/gate-steps.sh), so parity and e2e replay a fresh debug build.

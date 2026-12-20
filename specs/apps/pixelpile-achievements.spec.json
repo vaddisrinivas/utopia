@@ -1,0 +1,273 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "game",
+  "id": "pixelpile-achievements",
+  "name": "Trophy Case",
+  "icon": "trophy",
+  "color": "#d4a017",
+  "category": "Fun",
+  "desc": "Track achievements and completion percentage.",
+  "item": "achievement",
+  "items": "achievements",
+  "fields": [
+   {
+    "key": "name",
+    "label": "Name",
+    "type": "text"
+   },
+   {
+    "key": "game",
+    "label": "Game",
+    "type": "text"
+   },
+   {
+    "key": "rare",
+    "label": "Rare",
+    "type": "text"
+   },
+   {
+    "key": "got",
+    "label": "Got",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "name": "First blood",
+    "game": "Hollow Depths",
+    "rare": "Common",
+    "got": true
+   },
+   {
+    "id": "s2",
+    "name": "Secret room",
+    "game": "Hollow Depths",
+    "rare": "Epic",
+    "got": false
+   },
+   {
+    "id": "s3",
+    "name": "Speed king",
+    "game": "Racer Neon",
+    "rare": "Rare",
+    "got": false
+   }
+  ],
+  "omit": []
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/achievements"
+     },
+     "field": "rare"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "name",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/achievements"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "rare": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Achievement is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/achievements",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "game": {
+           "@path": "/draft/game"
+          },
+          "rare": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/rare"
+            }
+           }
+          },
+          "got": {
+           "@path": "/draft/got"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/achievements",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "game": {
+           "@path": "/draft/game"
+          },
+          "rare": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/rare"
+            }
+           }
+          },
+          "got": {
+           "@path": "/draft/got"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Achievement saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🏆 Trophy Case\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "achievements": {
+     "text": "name"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "73b50ebf0e79f3f1"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "name": "",
+    "game": "",
+    "rare": [
+     "Common"
+    ],
+    "got": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "name"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

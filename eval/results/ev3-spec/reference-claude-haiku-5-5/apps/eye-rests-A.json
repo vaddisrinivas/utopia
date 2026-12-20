@@ -1,0 +1,585 @@
+{
+ "name": "Eye Break 20-20-20",
+ "description": "Every 20 minutes, look at something 20 feet away for 20 seconds. Reminds you and keeps a count of breaks.",
+ "utopia": {
+  "v": 1,
+  "id": "eye-break-20-20-20",
+  "icon": "eye-outline",
+  "color": "#2b8cbe",
+  "category": "Health",
+  "permissions": [
+   "notify"
+  ],
+  "lists": {
+   "breaks": {
+    "date": "date",
+    "kind": "text"
+   }
+  },
+  "about": {
+   "purpose": "Reduce eye strain from close screen work by looking far away for 20 seconds every 20 minutes.",
+   "doneWhen": "When the timer is stopped. There is no finish line, and the screen shows no streak or score.",
+   "assumptions": [
+    "Reminders use the phone's notifications and need the notify permission.",
+    "The 20-minute interval is the common 20-20-20 guideline."
+   ],
+   "nonGoals": [
+    "Eye exams, diagnosis or medical advice",
+    "Streaks, scores or pressure to keep a count",
+    "Tracking eyes or the camera"
+   ],
+   "reasons": {
+    "20 minutes": "A common guideline for screen work. Change it only with a reason.",
+    "20 seconds": "Long enough for the focus muscles to relax."
+   }
+  },
+  "computed": {
+   "/view/now": {
+    "@call": "today",
+    "args": {}
+   },
+   "/view/weekAgo": {
+    "@call": "addDays",
+    "args": {
+     "date": {
+      "@call": "today",
+      "args": {}
+     },
+     "days": -7
+    }
+   },
+   "/view/today": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/breaks"
+     },
+     "where": {
+      "date": {
+       "@path": "/view/now"
+      }
+     }
+    }
+   },
+   "/view/week": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/breaks"
+     },
+     "above": {
+      "date": {
+       "@path": "/view/weekAgo"
+      }
+     }
+    }
+   },
+   "/view/byDay": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/breaks"
+     },
+     "field": "date"
+    }
+   },
+   "/view/recent": {
+    "@call": "take",
+    "args": {
+     "list": {
+      "@call": "sort",
+      "args": {
+       "list": {
+        "@path": "/breaks"
+       },
+       "by": "at",
+       "desc": true
+      }
+     },
+     "n": 5
+    }
+   }
+  },
+  "actions": {
+   "start": [
+    {
+     "set": "/ui/running",
+     "to": true
+    },
+    {
+     "set": "/ui/due",
+     "to": false
+    },
+    {
+     "set": "/ui/nextAt",
+     "to": {
+      "@call": "addSeconds",
+      "args": {
+       "seconds": 1200
+      }
+     }
+    },
+    {
+     "native": "notify",
+     "args": {
+      "title": "Look away",
+      "body": "Look at something 20 feet away for 20 seconds",
+      "inSeconds": 1200,
+      "id": "eye-break"
+     }
+    },
+    {
+     "toast": "Timer started: 20 minutes"
+    }
+   ],
+   "looked": [
+    {
+     "add": "/breaks",
+     "item": {
+      "date": {
+       "@path": "/view/now"
+      },
+      "kind": "20-20-20"
+     }
+    },
+    {
+     "set": "/ui/running",
+     "to": true
+    },
+    {
+     "set": "/ui/due",
+     "to": false
+    },
+    {
+     "set": "/ui/nextAt",
+     "to": {
+      "@call": "addSeconds",
+      "args": {
+       "seconds": 1200
+      }
+     }
+    },
+    {
+     "native": "notify",
+     "args": {
+      "title": "Look away",
+      "body": "Look at something 20 feet away for 20 seconds",
+      "inSeconds": 1200,
+      "id": "eye-break"
+     }
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "toast": "Nice. Next break in 20 minutes."
+    }
+   ],
+   "snooze": [
+    {
+     "set": "/ui/due",
+     "to": false
+    },
+    {
+     "set": "/ui/nextAt",
+     "to": {
+      "@call": "addSeconds",
+      "args": {
+       "seconds": 300
+      }
+     }
+    },
+    {
+     "native": "notify",
+     "args": {
+      "title": "Look away",
+      "body": "Look at something 20 feet away for 20 seconds",
+      "inSeconds": 300,
+      "id": "eye-break"
+     }
+    },
+    {
+     "toast": "Snoozed for 5 minutes"
+    }
+   ],
+   "stop": [
+    {
+     "set": "/ui/running",
+     "to": false
+    },
+    {
+     "set": "/ui/due",
+     "to": false
+    },
+    {
+     "set": "/ui/nextAt",
+     "to": ""
+    },
+    {
+     "native": "notify",
+     "args": {
+      "cancel": "eye-break"
+     }
+    },
+    {
+     "toast": "Timer stopped"
+    }
+   ],
+   "due": [
+    {
+     "set": "/ui/due",
+     "to": true
+    },
+    {
+     "native": "haptic"
+    }
+   ]
+  },
+  "widget": [
+   {
+    "label": "Breaks today",
+    "value": "/view/today"
+   },
+   {
+    "label": "This week",
+    "value": "/view/week"
+   }
+  ]
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "breaks": [
+      {
+       "id": "b1",
+       "at": "2026-11-24T09:15:00.000Z",
+       "date": "2026-11-24",
+       "kind": "20-20-20"
+      },
+      {
+       "id": "b2",
+       "at": "2026-11-25T10:05:00.000Z",
+       "date": "2026-11-25",
+       "kind": "20-20-20"
+      },
+      {
+       "id": "b3",
+       "at": "2026-11-25T11:20:00.000Z",
+       "date": "2026-11-25",
+       "kind": "20-20-20"
+      }
+     ],
+     "ui": {
+      "running": false,
+      "due": false,
+      "nextAt": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "sub",
+       "stats",
+       "due_text",
+       "countdown",
+       "timer_row",
+       "looked_btn",
+       "chart",
+       "recent_head",
+       "recent",
+       "empty",
+       "about_btn"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# 20-20-20"
+     },
+     {
+      "id": "sub",
+      "component": "Text",
+      "text": "Every 20 minutes, look at something about 20 feet (6 m) away for 20 seconds.",
+      "variant": "caption"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_today",
+       "st_week"
+      ]
+     },
+     {
+      "id": "st_today",
+      "component": "Stat",
+      "label": "Today",
+      "value": {
+       "@path": "/view/today"
+      }
+     },
+     {
+      "id": "st_week",
+      "component": "Stat",
+      "label": "Last 7 days",
+      "value": {
+       "@path": "/view/week"
+      }
+     },
+     {
+      "id": "due_text",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "/ui/due"
+        },
+        "then": "**Time to look away.** Look at something about 20 feet away for 20 seconds, then blink a few times.",
+        "else": ""
+       }
+      }
+     },
+     {
+      "id": "countdown",
+      "component": "Countdown",
+      "label": "Next break in",
+      "to": {
+       "@path": "/ui/nextAt"
+      },
+      "action": {
+       "event": {
+        "name": "due"
+       }
+      },
+      "visible": {
+       "@path": "/ui/running"
+      }
+     },
+     {
+      "id": "timer_row",
+      "component": "Row",
+      "children": [
+       "start_btn",
+       "stop_btn",
+       "snooze_btn"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "start_btn",
+      "component": "Button",
+      "variant": "primary",
+      "child": "start_t",
+      "action": {
+       "event": {
+        "name": "start"
+       }
+      },
+      "visible": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/ui/running"
+        }
+       }
+      }
+     },
+     {
+      "id": "start_t",
+      "component": "Text",
+      "text": "Start 20 min timer"
+     },
+     {
+      "id": "stop_btn",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "stop_t",
+      "action": {
+       "event": {
+        "name": "stop"
+       }
+      },
+      "visible": {
+       "@path": "/ui/running"
+      }
+     },
+     {
+      "id": "stop_t",
+      "component": "Text",
+      "text": "Stop"
+     },
+     {
+      "id": "snooze_btn",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "snooze_t",
+      "action": {
+       "event": {
+        "name": "snooze"
+       }
+      },
+      "visible": {
+       "@path": "/ui/due"
+      }
+     },
+     {
+      "id": "snooze_t",
+      "component": "Text",
+      "text": "Snooze 5 min"
+     },
+     {
+      "id": "looked_btn",
+      "component": "Button",
+      "variant": "primary",
+      "child": "looked_t",
+      "action": {
+       "event": {
+        "name": "looked"
+       }
+      }
+     },
+     {
+      "id": "looked_t",
+      "component": "Text",
+      "text": "I looked away"
+     },
+     {
+      "id": "chart",
+      "component": "Chart",
+      "title": "Breaks by day",
+      "data": {
+       "@path": "/view/byDay"
+      },
+      "labelKey": "label",
+      "valueKey": "value"
+     },
+     {
+      "id": "recent_head",
+      "component": "Text",
+      "text": "## Recent breaks"
+     },
+     {
+      "id": "recent",
+      "component": "List",
+      "children": {
+       "path": "/view/recent"
+      },
+      "item": {
+       "view": "r_row"
+      },
+      "tap": false
+     },
+     {
+      "id": "r_row",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${formatDate(value: ${date}, format: 'EEE d MMM')} · looked away"
+       }
+      }
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/breaks"
+          }
+         }
+        },
+        "then": "No breaks yet. Start the timer, or tap “I looked away” any time.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "about_btn",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "about_t",
+      "action": {
+       "event": {
+        "name": "go",
+        "context": {
+         "to": "about"
+        }
+       }
+      }
+     },
+     {
+      "id": "about_t",
+      "component": "Text",
+      "text": "About the 20-20-20 rule"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "about",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "body",
+       "tips",
+       "back"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## About the 20-20-20 rule"
+     },
+     {
+      "id": "body",
+      "component": "Markdown",
+      "text": "Every **20 minutes**, look at something about **20 feet (6 m)** away for at least **20 seconds**. Close work makes the eye focus hard and blink less, which tires it. Looking far away lets those muscles relax.\n\nThis app only reminds you. It does not watch your eyes."
+     },
+     {
+      "id": "tips",
+      "component": "Text",
+      "text": "Tip: Pick a spot across the room or out of a window before you start.",
+      "variant": "caption"
+     },
+     {
+      "id": "back",
+      "component": "Button",
+      "variant": "primary",
+      "child": "back_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "back_t",
+      "component": "Text",
+      "text": "Done"
+     }
+    ]
+   }
+  }
+ ]
+}

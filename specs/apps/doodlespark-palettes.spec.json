@@ -1,0 +1,451 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "studio",
+  "id": "doodlespark-palettes",
+  "name": "Palette Notes",
+  "icon": "palette-outline",
+  "color": "#a03ca8",
+  "category": "Hobbies",
+  "desc": "Save colour mixes that worked.",
+  "item": "mix",
+  "items": "mixs",
+  "fields": [
+   {
+    "key": "name",
+    "label": "Name",
+    "type": "text"
+   },
+   {
+    "key": "medium",
+    "label": "Medium",
+    "type": "text"
+   },
+   {
+    "key": "recipe",
+    "label": "Recipe",
+    "type": "text"
+   },
+   {
+    "key": "fav",
+    "label": "Fav",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "name": "Dusk teal",
+    "medium": "Gouache",
+    "recipe": "2 blue, 1 green, dash black",
+    "fav": true
+   },
+   {
+    "id": "s2",
+    "name": "Warm grey",
+    "medium": "Acrylic",
+    "recipe": "white + burnt umber",
+    "fav": false
+   },
+   {
+    "id": "s3",
+    "name": "Sky",
+    "medium": "Watercolour",
+    "recipe": "cerulean, lots of water",
+    "fav": true
+   }
+  ],
+  "omit": [
+   "lock",
+   "ai",
+   "remind",
+   "digest",
+   "bg"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/mixs"
+     },
+     "field": "medium"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "name",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/mixs"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "medium": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "here": [
+    {
+     "native": "location",
+     "into": "/draft/place"
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "map": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/lat"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "No place saved for this one"
+      }
+     ],
+     "else": [
+      {
+       "native": "openUrl",
+       "args": {
+        "@call": "formatString",
+        "args": {
+         "value": "https://maps.google.com/?q=${/$event/lat},${/$event/lng}"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/recipe",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/recipe"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/recipe"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Mix is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/mixs",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "medium": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/medium"
+            }
+           }
+          },
+          "recipe": {
+           "@path": "/draft/recipe"
+          },
+          "fav": {
+           "@path": "/draft/fav"
+          },
+          "place": {
+           "@path": "/draft/place"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/mixs",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "medium": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/medium"
+            }
+           }
+          },
+          "recipe": {
+           "@path": "/draft/recipe"
+          },
+          "fav": {
+           "@path": "/draft/fav"
+          },
+          "place": {
+           "@path": "/draft/place"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Mix saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🎨 Palette Notes\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_here",
+     "component": "Button",
+     "child": "f_here_t",
+     "action": {
+      "event": {
+       "name": "here"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate recipe"
+    },
+    {
+     "id": "f_here_t",
+     "component": "Text",
+     "text": "📍 Use my location"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_here",
+     "component": "Button",
+     "child": "f_here_t",
+     "action": {
+      "event": {
+       "name": "here"
+      }
+     }
+    },
+    {
+     "id": "f_map",
+     "component": "Button",
+     "child": "f_map_t",
+     "action": {
+      "event": {
+       "name": "map",
+       "context": {
+        "lat": {
+         "@path": "/draft/place/lat"
+        },
+        "lng": {
+         "@path": "/draft/place/lng"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate recipe"
+    },
+    {
+     "id": "f_here_t",
+     "component": "Text",
+     "text": "📍 Use my location"
+    },
+    {
+     "id": "f_map_t",
+     "component": "Text",
+     "text": "🗺 Open in maps"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "6767fb918899354a"
+   }
+  },
+  "permissions": [
+   "location",
+   "web"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf",
+   "add_by_voice",
+   "speak_add"
+  ],
+  "data": {
+   "draft": {
+    "name": "",
+    "medium": [
+     "Gouache"
+    ],
+    "recipe": "",
+    "fav": false,
+    "place": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "name"
+    ],
+    "quick": "",
+    "said": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

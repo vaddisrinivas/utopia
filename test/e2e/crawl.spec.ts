@@ -7,6 +7,7 @@ import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { test, type Page } from "@playwright/test";
 import { AxeBuilder } from "@axe-core/playwright";
 import { familyOf } from "../../packages/device/families";
+import { auditTree, dumpTree } from "../../scripts/lib/a11y-tree";
 import { controlKey, flagsFor, jsonDiff, runId, sampleValue, skipControl, stateHash, treeDiff, type Control, type Flag } from "../../scripts/lib/crawl";
 import { appJobs, BENIGN_CONSOLE, url } from "./fixtures";
 
@@ -140,7 +141,10 @@ for (const size of sizes) for (const theme of themes) test.describe(`${size} ${t
       } else if (!isNew) axe = [];
       const ui = treeDiff(before.tree, after.tree), data = jsonDiff(before.data, after.data), shot = `shots/${String(n).padStart(3, "0")}.png`;
       await p.screenshot({ path: `${dir}/${shot}`, animations: "disabled", caret: "hide" }).catch(() => undefined);
-      const flags = flagsFor({ kind: a.kind === "open" ? "open" : a.kind, errors: [...errors], egress: [...new Set(egress)], crashed, ui, data, urlChanged: before.url !== after.url, failed, unlabeled: !!c && !c.name && a.kind !== "open", axe, overflow: size === "phone" ? lay.overflow : [], clipped: lay.clipped, shift: lay.cls });
+      const tree = await dumpTree(p).catch(() => undefined); // the element tree next to the screenshot; its findings are flagged once per new screen
+      if (tree) writeFileSync(`${dir}/${shot.replace(".png", ".tree.json")}`, JSON.stringify(tree, null, 1));
+      const a11y = tree && isNew ? auditTree(tree, size === "tv" ? 48 : 44).map((x) => `${x.type}: ${x.note}`) : [];
+      const flags = flagsFor({ kind: a.kind === "open" ? "open" : a.kind, errors: [...errors], egress: [...new Set(egress)], crashed, ui, data, urlChanged: before.url !== after.url, failed, unlabeled: !!c && !c.name && a.kind !== "open", axe, overflow: size === "phone" ? lay.overflow : [], clipped: lay.clipped, shift: lay.cls, a11y });
       for (const f of flags) counts[f.flag] = (counts[f.flag] ?? 0) + 1;
       appendFileSync(log, JSON.stringify({ n, action: a, target: c ? { role: c.role, name: c.name, type: c.type } : null, hash, route: after.url, ms, shot, ui, data: data.slice(0, 40), dataChanges: data.length, errors: [...errors], egress: [...new Set(egress)], shift: +lay.cls.toFixed(3), flags }) + "\n");
       errors.length = 0; egress.length = 0; await p.evaluate("window.__cls = 0").catch(() => undefined);

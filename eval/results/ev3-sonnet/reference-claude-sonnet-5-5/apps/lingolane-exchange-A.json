@@ -1,0 +1,673 @@
+{
+ "name": "Talk Practice",
+ "description": "Log conversation practice sessions with language partners: who, language, minutes, and how it went.",
+ "utopia": {
+  "v": 1,
+  "id": "talk-practice",
+  "icon": "forum-outline",
+  "color": "#3b82c4",
+  "category": "Study",
+  "permissions": [
+   "share"
+  ],
+  "lists": {
+   "sessions": {
+    "partner": "text",
+    "language": "choice",
+    "minutes": "number",
+    "date": "date",
+    "topic": "text",
+    "notes": "longtext",
+    "confidence": "number"
+   }
+  },
+  "computed": {
+   "/view/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/sessions"
+     }
+    }
+   },
+   "/view/minutes": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@path": "/sessions"
+     },
+     "field": "minutes"
+    }
+   },
+   "/view/recent": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@path": "/sessions"
+     },
+     "by": "date",
+     "desc": true
+    }
+   },
+   "/view/byLang": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/sessions"
+     },
+     "by": "language",
+     "field": "minutes"
+    }
+   },
+   "/view/byPartner": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/sessions"
+     },
+     "field": "partner"
+    }
+   },
+   "/view/avgConf": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "avg",
+      "args": {
+       "list": {
+        "@path": "/sessions"
+       },
+       "field": "confidence"
+      }
+     },
+     "digits": 1
+    }
+   },
+   "/view/weekMin": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/sessions"
+       },
+       "above": {
+        "date": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "days": -7
+         }
+        }
+       }
+      }
+     },
+     "field": "minutes"
+    }
+   },
+   "/view/today": {
+    "@call": "today",
+    "args": {}
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/partner"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Who did you talk with?"
+      }
+     ],
+     "else": [
+      {
+       "add": "/sessions",
+       "top": true,
+       "item": {
+        "partner": {
+         "@path": "/draft/partner"
+        },
+        "language": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/draft/language/0"
+          },
+          "then": {
+           "@path": "/draft/language/0"
+          },
+          "else": "Spanish"
+         }
+        },
+        "minutes": {
+         "@path": "/draft/minutes"
+        },
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "topic": {
+         "@path": "/draft/topic"
+        },
+        "notes": {
+         "@path": "/draft/notes"
+        },
+        "confidence": {
+         "@path": "/draft/confidence"
+        }
+       }
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Session logged"
+      }
+     ]
+    }
+   ],
+   "delete": [
+    {
+     "remove": "/sessions",
+     "id": {
+      "@path": "/$event/id"
+     }
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "formatString",
+      "args": {
+       "value": "${/view/count} conversations, ${/view/minutes} minutes of practice 🗣️"
+      }
+     }
+    }
+   ]
+  },
+  "widget": [
+   {
+    "label": "Minutes this week",
+    "value": "/view/weekMin"
+   },
+   {
+    "label": "Sessions",
+    "value": "/view/count"
+   }
+  ],
+  "about": {
+   "purpose": "Keep a simple record of conversation practice so you can see what you have covered and with whom.",
+   "assumptions": [
+    "Each session is dated today when saved.",
+    "Confidence is a self-rating from 1 to 5."
+   ],
+   "doneWhen": "A session is saved with partner, language and minutes.",
+   "nonGoals": [
+    "No streaks, scores or pressure to practise more."
+   ],
+   "reasons": {
+    "partner_required": "A session needs a partner name so the log stays meaningful."
+   }
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "sessions": [
+      {
+       "id": "s1",
+       "at": "2026-11-20T18:00:00.000Z",
+       "partner": "Marta",
+       "language": "Spanish",
+       "minutes": 30,
+       "date": "2026-11-20",
+       "topic": "Weekend plans",
+       "notes": "Mixed up ser and estar.",
+       "confidence": 3
+      },
+      {
+       "id": "s2",
+       "at": "2026-11-23T19:00:00.000Z",
+       "partner": "Kenji",
+       "language": "Japanese",
+       "minutes": 45,
+       "date": "2026-11-23",
+       "topic": "Ordering food",
+       "notes": "Learned polite forms.",
+       "confidence": 2
+      },
+      {
+       "id": "s3",
+       "at": "2026-11-25T17:30:00.000Z",
+       "partner": "Marta",
+       "language": "Spanish",
+       "minutes": 25,
+       "date": "2026-11-25",
+       "topic": "Work",
+       "notes": "Felt smoother.",
+       "confidence": 4
+      }
+     ],
+     "draft": {
+      "partner": "",
+      "language": [
+       "Spanish"
+      ],
+      "minutes": 30,
+      "topic": "",
+      "notes": "",
+      "confidence": 3
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "stats",
+       "chart",
+       "list",
+       "empty",
+       "share"
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "title",
+       "add"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Talk Practice",
+      "weight": 1
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "variant": "primary",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "go",
+        "context": {
+         "to": "new"
+        }
+       }
+      }
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+ Session"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "s1",
+       "s2",
+       "s3"
+      ]
+     },
+     {
+      "id": "s1",
+      "component": "Stat",
+      "label": "Sessions",
+      "value": {
+       "@path": "/view/count"
+      }
+     },
+     {
+      "id": "s2",
+      "component": "Stat",
+      "label": "Minutes",
+      "value": {
+       "@path": "/view/minutes"
+      }
+     },
+     {
+      "id": "s3",
+      "component": "Stat",
+      "label": "Avg confidence",
+      "value": {
+       "@path": "/view/avgConf"
+      }
+     },
+     {
+      "id": "chart",
+      "component": "Chart",
+      "title": "Minutes by language",
+      "data": {
+       "@path": "/view/byLang"
+      }
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/recent"
+      },
+      "item": {
+       "view": "row"
+      },
+      "tap": false
+     },
+     {
+      "id": "row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "av",
+       "info",
+       "del"
+      ]
+     },
+     {
+      "id": "av",
+      "component": "Avatar",
+      "name": {
+       "@path": "partner"
+      },
+      "size": 40
+     },
+     {
+      "id": "info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "r1",
+       "r2",
+       "r3"
+      ]
+     },
+     {
+      "id": "r1",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${partner}** · ${language}"
+       }
+      }
+     },
+     {
+      "id": "r2",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${date} · ${minutes} min · confidence ${confidence}/5"
+       }
+      }
+     },
+     {
+      "id": "r3",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@path": "topic"
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@path": "notes"
+           },
+           "then": {
+            "@call": "concat",
+            "args": {
+             "values": [
+              " — ",
+              {
+               "@path": "notes"
+              }
+             ]
+            }
+           },
+           "else": ""
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "del_i",
+      "action": {
+       "event": {
+        "name": "delete",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Delete session"
+      }
+     },
+     {
+      "id": "del_i",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/sessions"
+          }
+         }
+        },
+        "then": "No sessions yet. Tap + Session after your next chat.",
+        "else": ""
+       }
+      }
+     },
+     {
+      "id": "share",
+      "component": "Button",
+      "child": "share_t",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      }
+     },
+     {
+      "id": "share_t",
+      "component": "Text",
+      "text": "Share progress"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "new",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "partner",
+       "lang",
+       "minutes",
+       "topic",
+       "conf",
+       "notes",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Log a conversation"
+     },
+     {
+      "id": "partner",
+      "component": "TextField",
+      "label": "Partner",
+      "placeholder": "e.g. Marta",
+      "value": {
+       "@path": "/draft/partner"
+      }
+     },
+     {
+      "id": "lang",
+      "component": "ChoicePicker",
+      "label": "Language",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/draft/language"
+      },
+      "options": [
+       {
+        "label": "Spanish",
+        "value": "Spanish"
+       },
+       {
+        "label": "French",
+        "value": "French"
+       },
+       {
+        "label": "German",
+        "value": "German"
+       },
+       {
+        "label": "Japanese",
+        "value": "Japanese"
+       },
+       {
+        "label": "Other",
+        "value": "Other"
+       }
+      ]
+     },
+     {
+      "id": "minutes",
+      "component": "Slider",
+      "label": "Minutes",
+      "min": 5,
+      "max": 120,
+      "steps": 23,
+      "value": {
+       "@path": "/draft/minutes"
+      }
+     },
+     {
+      "id": "topic",
+      "component": "TextField",
+      "label": "Topic",
+      "placeholder": "What did you talk about?",
+      "value": {
+       "@path": "/draft/topic"
+      }
+     },
+     {
+      "id": "conf",
+      "component": "Slider",
+      "label": "Confidence (1-5)",
+      "min": 1,
+      "max": 5,
+      "steps": 4,
+      "value": {
+       "@path": "/draft/confidence"
+      }
+     },
+     {
+      "id": "notes",
+      "component": "TextField",
+      "variant": "longText",
+      "label": "Notes (new words, mistakes)",
+      "value": {
+       "@path": "/draft/notes"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "variant": "primary",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save session"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  }
+ ]
+}

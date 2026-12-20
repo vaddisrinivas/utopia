@@ -2,12 +2,6 @@
 // The sealed frame (src/games), the room's WebRTC host (utopia/tvRoom) and the car's driving lock (shell/car) stay code: bridges. These only expose what they know.
 import { router } from "expo-router";
 import { Share } from "react-native";
-import gamesApp from "../../../apps/system/games.utopia.json";
-import backseatApp from "../../../apps/system/backseat.utopia.json";
-import gameApp from "../../../apps/system/game.utopia.json";
-import liveApp from "../../../apps/system/live.utopia.json";
-import carApp from "../../../apps/system/car.utopia.json";
-import joinApp from "../../../apps/system/play.utopia.json";
 import { theme } from "../../renderer/theme";
 import { asks, parseEntry } from "../../games/entry";
 import { isPinned, listed, openParams, progressFor, queuePick, togglePin, type Progress } from "../../games/hub";
@@ -20,6 +14,13 @@ import { readCar } from "../car";
 import { w } from "../strings/localize";
 import { tvKey } from "../tvKeys";
 import { tell } from "../undo";
+import { lazyApp } from "./kit";
+const gamesApp = lazyApp("games");
+const backseatApp = lazyApp("backseat");
+const gameApp = lazyApp("game");
+const liveApp = lazyApp("live");
+const carApp = lazyApp("car");
+const joinApp = lazyApp("play");
 
 const line = (e: unknown) => String((e as Error)?.message ?? e).split("\n")[0];
 

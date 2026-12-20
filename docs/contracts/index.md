@@ -4,7 +4,7 @@
 
 | id | version | surface | owner | minor allows | major needs |
 | --- | --- | --- | --- | --- | --- |
-| [`app.file`](app.file.md) | 2.4.0 | app | `packages/spec/src/format.ts` | add optional | migration + no-loss test |
+| [`app.file`](app.file.md) | 2.13.0 | app | `packages/spec/src/format.ts` | add optional | migration + no-loss test |
 | [`app.pack`](app.pack.md) | 1.0.0 | app | `packages/device/pack.ts` | add optional | migration + no-loss test |
 | [`app.preset`](app.preset.md) | 1.0.0 | app | `packages/runtime/presets.ts` | add optional | migration + no-loss test |
 | [`app.session`](app.session.md) | 1.0.0 | app | `packages/sync/session.ts` | add optional | migration + no-loss test |
@@ -41,6 +41,11 @@
 | [`job.envelope`](job.envelope.md) | 1.0.0 | job | `packages/runner/pipeline.ts` | add optional | migration + no-loss test |
 | [`auth.token`](auth.token.md) | 1.0.0 | auth | `packages/runtime/perms.ts` | add optional | migration + no-loss test |
 | [`egress.entry`](egress.entry.md) | 1.0.0 | egress | `packages/runtime/policy.ts` | add optional | migration + no-loss test |
+| [`action.native-args`](action.native-args.md) | 1.0.0 | action | `packages/native/registry.ts` | add optional | migration + no-loss test |
+| [`app.video-bind`](app.video-bind.md) | 1.0.0 | app | `src/renderer/kit.tsx` | add optional | migration + no-loss test |
+| [`app.ar-physics`](app.ar-physics.md) | 1.0.0 | app | `packages/scene/native.ts` | add optional | migration + no-loss test |
+| [`data.record-roles`](data.record-roles.md) | 1.0.0 | data | `packages/sync/shared.ts` | add optional | migration + no-loss test |
+| [`action.relay-run`](action.relay-run.md) | 1.0.0 | action | `packages/runner/flows.ts` | add optional | migration + no-loss test |
 | [`build.eval-scorecard`](build.eval-scorecard.md) | 1.0.0 | build | `packages/ai/appEval.ts` | add optional | migration + no-loss test |
 | [`build.brand`](build.brand.md) | 1.0.0 | build | `brand.json` | add optional | migration + no-loss test |
 | [`build.app-json`](build.app-json.md) | 1.0.0 | build | `app.json` | add optional | migration + no-loss test |

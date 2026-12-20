@@ -1,0 +1,73 @@
+{
+ "family": "rooms",
+ "id": "huddle-rooms",
+ "name": "Huddle Rooms",
+ "icon": "video-outline",
+ "color": "#3a86ff",
+ "category": "Social",
+ "desc": "Quick calls with a shared board, for a few people.",
+ "item": "room",
+ "items": "rooms",
+ "tip": "Name the room after what you will decide.",
+ "fields": [
+  {
+   "key": "what",
+   "label": "Room",
+   "type": "text"
+  },
+  {
+   "key": "time",
+   "label": "Day",
+   "type": "date"
+  },
+  {
+   "key": "who",
+   "label": "Who",
+   "type": "text"
+  },
+  {
+   "key": "done",
+   "label": "Done",
+   "type": "bool"
+  },
+  {
+   "key": "until",
+   "label": "Until",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "what": "Sunday family call",
+   "time": "2026-12-20",
+   "who": "Everyone",
+   "done": false,
+   "until": "2026-12-20",
+   "notes": ""
+  },
+  {
+   "what": "Trip plan board",
+   "time": "2026-12-22",
+   "who": "Ana, Bo",
+   "done": false,
+   "until": "2026-12-22",
+   "notes": ""
+  },
+  {
+   "what": "Homework huddle",
+   "time": "2026-12-23",
+   "who": "Kids",
+   "done": false,
+   "until": "2026-12-23",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "carousel"
+ ]
+}

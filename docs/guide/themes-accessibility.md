@@ -43,6 +43,8 @@ Open **Settings → Accessibility** (under *You*).
 - **High contrast.** Off or On. On makes text pure black (light) or white (dark), brightens secondary text and makes borders easier to see.
 - **Reduce motion.** **Match device**, **On** or **Off**. On removes fades, auto-advancing carousels and scrolling marquees. Match device follows your phone or computer's reduce-motion setting.
 
+**Large controls** (the `accessibility.large` op, for the assistant or a shortcut) sets Larger text and 56-point targets in one step, for someone who just needs it bigger. A button for it in the Accessibility screen is not added yet.
+
 These also reload Utopia when you change them.
 
 See also: [the accessibility conformance statement](accessibility-conformance.md).

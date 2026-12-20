@@ -1,0 +1,1606 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "listed",
+  "id": "automations",
+  "replaces": [
+   "automations-simple",
+   "automations-glance"
+  ],
+  "name": "Automations",
+  "desc": "When something happens (a time, a place, the battery, an app's data, a connector, a webhook, your voice), do steps across your apps. Every rule is shown in plain words, can be dry-run, logged and undone.",
+  "icon": "robot-outline",
+  "color": "#7c3aed",
+  "category": "Tools"
+ },
+ "extras": {
+  "computed": {
+   "/view/on": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/rules"
+     },
+     "where": {
+      "enabled": true
+     }
+    }
+   },
+   "/view/n": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/rules"
+     }
+    }
+   }
+  },
+  "actions": {
+   "new_rule": [
+    {
+     "set": "/ui/draft",
+     "to": {
+      "name": "",
+      "when": [
+       "time"
+      ],
+      "detail": "",
+      "cond": "",
+      "then": ""
+     }
+    },
+    {
+     "go": "new"
+    }
+   ],
+   "save_rule": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Name the rule first"
+      }
+     ],
+     "else": [
+      {
+       "add": "/rules",
+       "top": true,
+       "item": {
+        "name": {
+         "@path": "/ui/draft/name"
+        },
+        "when": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/ui/draft/when"
+          }
+         }
+        },
+        "detail": {
+         "@path": "/ui/draft/detail"
+        },
+        "cond": {
+         "@path": "/ui/draft/cond"
+        },
+        "then": {
+         "@path": "/ui/draft/then"
+        },
+        "perms": "Asks you first: new rules wait for your OK",
+        "enabled": false,
+        "runs": 0
+       }
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Rule saved, off until you turn it on"
+      }
+     ]
+    }
+   ],
+   "switch_rule": [
+    {
+     "patch": "/rules",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "enabled": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/$event/enabled"
+        }
+       }
+      }
+     }
+    },
+    {
+     "toast": {
+      "@call": "formatString",
+      "args": {
+       "value": "${/$event/name}: ${/$event/perms}"
+      }
+     }
+    }
+   ],
+   "dry_run": [
+    {
+     "set": "/ui/plan",
+     "to": {
+      "@call": "formatString",
+      "args": {
+       "value": "If this ran now: ${/$event/then}. It would: ${/$event/perms}. Nothing has changed."
+      }
+     }
+    },
+    {
+     "add": "/history",
+     "top": true,
+     "item": {
+      "at": {
+       "@call": "today",
+       "args": {}
+      },
+      "rule": {
+       "@path": "/$event/name"
+      },
+      "kind": "dry run",
+      "result": "Would run; nothing changed",
+      "undone": false
+     }
+    },
+    {
+     "go": "dry"
+    }
+   ],
+   "run_now": [
+    {
+     "patch": "/rules",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "runs": {
+       "@call": "add",
+       "args": {
+        "a": {
+         "@path": "/$event/runs"
+        },
+        "b": 1
+       }
+      }
+     }
+    },
+    {
+     "inc": "/ui/ran"
+    },
+    {
+     "set": "/ui/last",
+     "to": {
+      "@path": "/$event/name"
+     }
+    },
+    {
+     "add": "/history",
+     "top": true,
+     "item": {
+      "at": {
+       "@call": "today",
+       "args": {}
+      },
+      "rule": {
+       "@path": "/$event/name"
+      },
+      "kind": "ran",
+      "result": {
+       "@call": "formatString",
+       "args": {
+        "value": "Done: ${/$event/then}"
+       }
+      },
+      "undone": false
+     }
+    },
+    {
+     "native": "notify",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/$event/name} ran"
+       }
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "call": "call_hook",
+     "args": {
+      "name": {
+       "@path": "/$event/name"
+      }
+     }
+    }
+   ],
+   "undo_last": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/last"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Nothing to undo"
+      }
+     ],
+     "else": [
+      {
+       "add": "/history",
+       "top": true,
+       "item": {
+        "at": {
+         "@call": "today",
+         "args": {}
+        },
+        "rule": {
+         "@path": "/ui/last"
+        },
+        "kind": "undone",
+        "result": "Put back what the last run changed",
+        "undone": true
+       }
+      },
+      {
+       "inc": "/ui/ran",
+       "by": -1
+      },
+      {
+       "set": "/ui/last",
+       "to": ""
+      },
+      {
+       "toast": "Last run undone"
+      }
+     ]
+    }
+   ],
+   "duplicate_rule": [
+    {
+     "add": "/rules",
+     "top": true,
+     "item": {
+      "name": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/$event/name} (copy)"
+       }
+      },
+      "when": {
+       "@path": "/$event/when"
+      },
+      "detail": {
+       "@path": "/$event/detail"
+      },
+      "cond": {
+       "@path": "/$event/cond"
+      },
+      "then": {
+       "@path": "/$event/then"
+      },
+      "perms": {
+       "@path": "/$event/perms"
+      },
+      "enabled": false,
+      "runs": 0
+     }
+    },
+    {
+     "toast": "Copied, off until you turn it on"
+    }
+   ],
+   "clear_history": [
+    {
+     "set": "/history",
+     "to": []
+    },
+    {
+     "toast": "History cleared"
+    }
+   ],
+   "drop_rule": [
+    {
+     "remove": "/rules",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": "Rule removed"
+    }
+   ],
+   "up": [
+    {
+     "move": "/rules",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "by": -1
+    }
+   ],
+   "down": [
+    {
+     "move": "/rules",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "by": 1
+    }
+   ],
+   "show_more": [
+    {
+     "toggle": "/ui/more"
+    }
+   ],
+   "ai_step": [
+    {
+     "ask": {
+      "@call": "formatString",
+      "args": {
+       "value": "Write one short step for an automation named \"${/ui/draft/name}\" that starts \"${/ui/draft/detail}\". One sentence, plain words."
+      }
+     },
+     "into": "/ui/draft/then"
+    }
+   ],
+   "words": [
+    {
+     "if": {
+      "@path": "/ui/draft/name"
+     },
+     "then": [
+      {
+       "script": "var w = String(args.when || ''), t = String(args.then || '').toLowerCase(), p = [];\nif (w === 'place') p.push('your location (phones only)'); if (w === 'webhook') p.push('your relay'); if (w === 'connector' || w === 'template') p.push('a connected service');\nif (/notif|tell|say/.test(t)) p.push('send you a notification'); if (/add|log|keep/.test(t)) p.push('write to a list');\nreturn p.length ? 'It would use: ' + p.join(', ') + '.' : 'It only reads and writes this app.';",
+       "args": {
+        "when": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/ui/draft/when"
+          }
+         }
+        },
+        "then": {
+         "@path": "/ui/draft/then"
+        }
+       },
+       "into": "/ui/said"
+      }
+     ],
+     "else": [
+      {
+       "toast": "Name the rule first"
+      }
+     ]
+    }
+   ],
+   "daily_check": [
+    {
+     "patch": "/rules",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "runs": {
+       "@call": "add",
+       "args": {
+        "a": {
+         "@path": "/$event/runs"
+        },
+        "b": 1
+       }
+      }
+     }
+    },
+    {
+     "add": "/history",
+     "top": true,
+     "item": {
+      "at": {
+       "@call": "today",
+       "args": {}
+      },
+      "rule": {
+       "@path": "/$event/name"
+      },
+      "kind": "ran",
+      "result": "Started by voice or Shortcuts",
+      "undone": false
+     }
+    }
+   ],
+   "pause_all": [
+    {
+     "each": {
+      "@path": "/rules"
+     },
+     "do": [
+      {
+       "patch": "/rules",
+       "id": {
+        "@path": "/$event/item/id"
+       },
+       "with": {
+        "enabled": false
+       }
+      }
+     ]
+    },
+    {
+     "toast": "Every rule paused"
+    }
+   ],
+   "call_hook": [
+    {
+     "native": "connector",
+     "args": {
+      "use": "hook.ping",
+      "message": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/$event/name} ran"
+       }
+      }
+     }
+    }
+   ],
+   "show_history": [
+    {
+     "go": "history"
+    }
+   ]
+  },
+  "lists": {
+   "rules": {
+    "name": "text",
+    "when": "choice",
+    "detail": "longtext",
+    "cond": "longtext",
+    "then": "longtext",
+    "perms": "longtext",
+    "enabled": "bool",
+    "runs": "number"
+   },
+   "history": {
+    "rule": "text",
+    "at": "date",
+    "kind": "choice",
+    "result": "longtext",
+    "undone": "bool"
+   }
+  },
+  "top": {
+   "connectors": [
+    {
+     "id": "hook",
+     "name": "My webhook",
+     "base": "ask",
+     "auth": {
+      "type": "none"
+     },
+     "ops": {
+      "ping": {
+       "method": "POST",
+       "path": "/",
+       "body": "{message}"
+      }
+     }
+    }
+   ],
+   "keys": {
+    "n": {
+     "action": "new_rule",
+     "label": "New rule"
+    },
+    "u": {
+     "action": "undo_last",
+     "label": "Undo last run"
+    },
+    "h": {
+     "action": "show_history",
+     "label": "History"
+    }
+   },
+   "schedule": [
+    {
+     "run": "daily_check",
+     "every": "day",
+     "at": "08:00"
+    }
+   ],
+   "subscribes": [
+    "workflows.run",
+    "tasks.*"
+   ],
+   "widget": [
+    {
+     "label": "Rules on",
+     "value": "/view/on",
+     "of": "/view/n"
+    }
+   ]
+  },
+  "permissions": [
+   "notify",
+   "ai",
+   "flows",
+   "web"
+  ],
+  "surfaces": [
+   {
+    "version": "1.0",
+    "createSurface": {
+     "surfaceId": "home",
+     "catalogId": "https://utopia.dev/catalog/v1",
+     "components": [
+      {
+       "id": "root",
+       "component": "Column",
+       "children": [
+        "h",
+        "stats",
+        "bar",
+        "bar2",
+        "rules"
+       ]
+      },
+      {
+       "id": "h",
+       "component": "Text",
+       "text": "# Automations"
+      },
+      {
+       "id": "stats",
+       "component": "Row",
+       "children": [
+        "s_on",
+        "s_ran",
+        "s_last"
+       ],
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/rules"
+           }
+          }
+         }
+        }
+       },
+       "align": "center"
+      },
+      {
+       "id": "s_on",
+       "component": "Stat",
+       "label": "Rules on",
+       "value": {
+        "@path": "/view/on"
+       },
+       "caption": "of all your rules"
+      },
+      {
+       "id": "s_ran",
+       "component": "Stat",
+       "label": "Runs today",
+       "value": {
+        "@path": "/ui/ran"
+       }
+      },
+      {
+       "id": "s_last",
+       "component": "Stat",
+       "label": "Last run",
+       "value": {
+        "@path": "/ui/last"
+       }
+      },
+      {
+       "id": "bar",
+       "component": "Row",
+       "children": [
+        "b_new",
+        "b_hist",
+        "b_more"
+       ],
+       "align": "center"
+      },
+      {
+       "id": "b_new_t",
+       "component": "Text",
+       "text": "New rule"
+      },
+      {
+       "id": "b_new",
+       "component": "Button",
+       "child": "b_new_t",
+       "action": {
+        "event": {
+         "name": "new_rule"
+        }
+       },
+       "variant": "primary"
+      },
+      {
+       "id": "b_hist_t",
+       "component": "Text",
+       "text": "History"
+      },
+      {
+       "id": "b_hist",
+       "component": "Button",
+       "child": "b_hist_t",
+       "action": {
+        "event": {
+         "name": "show_history"
+        }
+       }
+      },
+      {
+       "id": "b_undo_t",
+       "component": "Text",
+       "text": "Undo last run"
+      },
+      {
+       "id": "b_undo",
+       "component": "Button",
+       "child": "b_undo_t",
+       "action": {
+        "event": {
+         "name": "undo_last"
+        }
+       }
+      },
+      {
+       "id": "b_stop_t",
+       "component": "Text",
+       "text": "Pause all"
+      },
+      {
+       "id": "b_stop",
+       "component": "Button",
+       "child": "b_stop_t",
+       "action": {
+        "event": {
+         "name": "pause_all"
+        }
+       }
+      },
+      {
+       "id": "b_more_t",
+       "component": "Text",
+       "text": "Details"
+      },
+      {
+       "id": "b_more",
+       "component": "Button",
+       "child": "b_more_t",
+       "action": {
+        "event": {
+         "name": "show_more"
+        }
+       }
+      },
+      {
+       "id": "rules",
+       "component": "List",
+       "children": {
+        "path": "/rules"
+       },
+       "item": {
+        "view": "rr"
+       },
+       "tap": false
+      },
+      {
+       "id": "rr",
+       "component": "Row",
+       "children": [
+        "rr_c",
+        "rr_sw"
+       ],
+       "align": "center"
+      },
+      {
+       "id": "rr_c",
+       "component": "Column",
+       "children": [
+        "rr_n",
+        "rr_d",
+        "rr_p",
+        "rr_b",
+        "rr_b2"
+       ],
+       "weight": 1
+      },
+      {
+       "id": "rr_n",
+       "component": "Text",
+       "text": {
+        "@path": "name"
+       }
+      },
+      {
+       "id": "rr_d",
+       "component": "Text",
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "cond"
+           }
+          }
+         },
+         "then": {
+          "@path": "detail"
+         },
+         "else": {
+          "@call": "formatString",
+          "args": {
+           "value": "${detail} · only if ${cond}"
+          }
+         }
+        }
+       },
+       "variant": "caption"
+      },
+      {
+       "id": "rr_p",
+       "component": "Text",
+       "text": {
+        "@path": "perms"
+       },
+       "variant": "caption"
+      },
+      {
+       "id": "rr_swt",
+       "component": "Text",
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@path": "enabled"
+         },
+         "then": "On",
+         "else": "Off"
+        }
+       }
+      },
+      {
+       "id": "rr_sw",
+       "component": "Button",
+       "child": "rr_swt",
+       "variant": "borderless",
+       "action": {
+        "event": {
+         "name": "switch_rule",
+         "context": {
+          "id": {
+           "@path": "id"
+          },
+          "name": {
+           "@path": "name"
+          },
+          "perms": {
+           "@path": "perms"
+          },
+          "enabled": {
+           "@path": "enabled"
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "rr_b",
+       "component": "Row",
+       "children": [
+        "rr_run",
+        "rr_dry"
+       ],
+       "align": "center"
+      },
+      {
+       "id": "rr_b2",
+       "component": "Row",
+       "children": [
+        "rr_up",
+        "rr_dn",
+        "rr_rm"
+       ],
+       "align": "center"
+      },
+      {
+       "id": "rr_run_t",
+       "component": "Text",
+       "text": "Run now"
+      },
+      {
+       "id": "rr_run",
+       "component": "Button",
+       "child": "rr_run_t",
+       "action": {
+        "event": {
+         "name": "run_now",
+         "context": {
+          "id": {
+           "@path": "id"
+          },
+          "name": {
+           "@path": "name"
+          },
+          "then": {
+           "@path": "then"
+          },
+          "runs": {
+           "@path": "runs"
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "rr_dup_t",
+       "component": "Text",
+       "text": "Duplicate"
+      },
+      {
+       "id": "rr_dup",
+       "component": "Button",
+       "child": "rr_dup_t",
+       "action": {
+        "event": {
+         "name": "duplicate_rule",
+         "context": {
+          "name": {
+           "@path": "name"
+          },
+          "when": {
+           "@path": "when"
+          },
+          "detail": {
+           "@path": "detail"
+          },
+          "cond": {
+           "@path": "cond"
+          },
+          "then": {
+           "@path": "then"
+          },
+          "perms": {
+           "@path": "perms"
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "rr_dry_t",
+       "component": "Text",
+       "text": "Dry run"
+      },
+      {
+       "id": "rr_dry",
+       "component": "Button",
+       "child": "rr_dry_t",
+       "action": {
+        "event": {
+         "name": "dry_run",
+         "context": {
+          "name": {
+           "@path": "name"
+          },
+          "then": {
+           "@path": "then"
+          },
+          "perms": {
+           "@path": "perms"
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "rr_up_i",
+       "component": "Icon",
+       "name": "arrow-up"
+      },
+      {
+       "id": "rr_up",
+       "component": "Button",
+       "child": "rr_up_i",
+       "action": {
+        "event": {
+         "name": "up",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       },
+       "variant": "borderless",
+       "@accessibility": {
+        "label": "Move up"
+       }
+      },
+      {
+       "id": "rr_dn_i",
+       "component": "Icon",
+       "name": "arrow-down"
+      },
+      {
+       "id": "rr_dn",
+       "component": "Button",
+       "child": "rr_dn_i",
+       "action": {
+        "event": {
+         "name": "down",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       },
+       "variant": "borderless",
+       "@accessibility": {
+        "label": "Move down"
+       }
+      },
+      {
+       "id": "rr_rm_i",
+       "component": "Icon",
+       "name": "delete-outline"
+      },
+      {
+       "id": "rr_rm",
+       "component": "Button",
+       "child": "rr_rm_i",
+       "action": {
+        "event": {
+         "name": "drop_rule",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       },
+       "variant": "borderless",
+       "@accessibility": {
+        "label": "Delete rule"
+       }
+      },
+      {
+       "id": "bar2",
+       "component": "Row",
+       "children": [
+        "b_undo",
+        "b_stop"
+       ],
+       "align": "center",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/rules"
+           }
+          }
+         }
+        }
+       }
+      }
+     ],
+     "dataModel": {
+      "rules": [
+       {
+        "id": "r1",
+        "name": "Morning briefing",
+        "when": "time",
+        "detail": "Every day at 08:00",
+        "cond": "",
+        "then": "Notify with today's list",
+        "perms": "Sends you a notification",
+        "enabled": true,
+        "runs": 4
+       },
+       {
+        "id": "r2",
+        "name": "Every 15 minutes check",
+        "when": "time_pattern",
+        "detail": "Every 15 minutes",
+        "cond": "",
+        "then": "Refresh the inbox count",
+        "perms": "Reads your inbox list",
+        "enabled": true,
+        "runs": 3
+       },
+       {
+        "id": "r3",
+        "name": "Home arrival",
+        "when": "place",
+        "detail": "When you arrive home (100 m)",
+        "cond": "",
+        "then": "Run Home mode",
+        "perms": "Uses your location while on; phones only",
+        "enabled": true,
+        "runs": 2
+       },
+       {
+        "id": "r4",
+        "name": "Low battery",
+        "when": "battery",
+        "detail": "Battery below 20%",
+        "cond": "",
+        "then": "Turn on Saver mode",
+        "perms": "Reads the battery level",
+        "enabled": false,
+        "runs": 0
+       },
+       {
+        "id": "r5",
+        "name": "Back online",
+        "when": "network",
+        "detail": "You go online",
+        "cond": "",
+        "then": "Sync pending lists",
+        "perms": "Reads the connection type",
+        "enabled": false,
+        "runs": 0
+       },
+       {
+        "id": "r6",
+        "name": "New task added",
+        "when": "added",
+        "detail": "A task is added to Tasks",
+        "cond": "",
+        "then": "Add it to Today",
+        "perms": "Reads Tasks, writes Today",
+        "enabled": false,
+        "runs": 0
+       },
+       {
+        "id": "r7",
+        "name": "Task finished",
+        "when": "changed",
+        "detail": "A task is marked done",
+        "cond": "",
+        "then": "Log it in History",
+        "perms": "Reads Tasks, writes History",
+        "enabled": false,
+        "runs": 0
+       },
+       {
+        "id": "r8",
+        "name": "Task removed",
+        "when": "removed",
+        "detail": "A task is deleted",
+        "cond": "",
+        "then": "Keep a copy in the bin",
+        "perms": "Reads Tasks, writes the bin",
+        "enabled": false,
+        "runs": 0
+       },
+       {
+        "id": "r9",
+        "name": "New email from the shop",
+        "when": "connector",
+        "detail": "A new message shows up in Mail",
+        "cond": "",
+        "then": "Add it to Orders",
+        "perms": "Reads Mail through your connector",
+        "enabled": false,
+        "runs": 0
+       },
+       {
+        "id": "r10",
+        "name": "Doorbell hook",
+        "when": "webhook",
+        "detail": "A message arrives at your hook address",
+        "cond": "",
+        "then": "Notify and say it aloud",
+        "perms": "Listens on your relay; sends a notification",
+        "enabled": false,
+        "runs": 0
+       },
+       {
+        "id": "r11",
+        "name": "Rain tomorrow",
+        "when": "template",
+        "detail": "Weather says rain is above 60%",
+        "cond": "",
+        "then": "Tell me to take an umbrella (AI writes the text)",
+        "perms": "Asks the AI; reads the weather connector",
+        "enabled": false,
+        "runs": 0
+       }
+      ],
+      "history": [
+       {
+        "id": "h1",
+        "at": "2026-12-15",
+        "rule": "Morning briefing",
+        "kind": "ran",
+        "result": "Sent 1 notification",
+        "undone": false
+       },
+       {
+        "id": "h2",
+        "at": "2026-12-14",
+        "rule": "Home arrival",
+        "kind": "dry run",
+        "result": "Would run Home mode; nothing changed",
+        "undone": false
+       },
+       {
+        "id": "h3",
+        "at": "2026-12-14",
+        "rule": "Morning briefing",
+        "kind": "ran",
+        "result": "Sent 1 notification",
+        "undone": true
+       }
+      ],
+      "ui": {
+       "draft": {
+        "name": "",
+        "when": [
+         "time"
+        ],
+        "detail": "",
+        "cond": "",
+        "then": ""
+       },
+       "plan": "",
+       "said": "",
+       "last": "",
+       "ran": 1,
+       "more": false
+      }
+     }
+    }
+   },
+   {
+    "version": "1.0",
+    "createSurface": {
+     "surfaceId": "history",
+     "catalogId": "https://utopia.dev/catalog/v1",
+     "components": [
+      {
+       "id": "root",
+       "component": "Column",
+       "children": [
+        "head",
+        "clr",
+        "hl"
+       ]
+      },
+      {
+       "id": "head",
+       "component": "Row",
+       "children": [
+        "b_back",
+        "title"
+       ],
+       "align": "center"
+      },
+      {
+       "id": "b_back_i",
+       "component": "Icon",
+       "name": "arrow-left"
+      },
+      {
+       "id": "b_back",
+       "component": "Button",
+       "child": "b_back_i",
+       "action": {
+        "event": {
+         "name": "back"
+        }
+       },
+       "variant": "borderless",
+       "@accessibility": {
+        "label": "Back"
+       }
+      },
+      {
+       "id": "title",
+       "component": "Text",
+       "text": "# History",
+       "weight": 1
+      },
+      {
+       "id": "clr_t",
+       "component": "Text",
+       "text": "Clear history"
+      },
+      {
+       "id": "clr",
+       "component": "Button",
+       "child": "clr_t",
+       "action": {
+        "event": {
+         "name": "clear_history"
+        }
+       }
+      },
+      {
+       "id": "hl",
+       "component": "List",
+       "children": {
+        "path": "/history"
+       },
+       "item": {
+        "view": "hr"
+       },
+       "tap": false
+      },
+      {
+       "id": "hr",
+       "component": "Row",
+       "children": [
+        "hr_c",
+        "hr_k"
+       ],
+       "align": "center"
+      },
+      {
+       "id": "hr_c",
+       "component": "Column",
+       "children": [
+        "hr_n",
+        "hr_r"
+       ],
+       "weight": 1
+      },
+      {
+       "id": "hr_n",
+       "component": "Text",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "${rule} · ${at}"
+        }
+       }
+      },
+      {
+       "id": "hr_r",
+       "component": "Text",
+       "text": {
+        "@path": "result"
+       },
+       "variant": "caption"
+      },
+      {
+       "id": "hr_k",
+       "component": "Text",
+       "text": {
+        "@path": "kind"
+       },
+       "variant": "caption"
+      }
+     ]
+    }
+   },
+   {
+    "version": "1.0",
+    "createSurface": {
+     "surfaceId": "new",
+     "catalogId": "https://utopia.dev/catalog/v1",
+     "components": [
+      {
+       "id": "root",
+       "component": "Column",
+       "children": [
+        "head",
+        "name",
+        "when",
+        "detail",
+        "cond",
+        "then",
+        "ai",
+        "words",
+        "said",
+        "save"
+       ]
+      },
+      {
+       "id": "head",
+       "component": "Row",
+       "children": [
+        "b_back",
+        "title"
+       ],
+       "align": "center"
+      },
+      {
+       "id": "b_back_i",
+       "component": "Icon",
+       "name": "arrow-left"
+      },
+      {
+       "id": "b_back",
+       "component": "Button",
+       "child": "b_back_i",
+       "action": {
+        "event": {
+         "name": "back"
+        }
+       },
+       "variant": "borderless",
+       "@accessibility": {
+        "label": "Back"
+       }
+      },
+      {
+       "id": "title",
+       "component": "Text",
+       "text": "# New rule",
+       "weight": 1
+      },
+      {
+       "id": "name",
+       "component": "TextField",
+       "label": "Name",
+       "variant": "shortText",
+       "value": {
+        "@path": "/ui/draft/name"
+       }
+      },
+      {
+       "id": "when",
+       "component": "ChoicePicker",
+       "label": "When",
+       "displayStyle": "menu",
+       "variant": "mutuallyExclusive",
+       "value": {
+        "@path": "/ui/draft/when"
+       },
+       "options": [
+        {
+         "label": "At a time",
+         "value": "time"
+        },
+        {
+         "label": "Every few minutes",
+         "value": "time_pattern"
+        },
+        {
+         "label": "A place",
+         "value": "place"
+        },
+        {
+         "label": "Battery",
+         "value": "battery"
+        },
+        {
+         "label": "Network",
+         "value": "network"
+        },
+        {
+         "label": "Item added",
+         "value": "added"
+        },
+        {
+         "label": "Item changed",
+         "value": "changed"
+        },
+        {
+         "label": "Item removed",
+         "value": "removed"
+        },
+        {
+         "label": "New from a service",
+         "value": "connector"
+        },
+        {
+         "label": "A webhook",
+         "value": "webhook"
+        },
+        {
+         "label": "My own check",
+         "value": "template"
+        }
+       ]
+      },
+      {
+       "id": "detail",
+       "component": "TextField",
+       "label": "Starts when (in words)",
+       "variant": "shortText",
+       "value": {
+        "@path": "/ui/draft/detail"
+       }
+      },
+      {
+       "id": "cond",
+       "component": "TextField",
+       "label": "Only if (optional, in words)",
+       "variant": "shortText",
+       "value": {
+        "@path": "/ui/draft/cond"
+       }
+      },
+      {
+       "id": "then",
+       "component": "TextField",
+       "label": "Then do",
+       "variant": "shortText",
+       "value": {
+        "@path": "/ui/draft/then"
+       }
+      },
+      {
+       "id": "ai_t",
+       "component": "Text",
+       "text": "Write the step with AI"
+      },
+      {
+       "id": "ai",
+       "component": "Button",
+       "child": "ai_t",
+       "action": {
+        "event": {
+         "name": "ai_step"
+        }
+       }
+      },
+      {
+       "id": "words_t",
+       "component": "Text",
+       "text": "What will it touch?"
+      },
+      {
+       "id": "words",
+       "component": "Button",
+       "child": "words_t",
+       "action": {
+        "event": {
+         "name": "words"
+        }
+       }
+      },
+      {
+       "id": "said",
+       "component": "Text",
+       "text": {
+        "@path": "/ui/said"
+       },
+       "variant": "caption"
+      },
+      {
+       "id": "save_t",
+       "component": "Text",
+       "text": "Save, off until I turn it on"
+      },
+      {
+       "id": "save",
+       "component": "Button",
+       "child": "save_t",
+       "action": {
+        "event": {
+         "name": "save_rule"
+        }
+       },
+       "variant": "primary"
+      }
+     ]
+    }
+   },
+   {
+    "version": "1.0",
+    "createSurface": {
+     "surfaceId": "dry",
+     "catalogId": "https://utopia.dev/catalog/v1",
+     "components": [
+      {
+       "id": "root",
+       "component": "Column",
+       "children": [
+        "head",
+        "plan"
+       ]
+      },
+      {
+       "id": "head",
+       "component": "Row",
+       "children": [
+        "b_back",
+        "title"
+       ],
+       "align": "center"
+      },
+      {
+       "id": "b_back_i",
+       "component": "Icon",
+       "name": "arrow-left"
+      },
+      {
+       "id": "b_back",
+       "component": "Button",
+       "child": "b_back_i",
+       "action": {
+        "event": {
+         "name": "back"
+        }
+       },
+       "variant": "borderless",
+       "@accessibility": {
+        "label": "Back"
+       }
+      },
+      {
+       "id": "title",
+       "component": "Text",
+       "text": "# Dry run",
+       "weight": 1
+      },
+      {
+       "id": "plan",
+       "component": "Text",
+       "text": {
+        "@path": "/ui/plan"
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "order": [
+   "v",
+   "id",
+   "icon",
+   "color",
+   "category",
+   "permissions",
+   "connectors",
+   "keys",
+   "schedule",
+   "subscribes",
+   "computed",
+   "lists",
+   "actions",
+   "widget"
+  ],
+  "rootOrder": [
+   "name",
+   "description",
+   "messages",
+   "utopia"
+  ]
+ }
+}

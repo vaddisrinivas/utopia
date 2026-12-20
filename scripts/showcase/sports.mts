@@ -107,11 +107,7 @@ export function sportsFamily(): Record<string, J> {
   out["ar-sports"] = full("ar-sports", "AR Sports", "Hoop shot, mini putt and darts with real physics. Flick to throw, put the course in your room with AR (or play in 3D), keep rounds and a leaderboard with friends.", false, false);
   out["ar-sports-pro"] = full("ar-sports-pro", "AR Sports Pro", "Everything in AR Sports with stats by sport and a results export.", false, true);
   out["ar-sports-shared"] = full("ar-sports-shared", "AR Sports Together", "Play with your group: invite them and every phone sees the same rounds and scores live.", true, false);
-  out["ar-sports-simple"] = app({ id: "ar-sports-simple", name: "AR Sports Simple", description: "One game, one screen: flick to shoot hoops.", icon: "basketball", keep: ["endHoop"], surfaces: [surface("home", ["h", "me", "r", "g"], text("h", "# Hoop shot"), field("me", "Your name", "/ui/me"), roundLine("r", "hoop"), game("g", "hoop", hoop, "Hoop shot: flick up to throw, tap Play to start"))] });
   out["ar-sports-ai"] = app({ id: "ar-sports-ai", name: "AR Sports Coach", description: "Ask for three tips from your own scores.", icon: "creation", grants: ["ai"], keep: ["coach"],
     surfaces: [surface("home", ["h", "b", "t"], text("h", "# Coach"), btn("b", "Tips from my scores", "coach", { variant: "primary" }), text("t", P("/draft/tip")))] });
-  out["ar-sports-glance"] = app({ id: "ar-sports-glance", name: "AR Sports Glance", description: "The leader, your points and your round at a glance, on the home screen and the watch.", icon: "watch-variant", keep: [],
-    widget: [{ label: "Leader", value: "/view/lead/label" }, { label: "Mine", value: "/view/mytot" }, { label: "Round", value: "/view/rn" }],
-    surfaces: [surface("home", ["h", "l", "m", "r"], text("h", "# AR sports"), stat("l", "Leader", F("if", { condition: P("/view/lead"), then: P("/view/lead/label"), else: "-" })), stat("m", "My points", P("/view/mytot")), stat("r", "Round", P("/view/rn")))] });
   return out;
 }

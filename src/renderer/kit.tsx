@@ -21,6 +21,7 @@ import { Ink } from "./look";
 import { lh, locale, track } from "../shell/strings";
 import { figures } from "./money";
 import { TimeGrid } from "./TimeGrid";
+import { Pad, Waveform } from "./pads";
 import { monthLabels, niceTicks, shortDate } from "./chartScale";
 import { sinceWeekStart, weekStart } from "./week";
 import { answer, ASSETS, bridgedPage, type Bridged } from "../../packages/runtime/bridge";
@@ -227,9 +228,28 @@ const Embed: ComponentRenderer = ({ def, node }) => {
   return <View style={[box(node.number(def.height) ?? 220), node.style]} {...node.a11y}><Frame url={url} /></View>;
 };
 
-/** Video/audio player (expo-video). */
-const Player = ({ url, height }: { url: string; height: number }) => {
-  const player = useVideoPlayer(url);
+/** Video/audio player (expo-video). With `bind` (ADR 0085) the player writes `playing`, `position`, `duration` to the app's data; `playing` plays or pauses it and a changed `seek` (seconds, finite, >= 0) jumps. Writes only on a difference, so state and player never loop. */
+const jump = (p: { currentTime: number }, t: number) => { p.currentTime = t; }; // the player's setter is its API; kept out of the component so the hook value is not mutated in render scope
+type VideoBind = { node: NodeApi; def: Record<string, unknown> };
+const Player = ({ url, height, bind }: { url: string; height: number; bind?: VideoBind }) => {
+  const player = useVideoPlayer(url, (p) => { p.timeUpdateEventInterval = 0.5; });
+  const { node, def } = bind ?? {}, playing = node && def?.playing !== undefined ? node.resolve(def.playing) : undefined, seek = node && def?.seek !== undefined ? node.resolve(def.seek) : undefined;
+  const live = useRef(bind);
+  useEffect(() => { live.current = bind; });
+  const bound = !!def && ["playing", "position", "duration", "onEnd"].some((k) => def[k] !== undefined);
+  useEffect(() => {
+    if (!bound) return;
+    const put = (key: "playing" | "position" | "duration", v: unknown) => { const b = live.current; if (b && b.def[key] !== undefined && b.node.resolve(b.def[key]) !== v) b.node.write(b.def[key], v); };
+    const subs = [
+      player.addListener("timeUpdate", (e: { currentTime: number }) => put("position", e.currentTime)),
+      player.addListener("playingChange", (e: { isPlaying: boolean }) => put("playing", e.isPlaying)),
+      player.addListener("sourceLoad", (e: { duration: number }) => put("duration", e.duration)),
+      player.addListener("playToEnd", () => { const b = live.current; b?.def.onEnd && b.node.dispatch(b.def.onEnd as never); }),
+    ];
+    return () => subs.forEach((x) => x.remove());
+  }, [player, bound]);
+  useEffect(() => { if (typeof playing === "boolean") (playing ? player.play() : player.pause()); }, [playing, player]);
+  useEffect(() => { if (typeof seek === "number" && Number.isFinite(seek) && seek >= 0) jump(player, seek); }, [seek, player]);
   return <VideoView player={player} style={{ width: "100%", height }} nativeControls contentFit="contain" allowsPictureInPicture />;
 };
 
@@ -262,7 +282,7 @@ const Media: ComponentRenderer = ({ def, node }) => {
     return <View style={[box(h ?? 220), node.style]} {...node.a11y}><Frame autoplay={loop} url={`https://www.youtube-nocookie.com/embed/${id}${loop ? `?autoplay=1&loop=1&playlist=${id}&playsinline=1` : ""}`} /></View>;
   }
   if (kind === "image") return <Image source={{ uri: url }} contentFit="contain" style={[box(h ?? 220), node.style]} accessibilityLabel={node.string(def.title)} />;
-  return <View style={[{ borderRadius: theme.radius, overflow: "hidden", backgroundColor: c.black }, node.style]} {...node.a11y}><Player url={url} height={h ?? (kind === "audio" ? 64 : 220)} /></View>;
+  return <View style={[{ borderRadius: theme.radius, overflow: "hidden", backgroundColor: c.black }, node.style]} {...node.a11y}><Player url={url} height={h ?? (kind === "audio" ? 64 : 220)} bind={kind === "video" ? { node, def } : undefined} /></View>;
 };
 
 /** OpenStreetMap asks apps to identify themselves; phones send no browser UA of their own. */
@@ -403,5 +423,5 @@ const Ring: ComponentRenderer = ({ def, node }) => {
   );
 };
 
-export const KIT = { Glyph, Plot, Calendar, TimeGrid, Heatmap, QR, Markdown, Lottie, Embed, Media, Video: Media, Map, Gradient, Glass, Confetti, Countdown, Carousel, Avatar, Badge, Ring };
+export const KIT = { Waveform, Pad, Glyph, Plot, Calendar, TimeGrid, Heatmap, QR, Markdown, Lottie, Embed, Media, Video: Media, Map, Gradient, Glass, Confetti, Countdown, Carousel, Avatar, Badge, Ring };
 

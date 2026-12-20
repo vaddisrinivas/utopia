@@ -184,10 +184,6 @@ export function mediaFamily(): Record<string, J> {
   out["media-studio"] = mk({ id: "media-studio", name: "Media studio", description: "Capture or import photos, video and audio; crop, filter, trim, caption; make collages; export and share; a library with albums.", icon: "image-multiple", lists: ["media", "albums", "collages"],
     grants: GRANTS, hosts: HOSTS, uses: [], surfaces: [home(), itemScreen(), collageScreen(), albumsScreen()], actions: { ...ACTIONS, ...slotActions } });
 
-  out["media-studio-simple"] = mk({ id: "media-studio-simple", name: "Media Simple", description: "Take a photo, record a sound, see your library.", icon: "camera-outline", grants: ["camera", "microphone", "share"],
-    surfaces: [surface("home", ["h", "cap", "ml"], text("h", "# My media"), captureRow("cap", false), list("ml", "/view/list", "ml_r", { weight: 1 }), libRow("ml_r"))],
-    actions: { add_photo: ACTIONS.add_photo, add_video: ACTIONS.add_video, rec: ACTIONS.rec, add_file: [toast("Use Media studio to import files")], open: [nat("shareFile", { files: [{ uri: F("pluck", { list: F("filter", { list: P("/media"), where: { id: ev("id") } }), field: "uri" }), name: "media" }] })] } });
-
   out["media-studio-ai"] = mk({ id: "media-studio-ai", name: "Media Assistant", description: "One box: find a photo by words, or ask for a caption.", icon: "creation", grants: ["ai"], ui: { ui: { ...UI, say: "", answer: "" }, ed: BLANK_ED },
     surfaces: [surface("home", ["h", "q", "row", "ans", "hit", "ml"], text("h", "# What are you looking for?"), field("q", "e.g. boats at sunset, or: caption my birthday card", "/ui/say", "longText"), row("row", ["b_find", "b_ask"]),
       btn("b_find", "Find", "find_say", { variant: "primary" }), btn("b_ask", "Caption ideas", "ask_say"), text("ans", P("/ui/answer")), text("hit", F("if", { condition: empty(P("/ui/hits")), then: "", else: F("formatString", { value: "Best match: ${/view/hit/name}" }) }), { variant: "caption" }),
@@ -212,7 +208,7 @@ const TRACKS: Record<string, { title: string; steps: J[] }> = {
   "media-studio": { title: "Media studio tour", steps: [cap("Media studio: photos, video and audio in one library."), hi("Photo"), cap("Take a photo, record a clip or a sound, or import a file."), hi("Albums"), tap("Albums"), cap("Albums keep the library tidy."),
     { do: "open", screen: "collage" }, cap("Collage: four photos in a grid, strip or hero layout, then export or share."), hi("Save collage"),
     { do: "open", screen: "item" }, cap("Edit: crop, filter, trim marks and a caption you can type, say, or ask for."), hi("Suggest a caption"), hi("Export edit"), cap("That is Media studio.")] },
-  "media-studio-simple": { title: "Media Simple tour", steps: [cap("Media Simple: snap, record, browse."), hi("📷"), cap("One tap to take a photo; Open shares it.")] }, "media-studio-ai": { title: "Media Assistant tour", steps: [cap("Media Assistant: one box."), hi("Find"), cap("Search captions and text read from photos, on the device.")] },
+  "media-studio-ai": { title: "Media Assistant tour", steps: [cap("Media Assistant: one box."), hi("Find"), cap("Search captions and text read from photos, on the device.")] },
   "media-studio-glance": { title: "Media Glance tour", steps: [cap("Media Glance: counts at a glance."), hi("📷"), cap("Snap or record in one tap.")] }, "media-studio-shared": { title: "Media Together tour", steps: [cap("Media Together: a shared album."), hi("Invite"), cap("Invite people; anyone can add photos.")] },
 };
 

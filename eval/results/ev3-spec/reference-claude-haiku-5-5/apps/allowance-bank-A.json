@@ -1,0 +1,2330 @@
+{
+ "name": "Pocket Money Ledger",
+ "description": "Track each kid's pocket-money earnings and spending in one simple ledger.",
+ "utopia": {
+  "v": 1,
+  "id": "kids-pocket-money-ledger",
+  "icon": "piggy-bank",
+  "color": "#f59e0b",
+  "category": "Family",
+  "permissions": [
+   "share",
+   "notify",
+   "calendar",
+   "biometrics",
+   "ai",
+   "microphone"
+  ],
+  "computed": {
+   "/view/sortBy": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/sort"
+       }
+      }
+     },
+     "then": "date",
+     "else": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@path": "/ui/sort"
+       }
+      }
+     }
+    }
+   },
+   "/view/desc": {
+    "@call": "or",
+    "args": {
+     "values": [
+      {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/view/sortBy"
+        },
+        "b": "date"
+       }
+      },
+      {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/view/sortBy"
+        },
+        "b": "amount"
+       }
+      }
+     ]
+    }
+   },
+   "/view/list": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/view/sortBy"
+       },
+       "b": "_manual"
+      }
+     },
+     "then": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/view/base"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "child": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     },
+     "else": {
+      "@call": "sort",
+      "args": {
+       "by": {
+        "@path": "/view/sortBy"
+       },
+       "desc": {
+        "@path": "/view/desc"
+       },
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/view/base"
+         },
+         "search": {
+          "@path": "/ui/q"
+         },
+         "where": {
+          "child": {
+           "@path": "/ui/f/0"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/s/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/entries"
+     }
+    }
+   },
+   "/view/base": {
+    "@path": "/entries"
+   },
+   "/view/s/total": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@path": "/entries"
+       },
+       "field": "amount"
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/s/avg": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "avg",
+      "args": {
+       "list": {
+        "@path": "/entries"
+       },
+       "field": "amount"
+      }
+     },
+     "digits": 1
+    }
+   },
+   "/view/trend": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/entries"
+     },
+     "date": "date",
+     "days": 14,
+     "field": "amount"
+    }
+   },
+   "/view/s/week": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/entries"
+     },
+     "above": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": -7
+       }
+      }
+     }
+    }
+   },
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/entries"
+     },
+     "by": "child",
+     "field": "amount"
+    }
+   },
+   "/view/s/dow": {
+    "@call": "weekday",
+    "args": {
+     "date": {
+      "@call": "today",
+      "args": {}
+     }
+    }
+   },
+   "/view/day": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/entries"
+     },
+     "where": {
+      "date": {
+       "@path": "/ui/day"
+      }
+     }
+    }
+   },
+   "/view/history": {
+    "@call": "itemHistory",
+    "args": {
+     "list": "entries",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    }
+   },
+   "/view/locked": {
+    "@call": "and",
+    "args": {
+     "values": [
+      {
+       "@path": "/settings/lock"
+      },
+      {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/ui/open"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "/view/ai_names": {
+    "@call": "join",
+    "args": {
+     "list": {
+      "@call": "pluck",
+      "args": {
+       "list": {
+        "@path": "/view/list"
+       },
+       "field": "title"
+      }
+     },
+     "sep": ", "
+    }
+   },
+   "/view/md": {
+    "@call": "concat",
+    "args": {
+     "values": [
+      "# Pocket Money Ledger\n\n- ",
+      {
+       "@call": "join",
+       "args": {
+        "list": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@path": "/view/list"
+          },
+          "field": "title"
+         }
+        },
+        "sep": "\n- "
+       }
+      }
+     ]
+    }
+   }
+  },
+  "actions": {
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "set": "/draft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "edit": [
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/draft",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/entries"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/title"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Description is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/entries",
+         "top": true,
+         "item": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "child": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/child"
+            }
+           }
+          },
+          "amount": {
+           "@path": "/draft/amount"
+          },
+          "kind": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/kind"
+            }
+           }
+          },
+          "date": {
+           "@path": "/draft/date"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/entries",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "child": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/child"
+            }
+           }
+          },
+          "amount": {
+           "@path": "/draft/amount"
+          },
+          "kind": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/kind"
+            }
+           }
+          },
+          "date": {
+           "@path": "/draft/date"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "call": "after_save"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Entry saved"
+      }
+     ]
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/entries",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Entry deleted"
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "delete_row": [
+    {
+     "remove": "/entries",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": "Entry deleted"
+    }
+   ],
+   "dup": [
+    {
+     "add": "/entries",
+     "top": true,
+     "item": {
+      "title": {
+       "@path": "/$event/title"
+      },
+      "child": {
+       "@path": "/$event/child"
+      },
+      "amount": {
+       "@path": "/$event/amount"
+      },
+      "kind": {
+       "@path": "/$event/kind"
+      },
+      "date": {
+       "@path": "/$event/date"
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "toast": "Entry copied"
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "Pocket Money Ledger\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "title"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "quick": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/quick"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Type what to add"
+      }
+     ],
+     "else": [
+      {
+       "add": "/entries",
+       "top": true,
+       "item": {
+        "@call": "parseText",
+        "args": {
+         "text": {
+          "@path": "/ui/quick"
+         },
+         "fields": [
+          "title",
+          "date"
+         ]
+        }
+       }
+      },
+      {
+       "set": "/ui/quick",
+       "to": ""
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "toast": "Entry added"
+      }
+     ]
+    }
+   ],
+   "row_add": [
+    {
+     "add": "/entries",
+     "top": true,
+     "item": {
+      "title": "New entry",
+      "child": "Ava",
+      "amount": 0,
+      "kind": "Earned",
+      "date": ""
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "move_up": [
+    {
+     "move": "/entries",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "by": -1
+    }
+   ],
+   "move_down": [
+    {
+     "move": "/entries",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "by": 1
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "Pocket Money Ledger: ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "unlock": [
+    {
+     "native": "unlock",
+     "into": "/ui/open"
+    }
+   ],
+   "ai_summary": [
+    {
+     "ask": {
+      "@call": "formatString",
+      "args": {
+       "value": "In three short lines summarize my entries: ${/view/ai_names}"
+      }
+     },
+     "into": "/ui/ai"
+    }
+   ],
+   "ai_next_do": [
+    {
+     "ask": {
+      "@call": "formatString",
+      "args": {
+       "value": "From these entries what should I do next, and why? One short paragraph. ${/view/ai_names}"
+      }
+     },
+     "into": "/ui/ai"
+    }
+   ],
+   "live": [
+    {
+     "native": "invite"
+    }
+   ],
+   "send_file": [
+    {
+     "native": "shareFile",
+     "args": {
+      "name": "kids-pocket-money-ledger.md",
+      "text": {
+       "@path": "/view/md"
+      },
+      "mime": "text/markdown"
+     }
+    }
+   ],
+   "print": [
+    {
+     "native": "print",
+     "args": {
+      "title": "Pocket Money Ledger",
+      "text": {
+       "@path": "/view/md"
+      }
+     }
+    }
+   ],
+   "pdf": [
+    {
+     "native": "pdf",
+     "args": {
+      "title": "Pocket Money Ledger",
+      "text": {
+       "@path": "/view/md"
+      }
+     }
+    }
+   ],
+   "add_by_voice": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/text"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Say what to add"
+      }
+     ],
+     "else": [
+      {
+       "add": "/entries",
+       "top": true,
+       "item": {
+        "title": {
+         "@path": "/$event/text"
+        }
+       }
+      },
+      {
+       "native": "haptic"
+      }
+     ]
+    }
+   ],
+   "speak_add": [
+    {
+     "native": "dictate",
+     "into": "/ui/said"
+    },
+    {
+     "call": "add_by_voice",
+     "args": {
+      "text": {
+       "@path": "/ui/said"
+      }
+     }
+    }
+   ],
+   "after_save": [
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/remind"
+        },
+        {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@call": "daysBetween",
+           "args": {
+            "from": {
+             "@call": "today",
+             "args": {}
+            },
+            "to": {
+             "@path": "/draft/date"
+            }
+           }
+          },
+          "b": 0
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "native": "notify",
+       "args": {
+        "id": {
+         "@call": "formatString",
+         "args": {
+          "value": "kids-pocket-money-ledger-${/draft/title}"
+         }
+        },
+        "title": {
+         "@call": "formatString",
+         "args": {
+          "value": "Pocket Money Ledger: ${/draft/title}"
+         }
+        },
+        "body": "Pocket Money Ledger reminder",
+        "at": {
+         "@path": "/draft/date"
+        }
+       }
+      },
+      {
+       "toast": "Reminder set"
+      }
+     ]
+    }
+   ]
+  },
+  "lists": {
+   "entries": {
+    "title": "text",
+    "child": "choice",
+    "amount": "number",
+    "kind": "choice",
+    "date": "date"
+   }
+  },
+  "widget": [
+   {
+    "label": "Entries",
+    "value": "/view/s/count"
+   },
+   {
+    "label": "Total Amount",
+    "value": "/view/s/total",
+    "unit": "$"
+   },
+   {
+    "label": "This week",
+    "value": "/view/s/week",
+    "unit": "$"
+   }
+  ],
+  "contributes": {
+   "widget": [
+    {
+     "kind": "list",
+     "label": "Entries",
+     "value": "/view/list",
+     "field": "title",
+     "max": 5
+    },
+    {
+     "label": "Entries",
+     "value": "/view/s/count"
+    },
+    {
+     "label": "Total Amount",
+     "value": "/view/s/total",
+     "unit": "$"
+    },
+    {
+     "label": "This week",
+     "value": "/view/s/week",
+     "unit": "$"
+    }
+   ],
+   "home": {
+    "title": "Pocket Money Ledger",
+    "lines": [
+     {
+      "label": "Entries",
+      "value": "/view/s/count"
+     },
+     {
+      "label": "Total Amount",
+      "value": "/view/s/total"
+     },
+     {
+      "label": "This week",
+      "value": "/view/s/week"
+     }
+    ]
+   },
+   "shortcuts": [
+    {
+     "label": "New entry",
+     "action": "add_by_voice",
+     "phrase": "add a entry"
+    }
+   ]
+  },
+  "shares": [
+   "entries"
+  ],
+  "accepts": {
+   "entries": {
+    "text": "title",
+    "date": "date"
+   }
+  },
+  "keys": {
+   "n": {
+    "action": "new",
+    "label": "New entry"
+   },
+   "s": {
+    "action": "share",
+    "label": "Share the list"
+   }
+  },
+  "settings": [
+   {
+    "label": "Ask for Face ID or fingerprint",
+    "type": "switch",
+    "path": "/settings/lock",
+    "default": false
+   }
+  ]
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "entries": [
+      {
+       "id": "s1",
+       "title": "Washed the car",
+       "child": "Ava",
+       "amount": 5,
+       "kind": "Earned",
+       "date": "2024-06-01"
+      },
+      {
+       "id": "s2",
+       "title": "Ice cream",
+       "child": "Ben",
+       "amount": 3.5,
+       "kind": "Spent",
+       "date": "2024-06-03"
+      },
+      {
+       "id": "s3",
+       "title": "Weeding the garden",
+       "child": "Chloe",
+       "amount": 8,
+       "kind": "Earned",
+       "date": "2024-06-05"
+      }
+     ],
+     "columns": [
+      {
+       "name": "Ava",
+       "label": "Ava",
+       "value": "Ava"
+      },
+      {
+       "name": "Ben",
+       "label": "Ben",
+       "value": "Ben"
+      },
+      {
+       "name": "Chloe",
+       "label": "Chloe",
+       "value": "Chloe"
+      },
+      {
+       "name": "Other",
+       "label": "Other",
+       "value": "Other"
+      }
+     ],
+     "draft": {
+      "title": "",
+      "child": [
+       "Ava"
+      ],
+      "amount": 0,
+      "kind": [
+       "Earned"
+      ],
+      "date": "",
+      "remind": false
+     },
+     "ui": {
+      "q": "",
+      "editing": "",
+      "f": [
+       ""
+      ],
+      "sort": [
+       "date"
+      ],
+      "quick": "",
+      "day": "",
+      "added": "",
+      "open": false,
+      "ai": "",
+      "said": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "lock_row",
+       "stats",
+       "quick_row",
+       "tabs"
+      ]
+     },
+     {
+      "id": "tabs",
+      "component": "Tabs",
+      "tabs": [
+       {
+        "title": "Entries",
+        "child": "t_list"
+       },
+       {
+        "title": "Board",
+        "child": "t_board"
+       },
+       {
+        "title": "Calendar",
+        "child": "t_cal"
+       },
+       {
+        "title": "Table",
+        "child": "t_tbl"
+       },
+       {
+        "title": "Order",
+        "child": "t_arr"
+       },
+       {
+        "title": "Chart",
+        "child": "vega_c"
+       },
+       {
+        "title": "Stats",
+        "child": "t_stats"
+       },
+       {
+        "title": "More",
+        "child": "t_more"
+       }
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "title",
+       "share",
+       "add"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Pocket Money Ledger",
+      "weight": 1
+     },
+     {
+      "id": "share",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "share_i",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      },
+      "@accessibility": {
+       "label": "Share entries"
+      }
+     },
+     {
+      "id": "share_i",
+      "component": "Icon",
+      "name": "share-variant-outline"
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "variant": "primary",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      }
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+ Entry"
+     },
+     {
+      "id": "t_list",
+      "component": "Column",
+      "children": [
+       "search",
+       "filters",
+       "sorts",
+       "list",
+       "empty"
+      ],
+      "visible": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/view/locked"
+        }
+       }
+      }
+     },
+     {
+      "id": "search",
+      "component": "TextField",
+      "label": "Search",
+      "placeholder": "Find entries…",
+      "value": {
+       "@path": "/ui/q"
+      }
+     },
+     {
+      "id": "filters",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/ui/f"
+      },
+      "options": [
+       {
+        "label": "All",
+        "value": ""
+       },
+       {
+        "label": "Ava",
+        "value": "Ava"
+       },
+       {
+        "label": "Ben",
+        "value": "Ben"
+       },
+       {
+        "label": "Chloe",
+        "value": "Chloe"
+       },
+       {
+        "label": "Other",
+        "value": "Other"
+       }
+      ]
+     },
+     {
+      "id": "sorts",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "label": "Sort by",
+      "value": {
+       "@path": "/ui/sort"
+      },
+      "options": [
+       {
+        "label": "Description",
+        "value": "title"
+       },
+       {
+        "label": "Child",
+        "value": "child"
+       },
+       {
+        "label": "Amount",
+        "value": "amount"
+       },
+       {
+        "label": "Date",
+        "value": "date"
+       },
+       {
+        "label": "Manual",
+        "value": "_manual"
+       }
+      ]
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "title": "title",
+       "meta": [
+        "child",
+        "amount",
+        "kind",
+        "date"
+       ]
+      },
+      "primary": {
+       "label": "Edit",
+       "a11y": "Edit entry",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Duplicate",
+        "action": {
+         "event": {
+          "name": "dup",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "title": {
+            "@path": "title"
+           },
+           "child": {
+            "@path": "child"
+           },
+           "amount": {
+            "@path": "amount"
+           },
+           "kind": {
+            "@path": "kind"
+           },
+           "date": {
+            "@path": "date"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Delete",
+        "danger": true,
+        "a11y": "Delete entry",
+        "action": {
+         "event": {
+          "name": "delete_row",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/entries"
+          }
+         }
+        },
+        "then": "Nothing here yet. Tap + Entry to add one.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/list"
+            }
+           }
+          },
+          "then": "No matches.",
+          "else": ""
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "tip",
+      "component": "Text",
+      "variant": "caption"
+     },
+     {
+      "id": "quick_row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "quick_f",
+       "quick_go"
+      ]
+     },
+     {
+      "id": "quick_f",
+      "component": "TextField",
+      "label": "Quick add",
+      "placeholder": "e.g. Washed the car tomorrow",
+      "value": {
+       "@path": "/ui/quick"
+      },
+      "weight": 1
+     },
+     {
+      "id": "quick_go",
+      "component": "Button",
+      "child": "quick_go_t",
+      "action": {
+       "event": {
+        "name": "quick"
+       }
+      }
+     },
+     {
+      "id": "quick_go_t",
+      "component": "Text",
+      "text": "Add"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_count",
+       "st_total",
+       "st_week"
+      ]
+     },
+     {
+      "id": "st_count",
+      "component": "Stat",
+      "label": "Entries",
+      "value": {
+       "@path": "/view/s/count"
+      }
+     },
+     {
+      "id": "st_total",
+      "component": "Stat",
+      "label": "Total Amount",
+      "value": {
+       "@path": "/view/s/total"
+      },
+      "caption": "$"
+     },
+     {
+      "id": "st_week",
+      "component": "Stat",
+      "label": "This week",
+      "value": {
+       "@path": "/view/s/week"
+      },
+      "caption": "$"
+     },
+     {
+      "id": "t_stats",
+      "component": "Column",
+      "children": [
+       "trend",
+       "chart",
+       "heat",
+       "stats_note"
+      ]
+     },
+     {
+      "id": "trend",
+      "component": "Plot",
+      "variant": "columns",
+      "title": "Last 2 weeks",
+      "data": {
+       "@path": "/view/trend"
+      }
+     },
+     {
+      "id": "chart",
+      "component": "Plot",
+      "variant": "donut",
+      "title": "By Child",
+      "data": {
+       "@path": "/view/chart"
+      }
+     },
+     {
+      "id": "heat",
+      "component": "Heatmap",
+      "title": "Entries by day",
+      "data": {
+       "@path": "/entries"
+      },
+      "dateKey": "date",
+      "weeks": 12
+     },
+     {
+      "id": "stats_note",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/s/count} entries"
+       }
+      }
+     },
+     {
+      "id": "t_board",
+      "component": "Column",
+      "children": [
+       "board"
+      ]
+     },
+     {
+      "id": "board",
+      "component": "Board",
+      "data": {
+       "@path": "/entries"
+      },
+      "columns": {
+       "@path": "/columns"
+      },
+      "field": "child",
+      "titleKey": "title",
+      "due": "date",
+      "open": {
+       "event": {
+        "name": "edit",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Entries board: hold a card and drag it to another column"
+      }
+     },
+     {
+      "id": "t_cal",
+      "component": "Column",
+      "children": [
+       "cal",
+       "day_hint",
+       "day"
+      ]
+     },
+     {
+      "id": "cal",
+      "component": "Calendar",
+      "data": {
+       "@path": "/entries"
+      },
+      "dateKey": "date",
+      "value": {
+       "@path": "/ui/day"
+      }
+     },
+     {
+      "id": "day_hint",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/day"
+          }
+         }
+        },
+        "then": "Pick a day to see its entries.",
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "${/ui/day}"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "day",
+      "component": "List",
+      "children": {
+       "path": "/view/day"
+      },
+      "item": {
+       "title": "title",
+       "meta": [
+        "child",
+        "amount",
+        "kind",
+        "date"
+       ]
+      },
+      "primary": {
+       "label": "Edit",
+       "a11y": "Edit entry",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "t_tbl",
+      "component": "Column",
+      "children": [
+       "tbl"
+      ]
+     },
+     {
+      "id": "tbl",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "title": "title",
+       "edit": true,
+       "meta": [
+        {
+         "field": "child",
+         "label": "Child"
+        },
+        {
+         "field": "amount",
+         "label": "Amount",
+         "editable": "number",
+         "total": "sum"
+        },
+        {
+         "field": "kind",
+         "label": "Type"
+        },
+        {
+         "field": "date",
+         "label": "Date"
+        }
+       ]
+      },
+      "primary": {
+       "label": "Edit",
+       "a11y": "Edit entry",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "grid": {
+       "list": "/entries",
+       "add": {
+        "label": "Add entry",
+        "action": {
+         "event": {
+          "name": "row_add"
+         }
+        }
+       },
+       "remove": {
+        "label": "Remove",
+        "action": {
+         "event": {
+          "name": "delete_row",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "t_arr",
+      "component": "Column",
+      "children": [
+       "arr_hint",
+       "arr"
+      ]
+     },
+     {
+      "id": "arr_hint",
+      "component": "Text",
+      "variant": "caption",
+      "text": "Drag a row, or hold it on a touch screen, to put it where you want."
+     },
+     {
+      "id": "arr",
+      "component": "List",
+      "children": {
+       "componentId": "arr_row",
+       "path": "/entries"
+      },
+      "drag": true
+     },
+     {
+      "id": "arr_row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "arr_t",
+       "arr_up",
+       "arr_dn"
+      ]
+     },
+     {
+      "id": "arr_t",
+      "component": "Text",
+      "text": "${title}",
+      "weight": 1
+     },
+     {
+      "id": "arr_up",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "arr_up_i",
+      "action": {
+       "event": {
+        "name": "move_up",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Move up"
+      }
+     },
+     {
+      "id": "arr_up_i",
+      "component": "Icon",
+      "name": "arrow-up"
+     },
+     {
+      "id": "arr_dn",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "arr_dn_i",
+      "action": {
+       "event": {
+        "name": "move_down",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Move down"
+      }
+     },
+     {
+      "id": "arr_dn_i",
+      "component": "Icon",
+      "name": "arrow-down"
+     },
+     {
+      "id": "vega_c",
+      "component": "VegaChart",
+      "spec": {
+       "mark": "bar",
+       "encoding": {
+        "x": {
+         "field": "date",
+         "type": "temporal"
+        },
+        "y": {
+         "field": "amount",
+         "type": "quantitative",
+         "aggregate": "sum"
+        }
+       }
+      },
+      "data": {
+       "@path": "/entries"
+      },
+      "width": 360,
+      "height": 220
+     },
+     {
+      "id": "lock_row",
+      "component": "Row",
+      "visible": {
+       "@path": "/view/locked"
+      },
+      "children": [
+       "lock_btn"
+      ]
+     },
+     {
+      "id": "lock_btn",
+      "component": "Button",
+      "child": "lock_btn_t",
+      "action": {
+       "event": {
+        "name": "unlock"
+       }
+      }
+     },
+     {
+      "id": "lock_btn_t",
+      "component": "Text",
+      "text": "Unlock"
+     },
+     {
+      "id": "ai_row",
+      "component": "Row",
+      "children": [
+       "ai_sum",
+       "ai_next"
+      ]
+     },
+     {
+      "id": "ai_sum",
+      "component": "Button",
+      "child": "ai_sum_t",
+      "action": {
+       "event": {
+        "name": "ai_summary"
+       }
+      }
+     },
+     {
+      "id": "ai_sum_t",
+      "component": "Text",
+      "text": "Summarize"
+     },
+     {
+      "id": "ai_next",
+      "component": "Button",
+      "child": "ai_next_t",
+      "action": {
+       "event": {
+        "name": "ai_next_do"
+       }
+      }
+     },
+     {
+      "id": "ai_next_t",
+      "component": "Text",
+      "text": "What next?"
+     },
+     {
+      "id": "ai_out",
+      "component": "Text",
+      "text": {
+       "@path": "/ui/ai"
+      }
+     },
+     {
+      "id": "share_row",
+      "component": "Row",
+      "children": [
+       "sh_live",
+       "sh_file",
+       "sh_print",
+       "sh_pdf"
+      ]
+     },
+     {
+      "id": "sh_live",
+      "component": "Button",
+      "child": "sh_live_t",
+      "action": {
+       "event": {
+        "name": "live"
+       }
+      }
+     },
+     {
+      "id": "sh_live_t",
+      "component": "Text",
+      "text": "Share live"
+     },
+     {
+      "id": "sh_file",
+      "component": "Button",
+      "child": "sh_file_t",
+      "action": {
+       "event": {
+        "name": "send_file"
+       }
+      }
+     },
+     {
+      "id": "sh_file_t",
+      "component": "Text",
+      "text": "Send file"
+     },
+     {
+      "id": "sh_print",
+      "component": "Button",
+      "child": "sh_print_t",
+      "action": {
+       "event": {
+        "name": "print"
+       }
+      }
+     },
+     {
+      "id": "sh_print_t",
+      "component": "Text",
+      "text": "Print"
+     },
+     {
+      "id": "sh_pdf",
+      "component": "Button",
+      "child": "sh_pdf_t",
+      "action": {
+       "event": {
+        "name": "pdf"
+       }
+      }
+     },
+     {
+      "id": "sh_pdf_t",
+      "component": "Text",
+      "text": "PDF"
+     },
+     {
+      "id": "voice_add",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "voice_add_t",
+      "action": {
+       "event": {
+        "name": "speak_add"
+       }
+      }
+     },
+     {
+      "id": "voice_add_t",
+      "component": "Text",
+      "text": "Add by voice"
+     },
+     {
+      "id": "t_more",
+      "component": "Column",
+      "children": [
+       "ai_row",
+       "ai_out",
+       "share_row",
+       "voice_add"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_title",
+       "in_child",
+       "in_amount",
+       "in_kind",
+       "in_date",
+       "f_remind",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## New entry"
+     },
+     {
+      "id": "in_title",
+      "component": "TextField",
+      "label": "Description",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/title"
+      },
+      "placeholder": "e.g. Washed the car",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/title"
+          }
+         }
+        },
+        "message": "Description is required"
+       }
+      ],
+      "suggest": {
+       "@path": "/entries"
+      },
+      "suggestKey": "title"
+     },
+     {
+      "id": "in_child",
+      "component": "ChoicePicker",
+      "label": "Child",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/child"
+      },
+      "options": [
+       {
+        "label": "Ava",
+        "value": "Ava"
+       },
+       {
+        "label": "Ben",
+        "value": "Ben"
+       },
+       {
+        "label": "Chloe",
+        "value": "Chloe"
+       },
+       {
+        "label": "Other",
+        "value": "Other"
+       }
+      ]
+     },
+     {
+      "id": "in_amount",
+      "component": "TextField",
+      "label": "Amount ($)",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/amount"
+      }
+     },
+     {
+      "id": "in_kind",
+      "component": "ChoicePicker",
+      "label": "Type",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/kind"
+      },
+      "options": [
+       {
+        "label": "Earned",
+        "value": "Earned"
+       },
+       {
+        "label": "Spent",
+        "value": "Spent"
+       }
+      ]
+     },
+     {
+      "id": "in_date",
+      "component": "DateTimeInput",
+      "label": "Date",
+      "enableDate": true,
+      "quick": false,
+      "value": {
+       "@path": "/draft/date"
+      }
+     },
+     {
+      "id": "f_remind",
+      "component": "CheckBox",
+      "label": "Remind me on the Date",
+      "value": {
+       "@path": "/draft/remind"
+      }
+     },
+     {
+      "id": "f_cal",
+      "component": "Button",
+      "child": "f_cal_t",
+      "action": {
+       "event": {
+        "name": "calendar",
+        "context": {
+         "title": {
+          "@path": "/draft/title"
+         },
+         "at": {
+          "@path": "/draft/date"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "f_cal_t",
+      "component": "Text",
+      "text": "Add to calendar"
+     },
+     {
+      "id": "f_hist_h",
+      "component": "Text",
+      "text": "### History"
+     },
+     {
+      "id": "f_hist",
+      "component": "List",
+      "children": {
+       "componentId": "h_row",
+       "path": "/view/history"
+      }
+     },
+     {
+      "id": "h_row",
+      "component": "Text",
+      "variant": "caption",
+      "text": "${why}"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "variant": "primary",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "variant": "borderless",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "text": "Cancel",
+      "component": "Text"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_title",
+       "in_child",
+       "in_amount",
+       "in_kind",
+       "in_date",
+       "f_remind",
+       "f_cal",
+       "f_hist_h",
+       "f_hist",
+       "save",
+       "del",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Edit entry"
+     },
+     {
+      "id": "in_title",
+      "component": "TextField",
+      "label": "Description",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/title"
+      },
+      "placeholder": "e.g. Washed the car",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/title"
+          }
+         }
+        },
+        "message": "Description is required"
+       }
+      ],
+      "suggest": {
+       "@path": "/entries"
+      },
+      "suggestKey": "title"
+     },
+     {
+      "id": "in_child",
+      "component": "ChoicePicker",
+      "label": "Child",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/child"
+      },
+      "options": [
+       {
+        "label": "Ava",
+        "value": "Ava"
+       },
+       {
+        "label": "Ben",
+        "value": "Ben"
+       },
+       {
+        "label": "Chloe",
+        "value": "Chloe"
+       },
+       {
+        "label": "Other",
+        "value": "Other"
+       }
+      ]
+     },
+     {
+      "id": "in_amount",
+      "component": "TextField",
+      "label": "Amount ($)",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/amount"
+      }
+     },
+     {
+      "id": "in_kind",
+      "component": "ChoicePicker",
+      "label": "Type",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/kind"
+      },
+      "options": [
+       {
+        "label": "Earned",
+        "value": "Earned"
+       },
+       {
+        "label": "Spent",
+        "value": "Spent"
+       }
+      ]
+     },
+     {
+      "id": "in_date",
+      "component": "DateTimeInput",
+      "label": "Date",
+      "enableDate": true,
+      "quick": false,
+      "value": {
+       "@path": "/draft/date"
+      }
+     },
+     {
+      "id": "f_remind",
+      "component": "CheckBox",
+      "label": "Remind me on the Date",
+      "value": {
+       "@path": "/draft/remind"
+      }
+     },
+     {
+      "id": "f_cal",
+      "component": "Button",
+      "child": "f_cal_t",
+      "action": {
+       "event": {
+        "name": "calendar",
+        "context": {
+         "title": {
+          "@path": "/draft/title"
+         },
+         "at": {
+          "@path": "/draft/date"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "f_cal_t",
+      "component": "Text",
+      "text": "Add to calendar"
+     },
+     {
+      "id": "f_hist_h",
+      "component": "Text",
+      "text": "### History"
+     },
+     {
+      "id": "f_hist",
+      "component": "List",
+      "children": {
+       "componentId": "h_row",
+       "path": "/view/history"
+      }
+     },
+     {
+      "id": "h_row",
+      "component": "Text",
+      "variant": "caption",
+      "text": "${why}"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "variant": "primary",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "remove"
+       }
+      }
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": "Delete entry"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "variant": "borderless",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "text": "Cancel",
+      "component": "Text"
+     }
+    ]
+   }
+  }
+ ]
+}

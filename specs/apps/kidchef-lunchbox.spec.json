@@ -1,0 +1,273 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "kidchef-lunchbox",
+  "name": "Lunch Box Ideas",
+  "icon": "food-croissant",
+  "color": "#d4a017",
+  "category": "Family",
+  "desc": "Lunchbox combos kids will actually eat.",
+  "item": "lunch",
+  "items": "lunchs",
+  "fields": [
+   {
+    "key": "idea",
+    "label": "Idea",
+    "type": "text"
+   },
+   {
+    "key": "main",
+    "label": "Main",
+    "type": "text"
+   },
+   {
+    "key": "eaten",
+    "label": "Eaten",
+    "type": "bool"
+   },
+   {
+    "key": "kid",
+    "label": "Kid",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "idea": "Cheese wrap",
+    "main": "Wrap",
+    "eaten": true,
+    "kid": "Mia"
+   },
+   {
+    "id": "s2",
+    "idea": "Pasta pots",
+    "main": "Pasta",
+    "eaten": false,
+    "kid": "Leo"
+   },
+   {
+    "id": "s3",
+    "idea": "Ham sandwich",
+    "main": "Sandwich",
+    "eaten": true,
+    "kid": "Leo"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/lunchs"
+     },
+     "field": "main"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "idea",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/lunchs"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "main": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/idea"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Lunch is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/lunchs",
+         "top": true,
+         "item": {
+          "idea": {
+           "@path": "/draft/idea"
+          },
+          "main": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/main"
+            }
+           }
+          },
+          "eaten": {
+           "@path": "/draft/eaten"
+          },
+          "kid": {
+           "@path": "/draft/kid"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/lunchs",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "idea": {
+           "@path": "/draft/idea"
+          },
+          "main": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/main"
+            }
+           }
+          },
+          "eaten": {
+           "@path": "/draft/eaten"
+          },
+          "kid": {
+           "@path": "/draft/kid"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Lunch saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🥪 Lunch Box Ideas\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "idea"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "lunchs": {
+     "text": "idea"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "2ddd84e750b35783"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "idea": "",
+    "main": [
+     "Sandwich"
+    ],
+    "eaten": false,
+    "kid": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "idea"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

@@ -15,7 +15,10 @@
       "privacy.relock",
       "privacy.copyShares",
       "privacy.exportMine",
-      "privacy.deleteMine"
+      "privacy.deleteMine",
+      "privacy.metricsToggle",
+      "privacy.copyMetrics",
+      "privacy.clearMetrics"
     ],
     "icon": "shield",
     "actions": {
@@ -60,6 +63,9 @@
       "copyShares": [{"op": "native", "name": "sys.privacy.copyShares"}],
       "exportMine": [{"op": "native", "name": "sys.privacy.exportMine"}],
       "deleteMine": [{"op": "native", "name": "sys.privacy.deleteMine"}],
+      "metricsToggle": [{"op": "native", "name": "sys.privacy.metricsToggle"}],
+      "copyMetrics": [{"op": "native", "name": "sys.privacy.copyMetrics"}],
+      "clearMetrics": [{"op": "native", "name": "sys.privacy.clearMetrics"}],
       "more": [
         {
           "op": "toggle",
@@ -94,7 +100,7 @@
           "more": false
         },
         "components": [
-          {"id": "root", "component": "Column", "children": ["intro", "managed", "relock", "empty", "list", "moreBtn", "morePanel"]},
+          {"id": "root", "component": "Column", "children": ["intro", "managed", "relock", "metricsRow", "empty", "list", "moreBtn", "morePanel"]},
           {"id": "intro", "component": "Text", "variant": "caption", "text": "What each app can use. Tap an app to change it. All of this stays on this device."},
           {"id": "managed", "component": "Column", "children": {"componentId": "managedText", "path": "/$sys/privacy/managed"}},
           {"id": "managedText", "component": "Text", "variant": "caption", "text": "Managed by your administrator: some choices are fixed."},
@@ -116,7 +122,7 @@
             "@accessibility": {"label": {"@path": "openA11y"}},
             "action": {"event": {"name": "open", "context": {"id": {"@path": "id"}}}}
           },
-          {"id": "head", "component": "Row", "align": "center", "children": ["tile", "headText", "go"]},
+          {"id": "head", "component": "Row", "align": "stretch", "children": ["tile", "headText", "go"]},
           {"id": "headText", "component": "Column", "weight": 1, "children": ["name", "sub", "detail"]},
           {"id": "tile", "component": "Avatar", "icon": {"@path": "icon"}, "color": {"@path": "color"}, "size": 36, "@accessibility": {"hidden": true}},
           {"id": "name", "component": "Text", "text": {"@path": "name"}},
@@ -132,6 +138,14 @@
           {"id": "auditText", "component": "Text", "text": "Copy permission changes (CSV)"},
           {"id": "sharesBtn", "component": "Button", "variant": "borderless", "child": "sharesText", "action": {"event": {"name": "copyShares"}}},
           {"id": "sharesText", "component": "Text", "text": "Copy sharing audit (CSV)"},
+          {"id": "metricsRow", "component": "Column", "children": ["metricsBtn", "metricsCopyBtn", "metricsClearBtn"]},
+          {"id": "metricsBtn", "component": "Row", "align": "center", "children": ["metricsText", "metricsSw"]},
+          {"id": "metricsText", "component": "Text", "text": "Usage counts on/off (off by default)"},
+          {"id": "metricsSw", "component": "CheckBox", "variant": "switch", "value": {"@path": "metricsOn"}, "action": {"event": {"name": "metricsToggle"}}, "@accessibility": {"label": "Usage counts"}},
+          {"id": "metricsCopyBtn", "component": "Button", "variant": "borderless", "child": "metricsCopyText", "action": {"event": {"name": "copyMetrics"}}},
+          {"id": "metricsCopyText", "component": "Text", "text": "Copy usage counts"},
+          {"id": "metricsClearBtn", "component": "Button", "variant": "borderless", "child": "metricsClearText", "action": {"event": {"name": "clearMetrics"}}},
+          {"id": "metricsClearText", "component": "Text", "text": "Delete usage counts"},
           {"id": "mine", "component": "Row", "children": ["exportBtn", "deleteBtn"]},
           {"id": "exportBtn", "component": "Button", "variant": "borderless", "child": "exportText", "action": {"event": {"name": "exportMine"}}},
           {"id": "exportText", "component": "Text", "text": "Export all my data"},
@@ -156,7 +170,7 @@
           {"id": "detail", "component": "Column", "children": {"componentId": "detailText", "path": "detail"}},
           {"id": "detailText", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
           {"id": "moreBtn", "component": "Button", "variant": "borderless", "child": "moreRow", "action": {"event": {"name": "more"}}, "@accessibility": {"label": {"@path": "/$sys/t/settings.more"}}},
-          {"id": "moreRow", "component": "Row", "align": "center", "children": ["moreGlyph", "moreText"]},
+          {"id": "moreRow", "component": "Row", "align": "stretch", "children": ["moreGlyph", "moreText"]},
           {"id": "moreGlyph", "component": "Glyph", "size": 22, "color": "muted", "name": {"@call": "if", "args": {"condition": {"@path": "/more"}, "then": "chevron-up", "else": "chevron-down"}}},
           {"id": "moreText", "component": "Text", "text": {"@path": "/$sys/t/settings.more"}},
           {"id": "morePanel", "component": "Column", "children": {"componentId": "moreBody", "path": "/moreOn"}},

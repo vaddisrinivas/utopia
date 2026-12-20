@@ -1,0 +1,62 @@
+{
+ "family": "world",
+ "id": "world-toys",
+ "name": "World Toys",
+ "icon": "toy-brick",
+ "color": "#ff9f1c",
+ "category": "3D & AR",
+ "desc": "Physics toys: bounce, stack, fling.",
+ "item": "toy",
+ "items": "toys",
+ "tip": "Pick a material.",
+ "fields": [
+  {
+   "key": "toy",
+   "label": "Toy",
+   "type": "text"
+  },
+  {
+   "key": "material",
+   "label": "Material",
+   "type": "choice",
+   "options": [
+    "bouncy",
+    "heavy",
+    "floaty"
+   ]
+  },
+  {
+   "key": "best",
+   "label": "Best stack",
+   "type": "number"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "toy": "Rubber ball",
+   "material": "bouncy",
+   "best": 0,
+   "notes": ""
+  },
+  {
+   "toy": "Wood blocks",
+   "material": "heavy",
+   "best": 6,
+   "notes": ""
+  },
+  {
+   "toy": "Balloon",
+   "material": "floaty",
+   "best": 0,
+   "notes": ""
+  }
+ ],
+ "omit": [
+  "dictate"
+ ]
+}

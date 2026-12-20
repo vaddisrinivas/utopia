@@ -1,0 +1,455 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "coin-swap",
+  "name": "Coin Swap",
+  "icon": "handshake",
+  "color": "#5aa469",
+  "category": "Money",
+  "desc": "Track IOUs and who owes whom after shared spending.",
+  "item": "iou",
+  "items": "ious",
+  "fields": [
+   {
+    "key": "who",
+    "label": "Who",
+    "type": "text"
+   },
+   {
+    "key": "amt",
+    "label": "Amt",
+    "type": "number"
+   },
+   {
+    "key": "dir",
+    "label": "Dir",
+    "type": "text"
+   },
+   {
+    "key": "due",
+    "label": "Due",
+    "type": "date"
+   },
+   {
+    "key": "paid",
+    "label": "Paid",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "who": "Alex",
+    "amt": 35,
+    "dir": "They owe me",
+    "due": "2026-12-10",
+    "paid": false
+   },
+   {
+    "id": "s2",
+    "who": "Priya",
+    "amt": 18,
+    "dir": "I owe them",
+    "due": "2026-12-08",
+    "paid": false
+   },
+   {
+    "id": "s3",
+    "who": "Jordan",
+    "amt": 60,
+    "dir": "They owe me",
+    "due": "2026-12-03",
+    "paid": true
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/ious"
+     },
+     "by": "dir",
+     "field": "amt"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "due",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/ious"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "dir": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🤝 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/who"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Person is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/ious",
+         "top": true,
+         "item": {
+          "who": {
+           "@path": "/draft/who"
+          },
+          "amt": {
+           "@path": "/draft/amt"
+          },
+          "dir": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/dir"
+            }
+           }
+          },
+          "due": {
+           "@path": "/draft/due"
+          },
+          "paid": {
+           "@path": "/draft/paid"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/ious",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "who": {
+           "@path": "/draft/who"
+          },
+          "amt": {
+           "@path": "/draft/amt"
+          },
+          "dir": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/dir"
+            }
+           }
+          },
+          "due": {
+           "@path": "/draft/due"
+          },
+          "paid": {
+           "@path": "/draft/paid"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/due"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🤝 ${/draft/who}"
+           }
+          },
+          "body": "Coin Swap reminder",
+          "at": {
+           "@path": "/draft/due"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Iou saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🤝 Coin Swap\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "who"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/due",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/who"
+        },
+        "at": {
+         "@path": "/draft/due"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "ious": {
+     "text": "who",
+     "date": "due"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "0ce8e1b10d410117"
+   }
+  },
+  "permissions": [
+   "camera",
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "who": "",
+    "amt": 0,
+    "dir": [
+     "They owe me"
+    ],
+    "due": "",
+    "paid": false,
+    "photo": "",
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "due"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

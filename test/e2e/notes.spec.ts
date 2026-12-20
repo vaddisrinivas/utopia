@@ -136,3 +136,65 @@ test("Notes: a database inside the page splits it in chunks; the caret moves bet
   const all = async () => (await Promise.all([0, 1].map((i) => frames.nth(i).contentFrame().locator(".ProseMirror").innerText().catch(() => "")))).join("|");
   check("both chunks and the database survive a reload", (await all()).includes("Above the table") && (await all()).includes("Below the table") && (await page.getByRole("tab", { name: "Table" }).count()) === 1);
 });
+
+test("Notes: the editor grows with its text, arrows move the caret, the / menu is navigable and unclipped, one back arrow, cover and icon", async ({ person }) => {
+  const { page } = await person();
+  await page.setViewportSize({ width: 1100, height: 700 });
+  await open(page);
+  await page.getByRole("button", { name: "New note" }).click();
+  await page.getByLabel("Title").fill("Keys");
+  const pm = ed(page).locator(".ProseMirror");
+  await pm.click();
+  for (let i = 1; i <= 30; i++) { await page.keyboard.type(`line ${i}`); if (i < 30) await page.keyboard.press("Enter"); }
+  const f = page.locator("iframe[title=Editor]"); await page.waitForTimeout(800);
+  await expect.poll(async () => (await f.boundingBox())!.height - (await pm.evaluate((e) => e.getBoundingClientRect().height)), { timeout: 20000 }).toBeGreaterThanOrEqual(-1); // the iframe follows its text
+  const h = (await f.boundingBox())!.height, sc = await ed(page).locator("html").evaluate((e) => [e.scrollHeight, e.clientHeight, Math.round(document.querySelector(".ProseMirror")!.getBoundingClientRect().height), document.body.scrollHeight, document.querySelectorAll(".menu").length]);
+  check("the editor is taller than the old 360px box and has no inner scroll", h > 700 && sc[0] <= sc[1] + 1, `${h} ${sc}`);
+  const caret = () => pm.evaluate(() => { const s = getSelection()!; return `${s.anchorNode?.textContent}|${s.anchorOffset}`; });
+  await page.keyboard.press("ArrowUp");
+  check("ArrowUp moves to the previous block", (await caret()).startsWith("line 29"), await caret());
+  await page.keyboard.press("ArrowDown");
+  check("ArrowDown moves back", (await caret()).startsWith("line 30"), await caret());
+  for (let i = 0; i < 8; i++) await page.keyboard.press("ArrowLeft");
+  check("ArrowLeft at block start goes to the end of the previous block", (await caret()).startsWith("line 29|7"), await caret());
+  await page.keyboard.press("ArrowRight");
+  check("ArrowRight crosses into the next block", (await caret()).startsWith("line 30|0"), await caret());
+  await page.keyboard.press("Backspace");
+  check("Backspace at block start merges with the previous block", (await pm.locator("p").count()) === 29 && (await pm.innerText()).includes("line 29line 30"));
+  await page.keyboard.press("Enter");
+  check("Enter splits the block", (await pm.locator("p").count()) === 30);
+  for (let i = 0; i < 45; i++) await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter"); await page.keyboard.type("/");
+  const menu = ed(page).getByRole("listbox");
+  await menu.waitFor();
+  await page.keyboard.press("ArrowDown");
+  check("the / menu selection follows the arrow keys", (await menu.getByRole("option", { selected: true }).getAttribute("aria-label")) === "Heading 1");
+  const mb = (await menu.boundingBox())!, fb = (await f.boundingBox())!;
+  check("the menu is not clipped by the editor", mb.y + mb.height <= fb.y + fb.height + 1, `${mb.y + mb.height} ${fb.y + fb.height}`);
+  await page.keyboard.press("Enter");
+  check("Enter picks the item", (await pm.locator("h1").count()) === 1 && (await menu.count()) === 0);
+  await page.keyboard.type("/"); await menu.waitFor(); await page.keyboard.press("Escape");
+  check("Escape closes the menu", (await menu.count()) === 0);
+  check("the page has one back arrow", (await page.getByRole("button", { name: /^Back/ }).count()) <= 1 && (await page.getByRole("button", { name: "Back to notes" }).count()) === 0);
+  await page.getByRole("button", { name: "Add cover" }).first().click();
+  const cover = page.getByLabel("Cover", { exact: true }).first();
+  const cb = (await cover.boundingBox())!;
+  check("the cover is about 200px tall and wider than the text column", cb.height >= 190 && cb.height <= 210 && Math.abs(cb.width - (await page.getByLabel("Page", { exact: true }).boundingBox())!.width) < 2, `${cb.width}x${cb.height}`);
+  await page.getByRole("menuitem", { name: "Ocean" }).click();
+  check("the cover picker is a dialog; Esc closes it", (await page.getByRole("dialog", { name: "Cover" }).count()) === 1 && (await page.keyboard.press("Escape"), await page.getByRole("dialog", { name: "Cover" }).count()) === 0);
+  await page.getByRole("button", { name: "Add icon" }).click();
+  await page.getByRole("menuitem", { name: "💡" }).click();
+  const ib = (await page.getByRole("button", { name: "Icon", exact: true }).boundingBox())!;
+  const xs = [(await page.getByRole("button", { name: "Icon", exact: true }).boundingBox())!.x, (await page.getByLabel("Title").boundingBox())!.x, (await f.boundingBox())!.x + 40];
+  check("icon, title and body share one left edge", Math.max(...xs) - Math.min(...xs) < 2, xs.join(" "));
+  check("the icon is large and overlaps the cover's bottom edge", ib.height >= 60 && ib.y < cb.y + cb.height, `${ib.y} ${cb.y + cb.height}`);
+  if (process.env.R94_SHOTS) for (const [n, w, hh] of [["phone", 390, 844], ["landscape", 844, 390], ["desktop", 1440, 900]] as const) { // proof shots: top of the page (cover, icon), then the / menu at the end of 30 lines
+    await page.setViewportSize({ width: w, height: hh }); await page.waitForTimeout(600);
+    await page.getByLabel("Add cover").or(page.getByLabel("Cover", { exact: true }).first()).first().scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
+    await page.screenshot({ path: join(process.env.R94_SHOTS, `${n}-top.png`) });
+    await page.getByRole("button", { name: "Edit cover" }).click(); await page.waitForTimeout(300); await page.screenshot({ path: join(process.env.R94_SHOTS, `${n}-picker.png`) }); await page.keyboard.press("Escape");
+    await pm.locator("p").last().click(); for (let i = 0; i < 45; i++) await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter"); await page.keyboard.type("/"); await menu.waitFor(); await page.waitForTimeout(400);
+    await page.screenshot({ path: join(process.env.R94_SHOTS, `${n}-slash.png`) });
+    await page.keyboard.press("Escape"); await page.keyboard.press("Backspace");
+  }
+});

@@ -1,0 +1,437 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "step-team-challenge",
+  "name": "Team Step Challenge",
+  "icon": "shoe-sneaker",
+  "color": "#f97316",
+  "category": "Fitness",
+  "desc": "Office step challenge standings.",
+  "item": "walker",
+  "items": "walkers",
+  "fields": [
+   {
+    "key": "name",
+    "label": "Name",
+    "type": "text"
+   },
+   {
+    "key": "steps",
+    "label": "Steps",
+    "type": "number"
+   },
+   {
+    "key": "team",
+    "label": "Team",
+    "type": "text"
+   },
+   {
+    "key": "rank",
+    "label": "Rank",
+    "type": "number"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "name": "Ana",
+    "steps": 64200,
+    "team": "Red",
+    "rank": 1
+   },
+   {
+    "id": "s2",
+    "name": "Ben",
+    "steps": 58800,
+    "team": "Blue",
+    "rank": 2
+   },
+   {
+    "id": "s3",
+    "name": "Chloe",
+    "steps": 51400,
+    "team": "Green",
+    "rank": 3
+   },
+   {
+    "id": "s4",
+    "name": "Dan",
+    "steps": 39700,
+    "team": "Gold",
+    "rank": 4
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/walkers"
+     },
+     "by": "team",
+     "field": "steps"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "name",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/walkers"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "team": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "here": [
+    {
+     "native": "location",
+     "into": "/draft/place"
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "map": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/lat"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "No place saved for this one"
+      }
+     ],
+     "else": [
+      {
+       "native": "openUrl",
+       "args": {
+        "@call": "formatString",
+        "args": {
+         "value": "https://maps.google.com/?q=${/$event/lat},${/$event/lng}"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Walker is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/walkers",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "steps": {
+           "@path": "/draft/steps"
+          },
+          "team": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/team"
+            }
+           }
+          },
+          "rank": {
+           "@path": "/draft/rank"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "place": {
+           "@path": "/draft/place"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/walkers",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "steps": {
+           "@path": "/draft/steps"
+          },
+          "team": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/team"
+            }
+           }
+          },
+          "rank": {
+           "@path": "/draft/rank"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "place": {
+           "@path": "/draft/place"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Walker saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "👟 Team Step Challenge\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_here",
+     "component": "Button",
+     "child": "f_here_t",
+     "action": {
+      "event": {
+       "name": "here"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    },
+    {
+     "id": "f_here_t",
+     "component": "Text",
+     "text": "📍 Use my location"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_here",
+     "component": "Button",
+     "child": "f_here_t",
+     "action": {
+      "event": {
+       "name": "here"
+      }
+     }
+    },
+    {
+     "id": "f_map",
+     "component": "Button",
+     "child": "f_map_t",
+     "action": {
+      "event": {
+       "name": "map",
+       "context": {
+        "lat": {
+         "@path": "/draft/place/lat"
+        },
+        "lng": {
+         "@path": "/draft/place/lng"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    },
+    {
+     "id": "f_here_t",
+     "component": "Text",
+     "text": "📍 Use my location"
+    },
+    {
+     "id": "f_map_t",
+     "component": "Text",
+     "text": "🗺 Open in maps"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "walkers": {
+     "text": "name"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "597b46fd97199d60"
+   }
+  },
+  "permissions": [
+   "camera",
+   "location",
+   "web"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "name": "",
+    "steps": 0,
+    "team": [
+     "Red"
+    ],
+    "rank": 1,
+    "photo": "",
+    "place": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "name"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

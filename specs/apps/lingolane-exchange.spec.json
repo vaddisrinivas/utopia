@@ -1,0 +1,466 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "lingolane-exchange",
+  "name": "Chat Partners",
+  "icon": "handshake",
+  "color": "#c74b6a",
+  "category": "Study",
+  "desc": "Log conversation practice with language partners.",
+  "item": "chat",
+  "items": "chats",
+  "fields": [
+   {
+    "key": "partner",
+    "label": "Partner",
+    "type": "text"
+   },
+   {
+    "key": "day",
+    "label": "Day",
+    "type": "date"
+   },
+   {
+    "key": "mins",
+    "label": "Mins",
+    "type": "number"
+   },
+   {
+    "key": "lang",
+    "label": "Lang",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "partner": "Marta",
+    "day": "2026-12-01",
+    "mins": 30,
+    "lang": "Spanish"
+   },
+   {
+    "id": "s2",
+    "partner": "Luc",
+    "day": "2026-12-03",
+    "mins": 20,
+    "lang": "French"
+   },
+   {
+    "id": "s3",
+    "partner": "Marta",
+    "day": "2026-12-05",
+    "mins": 45,
+    "lang": "Spanish"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/chats"
+     },
+     "by": "lang",
+     "field": "mins"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "day",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/chats"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "lang": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/s/week": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/chats"
+         },
+         "above": {
+          "day": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "days": -7
+           }
+          }
+         }
+        }
+       },
+       "field": "mins"
+      }
+     },
+     "digits": 2
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🤝 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/partner"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Partner is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/chats",
+         "top": true,
+         "item": {
+          "partner": {
+           "@path": "/draft/partner"
+          },
+          "day": {
+           "@path": "/draft/day"
+          },
+          "mins": {
+           "@path": "/draft/mins"
+          },
+          "lang": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/lang"
+            }
+           }
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/chats",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "partner": {
+           "@path": "/draft/partner"
+          },
+          "day": {
+           "@path": "/draft/day"
+          },
+          "mins": {
+           "@path": "/draft/mins"
+          },
+          "lang": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/lang"
+            }
+           }
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/day"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🤝 ${/draft/partner}"
+           }
+          },
+          "body": "Chat Partners reminder",
+          "at": {
+           "@path": "/draft/day"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Chat saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🤝 Chat Partners\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "partner"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/day",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/partner"
+        },
+        "at": {
+         "@path": "/draft/day"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "5541fb6634848f99"
+   }
+  },
+  "permissions": [
+   "camera",
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "partner": "",
+    "day": "",
+    "mins": 0,
+    "lang": [
+     "Spanish"
+    ],
+    "photo": "",
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "day"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

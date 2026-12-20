@@ -1,0 +1,413 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "scene",
+  "id": "followup-waiting-on",
+  "name": "Waiting On",
+  "icon": "clock-outline",
+  "color": "#64748b",
+  "category": "Work",
+  "desc": "List things waiting on others with ask date.",
+  "item": "item",
+  "items": "items",
+  "fields": [
+   {
+    "key": "what",
+    "label": "What",
+    "type": "text"
+   },
+   {
+    "key": "who",
+    "label": "Who",
+    "type": "text"
+   },
+   {
+    "key": "asked",
+    "label": "Asked",
+    "type": "date"
+   },
+   {
+    "key": "due",
+    "label": "Due",
+    "type": "date"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "what": "Contract",
+    "who": "Legal",
+    "asked": "2026-12-01",
+    "due": "2026-12-09"
+   },
+   {
+    "id": "s2",
+    "what": "Assets",
+    "who": "Design",
+    "asked": "2026-12-03",
+    "due": "2026-12-10"
+   },
+   {
+    "id": "s3",
+    "what": "Budget",
+    "who": "Finance",
+    "asked": "2026-12-04",
+    "due": "2026-12-12"
+   }
+  ],
+  "omit": []
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "asked",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/items"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🕰️ ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/what"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Waiting for is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/items",
+         "top": true,
+         "item": {
+          "what": {
+           "@path": "/draft/what"
+          },
+          "who": {
+           "@path": "/draft/who"
+          },
+          "asked": {
+           "@path": "/draft/asked"
+          },
+          "due": {
+           "@path": "/draft/due"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/items",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "what": {
+           "@path": "/draft/what"
+          },
+          "who": {
+           "@path": "/draft/who"
+          },
+          "asked": {
+           "@path": "/draft/asked"
+          },
+          "due": {
+           "@path": "/draft/due"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/asked"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🕰️ ${/draft/what}"
+           }
+          },
+          "body": "Waiting On reminder",
+          "at": {
+           "@path": "/draft/asked"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Item saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🕰️ Waiting On\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "what"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/asked",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/what"
+        },
+        "at": {
+         "@path": "/draft/asked"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "items": {
+     "text": "what",
+     "date": "asked"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "8f6686172bb44a2e"
+   }
+  },
+  "permissions": [
+   "camera",
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "what": "",
+    "who": "",
+    "asked": "",
+    "due": "",
+    "photo": "",
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "asked"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

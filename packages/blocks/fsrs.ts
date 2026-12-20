@@ -11,7 +11,8 @@ const CARD = ["due", "stability", "difficulty", "elapsed_days", "scheduled_days"
 const date = (v: unknown, d: Date) => { const t = v ? new Date(str(v)) : d; return Number.isNaN(t.getTime()) ? d : t; };
 const cardOf = (r: unknown, now: Date): Card => {
   const o = isRow(r) ? r : {};
-  if (o.reps == null || o.stability == null) return createEmptyCard(now);
+  // A blank row (draft zeros, or no review yet) has no memory state: FSRS rejects stability/difficulty <= 0, so it is a new card.
+  if (!(Number(o.stability) > 0 && Number(o.difficulty) > 0)) return createEmptyCard(now);
   const state = typeof o.state === "string" ? State[o.state as keyof typeof State] : Number(o.state);
   return { ...createEmptyCard(now), ...Object.fromEntries(CARD.filter((k) => o[k] != null).map((k) => [k, o[k]])), state: state ?? State.New, due: date(o.due, now), ...(o.last_review ? { last_review: date(o.last_review, now) } : {}) } as Card;
 };

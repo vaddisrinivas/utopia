@@ -147,7 +147,7 @@ describe("polish patterns hold", () => {
     const acts = cs.filter((c) => /^g[mfg]?[a-z]?(Go|Home|Discover|History)$/.test(c.id) && c.component === "Button") as { id: string; component: string; variant?: string }[];
     expect(acts.filter((c) => c.variant === "primary").length).toBe(3); // one "Try again" each
     expect(acts.filter((c) => c.variant !== "primary").every((c) => c.variant === "borderless")).toBe(true); // and at most a quiet way out (Home, Discover, History), never a second filled button
-    expect(readFileSync("src/renderer/basicCatalog.tsx", "utf8")).toMatch(/<Empty icon="inbox-outline"/);
+    expect(readFileSync("src/renderer/basicCatalog.tsx", "utf8")).toMatch(/<Empty compact icon=/);
   });
 });
 
@@ -201,10 +201,10 @@ describe("D6 patterns hold", () => {
   const read = (f: string) => readFileSync(f, "utf8");
   type Comp = { id: string; component: string; children?: unknown; width?: number; rows?: number; weight?: number; wide?: boolean; variant?: string; direction?: string; title?: string; text?: unknown };
   const comps = (f: string) => (JSON.parse(read(`apps/system/${f}.utopia.json`)) as { messages: { createSurface: { components: Comp[] } }[] }).messages[0].createSurface.components;
-  it("a wide Home is a dashboard in two weighted columns and uses the wide page; a grid of tiles never caps its rows, so it fills the columns that fit", () => {
+  it("a wide Home is a dashboard in one column (APPFIX1) and uses the wide page; a grid of tiles never caps its rows, so it fills the columns that fit", () => {
     const cs = comps("start"), by = (id: string) => cs.find((c) => c.id === id)!;
     expect(by("root").wide).toBe(true);
-    expect(by("wideCols").component).toBe("Row"); // glances run full width above the columns
+    expect(by("wideCols").component).toBe("Column"); // one column: the sections stack, nothing runs past the page
     expect(by("wideCols").children).toEqual(["wideMain", "wideMid", "wideSide"]);
     for (const c of cs.filter((x) => x.component === "List" && x.direction === "horizontal" && typeof x.children === "object" && !Array.isArray(x.children))) {
       const item = by(String((c.children as { componentId: string }).componentId));

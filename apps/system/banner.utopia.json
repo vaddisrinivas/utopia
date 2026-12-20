@@ -28,7 +28,7 @@
           {"id": "offText", "component": "Text", "text": "Offline", "variant": "caption"},
           {"id": "fail", "component": "Column", "children": {"componentId": "failBtn", "path": "/$sys/banner/fail"}},
           {"id": "failBtn", "component": "Button", "variant": "danger", "child": "failBody", "action": {"event": {"name": "dismiss"}}, "@accessibility": {"role": "alert", "label": {"@path": "a11y"}}},
-          {"id": "failBody", "component": "Row", "align": "center", "children": ["failText", "failIcon"]},
+          {"id": "failBody", "component": "Row", "align": "stretch", "children": ["failText", "failIcon"]},
           {"id": "failText", "component": "Text", "weight": 1, "text": {"@path": "text"}},
           {"id": "failIcon", "component": "Glyph", "name": "close", "size": 18, "@accessibility": {"hidden": true}}
         ]

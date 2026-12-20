@@ -6,6 +6,7 @@ import { toolApps } from "./app";
 import list from "./list.json";
 import { runInHost, ToolHostView } from "./host";
 import { watchTools } from "./uses";
+import { tell } from "../../src/shell/undo";
 
 const shelf = new Map(toolApps().map((a, i) => { const g = list[i].group; return [a.utopia.id, g === "pdf" ? "PDF" : g[0].toUpperCase() + g.slice(1)]; }));
 registerTools({
@@ -17,3 +18,4 @@ registerTools({
   view: ToolHostView,
 });
 watchTools(); // an app that lists tools in `uses` fetches them on install; removing it frees them (uses.ts)
+setTimeout(tell); // registered late (own chunk): redraw so the sidebar and Discover show the tools

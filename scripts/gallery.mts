@@ -89,9 +89,14 @@ export async function gallery() {
   for (const i of all) { const u = await itemPage(i); if (u) urls.push(u); }
   const seen = new Set<string>(); // one card per thing: a real app wins over a short template of the same name
   const cards = all.filter((i) => !i.to).sort((a, b) => +(a.kind === "short") - +(b.kind === "short")).filter((i) => { const k = i.name.toLowerCase(); return !seen.has(k) && !!seen.add(k); });
+  const tpl = new Set(all.filter((i) => !i.to && i.kind !== "app").map((i) => i.name.toLowerCase())); // first page: apps that also have a template, then the rest, a category at a time
+  const rank = new Map<string, number>();
+  const lead = [...cards].sort((a, b) => +!tpl.has(a.name.toLowerCase()) - +!tpl.has(b.name.toLowerCase()) || a.name.localeCompare(b.name)).map((i) => { const r = rank.get(i.category) ?? 0; rank.set(i.category, r + 1); return { i, r: tpl.has(i.name.toLowerCase()) ? -1 : r }; }).sort((a, b) => a.r - b.r).map((x) => x.i);
+  const FIRST = 250; // the page lists this many; the rest load from cards.json so the index stays light and search still covers all
   const card = (i: Item) => `<a class="card" href="${base}/gallery/t/${i.slug}" data-cat="${esc(i.category)}" data-q="${esc(`${i.name} ${i.about} ${i.category} ${i.kind}`.toLowerCase())}"><b>${esc(i.name)}</b><small>${esc(i.category)}</small>${i.about ? `<br>${esc(i.about.slice(0, 100))}` : ""}</a>`;
   page("gallery/index", `Templates and apps`, `${cards.length} templates and apps for ${brand.name}: open one, remix it, or write your own in the playground.`, `<h1>Templates and apps</h1><p class="mut">Open one, change it, share it. Or <a href="${base}/gallery/playground">write your own</a>.</p>
-<input id="q" type="search" placeholder="Search ${cards.length} templates and apps" aria-label="Search"><div class="cats"><button class="cat on" data-cat="">All</button>${cats.map((c) => `<button class="cat" data-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div><p id="count" class="mut"></p><div class="grid">${cards.map(card).join("")}</div>`);
+<input id="q" type="search" placeholder="Search ${cards.length} templates and apps" aria-label="Search"><div class="cats"><button class="cat on" data-cat="">All</button>${cats.map((c) => `<button class="cat" data-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div><p id="count" class="mut"></p><div class="grid">${lead.slice(0, FIRST).map(card).join("")}</div>`);
+  writeFileSync(join(dist, "gallery/cards.json"), JSON.stringify(lead.slice(FIRST).map(card)));
   writeFileSync(join(dist, "gallery/gallery.css"), CSS);
   const start = readFileSync("templates/short/habits.utopia.yaml", "utf8");
   page("gallery/playground", "Playground", `Write a short app in YAML and see it live. Errors say the line and column. Open it in ${brand.name} or share it.`, `<h1>Playground</h1><p class="mut">Lists, fields and a few actions. Everything else is filled in.</p>
@@ -103,7 +108,10 @@ export async function gallery() {
   const llms = join(dist, "llms.txt");
   if (existsSync(llms)) {
     const old = readFileSync(llms, "utf8").replace(/\n## Templates[\s\S]*$/, "").trimEnd();
-    writeFileSync(llms, `${old}\n\n## Templates\n\n- [Gallery](${site}/gallery/): templates and apps to open or remix; [Playground](${site}/gallery/playground)\n${all.filter((i) => i.kind !== "app" && !i.to).map((i) => `- [${i.name}](${site}/gallery/t/${i.slug}): ${i.about}`).join("\n")}\n`);
+    const rest = all.filter((i) => i.kind !== "app" && !i.to), fam = new Map<string, Item[]>();
+    for (const i of rest) fam.set(i.category, [...(fam.get(i.category) ?? []), i]);
+    const lines = [...fam].sort(([x], [y]) => x.localeCompare(y)).map(([c, v]) => `- ${c} (${v.length}): ${v.slice(0, 3).map((i) => `[${i.name}](${site}/gallery/t/${i.slug})`).join(", ")}`);
+    writeFileSync(llms, `${old}\n\n## Templates\n\n- [Gallery](${site}/gallery/): ${rest.length} templates and ${all.filter((i) => i.kind === "app" && !i.to).length} apps to open or remix, by category with three examples each; every page is in ${site}/sitemap.xml; [Playground](${site}/gallery/playground)\n${lines.join("\n")}\n`);
   }
   console.log(`gallery: ${all.length} pages (${all.filter((i) => i.kind === "short").length} short, ${all.filter((i) => i.kind === "workspace").length} workspace, ${all.filter((i) => i.kind === "app").length} apps), playground, sitemap`);
   return all;

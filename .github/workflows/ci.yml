@@ -1,8 +1,10 @@
-# CI, on demand only (Actions › CI › Run workflow): scripts/mirror.sh runs these checks on this Mac before every push, and release.yml accepts only a snapshot it
+# CI (tier T2, docs/contributor/testing.md): every push to main/master, every pull request, and on demand. scripts/mirror.sh still runs the fast checks on this Mac before every push, and release.yml accepts only a snapshot it
 # pushed. Kept to re-check a commit in clean Linux runners, including WebKit (Safari's engine), which is not run on macOS (a keychain prompt).
 name: CI
 on:
-  workflow_dispatch: # manual only: scripts/mirror.sh runs the checks before every push, and a release only builds
+  push: { branches: [main, master] }
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:

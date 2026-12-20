@@ -1,0 +1,438 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "garden-chores",
+  "name": "Garden Chores",
+  "icon": "flower-outline",
+  "color": "#65a30d",
+  "category": "Home",
+  "desc": "Seasonal garden jobs for the whole plot.",
+  "item": "job",
+  "items": "jobs",
+  "fields": [
+   {
+    "key": "job",
+    "label": "Job",
+    "type": "text"
+   },
+   {
+    "key": "zone",
+    "label": "Zone",
+    "type": "text"
+   },
+   {
+    "key": "due",
+    "label": "Due",
+    "type": "date"
+   },
+   {
+    "key": "done",
+    "label": "Done",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "job": "Rake leaves",
+    "zone": "Lawn",
+    "due": "2026-11-22",
+    "done": false
+   },
+   {
+    "id": "s2",
+    "job": "Mulch beds",
+    "zone": "Beds",
+    "due": "2026-11-28",
+    "done": false
+   },
+   {
+    "id": "s3",
+    "job": "Wrap pots",
+    "zone": "Greenhouse",
+    "due": "2026-12-01",
+    "done": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/jobs"
+     },
+     "field": "zone"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "due",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/jobs"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "zone": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🌻 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/job"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Job is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/jobs",
+         "top": true,
+         "item": {
+          "job": {
+           "@path": "/draft/job"
+          },
+          "zone": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/zone"
+            }
+           }
+          },
+          "due": {
+           "@path": "/draft/due"
+          },
+          "done": {
+           "@path": "/draft/done"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/jobs",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "job": {
+           "@path": "/draft/job"
+          },
+          "zone": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/zone"
+            }
+           }
+          },
+          "due": {
+           "@path": "/draft/due"
+          },
+          "done": {
+           "@path": "/draft/done"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/due"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🌻 ${/draft/job}"
+           }
+          },
+          "body": "Garden Chores reminder",
+          "at": {
+           "@path": "/draft/due"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Job saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🌻 Garden Chores\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "job"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/due",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/job"
+        },
+        "at": {
+         "@path": "/draft/due"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "jobs": {
+     "text": "job",
+     "date": "due"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "025f13e642037d4f"
+   }
+  },
+  "permissions": [
+   "camera",
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "job": "",
+    "zone": [
+     "Lawn"
+    ],
+    "due": "",
+    "done": false,
+    "photo": "",
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "due"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

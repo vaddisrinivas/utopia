@@ -1,0 +1,575 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "followup-newsletter-queue",
+  "name": "Outreach Queue",
+  "icon": "inbox-arrow-up-outline",
+  "color": "#10b981",
+  "category": "Work",
+  "desc": "Queue outreach emails with send dates.",
+  "item": "email",
+  "items": "emails",
+  "fields": [
+   {
+    "key": "subject",
+    "label": "Subject",
+    "type": "text"
+   },
+   {
+    "key": "list",
+    "label": "List",
+    "type": "text"
+   },
+   {
+    "key": "send",
+    "label": "Send",
+    "type": "date"
+   },
+   {
+    "key": "sent",
+    "label": "Sent",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "subject": "Year recap",
+    "list": "Clients",
+    "send": "2026-12-14",
+    "sent": false
+   },
+   {
+    "id": "s2",
+    "subject": "Offer",
+    "list": "Leads",
+    "send": "2026-12-09",
+    "sent": false
+   },
+   {
+    "id": "s3",
+    "subject": "Hello",
+    "list": "Partners",
+    "send": "2026-12-05",
+    "sent": true
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/emails"
+     },
+     "field": "list"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "send",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/emails"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "list": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "who": [
+    {
+     "native": "pickContact",
+     "into": "/draft/contact"
+    },
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/subject"
+          }
+         }
+        },
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/contact"
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "set": "/draft/subject",
+       "to": {
+        "@path": "/draft/contact/name"
+       }
+      }
+     ]
+    }
+   ],
+   "call": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/phone"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "No phone number saved — pick from contacts"
+      }
+     ],
+     "else": [
+      {
+       "native": "call",
+       "args": {
+        "@path": "/$event/phone"
+       }
+      }
+     ]
+    }
+   ],
+   "text": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/phone"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "No phone number saved — pick from contacts"
+      }
+     ],
+     "else": [
+      {
+       "native": "sms",
+       "args": {
+        "phone": {
+         "@path": "/$event/phone"
+        },
+        "text": ""
+       }
+      }
+     ]
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "📤 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/subject"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Subject is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/emails",
+         "top": true,
+         "item": {
+          "subject": {
+           "@path": "/draft/subject"
+          },
+          "list": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/list"
+            }
+           }
+          },
+          "send": {
+           "@path": "/draft/send"
+          },
+          "sent": {
+           "@path": "/draft/sent"
+          },
+          "contact": {
+           "@path": "/draft/contact"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/emails",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "subject": {
+           "@path": "/draft/subject"
+          },
+          "list": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/list"
+            }
+           }
+          },
+          "send": {
+           "@path": "/draft/send"
+          },
+          "sent": {
+           "@path": "/draft/sent"
+          },
+          "contact": {
+           "@path": "/draft/contact"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/send"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "📤 ${/draft/subject}"
+           }
+          },
+          "body": "Outreach Queue reminder",
+          "at": {
+           "@path": "/draft/send"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Email saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "📤 Outreach Queue\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "subject"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/send",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_who",
+     "component": "Button",
+     "child": "f_who_t",
+     "action": {
+      "event": {
+       "name": "who"
+      }
+     }
+    },
+    {
+     "id": "f_who_t",
+     "component": "Text",
+     "text": "👤 Pick from contacts"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_who",
+     "component": "Button",
+     "child": "f_who_t",
+     "action": {
+      "event": {
+       "name": "who"
+      }
+     }
+    },
+    {
+     "id": "f_call",
+     "component": "Button",
+     "child": "f_call_t",
+     "action": {
+      "event": {
+       "name": "call",
+       "context": {
+        "phone": {
+         "@path": "/draft/contact/phone"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_text",
+     "component": "Button",
+     "child": "f_text_t",
+     "action": {
+      "event": {
+       "name": "text",
+       "context": {
+        "phone": {
+         "@path": "/draft/contact/phone"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/subject"
+        },
+        "at": {
+         "@path": "/draft/send"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_who_t",
+     "component": "Text",
+     "text": "👤 Pick from contacts"
+    },
+    {
+     "id": "f_call_t",
+     "component": "Text",
+     "text": "📞 Call"
+    },
+    {
+     "id": "f_text_t",
+     "component": "Text",
+     "text": "💬 Text"
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    },
+    {
+     "id": "f_reach",
+     "component": "Row",
+     "children": [
+      "f_call",
+      "f_text"
+     ]
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "emails": {
+     "text": "subject",
+     "date": "send"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "07d0a876c4e80376"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar",
+   "contacts"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "subject": "",
+    "list": [
+     "Clients"
+    ],
+    "send": "",
+    "sent": false,
+    "remind": false,
+    "contact": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "send"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

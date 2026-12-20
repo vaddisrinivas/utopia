@@ -1,0 +1,431 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "studio",
+  "id": "gratitude-notes",
+  "name": "Gratitude Notes",
+  "icon": "hands-pray",
+  "color": "#e6a23c",
+  "category": "Health",
+  "desc": "Write down things you are thankful for.",
+  "item": "note",
+  "items": "notes",
+  "fields": [
+   {
+    "key": "thing",
+    "label": "Thing",
+    "type": "text"
+   },
+   {
+    "key": "date",
+    "label": "Date",
+    "type": "date"
+   },
+   {
+    "key": "who",
+    "label": "Who",
+    "type": "text"
+   },
+   {
+    "key": "why",
+    "label": "Why",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "thing": "Neighbor's soup",
+    "date": "2026-11-03",
+    "who": "Person",
+    "why": "Felt cared for"
+   },
+   {
+    "id": "s2",
+    "thing": "Clear sky",
+    "date": "2026-11-06",
+    "who": "Moment",
+    "why": "Stopped to look up"
+   },
+   {
+    "id": "s3",
+    "thing": "Working knees",
+    "date": "2026-11-09",
+    "who": "Health",
+    "why": "Hiked without pain"
+   }
+  ],
+  "omit": [
+   "lock",
+   "ai",
+   "bg"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/notes"
+     },
+     "field": "who"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "date",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/notes"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "who": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/why",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/why"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/why"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/thing"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Grateful for is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/notes",
+         "top": true,
+         "item": {
+          "thing": {
+           "@path": "/draft/thing"
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "who": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/who"
+            }
+           }
+          },
+          "why": {
+           "@path": "/draft/why"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/notes",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "thing": {
+           "@path": "/draft/thing"
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "who": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/who"
+            }
+           }
+          },
+          "why": {
+           "@path": "/draft/why"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/date"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🙏 ${/draft/thing}"
+           }
+          },
+          "body": "Gratitude Notes reminder",
+          "at": {
+           "@path": "/draft/date"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Note saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🙏 Gratitude Notes\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "thing"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🙏 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate why"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate why"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "6f0f6b7dfa0c80d7"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf",
+   "add_by_voice",
+   "speak_add",
+   "after_save"
+  ],
+  "data": {
+   "draft": {
+    "thing": "",
+    "date": "",
+    "who": [
+     "Person"
+    ],
+    "why": "",
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "date"
+    ],
+    "said": "",
+    "added": "",
+    "heard": "",
+    "found": {}
+   }
+  }
+ }
+}

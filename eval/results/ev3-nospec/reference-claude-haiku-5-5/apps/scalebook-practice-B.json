@@ -1,0 +1,843 @@
+{
+ "name": "Practice Log",
+ "description": "Log music practice time and what you worked on, with a weekly goal and a view of where the minutes go.",
+ "utopia": {
+  "v": 1,
+  "id": "practice-log",
+  "icon": "music-note",
+  "color": "#5b8def",
+  "category": "Hobbies",
+  "permissions": [
+   "share"
+  ],
+  "lists": {
+   "sessions": {
+    "date": "date",
+    "minutes": "number",
+    "piece": "text",
+    "notes": "longtext"
+   }
+  },
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/sessions"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     },
+     "by": "date",
+     "desc": true
+    }
+   },
+   "/view/s/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/sessions"
+     }
+    }
+   },
+   "/view/s/total": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@path": "/sessions"
+     },
+     "field": "minutes"
+    }
+   },
+   "/view/s/week": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/sessions"
+       },
+       "above": {
+        "date": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "days": -7
+         }
+        }
+       }
+      }
+     },
+     "field": "minutes"
+    }
+   },
+   "/view/byPiece": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/sessions"
+     },
+     "by": "piece",
+     "field": "minutes"
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/piece"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Say what you worked on"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/sessions",
+         "top": true,
+         "item": {
+          "date": {
+           "@path": "/draft/date"
+          },
+          "minutes": {
+           "@path": "/draft/minutes"
+          },
+          "piece": {
+           "@path": "/draft/piece"
+          },
+          "notes": {
+           "@path": "/draft/notes"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/sessions",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "date": {
+           "@path": "/draft/date"
+          },
+          "minutes": {
+           "@path": "/draft/minutes"
+          },
+          "piece": {
+           "@path": "/draft/piece"
+          },
+          "notes": {
+           "@path": "/draft/notes"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Session saved"
+      }
+     ]
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "edit": [
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/draft",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/sessions"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/sessions",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Session deleted"
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🎵 Practice Log\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "piece"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "widget": [
+   {
+    "label": "Practised this week (min)",
+    "value": "/view/s/week",
+    "of": "/goal"
+   },
+   {
+    "label": "Total minutes",
+    "value": "/view/s/total"
+   }
+  ],
+  "about": {
+   "purpose": "Show how long you practised and what you worked on, so you can see where your time goes.",
+   "doneWhen": "Each session is logged. When nothing is logged yet, the screen says so and points to the add button.",
+   "nonGoals": [
+    "Streaks, scores or reminders that pressure practice",
+    "Lesson booking or teaching tools"
+   ],
+   "reasons": {
+    "minutes_typed": "Minutes are typed in, so the log works whether or not you used a timer.",
+    "weekly_goal": "The goal is a number you set yourself and shows as progress, not as a failure when missed."
+   },
+   "assumptions": [
+    "One person logs their own sessions",
+    "Time is entered in whole minutes after playing"
+   ],
+   "protected": [
+    "sessions"
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "sessions": [
+      {
+       "id": "p1",
+       "date": "2026-12-01",
+       "minutes": 30,
+       "piece": "Scales in G major",
+       "notes": "Slow, metronome at 60"
+      },
+      {
+       "id": "p2",
+       "date": "2026-12-03",
+       "minutes": 45,
+       "piece": "Bach Invention No. 4",
+       "notes": "Hands separately, bars 1 to 8"
+      },
+      {
+       "id": "p3",
+       "date": "2026-12-05",
+       "minutes": 20,
+       "piece": "Sight-reading",
+       "notes": ""
+      }
+     ],
+     "draft": {
+      "date": "",
+      "minutes": 30,
+      "piece": "",
+      "notes": ""
+     },
+     "goal": 150,
+     "ui": {
+      "q": "",
+      "editing": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "tip",
+       "stats",
+       "goal",
+       "goal_bar",
+       "search",
+       "list",
+       "empty",
+       "chart",
+       "heat"
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "title",
+       "share",
+       "add"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Practice Log",
+      "weight": 1
+     },
+     {
+      "id": "share",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "share_i",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      },
+      "@accessibility": {
+       "label": "Share practice log"
+      }
+     },
+     {
+      "id": "share_i",
+      "component": "Icon",
+      "name": "share"
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+ Session"
+     },
+     {
+      "id": "tip",
+      "component": "Text",
+      "text": "Log right after you play, while you still remember what you did.",
+      "variant": "caption"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_week",
+       "st_total",
+       "st_count"
+      ]
+     },
+     {
+      "id": "st_week",
+      "component": "Stat",
+      "label": "Minutes this week",
+      "value": {
+       "@path": "/view/s/week"
+      }
+     },
+     {
+      "id": "st_total",
+      "component": "Stat",
+      "label": "Total minutes",
+      "value": {
+       "@path": "/view/s/total"
+      }
+     },
+     {
+      "id": "st_count",
+      "component": "Stat",
+      "label": "Sessions",
+      "value": {
+       "@path": "/view/s/count"
+      }
+     },
+     {
+      "id": "goal",
+      "component": "TextField",
+      "variant": "number",
+      "label": "Weekly goal (minutes)",
+      "value": {
+       "@path": "/goal"
+      }
+     },
+     {
+      "id": "goal_bar",
+      "component": "Progress",
+      "label": "This week",
+      "value": {
+       "@path": "/view/s/week"
+      },
+      "max": {
+       "@path": "/goal"
+      }
+     },
+     {
+      "id": "search",
+      "component": "TextField",
+      "label": "Search",
+      "placeholder": "Find a piece or note…",
+      "value": {
+       "@path": "/ui/q"
+      }
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "view": "r_body"
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "edit",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        },
+        "a11y": "Edit session"
+       }
+      ],
+      "tap": false
+     },
+     {
+      "id": "r_body",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "r_info"
+      ]
+     },
+     {
+      "id": "r_info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "r_title",
+       "r_meta"
+      ]
+     },
+     {
+      "id": "r_title",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${piece}** · ${minutes} min"
+       }
+      }
+     },
+     {
+      "id": "r_meta",
+      "component": "Text",
+      "text": {
+       "@path": "date"
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/sessions"
+          }
+         }
+        },
+        "then": "Nothing logged yet. Tap + Session after your next practice.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/list"
+            }
+           }
+          },
+          "then": "No sessions match.",
+          "else": ""
+         }
+        }
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "chart",
+      "component": "Chart",
+      "title": "Minutes by piece",
+      "data": {
+       "@path": "/view/byPiece"
+      }
+     },
+     {
+      "id": "heat",
+      "component": "Heatmap",
+      "title": "Practice days",
+      "data": {
+       "@path": "/sessions"
+      },
+      "dateKey": "date",
+      "weeks": 12
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_piece",
+       "in_date",
+       "in_minutes",
+       "in_notes",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## New session"
+     },
+     {
+      "id": "in_piece",
+      "component": "TextField",
+      "label": "What you worked on",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/piece"
+      },
+      "placeholder": "e.g. Scales in G major",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/piece"
+          }
+         }
+        },
+        "message": "Say what you worked on"
+       }
+      ]
+     },
+     {
+      "id": "in_date",
+      "component": "DateTimeInput",
+      "label": "Date",
+      "enableDate": true,
+      "value": {
+       "@path": "/draft/date"
+      }
+     },
+     {
+      "id": "in_minutes",
+      "component": "TextField",
+      "label": "Minutes",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/minutes"
+      }
+     },
+     {
+      "id": "in_notes",
+      "component": "TextField",
+      "label": "Notes",
+      "variant": "longText",
+      "placeholder": "Tempo, what felt hard, what to do next",
+      "value": {
+       "@path": "/draft/notes"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_piece",
+       "in_date",
+       "in_minutes",
+       "in_notes",
+       "save",
+       "del",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Edit session"
+     },
+     {
+      "id": "in_piece",
+      "component": "TextField",
+      "label": "What you worked on",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/piece"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/piece"
+          }
+         }
+        },
+        "message": "Say what you worked on"
+       }
+      ]
+     },
+     {
+      "id": "in_date",
+      "component": "DateTimeInput",
+      "label": "Date",
+      "enableDate": true,
+      "value": {
+       "@path": "/draft/date"
+      }
+     },
+     {
+      "id": "in_minutes",
+      "component": "TextField",
+      "label": "Minutes",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/minutes"
+      }
+     },
+     {
+      "id": "in_notes",
+      "component": "TextField",
+      "label": "Notes",
+      "variant": "longText",
+      "value": {
+       "@path": "/draft/notes"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "remove"
+       }
+      }
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": "Delete session"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  }
+ ]
+}

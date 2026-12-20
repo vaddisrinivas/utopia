@@ -1,0 +1,43 @@
+{
+ "family": "ar",
+ "id": "plant-ar",
+ "name": "Plant on My Table",
+ "icon": "flower",
+ "color": "#16a34a",
+ "category": "3D & AR",
+ "desc": "Put plant shapes on a surface at real size.",
+ "item": "plant",
+ "items": "plants",
+ "fields": [
+  {
+   "key": "name",
+   "label": "Plant",
+   "type": "text"
+  },
+  {
+   "key": "height",
+   "label": "Height",
+   "type": "number",
+   "unit": "cm",
+   "min": 5,
+   "max": 200
+  },
+  {
+   "key": "added",
+   "label": "Added",
+   "type": "date"
+  }
+ ],
+ "seed": [
+  {
+   "name": "Fern",
+   "height": 40,
+   "added": "2026-12-01"
+  },
+  {
+   "name": "Cactus",
+   "height": 25,
+   "added": "2026-12-05"
+  }
+ ]
+}

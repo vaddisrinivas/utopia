@@ -1,0 +1,3166 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://utopia.dev/spec/v1/app-spec.schema.json",
+ "title": "Utopia app spec",
+ "description": "What a model (or a person) writes; the family generator builds the whole app from it.",
+ "version": 1,
+ "oneOf": [
+  {
+   "title": "none",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "family",
+    "id",
+    "name",
+    "icon",
+    "color",
+    "category",
+    "desc",
+    "item",
+    "items",
+    "kind",
+    "fields",
+    "seed"
+   ],
+   "properties": {
+    "family": {
+     "const": "none",
+     "description": "a game, 3D, AR or anything that is not a list, log, checklist or counter of one kind of item"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+     "description": "kebab-case id"
+    },
+    "name": {
+     "type": "string",
+     "description": "short app name"
+    },
+    "icon": {
+     "type": "string",
+     "description": "a Material Design Icons name"
+    },
+    "color": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "category": {
+     "type": "string"
+    },
+    "desc": {
+     "type": "string",
+     "description": "one line"
+    },
+    "item": {
+     "type": "string",
+     "description": "one entry, singular, lowercase"
+    },
+    "items": {
+     "type": "string",
+     "description": "many entries, plural, lowercase"
+    },
+    "kind": {
+     "enum": [
+      "list",
+      "counter",
+      "checklist",
+      "log"
+     ]
+    },
+    "fields": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 10,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "key",
+       "label",
+       "type",
+       "options",
+       "unit",
+       "min",
+       "max"
+      ],
+      "properties": {
+       "key": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*$",
+        "description": "camelCase data key; usual names: title, mins, date, notes, done, qty, cost, level"
+       },
+       "label": {
+        "type": "string"
+       },
+       "type": {
+        "enum": [
+         "text",
+         "longtext",
+         "number",
+         "choice",
+         "bool",
+         "date"
+        ]
+       },
+       "options": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "the choices when type is choice, else []"
+       },
+       "unit": {
+        "type": "string",
+        "description": "unit after a number, \"\" if none; usual: $ € £ % min h s kg lb g oz km mi m ft l ml gal cm in kcal bpm reps pages steps °C °F"
+       },
+       "min": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "max": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      }
+     },
+     "description": "the first text field is the entry's title"
+    },
+    "seed": {
+     "type": "array",
+     "maxItems": 4,
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "description": "2-3 sample rows; one string per field, in field order"
+    }
+   }
+  },
+  {
+   "title": "agents",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "family",
+    "id",
+    "name",
+    "icon",
+    "color",
+    "category",
+    "desc",
+    "item",
+    "items",
+    "kind",
+    "fields",
+    "seed"
+   ],
+   "properties": {
+    "family": {
+     "const": "agents"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+     "description": "kebab-case id"
+    },
+    "name": {
+     "type": "string",
+     "description": "short app name"
+    },
+    "icon": {
+     "type": "string",
+     "description": "a Material Design Icons name"
+    },
+    "color": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "category": {
+     "type": "string"
+    },
+    "desc": {
+     "type": "string",
+     "description": "one line"
+    },
+    "item": {
+     "type": "string",
+     "description": "one entry, singular, lowercase"
+    },
+    "items": {
+     "type": "string",
+     "description": "many entries, plural, lowercase"
+    },
+    "kind": {
+     "enum": [
+      "list",
+      "counter",
+      "checklist",
+      "log"
+     ]
+    },
+    "fields": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 10,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "key",
+       "label",
+       "type",
+       "options",
+       "unit",
+       "min",
+       "max"
+      ],
+      "properties": {
+       "key": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*$",
+        "description": "camelCase data key; usual names: title, mins, date, notes, done, qty, cost, level"
+       },
+       "label": {
+        "type": "string"
+       },
+       "type": {
+        "enum": [
+         "text",
+         "longtext",
+         "number",
+         "choice",
+         "bool",
+         "date"
+        ]
+       },
+       "options": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "the choices when type is choice, else []"
+       },
+       "unit": {
+        "type": "string",
+        "description": "unit after a number, \"\" if none; usual: $ € £ % min h s kg lb g oz km mi m ft l ml gal cm in kcal bpm reps pages steps °C °F"
+       },
+       "min": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "max": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      }
+     },
+     "description": "the first text field is the entry's title"
+    },
+    "seed": {
+     "type": "array",
+     "maxItems": 4,
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "description": "2-3 sample rows; one string per field, in field order"
+    }
+   }
+  },
+  {
+   "title": "ar",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "family",
+    "id",
+    "name",
+    "icon",
+    "color",
+    "category",
+    "desc",
+    "item",
+    "items",
+    "kind",
+    "fields",
+    "seed"
+   ],
+   "properties": {
+    "family": {
+     "const": "ar"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+     "description": "kebab-case id"
+    },
+    "name": {
+     "type": "string",
+     "description": "short app name"
+    },
+    "icon": {
+     "type": "string",
+     "description": "a Material Design Icons name"
+    },
+    "color": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "category": {
+     "type": "string"
+    },
+    "desc": {
+     "type": "string",
+     "description": "one line"
+    },
+    "item": {
+     "type": "string",
+     "description": "one entry, singular, lowercase"
+    },
+    "items": {
+     "type": "string",
+     "description": "many entries, plural, lowercase"
+    },
+    "kind": {
+     "enum": [
+      "list",
+      "counter",
+      "checklist",
+      "log"
+     ]
+    },
+    "fields": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 10,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "key",
+       "label",
+       "type",
+       "options",
+       "unit",
+       "min",
+       "max"
+      ],
+      "properties": {
+       "key": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*$",
+        "description": "camelCase data key; usual names: title, mins, date, notes, done, qty, cost, level"
+       },
+       "label": {
+        "type": "string"
+       },
+       "type": {
+        "enum": [
+         "text",
+         "longtext",
+         "number",
+         "choice",
+         "bool",
+         "date"
+        ]
+       },
+       "options": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "the choices when type is choice, else []"
+       },
+       "unit": {
+        "type": "string",
+        "description": "unit after a number, \"\" if none; usual: $ € £ % min h s kg lb g oz km mi m ft l ml gal cm in kcal bpm reps pages steps °C °F"
+       },
+       "min": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "max": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      }
+     },
+     "description": "the first text field is the entry's title"
+    },
+    "seed": {
+     "type": "array",
+     "maxItems": 4,
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "description": "2-3 sample rows; one string per field, in field order"
+    }
+   }
+  },
+  {
+   "title": "events",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "family",
+    "id",
+    "name",
+    "icon",
+    "color",
+    "category",
+    "desc",
+    "item",
+    "items",
+    "kind",
+    "fields",
+    "seed"
+   ],
+   "properties": {
+    "family": {
+     "const": "events"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+     "description": "kebab-case id"
+    },
+    "name": {
+     "type": "string",
+     "description": "short app name"
+    },
+    "icon": {
+     "type": "string",
+     "description": "a Material Design Icons name"
+    },
+    "color": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "category": {
+     "type": "string"
+    },
+    "desc": {
+     "type": "string",
+     "description": "one line"
+    },
+    "item": {
+     "type": "string",
+     "description": "one entry, singular, lowercase"
+    },
+    "items": {
+     "type": "string",
+     "description": "many entries, plural, lowercase"
+    },
+    "kind": {
+     "enum": [
+      "list",
+      "counter",
+      "checklist",
+      "log"
+     ]
+    },
+    "fields": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 10,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "key",
+       "label",
+       "type",
+       "options",
+       "unit",
+       "min",
+       "max"
+      ],
+      "properties": {
+       "key": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*$",
+        "description": "camelCase data key; usual names: title, mins, date, notes, done, qty, cost, level"
+       },
+       "label": {
+        "type": "string"
+       },
+       "type": {
+        "enum": [
+         "text",
+         "longtext",
+         "number",
+         "choice",
+         "bool",
+         "date"
+        ]
+       },
+       "options": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "the choices when type is choice, else []"
+       },
+       "unit": {
+        "type": "string",
+        "description": "unit after a number, \"\" if none; usual: $ € £ % min h s kg lb g oz km mi m ft l ml gal cm in kcal bpm reps pages steps °C °F"
+       },
+       "min": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "max": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      },
+      "description": "the events family needs: date (date). Often useful: place, notes."
+     },
+     "description": "the first text field is the entry's title"
+    },
+    "seed": {
+     "type": "array",
+     "maxItems": 4,
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "description": "2-3 sample rows; one string per field, in field order"
+    }
+   }
+  },
+  {
+   "title": "field",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "family",
+    "id",
+    "name",
+    "icon",
+    "color",
+    "category",
+    "desc",
+    "item",
+    "items",
+    "kind",
+    "fields",
+    "seed"
+   ],
+   "properties": {
+    "family": {
+     "const": "field"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+     "description": "kebab-case id"
+    },
+    "name": {
+     "type": "string",
+     "description": "short app name"
+    },
+    "icon": {
+     "type": "string",
+     "description": "a Material Design Icons name"
+    },
+    "color": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "category": {
+     "type": "string"
+    },
+    "desc": {
+     "type": "string",
+     "description": "one line"
+    },
+    "item": {
+     "type": "string",
+     "description": "one entry, singular, lowercase"
+    },
+    "items": {
+     "type": "string",
+     "description": "many entries, plural, lowercase"
+    },
+    "kind": {
+     "enum": [
+      "list",
+      "counter",
+      "checklist",
+      "log"
+     ]
+    },
+    "fields": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 10,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "key",
+       "label",
+       "type",
+       "options",
+       "unit",
+       "min",
+       "max"
+      ],
+      "properties": {
+       "key": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*$",
+        "description": "camelCase data key; usual names: title, mins, date, notes, done, qty, cost, level"
+       },
+       "label": {
+        "type": "string"
+       },
+       "type": {
+        "enum": [
+         "text",
+         "longtext",
+         "number",
+         "choice",
+         "bool",
+         "date"
+        ]
+       },
+       "options": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "the choices when type is choice, else []"
+       },
+       "unit": {
+        "type": "string",
+        "description": "unit after a number, \"\" if none; usual: $ € £ % min h s kg lb g oz km mi m ft l ml gal cm in kcal bpm reps pages steps °C °F"
+       },
+       "min": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "max": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      }
+     },
+     "description": "the first text field is the entry's title"
+    },
+    "seed": {
+     "type": "array",
+     "maxItems": 4,
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "description": "2-3 sample rows; one string per field, in field order"
+    }
+   }
+  },
+  {
+   "title": "food",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "family",
+    "id",
+    "name",
+    "icon",
+    "color",
+    "category",
+    "desc",
+    "item",
+    "items",
+    "kind",
+    "fields",
+    "seed"
+   ],
+   "properties": {
+    "family": {
+     "const": "food"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+     "description": "kebab-case id"
+    },
+    "name": {
+     "type": "string",
+     "description": "short app name"
+    },
+    "icon": {
+     "type": "string",
+     "description": "a Material Design Icons name"
+    },
+    "color": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "category": {
+     "type": "string"
+    },
+    "desc": {
+     "type": "string",
+     "description": "one line"
+    },
+    "item": {
+     "type": "string",
+     "description": "one entry, singular, lowercase"
+    },
+    "items": {
+     "type": "string",
+     "description": "many entries, plural, lowercase"
+    },
+    "kind": {
+     "enum": [
+      "list",
+      "counter",
+      "checklist",
+      "log"
+     ]
+    },
+    "fields": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 10,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "key",
+       "label",
+       "type",
+       "options",
+       "unit",
+       "min",
+       "max"
+      ],
+      "properties": {
+       "key": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*$",
+        "description": "camelCase data key; usual names: title, mins, date, notes, done, qty, cost, level"
+       },
+       "label": {
+        "type": "string"
+       },
+       "type": {
+        "enum": [
+         "text",
+         "longtext",
+         "number",
+         "choice",
+         "bool",
+         "date"
+        ]
+       },
+       "options": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "the choices when type is choice, else []"
+       },
+       "unit": {
+        "type": "string",
+        "description": "unit after a number, \"\" if none; usual: $ € £ % min h s kg lb g oz km mi m ft l ml gal cm in kcal bpm reps pages steps °C °F"
+       },
+       "min": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "max": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      }
+     },
+     "description": "the first text field is the entry's title"
+    },
+    "seed": {
+     "type": "array",
+     "maxItems": 4,
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "description": "2-3 sample rows; one string per field, in field order"
+    }
+   }
+  },
+  {
+   "title": "fun",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "family",
+    "id",
+    "name",
+    "icon",
+    "color",
+    "category",
+    "desc",
+    "item",
+    "items",
+    "kind",
+    "fields",
+    "seed"
+   ],
+   "properties": {
+    "family": {
+     "const": "fun"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+     "description": "kebab-case id"
+    },
+    "name": {
+     "type": "string",
+     "description": "short app name"
+    },
+    "icon": {
+     "type": "string",
+     "description": "a Material Design Icons name"
+    },
+    "color": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "category": {
+     "type": "string"
+    },
+    "desc": {
+     "type": "string",
+     "description": "one line"
+    },
+    "item": {
+     "type": "string",
+     "description": "one entry, singular, lowercase"
+    },
+    "items": {
+     "type": "string",
+     "description": "many entries, plural, lowercase"
+    },
+    "kind": {
+     "enum": [
+      "list",
+      "counter",
+      "checklist",
+      "log"
+     ]
+    },
+    "fields": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 10,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "key",
+       "label",
+       "type",
+       "options",
+       "unit",
+       "min",
+       "max"
+      ],
+      "properties": {
+       "key": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*$",
+        "description": "camelCase data key; usual names: title, mins, date, notes, done, qty, cost, level"
+       },
+       "label": {
+        "type": "string"
+       },
+       "type": {
+        "enum": [
+         "text",
+         "longtext",
+         "number",
+         "choice",
+         "bool",
+         "date"
+        ]
+       },
+       "options": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "the choices when type is choice, else []"
+       },
+       "unit": {
+        "type": "string",
+        "description": "unit after a number, \"\" if none; usual: $ € £ % min h s kg lb g oz km mi m ft l ml gal cm in kcal bpm reps pages steps °C °F"
+       },
+       "min": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "max": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      }
+     },
+     "description": "the first text field is the entry's title"
+    },
+    "seed": {
+     "type": "array",
+     "maxItems": 4,
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "description": "2-3 sample rows; one string per field, in field order"
+    }
+   }
+  },
+  {
+   "title": "game",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "family",
+    "id",
+    "name",
+    "icon",
+    "color",
+    "category",
+    "desc",
+    "item",
+    "items",
+    "kind",
+    "fields",
+    "seed"
+   ],
+   "properties": {
+    "family": {
+     "const": "game"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+     "description": "kebab-case id"
+    },
+    "name": {
+     "type": "string",
+     "description": "short app name"
+    },
+    "icon": {
+     "type": "string",
+     "description": "a Material Design Icons name"
+    },
+    "color": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "category": {
+     "type": "string"
+    },
+    "desc": {
+     "type": "string",
+     "description": "one line"
+    },
+    "item": {
+     "type": "string",
+     "description": "one entry, singular, lowercase"
+    },
+    "items": {
+     "type": "string",
+     "description": "many entries, plural, lowercase"
+    },
+    "kind": {
+     "enum": [
+      "list",
+      "counter",
+      "checklist",
+      "log"
+     ]
+    },
+    "fields": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 10,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "key",
+       "label",
+       "type",
+       "options",
+       "unit",
+       "min",
+       "max"
+      ],
+      "properties": {
+       "key": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*$",
+        "description": "camelCase data key; usual names: title, mins, date, notes, done, qty, cost, level"
+       },
+       "label": {
+        "type": "string"
+       },
+       "type": {
+        "enum": [
+         "text",
+         "longtext",
+         "number",
+         "choice",
+         "bool",
+         "date"
+        ]
+       },
+       "options": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "the choices when type is choice, else []"
+       },
+       "unit": {
+        "type": "string",
+        "description": "unit after a number, \"\" if none; usual: $ € £ % min h s kg lb g oz km mi m ft l ml gal cm in kcal bpm reps pages steps °C °F"
+       },
+       "min": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "max": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      }
+     },
+     "description": "the first text field is the entry's title"
+    },
+    "seed": {
+     "type": "array",
+     "maxItems": 4,
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "description": "2-3 sample rows; one string per field, in field order"
+    }
+   }
+  },
+  {
+   "title": "health",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "family",
+    "id",
+    "name",
+    "icon",
+    "color",
+    "category",
+    "desc",
+    "item",
+    "items",
+    "kind",
+    "fields",
+    "seed"
+   ],
+   "properties": {
+    "family": {
+     "const": "health"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+     "description": "kebab-case id"
+    },
+    "name": {
+     "type": "string",
+     "description": "short app name"
+    },
+    "icon": {
+     "type": "string",
+     "description": "a Material Design Icons name"
+    },
+    "color": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "category": {
+     "type": "string"
+    },
+    "desc": {
+     "type": "string",
+     "description": "one line"
+    },
+    "item": {
+     "type": "string",
+     "description": "one entry, singular, lowercase"
+    },
+    "items": {
+     "type": "string",
+     "description": "many entries, plural, lowercase"
+    },
+    "kind": {
+     "enum": [
+      "list",
+      "counter",
+      "checklist",
+      "log"
+     ]
+    },
+    "fields": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 10,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "key",
+       "label",
+       "type",
+       "options",
+       "unit",
+       "min",
+       "max"
+      ],
+      "properties": {
+       "key": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*$",
+        "description": "camelCase data key; usual names: title, mins, date, notes, done, qty, cost, level"
+       },
+       "label": {
+        "type": "string"
+       },
+       "type": {
+        "enum": [
+         "text",
+         "longtext",
+         "number",
+         "choice",
+         "bool",
+         "date"
+        ]
+       },
+       "options": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "the choices when type is choice, else []"
+       },
+       "unit": {
+        "type": "string",
+        "description": "unit after a number, \"\" if none; usual: $ € £ % min h s kg lb g oz km mi m ft l ml gal cm in kcal bpm reps pages steps °C °F"
+       },
+       "min": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "max": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      },
+      "description": "Often useful: date, notes."
+     },
+     "description": "the first text field is the entry's title"
+    },
+    "seed": {
+     "type": "array",
+     "maxItems": 4,
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "description": "2-3 sample rows; one string per field, in field order"
+    }
+   }
+  },
+  {
+   "title": "home",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "family",
+    "id",
+    "name",
+    "icon",
+    "color",
+    "category",
+    "desc",
+    "item",
+    "items",
+    "kind",
+    "fields",
+    "seed"
+   ],
+   "properties": {
+    "family": {
+     "const": "home"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+     "description": "kebab-case id"
+    },
+    "name": {
+     "type": "string",
+     "description": "short app name"
+    },
+    "icon": {
+     "type": "string",
+     "description": "a Material Design Icons name"
+    },
+    "color": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "category": {
+     "type": "string"
+    },
+    "desc": {
+     "type": "string",
+     "description": "one line"
+    },
+    "item": {
+     "type": "string",
+     "description": "one entry, singular, lowercase"
+    },
+    "items": {
+     "type": "string",
+     "description": "many entries, plural, lowercase"
+    },
+    "kind": {
+     "enum": [
+      "list",
+      "counter",
+      "checklist",
+      "log"
+     ]
+    },
+    "fields": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 10,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "key",
+       "label",
+       "type",
+       "options",
+       "unit",
+       "min",
+       "max"
+      ],
+      "properties": {
+       "key": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*$",
+        "description": "camelCase data key; usual names: title, mins, date, notes, done, qty, cost, level"
+       },
+       "label": {
+        "type": "string"
+       },
+       "type": {
+        "enum": [
+         "text",
+         "longtext",
+         "number",
+         "choice",
+         "bool",
+         "date"
+        ]
+       },
+       "options": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "the choices when type is choice, else []"
+       },
+       "unit": {
+        "type": "string",
+        "description": "unit after a number, \"\" if none; usual: $ € £ % min h s kg lb g oz km mi m ft l ml gal cm in kcal bpm reps pages steps °C °F"
+       },
+       "min": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "max": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      }
+     },
+     "description": "the first text field is the entry's title"
+    },
+    "seed": {
+     "type": "array",
+     "maxItems": 4,
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "description": "2-3 sample rows; one string per field, in field order"
+    }
+   }
+  },
+  {
+   "title": "inventory",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "family",
+    "id",
+    "name",
+    "icon",
+    "color",
+    "category",
+    "desc",
+    "item",
+    "items",
+    "kind",
+    "fields",
+    "seed"
+   ],
+   "properties": {
+    "family": {
+     "const": "inventory"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+     "description": "kebab-case id"
+    },
+    "name": {
+     "type": "string",
+     "description": "short app name"
+    },
+    "icon": {
+     "type": "string",
+     "description": "a Material Design Icons name"
+    },
+    "color": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "category": {
+     "type": "string"
+    },
+    "desc": {
+     "type": "string",
+     "description": "one line"
+    },
+    "item": {
+     "type": "string",
+     "description": "one entry, singular, lowercase"
+    },
+    "items": {
+     "type": "string",
+     "description": "many entries, plural, lowercase"
+    },
+    "kind": {
+     "enum": [
+      "list",
+      "counter",
+      "checklist",
+      "log"
+     ]
+    },
+    "fields": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 10,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "key",
+       "label",
+       "type",
+       "options",
+       "unit",
+       "min",
+       "max"
+      ],
+      "properties": {
+       "key": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*$",
+        "description": "camelCase data key; usual names: title, mins, date, notes, done, qty, cost, level"
+       },
+       "label": {
+        "type": "string"
+       },
+       "type": {
+        "enum": [
+         "text",
+         "longtext",
+         "number",
+         "choice",
+         "bool",
+         "date"
+        ]
+       },
+       "options": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "the choices when type is choice, else []"
+       },
+       "unit": {
+        "type": "string",
+        "description": "unit after a number, \"\" if none; usual: $ € £ % min h s kg lb g oz km mi m ft l ml gal cm in kcal bpm reps pages steps °C °F"
+       },
+       "min": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "max": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      },
+      "description": "Often useful: location, notes."
+     },
+     "description": "the first text field is the entry's title"
+    },
+    "seed": {
+     "type": "array",
+     "maxItems": 4,
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "description": "2-3 sample rows; one string per field, in field order"
+    }
+   }
+  },
+  {
+   "title": "learning",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "family",
+    "id",
+    "name",
+    "icon",
+    "color",
+    "category",
+    "desc",
+    "item",
+    "items",
+    "kind",
+    "fields",
+    "seed"
+   ],
+   "properties": {
+    "family": {
+     "const": "learning"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+     "description": "kebab-case id"
+    },
+    "name": {
+     "type": "string",
+     "description": "short app name"
+    },
+    "icon": {
+     "type": "string",
+     "description": "a Material Design Icons name"
+    },
+    "color": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "category": {
+     "type": "string"
+    },
+    "desc": {
+     "type": "string",
+     "description": "one line"
+    },
+    "item": {
+     "type": "string",
+     "description": "one entry, singular, lowercase"
+    },
+    "items": {
+     "type": "string",
+     "description": "many entries, plural, lowercase"
+    },
+    "kind": {
+     "enum": [
+      "list",
+      "counter",
+      "checklist",
+      "log"
+     ]
+    },
+    "fields": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 10,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "key",
+       "label",
+       "type",
+       "options",
+       "unit",
+       "min",
+       "max"
+      ],
+      "properties": {
+       "key": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*$",
+        "description": "camelCase data key; usual names: title, mins, date, notes, done, qty, cost, level"
+       },
+       "label": {
+        "type": "string"
+       },
+       "type": {
+        "enum": [
+         "text",
+         "longtext",
+         "number",
+         "choice",
+         "bool",
+         "date"
+        ]
+       },
+       "options": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "the choices when type is choice, else []"
+       },
+       "unit": {
+        "type": "string",
+        "description": "unit after a number, \"\" if none; usual: $ € £ % min h s kg lb g oz km mi m ft l ml gal cm in kcal bpm reps pages steps °C °F"
+       },
+       "min": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "max": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      }
+     },
+     "description": "the first text field is the entry's title"
+    },
+    "seed": {
+     "type": "array",
+     "maxItems": 4,
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "description": "2-3 sample rows; one string per field, in field order"
+    }
+   }
+  },
+  {
+   "title": "money",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "family",
+    "id",
+    "name",
+    "icon",
+    "color",
+    "category",
+    "desc",
+    "item",
+    "items",
+    "kind",
+    "fields",
+    "seed"
+   ],
+   "properties": {
+    "family": {
+     "const": "money"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+     "description": "kebab-case id"
+    },
+    "name": {
+     "type": "string",
+     "description": "short app name"
+    },
+    "icon": {
+     "type": "string",
+     "description": "a Material Design Icons name"
+    },
+    "color": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "category": {
+     "type": "string"
+    },
+    "desc": {
+     "type": "string",
+     "description": "one line"
+    },
+    "item": {
+     "type": "string",
+     "description": "one entry, singular, lowercase"
+    },
+    "items": {
+     "type": "string",
+     "description": "many entries, plural, lowercase"
+    },
+    "kind": {
+     "enum": [
+      "list",
+      "counter",
+      "checklist",
+      "log"
+     ]
+    },
+    "fields": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 10,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "key",
+       "label",
+       "type",
+       "options",
+       "unit",
+       "min",
+       "max"
+      ],
+      "properties": {
+       "key": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*$",
+        "description": "camelCase data key; usual names: title, mins, date, notes, done, qty, cost, level"
+       },
+       "label": {
+        "type": "string"
+       },
+       "type": {
+        "enum": [
+         "text",
+         "longtext",
+         "number",
+         "choice",
+         "bool",
+         "date"
+        ]
+       },
+       "options": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "the choices when type is choice, else []"
+       },
+       "unit": {
+        "type": "string",
+        "description": "unit after a number, \"\" if none; usual: $ € £ % min h s kg lb g oz km mi m ft l ml gal cm in kcal bpm reps pages steps °C °F"
+       },
+       "min": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "max": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      },
+      "description": "the money family needs: amount (number). Often useful: date, category."
+     },
+     "description": "the first text field is the entry's title"
+    },
+    "seed": {
+     "type": "array",
+     "maxItems": 4,
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "description": "2-3 sample rows; one string per field, in field order"
+    }
+   }
+  },
+  {
+   "title": "notes",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "family",
+    "id",
+    "name",
+    "icon",
+    "color",
+    "category",
+    "desc",
+    "item",
+    "items",
+    "kind",
+    "fields",
+    "seed"
+   ],
+   "properties": {
+    "family": {
+     "const": "notes"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+     "description": "kebab-case id"
+    },
+    "name": {
+     "type": "string",
+     "description": "short app name"
+    },
+    "icon": {
+     "type": "string",
+     "description": "a Material Design Icons name"
+    },
+    "color": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "category": {
+     "type": "string"
+    },
+    "desc": {
+     "type": "string",
+     "description": "one line"
+    },
+    "item": {
+     "type": "string",
+     "description": "one entry, singular, lowercase"
+    },
+    "items": {
+     "type": "string",
+     "description": "many entries, plural, lowercase"
+    },
+    "kind": {
+     "enum": [
+      "list",
+      "counter",
+      "checklist",
+      "log"
+     ]
+    },
+    "fields": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 10,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "key",
+       "label",
+       "type",
+       "options",
+       "unit",
+       "min",
+       "max"
+      ],
+      "properties": {
+       "key": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*$",
+        "description": "camelCase data key; usual names: title, mins, date, notes, done, qty, cost, level"
+       },
+       "label": {
+        "type": "string"
+       },
+       "type": {
+        "enum": [
+         "text",
+         "longtext",
+         "number",
+         "choice",
+         "bool",
+         "date"
+        ]
+       },
+       "options": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "the choices when type is choice, else []"
+       },
+       "unit": {
+        "type": "string",
+        "description": "unit after a number, \"\" if none; usual: $ € £ % min h s kg lb g oz km mi m ft l ml gal cm in kcal bpm reps pages steps °C °F"
+       },
+       "min": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "max": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      }
+     },
+     "description": "the first text field is the entry's title"
+    },
+    "seed": {
+     "type": "array",
+     "maxItems": 4,
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "description": "2-3 sample rows; one string per field, in field order"
+    }
+   }
+  },
+  {
+   "title": "people",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "family",
+    "id",
+    "name",
+    "icon",
+    "color",
+    "category",
+    "desc",
+    "item",
+    "items",
+    "kind",
+    "fields",
+    "seed"
+   ],
+   "properties": {
+    "family": {
+     "const": "people"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+     "description": "kebab-case id"
+    },
+    "name": {
+     "type": "string",
+     "description": "short app name"
+    },
+    "icon": {
+     "type": "string",
+     "description": "a Material Design Icons name"
+    },
+    "color": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "category": {
+     "type": "string"
+    },
+    "desc": {
+     "type": "string",
+     "description": "one line"
+    },
+    "item": {
+     "type": "string",
+     "description": "one entry, singular, lowercase"
+    },
+    "items": {
+     "type": "string",
+     "description": "many entries, plural, lowercase"
+    },
+    "kind": {
+     "enum": [
+      "list",
+      "counter",
+      "checklist",
+      "log"
+     ]
+    },
+    "fields": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 10,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "key",
+       "label",
+       "type",
+       "options",
+       "unit",
+       "min",
+       "max"
+      ],
+      "properties": {
+       "key": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*$",
+        "description": "camelCase data key; usual names: title, mins, date, notes, done, qty, cost, level"
+       },
+       "label": {
+        "type": "string"
+       },
+       "type": {
+        "enum": [
+         "text",
+         "longtext",
+         "number",
+         "choice",
+         "bool",
+         "date"
+        ]
+       },
+       "options": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "the choices when type is choice, else []"
+       },
+       "unit": {
+        "type": "string",
+        "description": "unit after a number, \"\" if none; usual: $ € £ % min h s kg lb g oz km mi m ft l ml gal cm in kcal bpm reps pages steps °C °F"
+       },
+       "min": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "max": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      }
+     },
+     "description": "the first text field is the entry's title"
+    },
+    "seed": {
+     "type": "array",
+     "maxItems": 4,
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "description": "2-3 sample rows; one string per field, in field order"
+    }
+   }
+  },
+  {
+   "title": "play",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "family",
+    "id",
+    "name",
+    "icon",
+    "color",
+    "category",
+    "desc",
+    "item",
+    "items",
+    "kind",
+    "fields",
+    "seed"
+   ],
+   "properties": {
+    "family": {
+     "const": "play"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+     "description": "kebab-case id"
+    },
+    "name": {
+     "type": "string",
+     "description": "short app name"
+    },
+    "icon": {
+     "type": "string",
+     "description": "a Material Design Icons name"
+    },
+    "color": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "category": {
+     "type": "string"
+    },
+    "desc": {
+     "type": "string",
+     "description": "one line"
+    },
+    "item": {
+     "type": "string",
+     "description": "one entry, singular, lowercase"
+    },
+    "items": {
+     "type": "string",
+     "description": "many entries, plural, lowercase"
+    },
+    "kind": {
+     "enum": [
+      "list",
+      "counter",
+      "checklist",
+      "log"
+     ]
+    },
+    "fields": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 10,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "key",
+       "label",
+       "type",
+       "options",
+       "unit",
+       "min",
+       "max"
+      ],
+      "properties": {
+       "key": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*$",
+        "description": "camelCase data key; usual names: title, mins, date, notes, done, qty, cost, level"
+       },
+       "label": {
+        "type": "string"
+       },
+       "type": {
+        "enum": [
+         "text",
+         "longtext",
+         "number",
+         "choice",
+         "bool",
+         "date"
+        ]
+       },
+       "options": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "the choices when type is choice, else []"
+       },
+       "unit": {
+        "type": "string",
+        "description": "unit after a number, \"\" if none; usual: $ € £ % min h s kg lb g oz km mi m ft l ml gal cm in kcal bpm reps pages steps °C °F"
+       },
+       "min": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "max": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      }
+     },
+     "description": "the first text field is the entry's title"
+    },
+    "seed": {
+     "type": "array",
+     "maxItems": 4,
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "description": "2-3 sample rows; one string per field, in field order"
+    }
+   }
+  },
+  {
+   "title": "rooms",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "family",
+    "id",
+    "name",
+    "icon",
+    "color",
+    "category",
+    "desc",
+    "item",
+    "items",
+    "kind",
+    "fields",
+    "seed"
+   ],
+   "properties": {
+    "family": {
+     "const": "rooms"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+     "description": "kebab-case id"
+    },
+    "name": {
+     "type": "string",
+     "description": "short app name"
+    },
+    "icon": {
+     "type": "string",
+     "description": "a Material Design Icons name"
+    },
+    "color": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "category": {
+     "type": "string"
+    },
+    "desc": {
+     "type": "string",
+     "description": "one line"
+    },
+    "item": {
+     "type": "string",
+     "description": "one entry, singular, lowercase"
+    },
+    "items": {
+     "type": "string",
+     "description": "many entries, plural, lowercase"
+    },
+    "kind": {
+     "enum": [
+      "list",
+      "counter",
+      "checklist",
+      "log"
+     ]
+    },
+    "fields": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 10,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "key",
+       "label",
+       "type",
+       "options",
+       "unit",
+       "min",
+       "max"
+      ],
+      "properties": {
+       "key": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*$",
+        "description": "camelCase data key; usual names: title, mins, date, notes, done, qty, cost, level"
+       },
+       "label": {
+        "type": "string"
+       },
+       "type": {
+        "enum": [
+         "text",
+         "longtext",
+         "number",
+         "choice",
+         "bool",
+         "date"
+        ]
+       },
+       "options": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "the choices when type is choice, else []"
+       },
+       "unit": {
+        "type": "string",
+        "description": "unit after a number, \"\" if none; usual: $ € £ % min h s kg lb g oz km mi m ft l ml gal cm in kcal bpm reps pages steps °C °F"
+       },
+       "min": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "max": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      }
+     },
+     "description": "the first text field is the entry's title"
+    },
+    "seed": {
+     "type": "array",
+     "maxItems": 4,
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "description": "2-3 sample rows; one string per field, in field order"
+    }
+   }
+  },
+  {
+   "title": "scene",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "family",
+    "id",
+    "name",
+    "icon",
+    "color",
+    "category",
+    "desc",
+    "item",
+    "items",
+    "kind",
+    "fields",
+    "seed"
+   ],
+   "properties": {
+    "family": {
+     "const": "scene"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+     "description": "kebab-case id"
+    },
+    "name": {
+     "type": "string",
+     "description": "short app name"
+    },
+    "icon": {
+     "type": "string",
+     "description": "a Material Design Icons name"
+    },
+    "color": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "category": {
+     "type": "string"
+    },
+    "desc": {
+     "type": "string",
+     "description": "one line"
+    },
+    "item": {
+     "type": "string",
+     "description": "one entry, singular, lowercase"
+    },
+    "items": {
+     "type": "string",
+     "description": "many entries, plural, lowercase"
+    },
+    "kind": {
+     "enum": [
+      "list",
+      "counter",
+      "checklist",
+      "log"
+     ]
+    },
+    "fields": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 10,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "key",
+       "label",
+       "type",
+       "options",
+       "unit",
+       "min",
+       "max"
+      ],
+      "properties": {
+       "key": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*$",
+        "description": "camelCase data key; usual names: title, mins, date, notes, done, qty, cost, level"
+       },
+       "label": {
+        "type": "string"
+       },
+       "type": {
+        "enum": [
+         "text",
+         "longtext",
+         "number",
+         "choice",
+         "bool",
+         "date"
+        ]
+       },
+       "options": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "the choices when type is choice, else []"
+       },
+       "unit": {
+        "type": "string",
+        "description": "unit after a number, \"\" if none; usual: $ € £ % min h s kg lb g oz km mi m ft l ml gal cm in kcal bpm reps pages steps °C °F"
+       },
+       "min": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "max": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      }
+     },
+     "description": "the first text field is the entry's title"
+    },
+    "seed": {
+     "type": "array",
+     "maxItems": 4,
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "description": "2-3 sample rows; one string per field, in field order"
+    }
+   }
+  },
+  {
+   "title": "shop",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "family",
+    "id",
+    "name",
+    "icon",
+    "color",
+    "category",
+    "desc",
+    "item",
+    "items",
+    "kind",
+    "fields",
+    "seed"
+   ],
+   "properties": {
+    "family": {
+     "const": "shop"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+     "description": "kebab-case id"
+    },
+    "name": {
+     "type": "string",
+     "description": "short app name"
+    },
+    "icon": {
+     "type": "string",
+     "description": "a Material Design Icons name"
+    },
+    "color": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "category": {
+     "type": "string"
+    },
+    "desc": {
+     "type": "string",
+     "description": "one line"
+    },
+    "item": {
+     "type": "string",
+     "description": "one entry, singular, lowercase"
+    },
+    "items": {
+     "type": "string",
+     "description": "many entries, plural, lowercase"
+    },
+    "kind": {
+     "enum": [
+      "list",
+      "counter",
+      "checklist",
+      "log"
+     ]
+    },
+    "fields": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 10,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "key",
+       "label",
+       "type",
+       "options",
+       "unit",
+       "min",
+       "max"
+      ],
+      "properties": {
+       "key": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*$",
+        "description": "camelCase data key; usual names: title, mins, date, notes, done, qty, cost, level"
+       },
+       "label": {
+        "type": "string"
+       },
+       "type": {
+        "enum": [
+         "text",
+         "longtext",
+         "number",
+         "choice",
+         "bool",
+         "date"
+        ]
+       },
+       "options": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "the choices when type is choice, else []"
+       },
+       "unit": {
+        "type": "string",
+        "description": "unit after a number, \"\" if none; usual: $ € £ % min h s kg lb g oz km mi m ft l ml gal cm in kcal bpm reps pages steps °C °F"
+       },
+       "min": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "max": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      }
+     },
+     "description": "the first text field is the entry's title"
+    },
+    "seed": {
+     "type": "array",
+     "maxItems": 4,
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "description": "2-3 sample rows; one string per field, in field order"
+    }
+   }
+  },
+  {
+   "title": "studio",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "family",
+    "id",
+    "name",
+    "icon",
+    "color",
+    "category",
+    "desc",
+    "item",
+    "items",
+    "kind",
+    "fields",
+    "seed"
+   ],
+   "properties": {
+    "family": {
+     "const": "studio"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+     "description": "kebab-case id"
+    },
+    "name": {
+     "type": "string",
+     "description": "short app name"
+    },
+    "icon": {
+     "type": "string",
+     "description": "a Material Design Icons name"
+    },
+    "color": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "category": {
+     "type": "string"
+    },
+    "desc": {
+     "type": "string",
+     "description": "one line"
+    },
+    "item": {
+     "type": "string",
+     "description": "one entry, singular, lowercase"
+    },
+    "items": {
+     "type": "string",
+     "description": "many entries, plural, lowercase"
+    },
+    "kind": {
+     "enum": [
+      "list",
+      "counter",
+      "checklist",
+      "log"
+     ]
+    },
+    "fields": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 10,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "key",
+       "label",
+       "type",
+       "options",
+       "unit",
+       "min",
+       "max"
+      ],
+      "properties": {
+       "key": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*$",
+        "description": "camelCase data key; usual names: title, mins, date, notes, done, qty, cost, level"
+       },
+       "label": {
+        "type": "string"
+       },
+       "type": {
+        "enum": [
+         "text",
+         "longtext",
+         "number",
+         "choice",
+         "bool",
+         "date"
+        ]
+       },
+       "options": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "the choices when type is choice, else []"
+       },
+       "unit": {
+        "type": "string",
+        "description": "unit after a number, \"\" if none; usual: $ € £ % min h s kg lb g oz km mi m ft l ml gal cm in kcal bpm reps pages steps °C °F"
+       },
+       "min": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "max": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      }
+     },
+     "description": "the first text field is the entry's title"
+    },
+    "seed": {
+     "type": "array",
+     "maxItems": 4,
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "description": "2-3 sample rows; one string per field, in field order"
+    }
+   }
+  },
+  {
+   "title": "tasks",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "family",
+    "id",
+    "name",
+    "icon",
+    "color",
+    "category",
+    "desc",
+    "item",
+    "items",
+    "kind",
+    "fields",
+    "seed"
+   ],
+   "properties": {
+    "family": {
+     "const": "tasks"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+     "description": "kebab-case id"
+    },
+    "name": {
+     "type": "string",
+     "description": "short app name"
+    },
+    "icon": {
+     "type": "string",
+     "description": "a Material Design Icons name"
+    },
+    "color": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "category": {
+     "type": "string"
+    },
+    "desc": {
+     "type": "string",
+     "description": "one line"
+    },
+    "item": {
+     "type": "string",
+     "description": "one entry, singular, lowercase"
+    },
+    "items": {
+     "type": "string",
+     "description": "many entries, plural, lowercase"
+    },
+    "kind": {
+     "enum": [
+      "list",
+      "counter",
+      "checklist",
+      "log"
+     ]
+    },
+    "fields": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 10,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "key",
+       "label",
+       "type",
+       "options",
+       "unit",
+       "min",
+       "max"
+      ],
+      "properties": {
+       "key": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*$",
+        "description": "camelCase data key; usual names: title, mins, date, notes, done, qty, cost, level"
+       },
+       "label": {
+        "type": "string"
+       },
+       "type": {
+        "enum": [
+         "text",
+         "longtext",
+         "number",
+         "choice",
+         "bool",
+         "date"
+        ]
+       },
+       "options": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "the choices when type is choice, else []"
+       },
+       "unit": {
+        "type": "string",
+        "description": "unit after a number, \"\" if none; usual: $ € £ % min h s kg lb g oz km mi m ft l ml gal cm in kcal bpm reps pages steps °C °F"
+       },
+       "min": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "max": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      },
+      "description": "Often useful: due, done, notes."
+     },
+     "description": "the first text field is the entry's title"
+    },
+    "seed": {
+     "type": "array",
+     "maxItems": 4,
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "description": "2-3 sample rows; one string per field, in field order"
+    }
+   }
+  },
+  {
+   "title": "work",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "family",
+    "id",
+    "name",
+    "icon",
+    "color",
+    "category",
+    "desc",
+    "item",
+    "items",
+    "kind",
+    "fields",
+    "seed"
+   ],
+   "properties": {
+    "family": {
+     "const": "work"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+     "description": "kebab-case id"
+    },
+    "name": {
+     "type": "string",
+     "description": "short app name"
+    },
+    "icon": {
+     "type": "string",
+     "description": "a Material Design Icons name"
+    },
+    "color": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "category": {
+     "type": "string"
+    },
+    "desc": {
+     "type": "string",
+     "description": "one line"
+    },
+    "item": {
+     "type": "string",
+     "description": "one entry, singular, lowercase"
+    },
+    "items": {
+     "type": "string",
+     "description": "many entries, plural, lowercase"
+    },
+    "kind": {
+     "enum": [
+      "list",
+      "counter",
+      "checklist",
+      "log"
+     ]
+    },
+    "fields": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 10,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "key",
+       "label",
+       "type",
+       "options",
+       "unit",
+       "min",
+       "max"
+      ],
+      "properties": {
+       "key": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*$",
+        "description": "camelCase data key; usual names: title, mins, date, notes, done, qty, cost, level"
+       },
+       "label": {
+        "type": "string"
+       },
+       "type": {
+        "enum": [
+         "text",
+         "longtext",
+         "number",
+         "choice",
+         "bool",
+         "date"
+        ]
+       },
+       "options": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "the choices when type is choice, else []"
+       },
+       "unit": {
+        "type": "string",
+        "description": "unit after a number, \"\" if none; usual: $ € £ % min h s kg lb g oz km mi m ft l ml gal cm in kcal bpm reps pages steps °C °F"
+       },
+       "min": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "max": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      }
+     },
+     "description": "the first text field is the entry's title"
+    },
+    "seed": {
+     "type": "array",
+     "maxItems": 4,
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "description": "2-3 sample rows; one string per field, in field order"
+    }
+   }
+  },
+  {
+   "title": "world",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "family",
+    "id",
+    "name",
+    "icon",
+    "color",
+    "category",
+    "desc",
+    "item",
+    "items",
+    "kind",
+    "fields",
+    "seed"
+   ],
+   "properties": {
+    "family": {
+     "const": "world"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+     "description": "kebab-case id"
+    },
+    "name": {
+     "type": "string",
+     "description": "short app name"
+    },
+    "icon": {
+     "type": "string",
+     "description": "a Material Design Icons name"
+    },
+    "color": {
+     "type": "string",
+     "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "category": {
+     "type": "string"
+    },
+    "desc": {
+     "type": "string",
+     "description": "one line"
+    },
+    "item": {
+     "type": "string",
+     "description": "one entry, singular, lowercase"
+    },
+    "items": {
+     "type": "string",
+     "description": "many entries, plural, lowercase"
+    },
+    "kind": {
+     "enum": [
+      "list",
+      "counter",
+      "checklist",
+      "log"
+     ]
+    },
+    "fields": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 10,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "key",
+       "label",
+       "type",
+       "options",
+       "unit",
+       "min",
+       "max"
+      ],
+      "properties": {
+       "key": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*$",
+        "description": "camelCase data key; usual names: title, mins, date, notes, done, qty, cost, level"
+       },
+       "label": {
+        "type": "string"
+       },
+       "type": {
+        "enum": [
+         "text",
+         "longtext",
+         "number",
+         "choice",
+         "bool",
+         "date"
+        ]
+       },
+       "options": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "the choices when type is choice, else []"
+       },
+       "unit": {
+        "type": "string",
+        "description": "unit after a number, \"\" if none; usual: $ € £ % min h s kg lb g oz km mi m ft l ml gal cm in kcal bpm reps pages steps °C °F"
+       },
+       "min": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "max": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      }
+     },
+     "description": "the first text field is the entry's title"
+    },
+    "seed": {
+     "type": "array",
+     "maxItems": 4,
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "description": "2-3 sample rows; one string per field, in field order"
+    }
+   }
+  }
+ ]
+}

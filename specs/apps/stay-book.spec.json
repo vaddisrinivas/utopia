@@ -1,0 +1,581 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "stay-book",
+  "name": "Stay Book",
+  "icon": "bed-outline",
+  "color": "#3e6fb0",
+  "category": "Travel",
+  "desc": "Hotel stays with dates and confirmation codes.",
+  "item": "stay",
+  "items": "stays",
+  "fields": [
+   {
+    "key": "name",
+    "label": "Name",
+    "type": "text"
+   },
+   {
+    "key": "in",
+    "label": "In",
+    "type": "date"
+   },
+   {
+    "key": "nights",
+    "label": "Nights",
+    "type": "number"
+   },
+   {
+    "key": "conf",
+    "label": "Conf",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "name": "Harbor Inn",
+    "in": "2026-12-14",
+    "nights": 4,
+    "conf": "HB8842"
+   },
+   {
+    "id": "s2",
+    "name": "City Loft",
+    "in": "2026-12-18",
+    "nights": 3,
+    "conf": "CL1920"
+   },
+   {
+    "id": "s3",
+    "name": "Mountain Lodge",
+    "in": "2026-12-30",
+    "nights": 2,
+    "conf": "ML5503"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "in",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/stays"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   },
+   "/view/trend": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/stays"
+     },
+     "date": "in",
+     "days": 14
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "scan": [
+    {
+     "native": "scan",
+     "into": "/draft/code"
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "native": "fetch",
+     "args": {
+      "url": {
+       "@call": "formatString",
+       "args": {
+        "value": "https://openlibrary.org/isbn/${/draft/code}.json"
+       }
+      }
+     },
+     "into": "/ui/found"
+    },
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/name"
+          }
+         }
+        },
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/found/title"
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "set": "/draft/name",
+       "to": {
+        "@path": "/ui/found/title"
+       }
+      },
+      {
+       "toast": {
+        "@call": "formatString",
+        "args": {
+         "value": "Found ${/ui/found/title}"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "look": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/code"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Scan a code first"
+      }
+     ],
+     "else": [
+      {
+       "native": "openUrl",
+       "args": {
+        "@call": "formatString",
+        "args": {
+         "value": "https://www.google.com/search?q=${/$event/code}"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🏨 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Hotel is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/stays",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "in": {
+           "@path": "/draft/in"
+          },
+          "nights": {
+           "@path": "/draft/nights"
+          },
+          "conf": {
+           "@path": "/draft/conf"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "code": {
+           "@path": "/draft/code"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/stays",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "in": {
+           "@path": "/draft/in"
+          },
+          "nights": {
+           "@path": "/draft/nights"
+          },
+          "conf": {
+           "@path": "/draft/conf"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "code": {
+           "@path": "/draft/code"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/in"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🏨 ${/draft/name}"
+           }
+          },
+          "body": "Stay Book reminder",
+          "at": {
+           "@path": "/draft/in"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Stay saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🏨 Stay Book\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/in",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_scan",
+     "component": "Button",
+     "child": "f_scan_t",
+     "action": {
+      "event": {
+       "name": "scan"
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_scan_t",
+     "component": "Text",
+     "text": "🔳 Scan barcode / QR"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_scan",
+     "component": "Button",
+     "child": "f_scan_t",
+     "action": {
+      "event": {
+       "name": "scan"
+      }
+     }
+    },
+    {
+     "id": "f_look",
+     "component": "Button",
+     "child": "f_look_t",
+     "action": {
+      "event": {
+       "name": "look",
+       "context": {
+        "code": {
+         "@path": "/draft/code"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/name"
+        },
+        "at": {
+         "@path": "/draft/in"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_scan_t",
+     "component": "Text",
+     "text": "🔳 Scan barcode / QR"
+    },
+    {
+     "id": "f_look_t",
+     "component": "Text",
+     "text": "🔎 Look up code"
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ]
+  },
+  "top": {
+   "hosts": [
+    "openlibrary.org"
+   ],
+   "accepts": {
+    "stays": {
+     "text": "name",
+     "date": "in"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "77f68f1c0395f20e"
+   }
+  },
+  "permissions": [
+   "camera",
+   "web",
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "name": "",
+    "in": "",
+    "nights": 0,
+    "conf": "",
+    "photo": "",
+    "remind": false,
+    "code": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "in"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

@@ -1,9 +1,9 @@
 import { check, lint, type UtopiaPackage } from "../../../packages/runtime/package";
-import { SYSTEM, extractJson, repairPrompt, userPrompt } from "../../../packages/ai/prompt";
+import { extractJson, repairPrompt, userPrompt } from "../../../packages/ai/extract";
 
 import { w } from "../strings/localize";
 /** Everything the AI path would send, as one block to paste into any chatbot. */
-export const promptText = (idea: string, base?: UtopiaPackage) => `${SYSTEM}\n\n---\n\n${userPrompt(idea.trim(), base)}`;
+export const promptText = async (idea: string, base?: UtopiaPackage) => `${(await import("../../../packages/ai/prompt")).SYSTEM}\n\n---\n\n${userPrompt(idea.trim(), base)}`;
 
 export type Parsed = { pkg?: UtopiaPackage; errors: string[]; warnings: string[]; message?: string };
 

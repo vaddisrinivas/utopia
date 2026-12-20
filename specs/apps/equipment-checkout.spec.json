@@ -1,0 +1,412 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "equipment-checkout",
+  "name": "Equipment",
+  "icon": "hockey-sticks",
+  "color": "#5c6bc0",
+  "category": "Fitness",
+  "desc": "Track team gear lent to players.",
+  "item": "item",
+  "items": "items",
+  "fields": [
+   {
+    "key": "gear",
+    "label": "Gear",
+    "type": "text"
+   },
+   {
+    "key": "who",
+    "label": "Who",
+    "type": "text"
+   },
+   {
+    "key": "out",
+    "label": "Out",
+    "type": "date"
+   },
+   {
+    "key": "back",
+    "label": "Back",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "gear": "Helmet L",
+    "who": "Tim",
+    "out": "2026-11-03",
+    "back": false
+   },
+   {
+    "id": "s2",
+    "gear": "Shin guards",
+    "who": "Uma",
+    "out": "2026-11-03",
+    "back": true
+   },
+   {
+    "id": "s3",
+    "gear": "Goalie gloves",
+    "who": "Vic",
+    "out": "2026-11-10",
+    "back": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "out",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/items"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🥍 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/gear"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Gear is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/items",
+         "top": true,
+         "item": {
+          "gear": {
+           "@path": "/draft/gear"
+          },
+          "who": {
+           "@path": "/draft/who"
+          },
+          "out": {
+           "@path": "/draft/out"
+          },
+          "back": {
+           "@path": "/draft/back"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/items",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "gear": {
+           "@path": "/draft/gear"
+          },
+          "who": {
+           "@path": "/draft/who"
+          },
+          "out": {
+           "@path": "/draft/out"
+          },
+          "back": {
+           "@path": "/draft/back"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/out"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🥍 ${/draft/gear}"
+           }
+          },
+          "body": "Equipment reminder",
+          "at": {
+           "@path": "/draft/out"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Item saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🥍 Equipment\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "gear"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/out",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/gear"
+        },
+        "at": {
+         "@path": "/draft/out"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "items": {
+     "text": "gear",
+     "date": "out"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "5c855c0421a8b264"
+   }
+  },
+  "permissions": [
+   "camera",
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "gear": "",
+    "who": "",
+    "out": "",
+    "back": false,
+    "photo": "",
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "out"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

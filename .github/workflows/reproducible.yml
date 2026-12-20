@@ -21,7 +21,7 @@ jobs:
         with: { node-version: 26, cache: npm }
       - run: npm ci
       - run: git fetch --depth 1 origin tools && TOOLS_REF=FETCH_HEAD npm run tools:dev
-      - run: npx expo export -p web --output-dir out
+      - run: npm run -s build:editor && npx expo export -p web --output-dir out
       - run: (cd out && find . -type f | sort | xargs sha256sum) > "hashes-$RUN.txt"
         env: { RUN: "${{ matrix.run }}" }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

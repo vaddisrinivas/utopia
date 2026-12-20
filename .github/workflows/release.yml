@@ -139,7 +139,7 @@ jobs:
       - name: This repo ships its tool pack (a fork without a tools branch may not)
         run: |
           test -f public/toolpack/index.json || [ "$GITHUB_REPOSITORY" != "$(jq -r .repo brand.json)" ] || { echo "::error::the tool pack is missing: no tool would load"; exit 1; }
-      - run: rm -rf public/catalog/.git public/catalog-games/.git && npx expo export -p web && node scripts/pwa.mjs && WEB=dist scripts/mac.sh
+      - run: rm -rf public/catalog/.git public/catalog-games/.git && npm run -s build:editor && npx expo export -p web && node scripts/pwa.mjs && WEB=dist scripts/mac.sh
       - run: scripts/scan-release.sh dist-mac/*.dmg && scripts/smoke-release.sh dmg dist-mac/*.dmg "${TAG#v}"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: mac, path: dist-mac/*.dmg, if-no-files-found: error }

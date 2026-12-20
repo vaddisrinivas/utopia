@@ -17,8 +17,9 @@ import { diag } from "../../../packages/sync/syncStatus";
 import { lang, langName, locale, t, type StringKey } from "../strings";
 import { now } from "./shared";
 import { w, word } from "../strings/localize";
-import app from "../../../apps/system/sections.utopia.json";
 import "./shared";
+import { lazyApp } from "./kit";
+const app = lazyApp("sections");
 
 let q = ""; // what is typed in the search field
 const n = (k: number, one: string, many: string) => w(k === 1 ? one : many, { n: k });
@@ -41,7 +42,7 @@ export const settingsGroups = () => {
 };
 provide("sections", "Settings in three levels: the groups (icon, heading, one line of state, where they open), the sections of the group named by ?group= and every section flat, narrowed to the typed line (whole words, accents and case ignored)", (p) => {
   const groups = settingsGroups();
-  return { groups: p?.group ? [] : groups.map(({ items: _, ...g }) => g), items: groups.find((g) => g.id === p?.group)?.items ?? [], flat: search(groups.flatMap((g) => g.items), q) };
+  return { groups: p?.group ? [] : groups.map(({ items: _, ...g }) => g), items: groups.find((g) => g.id === p?.group)?.items ?? [], logo: p?.group === "about" ? [{ url: `/brand/logo-write${theme.mode === "dark" ? "-dark" : ""}.svg` }] : [], flat: search(groups.flatMap((g) => g.items), q) };
 }, { reset: () => void (q = "") });
 ops("sections", { type: ["Set the line typed in the search field", "q:string", (a) => void (q = String(a.q ?? ""))] });
 export const sections = system("sections", app);

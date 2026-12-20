@@ -51,7 +51,24 @@
      "args": {}
     },
     "to": {
-     "@path": "/view/next/0/{{date}}"
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/view/next"
+        }
+       }
+      },
+      "then": {
+       "@call": "today",
+       "args": {}
+      },
+      "else": {
+       "@path": "/view/next/0/{{date}}"
+      }
+     }
     },
     "unit": "days"
    }

@@ -1,0 +1,398 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "studio",
+  "id": "tech-reading",
+  "name": "Tech Articles",
+  "icon": "newspaper",
+  "color": "#118ab2",
+  "category": "Hobbies",
+  "desc": "Articles and papers to read later.",
+  "item": "article",
+  "items": "articles",
+  "fields": [
+   {
+    "key": "title",
+    "label": "Title",
+    "type": "text"
+   },
+   {
+    "key": "topic",
+    "label": "Topic",
+    "type": "text"
+   },
+   {
+    "key": "takeaway",
+    "label": "Takeaway",
+    "type": "text"
+   },
+   {
+    "key": "read",
+    "label": "Read",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "title": "Attention paper recap",
+    "topic": "AI",
+    "takeaway": "Transformers use self-attention",
+    "read": true
+   },
+   {
+    "id": "s2",
+    "title": "HTTP/3 explained",
+    "topic": "Web",
+    "takeaway": "",
+    "read": false
+   },
+   {
+    "id": "s3",
+    "title": "Memory allocators",
+    "topic": "Systems",
+    "takeaway": "",
+    "read": false
+   }
+  ],
+  "omit": [
+   "lock",
+   "ai",
+   "remind",
+   "digest",
+   "bg"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/articles"
+     },
+     "field": "topic"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "title",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/articles"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "topic": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/takeaway",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/takeaway"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/takeaway"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/title"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Title is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/articles",
+         "top": true,
+         "item": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "topic": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/topic"
+            }
+           }
+          },
+          "takeaway": {
+           "@path": "/draft/takeaway"
+          },
+          "read": {
+           "@path": "/draft/read"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/articles",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "topic": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/topic"
+            }
+           }
+          },
+          "takeaway": {
+           "@path": "/draft/takeaway"
+          },
+          "read": {
+           "@path": "/draft/read"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Article saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "📰 Tech Articles\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "title"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate takeaway"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate takeaway"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "bc93d965f984cb8e"
+   }
+  },
+  "permissions": [
+   "camera"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf",
+   "add_by_voice",
+   "speak_add"
+  ],
+  "data": {
+   "draft": {
+    "title": "",
+    "topic": [
+     "AI"
+    ],
+    "takeaway": "",
+    "read": false,
+    "photo": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "title"
+    ],
+    "quick": "",
+    "said": "",
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

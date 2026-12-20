@@ -80,7 +80,7 @@ newer data kept: 2
     ChoicePicker#in_project label="Project" displayStyle="chips" value=["Website"] options=[{"label":"Website","value":"Website"},{"label":"App",…#582678dea0
     TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Ana"
     Slider#in_hours label="Estimate (hours)" min=0 max=40 steps=40 value=2
-    DateTimeInput#in_due label="Due" enableDate=true value=""
+    DateTimeInput#in_due label="Due" enableDate=true value="" quick=true
     CheckBox#in_cycle label="In cycle 3 (off: backlog)" value=true
     CheckBox#in_blocked label="⛔ Blocked (waiting on someone or something)" value=false
     Image#f_photo variant="mediumFeature" url="" description="Attached photo"
@@ -101,7 +101,7 @@ newer data kept: 2
     ChoicePicker#in_project label="Project" displayStyle="chips" value=["Website"] options=[{"label":"Website","value":"Website"},{"label":"App",…#582678dea0
     TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Ana"
     Slider#in_hours label="Estimate (hours)" min=0 max=40 steps=40 value=2
-    DateTimeInput#in_due label="Due" enableDate=true value=""
+    DateTimeInput#in_due label="Due" enableDate=true value="" quick=true
     CheckBox#in_cycle label="In cycle 3 (off: backlog)" value=true
     CheckBox#in_blocked label="⛔ Blocked (waiting on someone or something)" value=false
     Image#f_photo variant="mediumFeature" url="" description="Attached photo"

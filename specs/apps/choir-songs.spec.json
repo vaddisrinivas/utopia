@@ -1,0 +1,389 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "choir-songs",
+  "name": "Choir Setlist",
+  "icon": "music",
+  "color": "#b05a9a",
+  "category": "Hobbies",
+  "desc": "Songs for each choir or band performance.",
+  "item": "song",
+  "items": "songs",
+  "fields": [
+   {
+    "key": "song",
+    "label": "Song",
+    "type": "text"
+   },
+   {
+    "key": "part",
+    "label": "Part",
+    "type": "text"
+   },
+   {
+    "key": "learned",
+    "label": "Learned",
+    "type": "bool"
+   },
+   {
+    "key": "date",
+    "label": "Date",
+    "type": "date"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "song": "Silent Night",
+    "part": "All",
+    "learned": true,
+    "date": "2026-12-21"
+   },
+   {
+    "id": "s2",
+    "song": "Joy to the World",
+    "part": "All",
+    "learned": false,
+    "date": "2026-12-21"
+   },
+   {
+    "id": "s3",
+    "song": "O Holy Night",
+    "part": "Soprano",
+    "learned": false,
+    "date": "2026-12-24"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/songs"
+     },
+     "field": "part"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "date",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/songs"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "part": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🎶 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/song"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Song is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/songs",
+         "top": true,
+         "item": {
+          "song": {
+           "@path": "/draft/song"
+          },
+          "part": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/part"
+            }
+           }
+          },
+          "learned": {
+           "@path": "/draft/learned"
+          },
+          "date": {
+           "@path": "/draft/date"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/songs",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "song": {
+           "@path": "/draft/song"
+          },
+          "part": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/part"
+            }
+           }
+          },
+          "learned": {
+           "@path": "/draft/learned"
+          },
+          "date": {
+           "@path": "/draft/date"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/date"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🎶 ${/draft/song}"
+           }
+          },
+          "body": "Choir Setlist reminder",
+          "at": {
+           "@path": "/draft/date"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Song saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🎶 Choir Setlist\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "song"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/song"
+        },
+        "at": {
+         "@path": "/draft/date"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "songs": {
+     "text": "song",
+     "date": "date"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "09a0f5fcf01dbd63"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "song": "",
+    "part": [
+     "Soprano"
+    ],
+    "learned": false,
+    "date": "",
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "date"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

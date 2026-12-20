@@ -5,7 +5,7 @@
 // and a privileged capability (the default) runs only for a system app.
 // Lives in src/shell, not src/utopia: it is the shell's reach into the device (library, sync, storage); packages/runtime/capabilities.ts is the unrelated plugin manifest check.
 import { Platform } from "react-native";
-import { seeded, type Args, type Params, type Sys } from "./sys/kit";
+import { seeded, type Args, type Lazy, type Params, type Sys, type SysPkg } from "./sys/kit";
 import { strings } from "./strings";
 import type { JsonObject } from "../a2ui";
 
@@ -70,13 +70,16 @@ export function scope(declared: readonly string[], system: boolean) {
 }
 
 /** A system app on the registry: `id`'s own provider is its /$sys/<id>; its own ops (`<id>.<op>`) are its `ops`; `seed` is the first screen's starting data (read each time it opens). */
-export function system(id: string, app: { utopia: { capabilities?: string[] } }, seed?: () => JsonObject): Sys {
-  const declared = app.utopia.capabilities ?? [], sc = scope(declared, true), mine = () => declared.filter((n) => n.startsWith(`${id}.`) && REG.get(n)?.kind === "op");
+export function system(id: string, app: SysPkg | Lazy, seed?: () => JsonObject): Sys {
+  const pkg = () => ("get" in app ? app.get() : app), declared = () => ("get" in app ? app.caps : app.utopia.capabilities ?? []); // a lazy app's capabilities are known before its package loads
+  let sc: ReturnType<typeof scope> | undefined;
+  const scoped = () => (sc ??= scope(declared(), true)), mine = () => declared().filter((n) => n.startsWith(`${id}.`) && REG.get(n)?.kind === "op");
   return {
-    get app() { return seed ? seeded(app, seed()) : app; },
-    mount: sc.state, run: sc.run,
-    state: (p) => sc.state(p)[id],
-    get ops() { return Object.fromEntries(mine().map((n) => [n.slice(id.length + 1), (a: Args, p?: Params) => sc.run(n, a, p)])); },
-    warm: sc.warm, reset: sc.reset,
+    get app() { return seed ? seeded(pkg(), seed()) : pkg(); },
+    load: "get" in app ? app.load : undefined, ready: "get" in app ? app.ready : undefined,
+    mount: (p) => scoped().state(p), run: (n, a, p) => scoped().run(n, a, p),
+    state: (p) => scoped().state(p)[id],
+    get ops() { return Object.fromEntries(mine().map((n) => [n.slice(id.length + 1), (a: Args, p?: Params) => scoped().run(n, a, p)])); },
+    warm: (p) => scoped().warm(p), reset: (p) => scoped().reset(p),
   };
 }

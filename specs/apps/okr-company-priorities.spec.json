@@ -1,0 +1,276 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "okr-company-priorities",
+  "name": "Priority Stack",
+  "icon": "image-filter-hdr-outline",
+  "color": "#334155",
+  "category": "Work",
+  "desc": "Rank team priorities for the quarter.",
+  "item": "priority",
+  "items": "priorities",
+  "fields": [
+   {
+    "key": "title",
+    "label": "Title",
+    "type": "text"
+   },
+   {
+    "key": "owner",
+    "label": "Owner",
+    "type": "text"
+   },
+   {
+    "key": "rank",
+    "label": "Rank",
+    "type": "number"
+   },
+   {
+    "key": "status",
+    "label": "Status",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "title": "Launch v2",
+    "owner": "Ana",
+    "rank": 1,
+    "status": "On track"
+   },
+   {
+    "id": "s2",
+    "title": "Cut costs",
+    "owner": "Raj",
+    "rank": 2,
+    "status": "At risk"
+   },
+   {
+    "id": "s3",
+    "title": "Hire two",
+    "owner": "Mei",
+    "rank": 3,
+    "status": "On track"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/priorities"
+     },
+     "by": "status",
+     "field": "rank"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "title",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/priorities"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "status": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/title"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Priority is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/priorities",
+         "top": true,
+         "item": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "owner": {
+           "@path": "/draft/owner"
+          },
+          "rank": {
+           "@path": "/draft/rank"
+          },
+          "status": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/status"
+            }
+           }
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/priorities",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "owner": {
+           "@path": "/draft/owner"
+          },
+          "rank": {
+           "@path": "/draft/rank"
+          },
+          "status": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/status"
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Priority saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🏔️ Priority Stack\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "title"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "priorities": {
+     "text": "title"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "3621e27a5721329b"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "title": "",
+    "owner": "",
+    "rank": 1,
+    "status": [
+     "On track"
+    ]
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "title"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

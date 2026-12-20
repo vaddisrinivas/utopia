@@ -27,8 +27,7 @@ const head = (e: Event): Head | null => {
 };
 const hash = (b64s: string) => bytesToHex(sha256(new TextEncoder().encode(b64s))).slice(0, 32);
 
-/** "nostr", or "nostr:wss://a,wss://b" for your own relays. */
-export const isNostr = (relay: string) => relay === "nostr" || relay.startsWith("nostr:");
+export { isNostr } from "./nostrRoute";
 const relaysOf = (relay: string) => (relay.startsWith("nostr:") ? relay.slice(6).split(",").map((r) => r.trim()).filter(Boolean) : RELAYS);
 
 export function nostrIo(relay: string, s: { id: string; key: Uint8Array }, pool: Pool = (shared ??= new SimplePool()), wait = 1500): Io {

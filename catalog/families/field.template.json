@@ -1,0 +1,45 @@
+{
+ "family": "field",
+ "label": "field",
+ "vars": {
+  "fileFormat": "geojson",
+  "fileExt": "geojson"
+ },
+ "parts": [
+  "core",
+  "quick",
+  "badge",
+  "stats",
+  "person",
+  "photo",
+  "place",
+  "scan",
+  "voice",
+  "attach",
+  "files",
+  "pick",
+  "board",
+  "table",
+  "outline",
+  "vega",
+  "remind",
+  "bg",
+  "dictate",
+  "history",
+  "lock",
+  "share",
+  "glance",
+  "voiceadd",
+  "keys"
+ ],
+ "optIn": [
+  "photo",
+  "place",
+  "scan",
+  "voice",
+  "attach",
+  "files",
+  "pick",
+  "person"
+ ]
+}

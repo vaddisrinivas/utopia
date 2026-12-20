@@ -11,6 +11,17 @@ set -eu
 cd "$(dirname "$0")/.."
 OUT=dist-native/android
 
+# --dry-run: print what a build would do (no passwords, no Gradle) and exit 0; used to check signing inputs before a long build.
+if [ "${1:-}" = "--dry-run" ]; then
+  N=$(node -p "require('./brand.json').name")
+  echo "dry-run: keystore ${ANDROID_KEYSTORE:-unset}"
+  echo "dry-run: alias ${ANDROID_KEY_ALIAS:-unset}"
+  echo "dry-run: tasks ${ANDROID_TASKS:-bundleRelease assembleRelease}"
+  echo "dry-run: out $OUT/$N.apk"
+  if [ -n "${ANDROID_KEYSTORE:-}" ] && [ -f "$ANDROID_KEYSTORE" ] && [ -n "${ANDROID_KEYSTORE_PASSWORD:-}" ] && [ -n "${ANDROID_KEY_ALIAS:-}" ]; then echo "dry-run: signed yes"; else echo "dry-run: signed no (set ANDROID_KEYSTORE; never the debug key)"; fi
+  exit 0
+fi
+
 if [ -z "${ANDROID_KEYSTORE:-}" ]; then
   echo "ANDROID_KEYSTORE is not set: a release is never signed with the debug key. Create an upload keystore (docs/maintainer/release.md) and set ANDROID_KEYSTORE, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD." >&2
   exit 1
@@ -35,4 +46,5 @@ APK=$(ls android/app/build/outputs/apk/release/*.apk 2>/dev/null | grep -v unsig
 [ -n "$APK" ] || { find android/app -name '*.apk' >&2; echo "no signed release APK found" >&2; exit 1; }
 echo "APK: $APK"; cp "$APK" "$OUT/$NAME.apk"
 W=android/wear/build/outputs/apk/release/wear-release.apk; [ -f "$W" ] && cp "$W" "$OUT/$NAME-wear.apk" # the Wear OS app (plugins/wear), same key
+(cd "$OUT" && shasum -a 256 "$NAME".apk > SHA256SUMS) # the hash Obtainium/F-Droid users compare
 echo "$OUT/$NAME.aab and $NAME.apk, signed with your upload key"

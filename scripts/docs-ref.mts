@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import { BASIC_COMPONENT_TYPES } from "../src/a2ui/catalog";
 import { CONNECTORS } from "../packages/connectors/index";
 import { EVERY, FIELD_TYPES, KEYS, KIT_COMPONENTS, LEVEL, LIMITS, NATIVE, OPS, PERMISSIONS, ROLES, SCREEN, UTOPIA_COMPONENTS, utopiaCatalogSpec } from "../packages/runtime/package";
+import { registerOps2_8 } from "../packages/native/registry";
 import { STARTERS } from "../packages/device/starters";
 import { TYPES } from "../packages/blocks/types";
 import type { Connector } from "../packages/runtime/connector";
@@ -35,6 +36,7 @@ const page = (title: string, summary: string, body: string) => `---\ntitle: ${ti
 const code = (s: string) => `\`${s}\``;
 /** Real snippets: every reference example is cut from one small app in apps/ (spec 2, as written), so it is checked by the same check() as the apps are. */
 const demo = JSON.parse(readFileSync(join(root, "apps/tip-and-split.utopia.json"), "utf8"));
+delete demo.utopia["x-utopia-generated"]; // the build stamp (which family made the file) is not part of the example, so a spec rebuild never moves the docs
 const demoSurface = demo.messages[0].createSurface, demoPart = (id: string) => demoSurface.components.find((c: { id: string }) => c.id === id);
 const fence = (v: unknown) => `\`\`\`json\n${JSON.stringify(v, null, 2)}\n\`\`\``;
 const e = (what: string, v: unknown) => `From \`apps/tip-and-split.utopia.json\`, ${what}:\n\n${fence(v)}`;
@@ -155,6 +157,7 @@ ${table(["App", "Action", "Arguments"], STARTERS.flatMap((p) => callableOf(p).ma
 `);
 
 // ── Native ops and permissions ─────────────────────────────────────────────
+registerOps2_8(); // the CLI does not load the device layer that registers the 2.8 ops; the tests do
 const NATIVES = need("native ops", Object.keys(NATIVE), "natives");
 const PERMS = need("permissions", PERMISSIONS, "permissions");
 const native = page("Native ops and permissions", "Every device feature an app can ask for, the permission each needs, and which need the screen.", `

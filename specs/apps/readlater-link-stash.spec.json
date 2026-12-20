@@ -1,0 +1,276 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "readlater-link-stash",
+  "name": "Link Stash",
+  "icon": "bookmark",
+  "color": "#f97316",
+  "category": "Tools",
+  "desc": "Save links to read later with tags.",
+  "item": "link",
+  "items": "links",
+  "fields": [
+   {
+    "key": "title",
+    "label": "Title",
+    "type": "text"
+   },
+   {
+    "key": "url",
+    "label": "Url",
+    "type": "text"
+   },
+   {
+    "key": "tag",
+    "label": "Tag",
+    "type": "text"
+   },
+   {
+    "key": "read",
+    "label": "Read",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "title": "Local-first apps",
+    "url": "example.org/local",
+    "tag": "Tech",
+    "read": false
+   },
+   {
+    "id": "s2",
+    "title": "Color theory",
+    "url": "example.org/color",
+    "tag": "Design",
+    "read": true
+   },
+   {
+    "id": "s3",
+    "title": "Sleep guide",
+    "url": "example.org/sleep",
+    "tag": "Life",
+    "read": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/links"
+     },
+     "field": "tag"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "title",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/links"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "tag": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/title"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Title is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/links",
+         "top": true,
+         "item": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "url": {
+           "@path": "/draft/url"
+          },
+          "tag": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/tag"
+            }
+           }
+          },
+          "read": {
+           "@path": "/draft/read"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/links",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "url": {
+           "@path": "/draft/url"
+          },
+          "tag": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/tag"
+            }
+           }
+          },
+          "read": {
+           "@path": "/draft/read"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Link saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🔖 Link Stash\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "title"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "links": {
+     "text": "title",
+     "url": "url"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "08af465c01285e04"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "title": "",
+    "url": "",
+    "tag": [
+     "Tech"
+    ],
+    "read": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "title"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

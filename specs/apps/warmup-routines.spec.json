@@ -1,0 +1,275 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "warmup-routines",
+  "name": "Warm-up Routines",
+  "icon": "fire",
+  "color": "#ff8a65",
+  "category": "Fitness",
+  "desc": "Pre-workout warm-ups by sport.",
+  "item": "drill",
+  "items": "drills",
+  "fields": [
+   {
+    "key": "name",
+    "label": "Name",
+    "type": "text"
+   },
+   {
+    "key": "for",
+    "label": "For",
+    "type": "text"
+   },
+   {
+    "key": "min",
+    "label": "Min",
+    "type": "number"
+   },
+   {
+    "key": "fav",
+    "label": "Fav",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "name": "Leg swings",
+    "for": "Running",
+    "min": 2,
+    "fav": true
+   },
+   {
+    "id": "s2",
+    "name": "Band pull-aparts",
+    "for": "Lifting",
+    "min": 3,
+    "fav": false
+   },
+   {
+    "id": "s3",
+    "name": "Arm circles",
+    "for": "Swimming",
+    "min": 2,
+    "fav": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/drills"
+     },
+     "by": "for",
+     "field": "min"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "name",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/drills"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "for": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Drill is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/drills",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "for": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/for"
+            }
+           }
+          },
+          "min": {
+           "@path": "/draft/min"
+          },
+          "fav": {
+           "@path": "/draft/fav"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/drills",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "for": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/for"
+            }
+           }
+          },
+          "min": {
+           "@path": "/draft/min"
+          },
+          "fav": {
+           "@path": "/draft/fav"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Drill saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🔥 Warm-up Routines\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "drills": {
+     "text": "name"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "a3e2d882aa2b2613"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "name": "",
+    "for": [
+     "Running"
+    ],
+    "min": 1,
+    "fav": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "name"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

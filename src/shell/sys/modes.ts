@@ -1,13 +1,13 @@
 // Settings › Modes (packages/device/modes.ts; apps/system/modes.utopia.json): switch one on or off, make one, and add a rule that switches it by itself. Every change is a command (commands.ts).
 import { Platform } from "react-native";
-import app from "../../../apps/system/modes.utopia.json";
 import { library } from "../../../packages/device/device";
 import { activeMode, modes, type Mode } from "../../../packages/device/modes";
 import { toast } from "../../renderer/ui";
 import { ops, provide, system } from "../capabilities";
 import { command } from "../commands";
 import { w } from "../strings/localize";
-import { one } from "./kit";
+import { one, lazyApp } from "./kit";
+const app = lazyApp("modes");
 
 let open = ""; // the mode whose form is open ("new": the form for a new one)
 const triggers = () => ([["time", w("At a time (HH:MM)"), "08:00"], ["wifi", w("On a Wi-Fi network"), w("Its name")], ["bluetooth", w("With a Bluetooth device"), w("Its name")], ["charging", w("While charging"), ""], ["focus", Platform.OS === "ios" ? w("With a Focus (dnd, on)") : w("With Do Not Disturb (dnd, priority, alarms, on)"), "on"]] as const).map(([id, label, hint]) => ({ id, value: id, label, hint }));

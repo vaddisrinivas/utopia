@@ -139,15 +139,10 @@ export function partyFamily(): Record<string, J> {
   });
   out["party-game"] = full("party-game", "Party Game", "Odd Pack: a party game for friends. Everyone picks an answer in secret and the answer fewest chose scores most. Phones join by code or QR; a TV board shows rounds, timer and scores.", false, false);
   out["party-game-pro"] = full("party-game-pro", "Party Game Pro", "Everything in Party Game with your own question deck, results export and a warm-up game; the host controls rounds.", false, true);
-  out["party-game-simple"] = app({ id: "party-game-simple", name: "Party Game Simple", description: "Join a party and tap your answer: one screen, four big buttons.", icon: "party-popper", color: "#d6336c",
-    surfaces: [surface("home", ["h", "pq", "pt", "po", "pme", "pb_r"], text("h", "# Odd Pack"), playParts(false)), ] });
   out["party-game-ai"] = app({ id: "party-game-ai", name: "Party Game Assistant", description: "Ask for a new question and it writes four funny answers.", icon: "creation", color: "#d6336c", grants: ["share", "ai"],
     surfaces: [surface("home", ["h", "q", "b", "l"], text("h", "# New question"), field("q", "Topic, e.g. holidays or pets", "/draft/q", "longText"), btn("b", "Write one", "make", { variant: "primary" }), list("l", "/prompts", "l_r"), text("l_r", P("q")))],
     extra: { make: [{ op: "ask", prompt: F("formatString", { value: "Write one party question about ${/draft/q} with four short funny answers (under 20 characters each). Reply as JSON with q, a, b, c, d." }), into: "/draft/ai", json: true },
       { op: "if", when: F("isEmpty", { value: P("/draft/ai/q") }), then: [{ op: "toast", message: "Try another topic" }], else: [{ op: "append", path: "/prompts", item: { q: P("/draft/ai/q"), a: P("/draft/ai/a"), b: P("/draft/ai/b"), c: P("/draft/ai/c"), d: P("/draft/ai/d") } }, { op: "toast", message: "Question added" }] }] } });
-  out["party-game-glance"] = app({ id: "party-game-glance", name: "Party Game Glance", description: "The party leader and round at a glance, on the home screen and the watch.", icon: "watch-variant", color: "#d6336c",
-    widget: [{ label: "Leader", value: "/view/lead/label" }, { label: "Round", value: "/view/round" }, { label: "Picked", value: "/view/np" }],
-    surfaces: [surface("home", ["h", "l", "r", "b"], text("h", "# Party"), stat("l", "Leader", F("if", { condition: P("/view/lead"), then: P("/view/lead/label"), else: "-" })), stat("r", "Round", P("/view/round")), btn("b", "Reveal", "reveal", { variant: "primary" }))] });
   out["party-game-shared"] = full("party-game-shared", "Party Game Together", "Play with your whole group: invite them and every phone sees the same rounds and scores live.", true, false);
   return out;
 }

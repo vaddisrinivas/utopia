@@ -1,0 +1,662 @@
+{
+ "name": "20-20-20 Eye Break",
+ "description": "Every 20 minutes, look at something 20 feet away for 20 seconds, and count the breaks you take.",
+ "utopia": {
+  "v": 1,
+  "id": "eye-break-20-20-20",
+  "icon": "eye-outline",
+  "color": "#2b8a3e",
+  "category": "Health",
+  "permissions": [
+   "notify"
+  ],
+  "lists": {
+   "breaks": {
+    "date": "date",
+    "kind": "text"
+   }
+  },
+  "about": {
+   "purpose": "Reduce eye strain from long close work by building in short, regular looks at distance.",
+   "assumptions": [
+    "The timer only runs while Utopia is open, so a reminder is also scheduled to reach you in the background.",
+    "20 feet is about 6 metres; any distant object works.",
+    "Each completed 20-second look counts as one break."
+   ],
+   "doneWhen": "The day's breaks are logged and nothing else is pending. The screen then shows the breaks taken today and no further prompts.",
+   "nonGoals": [
+    "Medical diagnosis or treatment.",
+    "Streaks, scores or pressure to keep a count going.",
+    "Tracking screen time or what is looked at."
+   ],
+   "reasons": {
+    "interval": "Twenty minutes is the common guidance for the 20-20-20 rule and is adjustable in Settings.",
+    "look": "Twenty seconds is the length usually recommended for the eye muscles to relax.",
+    "goal": "The daily goal is only a guide to aim for and never blocks anything."
+   }
+  },
+  "computed": {
+   "/view/now": {
+    "@call": "today",
+    "args": {}
+   },
+   "/view/workSec": {
+    "@call": "mul",
+    "args": {
+     "a": {
+      "@path": "/settings/minutes"
+     },
+     "b": 60
+    }
+   },
+   "/view/todayLog": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/breaks"
+       },
+       "where": {
+        "date": {
+         "@path": "/view/now"
+        }
+       }
+      }
+     },
+     "by": "at",
+     "desc": true
+    }
+   },
+   "/view/today": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/view/todayLog"
+     }
+    }
+   },
+   "/view/week": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/breaks"
+     },
+     "above": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@path": "/view/now"
+        },
+        "days": -7
+       }
+      }
+     }
+    }
+   },
+   "/view/daily": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/breaks"
+     },
+     "date": "date",
+     "days": 7
+    }
+   }
+  },
+  "actions": {
+   "start": [
+    {
+     "set": "/timer/running",
+     "to": true
+    },
+    {
+     "set": "/timer/phase",
+     "to": "work"
+    },
+    {
+     "set": "/timer/to",
+     "to": {
+      "@call": "addSeconds",
+      "args": {
+       "seconds": {
+        "@path": "/view/workSec"
+       }
+      }
+     }
+    },
+    {
+     "native": "notify",
+     "args": {
+      "title": "Time to look away",
+      "body": "Look at something about 20 feet away for 20 seconds.",
+      "inSeconds": {
+       "@path": "/view/workSec"
+      },
+      "id": "eye-break"
+     }
+    },
+    {
+     "toast": {
+      "@call": "formatString",
+      "args": {
+       "value": "Timer started. Break in ${/settings/minutes} minutes."
+      }
+     }
+    }
+   ],
+   "stop": [
+    {
+     "set": "/timer/running",
+     "to": false
+    },
+    {
+     "set": "/timer/phase",
+     "to": "work"
+    },
+    {
+     "set": "/timer/to",
+     "to": ""
+    },
+    {
+     "native": "notify",
+     "args": {
+      "cancel": "eye-break"
+     }
+    },
+    {
+     "toast": "Timer stopped"
+    }
+   ],
+   "phase_end": [
+    {
+     "if": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/timer/phase"
+       },
+       "b": "look"
+      }
+     },
+     "then": [
+      {
+       "add": "/breaks",
+       "item": {
+        "date": {
+         "@path": "/view/now"
+        },
+        "kind": "taken"
+       }
+      },
+      {
+       "set": "/timer/phase",
+       "to": "work"
+      },
+      {
+       "set": "/timer/to",
+       "to": {
+        "@call": "addSeconds",
+        "args": {
+         "seconds": {
+          "@path": "/view/workSec"
+         }
+        }
+       }
+      },
+      {
+       "native": "notify",
+       "args": {
+        "title": "Time to look away",
+        "body": "Look at something about 20 feet away for 20 seconds.",
+        "inSeconds": {
+         "@path": "/view/workSec"
+        },
+        "id": "eye-break"
+       }
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "toast": {
+        "@call": "formatString",
+        "args": {
+         "value": "Break done. Next one in ${/settings/minutes} minutes."
+        }
+       }
+      }
+     ],
+     "else": [
+      {
+       "set": "/timer/phase",
+       "to": "look"
+      },
+      {
+       "set": "/timer/to",
+       "to": {
+        "@call": "addSeconds",
+        "args": {
+         "seconds": {
+          "@path": "/settings/look"
+         }
+        }
+       }
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "toast": "Look at something about 20 feet away."
+      }
+     ]
+    }
+   ]
+  },
+  "widget": [
+   {
+    "label": "Breaks today",
+    "value": "/view/today",
+    "of": "/settings/goal"
+   },
+   {
+    "label": "Last 7 days",
+    "value": "/view/week"
+   }
+  ]
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "breaks": [
+      {
+       "id": "b1",
+       "at": "2026-11-24T09:20:00.000Z",
+       "date": "2026-11-24",
+       "kind": "taken"
+      },
+      {
+       "id": "b2",
+       "at": "2026-11-25T10:40:00.000Z",
+       "date": "2026-11-25",
+       "kind": "taken"
+      },
+      {
+       "id": "b3",
+       "at": "2026-11-26T14:05:00.000Z",
+       "date": "2026-11-26",
+       "kind": "taken"
+      }
+     ],
+     "settings": {
+      "minutes": 20,
+      "look": 20,
+      "goal": 8
+     },
+     "timer": {
+      "running": false,
+      "phase": "work",
+      "to": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "sub",
+       "status",
+       "timer",
+       "look_hint",
+       "start_btn",
+       "stop_btn",
+       "stats",
+       "ring",
+       "plot",
+       "log_title",
+       "log",
+       "empty",
+       "tip"
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "title",
+       "settings_btn"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# 20-20-20 Eye Break",
+      "weight": 1
+     },
+     {
+      "id": "settings_btn",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "settings_i",
+      "action": {
+       "event": {
+        "name": "go",
+        "context": {
+         "to": "settings"
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Settings"
+      }
+     },
+     {
+      "id": "settings_i",
+      "component": "Icon",
+      "name": "settings"
+     },
+     {
+      "id": "sub",
+      "component": "Text",
+      "text": "Every 20 minutes, look at something about 20 feet away for 20 seconds.",
+      "variant": "caption"
+     },
+     {
+      "id": "status",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "/timer/running"
+        },
+        "then": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "/timer/phase"
+            },
+            "b": "look"
+           }
+          },
+          "then": "**Look far away now.**",
+          "else": "**Working.** The next break comes when the timer ends."
+         }
+        },
+        "else": "Not running. Tap Start to begin."
+       }
+      }
+     },
+     {
+      "id": "timer",
+      "component": "Countdown",
+      "label": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/timer/phase"
+          },
+          "b": "look"
+         }
+        },
+        "then": "Look far away",
+        "else": "Next break in"
+       }
+      },
+      "to": {
+       "@path": "/timer/to"
+      },
+      "action": {
+       "event": {
+        "name": "phase_end"
+       }
+      },
+      "visible": {
+       "@path": "/timer/running"
+      }
+     },
+     {
+      "id": "look_hint",
+      "component": "Text",
+      "text": "Focus on something about 20 feet (6 m) away and blink a few times.",
+      "variant": "caption",
+      "visible": {
+       "@path": "/timer/running"
+      }
+     },
+     {
+      "id": "start_btn",
+      "component": "Button",
+      "variant": "primary",
+      "child": "start_t",
+      "action": {
+       "event": {
+        "name": "start"
+       }
+      },
+      "visible": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/timer/running"
+        }
+       }
+      }
+     },
+     {
+      "id": "start_t",
+      "component": "Text",
+      "text": "Start 20-minute timer"
+     },
+     {
+      "id": "stop_btn",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "stop_t",
+      "action": {
+       "event": {
+        "name": "stop"
+       }
+      },
+      "visible": {
+       "@path": "/timer/running"
+      }
+     },
+     {
+      "id": "stop_t",
+      "component": "Text",
+      "text": "Stop"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_today",
+       "st_week"
+      ]
+     },
+     {
+      "id": "st_today",
+      "component": "Stat",
+      "label": "Breaks today",
+      "value": {
+       "@path": "/view/today"
+      }
+     },
+     {
+      "id": "st_week",
+      "component": "Stat",
+      "label": "Last 7 days",
+      "value": {
+       "@path": "/view/week"
+      }
+     },
+     {
+      "id": "ring",
+      "component": "Ring",
+      "value": {
+       "@path": "/view/today"
+      },
+      "max": {
+       "@path": "/settings/goal"
+      },
+      "label": "of your daily goal",
+      "size": 120
+     },
+     {
+      "id": "plot",
+      "component": "Plot",
+      "variant": "bar",
+      "title": "Breaks, last 7 days",
+      "data": {
+       "@path": "/view/daily"
+      }
+     },
+     {
+      "id": "log_title",
+      "component": "Text",
+      "text": "## Today"
+     },
+     {
+      "id": "log",
+      "component": "List",
+      "children": {
+       "path": "/view/todayLog"
+      },
+      "item": {
+       "view": "log_row"
+      },
+      "tap": false
+     },
+     {
+      "id": "log_row",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "✅ Break at ${formatDate(value: ${at}, format: 'time')}"
+       }
+      }
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/todayLog"
+          }
+         }
+        },
+        "then": "No breaks yet today. Start the timer and your first one comes when it ends.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "tip",
+      "component": "Text",
+      "text": "Reminders still arrive if you close Utopia, once notifications are allowed.",
+      "variant": "caption"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "settings",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "minutes",
+       "goal",
+       "why",
+       "care",
+       "done"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Settings"
+     },
+     {
+      "id": "minutes",
+      "component": "Slider",
+      "label": "Minutes of work before a break",
+      "min": 10,
+      "max": 60,
+      "steps": 5,
+      "value": {
+       "@path": "/settings/minutes"
+      }
+     },
+     {
+      "id": "goal",
+      "component": "Slider",
+      "label": "Breaks a day to aim for",
+      "min": 1,
+      "max": 16,
+      "steps": 15,
+      "value": {
+       "@path": "/settings/goal"
+      }
+     },
+     {
+      "id": "why",
+      "component": "Text",
+      "text": "**Why it works.** Long close focus keeps the eye muscles tight. Looking at something about 20 feet (6 m) away for 20 seconds lets them relax. Blinking more and drinking water help too."
+     },
+     {
+      "id": "care",
+      "component": "Text",
+      "text": "This is a reminder, not medical advice. See an eye doctor about ongoing pain, blurred vision or headaches.",
+      "variant": "caption"
+     },
+     {
+      "id": "done",
+      "component": "Button",
+      "child": "done_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "done_t",
+      "component": "Text",
+      "text": "Done"
+     }
+    ]
+   }
+  }
+ ]
+}

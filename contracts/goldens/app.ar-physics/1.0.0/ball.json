@@ -1,0 +1,1 @@
+{"gravity":[0,-9.8,0],"bodies":[{"node":"floor","type":"static","shape":"plane"},{"node":"ball","type":"dynamic","shape":"sphere","mass":1,"restitution":0.6,"friction":0.4}],"persist":true}

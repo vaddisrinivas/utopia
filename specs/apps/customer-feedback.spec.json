@@ -1,0 +1,576 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "customer-feedback",
+  "name": "Customer Feedback",
+  "icon": "message-text-outline",
+  "color": "#ff6b6b",
+  "category": "Work",
+  "desc": "Collect comments and fix what keeps coming up.",
+  "item": "comment",
+  "items": "comments",
+  "fields": [
+   {
+    "key": "summary",
+    "label": "Summary",
+    "type": "text"
+   },
+   {
+    "key": "mood",
+    "label": "Mood",
+    "type": "text"
+   },
+   {
+    "key": "date",
+    "label": "Date",
+    "type": "date"
+   },
+   {
+    "key": "actioned",
+    "label": "Actioned",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "summary": "Coffee was cold",
+    "mood": "Complaint",
+    "date": "2026-12-03",
+    "actioned": false
+   },
+   {
+    "id": "s2",
+    "summary": "Loved the new menu",
+    "mood": "Love",
+    "date": "2026-12-04",
+    "actioned": true
+   },
+   {
+    "id": "s3",
+    "summary": "Wait was long",
+    "mood": "Complaint",
+    "date": "2026-12-05",
+    "actioned": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/comments"
+     },
+     "field": "mood"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "date",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/comments"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "mood": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "who": [
+    {
+     "native": "pickContact",
+     "into": "/draft/contact"
+    },
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/summary"
+          }
+         }
+        },
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/contact"
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "set": "/draft/summary",
+       "to": {
+        "@path": "/draft/contact/name"
+       }
+      }
+     ]
+    }
+   ],
+   "call": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/phone"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "No phone number saved — pick from contacts"
+      }
+     ],
+     "else": [
+      {
+       "native": "call",
+       "args": {
+        "@path": "/$event/phone"
+       }
+      }
+     ]
+    }
+   ],
+   "text": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/phone"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "No phone number saved — pick from contacts"
+      }
+     ],
+     "else": [
+      {
+       "native": "sms",
+       "args": {
+        "phone": {
+         "@path": "/$event/phone"
+        },
+        "text": ""
+       }
+      }
+     ]
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "💬 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/summary"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Comment is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/comments",
+         "top": true,
+         "item": {
+          "summary": {
+           "@path": "/draft/summary"
+          },
+          "mood": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/mood"
+            }
+           }
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "actioned": {
+           "@path": "/draft/actioned"
+          },
+          "contact": {
+           "@path": "/draft/contact"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/comments",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "summary": {
+           "@path": "/draft/summary"
+          },
+          "mood": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/mood"
+            }
+           }
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "actioned": {
+           "@path": "/draft/actioned"
+          },
+          "contact": {
+           "@path": "/draft/contact"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/date"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "💬 ${/draft/summary}"
+           }
+          },
+          "body": "Customer Feedback reminder",
+          "at": {
+           "@path": "/draft/date"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Comment saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "💬 Customer Feedback\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "summary"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_who",
+     "component": "Button",
+     "child": "f_who_t",
+     "action": {
+      "event": {
+       "name": "who"
+      }
+     }
+    },
+    {
+     "id": "f_who_t",
+     "component": "Text",
+     "text": "👤 Pick from contacts"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_who",
+     "component": "Button",
+     "child": "f_who_t",
+     "action": {
+      "event": {
+       "name": "who"
+      }
+     }
+    },
+    {
+     "id": "f_call",
+     "component": "Button",
+     "child": "f_call_t",
+     "action": {
+      "event": {
+       "name": "call",
+       "context": {
+        "phone": {
+         "@path": "/draft/contact/phone"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_text",
+     "component": "Button",
+     "child": "f_text_t",
+     "action": {
+      "event": {
+       "name": "text",
+       "context": {
+        "phone": {
+         "@path": "/draft/contact/phone"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/summary"
+        },
+        "at": {
+         "@path": "/draft/date"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_who_t",
+     "component": "Text",
+     "text": "👤 Pick from contacts"
+    },
+    {
+     "id": "f_call_t",
+     "component": "Text",
+     "text": "📞 Call"
+    },
+    {
+     "id": "f_text_t",
+     "component": "Text",
+     "text": "💬 Text"
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    },
+    {
+     "id": "f_reach",
+     "component": "Row",
+     "children": [
+      "f_call",
+      "f_text"
+     ]
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "comments": {
+     "text": "summary",
+     "date": "date"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "b3a373792d5cfdae"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar",
+   "contacts"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "summary": "",
+    "mood": [
+     "Love"
+    ],
+    "date": "",
+    "actioned": false,
+    "remind": false,
+    "contact": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "date"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

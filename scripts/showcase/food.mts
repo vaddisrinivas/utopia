@@ -163,16 +163,6 @@ export function foodFamily(base: J): Record<string, J> {
   const settings = { kcal: 2000, protein: 120, carbs: 230, fat: 65 };
   const fx = { ...seed, tmp: {}, slot: ["Lunch"], f: { name: "", kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, sodium: 0, sugar: 0 }, img: "", text: "", bc: "", est: {} };
 
-  out["food-simple"] = member(base, {
-    id: "food-simple", name: "Food Simple", description: "How much you have eaten today, and one tap to log what you eat often.", icon: "food-apple-outline", category: "Food",
-    lists: ["log", "saved"], grants: [], rows: 10, settings, ui: { fx }, computed: eatenComputed,
-    surfaces: [surface("home", ["h", "ring", "sl_h", "ss", "sl", "tl_h", "tl"],
-      text("h", "# Today"), [{ id: "ring", component: "Ring", value: P("/view/eaten"), max: P("/settings/kcal"), label: "kcal", size: 120 }],
-      text("sl_h", "Saved meals", { variant: "caption" }), slotPicker("ss"), list("sl", "/saved", "sv_r"), savedRow("sv_r"),
-      text("tl_h", "Today", { variant: "caption" }), list("tl", "/view/today", "lg_r", { weight: 1 }), logRow("lg_r"))],
-    actions: { log_saved: logSaved() },
-  });
-
   const proTabs = [{ title: "Today", child: "t_day" }, { title: "Add", child: "t_add" }, { title: "Saved", child: "t_sv" }];
   out["food-pro"] = member(base, {
     id: "food-pro", name: "Food Pro", description: "Macros and micros with daily totals from the data tools, barcode, photo and label logging, saved meals.", icon: "nutrition", category: "Food",

@@ -65,9 +65,10 @@ class Workout : ComponentActivity() {
 
   override fun onCreate(state: Bundle?) {
     super.onCreate(state)
+    Ambient.attach(this)
     setContent {
-      MaterialTheme {
-        ScalingLazyColumn(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+      Ambient.Frame {
+        RotaryColumn(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
           when (phase) {
             "running" -> {
               item { Text(elapsed(), fontSize = 34.sp, fontWeight = FontWeight.Bold) }

@@ -10,3 +10,5 @@ summary: Responsive Row hints, structured paste, and the IME rule, for app autho
 - **Clamped text.** `Text` with `maxLines` shows all of itself when tapped.
 - **Typing and IMEs.** A `TextField` `action` runs after each change, but while an input method is composing it waits for the word to settle. Shell shortcuts and Escape ignore keys that belong to the IME.
 - **Required and invalid fields** announce themselves: put a `required` check in `@checks` and the field is `aria-required`; when it fails it is `aria-invalid` and described by its error.
+
+The sidebar rail clips its own overflow (`overflow: "hidden"` in `NavSlot`), so landscape phones (844x390) have one scroller, the page body, not a document scroll plus an inner one.

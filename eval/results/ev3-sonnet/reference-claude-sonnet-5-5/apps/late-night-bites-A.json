@@ -1,0 +1,584 @@
+{
+ "name": "Late Eats",
+ "description": "Places that deliver late, with their cutoff times and ordering details.",
+ "utopia": {
+  "v": 1,
+  "id": "late-eats",
+  "icon": "moon-waning-crescent",
+  "color": "#5b4bdb",
+  "category": "Food",
+  "permissions": [],
+  "hosts": [],
+  "lists": {
+   "places": {
+    "name": "text",
+    "cuisine": "text",
+    "cutoff": "text",
+    "phone": "text",
+    "notes": "longtext",
+    "fav": "bool"
+   }
+  },
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/places"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     },
+     "by": "cutoff",
+     "desc": true
+    }
+   },
+   "/view/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/places"
+     }
+    }
+   },
+   "/view/latest": {
+    "@call": "max",
+    "args": {
+     "list": {
+      "@path": "/places"
+     },
+     "field": "fav"
+    }
+   },
+   "/view/favs": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/places"
+     },
+     "where": {
+      "fav": true
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Give the place a name"
+      }
+     ],
+     "else": [
+      {
+       "add": "/places",
+       "top": true,
+       "item": {
+        "name": {
+         "@path": "/draft/name"
+        },
+        "cuisine": {
+         "@path": "/draft/cuisine"
+        },
+        "cutoff": {
+         "@path": "/draft/cutoff"
+        },
+        "phone": {
+         "@path": "/draft/phone"
+        },
+        "notes": {
+         "@path": "/draft/notes"
+        },
+        "fav": false
+       }
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Place saved"
+      }
+     ]
+    }
+   ],
+   "delete": [
+    {
+     "remove": "/places",
+     "id": {
+      "@path": "/$event/id"
+     }
+    }
+   ],
+   "fav": [
+    {
+     "patch": "/places",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "fav": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/$event/fav"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "call": [
+    {
+     "native": "call",
+     "args": {
+      "@path": "/$event/phone"
+     }
+    }
+   ]
+  },
+  "widget": [
+   {
+    "label": "Places",
+    "value": "/view/count"
+   },
+   {
+    "label": "Favourites",
+    "value": "/view/favs"
+   }
+  ],
+  "about": {
+   "purpose": "Know at a glance who will still deliver when it is late.",
+   "assumptions": [
+    "Cutoff is the last order time, typed as HH:MM in 24-hour time."
+   ],
+   "doneWhen": "You can find a place and its cutoff in seconds.",
+   "nonGoals": [
+    "Ordering or payments",
+    "Pressure to order late"
+   ],
+   "reasons": {
+    "cutoff": "The last order time is the whole point of the list."
+   }
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "places": [
+      {
+       "id": "p1",
+       "at": "2026-01-01T00:00:00.000Z",
+       "name": "Midnight Noodles",
+       "cuisine": "Ramen",
+       "cutoff": "01:30",
+       "phone": "555-0101",
+       "notes": "Cash tip at the door",
+       "fav": true
+      },
+      {
+       "id": "p2",
+       "at": "2026-01-02T00:00:00.000Z",
+       "name": "Slice Hotline",
+       "cuisine": "Pizza",
+       "cutoff": "03:00",
+       "phone": "555-0102",
+       "notes": "",
+       "fav": false
+      },
+      {
+       "id": "p3",
+       "at": "2026-01-03T00:00:00.000Z",
+       "name": "Taco Owl",
+       "cuisine": "Mexican",
+       "cutoff": "00:30",
+       "phone": "555-0103",
+       "notes": "Order by app",
+       "fav": false
+      },
+      {
+       "id": "p4",
+       "at": "2026-01-04T00:00:00.000Z",
+       "name": "Green Bowl",
+       "cuisine": "Salads",
+       "cutoff": "23:00",
+       "phone": "555-0104",
+       "notes": "",
+       "fav": false
+      }
+     ],
+     "draft": {
+      "name": "",
+      "cuisine": "",
+      "cutoff": "",
+      "phone": "",
+      "notes": ""
+     },
+     "ui": {
+      "q": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "stats",
+       "search",
+       "list",
+       "empty"
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "title",
+       "add"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Late Eats",
+      "weight": 1
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "variant": "primary",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "go",
+        "context": {
+         "to": "add"
+        }
+       }
+      }
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+ Place"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "s1",
+       "s2"
+      ]
+     },
+     {
+      "id": "s1",
+      "component": "Stat",
+      "label": "Places",
+      "value": {
+       "@path": "/view/count"
+      }
+     },
+     {
+      "id": "s2",
+      "component": "Stat",
+      "label": "Favourites",
+      "value": {
+       "@path": "/view/favs"
+      }
+     },
+     {
+      "id": "search",
+      "component": "TextField",
+      "label": "Search",
+      "placeholder": "Name or cuisine",
+      "value": {
+       "@path": "/ui/q"
+      }
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "view": "r_body"
+      },
+      "tap": false
+     },
+     {
+      "id": "r_body",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "r_info",
+       "r_fav",
+       "r_call",
+       "r_del"
+      ]
+     },
+     {
+      "id": "r_info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "r_name",
+       "r_meta",
+       "r_notes"
+      ]
+     },
+     {
+      "id": "r_name",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${name}** · until ${cutoff}"
+       }
+      }
+     },
+     {
+      "id": "r_meta",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@path": "cuisine"
+      }
+     },
+     {
+      "id": "r_notes",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@path": "notes"
+      }
+     },
+     {
+      "id": "r_fav",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "r_fav_i",
+      "action": {
+       "event": {
+        "name": "fav",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "fav": {
+          "@path": "fav"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Favourite"
+      }
+     },
+     {
+      "id": "r_fav_i",
+      "component": "Icon",
+      "name": "star"
+     },
+     {
+      "id": "r_call",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "r_call_i",
+      "action": {
+       "event": {
+        "name": "call",
+        "context": {
+         "phone": {
+          "@path": "phone"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Call"
+      }
+     },
+     {
+      "id": "r_call_i",
+      "component": "Icon",
+      "name": "phone"
+     },
+     {
+      "id": "r_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "r_del_i",
+      "action": {
+       "event": {
+        "name": "delete",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Delete"
+      }
+     },
+     {
+      "id": "r_del_i",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/places"
+          }
+         }
+        },
+        "then": "No places yet. Tap + Place to add one.",
+        "else": ""
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "name",
+       "cuisine",
+       "cutoff",
+       "phone",
+       "notes",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": "## New place"
+     },
+     {
+      "id": "name",
+      "component": "TextField",
+      "label": "Name",
+      "value": {
+       "@path": "/draft/name"
+      }
+     },
+     {
+      "id": "cuisine",
+      "component": "TextField",
+      "label": "Cuisine",
+      "value": {
+       "@path": "/draft/cuisine"
+      }
+     },
+     {
+      "id": "cutoff",
+      "component": "TextField",
+      "label": "Last order (HH:MM)",
+      "placeholder": "01:30",
+      "value": {
+       "@path": "/draft/cutoff"
+      }
+     },
+     {
+      "id": "phone",
+      "component": "TextField",
+      "variant": "phone",
+      "label": "Phone",
+      "value": {
+       "@path": "/draft/phone"
+      }
+     },
+     {
+      "id": "notes",
+      "component": "TextField",
+      "variant": "longText",
+      "label": "Notes",
+      "value": {
+       "@path": "/draft/notes"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "variant": "primary",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,1959 @@
+{
+ "name": "Classroom Seating",
+ "description": "Track which student sits where in the classroom.",
+ "utopia": {
+  "v": 1,
+  "id": "classroom-seating",
+  "icon": "seat",
+  "color": "#3b82f6",
+  "category": "Learning",
+  "permissions": [
+   "share",
+   "microphone",
+   "biometrics",
+   "ai"
+  ],
+  "computed": {
+   "/view/sortBy": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/sort"
+       }
+      }
+     },
+     "then": "name",
+     "else": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@path": "/ui/sort"
+       }
+      }
+     }
+    }
+   },
+   "/view/desc": {
+    "@call": "or",
+    "args": {
+     "values": [
+      {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/view/sortBy"
+        },
+        "b": "row"
+       }
+      }
+     ]
+    }
+   },
+   "/view/list": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/view/sortBy"
+       },
+       "b": "_manual"
+      }
+     },
+     "then": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/view/base"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     },
+     "else": {
+      "@call": "sort",
+      "args": {
+       "by": {
+        "@path": "/view/sortBy"
+       },
+       "desc": {
+        "@path": "/view/desc"
+       },
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/view/base"
+         },
+         "search": {
+          "@path": "/ui/q"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/s/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/students"
+     }
+    }
+   },
+   "/view/base": {
+    "@path": "/students"
+   },
+   "/view/s/total": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@path": "/students"
+       },
+       "field": "row"
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/s/avg": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "avg",
+      "args": {
+       "list": {
+        "@path": "/students"
+       },
+       "field": "row"
+      }
+     },
+     "digits": 1
+    }
+   },
+   "/view/back": {
+    "@call": "linksTo",
+    "args": {
+     "list": {
+      "@path": "/students"
+     },
+     "title": {
+      "@path": "/draft/name"
+     },
+     "field": "notes",
+     "except": {
+      "@path": "/ui/editing"
+     }
+    }
+   },
+   "/view/words": {
+    "@call": "textLen",
+    "args": {
+     "value": {
+      "@path": "/draft/notes"
+     }
+    }
+   },
+   "/view/history": {
+    "@call": "itemHistory",
+    "args": {
+     "list": "students",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    }
+   },
+   "/view/locked": {
+    "@call": "and",
+    "args": {
+     "values": [
+      {
+       "@path": "/settings/lock"
+      },
+      {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/ui/open"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "/view/ai_names": {
+    "@call": "join",
+    "args": {
+     "list": {
+      "@call": "pluck",
+      "args": {
+       "list": {
+        "@path": "/view/list"
+       },
+       "field": "name"
+      }
+     },
+     "sep": ", "
+    }
+   },
+   "/view/md": {
+    "@call": "concat",
+    "args": {
+     "values": [
+      "# Classroom Seating\n\n- ",
+      {
+       "@call": "join",
+       "args": {
+        "list": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@path": "/view/list"
+          },
+          "field": "name"
+         }
+        },
+        "sep": "\n- "
+       }
+      }
+     ]
+    }
+   }
+  },
+  "actions": {
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "edit": [
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/draft",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/students"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Student name is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/students",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "row": {
+           "@path": "/draft/row"
+          },
+          "seat": {
+           "@path": "/draft/seat"
+          },
+          "notes": {
+           "@path": "/draft/notes"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/students",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "row": {
+           "@path": "/draft/row"
+          },
+          "seat": {
+           "@path": "/draft/seat"
+          },
+          "notes": {
+           "@path": "/draft/notes"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Student saved"
+      }
+     ]
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/students",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Student deleted"
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "delete_row": [
+    {
+     "remove": "/students",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": "Student deleted"
+    }
+   ],
+   "dup": [
+    {
+     "add": "/students",
+     "top": true,
+     "item": {
+      "name": {
+       "@path": "/$event/name"
+      },
+      "row": {
+       "@path": "/$event/row"
+      },
+      "seat": {
+       "@path": "/$event/seat"
+      },
+      "notes": {
+       "@path": "/$event/notes"
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "toast": "Student copied"
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "Classroom Seating\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "quick": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/quick"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Type what to add"
+      }
+     ],
+     "else": [
+      {
+       "add": "/students",
+       "top": true,
+       "item": {
+        "@call": "parseText",
+        "args": {
+         "text": {
+          "@path": "/ui/quick"
+         },
+         "fields": [
+          "name"
+         ]
+        }
+       }
+      },
+      {
+       "set": "/ui/quick",
+       "to": ""
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "toast": "Student added"
+      }
+     ]
+    }
+   ],
+   "row_add": [
+    {
+     "add": "/students",
+     "top": true,
+     "item": {
+      "name": "New student",
+      "row": 1,
+      "seat": 1,
+      "notes": ""
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "move_up": [
+    {
+     "move": "/students",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "by": -1
+    }
+   ],
+   "move_down": [
+    {
+     "move": "/students",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "by": 1
+    }
+   ],
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/notes",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/notes"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/notes"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "speak": [
+    {
+     "native": "speak",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/$event/text"
+        },
+        ". ",
+        {
+         "@path": "/$event/more"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "unlock": [
+    {
+     "native": "unlock",
+     "into": "/ui/open"
+    }
+   ],
+   "ai_summary": [
+    {
+     "ask": {
+      "@call": "formatString",
+      "args": {
+       "value": "In three short lines summarize my students: ${/view/ai_names}"
+      }
+     },
+     "into": "/ui/ai"
+    }
+   ],
+   "ai_next_do": [
+    {
+     "ask": {
+      "@call": "formatString",
+      "args": {
+       "value": "From these students what should I do next, and why? One short paragraph. ${/view/ai_names}"
+      }
+     },
+     "into": "/ui/ai"
+    }
+   ],
+   "live": [
+    {
+     "native": "invite"
+    }
+   ],
+   "send_file": [
+    {
+     "native": "shareFile",
+     "args": {
+      "name": "classroom-seating.md",
+      "text": {
+       "@path": "/view/md"
+      },
+      "mime": "text/markdown"
+     }
+    }
+   ],
+   "print": [
+    {
+     "native": "print",
+     "args": {
+      "title": "Classroom Seating",
+      "text": {
+       "@path": "/view/md"
+      }
+     }
+    }
+   ],
+   "pdf": [
+    {
+     "native": "pdf",
+     "args": {
+      "title": "Classroom Seating",
+      "text": {
+       "@path": "/view/md"
+      }
+     }
+    }
+   ],
+   "add_by_voice": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/text"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Say what to add"
+      }
+     ],
+     "else": [
+      {
+       "add": "/students",
+       "top": true,
+       "item": {
+        "name": {
+         "@path": "/$event/text"
+        }
+       }
+      },
+      {
+       "native": "haptic"
+      }
+     ]
+    }
+   ],
+   "speak_add": [
+    {
+     "native": "dictate",
+     "into": "/ui/said"
+    },
+    {
+     "call": "add_by_voice",
+     "args": {
+      "text": {
+       "@path": "/ui/said"
+      }
+     }
+    }
+   ]
+  },
+  "lists": {
+   "students": {
+    "name": "text",
+    "row": "number",
+    "seat": "number",
+    "notes": "longtext"
+   }
+  },
+  "widget": [
+   {
+    "label": "Students",
+    "value": "/view/s/count"
+   },
+   {
+    "label": "Avg Row",
+    "value": "/view/s/avg"
+   }
+  ],
+  "contributes": {
+   "widget": [
+    {
+     "kind": "list",
+     "label": "Students",
+     "value": "/view/list",
+     "field": "name",
+     "max": 5
+    },
+    {
+     "label": "Students",
+     "value": "/view/s/count"
+    },
+    {
+     "label": "Avg Row",
+     "value": "/view/s/avg"
+    }
+   ],
+   "home": {
+    "title": "Classroom Seating",
+    "lines": [
+     {
+      "label": "Students",
+      "value": "/view/s/count"
+     },
+     {
+      "label": "Avg Row",
+      "value": "/view/s/avg"
+     }
+    ]
+   },
+   "shortcuts": [
+    {
+     "label": "New student",
+     "action": "add_by_voice",
+     "phrase": "add a student"
+    }
+   ]
+  },
+  "shares": [
+   "students"
+  ],
+  "accepts": {
+   "students": {
+    "text": "name"
+   }
+  },
+  "keys": {
+   "n": {
+    "action": "new",
+    "label": "New student"
+   },
+   "s": {
+    "action": "share",
+    "label": "Share the list"
+   }
+  },
+  "settings": [
+   {
+    "label": "Ask for Face ID or fingerprint",
+    "type": "switch",
+    "path": "/settings/lock",
+    "default": false
+   }
+  ]
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "students": [
+      {
+       "id": "s1",
+       "name": "Ava Thompson",
+       "row": 2,
+       "seat": 3,
+       "notes": "Needs to be near the board for vision"
+      },
+      {
+       "id": "s2",
+       "name": "Liam Chen",
+       "row": 4,
+       "seat": 1,
+       "notes": "Works well with a partner in front"
+      },
+      {
+       "id": "s3",
+       "name": "Maya Patel",
+       "row": 1,
+       "seat": 5,
+       "notes": "Quiet, sits by the window"
+      }
+     ],
+     "draft": {
+      "name": "",
+      "row": 1,
+      "seat": 1,
+      "notes": ""
+     },
+     "ui": {
+      "q": "",
+      "editing": "",
+      "f": [
+       ""
+      ],
+      "sort": [
+       "name"
+      ],
+      "quick": "",
+      "heard": "",
+      "open": false,
+      "ai": "",
+      "said": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "lock_row",
+       "stats",
+       "quick_row",
+       "tabs"
+      ]
+     },
+     {
+      "id": "tabs",
+      "component": "Tabs",
+      "tabs": [
+       {
+        "title": "Students",
+        "child": "t_list"
+       },
+       {
+        "title": "Table",
+        "child": "t_tbl"
+       },
+       {
+        "title": "Order",
+        "child": "t_arr"
+       },
+       {
+        "title": "Chart",
+        "child": "vega_c"
+       },
+       {
+        "title": "Stats",
+        "child": "t_stats"
+       },
+       {
+        "title": "More",
+        "child": "t_more"
+       }
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "title",
+       "share",
+       "add"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Classroom Seating",
+      "weight": 1
+     },
+     {
+      "id": "share",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "share_i",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      },
+      "@accessibility": {
+       "label": "Share students"
+      }
+     },
+     {
+      "id": "share_i",
+      "component": "Icon",
+      "name": "share-variant-outline"
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "variant": "primary",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      }
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+ Student"
+     },
+     {
+      "id": "t_list",
+      "component": "Column",
+      "children": [
+       "search",
+       "sorts",
+       "list",
+       "empty"
+      ],
+      "visible": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/view/locked"
+        }
+       }
+      }
+     },
+     {
+      "id": "search",
+      "component": "TextField",
+      "label": "Search",
+      "placeholder": "Find students…",
+      "value": {
+       "@path": "/ui/q"
+      }
+     },
+     {
+      "id": "filters",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/ui/f"
+      }
+     },
+     {
+      "id": "sorts",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "label": "Sort by",
+      "value": {
+       "@path": "/ui/sort"
+      },
+      "options": [
+       {
+        "label": "Student name",
+        "value": "name"
+       },
+       {
+        "label": "Row",
+        "value": "row"
+       },
+       {
+        "label": "Seat number",
+        "value": "seat"
+       },
+       {
+        "label": "Manual",
+        "value": "_manual"
+       }
+      ]
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "title": "name",
+       "meta": [
+        "row",
+        "seat"
+       ]
+      },
+      "primary": {
+       "label": "Edit",
+       "a11y": "Edit student",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Duplicate",
+        "action": {
+         "event": {
+          "name": "dup",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "name": {
+            "@path": "name"
+           },
+           "row": {
+            "@path": "row"
+           },
+           "seat": {
+            "@path": "seat"
+           },
+           "notes": {
+            "@path": "notes"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Read aloud",
+        "action": {
+         "event": {
+          "name": "speak",
+          "context": {
+           "text": {
+            "@path": "name"
+           },
+           "more": {
+            "@path": "notes"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Delete",
+        "danger": true,
+        "a11y": "Delete student",
+        "action": {
+         "event": {
+          "name": "delete_row",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/students"
+          }
+         }
+        },
+        "then": "Nothing here yet. Tap + Student to add one.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/list"
+            }
+           }
+          },
+          "then": "No matches.",
+          "else": ""
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "tip",
+      "component": "Text",
+      "variant": "caption"
+     },
+     {
+      "id": "quick_row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "quick_f",
+       "quick_go"
+      ]
+     },
+     {
+      "id": "quick_f",
+      "component": "TextField",
+      "label": "Quick add",
+      "placeholder": "e.g. Ava Thompson tomorrow",
+      "value": {
+       "@path": "/ui/quick"
+      },
+      "weight": 1
+     },
+     {
+      "id": "quick_go",
+      "component": "Button",
+      "child": "quick_go_t",
+      "action": {
+       "event": {
+        "name": "quick"
+       }
+      }
+     },
+     {
+      "id": "quick_go_t",
+      "component": "Text",
+      "text": "Add"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_count",
+       "st_avg"
+      ]
+     },
+     {
+      "id": "st_count",
+      "component": "Stat",
+      "label": "Students",
+      "value": {
+       "@path": "/view/s/count"
+      }
+     },
+     {
+      "id": "st_avg",
+      "component": "Stat",
+      "label": "Avg Row",
+      "value": {
+       "@path": "/view/s/avg"
+      }
+     },
+     {
+      "id": "t_stats",
+      "component": "Column",
+      "children": [
+       "stats_note"
+      ]
+     },
+     {
+      "id": "stats_note",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/s/count} students"
+       }
+      }
+     },
+     {
+      "id": "t_tbl",
+      "component": "Column",
+      "children": [
+       "tbl"
+      ]
+     },
+     {
+      "id": "tbl",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "title": "name",
+       "edit": true,
+       "meta": [
+        {
+         "field": "row",
+         "label": "Row",
+         "editable": "number",
+         "total": "sum"
+        },
+        {
+         "field": "seat",
+         "label": "Seat number",
+         "editable": "number",
+         "total": "sum"
+        }
+       ]
+      },
+      "primary": {
+       "label": "Edit",
+       "a11y": "Edit student",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "grid": {
+       "list": "/students",
+       "add": {
+        "label": "Add student",
+        "action": {
+         "event": {
+          "name": "row_add"
+         }
+        }
+       },
+       "remove": {
+        "label": "Remove",
+        "action": {
+         "event": {
+          "name": "delete_row",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "t_arr",
+      "component": "Column",
+      "children": [
+       "arr_hint",
+       "arr"
+      ]
+     },
+     {
+      "id": "arr_hint",
+      "component": "Text",
+      "variant": "caption",
+      "text": "Drag a row, or hold it on a touch screen, to put it where you want."
+     },
+     {
+      "id": "arr",
+      "component": "List",
+      "children": {
+       "componentId": "arr_row",
+       "path": "/students"
+      },
+      "drag": true
+     },
+     {
+      "id": "arr_row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "arr_t",
+       "arr_up",
+       "arr_dn"
+      ]
+     },
+     {
+      "id": "arr_t",
+      "component": "Text",
+      "text": "${name}",
+      "weight": 1
+     },
+     {
+      "id": "arr_up",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "arr_up_i",
+      "action": {
+       "event": {
+        "name": "move_up",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Move up"
+      }
+     },
+     {
+      "id": "arr_up_i",
+      "component": "Icon",
+      "name": "arrow-up"
+     },
+     {
+      "id": "arr_dn",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "arr_dn_i",
+      "action": {
+       "event": {
+        "name": "move_down",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Move down"
+      }
+     },
+     {
+      "id": "arr_dn_i",
+      "component": "Icon",
+      "name": "arrow-down"
+     },
+     {
+      "id": "vega_c",
+      "component": "VegaChart",
+      "spec": {
+       "mark": "bar",
+       "encoding": {
+        "x": {
+         "field": "name",
+         "type": "nominal"
+        },
+        "y": {
+         "field": "row",
+         "type": "quantitative",
+         "aggregate": "sum"
+        }
+       }
+      },
+      "data": {
+       "@path": "/students"
+      },
+      "width": 360,
+      "height": 220
+     },
+     {
+      "id": "lock_row",
+      "component": "Row",
+      "visible": {
+       "@path": "/view/locked"
+      },
+      "children": [
+       "lock_btn"
+      ]
+     },
+     {
+      "id": "lock_btn",
+      "component": "Button",
+      "child": "lock_btn_t",
+      "action": {
+       "event": {
+        "name": "unlock"
+       }
+      }
+     },
+     {
+      "id": "lock_btn_t",
+      "component": "Text",
+      "text": "Unlock"
+     },
+     {
+      "id": "ai_row",
+      "component": "Row",
+      "children": [
+       "ai_sum",
+       "ai_next"
+      ]
+     },
+     {
+      "id": "ai_sum",
+      "component": "Button",
+      "child": "ai_sum_t",
+      "action": {
+       "event": {
+        "name": "ai_summary"
+       }
+      }
+     },
+     {
+      "id": "ai_sum_t",
+      "component": "Text",
+      "text": "Summarize"
+     },
+     {
+      "id": "ai_next",
+      "component": "Button",
+      "child": "ai_next_t",
+      "action": {
+       "event": {
+        "name": "ai_next_do"
+       }
+      }
+     },
+     {
+      "id": "ai_next_t",
+      "component": "Text",
+      "text": "What next?"
+     },
+     {
+      "id": "ai_out",
+      "component": "Text",
+      "text": {
+       "@path": "/ui/ai"
+      }
+     },
+     {
+      "id": "share_row",
+      "component": "Row",
+      "children": [
+       "sh_live",
+       "sh_file",
+       "sh_print",
+       "sh_pdf"
+      ]
+     },
+     {
+      "id": "sh_live",
+      "component": "Button",
+      "child": "sh_live_t",
+      "action": {
+       "event": {
+        "name": "live"
+       }
+      }
+     },
+     {
+      "id": "sh_live_t",
+      "component": "Text",
+      "text": "Share live"
+     },
+     {
+      "id": "sh_file",
+      "component": "Button",
+      "child": "sh_file_t",
+      "action": {
+       "event": {
+        "name": "send_file"
+       }
+      }
+     },
+     {
+      "id": "sh_file_t",
+      "component": "Text",
+      "text": "Send file"
+     },
+     {
+      "id": "sh_print",
+      "component": "Button",
+      "child": "sh_print_t",
+      "action": {
+       "event": {
+        "name": "print"
+       }
+      }
+     },
+     {
+      "id": "sh_print_t",
+      "component": "Text",
+      "text": "Print"
+     },
+     {
+      "id": "sh_pdf",
+      "component": "Button",
+      "child": "sh_pdf_t",
+      "action": {
+       "event": {
+        "name": "pdf"
+       }
+      }
+     },
+     {
+      "id": "sh_pdf_t",
+      "component": "Text",
+      "text": "PDF"
+     },
+     {
+      "id": "voice_add",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "voice_add_t",
+      "action": {
+       "event": {
+        "name": "speak_add"
+       }
+      }
+     },
+     {
+      "id": "voice_add_t",
+      "component": "Text",
+      "text": "Add by voice"
+     },
+     {
+      "id": "t_more",
+      "component": "Column",
+      "children": [
+       "ai_row",
+       "ai_out",
+       "share_row",
+       "voice_add"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_name",
+       "in_row",
+       "in_seat",
+       "in_notes",
+       "f_notes_dict",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## New student"
+     },
+     {
+      "id": "in_name",
+      "component": "TextField",
+      "label": "Student name",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/name"
+      },
+      "placeholder": "e.g. Ava Thompson",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/name"
+          }
+         }
+        },
+        "message": "Student name is required"
+       }
+      ],
+      "suggest": {
+       "@path": "/students"
+      },
+      "suggestKey": "name"
+     },
+     {
+      "id": "in_row",
+      "component": "Slider",
+      "label": "Row",
+      "min": 1,
+      "max": 10,
+      "steps": 9,
+      "value": {
+       "@path": "/draft/row"
+      }
+     },
+     {
+      "id": "in_seat",
+      "component": "Slider",
+      "label": "Seat number",
+      "min": 1,
+      "max": 8,
+      "steps": 7,
+      "value": {
+       "@path": "/draft/seat"
+      }
+     },
+     {
+      "id": "in_notes",
+      "component": "TextField",
+      "label": "Notes",
+      "variant": "longText",
+      "value": {
+       "@path": "/draft/notes"
+      }
+     },
+     {
+      "id": "f_words",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/words} characters"
+       }
+      }
+     },
+     {
+      "id": "f_back_h",
+      "component": "Text",
+      "text": "### Linked from"
+     },
+     {
+      "id": "f_back",
+      "component": "List",
+      "children": {
+       "componentId": "back_row",
+       "path": "/view/back"
+      }
+     },
+     {
+      "id": "back_row",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "back_t",
+      "action": {
+       "event": {
+        "name": "edit",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "back_t",
+      "component": "Text",
+      "text": "${name}"
+     },
+     {
+      "id": "f_notes_dict",
+      "component": "Button",
+      "child": "f_notes_dict_t",
+      "action": {
+       "event": {
+        "name": "dictate"
+       }
+      }
+     },
+     {
+      "id": "f_notes_dict_t",
+      "component": "Text",
+      "text": "Dictate notes"
+     },
+     {
+      "id": "f_hist_h",
+      "component": "Text",
+      "text": "### History"
+     },
+     {
+      "id": "f_hist",
+      "component": "List",
+      "children": {
+       "componentId": "h_row",
+       "path": "/view/history"
+      }
+     },
+     {
+      "id": "h_row",
+      "component": "Text",
+      "variant": "caption",
+      "text": "${why}"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "variant": "primary",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "variant": "borderless",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "text": "Cancel",
+      "component": "Text"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_name",
+       "in_row",
+       "in_seat",
+       "in_notes",
+       "f_notes_dict",
+       "f_words",
+       "f_back_h",
+       "f_back",
+       "f_hist_h",
+       "f_hist",
+       "save",
+       "del",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Edit student"
+     },
+     {
+      "id": "in_name",
+      "component": "TextField",
+      "label": "Student name",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/name"
+      },
+      "placeholder": "e.g. Ava Thompson",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/name"
+          }
+         }
+        },
+        "message": "Student name is required"
+       }
+      ],
+      "suggest": {
+       "@path": "/students"
+      },
+      "suggestKey": "name"
+     },
+     {
+      "id": "in_row",
+      "component": "Slider",
+      "label": "Row",
+      "min": 1,
+      "max": 10,
+      "steps": 9,
+      "value": {
+       "@path": "/draft/row"
+      }
+     },
+     {
+      "id": "in_seat",
+      "component": "Slider",
+      "label": "Seat number",
+      "min": 1,
+      "max": 8,
+      "steps": 7,
+      "value": {
+       "@path": "/draft/seat"
+      }
+     },
+     {
+      "id": "in_notes",
+      "component": "TextField",
+      "label": "Notes",
+      "variant": "longText",
+      "value": {
+       "@path": "/draft/notes"
+      }
+     },
+     {
+      "id": "f_words",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/words} characters"
+       }
+      }
+     },
+     {
+      "id": "f_back_h",
+      "component": "Text",
+      "text": "### Linked from"
+     },
+     {
+      "id": "f_back",
+      "component": "List",
+      "children": {
+       "componentId": "back_row",
+       "path": "/view/back"
+      }
+     },
+     {
+      "id": "back_row",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "back_t",
+      "action": {
+       "event": {
+        "name": "edit",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "back_t",
+      "component": "Text",
+      "text": "${name}"
+     },
+     {
+      "id": "f_notes_dict",
+      "component": "Button",
+      "child": "f_notes_dict_t",
+      "action": {
+       "event": {
+        "name": "dictate"
+       }
+      }
+     },
+     {
+      "id": "f_notes_dict_t",
+      "component": "Text",
+      "text": "Dictate notes"
+     },
+     {
+      "id": "f_hist_h",
+      "component": "Text",
+      "text": "### History"
+     },
+     {
+      "id": "f_hist",
+      "component": "List",
+      "children": {
+       "componentId": "h_row",
+       "path": "/view/history"
+      }
+     },
+     {
+      "id": "h_row",
+      "component": "Text",
+      "variant": "caption",
+      "text": "${why}"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "variant": "primary",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "remove"
+       }
+      }
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": "Delete student"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "variant": "borderless",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "text": "Cancel",
+      "component": "Text"
+     }
+    ]
+   }
+  }
+ ]
+}

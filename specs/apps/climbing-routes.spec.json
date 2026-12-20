@@ -1,0 +1,379 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "climbing-routes",
+  "name": "Climbing Routes",
+  "icon": "terrain",
+  "color": "#a8553a",
+  "category": "Fitness",
+  "desc": "Log routes you've climbed or projected.",
+  "item": "route",
+  "items": "routes",
+  "fields": [
+   {
+    "key": "route",
+    "label": "Route",
+    "type": "text"
+   },
+   {
+    "key": "grade",
+    "label": "Grade",
+    "type": "text"
+   },
+   {
+    "key": "crag",
+    "label": "Crag",
+    "type": "text"
+   },
+   {
+    "key": "sent",
+    "label": "Sent",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "route": "Cat Walk",
+    "grade": "5.9",
+    "crag": "Smith Rock",
+    "sent": true
+   },
+   {
+    "id": "s2",
+    "route": "Zebra",
+    "grade": "5.10",
+    "crag": "Smith Rock",
+    "sent": false
+   },
+   {
+    "id": "s3",
+    "route": "Dihedral",
+    "grade": "5.11",
+    "crag": "Red River",
+    "sent": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/routes"
+     },
+     "field": "grade"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "route",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/routes"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "grade": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "here": [
+    {
+     "native": "location",
+     "into": "/draft/place"
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "map": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/lat"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "No place saved for this one"
+      }
+     ],
+     "else": [
+      {
+       "native": "openUrl",
+       "args": {
+        "@call": "formatString",
+        "args": {
+         "value": "https://maps.google.com/?q=${/$event/lat},${/$event/lng}"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/route"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Route is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/routes",
+         "top": true,
+         "item": {
+          "route": {
+           "@path": "/draft/route"
+          },
+          "grade": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/grade"
+            }
+           }
+          },
+          "crag": {
+           "@path": "/draft/crag"
+          },
+          "sent": {
+           "@path": "/draft/sent"
+          },
+          "place": {
+           "@path": "/draft/place"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/routes",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "route": {
+           "@path": "/draft/route"
+          },
+          "grade": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/grade"
+            }
+           }
+          },
+          "crag": {
+           "@path": "/draft/crag"
+          },
+          "sent": {
+           "@path": "/draft/sent"
+          },
+          "place": {
+           "@path": "/draft/place"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Route saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🧗 Climbing Routes\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "route"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_here",
+     "component": "Button",
+     "child": "f_here_t",
+     "action": {
+      "event": {
+       "name": "here"
+      }
+     }
+    },
+    {
+     "id": "f_here_t",
+     "component": "Text",
+     "text": "📍 Use my location"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_here",
+     "component": "Button",
+     "child": "f_here_t",
+     "action": {
+      "event": {
+       "name": "here"
+      }
+     }
+    },
+    {
+     "id": "f_map",
+     "component": "Button",
+     "child": "f_map_t",
+     "action": {
+      "event": {
+       "name": "map",
+       "context": {
+        "lat": {
+         "@path": "/draft/place/lat"
+        },
+        "lng": {
+         "@path": "/draft/place/lng"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_here_t",
+     "component": "Text",
+     "text": "📍 Use my location"
+    },
+    {
+     "id": "f_map_t",
+     "component": "Text",
+     "text": "🗺 Open in maps"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "routes": {
+     "text": "route"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "267234ed5c17c1d9"
+   }
+  },
+  "permissions": [
+   "location",
+   "web"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "route": "",
+    "grade": [
+     "5.8"
+    ],
+    "crag": "",
+    "sent": false,
+    "place": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "route"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

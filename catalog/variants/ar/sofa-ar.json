@@ -1,0 +1,53 @@
+{
+ "family": "ar",
+ "id": "sofa-ar",
+ "name": "Sofa in My Room",
+ "icon": "sofa",
+ "color": "#8b5cf6",
+ "category": "3D & AR",
+ "desc": "Place furniture shapes in your room to check the fit.",
+ "item": "piece",
+ "items": "pieces",
+ "fields": [
+  {
+   "key": "name",
+   "label": "Piece",
+   "type": "text"
+  },
+  {
+   "key": "width",
+   "label": "Width",
+   "type": "number",
+   "unit": "cm",
+   "min": 20,
+   "max": 300
+  },
+  {
+   "key": "room",
+   "label": "Room",
+   "type": "choice",
+   "options": [
+    "Living",
+    "Bedroom",
+    "Office"
+   ]
+  }
+ ],
+ "seed": [
+  {
+   "name": "Sofa",
+   "width": 200,
+   "room": "Living"
+  },
+  {
+   "name": "Table",
+   "width": 120,
+   "room": "Living"
+  },
+  {
+   "name": "Desk",
+   "width": 140,
+   "room": "Office"
+  }
+ ]
+}

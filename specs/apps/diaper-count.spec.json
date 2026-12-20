@@ -1,0 +1,455 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "diaper-count",
+  "name": "Nappy Count",
+  "icon": "baby",
+  "color": "#84cc16",
+  "category": "Family",
+  "desc": "Count nappies for health checks and shopping.",
+  "item": "day",
+  "items": "days",
+  "fields": [
+   {
+    "key": "note",
+    "label": "Note",
+    "type": "text"
+   },
+   {
+    "key": "date",
+    "label": "Date",
+    "type": "date"
+   },
+   {
+    "key": "changes",
+    "label": "Changes",
+    "type": "number"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "note": "Thursday",
+    "date": "2026-11-19",
+    "changes": 6
+   },
+   {
+    "id": "s2",
+    "note": "Friday",
+    "date": "2026-11-20",
+    "changes": 7
+   },
+   {
+    "id": "s3",
+    "note": "Saturday",
+    "date": "2026-11-21",
+    "changes": 5
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "date",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/days"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   },
+   "/view/trend": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/days"
+     },
+     "date": "date",
+     "days": 14
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "👶 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "bump": [
+    {
+     "patch": "/days",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "changes": {
+       "@call": "add",
+       "args": {
+        "a": {
+         "@path": "/$event/v"
+        },
+        "b": 1
+       }
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/note"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Day is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/days",
+         "top": true,
+         "item": {
+          "note": {
+           "@path": "/draft/note"
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "changes": {
+           "@path": "/draft/changes"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/days",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "note": {
+           "@path": "/draft/note"
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "changes": {
+           "@path": "/draft/changes"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/date"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "👶 ${/draft/note}"
+           }
+          },
+          "body": "Nappy Count reminder",
+          "at": {
+           "@path": "/draft/date"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Day saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "👶 Nappy Count\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "note"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/note"
+        },
+        "at": {
+         "@path": "/draft/date"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ],
+   "home": [
+    {
+     "id": "r_body",
+     "component": "Row",
+     "align": "center",
+     "children": [
+      "r_info"
+     ]
+    },
+    {
+     "id": "r_info",
+     "component": "Column",
+     "weight": 1,
+     "children": [
+      "r_title",
+      "r_meta"
+     ]
+    },
+    {
+     "id": "r_title",
+     "component": "Text",
+     "text": {
+      "@call": "formatString",
+      "args": {
+       "value": "**${note}**"
+      }
+     }
+    },
+    {
+     "id": "r_meta",
+     "component": "Text",
+     "text": {
+      "@call": "formatString",
+      "args": {
+       "value": "${formatDate(value: ${date}, format: 'MMM d')} · ${changes}"
+      }
+     },
+     "variant": "caption"
+    }
+   ]
+  },
+  "props": {
+   "home": {
+    "list": {
+     "item": {
+      "view": "r_body"
+     },
+     "primary": {
+      "label": "+1",
+      "action": {
+       "event": {
+        "name": "bump",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "v": {
+          "@path": "changes"
+         }
+        }
+       }
+      }
+     },
+     "actions": [
+      {
+       "label": "Edit",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       },
+       "a11y": "Edit day"
+      }
+     ]
+    }
+   }
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "9c9aadcd8b695814"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "note": "",
+    "date": "",
+    "changes": 0,
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "date"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

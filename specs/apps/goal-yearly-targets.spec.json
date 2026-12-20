@@ -1,0 +1,401 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "goal-yearly-targets",
+  "name": "Year Targets",
+  "icon": "bullseye-arrow",
+  "color": "#e11d48",
+  "category": "Work",
+  "desc": "Set yearly goals with progress.",
+  "item": "goal",
+  "items": "goals",
+  "fields": [
+   {
+    "key": "goal",
+    "label": "Goal",
+    "type": "text"
+   },
+   {
+    "key": "target",
+    "label": "Target",
+    "type": "date"
+   },
+   {
+    "key": "pct",
+    "label": "Pct",
+    "type": "number"
+   },
+   {
+    "key": "area",
+    "label": "Area",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "goal": "Run a 10k",
+    "target": "2026-12-28",
+    "pct": 60,
+    "area": "Health"
+   },
+   {
+    "id": "s2",
+    "goal": "Save $2k",
+    "target": "2026-12-31",
+    "pct": 45,
+    "area": "Money"
+   },
+   {
+    "id": "s3",
+    "goal": "Finish course",
+    "target": "2026-12-20",
+    "pct": 80,
+    "area": "Learning"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/goals"
+     },
+     "by": "area",
+     "field": "pct"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "target",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/goals"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "area": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/trend": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/goals"
+     },
+     "date": "target",
+     "days": 14
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🎯 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/goal"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Goal is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/goals",
+         "top": true,
+         "item": {
+          "goal": {
+           "@path": "/draft/goal"
+          },
+          "target": {
+           "@path": "/draft/target"
+          },
+          "pct": {
+           "@path": "/draft/pct"
+          },
+          "area": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/area"
+            }
+           }
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/goals",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "goal": {
+           "@path": "/draft/goal"
+          },
+          "target": {
+           "@path": "/draft/target"
+          },
+          "pct": {
+           "@path": "/draft/pct"
+          },
+          "area": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/area"
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/target"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🎯 ${/draft/goal}"
+           }
+          },
+          "body": "Year Targets reminder",
+          "at": {
+           "@path": "/draft/target"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Goal saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🎯 Year Targets\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "goal"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/target",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/goal"
+        },
+        "at": {
+         "@path": "/draft/target"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "goals": {
+     "text": "goal",
+     "date": "target"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "dd3c583e6fe9a493"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "goal": "",
+    "target": "",
+    "pct": 0,
+    "area": [
+     "Health"
+    ],
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "target"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

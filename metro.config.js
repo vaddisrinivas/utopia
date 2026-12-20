@@ -14,6 +14,7 @@ config.resolver.resolveRequest = (ctx, name, platform) => {
   if (name.startsWith("cyberchef/src/")) return { type: "sourceFile", filePath: require("path").join(__dirname, "node_modules", name) }; // tools: single CyberChef ops (packages/tools/cc.ts)
   // tools on web/DOM: tslib 1's UMD wrapper loses its exports there (pdf-lib, tsyringe); tslib 2's ES build has the same helpers.
   if (name === "tslib" && platform === "web") return { type: "sourceFile", filePath: require("path").join(__dirname, "node_modules/tslib/tslib.es6.mjs") };
+  if (/(^|\/)locales\/index(\.js)?$/.test(name) && /[\\/]node_modules[\\/]zod[\\/]/.test(ctx.originModulePath)) return { type: "sourceFile", filePath: require("path").join(__dirname, "scripts/zod-locales.js") }; // zod's 40 languages of messages are 300 KB nobody reads: English only
   const c = Object.entries(CONDITIONS).find(([k]) => name.startsWith(k))?.[1];
   return (resolve ?? ctx.resolveRequest)(c ? { ...ctx, unstable_conditionNames: c } : ctx, name, platform);
 };

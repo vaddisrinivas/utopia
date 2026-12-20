@@ -5,7 +5,8 @@ import { parsePackage, type UtopiaPackage } from "../packages/runtime/package";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, AppState: { addEventListener: () => ({ remove() {} }) } }));
 const mem = vi.hoisted(() => ({ apps: new Map<string, unknown>(), data: new Map<string, unknown>(), notes: [] as { title: string; body: string }[], runs: [] as unknown[][], told: [] as string[], flows: new Set<string>(),
-  gate: null as null | Promise<void>, power: null as null | { level: number; charging: boolean }, net: { online: true, wifi: true }, heard: [] as (() => void)[] }));
+  gate: null as null | Promise<void>, power: null as null | { level: number; charging: boolean }, net: { online: true, wifi: true }, heard: [] as (() => void)[], hooks: [] as unknown[] }));
+vi.mock("../packages/runner/webhooks", async (orig) => ({ ...(await orig<object>()), drainHooks: async () => mem.hooks.splice(0) }));
 vi.mock("../packages/device/device", () => ({
   library: {
     get: (id: string) => mem.apps.get(id) ?? null, all: () => [...mem.apps.values()], ids: () => [...mem.apps.keys()], data: (id: string) => mem.data.get(id), flows: (id: string) => mem.flows.has(id),
@@ -499,6 +500,16 @@ describe("what a run records (trace.ts): the values behind each branch, each ste
     expect(r.ok).toBe(false);
     expect(r.trace!.steps.map((s) => s.status)).toEqual(["done", "failed", "skipped", "skipped"]);
     expect((await import("../packages/runner/trace")).summary(r.trace)).toMatch(/✓ then log\/lines · ✗ run tasks\/broken: Tasks has no list · 2 not reached/);
+  });
+  it("a webhook-fired run is listed in the run ledger beside the passes (K15)", async () => {
+    const { makeLedger } = await import("../packages/runner/runs");
+    rules({ when: "webhook", then: "log/lines", item: { text: "hook {kind}" } });
+    mem.hooks.push({ kind: "order" });
+    await checkWhens();
+    await tick();
+    const l = makeLedger(globalThis.localStorage).list().filter((x) => x.source === "webhook");
+    expect(l).toHaveLength(1);
+    expect(l[0]).toMatchObject({ ok: true, flow: "Rule 0" });
   });
   it("a webhook delivered twice within seconds runs once; two different ones run twice", async () => {
     const { firstRun } = await import("../packages/runner/trace");

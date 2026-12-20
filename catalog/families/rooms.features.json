@@ -1,0 +1,347 @@
+{
+  "family": "rooms",
+  "label": "Live rooms, calls and shared boards",
+  "scope": "Live rooms where people call, draw on a shared board and watch video together, and the schedule and notes around them.",
+  "studied": [
+    "live-hub",
+    "live-hub-shared",
+    "meeting-room-bookings"
+  ],
+  "rivals": [
+    {
+      "name": "Zoom",
+      "note": "calls, whiteboard, breakout rooms"
+    },
+    {
+      "name": "Google Meet",
+      "note": "calls with captions and sharing"
+    },
+    {
+      "name": "FaceTime",
+      "note": "SharePlay, watch together"
+    },
+    {
+      "name": "Miro",
+      "note": "shared boards with live cursors"
+    },
+    {
+      "name": "Teleparty",
+      "note": "watch in sync"
+    }
+  ],
+  "features": [
+    {
+      "n": 1,
+      "area": "sharing",
+      "name": "Start a voice or video call from a room",
+      "status": "have",
+      "uses": [
+        "native:call",
+        "permission:rtc"
+      ]
+    },
+    {
+      "n": 2,
+      "area": "sharing",
+      "name": "Join a room by link or code",
+      "status": "have",
+      "uses": [
+        "step:native",
+        "doc:docs/reference/native.md"
+      ]
+    },
+    {
+      "n": 3,
+      "area": "views",
+      "name": "Video tiles for each person in the call",
+      "status": "have",
+      "uses": [
+        "component:Video",
+        "permission:rtc"
+      ]
+    },
+    {
+      "n": 4,
+      "area": "sharing",
+      "name": "Shared whiteboard everyone draws on",
+      "status": "have",
+      "uses": [
+        "component:Sketch"
+      ]
+    },
+    {
+      "n": 5,
+      "area": "views",
+      "name": "Shared kanban board in the room",
+      "status": "have",
+      "uses": [
+        "component:Board"
+      ]
+    },
+    {
+      "n": 6,
+      "area": "sharing",
+      "name": "Live cursors and who is online",
+      "status": "have",
+      "uses": [
+        "doc:docs/reference/app-file.md"
+      ]
+    },
+    {
+      "n": 7,
+      "area": "sharing",
+      "name": "Share a screen or a file into the room",
+      "status": "have",
+      "uses": [
+        "native:shareFile",
+        "native:dropFile"
+      ]
+    },
+    {
+      "n": 8,
+      "area": "playback",
+      "name": "Watch a video together, play and pause in sync",
+      "status": "have",
+      "uses": [
+        "component:Video",
+        "component:Media"
+      ]
+    },
+    {
+      "n": 9,
+      "area": "views",
+      "name": "List of rooms with next time and who joins",
+      "status": "config",
+      "uses": [
+        "component:List"
+      ]
+    },
+    {
+      "n": 10,
+      "area": "views",
+      "name": "Calendar of scheduled rooms",
+      "status": "config",
+      "uses": [
+        "component:Calendar"
+      ]
+    },
+    {
+      "n": 11,
+      "area": "views",
+      "name": "Timeline of rooms across the week",
+      "status": "config",
+      "uses": [
+        "component:TimeGrid"
+      ]
+    },
+    {
+      "n": 12,
+      "area": "reminders",
+      "name": "Reminder before a room starts",
+      "status": "config",
+      "uses": [
+        "native:notify"
+      ]
+    },
+    {
+      "n": 13,
+      "area": "recurrence",
+      "name": "Repeat a room every week",
+      "status": "config",
+      "uses": [
+        "step:add"
+      ]
+    },
+    {
+      "n": 14,
+      "area": "capture",
+      "name": "Voice note or dictated minutes",
+      "status": "have",
+      "uses": [
+        "native:dictate"
+      ]
+    },
+    {
+      "n": 15,
+      "area": "capture",
+      "name": "Photo of the whiteboard kept in the room",
+      "status": "have",
+      "uses": [
+        "native:pickImage"
+      ]
+    },
+    {
+      "n": 16,
+      "area": "capture",
+      "name": "Record the call to a file",
+      "status": "have",
+      "uses": [
+        "native:record"
+      ]
+    },
+    {
+      "n": 17,
+      "area": "sharing",
+      "name": "Invite people from contacts",
+      "status": "have",
+      "uses": [
+        "native:pickContact",
+        "native:invite"
+      ]
+    },
+    {
+      "n": 18,
+      "area": "sharing",
+      "name": "Guest list with who accepted",
+      "status": "config",
+      "uses": [
+        "component:List"
+      ]
+    },
+    {
+      "n": 19,
+      "area": "organize",
+      "name": "Notes and action items per room",
+      "status": "config",
+      "uses": [
+        "component:RichText"
+      ]
+    },
+    {
+      "n": 20,
+      "area": "organize",
+      "name": "Mark a room done and keep a history",
+      "status": "config",
+      "uses": [
+        "component:CheckBox"
+      ]
+    },
+    {
+      "n": 21,
+      "area": "history",
+      "name": "Undo and version history of the board",
+      "status": "have",
+      "uses": [
+        "doc:docs/reference/features.md"
+      ]
+    },
+    {
+      "n": 22,
+      "area": "stats",
+      "name": "Counts of rooms held and time together",
+      "status": "config",
+      "uses": [
+        "component:Stat"
+      ]
+    },
+    {
+      "n": 23,
+      "area": "stats",
+      "name": "Chart of rooms per week",
+      "status": "config",
+      "uses": [
+        "component:Plot"
+      ]
+    },
+    {
+      "n": 24,
+      "area": "ai",
+      "name": "Summary of the room from notes",
+      "status": "have",
+      "uses": [
+        "step:ask"
+      ]
+    },
+    {
+      "n": 25,
+      "area": "ai",
+      "name": "Suggest an agenda from past rooms",
+      "status": "have",
+      "uses": [
+        "step:ask"
+      ]
+    },
+    {
+      "n": 26,
+      "area": "automation",
+      "name": "Open the room at its start time",
+      "status": "config",
+      "uses": [
+        "native:openUrl"
+      ]
+    },
+    {
+      "n": 27,
+      "area": "glance",
+      "name": "Next room on a widget and watch",
+      "status": "have",
+      "uses": [
+        "doc:docs/reference/features.md"
+      ]
+    },
+    {
+      "n": 28,
+      "area": "devices",
+      "name": "Same room on phone, desktop, TV and watch",
+      "status": "have",
+      "uses": [
+        "native:device"
+      ]
+    },
+    {
+      "n": 29,
+      "area": "offline",
+      "name": "Notes and boards work offline, calls need a network",
+      "status": "have",
+      "uses": [
+        "native:network"
+      ]
+    },
+    {
+      "n": 30,
+      "area": "privacy",
+      "name": "Lock the app behind device authentication",
+      "status": "have",
+      "uses": [
+        "native:unlock"
+      ]
+    },
+    {
+      "n": 31,
+      "area": "privacy",
+      "name": "Media goes device to device, not through a server",
+      "status": "have",
+      "uses": [
+        "permission:rtc"
+      ]
+    },
+    {
+      "n": 32,
+      "area": "keyboard",
+      "name": "Keyboard shortcuts for mute, camera and hand",
+      "status": "have",
+      "uses": [
+        "doc:docs/reference/features.md"
+      ]
+    },
+    {
+      "n": 33,
+      "area": "io",
+      "name": "Export room notes as text or PDF",
+      "status": "have",
+      "uses": [
+        "native:pdf",
+        "native:print"
+      ]
+    },
+    {
+      "n": 34,
+      "area": "templates",
+      "name": "Start a room from a preset (family call, study, film)",
+      "status": "config",
+      "uses": [
+        "doc:catalog/families/rooms.template.json"
+      ]
+    }
+  ]
+}

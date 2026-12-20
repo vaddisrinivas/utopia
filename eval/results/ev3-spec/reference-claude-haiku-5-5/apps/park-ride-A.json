@@ -1,0 +1,1626 @@
+{
+ "name": "Park and Ride Lots",
+ "description": "Track park-and-ride lots with daily price and shuttle frequency.",
+ "utopia": {
+  "v": 1,
+  "id": "park-and-ride-lots",
+  "icon": "car-parking",
+  "color": "#1976d2",
+  "category": "Transport",
+  "permissions": [
+   "share",
+   "microphone"
+  ],
+  "computed": {
+   "/view/sortBy": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/sort"
+       }
+      }
+     },
+     "then": "name",
+     "else": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@path": "/ui/sort"
+       }
+      }
+     }
+    }
+   },
+   "/view/desc": {
+    "@call": "or",
+    "args": {
+     "values": [
+      {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/view/sortBy"
+        },
+        "b": "dailyPrice"
+       }
+      }
+     ]
+    }
+   },
+   "/view/list": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/view/sortBy"
+       },
+       "b": "_manual"
+      }
+     },
+     "then": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/view/base"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     },
+     "else": {
+      "@call": "sort",
+      "args": {
+       "by": {
+        "@path": "/view/sortBy"
+       },
+       "desc": {
+        "@path": "/view/desc"
+       },
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/view/base"
+         },
+         "search": {
+          "@path": "/ui/q"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/s/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/park-and-ride lots"
+     }
+    }
+   },
+   "/view/base": {
+    "@path": "/park-and-ride lots"
+   },
+   "/view/s/done": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/park-and-ride lots"
+     },
+     "where": {
+      "open": true
+     }
+    }
+   },
+   "/view/s/total": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@path": "/park-and-ride lots"
+       },
+       "field": "dailyPrice"
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/s/avg": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "avg",
+      "args": {
+       "list": {
+        "@path": "/park-and-ride lots"
+       },
+       "field": "dailyPrice"
+      }
+     },
+     "digits": 1
+    }
+   },
+   "/view/s/pct": {
+    "@call": "percent",
+    "args": {
+     "value": {
+      "@path": "/view/s/done"
+     },
+     "total": {
+      "@path": "/view/s/count"
+     }
+    }
+   },
+   "/view/history": {
+    "@call": "itemHistory",
+    "args": {
+     "list": "park-and-ride lots",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    }
+   },
+   "/view/md": {
+    "@call": "concat",
+    "args": {
+     "values": [
+      "# Park and Ride Lots\n\n- ",
+      {
+       "@call": "join",
+       "args": {
+        "list": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@path": "/view/list"
+          },
+          "field": "name"
+         }
+        },
+        "sep": "\n- "
+       }
+      }
+     ]
+    }
+   }
+  },
+  "actions": {
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "edit": [
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/draft",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/park-and-ride lots"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Lot name is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/park-and-ride lots",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "dailyPrice": {
+           "@path": "/draft/dailyPrice"
+          },
+          "frequency": {
+           "@path": "/draft/frequency"
+          },
+          "capacity": {
+           "@path": "/draft/capacity"
+          },
+          "open": {
+           "@path": "/draft/open"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/park-and-ride lots",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "dailyPrice": {
+           "@path": "/draft/dailyPrice"
+          },
+          "frequency": {
+           "@path": "/draft/frequency"
+          },
+          "capacity": {
+           "@path": "/draft/capacity"
+          },
+          "open": {
+           "@path": "/draft/open"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Park-and-ride lot saved"
+      }
+     ]
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/park-and-ride lots",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Park-and-ride lot deleted"
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "delete_row": [
+    {
+     "remove": "/park-and-ride lots",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": "Park-and-ride lot deleted"
+    }
+   ],
+   "dup": [
+    {
+     "add": "/park-and-ride lots",
+     "top": true,
+     "item": {
+      "name": {
+       "@path": "/$event/name"
+      },
+      "dailyPrice": {
+       "@path": "/$event/dailyPrice"
+      },
+      "frequency": {
+       "@path": "/$event/frequency"
+      },
+      "capacity": {
+       "@path": "/$event/capacity"
+      },
+      "open": {
+       "@path": "/$event/open"
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "toast": "Park-and-ride lot copied"
+    }
+   ],
+   "toggle": [
+    {
+     "patch": "/park-and-ride lots",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "open": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/$event/v"
+        }
+       }
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "Park and Ride Lots\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "quick": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/quick"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Type what to add"
+      }
+     ],
+     "else": [
+      {
+       "add": "/park-and-ride lots",
+       "top": true,
+       "item": {
+        "@call": "parseText",
+        "args": {
+         "text": {
+          "@path": "/ui/quick"
+         },
+         "fields": [
+          "name"
+         ]
+        }
+       }
+      },
+      {
+       "set": "/ui/quick",
+       "to": ""
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "toast": "Park-and-ride lot added"
+      }
+     ]
+    }
+   ],
+   "row_add": [
+    {
+     "add": "/park-and-ride lots",
+     "top": true,
+     "item": {
+      "name": "New park-and-ride lot",
+      "dailyPrice": 0,
+      "frequency": 1,
+      "capacity": 0,
+      "open": false
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "live": [
+    {
+     "native": "invite"
+    }
+   ],
+   "send_file": [
+    {
+     "native": "shareFile",
+     "args": {
+      "name": "park-and-ride-lots.md",
+      "text": {
+       "@path": "/view/md"
+      },
+      "mime": "text/markdown"
+     }
+    }
+   ],
+   "print": [
+    {
+     "native": "print",
+     "args": {
+      "title": "Park and Ride Lots",
+      "text": {
+       "@path": "/view/md"
+      }
+     }
+    }
+   ],
+   "pdf": [
+    {
+     "native": "pdf",
+     "args": {
+      "title": "Park and Ride Lots",
+      "text": {
+       "@path": "/view/md"
+      }
+     }
+    }
+   ],
+   "add_by_voice": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/text"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Say what to add"
+      }
+     ],
+     "else": [
+      {
+       "add": "/park-and-ride lots",
+       "top": true,
+       "item": {
+        "name": {
+         "@path": "/$event/text"
+        }
+       }
+      },
+      {
+       "native": "haptic"
+      }
+     ]
+    }
+   ],
+   "speak_add": [
+    {
+     "native": "dictate",
+     "into": "/ui/said"
+    },
+    {
+     "call": "add_by_voice",
+     "args": {
+      "text": {
+       "@path": "/ui/said"
+      }
+     }
+    }
+   ]
+  },
+  "lists": {
+   "park-and-ride lots": {
+    "name": "text",
+    "dailyPrice": "number",
+    "frequency": "number",
+    "capacity": "number",
+    "open": "bool"
+   }
+  },
+  "widget": [
+   {
+    "label": "Park-and-ride lots",
+    "value": "/view/s/count"
+   },
+   {
+    "label": "Open now",
+    "value": "/view/s/done",
+    "of": "/view/s/count"
+   },
+   {
+    "label": "Avg Daily price",
+    "value": "/view/s/avg",
+    "unit": "$"
+   }
+  ],
+  "contributes": {
+   "widget": [
+    {
+     "kind": "list",
+     "label": "Park-and-ride lots",
+     "value": "/view/list",
+     "field": "name",
+     "max": 5
+    },
+    {
+     "label": "Park-and-ride lots",
+     "value": "/view/s/count"
+    },
+    {
+     "label": "Open now",
+     "value": "/view/s/done",
+     "of": "/view/s/count"
+    },
+    {
+     "label": "Avg Daily price",
+     "value": "/view/s/avg",
+     "unit": "$"
+    }
+   ],
+   "home": {
+    "title": "Park and Ride Lots",
+    "lines": [
+     {
+      "label": "Park-and-ride lots",
+      "value": "/view/s/count"
+     },
+     {
+      "label": "Avg Daily price",
+      "value": "/view/s/avg"
+     }
+    ]
+   },
+   "shortcuts": [
+    {
+     "label": "New park-and-ride lot",
+     "action": "add_by_voice",
+     "phrase": "add a park-and-ride lot"
+    }
+   ]
+  },
+  "accepts": {
+   "park-and-ride lots": {
+    "text": "name"
+   }
+  },
+  "keys": {
+   "n": {
+    "action": "new",
+    "label": "New park-and-ride lot"
+   },
+   "s": {
+    "action": "share",
+    "label": "Share the list"
+   }
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "park-and-ride lots": [
+      {
+       "id": "s1",
+       "name": "Central Station Lot",
+       "dailyPrice": 8,
+       "frequency": 10,
+       "capacity": 450,
+       "open": true
+      },
+      {
+       "id": "s2",
+       "name": "Riverside P&R",
+       "dailyPrice": 5,
+       "frequency": 15,
+       "capacity": 220,
+       "open": true
+      },
+      {
+       "id": "s3",
+       "name": "Northgate Garage",
+       "dailyPrice": 12,
+       "frequency": 6,
+       "capacity": 900,
+       "open": false
+      }
+     ],
+     "draft": {
+      "name": "",
+      "dailyPrice": 0,
+      "frequency": 1,
+      "capacity": 0,
+      "open": false
+     },
+     "ui": {
+      "q": "",
+      "editing": "",
+      "f": [
+       ""
+      ],
+      "sort": [
+       "name"
+      ],
+      "quick": "",
+      "said": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "stats",
+       "quick_row",
+       "tabs"
+      ]
+     },
+     {
+      "id": "tabs",
+      "component": "Tabs",
+      "tabs": [
+       {
+        "title": "Park-and-ride lots",
+        "child": "t_list"
+       },
+       {
+        "title": "Table",
+        "child": "t_tbl"
+       },
+       {
+        "title": "Stats",
+        "child": "t_stats"
+       },
+       {
+        "title": "More",
+        "child": "t_more"
+       }
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "title",
+       "share",
+       "add"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Park and Ride Lots",
+      "weight": 1
+     },
+     {
+      "id": "share",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "share_i",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      },
+      "@accessibility": {
+       "label": "Share park-and-ride lots"
+      }
+     },
+     {
+      "id": "share_i",
+      "component": "Icon",
+      "name": "share-variant-outline"
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "variant": "primary",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      }
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+ Park-and-ride lot"
+     },
+     {
+      "id": "t_list",
+      "component": "Column",
+      "children": [
+       "search",
+       "sorts",
+       "list",
+       "empty"
+      ]
+     },
+     {
+      "id": "search",
+      "component": "TextField",
+      "label": "Search",
+      "placeholder": "Find park-and-ride lots…",
+      "value": {
+       "@path": "/ui/q"
+      }
+     },
+     {
+      "id": "filters",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/ui/f"
+      }
+     },
+     {
+      "id": "sorts",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "label": "Sort by",
+      "value": {
+       "@path": "/ui/sort"
+      },
+      "options": [
+       {
+        "label": "Lot name",
+        "value": "name"
+       },
+       {
+        "label": "Daily price",
+        "value": "dailyPrice"
+       },
+       {
+        "label": "Shuttle frequency",
+        "value": "frequency"
+       },
+       {
+        "label": "Capacity",
+        "value": "capacity"
+       }
+      ]
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "title": "name",
+       "meta": [
+        "dailyPrice",
+        "frequency",
+        "capacity"
+       ]
+      },
+      "primary": {
+       "label": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@path": "open"
+         },
+         "then": "Reopen",
+         "else": "Done"
+        }
+       },
+       "action": {
+        "event": {
+         "name": "toggle",
+         "context": {
+          "id": {
+           "@path": "id"
+          },
+          "v": {
+           "@path": "open"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "a11y": "Edit park-and-ride lot",
+        "action": {
+         "event": {
+          "name": "edit",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Duplicate",
+        "action": {
+         "event": {
+          "name": "dup",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "name": {
+            "@path": "name"
+           },
+           "dailyPrice": {
+            "@path": "dailyPrice"
+           },
+           "frequency": {
+            "@path": "frequency"
+           },
+           "capacity": {
+            "@path": "capacity"
+           },
+           "open": {
+            "@path": "open"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Delete",
+        "danger": true,
+        "a11y": "Delete park-and-ride lot",
+        "action": {
+         "event": {
+          "name": "delete_row",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/park-and-ride lots"
+          }
+         }
+        },
+        "then": "Nothing here yet. Tap + Park-and-ride lot to add one.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/list"
+            }
+           }
+          },
+          "then": "No matches.",
+          "else": ""
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "tip",
+      "component": "Text",
+      "variant": "caption"
+     },
+     {
+      "id": "quick_row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "quick_f",
+       "quick_go"
+      ]
+     },
+     {
+      "id": "quick_f",
+      "component": "TextField",
+      "label": "Quick add",
+      "placeholder": "e.g. Central Station Lot tomorrow",
+      "value": {
+       "@path": "/ui/quick"
+      },
+      "weight": 1
+     },
+     {
+      "id": "quick_go",
+      "component": "Button",
+      "child": "quick_go_t",
+      "action": {
+       "event": {
+        "name": "quick"
+       }
+      }
+     },
+     {
+      "id": "quick_go_t",
+      "component": "Text",
+      "text": "Add"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_count",
+       "st_done",
+       "st_avg"
+      ]
+     },
+     {
+      "id": "st_count",
+      "component": "Stat",
+      "label": "Park-and-ride lots",
+      "value": {
+       "@path": "/view/s/count"
+      }
+     },
+     {
+      "id": "st_done",
+      "component": "Stat",
+      "label": "Open now",
+      "value": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/s/done}/${/view/s/count}"
+       }
+      }
+     },
+     {
+      "id": "st_avg",
+      "component": "Stat",
+      "label": "Avg Daily price",
+      "value": {
+       "@path": "/view/s/avg"
+      },
+      "caption": "$"
+     },
+     {
+      "id": "t_stats",
+      "component": "Column",
+      "children": [
+       "progress",
+       "stats_note"
+      ]
+     },
+     {
+      "id": "progress",
+      "component": "Ring",
+      "value": {
+       "@path": "/view/s/done"
+      },
+      "max": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "/view/s/count"
+        },
+        "then": {
+         "@path": "/view/s/count"
+        },
+        "else": 1
+       }
+      },
+      "size": 92,
+      "label": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/s/done} of ${/view/s/count} Open now"
+       }
+      }
+     },
+     {
+      "id": "yay",
+      "component": "Confetti",
+      "when": {
+       "@call": "and",
+       "args": {
+        "values": [
+         {
+          "@path": "/view/s/count"
+         },
+         {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@path": "/view/s/done"
+           },
+           "b": {
+            "@path": "/view/s/count"
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "stats_note",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/s/count} park-and-ride lots"
+       }
+      }
+     },
+     {
+      "id": "t_tbl",
+      "component": "Column",
+      "children": [
+       "tbl"
+      ]
+     },
+     {
+      "id": "tbl",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "title": "name",
+       "edit": true,
+       "meta": [
+        {
+         "field": "dailyPrice",
+         "label": "Daily price",
+         "editable": "number",
+         "total": "sum"
+        },
+        {
+         "field": "frequency",
+         "label": "Shuttle frequency",
+         "editable": "number",
+         "total": "sum"
+        },
+        {
+         "field": "capacity",
+         "label": "Capacity",
+         "editable": "number",
+         "total": "sum"
+        },
+        {
+         "field": "open",
+         "label": "Open now",
+         "editable": "check"
+        }
+       ]
+      },
+      "primary": {
+       "label": "Edit",
+       "a11y": "Edit park-and-ride lot",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "grid": {
+       "list": "/park-and-ride lots",
+       "add": {
+        "label": "Add park-and-ride lot",
+        "action": {
+         "event": {
+          "name": "row_add"
+         }
+        }
+       },
+       "remove": {
+        "label": "Remove",
+        "action": {
+         "event": {
+          "name": "delete_row",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "share_row",
+      "component": "Row",
+      "children": [
+       "sh_live",
+       "sh_file",
+       "sh_print",
+       "sh_pdf"
+      ]
+     },
+     {
+      "id": "sh_live",
+      "component": "Button",
+      "child": "sh_live_t",
+      "action": {
+       "event": {
+        "name": "live"
+       }
+      }
+     },
+     {
+      "id": "sh_live_t",
+      "component": "Text",
+      "text": "Share live"
+     },
+     {
+      "id": "sh_file",
+      "component": "Button",
+      "child": "sh_file_t",
+      "action": {
+       "event": {
+        "name": "send_file"
+       }
+      }
+     },
+     {
+      "id": "sh_file_t",
+      "component": "Text",
+      "text": "Send file"
+     },
+     {
+      "id": "sh_print",
+      "component": "Button",
+      "child": "sh_print_t",
+      "action": {
+       "event": {
+        "name": "print"
+       }
+      }
+     },
+     {
+      "id": "sh_print_t",
+      "component": "Text",
+      "text": "Print"
+     },
+     {
+      "id": "sh_pdf",
+      "component": "Button",
+      "child": "sh_pdf_t",
+      "action": {
+       "event": {
+        "name": "pdf"
+       }
+      }
+     },
+     {
+      "id": "sh_pdf_t",
+      "component": "Text",
+      "text": "PDF"
+     },
+     {
+      "id": "voice_add",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "voice_add_t",
+      "action": {
+       "event": {
+        "name": "speak_add"
+       }
+      }
+     },
+     {
+      "id": "voice_add_t",
+      "component": "Text",
+      "text": "Add by voice"
+     },
+     {
+      "id": "t_more",
+      "component": "Column",
+      "children": [
+       "share_row",
+       "voice_add"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_name",
+       "in_dailyPrice",
+       "in_frequency",
+       "in_capacity",
+       "in_open",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## New park-and-ride lot"
+     },
+     {
+      "id": "in_name",
+      "component": "TextField",
+      "label": "Lot name",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/name"
+      },
+      "placeholder": "e.g. Central Station Lot",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/name"
+          }
+         }
+        },
+        "message": "Lot name is required"
+       }
+      ]
+     },
+     {
+      "id": "in_dailyPrice",
+      "component": "Slider",
+      "label": "Daily price ($)",
+      "min": 0,
+      "max": 100,
+      "steps": 100,
+      "value": {
+       "@path": "/draft/dailyPrice"
+      }
+     },
+     {
+      "id": "in_frequency",
+      "component": "TextField",
+      "label": "Shuttle frequency (min)",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/frequency"
+      }
+     },
+     {
+      "id": "in_capacity",
+      "component": "TextField",
+      "label": "Capacity (spots)",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/capacity"
+      }
+     },
+     {
+      "id": "in_open",
+      "component": "CheckBox",
+      "label": "Open now",
+      "value": {
+       "@path": "/draft/open"
+      }
+     },
+     {
+      "id": "f_hist_h",
+      "component": "Text",
+      "text": "### History"
+     },
+     {
+      "id": "f_hist",
+      "component": "List",
+      "children": {
+       "componentId": "h_row",
+       "path": "/view/history"
+      }
+     },
+     {
+      "id": "h_row",
+      "component": "Text",
+      "variant": "caption",
+      "text": "${why}"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "variant": "primary",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "variant": "borderless",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "text": "Cancel",
+      "component": "Text"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_name",
+       "in_dailyPrice",
+       "in_frequency",
+       "in_capacity",
+       "in_open",
+       "f_hist_h",
+       "f_hist",
+       "save",
+       "del",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Edit park-and-ride lot"
+     },
+     {
+      "id": "in_name",
+      "component": "TextField",
+      "label": "Lot name",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/name"
+      },
+      "placeholder": "e.g. Central Station Lot",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/name"
+          }
+         }
+        },
+        "message": "Lot name is required"
+       }
+      ]
+     },
+     {
+      "id": "in_dailyPrice",
+      "component": "Slider",
+      "label": "Daily price ($)",
+      "min": 0,
+      "max": 100,
+      "steps": 100,
+      "value": {
+       "@path": "/draft/dailyPrice"
+      }
+     },
+     {
+      "id": "in_frequency",
+      "component": "TextField",
+      "label": "Shuttle frequency (min)",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/frequency"
+      }
+     },
+     {
+      "id": "in_capacity",
+      "component": "TextField",
+      "label": "Capacity (spots)",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/capacity"
+      }
+     },
+     {
+      "id": "in_open",
+      "component": "CheckBox",
+      "label": "Open now",
+      "value": {
+       "@path": "/draft/open"
+      }
+     },
+     {
+      "id": "f_hist_h",
+      "component": "Text",
+      "text": "### History"
+     },
+     {
+      "id": "f_hist",
+      "component": "List",
+      "children": {
+       "componentId": "h_row",
+       "path": "/view/history"
+      }
+     },
+     {
+      "id": "h_row",
+      "component": "Text",
+      "variant": "caption",
+      "text": "${why}"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "variant": "primary",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "remove"
+       }
+      }
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": "Delete park-and-ride lot"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "variant": "borderless",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "text": "Cancel",
+      "component": "Text"
+     }
+    ]
+   }
+  }
+ ]
+}

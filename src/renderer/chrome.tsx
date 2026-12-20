@@ -8,6 +8,7 @@ import { Panel } from "./panel";
 import { glyph } from "./glyph";
 import { theme } from "./theme";
 import { w } from "../shell/strings/localize";
+import { useWindowClass } from "./layout";
 
 export type Act = { key: string; label: string; icon?: string; on?: boolean; run: () => void };
 export type Chrome = { primary?: Act; extra: Act[]; tabs: Act[] };
@@ -21,9 +22,10 @@ const put = (next: Chrome) => {
 };
 /** Set by the app route around the app it mounts: only there is something to draw what a screen hands up, so only there does a screen hand it up. */
 export const Hoist = createContext(false);
-let help: Act | null = null, merged: Chrome = EMPTY, from: Chrome | null = null, fromHelp: Act | null = null;
+const lifted = new Map<string, Act>();
+let help: Act | null = null, merged: Chrome = EMPTY, from: Chrome | null = null, fromHelp: Act | null = null, lifts = 0, fromLifts = 0;
 const seen = (): Chrome => {
-  if (now !== from || help !== fromHelp) { from = now; fromHelp = help; merged = help ? { ...now, extra: [...now.extra, help] } : now; }
+  if (now !== from || help !== fromHelp || lifts !== fromLifts) { from = now; fromHelp = help; fromLifts = lifts; merged = help || lifted.size ? { ...now, extra: [...now.extra, ...lifted.values(), ...(help ? [help] : [])] } : now; }
   return merged;
 }; // the ⋯ menu's extras, and last the app's "Keyboard shortcuts"
 /** The app's key list, as the last entry of the ⋯ menu (renderer/appKeys.tsx); null takes it away. */
@@ -38,6 +40,12 @@ const patch = (p: Partial<Chrome>) => put({ ...now, ...p });
 export function PublishHead({ primary, extra }: { primary?: Act; extra: Act[] }) {
   useEffect(() => patch({ primary, extra })); // every render: a press runs the latest handler
   useEffect(() => () => patch({ primary: undefined, extra: [] }), []);
+  return null;
+}
+/** A page's own "…" menu joins the shell's ⋯ menu as one entry (so a page never stacks a second "…" under the shell's). Draws nothing. */
+export function PublishMenu({ act }: { act: Act }) {
+  useEffect(() => { lifted.set(act.key, act); run.set(act.key, act.run); lifts++; hosts.forEach((f) => f()); }, [act.key, act.label]);
+  useEffect(() => () => { lifted.delete(act.key); lifts++; hosts.forEach((f) => f()); }, [act.key]);
   return null;
 }
 /** A screen publishes its sections; they go when it unmounts. Draws nothing. */
@@ -61,12 +69,13 @@ const markFor = (a: Act) => a.icon ?? SECTION_ICONS.find(([re]) => re.test(a.lab
 const c = theme.color, s = theme.space;
 /** The header's one primary action, in the app's accent. */
 export function HeadPrimary({ accent, text }: { accent: string; text: string }) {
-  const p = useChrome().primary;
+  const p = useChrome().primary, narrow = useWindowClass() === "compact";
   if (!p) return null;
+  const iconOnly = narrow && !!p.icon; // on a phone the pill is its icon alone, so the title keeps its room; a label with no icon is capped instead
   return (
-    <Pressable role="button" accessibilityLabel={p.label} onPress={p.run} style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: s(1), height: 36, paddingHorizontal: s(3.5), borderRadius: theme.round.pill, backgroundColor: accent, opacity: pressed ? 0.8 : 1 })}>
+    <Pressable role="button" accessibilityLabel={p.label} onPress={p.run} style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: s(1), height: 36, paddingHorizontal: iconOnly ? s(2.5) : s(3.5), maxWidth: narrow ? 120 : undefined, borderRadius: theme.round.pill, backgroundColor: accent, opacity: pressed ? 0.8 : 1 })}>
       {p.icon ? glyph(p.icon, 18, text) : null}
-      <Text numberOfLines={1} style={{ color: text, fontSize: theme.size.md, fontWeight: "700" }}>{p.label}</Text>
+      {iconOnly ? null : <Text numberOfLines={1} style={{ color: text, fontSize: theme.size.md, fontWeight: "700", flexShrink: 1 }}>{p.label}</Text>}
     </Pressable>
   );
 }

@@ -1,0 +1,395 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "field",
+  "id": "sitter-notes",
+  "name": "Sitter Notes",
+  "icon": "teddy-bear",
+  "color": "#ec4899",
+  "category": "Family",
+  "desc": "Everything a babysitter needs to know.",
+  "item": "note",
+  "items": "notes",
+  "fields": [
+   {
+    "key": "topic",
+    "label": "Topic",
+    "type": "text"
+   },
+   {
+    "key": "kind",
+    "label": "Kind",
+    "type": "text"
+   },
+   {
+    "key": "details",
+    "label": "Details",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "topic": "Bedtime",
+    "kind": "Bedtime",
+    "details": "Leo 7:30, Sam 8:30, book first"
+   },
+   {
+    "id": "s2",
+    "topic": "Peanut allergy",
+    "kind": "Allergy",
+    "details": "EpiPen in kitchen drawer"
+   },
+   {
+    "id": "s3",
+    "topic": "Parents' contact",
+    "kind": "Emergency",
+    "details": "Mum 555-0142"
+   }
+  ],
+  "with": [
+   "person"
+  ],
+  "omit": [
+   "remind",
+   "bg",
+   "lock"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/notes"
+     },
+     "field": "kind"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "topic",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/notes"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "kind": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/details",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/details"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/details"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/topic"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Topic is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/notes",
+         "top": true,
+         "item": {
+          "topic": {
+           "@path": "/draft/topic"
+          },
+          "kind": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/kind"
+            }
+           }
+          },
+          "details": {
+           "@path": "/draft/details"
+          },
+          "contact": {
+           "@path": "/draft/contact"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/notes",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "topic": {
+           "@path": "/draft/topic"
+          },
+          "kind": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/kind"
+            }
+           }
+          },
+          "details": {
+           "@path": "/draft/details"
+          },
+          "contact": {
+           "@path": "/draft/contact"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Note saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🧸 Sitter Notes\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "topic"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "call": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/phone"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "No phone number saved — pick from contacts"
+      }
+     ],
+     "else": [
+      {
+       "native": "call",
+       "args": {
+        "@path": "/$event/phone"
+       }
+      }
+     ]
+    }
+   ],
+   "text": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/phone"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "No phone number saved — pick from contacts"
+      }
+     ],
+     "else": [
+      {
+       "native": "sms",
+       "args": {
+        "phone": {
+         "@path": "/$event/phone"
+        },
+        "text": ""
+       }
+      }
+     ]
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate details"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate details"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "66a8b6e1f49bb3c6"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "mail",
+   "row_add",
+   "live",
+   "send_file",
+   "print",
+   "pdf",
+   "add_by_voice",
+   "speak_add"
+  ],
+  "data": {
+   "draft": {
+    "topic": "",
+    "kind": [
+     "Food"
+    ],
+    "details": "",
+    "contact": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "topic"
+    ],
+    "said": "",
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

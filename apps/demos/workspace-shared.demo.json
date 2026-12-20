@@ -15,6 +15,16 @@
   {
    "do": "caption",
    "text": "Everyone sees the same cards."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Add task"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Anyone can edit a card; only its owner can delete it."
   }
  ]
 }

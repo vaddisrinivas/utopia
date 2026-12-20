@@ -5,9 +5,9 @@
   "description": "Text size, high contrast and reduce motion. A change saves and reloads Utopia.",
   "utopia": {
     "id": "sys-accessibility",
-    "capabilities": ["accessibility", "t", "settings.set"],
+    "capabilities": ["accessibility", "t", "settings.set", "accessibility.large"],
     "icon": "wheelchair-accessibility",
-    "actions": {"set": [{"op": "native", "name": "sys.settings.set", "args": {"what": {"@path": "/$event/what"}, "v": {"@path": "/$event/v"}}}]}
+    "actions": {"large": [{"op": "native", "name": "sys.accessibility.large"}], "set": [{"op": "native", "name": "sys.settings.set", "args": {"what": {"@path": "/$event/what"}, "v": {"@path": "/$event/v"}}}]}
   },
   "messages": [
     {
@@ -20,8 +20,10 @@
           {
             "id": "root",
             "component": "Column",
-            "children": ["scaleHead", "scale", "targetHead", "target", "contrastHead", "contrast", "einkHead", "eink", "motionHead", "motion", "note"]
+            "children": ["largeBtn", "scaleHead", "scale", "targetHead", "target", "contrastHead", "contrast", "einkHead", "eink", "previewCard", "motionHead", "motion", "speedHead", "speed", "styleHead", "style", "note"]
           },
+          {"id": "largeBtn", "component": "Button", "variant": "primary", "child": "largeText", "action": {"event": {"name": "large"}}},
+          {"id": "largeText", "component": "Text", "text": "Large text and big buttons (one tap)"},
           {"id": "scaleHead", "component": "Text", "variant": "h3", "text": {"@path": "/$sys/t/accessibility.textScale"}},
           {"id": "scale", "component": "List", "direction": "horizontal", "children": {"componentId": "pill", "path": "/$sys/accessibility/scale"}},
           {"id": "targetHead", "component": "Text", "variant": "h3", "text": {"@path": "/$sys/t/accessibility.target"}},
@@ -32,6 +34,12 @@
           {"id": "contrast", "component": "List", "direction": "horizontal", "children": {"componentId": "pill", "path": "/$sys/accessibility/contrast"}},
           {"id": "motionHead", "component": "Text", "variant": "h3", "text": {"@path": "/$sys/t/accessibility.motion"}},
           {"id": "motion", "component": "List", "direction": "horizontal", "children": {"componentId": "pill", "path": "/$sys/accessibility/motion"}},
+          {"id": "speedHead", "component": "Text", "variant": "h3", "text": "Motion speed"},
+          {"id": "speed", "component": "List", "direction": "horizontal", "children": {"componentId": "pill", "path": "/$sys/accessibility/speed"}},
+          {"id": "styleHead", "component": "Text", "variant": "h3", "text": "Motion style"},
+          {"id": "style", "component": "List", "direction": "horizontal", "children": {"componentId": "pill", "path": "/$sys/accessibility/style"}},
+          {"id": "previewCard", "component": "Card", "child": "previewText", "from": {"opacity": 0, "translateY": 8}, "animate": {"opacity": 1, "translateY": 0}},
+          {"id": "previewText", "component": "Text", "text": "Preview: this card moves at your chosen speed and style."},
           {"id": "note", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/accessibility.note"}},
           {"id": "pill", "component": "Row", "children": ["pillOn", "pillOff"]},
           {"id": "pillOn", "component": "Column", "children": {"componentId": "onBtn", "path": "on"}},

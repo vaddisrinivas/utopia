@@ -8,7 +8,7 @@ import { LANGUAGES } from "../../src/shell/strings/tables";
 import { pseudoPack } from "../pseudo";
 import { check, test } from "./fixtures";
 
-const out = join(homedir(), ".cache/utopia-shots/L45");
+const out = process.env.LANGQA_OUT ?? join(homedir(), ".cache/utopia-shots/L45"); // LANGQA_OUT keeps a run's shots and report.json apart from the last one
 mkdirSync(out, { recursive: true });
 const SCREENS = [["home", "/"], ["settings", "/settings"], ["discover", "/discover"]] as const;
 const CODES = [...Object.keys(LANGUAGES), "en-XA", "ar-XB"];

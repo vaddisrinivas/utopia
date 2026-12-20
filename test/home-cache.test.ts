@@ -111,3 +111,21 @@ describe("Coming up and Search", () => {
     expect(find("doctor", apps).hits).toHaveLength(1);
   });
 });
+
+describe("widget units", () => {
+  it("separates a word unit from its number and keeps a symbol unit tight", () => {
+    const water = load("water-intake");
+    library.install(water);
+    const stats = widgetSnapshot([water], ["water-intake"]).apps[0].stats;
+    expect(stats.find((s) => s.label === "Total Glasses")?.value).toMatch(/^\d+(\.\d)? glasses$/);
+  });
+});
+
+describe("widget snapshot with several pins", () => {
+  it("keeps every pinned app that has a widget, newest pin first", () => {
+    const tasks = load("my-day"), water = load("water-intake");
+    [tasks, water].forEach((a) => (library.install(a), library.grant(a.utopia.id)));
+    const ids2 = widgetSnapshot([tasks, water], [water.utopia.id, tasks.utopia.id]).apps.map((a) => a.id);
+    expect(ids2).toEqual(["water-intake", "my-day"]);
+  });
+});

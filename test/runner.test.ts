@@ -8,6 +8,7 @@ import { DEFAULTS, loadConfig } from "../packages/runner/config";
 import { fileStore } from "../packages/runner/store";
 import { EXPO_PUSH_URL, expoPush, logSender, pushNative } from "../packages/runner/push";
 import { makeRunner } from "../packages/runner/loop";
+import { makeLedger } from "../packages/runner/runs";
 import { health, serveHealth } from "../packages/runner/health";
 import { execFileSync } from "node:child_process";
 
@@ -212,6 +213,21 @@ describe("loop", () => {
     await r.tick(); // second pass: queue already drained, nothing new
     expect(fetch).toHaveBeenCalledTimes(2);
     expect(push.sent).toEqual([{ title: "Build done", body: "CI is green", data: undefined }]);
+  });
+});
+
+describe("run ledger", () => {
+  it("a pass with no client lands in the store, once, and a failure keeps its error", async () => {
+    const mem = new Map<string, string>(), store = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
+    const ledger = makeLedger(store);
+    let boom = false;
+    const r = makeRunner({ ...loadConfig({}) }, { runBackground: async () => { if (boom) throw new Error("relay down"); }, ledger, now: () => 5, log: () => undefined });
+    await r.tick();
+    await r.tick(); // same instant: not listed twice
+    boom = true;
+    const t = makeRunner({ ...loadConfig({}) }, { runBackground: async () => { throw new Error("relay down"); }, ledger, now: () => 9, log: () => undefined });
+    await t.tick();
+    expect(makeLedger(store).list().map(({ at, ok, error }) => ({ at, ok, error }))).toEqual([{ at: 5, ok: true }, { at: 9, ok: false, error: "relay down" }]);
   });
 });
 

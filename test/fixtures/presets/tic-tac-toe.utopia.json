@@ -1,0 +1,152 @@
+{
+ "spec": "2",
+ "name": "Tic-Tac-Toe",
+ "description": "Beat the bot: three in a row wins.",
+ "utopia": {
+  "id": "tic-tac-toe",
+  "icon": "\u2b55",
+  "category": "Games",
+  "actions": {
+   "end": [
+    {
+     "op": "if",
+     "when": {
+      "@call": "gte",
+      "args": {
+       "a": {
+        "@path": "/$event/score"
+       },
+       "b": 3
+      }
+     },
+     "then": [
+      {
+       "op": "set",
+       "path": "/streak",
+       "value": {
+        "@call": "add",
+        "args": {
+         "a": {
+          "@path": "/streak"
+         },
+         "b": 1
+        }
+       }
+      }
+     ],
+     "else": [
+      {
+       "op": "set",
+       "path": "/streak",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "op": "if",
+     "when": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@path": "/streak"
+       },
+       "b": {
+        "@path": "/best"
+       }
+      }
+     },
+     "then": [
+      {
+       "op": "set",
+       "path": "/best",
+       "value": {
+        "@path": "/streak"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "score": 0,
+     "best": 0,
+     "streak": 0
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "play",
+       "stats"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# \u2b55 Tic-Tac-Toe"
+     },
+     {
+      "id": "play",
+      "component": "Game",
+      "label": "Tic-tac-toe against the bot: tap a square",
+      "width": 180,
+      "score": {
+       "@path": "/score"
+      },
+      "onEnd": {
+       "event": {
+        "name": "end"
+       }
+      },
+      "game": {
+       "preset": "board",
+       "rows": 3,
+       "cols": 3,
+       "win": 3,
+       "players": "bot",
+       "marks": [
+        "X",
+        "O"
+       ],
+       "seed": 4,
+       "bot": "greedy"
+      }
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "s1",
+       "s2"
+      ]
+     },
+     {
+      "id": "s1",
+      "component": "Stat",
+      "label": "Streak",
+      "value": {
+       "@path": "/streak"
+      }
+     },
+     {
+      "id": "s2",
+      "component": "Stat",
+      "label": "Best streak",
+      "value": {
+       "@path": "/best"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

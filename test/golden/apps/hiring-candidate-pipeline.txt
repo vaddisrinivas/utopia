@@ -1,14 +1,26 @@
 # hiring-candidate-pipeline — Candidate Pipeline
 
 ## data
-start #e46444874d candidates:[3] draft:object ui:object view:object $me:object
-computed /view/list = [{"id":"s2","name":"Lee Park","next":"2026-12-08","rol…#3a5a6e9613
+start #02c99f3856 candidates:[3] columns:[6] draft:object ui:object view:object settings:object $me:object
+computed /view/sortBy = "next"
+computed /view/desc = false
+computed /view/list = [{"id":"s2","name":"Lee Park","next":"2026-12-08","not…#96580be407
 computed /view/s/count = 3
+computed /view/base = [{"id":"s1","name":"Sam Cho","next":"2026-12-09","note…#abcce2c667
+computed /view/next = [{"id":"s2","name":"Lee Park","next":"2026-12-08","not…#8a7e1a7f90
+computed /view/s/days = 269
+computed /view/s/late = 0
 computed /view/s/soon = 0
 computed /view/chart = [{"label":"Interview","value":1},{"label":"Screen","va…#c2683f4962
+computed /view/s/dow = "sat"
+computed /view/day = [{"id":"s1","name":"Sam Cho","next":"2026-12-09","note…#abcce2c667
+computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
+computed /view/locked = false
+computed /view/ai_names = "Lee Park, Sam Cho, Kim Diaz"
+computed /view/md = "# Candidate Pipeline\n\n- Lee Park\n- Sam Cho\n- Kim Diaz"
 reload same; reopen same
 without /candidates: filled
-migrate 0→1: /$golden = 28; /$version = 1
+migrate 0→1: /$golden = 45; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -16,117 +28,398 @@ newer data kept: 2
     Row#head align="center"
       Text#title text="# Candidate Pipeline" weight=1
       Button#share variant="borderless" action=share{} @accessibility={"label":"Share candidates"}
-        Icon#share_i name="share"
-      Button#add action=new{} variant="primary"
+        Icon#share_i name="share-variant-outline"
+      Button#add variant="primary" action=new{}
         Text#add_t text="+ Candidate"
-    Text#tip text="Respond within two days." variant="caption"
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    Text#tip variant="caption" text="Respond within two days."
+    Countdown#cd label=" in 269 days" to="2026-12-08"
+    Badge#late_badge text="0 late" tone="warn" visible=false
     Row#stats
       Stat#st_count label="Candidates" value=3
       Stat#st_soon label="Next 7 days" value=0
-    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Applied","value"…#c24c6ec742
-    TextField#search label="Search" placeholder="Find candidates…" value=""
-    List#list item={"view":"r_body"}
-      rows /view/list ×3
-        Row#r_body align="center"
-          Avatar#r_av name="Lee Park" size=36
-          Column#r_info weight=1
-            Text#r_title text="**Lee Park**"
-            Text#r_meta text="Engineer · Screen · Dec 8" variant="caption"
-          Badge#r_tag text="Screen" tone="accent"
-        … 2 more rows #e7bf6fb557
-      action "Edit" action=edit{"id":"s2"}
-    Text#empty text="" variant="caption"
-    Plot#chart variant="donut" title="By Stage" data=[{"label":"Interview","value":1},{"label":"Screen","va…#c2683f4962
-    Calendar#cal data=[{"id":"s1","name":"Sam Cho","next":"2026-12-09","role…#e1a700372c dateKey="next" value=""
+    Row#quick_row align="center"
+      TextField#quick_f label="Quick add" placeholder="e.g. Sam Cho tomorrow" value="" weight=1
+      Button#quick_go action=quick{}
+        Text#quick_go_t text="Add"
+    Tabs#tabs tabs=["Candidates","Board","Timeline","Calendar","Map","Tab…#5c60fbeee2
+      tab 0:
+        Column#t_list visible=true
+          TextField#search label="Search" placeholder="Find candidates…" value=""
+          ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Applied","value"…#c24c6ec742
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["next"] options=[{"label":"Name","value":"name"},{"label":"Stage","val…#94a8e8eceb
+          List#list item={"meta":["role","stage","next","until"],"sub":"role","title":"name"}
+            rows /view/list ×3
+              item title=["Lee Park"] sub=["Engineer"] meta=["Engineer","Screen","2026-12-08","2026-12-11"]
+              … 2 more rows #7db6ad2566
+            primary "Edit" action=edit{"id":"s2"}
+            action "Duplicate" action=dup{"id":"s2","name":"Lee Park","next":"2026-12-0…#38b3130dc8
+            action "Directions" action=directions{}
+            action "Read aloud" action=speak{"more":"","text":"Lee Park"}
+            action "Delete" action=delete_row{"id":"s2"}
+          Text#empty variant="caption" text=""
+      tab 1:
+        Column#t_board
+          Board#board data=[{"id":"s1","name":"Sam Cho","next":"2026-12-09","note…#abcce2c667 columns=[{"label":"Applied","name":"Applied","value":"Applied"…#cd26e67121 field="stage" titleKey="name" due="next" assignee="role" open={"event":{"context":{},"name":"edit"}} @accessibility={"label":"Candidates board: hold a card and drag it to another column"}
+      tab 2:
+        Column#t_tl
+          TimeGrid#tl layout="timeline" days=35 data=[{"id":"s1","name":"Sam Cho","next":"2026-12-09","note…#abcce2c667 date="2026-03-07" dateKey="next" endKey="until" titleKey="name" colorKey="stage" action=edit{} moved={} onMove={"event":{"name":"tl_move"}} @accessibility={"label":"Candidates timeline"}
+      tab 3:
+        Column#t_cal
+          Calendar#cal data=[{"id":"s1","name":"Sam Cho","next":"2026-12-09","note…#abcce2c667 dateKey="next" value=""
+          Text#day_hint variant="caption" text="Pick a day to see its candidates."
+          List#day item={"meta":["role","stage","next","until"],"sub":"role","title":"name"}
+            rows /view/day ×3
+              item title=["Sam Cho"] sub=["Designer"] meta=["Designer","Interview","2026-12-09","2026-12-11"]
+              … 2 more rows #13af28c211
+            primary "Edit" action=edit{"id":"s1"}
+      tab 4:
+        Column#t_map
+          Map#map data=[{"id":"s1","name":"Sam Cho","next":"2026-12-09","note…#abcce2c667 latKey="lat" lngKey="lng" titleKey="name" action=edit{}
+      tab 5:
+        Column#t_tbl
+          List#tbl item={"edit":true,"meta":[{"editable":true,"field":"role","…#dd4bee7143 grid={"add":{"action":{"event":{"name":"row_add"}},"label":…#f9b2c5305d
+            rows /view/list ×3
+              item title=["Lee Park"] edit=[null] meta=["Engineer","Screen","2026-12-08","2026-12-11"]
+              … 2 more rows #97e5afc536
+            primary "Edit" action=edit{"id":"s2"}
+      tab 6:
+        Column#t_arr
+          Text#arr_hint variant="caption" text="Drag a row, or hold it on a touch screen, to put it where you want."
+          List#arr drag=true
+            rows /candidates ×3
+              Row#arr_row align="center"
+                Text#arr_t text="${name}" weight=1
+                Button#arr_up variant="borderless" action=move_up{"id":"s1"} @accessibility={"label":"Move up"}
+                  Icon#arr_up_i name="arrow-up"
+                Button#arr_dn variant="borderless" action=move_down{"id":"s1"} @accessibility={"label":"Move down"}
+                  Icon#arr_dn_i name="arrow-down"
+              … 2 more rows #42f69bf8f7
+      tab 7:
+        Column#t_stats
+          Plot#chart variant="donut" title="By Stage" data=[{"label":"Interview","value":1},{"label":"Screen","va…#c2683f4962
+          Heatmap#heat title="Candidates by day" data=[{"id":"s1","name":"Sam Cho","next":"2026-12-09","note…#abcce2c667 dateKey="next" weeks=12
+          Text#stats_note variant="caption" text="3 candidates"
+      tab 8:
+        Column#t_more
+          Row#ai_row
+            Button#ai_sum action=ai_summary{}
+              Text#ai_sum_t text="Summarize"
+            Button#ai_next action=ai_next_do{}
+              Text#ai_next_t text="What next?"
+          Text#ai_out text=""
+          Row#share_row
+            Button#sh_live action=live{}
+              Text#sh_live_t text="Share live"
+            Button#sh_file action=send_file{}
+              Text#sh_file_t text="Send file"
+            Button#sh_print action=print{}
+              Text#sh_print_t text="Print"
+            Button#sh_pdf action=pdf{}
+              Text#sh_pdf_t text="PDF"
+          Row#ics_row
+            Button#ics_out action=ics_send{}
+              Text#ics_out_t text="Send as calendar file"
+            Button#ics_in action=ics_read{}
+              Text#ics_in_t text="Read a calendar file"
+          Button#voice_add variant="borderless" action=speak_add{}
+            Text#voice_add_t text="Add by voice"
 
 ## screen add
   Column#root
     Text#title text="## New candidate"
-    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Sam Cho" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
-    Text#f_contact text="" variant="caption"
-    Button#f_who action=who{}
-      Text#f_who_t text="👤 Pick from contacts"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Sam Cho" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d suggest=[{"id":"s1","name":"Sam Cho","next":"2026-12-09","note…#abcce2c667 suggestKey="name"
     TextField#in_role label="Role" variant="shortText" value="" placeholder="e.g. Designer"
     ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["Applied"] options=[{"label":"Applied","value":"Applied"},{"label":"Scree…#0eac5142a1
-    DateTimeInput#in_next label="Next step" enableDate=true value=""
-    CheckBox#f_remind label="🔔 Remind me on the next step" value=false
-    Button#save action=save{} variant="primary"
+    DateTimeInput#in_next label="Next step" enableDate=true quick=false value=""
+    DateTimeInput#in_until label="Until" enableDate=true quick=false value=""
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_notes_dict action=dictate{}
+      Text#f_notes_dict_t text="Dictate notes"
+    Text#f_place variant="caption" text="No place saved yet"
+    Button#f_here action=here{}
+      Text#f_here_t text="Use my location"
+    Text#f_contact variant="caption" text=""
+    Button#f_who action=who{}
+      Text#f_who_t text="Pick from contacts"
+    Text#f_file_t variant="caption" text="No file attached"
+    Media#f_file url="" title="Attachment" height=160 visible=false
+    Button#f_file_pick action=pick_attach{}
+      Text#f_file_pick_t text="Attach a file"
+    CheckBox#f_remind label="Remind me on the Next step" value=false
+    Button#save variant="primary" action=save{}
       Text#save_t text="Save"
-    Button#cancel action=cancel{} variant="borderless"
+    Button#cancel variant="borderless" action=cancel{}
       Text#cancel_t text="Cancel"
 
 ## screen edit
   Column#root
     Text#title text="## Edit candidate"
-    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Sam Cho" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
-    Text#f_contact text="" variant="caption"
-    Button#f_who action=who{}
-      Text#f_who_t text="👤 Pick from contacts"
-    Row#f_reach
-      Button#f_call action=call{}
-        Text#f_call_t text="📞 Call"
-      Button#f_text action=text{}
-        Text#f_text_t text="💬 Text"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Sam Cho" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d suggest=[{"id":"s1","name":"Sam Cho","next":"2026-12-09","note…#abcce2c667 suggestKey="name"
     TextField#in_role label="Role" variant="shortText" value="" placeholder="e.g. Designer"
     ChoicePicker#in_stage label="Stage" displayStyle="chips" value=["Applied"] options=[{"label":"Applied","value":"Applied"},{"label":"Scree…#0eac5142a1
-    DateTimeInput#in_next label="Next step" enableDate=true value=""
-    CheckBox#f_remind label="🔔 Remind me on the next step" value=false
+    DateTimeInput#in_next label="Next step" enableDate=true quick=false value=""
+    DateTimeInput#in_until label="Until" enableDate=true quick=false value=""
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#f_notes_dict action=dictate{}
+      Text#f_notes_dict_t text="Dictate notes"
+    Text#f_place variant="caption" text="No place saved yet"
+    Button#f_here action=here{}
+      Text#f_here_t text="Use my location"
+    Text#f_contact variant="caption" text=""
+    Button#f_who action=who{}
+      Text#f_who_t text="Pick from contacts"
+    Text#f_file_t variant="caption" text="No file attached"
+    Media#f_file url="" title="Attachment" height=160 visible=false
+    Button#f_file_pick action=pick_attach{}
+      Text#f_file_pick_t text="Attach a file"
+    CheckBox#f_remind label="Remind me on the Next step" value=false
+    Button#f_map action=map{}
+      Text#f_map_t text="Open in maps"
+    Row#f_reach
+      Button#f_call action=call{}
+        Text#f_call_t text="Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="Text"
+      Button#f_mail action=mail{}
+        Text#f_mail_t text="Email"
     Button#f_cal action=calendar{"at":"","title":""}
-      Text#f_cal_t text="📅 Add to calendar"
-    Button#save action=save{} variant="primary"
+      Text#f_cal_t text="Add to calendar"
+    Text#f_hist_h text="### History"
+    List#f_hist
+      rows /view/history ×1
+        Text#h_row variant="caption" text="${why}"
+    Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#del action=remove{}
       Text#del_t text="Delete candidate"
-    Button#cancel action=cancel{} variant="borderless"
+    Button#cancel variant="borderless" action=cancel{}
       Text#cancel_t text="Cancel"
 
 ## actions
-calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧑‍💼 "}]]
+add_by_voice args={} toast=["Say what to add"]
+  headless ok "Done" #ecd2c7e0d8
+after_save args={}
+  headless ok "Done" #b727e1f553
+ai_next_do button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+ai_summary button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+bg_sync args={} native=[["background",{"off":true,"run":"digest"}]]
+  headless ok "Done" #b727e1f553
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"Candidate Pipeline: "}]]
   /ui/added = "added"
-call button={} toast=["No phone number saved — pick from contacts"]
+call button={} toast=["No phone number saved. Pick from contacts."]
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #b727e1f553
+delete_row button={"id":"s2"} toast=["Candidate deleted"]
+  /candidates = [{"id":"s1","name":"Sam Cho","next":"2026-12-09","note…#b44466cab6
+  /view/ai_names = "Sam Cho, Kim Diaz"
+  /view/base = [{"id":"s1","name":"Sam Cho","next":"2026-12-09","note…#b44466cab6
+  /view/chart = [{"label":"Interview","value":1},{"label":"Offer","value":1}]
+  /view/day = [{"id":"s1","name":"Sam Cho","next":"2026-12-09","note…#b44466cab6
+  /view/list = [{"id":"s1","name":"Sam Cho","next":"2026-12-09","note…#b44466cab6
+  /view/md = "# Candidate Pipeline\n\n- Sam Cho\n- Kim Diaz"
+  /view/next/0/id = "s1"
+  /view/next/0/name = "Sam Cho"
+  /view/next/0/next = "2026-12-09"
+  /view/next/0/role = "Designer"
+  /view/next/0/stage = "Interview"
+  /view/s/count = 2
+  /view/s/days = 270
+  headless ok "Candidate deleted" #b727e1f553
+dictate button={} native=[["dictate",null]]
+  /draft/notes = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+digest args={}
+  headless ok "Done" #b727e1f553
+directions button={} toast=["No place saved for this one"]
+dup button={"id":"s2","name":"Lee Park","next":"2026-12-08","notes":"","r…#38b3130dc8 toast=["Candidate copied"] native=[["haptic",null]]
+  /candidates = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#a2bc88634b
+  /view/ai_names = "Lee Park, Lee Park, Sam Cho, Kim Diaz"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#a2bc88634b
+  /view/chart/0/label = "Screen"
+  /view/chart/0/value = 2
+  /view/chart/1/label = "Interview"
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#a2bc88634b
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#f64e80b860
+  /view/md = "# Candidate Pipeline\n\n- Lee Park\n- Lee Park\n- Sam Cho\n- Kim Diaz"
+  /view/next/0/at = "2026-03-14T15:09:26.000Z"
+  /view/next/0/id = "0000000000000002"
+  /view/s/count = 4
+  headless ok "Candidate copied" #6e2bc1e597
 edit button={"id":"s2"} →edit
   /draft/contact = ∅
+  /draft/file = ∅
   /draft/id = "s2"
+  /draft/lat = ∅
+  /draft/lng = ∅
   /draft/name = "Lee Park"
   /draft/next = "2026-12-08"
+  /draft/place = ∅
   /draft/remind = ∅
   /draft/role = "Engineer"
   /draft/stage = "Screen"
+  /draft/until = "2026-12-11"
   /ui/editing = "s2"
-  headless ok "Done" #e12a2c567e
+  /view/history/0/item = {"id":"s2","name":"Lee Park","next":"2026-12-08","note…#38b3130dc8
+  headless ok "Done" #8b26d272a4
+here button={} native=[["location",null],["haptic",null]]
+  /draft/lat = 47.6062
+  /draft/lng = -122.3321
+  /draft/place = {"lat":47.6062,"lng":-122.3321}
+  headless ok "Done" #30a825d141
+ics_read button={} toast=["Nothing to read"] native=[["pickFile",{"text":true}]]
+  /ui/ics/name = "a.pdf"
+  /ui/ics/size = 1200
+  /ui/ics/uri = "file:///docs/a.pdf"
+ics_send button={} native=[["shareFile",{"mime":"text/calendar","name":"hiring-candidate-pipeline.ics","text":"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Utopia//Calen…#c2beea6b90
+live button={} native=[["invite",null]]
+mail button={} toast=["No email saved. Pick from contacts."]
+map button={} toast=["No place saved for this one"]
+move_down button={"id":"s1"}
+  /candidates/0/id = "s2"
+  /candidates/0/name = "Lee Park"
+  /candidates/0/next = "2026-12-08"
+  /candidates/0/role = "Engineer"
+  /candidates/0/stage = "Screen"
+  /candidates/1/id = "s1"
+  /candidates/1/name = "Sam Cho"
+  /candidates/1/next = "2026-12-09"
+  /candidates/1/role = "Designer"
+  /candidates/1/stage = "Interview"
+  /view/base/0/id = "s2"
+  /view/base/0/name = "Lee Park"
+  /view/base/0/next = "2026-12-08"
+  /view/base/0/role = "Engineer"
+  /view/base/0/stage = "Screen"
+  /view/base/1/id = "s1"
+  /view/base/1/name = "Sam Cho"
+  /view/base/1/next = "2026-12-09"
+  /view/base/1/role = "Designer"
+  /view/base/1/stage = "Interview"
+  /view/chart/0/label = "Screen"
+  /view/chart/1/label = "Interview"
+  /view/day/0/id = "s2"
+  /view/day/0/name = "Lee Park"
+  /view/day/0/next = "2026-12-08"
+  /view/day/0/role = "Engineer"
+  /view/day/0/stage = "Screen"
+  /view/day/1/id = "s1"
+  /view/day/1/name = "Sam Cho"
+  /view/day/1/next = "2026-12-09"
+  /view/day/1/role = "Designer"
+  /view/day/1/stage = "Interview"
+  headless ok "Done" #b727e1f553
+move_up button={"id":"s1"}
+  headless ok "Done" #b727e1f553
 new button={} →add
   /draft/next = "2026-03-14"
-  headless ok "Done" #b8a4d90e6b
+  headless ok "Done" #381439ae88
+pdf button={} native=[["pdf",{"text":"# Candidate Pipeline\n\n- Lee Park\n- Sam Cho\n- Kim Diaz","title":"Candidate Pipeline"}]]
+pick_attach button={} native=[["pickFile",null]]
+  /draft/file = "file:///docs/a.pdf"
+  /ui/picked/name = "a.pdf"
+  /ui/picked/size = 1200
+  /ui/picked/uri = "file:///docs/a.pdf"
+print button={} native=[["print",{"text":"# Candidate Pipeline\n\n- Lee Park\n- Sam Cho\n- Kim Diaz","title":"Candidate Pipeline"}]]
+quick button={} toast=["Type what to add"]
+  headless ok "Type what to add" #b727e1f553
 remove button={} toast=["Candidate deleted"]
-  headless ok "Candidate deleted" #67e19d7b69
+  headless ok "Candidate deleted" #b727e1f553
+row_add args={} native=[["haptic",null]]
+  /candidates = [{"at":"2026-03-14T15:09:26.000Z","contact":"","file":…#ef750883d9
+  /view/ai_names = "New candidate, Lee Park, Sam Cho, Kim Diaz"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","contact":"","file":…#ef750883d9
+  /view/chart = [{"label":"Applied","value":1},{"label":"Interview","v…#b86f498f7d
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","contact":"","file":…#ef750883d9
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","contact":"","file":…#57fc2119cd
+  /view/md = "# Candidate Pipeline\n\n- New candidate\n- Lee Park\n…#b725d2f443
+  /view/s/count = 4
+  /view/s/late = 1
+  headless ok "Done" #236ac628bd
 save button={} toast=["Name is required"]
-  headless ok "Name is required" #67e19d7b69
-share button={} native=[["share","🧑‍💼 Candidate Pipeline\n• Lee Park\n• Sam Cho\n• Kim Diaz"]]
-text button={} toast=["No phone number saved — pick from contacts"]
+  headless ok "Name is required" #b727e1f553
+send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"hiring-candidate-pipeline.md","text":"# Candidate Pipeline\n\n- Lee Park\n- Sam Cho\n- Kim Diaz"}]]
+share button={} native=[["share","Candidate Pipeline\n• Lee Park\n• Sam Cho\n• Kim Diaz"]]
+speak button={"more":"","text":"Lee Park"} native=[["speak","Lee Park. "]]
+  headless ok "Done" #b727e1f553
+speak_add button={} native=[["dictate",null],["haptic",null]]
+  /candidates = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#16a931daaf
+  /ui/said = "two lattes and a croissant"
+  /view/ai_names = "two lattes and a croissant, Lee Park, Sam Cho, Kim Diaz"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#16a931daaf
+  /view/chart = [{"label":"—","value":1},{"label":"Interview","value":…#3073c9d86e
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#16a931daaf
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#6bb76f3189
+  /view/md = "# Candidate Pipeline\n\n- two lattes and a croissant\…#6c849679d9
+  /view/s/count = 4
+text button={} toast=["No phone number saved. Pick from contacts."]
+tl_move args={} native=[["haptic",null]]
+  headless ok "Done" #b727e1f553
+unlock button={} native=[["unlock",null]]
+  /ui/open = true
 who button={} native=[["pickContact",null]]
   /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
   /draft/name = "Ada Lovelace"
 
-## expressions ×20
+## expressions ×55
+{"@call":"addDays","args":{"date":{"@call"…#417d84382a → "2026-03-07"
 {"@call":"and","args":{"values":[{"@call":…#c3d6007dc3 → false
 {"@call":"and","args":{"values":[{"@path":…#ca1b582dfe → false
-{"@call":"concat","args":{"values":["🧑‍💼 C…#52350398c7 → "🧑‍💼 Candidate Pipeline\n• Lee Park\n• Sam Cho\n• Kim Diaz"
+{"@call":"and","args":{"values":[{"@path":…#32b4fb3199 → false
+{"@call":"concat","args":{"values":["# Can…#cf8ccc449c → "# Candidate Pipeline\n\n- Lee Park\n- Sam Cho\n- Kim Diaz"
+{"@call":"concat","args":{"values":["Candi…#7f1fb1f80c → "Candidate Pipeline\n• Lee Park\n• Sam Cho\n• Kim Diaz"
+{"@call":"concat","args":{"values":[{"@pat…#f8b696ea60 → ". "
+{"@call":"concat","args":{"values":[{"@pat…#e548dea64d → ""
 {"@call":"count","args":{"above":{"next":{…#c5e106cec8 → 0
+{"@call":"count","args":{"below":{"next":{…#e3bcea9ceb → 0
+{"@call":"dateDiff","args":{"from":{"@call…#edb1286900 → 269
+{"@call":"filter","args":{"list":{"@path":…#64400b0c62 → [{"id":"s1","name":"Sam Cho","next":"2026-12-0…#abcce2c667
 {"@call":"find","args":{"id":{"@path":"/$e…#daeea9194a → null
 {"@call":"first","args":{"value":{"@path":"/draft/stage"}}} → "Applied"
-{"@call":"formatString","args":{"value":"$…#89995d618d → " ·  · "
-{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
-{"@call":"formatString","args":{"value":"🧑…#69260fda38 → "🧑‍💼 "
-{"@call":"formatString","args":{"value":"🧑…#c78779f01e → "🧑‍💼 "
+{"@call":"formatString","args":{"value":"$…#fdf47dbb7c → "3 candidates"
+{"@call":"formatString","args":{"value":"$…#074c9ea7a7 → "0 late"
+{"@call":"formatString","args":{"value":"$…#638531bdff → "0 candidates in the next 7 days"
+{"@call":"formatString","args":{"value":"C…#8bb6188cc2 → "Candidate Pipeline: "
+{"@call":"formatString","args":{"value":"C…#41583365c5 → "Candidate Pipeline: "
+{"@call":"formatString","args":{"value":"F…#67b515d298 → "From these candidates what should I do next, …#7c28fc4ef3
+{"@call":"formatString","args":{"value":"I…#a0c65fd474 → "In three short lines summarize my candidates:…#7b2c143580
+{"@call":"formatString","args":{"value":"h…#062dd6870c → "hiring-candidate-pipeline-"
+{"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
 {"@call":"groupCount","args":{"field":"sta…#915e9cdc2a → [{"label":"Interview","value":1},{"label":"Scr…#c2683f4962
-{"@call":"if","args":{"condition":{"@call"…#205d131217 → ""
-{"@call":"if","args":{"condition":{"@call"…#cd15646fda → ""
+{"@call":"gt","args":{"a":{"@path":"/view/s/late"},"b":0}} → false
+{"@call":"gt","args":{"a":{"@path":"/view/s/soon"},"b":0}} → false
+{"@call":"if","args":{"condition":{"@call"…#ba0d3c2ddb → [{"id":"s2","name":"Lee Park","next":"2026-12-…#96580be407
+{"@call":"if","args":{"condition":{"@call"…#ef81c80072 → ""
+{"@call":"if","args":{"condition":{"@call"…#6f39af4a94 → ""
+{"@call":"if","args":{"condition":{"@call"…#d4e9a73e05 → "No file attached"
+{"@call":"if","args":{"condition":{"@call"…#38f71d96b7 → "No place saved yet"
+{"@call":"if","args":{"condition":{"@call"…#f93eb47782 → "Pick a day to see its candidates."
+{"@call":"if","args":{"condition":{"@call"…#27f5b66a40 → "next"
+{"@call":"if","args":{"condition":{"@call"…#f125edca29 → " in 269 days"
+{"@call":"if","args":{"condition":{"@call"…#d67528e028 → "2026-12-08"
+{"@call":"importIcs","args":{"list":{"@pat…#66bcaa8435 → {"events":[{"id":"s1","name":"Sam Cho","next":…#c2b71fdceb
+{"@call":"isEmpty","args":{"value":{"@path…#376ab647dd → true
+{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path…#45072f97dd → true
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#ffb1a55d8a → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/quick"}}} → true
+{"@call":"itemHistory","args":{"id":{"@pat…#41eda022c4 → [{"at":"","changed":[],"item":null,"why":"now"}]
+{"@call":"join","args":{"list":{"@call":"p…#6776606a8d → "Lee Park, Sam Cho, Kim Diaz"
 {"@call":"length","args":{"value":{"@path":"/candidates"}}} → 3
+{"@call":"not","args":{"value":{"@call":"i…#ac354da97c → false
+{"@call":"not","args":{"value":{"@path":"/view/locked"}}} → true
+{"@call":"parseText","args":{"fields":["na…#9b1a59bd5d → {}
 {"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
-{"@call":"sort","args":{"by":"next","desc"…#8446f56fe3 → [{"id":"s2","name":"Lee Park","next":"2026-12-…#3a5a6e9613
+{"@call":"take","args":{"list":{"@call":"s…#99919ae670 → [{"id":"s2","name":"Lee Park","next":"2026-12-…#8a7e1a7f90
 {"@call":"today","args":{}} → "2026-03-14"
+{"@call":"weekday","args":{"date":{"@call"…#f647fee0d2 → "sat"
+{"@call":"writeIcs","args":{"list":{"@path":"/candidates"}}} → "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//U…#14033dda8b

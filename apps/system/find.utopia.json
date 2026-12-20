@@ -47,7 +47,7 @@
             "@accessibility": {"label": {"@path": "title"}},
             "action": {"event": {"name": "pick", "context": {"i": {"@path": "i"}}}}
           },
-          {"id": "line", "component": "Row", "align": "center", "children": ["tile", "body", "label"]},
+          {"id": "line", "component": "Row", "align": "stretch", "children": ["tile", "body", "label"]},
           {
             "id": "tile",
             "component": "Avatar",

@@ -1,0 +1,430 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "fluid-check",
+  "name": "Fluid Check",
+  "icon": "barrel",
+  "color": "#5a4a2a",
+  "category": "Health",
+  "desc": "Oil, coolant and washer fluid checks.",
+  "item": "check",
+  "items": "checks",
+  "fields": [
+   {
+    "key": "fluid",
+    "label": "Fluid",
+    "type": "text"
+   },
+   {
+    "key": "date",
+    "label": "Date",
+    "type": "date"
+   },
+   {
+    "key": "level",
+    "label": "Level",
+    "type": "text"
+   },
+   {
+    "key": "added",
+    "label": "Added",
+    "type": "number",
+    "unit": "L"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "fluid": "Oil",
+    "date": "2026-12-01",
+    "level": "Low",
+    "added": 1
+   },
+   {
+    "id": "s2",
+    "fluid": "Coolant",
+    "date": "2026-12-01",
+    "level": "OK",
+    "added": 0
+   },
+   {
+    "id": "s3",
+    "fluid": "Washer",
+    "date": "2026-12-03",
+    "level": "Low",
+    "added": 2
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/checks"
+     },
+     "by": "fluid",
+     "field": "added"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "date",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/checks"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "fluid": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/s/week": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/checks"
+         },
+         "above": {
+          "date": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "days": -7
+           }
+          }
+         }
+        }
+       },
+       "field": "added"
+      }
+     },
+     "digits": 2
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🛢️ ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/fluid"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Fluid is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/checks",
+         "top": true,
+         "item": {
+          "fluid": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/fluid"
+            }
+           }
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "level": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/level"
+            }
+           }
+          },
+          "added": {
+           "@path": "/draft/added"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/checks",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "fluid": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/fluid"
+            }
+           }
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "level": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/level"
+            }
+           }
+          },
+          "added": {
+           "@path": "/draft/added"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/date"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🛢️ ${/draft/fluid}"
+           }
+          },
+          "body": "Fluid Check reminder",
+          "at": {
+           "@path": "/draft/date"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Check saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🛢️ Fluid Check\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "fluid"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/fluid"
+        },
+        "at": {
+         "@path": "/draft/date"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "d0a7507cb53277c8"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "fluid": [
+     "Oil"
+    ],
+    "date": "",
+    "level": [
+     "Low"
+    ],
+    "added": 0,
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "date"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

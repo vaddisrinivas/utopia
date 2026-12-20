@@ -1,0 +1,276 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "tech-kit",
+  "name": "Tech Kit",
+  "icon": "power-plug-outline",
+  "color": "#4062a8",
+  "category": "Travel",
+  "desc": "Chargers and gadgets to pack.",
+  "item": "gadget",
+  "items": "gadgets",
+  "fields": [
+   {
+    "key": "name",
+    "label": "Name",
+    "type": "text"
+   },
+   {
+    "key": "kind",
+    "label": "Kind",
+    "type": "text"
+   },
+   {
+    "key": "qty",
+    "label": "Qty",
+    "type": "number"
+   },
+   {
+    "key": "packed",
+    "label": "Packed",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "name": "Phone charger",
+    "kind": "Charger",
+    "qty": 1,
+    "packed": true
+   },
+   {
+    "id": "s2",
+    "name": "Plug adapter",
+    "kind": "Adapter",
+    "qty": 2,
+    "packed": false
+   },
+   {
+    "id": "s3",
+    "name": "Headphones",
+    "kind": "Audio",
+    "qty": 1,
+    "packed": true
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/gadgets"
+     },
+     "by": "kind",
+     "field": "qty"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "name",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/gadgets"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "kind": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Gadget is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/gadgets",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "kind": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/kind"
+            }
+           }
+          },
+          "qty": {
+           "@path": "/draft/qty"
+          },
+          "packed": {
+           "@path": "/draft/packed"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/gadgets",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "kind": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/kind"
+            }
+           }
+          },
+          "qty": {
+           "@path": "/draft/qty"
+          },
+          "packed": {
+           "@path": "/draft/packed"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Gadget saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🔌 Tech Kit\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "gadgets": {
+     "text": "name"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "7c897b9980b474b8"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "name": "",
+    "kind": [
+     "Charger"
+    ],
+    "qty": 0,
+    "packed": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "name"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

@@ -1,0 +1,274 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "benchwarmer-picks",
+  "name": "Bench Warmer",
+  "icon": "football",
+  "color": "#2f6fb5",
+  "category": "Fun",
+  "desc": "Fantasy league lineup notes and weekly picks.",
+  "item": "pick",
+  "items": "picks",
+  "fields": [
+   {
+    "key": "player",
+    "label": "Player",
+    "type": "text"
+   },
+   {
+    "key": "pos",
+    "label": "Pos",
+    "type": "text"
+   },
+   {
+    "key": "week",
+    "label": "Week",
+    "type": "number"
+   },
+   {
+    "key": "start",
+    "label": "Start",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "player": "Jake Rivers",
+    "pos": "QB",
+    "week": 14,
+    "start": true
+   },
+   {
+    "id": "s2",
+    "player": "Dom Hale",
+    "pos": "RB",
+    "week": 14,
+    "start": true
+   },
+   {
+    "id": "s3",
+    "player": "Eli Cross",
+    "pos": "WR",
+    "week": 14,
+    "start": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/picks"
+     },
+     "by": "pos",
+     "field": "week"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "player",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/picks"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "pos": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/player"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Player is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/picks",
+         "top": true,
+         "item": {
+          "player": {
+           "@path": "/draft/player"
+          },
+          "pos": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/pos"
+            }
+           }
+          },
+          "week": {
+           "@path": "/draft/week"
+          },
+          "start": {
+           "@path": "/draft/start"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/picks",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "player": {
+           "@path": "/draft/player"
+          },
+          "pos": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/pos"
+            }
+           }
+          },
+          "week": {
+           "@path": "/draft/week"
+          },
+          "start": {
+           "@path": "/draft/start"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Pick saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🏈 Bench Warmer\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "player"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "picks": {
+     "text": "player"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "18c43e473e78f09d"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "player": "",
+    "pos": [
+     "QB"
+    ],
+    "week": 1,
+    "start": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "player"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

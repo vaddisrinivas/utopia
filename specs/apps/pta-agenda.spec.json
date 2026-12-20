@@ -1,0 +1,384 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "agents",
+  "id": "pta-agenda",
+  "name": "PTA Agenda",
+  "icon": "school",
+  "color": "#4a90b8",
+  "category": "Family",
+  "desc": "Agenda items for school parent meetings.",
+  "item": "item",
+  "items": "items",
+  "fields": [
+   {
+    "key": "topic",
+    "label": "Topic",
+    "type": "text"
+   },
+   {
+    "key": "owner",
+    "label": "Owner",
+    "type": "text"
+   },
+   {
+    "key": "mins",
+    "label": "Mins",
+    "type": "number"
+   },
+   {
+    "key": "done",
+    "label": "Done",
+    "type": "bool"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "topic": "Fall fundraiser results",
+    "owner": "Treasurer",
+    "mins": 10,
+    "done": true,
+    "notes": "Raised 3,200"
+   },
+   {
+    "id": "s2",
+    "topic": "Library volunteers",
+    "owner": "Chair",
+    "mins": 8,
+    "done": false,
+    "notes": "Need 4 parents"
+   },
+   {
+    "id": "s3",
+    "topic": "Spring carnival date",
+    "owner": "Secretary",
+    "mins": 12,
+    "done": false,
+    "notes": ""
+   }
+  ],
+  "omit": [
+   "remind",
+   "digest",
+   "bg",
+   "lock"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "topic",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/items"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/notes",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/notes"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/notes"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/topic"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Topic is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/items",
+         "top": true,
+         "item": {
+          "topic": {
+           "@path": "/draft/topic"
+          },
+          "owner": {
+           "@path": "/draft/owner"
+          },
+          "mins": {
+           "@path": "/draft/mins"
+          },
+          "done": {
+           "@path": "/draft/done"
+          },
+          "notes": {
+           "@path": "/draft/notes"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/items",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "topic": {
+           "@path": "/draft/topic"
+          },
+          "owner": {
+           "@path": "/draft/owner"
+          },
+          "mins": {
+           "@path": "/draft/mins"
+          },
+          "done": {
+           "@path": "/draft/done"
+          },
+          "notes": {
+           "@path": "/draft/notes"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Item saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🏫 PTA Agenda\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "topic"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate notes"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate notes"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "8918388d64ee21f1"
+   }
+  },
+  "permissions": [
+   "camera"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf",
+   "add_by_voice",
+   "speak_add"
+  ],
+  "data": {
+   "draft": {
+    "topic": "",
+    "owner": "",
+    "mins": 1,
+    "done": false,
+    "notes": "",
+    "photo": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "topic"
+    ],
+    "said": "",
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

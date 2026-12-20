@@ -1,0 +1,12 @@
+{
+  "covers": [
+    { "id": "dusk", "label": "Dusk", "css": "linear-gradient(135deg,#1e3a8a 0%,#7c3aed 55%,#f472b6 100%)" },
+    { "id": "ocean", "label": "Ocean", "css": "linear-gradient(135deg,#0f766e 0%,#0ea5e9 60%,#a5f3fc 100%)" },
+    { "id": "ember", "label": "Ember", "css": "linear-gradient(135deg,#7f1d1d 0%,#ea580c 55%,#fbbf24 100%)" },
+    { "id": "forest", "label": "Forest", "css": "linear-gradient(135deg,#052e16 0%,#15803d 60%,#bef264 100%)" },
+    { "id": "aurora", "label": "Aurora", "css": "radial-gradient(ellipse at 20% 30%,#22d3ee88,transparent 55%),radial-gradient(ellipse at 80% 20%,#a78bfa88,transparent 50%),radial-gradient(ellipse at 60% 90%,#34d39988,transparent 55%),linear-gradient(#1e1b4b,#312e81)" },
+    { "id": "sunset", "label": "Sunset", "css": "radial-gradient(circle at 70% 120%,#fde68a 0%,#fb923c 25%,#be185d 55%,#312e81 100%)" },
+    { "id": "paper", "label": "Paper", "css": "repeating-linear-gradient(45deg,#e7e5e4 0 14px,#f5f5f4 14px 28px)" },
+    { "id": "slate", "label": "Slate", "css": "linear-gradient(160deg,#0f172a 0%,#334155 100%)" }
+  ]
+}

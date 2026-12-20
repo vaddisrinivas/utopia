@@ -47,28 +47,32 @@
      "premise": "A lighthouse that moves",
      "genre": "Fantasy",
      "notes": "Keeper discovers it drifts at night",
-     "started": false
+     "started": false,
+     "date": "2026-12-15"
     },
     {
      "id": "s2",
      "premise": "Missing clockmaker",
      "genre": "Mystery",
      "notes": "Every clock stopped at 3:07",
-     "started": true
+     "started": true,
+     "date": "2026-12-16"
     },
     {
      "id": "s3",
      "premise": "Moon colony strike",
      "genre": "Sci-fi",
      "notes": "Miners vs AI foreman",
-     "started": false
+     "started": false,
+     "date": "2026-12-17"
     },
     {
      "id": "demo-new",
      "premise": "A lighthouse that moves",
      "genre": "Fantasy",
      "notes": "Keeper discovers it drifts at night",
-     "started": false
+     "started": false,
+     "date": "2026-12-15"
     }
    ]
   },
@@ -80,6 +84,34 @@
    "do": "tap",
    "target": {
     "label": "+ Idea"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Keep screen on"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
    }
   },
   {

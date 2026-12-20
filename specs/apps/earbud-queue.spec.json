@@ -1,0 +1,276 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "earbud-queue",
+  "name": "Earbud Queue",
+  "icon": "headphones",
+  "color": "#6a4c93",
+  "category": "Fun",
+  "desc": "Queue podcast episodes to listen to next.",
+  "item": "episode",
+  "items": "episodes",
+  "fields": [
+   {
+    "key": "title",
+    "label": "Title",
+    "type": "text"
+   },
+   {
+    "key": "show",
+    "label": "Show",
+    "type": "text"
+   },
+   {
+    "key": "mins",
+    "label": "Mins",
+    "type": "number"
+   },
+   {
+    "key": "status",
+    "label": "Status",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "title": "The Deep Sea",
+    "show": "Curious Planet",
+    "mins": 42,
+    "status": "Queued"
+   },
+   {
+    "id": "s2",
+    "title": "Market Moves",
+    "show": "Money Minute",
+    "mins": 18,
+    "status": "Listening"
+   },
+   {
+    "id": "s3",
+    "title": "Lost Tapes",
+    "show": "True Echoes",
+    "mins": 55,
+    "status": "Done"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/episodes"
+     },
+     "by": "status",
+     "field": "mins"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "title",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/episodes"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "status": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/title"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Episode is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/episodes",
+         "top": true,
+         "item": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "show": {
+           "@path": "/draft/show"
+          },
+          "mins": {
+           "@path": "/draft/mins"
+          },
+          "status": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/status"
+            }
+           }
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/episodes",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "show": {
+           "@path": "/draft/show"
+          },
+          "mins": {
+           "@path": "/draft/mins"
+          },
+          "status": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/status"
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Episode saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🎧 Earbud Queue\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "title"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "episodes": {
+     "text": "title"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "2e368eb2f18d6998"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "title": "",
+    "show": "",
+    "mins": 1,
+    "status": [
+     "Queued"
+    ]
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "title"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

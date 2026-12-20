@@ -1,0 +1,358 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "chess-puzzles",
+  "name": "Puzzle Streak",
+  "icon": "puzzle-outline",
+  "color": "#ae2012",
+  "category": "Fun",
+  "desc": "Puzzle sets and solve counts.",
+  "item": "set",
+  "items": "sets",
+  "fields": [
+   {
+    "key": "theme",
+    "label": "Theme",
+    "type": "text"
+   },
+   {
+    "key": "solved",
+    "label": "Solved",
+    "type": "number"
+   },
+   {
+    "key": "difficulty",
+    "label": "Difficulty",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "theme": "Forks",
+    "solved": 120,
+    "difficulty": "Easy"
+   },
+   {
+    "id": "s2",
+    "theme": "Back-rank mates",
+    "solved": 85,
+    "difficulty": "Medium"
+   },
+   {
+    "id": "s3",
+    "theme": "Endgame studies",
+    "solved": 14,
+    "difficulty": "Hard"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/sets"
+     },
+     "by": "difficulty",
+     "field": "solved"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "theme",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/sets"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "difficulty": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "bump": [
+    {
+     "patch": "/sets",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "solved": {
+       "@call": "add",
+       "args": {
+        "a": {
+         "@path": "/$event/v"
+        },
+        "b": 1
+       }
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/theme"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Theme is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/sets",
+         "top": true,
+         "item": {
+          "theme": {
+           "@path": "/draft/theme"
+          },
+          "solved": {
+           "@path": "/draft/solved"
+          },
+          "difficulty": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/difficulty"
+            }
+           }
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/sets",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "theme": {
+           "@path": "/draft/theme"
+          },
+          "solved": {
+           "@path": "/draft/solved"
+          },
+          "difficulty": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/difficulty"
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Set saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🧩 Puzzle Streak\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "theme"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "home": [
+    {
+     "id": "r_body",
+     "component": "Row",
+     "align": "center",
+     "children": [
+      "r_info"
+     ]
+    },
+    {
+     "id": "r_info",
+     "component": "Column",
+     "weight": 1,
+     "children": [
+      "r_title",
+      "r_meta"
+     ]
+    },
+    {
+     "id": "r_title",
+     "component": "Text",
+     "text": {
+      "@call": "formatString",
+      "args": {
+       "value": "**${theme}**"
+      }
+     }
+    },
+    {
+     "id": "r_meta",
+     "component": "Text",
+     "text": {
+      "@call": "formatString",
+      "args": {
+       "value": "${solved} · ${difficulty}"
+      }
+     },
+     "variant": "caption"
+    }
+   ]
+  },
+  "props": {
+   "home": {
+    "list": {
+     "item": {
+      "view": "r_body"
+     },
+     "primary": {
+      "label": "+1",
+      "action": {
+       "event": {
+        "name": "bump",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "v": {
+          "@path": "solved"
+         }
+        }
+       }
+      }
+     },
+     "actions": [
+      {
+       "label": "Edit",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       },
+       "a11y": "Edit set"
+      }
+     ]
+    }
+   }
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "fbfa7656197c2699"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "theme": "",
+    "solved": 0,
+    "difficulty": [
+     "Easy"
+    ]
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "theme"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

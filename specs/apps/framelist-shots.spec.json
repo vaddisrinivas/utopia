@@ -1,0 +1,273 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "framelist-shots",
+  "name": "Frame List",
+  "icon": "camera",
+  "color": "#374151",
+  "category": "Hobbies",
+  "desc": "Plan the photos you need to shoot for a session.",
+  "item": "shot",
+  "items": "shots",
+  "fields": [
+   {
+    "key": "shot",
+    "label": "Shot",
+    "type": "text"
+   },
+   {
+    "key": "type",
+    "label": "Type",
+    "type": "text"
+   },
+   {
+    "key": "loc",
+    "label": "Loc",
+    "type": "text"
+   },
+   {
+    "key": "got",
+    "label": "Got",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "shot": "Bride and dad",
+    "type": "Portrait",
+    "loc": "Garden",
+    "got": false
+   },
+   {
+    "id": "s2",
+    "shot": "Ring detail",
+    "type": "Detail",
+    "loc": "Hall",
+    "got": true
+   },
+   {
+    "id": "s3",
+    "shot": "Group steps",
+    "type": "Group",
+    "loc": "Church",
+    "got": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/shots"
+     },
+     "field": "type"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "shot",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/shots"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "type": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/shot"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Shot is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/shots",
+         "top": true,
+         "item": {
+          "shot": {
+           "@path": "/draft/shot"
+          },
+          "type": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/type"
+            }
+           }
+          },
+          "loc": {
+           "@path": "/draft/loc"
+          },
+          "got": {
+           "@path": "/draft/got"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/shots",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "shot": {
+           "@path": "/draft/shot"
+          },
+          "type": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/type"
+            }
+           }
+          },
+          "loc": {
+           "@path": "/draft/loc"
+          },
+          "got": {
+           "@path": "/draft/got"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Shot saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "📷 Frame List\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "shot"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "shots": {
+     "text": "shot"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "4e32697d1839ac4f"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "shot": "",
+    "type": [
+     "Portrait"
+    ],
+    "loc": "",
+    "got": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "shot"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

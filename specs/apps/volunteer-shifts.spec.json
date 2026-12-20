@@ -1,0 +1,574 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "volunteer-shifts",
+  "name": "Volunteer Shifts",
+  "icon": "hand-wave-outline",
+  "color": "#e0566b",
+  "category": "Social",
+  "desc": "Sign up helpers for event shifts.",
+  "item": "shift",
+  "items": "shifts",
+  "fields": [
+   {
+    "key": "who",
+    "label": "Who",
+    "type": "text"
+   },
+   {
+    "key": "role",
+    "label": "Role",
+    "type": "text"
+   },
+   {
+    "key": "when",
+    "label": "When",
+    "type": "date"
+   },
+   {
+    "key": "ok",
+    "label": "Ok",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "who": "Priya N.",
+    "role": "Greeter",
+    "when": "2026-11-22",
+    "ok": true
+   },
+   {
+    "id": "s2",
+    "who": "Marcus T.",
+    "role": "Kitchen",
+    "when": "2026-11-22",
+    "ok": false
+   },
+   {
+    "id": "s3",
+    "who": "Lena W.",
+    "role": "Cleanup",
+    "when": "2026-11-22",
+    "ok": true
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/shifts"
+     },
+     "field": "role"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "when",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/shifts"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "role": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "who": [
+    {
+     "native": "pickContact",
+     "into": "/draft/contact"
+    },
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/who"
+          }
+         }
+        },
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/contact"
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "set": "/draft/who",
+       "to": {
+        "@path": "/draft/contact/name"
+       }
+      }
+     ]
+    }
+   ],
+   "call": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/phone"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "No phone number saved — pick from contacts"
+      }
+     ],
+     "else": [
+      {
+       "native": "call",
+       "args": {
+        "@path": "/$event/phone"
+       }
+      }
+     ]
+    }
+   ],
+   "text": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/phone"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "No phone number saved — pick from contacts"
+      }
+     ],
+     "else": [
+      {
+       "native": "sms",
+       "args": {
+        "phone": {
+         "@path": "/$event/phone"
+        },
+        "text": ""
+       }
+      }
+     ]
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🙋 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/who"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Volunteer is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/shifts",
+         "top": true,
+         "item": {
+          "who": {
+           "@path": "/draft/who"
+          },
+          "role": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/role"
+            }
+           }
+          },
+          "when": {
+           "@path": "/draft/when"
+          },
+          "ok": {
+           "@path": "/draft/ok"
+          },
+          "contact": {
+           "@path": "/draft/contact"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/shifts",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "who": {
+           "@path": "/draft/who"
+          },
+          "role": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/role"
+            }
+           }
+          },
+          "when": {
+           "@path": "/draft/when"
+          },
+          "ok": {
+           "@path": "/draft/ok"
+          },
+          "contact": {
+           "@path": "/draft/contact"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/when"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🙋 ${/draft/who}"
+           }
+          },
+          "body": "Volunteer Shifts reminder",
+          "at": {
+           "@path": "/draft/when"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Shift saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🙋 Volunteer Shifts\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "who"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/when",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_who",
+     "component": "Button",
+     "child": "f_who_t",
+     "action": {
+      "event": {
+       "name": "who"
+      }
+     }
+    },
+    {
+     "id": "f_who_t",
+     "component": "Text",
+     "text": "👤 Pick from contacts"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_who",
+     "component": "Button",
+     "child": "f_who_t",
+     "action": {
+      "event": {
+       "name": "who"
+      }
+     }
+    },
+    {
+     "id": "f_call",
+     "component": "Button",
+     "child": "f_call_t",
+     "action": {
+      "event": {
+       "name": "call",
+       "context": {
+        "phone": {
+         "@path": "/draft/contact/phone"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_text",
+     "component": "Button",
+     "child": "f_text_t",
+     "action": {
+      "event": {
+       "name": "text",
+       "context": {
+        "phone": {
+         "@path": "/draft/contact/phone"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/who"
+        },
+        "at": {
+         "@path": "/draft/when"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_who_t",
+     "component": "Text",
+     "text": "👤 Pick from contacts"
+    },
+    {
+     "id": "f_call_t",
+     "component": "Text",
+     "text": "📞 Call"
+    },
+    {
+     "id": "f_text_t",
+     "component": "Text",
+     "text": "💬 Text"
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    },
+    {
+     "id": "f_reach",
+     "component": "Row",
+     "children": [
+      "f_call",
+      "f_text"
+     ]
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "shifts": {
+     "text": "who",
+     "date": "when"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "3b989c3089e69ad6"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar",
+   "contacts"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "who": "",
+    "role": [
+     "Setup"
+    ],
+    "when": "",
+    "ok": false,
+    "remind": false,
+    "contact": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "when"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

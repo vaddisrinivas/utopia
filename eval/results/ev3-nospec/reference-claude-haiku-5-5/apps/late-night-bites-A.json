@@ -1,0 +1,563 @@
+{
+ "name": "Late Delivery",
+ "description": "Places that deliver late, with the time each one stops taking orders.",
+ "utopia": {
+  "v": 1,
+  "id": "late-delivery",
+  "icon": "moped-outline",
+  "color": "#e8590c",
+  "category": "Food",
+  "permissions": [
+   "share"
+  ],
+  "lists": {
+   "places": {
+    "name": "text",
+    "cutoff": "text",
+    "phone": "text",
+    "url": "url",
+    "note": "longtext"
+   }
+  },
+  "computed": {
+   "/view/now": {
+    "@call": "formatDate",
+    "args": {
+     "value": {
+      "@call": "now",
+      "args": {}
+     },
+     "format": "HH:mm"
+    }
+   },
+   "/view/sorted": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@path": "/places"
+     },
+     "by": "cutoff",
+     "desc": false
+    }
+   },
+   "/view/nextName": {
+    "@call": "join",
+    "args": {
+     "list": {
+      "@call": "pluck",
+      "args": {
+       "list": {
+        "@call": "take",
+        "args": {
+         "list": {
+          "@path": "/view/sorted"
+         },
+         "n": 1
+        }
+       },
+       "field": "name"
+      }
+     },
+     "sep": ", "
+    }
+   },
+   "/view/nextCut": {
+    "@call": "join",
+    "args": {
+     "list": {
+      "@call": "pluck",
+      "args": {
+       "list": {
+        "@call": "take",
+        "args": {
+         "list": {
+          "@path": "/view/sorted"
+         },
+         "n": 1
+        }
+       },
+       "field": "cutoff"
+      }
+     },
+     "sep": ", "
+    }
+   }
+  },
+  "actions": {
+   "add_place": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Name the place first"
+      }
+     ],
+     "else": [
+      {
+       "add": "/places",
+       "item": {
+        "name": {
+         "@path": "/draft/name"
+        },
+        "cutoff": {
+         "@path": "/draft/cutoff"
+        },
+        "phone": {
+         "@path": "/draft/phone"
+        },
+        "url": {
+         "@path": "/draft/url"
+        },
+        "note": {
+         "@path": "/draft/note"
+        }
+       }
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Place added"
+      }
+     ]
+    }
+   ],
+   "delete_place": [
+    {
+     "remove": "/places",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": "Place removed"
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "Late delivery cutoffs: ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/sorted"
+            },
+            "field": "name"
+           }
+          },
+          "sep": ", "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "widget": [
+   {
+    "label": "Next cutoff",
+    "value": "/view/nextCut"
+   }
+  ]
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "places": [
+      {
+       "id": "p1",
+       "at": "2026-11-20T18:00:00.000Z",
+       "name": "Pad Thai House",
+       "cutoff": "22:30",
+       "phone": "",
+       "url": "",
+       "note": "Online orders close at 22:30"
+      },
+      {
+       "id": "p2",
+       "at": "2026-11-20T18:00:00.000Z",
+       "name": "Night Pizza",
+       "cutoff": "23:00",
+       "phone": "",
+       "url": "",
+       "note": "Phone orders only after 22:00"
+      },
+      {
+       "id": "p3",
+       "at": "2026-11-20T18:00:00.000Z",
+       "name": "Corner Noodles",
+       "cutoff": "21:45",
+       "phone": "",
+       "url": "",
+       "note": ""
+      }
+     ],
+     "draft": {
+      "name": "",
+      "cutoff": "",
+      "phone": "",
+      "url": "",
+      "note": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "sub",
+       "stats",
+       "list",
+       "empty",
+       "add_btn",
+       "share_btn"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Late delivery"
+     },
+     {
+      "id": "sub",
+      "component": "Text",
+      "text": "Places that deliver late, and the time each one stops taking orders.",
+      "variant": "caption"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_count",
+       "st_next"
+      ]
+     },
+     {
+      "id": "st_count",
+      "component": "Stat",
+      "label": "Places",
+      "value": {
+       "@call": "length",
+       "args": {
+        "value": {
+         "@path": "/places"
+        }
+       }
+      }
+     },
+     {
+      "id": "st_next",
+      "component": "Stat",
+      "label": "Next cutoff",
+      "value": {
+       "@path": "/view/nextCut"
+      },
+      "caption": {
+       "@path": "/view/nextName"
+      }
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/sorted"
+      },
+      "item": {
+       "view": "row_body"
+      },
+      "tap": false
+     },
+     {
+      "id": "row_body",
+      "component": "Row",
+      "children": [
+       "row_info",
+       "row_del"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "row_info",
+      "component": "Column",
+      "children": [
+       "row_name",
+       "row_meta",
+       "row_note"
+      ],
+      "weight": 1
+     },
+     {
+      "id": "row_name",
+      "component": "Text",
+      "text": "**{{name}}**"
+     },
+     {
+      "id": "row_meta",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "Last order ",
+         {
+          "@path": "cutoff"
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "lt",
+            "args": {
+             "a": {
+              "@path": "cutoff"
+             },
+             "b": {
+              "@path": "/view/now"
+             }
+            }
+           },
+           "then": " · closed now",
+           "else": " · taking orders"
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "row_note",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@path": "note"
+      }
+     },
+     {
+      "id": "row_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "row_del_i",
+      "action": {
+       "event": {
+        "name": "delete_place",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Delete place"
+      }
+     },
+     {
+      "id": "row_del_i",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/places"
+          }
+         }
+        },
+        "then": "No places yet. Add one with the button below.",
+        "else": ""
+       }
+      }
+     },
+     {
+      "id": "add_btn",
+      "component": "Button",
+      "variant": "primary",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "go",
+        "context": {
+         "to": "add"
+        }
+       }
+      }
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "New place"
+     },
+     {
+      "id": "share_btn",
+      "component": "Button",
+      "child": "share_t",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      }
+     },
+     {
+      "id": "share_t",
+      "component": "Text",
+      "text": "Share list"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_name",
+       "in_cut",
+       "in_phone",
+       "in_url",
+       "in_note",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## New place"
+     },
+     {
+      "id": "in_name",
+      "component": "TextField",
+      "label": "Place",
+      "variant": "shortText",
+      "placeholder": "e.g. Pad Thai House",
+      "value": {
+       "@path": "/draft/name"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/name"
+          }
+         }
+        },
+        "message": "Place is required"
+       }
+      ]
+     },
+     {
+      "id": "in_cut",
+      "component": "TextField",
+      "label": "Last order time",
+      "variant": "shortText",
+      "placeholder": "22:30 (24-hour)",
+      "value": {
+       "@path": "/draft/cutoff"
+      }
+     },
+     {
+      "id": "in_phone",
+      "component": "TextField",
+      "label": "Phone",
+      "variant": "phone",
+      "value": {
+       "@path": "/draft/phone"
+      }
+     },
+     {
+      "id": "in_url",
+      "component": "TextField",
+      "label": "Order link",
+      "variant": "url",
+      "value": {
+       "@path": "/draft/url"
+      }
+     },
+     {
+      "id": "in_note",
+      "component": "TextField",
+      "label": "Note",
+      "variant": "longText",
+      "value": {
+       "@path": "/draft/note"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "variant": "primary",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "add_place"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  }
+ ]
+}

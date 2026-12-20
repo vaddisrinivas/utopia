@@ -219,13 +219,12 @@ function checkAll(file: unknown, system: boolean, v1: boolean): string[] {
   const ids = processor.surfaceIds();
   if (!ids.length) out.push("no createSurface message");
   const actions = isObj(p.utopia.actions) ? p.utopia.actions : {};
-  const whole = p.messages.every(isObj), start = whole ? initialData(p) : {};
-  const count = Object.keys(actions).length, data = kb(start);
+  const whole = p.messages.every(isObj), start = whole ? initialData(p) : {}, count = Object.keys(actions).length; // the starting data is inside the file, so the file limit already bounds it
   if (count > LIMITS.actions) out.push(`${count} actions; the limit is ${LIMITS.actions}`);
-  if (data > LIMITS.dataKB) out.push(`starting data is ${data} KB; the limit is ${LIMITS.dataKB} KB`);
   (p.utopia.permissions ?? []).forEach((x) => PERMISSIONS.includes(x) || out.push(`unknown permission ${x}`));
   (p.utopia.uses ?? []).forEach((u) => String(u).includes("/") ? /^[a-z0-9][a-z0-9-]*\/[A-Za-z0-9_]+$/.test(String(u)) || out.push(`uses: "${u}" must look like "food/meals"`) : DATA_TOOL_IDS.has(String(u)) || !toolInfo().length || toolInfo().some((t) => t.id === u) || out.push(`uses: no tool "${u}" (a tool is like "pdf.merge"; another app's data is like "food/meals")`));
   (["reads", "writes", "subscribes"] as const).forEach((k) => (p.utopia[k] ?? []).forEach((t) => /^[a-z0-9][a-z0-9-]*\.([A-Za-z0-9_-]+|\*)$/.test(String(t)) || out.push(`${k}: "${t}" must be a topic like "food.meals" or "food.*"`)));
+  (p.utopia.replaces ?? []).forEach((r) => (!/^[a-z0-9][a-z0-9-]*$/.test(String(r)) || r === p.utopia.id) && out.push(`replaces: "${r}" must be another app's kebab id`));
   (p.utopia.hosts ?? []).forEach((h) => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(String(h)) || out.push(`hosts: "${h}" must be a hostname like "openlibrary.org"`));
   if (p.utopia.hosts?.length && !(p.utopia.permissions ?? []).includes("web")) out.push('hosts need permission "web"');
   if (p.utopia.targets !== undefined) out.push(...targetProblems(p.utopia.targets));
@@ -469,6 +468,7 @@ export function lint(p: UtopiaPackage, provider?: (app: string) => UtopiaPackage
   JSON.stringify(expandMessages(p.messages, blockMap(p.utopia.blocks)), (_, v) => (isObj(v) && isObj(v.event) && events.add(v.event.name), v)); // every component's event (an action, a Board's open…), blocks' too, at any depth
   (Array.isArray(p.utopia.schedule) ? p.utopia.schedule : []).forEach((s: unknown) => isObj(s) && events.add(s.run)); // a schedule triggers its run
   (Array.isArray(p.utopia.settings) ? p.utopia.settings : []).forEach((f: unknown) => isObj(f) && events.add(f.run)); // so does a changed option
+  (isObj(p.utopia.contributes) && Array.isArray(p.utopia.contributes.shortcuts) ? p.utopia.contributes.shortcuts : []).forEach((s: unknown) => isObj(s) && events.add(s.action)); // a widget or voice shortcut runs the action
   JSON.stringify(p.utopia.actions, (_, v) => (isObj(v) && typeof v.call === "string" && events.add(v.call), v)); // an action another calls is triggered
   Object.keys(p.utopia).forEach((k) => KEYS.utopia.includes(k) || k === "capabilities" || isExtensionKey(k) || out.push(`utopia: unknown key "${k}"; ${suggest(k, KEYS.utopia)}${nearest(k, KEYS.utopia) ? "" : `; a key of your own is named x-<you>-${k} or com.example.${k}`}`));
   const walk = (ops: Op[], at: string, migration = false): void => ops.forEach((op, i) => {

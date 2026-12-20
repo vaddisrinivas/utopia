@@ -1,0 +1,2514 @@
+{
+ "name": "Personal Board",
+ "description": "Kanban board with backlog, next and finished columns for personal tasks.",
+ "utopia": {
+  "v": 1,
+  "id": "personal-board",
+  "icon": "view-column",
+  "color": "#3b82f6",
+  "category": "productivity",
+  "permissions": [
+   "share",
+   "notify",
+   "calendar",
+   "background",
+   "microphone",
+   "biometrics",
+   "ai"
+  ],
+  "computed": {
+   "/view/sortBy": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/sort"
+       }
+      }
+     },
+     "then": "due",
+     "else": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@path": "/ui/sort"
+       }
+      }
+     }
+    }
+   },
+   "/view/desc": false,
+   "/view/list": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/view/sortBy"
+       },
+       "b": "_manual"
+      }
+     },
+     "then": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/view/base"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "column": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     },
+     "else": {
+      "@call": "sort",
+      "args": {
+       "by": {
+        "@path": "/view/sortBy"
+       },
+       "desc": {
+        "@path": "/view/desc"
+       },
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/view/base"
+         },
+         "search": {
+          "@path": "/ui/q"
+         },
+         "where": {
+          "column": {
+           "@path": "/ui/f/0"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/s/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/tasks"
+     }
+    }
+   },
+   "/view/base": {
+    "@path": "/tasks"
+   },
+   "/view/next": {
+    "@call": "take",
+    "args": {
+     "list": {
+      "@call": "sort",
+      "args": {
+       "by": "due",
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/tasks"
+         },
+         "above": {
+          "due": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "days": -1
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "n": 1
+    }
+   },
+   "/view/s/days": {
+    "@call": "dateDiff",
+    "args": {
+     "from": {
+      "@call": "today",
+      "args": {}
+     },
+     "to": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/view/next"
+         }
+        }
+       },
+       "then": {
+        "@call": "today",
+        "args": {}
+       },
+       "else": {
+        "@path": "/view/next/0/due"
+       }
+      }
+     },
+     "unit": "days"
+    }
+   },
+   "/view/s/late": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/tasks"
+     },
+     "below": {
+      "due": {
+       "@call": "today",
+       "args": {}
+      }
+     }
+    }
+   },
+   "/view/s/soon": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/tasks"
+     },
+     "above": {
+      "due": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": -1
+       }
+      }
+     },
+     "below": {
+      "due": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": 8
+       }
+      }
+     }
+    }
+   },
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/tasks"
+     },
+     "field": "column"
+    }
+   },
+   "/view/s/dow": {
+    "@call": "weekday",
+    "args": {
+     "date": {
+      "@call": "today",
+      "args": {}
+     }
+    }
+   },
+   "/view/day": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/tasks"
+     },
+     "where": {
+      "due": {
+       "@path": "/ui/day"
+      }
+     }
+    }
+   },
+   "/view/history": {
+    "@call": "itemHistory",
+    "args": {
+     "list": "tasks",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    }
+   },
+   "/view/locked": {
+    "@call": "and",
+    "args": {
+     "values": [
+      {
+       "@path": "/settings/lock"
+      },
+      {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/ui/open"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "/view/ai_names": {
+    "@call": "join",
+    "args": {
+     "list": {
+      "@call": "pluck",
+      "args": {
+       "list": {
+        "@path": "/view/list"
+       },
+       "field": "title"
+      }
+     },
+     "sep": ", "
+    }
+   },
+   "/view/md": {
+    "@call": "concat",
+    "args": {
+     "values": [
+      "# Personal Board\n\n- ",
+      {
+       "@call": "join",
+       "args": {
+        "list": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@path": "/view/list"
+          },
+          "field": "title"
+         }
+        },
+        "sep": "\n- "
+       }
+      }
+     ]
+    }
+   }
+  },
+  "actions": {
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "set": "/draft/due",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "edit": [
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/draft",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/tasks"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/title"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Title is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/tasks",
+         "top": true,
+         "item": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "column": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/column"
+            }
+           }
+          },
+          "priority": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/priority"
+            }
+           }
+          },
+          "due": {
+           "@path": "/draft/due"
+          },
+          "notes": {
+           "@path": "/draft/notes"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/tasks",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "column": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/column"
+            }
+           }
+          },
+          "priority": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/priority"
+            }
+           }
+          },
+          "due": {
+           "@path": "/draft/due"
+          },
+          "notes": {
+           "@path": "/draft/notes"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "call": "after_save"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Task saved"
+      }
+     ]
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/tasks",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Task deleted"
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "delete_row": [
+    {
+     "remove": "/tasks",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": "Task deleted"
+    }
+   ],
+   "dup": [
+    {
+     "add": "/tasks",
+     "top": true,
+     "item": {
+      "title": {
+       "@path": "/$event/title"
+      },
+      "column": {
+       "@path": "/$event/column"
+      },
+      "priority": {
+       "@path": "/$event/priority"
+      },
+      "due": {
+       "@path": "/$event/due"
+      },
+      "notes": {
+       "@path": "/$event/notes"
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "toast": "Task copied"
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "Personal Board\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "title"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "quick": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/quick"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Type what to add"
+      }
+     ],
+     "else": [
+      {
+       "add": "/tasks",
+       "top": true,
+       "item": {
+        "@call": "parseText",
+        "args": {
+         "text": {
+          "@path": "/ui/quick"
+         },
+         "fields": [
+          "title",
+          "due"
+         ]
+        }
+       }
+      },
+      {
+       "set": "/ui/quick",
+       "to": ""
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "toast": "Task added"
+      }
+     ]
+    }
+   ],
+   "row_add": [
+    {
+     "add": "/tasks",
+     "top": true,
+     "item": {
+      "title": "New task",
+      "column": "backlog",
+      "priority": "low",
+      "due": "",
+      "notes": ""
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "move_up": [
+    {
+     "move": "/tasks",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "by": -1
+    }
+   ],
+   "move_down": [
+    {
+     "move": "/tasks",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "by": 1
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "Personal Board: ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "digest": [
+    {
+     "if": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@path": "/view/s/soon"
+       },
+       "b": 0
+      }
+     },
+     "then": [
+      {
+       "native": "notify",
+       "args": {
+        "id": "personal-board-digest",
+        "title": "Personal Board",
+        "body": {
+         "@call": "formatString",
+         "args": {
+          "value": "${/view/s/soon} tasks in the next 7 days"
+         }
+        },
+        "inSeconds": 1
+       }
+      }
+     ]
+    }
+   ],
+   "bg_sync": [
+    {
+     "if": {
+      "@path": "/settings/bg"
+     },
+     "then": [
+      {
+       "native": "background",
+       "args": {
+        "run": "digest",
+        "every": "day",
+        "at": "08:00"
+       }
+      }
+     ],
+     "else": [
+      {
+       "native": "background",
+       "args": {
+        "run": "digest",
+        "off": true
+       }
+      }
+     ]
+    }
+   ],
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/notes",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/notes"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/notes"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "speak": [
+    {
+     "native": "speak",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/$event/text"
+        },
+        ". ",
+        {
+         "@path": "/$event/more"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "unlock": [
+    {
+     "native": "unlock",
+     "into": "/ui/open"
+    }
+   ],
+   "ai_summary": [
+    {
+     "ask": {
+      "@call": "formatString",
+      "args": {
+       "value": "In three short lines summarize my tasks: ${/view/ai_names}"
+      }
+     },
+     "into": "/ui/ai"
+    }
+   ],
+   "ai_next_do": [
+    {
+     "ask": {
+      "@call": "formatString",
+      "args": {
+       "value": "From these tasks what should I do next, and why? One short paragraph. ${/view/ai_names}"
+      }
+     },
+     "into": "/ui/ai"
+    }
+   ],
+   "live": [
+    {
+     "native": "invite"
+    }
+   ],
+   "send_file": [
+    {
+     "native": "shareFile",
+     "args": {
+      "name": "personal-board.md",
+      "text": {
+       "@path": "/view/md"
+      },
+      "mime": "text/markdown"
+     }
+    }
+   ],
+   "print": [
+    {
+     "native": "print",
+     "args": {
+      "title": "Personal Board",
+      "text": {
+       "@path": "/view/md"
+      }
+     }
+    }
+   ],
+   "pdf": [
+    {
+     "native": "pdf",
+     "args": {
+      "title": "Personal Board",
+      "text": {
+       "@path": "/view/md"
+      }
+     }
+    }
+   ],
+   "add_by_voice": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/text"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Say what to add"
+      }
+     ],
+     "else": [
+      {
+       "add": "/tasks",
+       "top": true,
+       "item": {
+        "title": {
+         "@path": "/$event/text"
+        }
+       }
+      },
+      {
+       "native": "haptic"
+      }
+     ]
+    }
+   ],
+   "speak_add": [
+    {
+     "native": "dictate",
+     "into": "/ui/said"
+    },
+    {
+     "call": "add_by_voice",
+     "args": {
+      "text": {
+       "@path": "/ui/said"
+      }
+     }
+    }
+   ],
+   "after_save": [
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/remind"
+        },
+        {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@call": "daysBetween",
+           "args": {
+            "from": {
+             "@call": "today",
+             "args": {}
+            },
+            "to": {
+             "@path": "/draft/due"
+            }
+           }
+          },
+          "b": 0
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "native": "notify",
+       "args": {
+        "id": {
+         "@call": "formatString",
+         "args": {
+          "value": "personal-board-${/draft/title}"
+         }
+        },
+        "title": {
+         "@call": "formatString",
+         "args": {
+          "value": "Personal Board: ${/draft/title}"
+         }
+        },
+        "body": "Personal Board reminder",
+        "at": {
+         "@path": "/draft/due"
+        }
+       }
+      },
+      {
+       "toast": "Reminder set"
+      }
+     ]
+    }
+   ]
+  },
+  "lists": {
+   "tasks": {
+    "title": "text",
+    "column": "choice",
+    "priority": "choice",
+    "due": "date",
+    "notes": "longtext"
+   }
+  },
+  "widget": [
+   {
+    "label": "Tasks",
+    "value": "/view/s/count"
+   },
+   {
+    "label": "Next 7 days",
+    "value": "/view/s/soon"
+   }
+  ],
+  "contributes": {
+   "widget": [
+    {
+     "kind": "list",
+     "label": "Tasks",
+     "value": "/view/list",
+     "field": "title",
+     "max": 5
+    },
+    {
+     "label": "Tasks",
+     "value": "/view/s/count"
+    },
+    {
+     "label": "Next 7 days",
+     "value": "/view/s/soon"
+    }
+   ],
+   "home": {
+    "title": "Personal Board",
+    "lines": [
+     {
+      "label": "Tasks",
+      "value": "/view/s/count"
+     },
+     {
+      "label": "Next 7 days",
+      "value": "/view/s/soon"
+     }
+    ]
+   },
+   "shortcuts": [
+    {
+     "label": "New task",
+     "action": "add_by_voice",
+     "phrase": "add a task"
+    }
+   ]
+  },
+  "shares": [
+   "tasks"
+  ],
+  "accepts": {
+   "tasks": {
+    "text": "title",
+    "date": "due"
+   }
+  },
+  "keys": {
+   "n": {
+    "action": "new",
+    "label": "New task"
+   },
+   "s": {
+    "action": "share",
+    "label": "Share the list"
+   }
+  },
+  "settings": [
+   {
+    "label": "Morning note in the background",
+    "type": "switch",
+    "path": "/settings/bg",
+    "default": false,
+    "run": "bg_sync"
+   },
+   {
+    "label": "Ask for Face ID or fingerprint",
+    "type": "switch",
+    "path": "/settings/lock",
+    "default": false
+   }
+  ],
+  "schedule": [
+   {
+    "run": "digest",
+    "every": "day",
+    "at": "08:00"
+   }
+  ]
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "tasks": [
+      {
+       "id": "s1",
+       "title": "Plan weekend trip",
+       "column": "backlog",
+       "priority": "low",
+       "due": "2025-06-14",
+       "notes": "Compare train and car options"
+      },
+      {
+       "id": "s2",
+       "title": "Renew passport",
+       "column": "next",
+       "priority": "high",
+       "due": "2025-05-30",
+       "notes": "Photo needed first"
+      },
+      {
+       "id": "s3",
+       "title": "Pay electricity bill",
+       "column": "finished",
+       "priority": "medium",
+       "due": "2025-05-02",
+       "notes": "Paid online"
+      }
+     ],
+     "columns": [
+      {
+       "name": "backlog",
+       "label": "backlog",
+       "value": "backlog"
+      },
+      {
+       "name": "next",
+       "label": "next",
+       "value": "next"
+      },
+      {
+       "name": "finished",
+       "label": "finished",
+       "value": "finished"
+      }
+     ],
+     "draft": {
+      "title": "",
+      "column": [
+       "backlog"
+      ],
+      "priority": [
+       "low"
+      ],
+      "due": "",
+      "notes": "",
+      "remind": false
+     },
+     "ui": {
+      "q": "",
+      "editing": "",
+      "f": [
+       ""
+      ],
+      "sort": [
+       "due"
+      ],
+      "quick": "",
+      "day": "",
+      "added": "",
+      "heard": "",
+      "open": false,
+      "ai": "",
+      "said": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "lock_row",
+       "cd",
+       "late_badge",
+       "stats",
+       "quick_row",
+       "tabs"
+      ]
+     },
+     {
+      "id": "tabs",
+      "component": "Tabs",
+      "tabs": [
+       {
+        "title": "Tasks",
+        "child": "t_list"
+       },
+       {
+        "title": "Board",
+        "child": "t_board"
+       },
+       {
+        "title": "Calendar",
+        "child": "t_cal"
+       },
+       {
+        "title": "Table",
+        "child": "t_tbl"
+       },
+       {
+        "title": "Order",
+        "child": "t_arr"
+       },
+       {
+        "title": "Stats",
+        "child": "t_stats"
+       },
+       {
+        "title": "More",
+        "child": "t_more"
+       }
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "title",
+       "share",
+       "add"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Personal Board",
+      "weight": 1
+     },
+     {
+      "id": "share",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "share_i",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      },
+      "@accessibility": {
+       "label": "Share tasks"
+      }
+     },
+     {
+      "id": "share_i",
+      "component": "Icon",
+      "name": "share-variant-outline"
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "variant": "primary",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      }
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+ Task"
+     },
+     {
+      "id": "t_list",
+      "component": "Column",
+      "children": [
+       "search",
+       "filters",
+       "sorts",
+       "list",
+       "empty"
+      ],
+      "visible": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/view/locked"
+        }
+       }
+      }
+     },
+     {
+      "id": "search",
+      "component": "TextField",
+      "label": "Search",
+      "placeholder": "Find tasks…",
+      "value": {
+       "@path": "/ui/q"
+      }
+     },
+     {
+      "id": "filters",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/ui/f"
+      },
+      "options": [
+       {
+        "label": "All",
+        "value": ""
+       },
+       {
+        "label": "backlog",
+        "value": "backlog"
+       },
+       {
+        "label": "next",
+        "value": "next"
+       },
+       {
+        "label": "finished",
+        "value": "finished"
+       }
+      ]
+     },
+     {
+      "id": "sorts",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "label": "Sort by",
+      "value": {
+       "@path": "/ui/sort"
+      },
+      "options": [
+       {
+        "label": "Title",
+        "value": "title"
+       },
+       {
+        "label": "Column",
+        "value": "column"
+       },
+       {
+        "label": "Due",
+        "value": "due"
+       },
+       {
+        "label": "Manual",
+        "value": "_manual"
+       }
+      ]
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "title": "title",
+       "meta": [
+        "column",
+        "priority",
+        "due"
+       ]
+      },
+      "primary": {
+       "label": "Edit",
+       "a11y": "Edit task",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Duplicate",
+        "action": {
+         "event": {
+          "name": "dup",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "title": {
+            "@path": "title"
+           },
+           "column": {
+            "@path": "column"
+           },
+           "priority": {
+            "@path": "priority"
+           },
+           "due": {
+            "@path": "due"
+           },
+           "notes": {
+            "@path": "notes"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Read aloud",
+        "action": {
+         "event": {
+          "name": "speak",
+          "context": {
+           "text": {
+            "@path": "title"
+           },
+           "more": {
+            "@path": "notes"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Delete",
+        "danger": true,
+        "a11y": "Delete task",
+        "action": {
+         "event": {
+          "name": "delete_row",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/tasks"
+          }
+         }
+        },
+        "then": "Nothing here yet. Tap + Task to add one.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/list"
+            }
+           }
+          },
+          "then": "No matches.",
+          "else": ""
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "tip",
+      "component": "Text",
+      "variant": "caption"
+     },
+     {
+      "id": "quick_row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "quick_f",
+       "quick_go"
+      ]
+     },
+     {
+      "id": "quick_f",
+      "component": "TextField",
+      "label": "Quick add",
+      "placeholder": "e.g. Plan weekend trip tomorrow",
+      "value": {
+       "@path": "/ui/quick"
+      },
+      "weight": 1
+     },
+     {
+      "id": "quick_go",
+      "component": "Button",
+      "child": "quick_go_t",
+      "action": {
+       "event": {
+        "name": "quick"
+       }
+      }
+     },
+     {
+      "id": "quick_go_t",
+      "component": "Text",
+      "text": "Add"
+     },
+     {
+      "id": "cd",
+      "component": "Countdown",
+      "label": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/next"
+          }
+         }
+        },
+        "then": "Nothing coming up",
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "${/view/next.0.title} in ${/view/s/days} days"
+         }
+        }
+       }
+      },
+      "to": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/next"
+          }
+         }
+        },
+        "then": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "days": 1
+         }
+        },
+        "else": {
+         "@path": "/view/next/0/due"
+        }
+       }
+      }
+     },
+     {
+      "id": "late_badge",
+      "component": "Badge",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/s/late} late"
+       }
+      },
+      "tone": "warn",
+      "visible": {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@path": "/view/s/late"
+        },
+        "b": 0
+       }
+      }
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_count",
+       "st_soon"
+      ]
+     },
+     {
+      "id": "st_count",
+      "component": "Stat",
+      "label": "Tasks",
+      "value": {
+       "@path": "/view/s/count"
+      }
+     },
+     {
+      "id": "st_soon",
+      "component": "Stat",
+      "label": "Next 7 days",
+      "value": {
+       "@path": "/view/s/soon"
+      }
+     },
+     {
+      "id": "t_stats",
+      "component": "Column",
+      "children": [
+       "chart",
+       "heat",
+       "stats_note"
+      ]
+     },
+     {
+      "id": "chart",
+      "component": "Plot",
+      "variant": "donut",
+      "title": "By Column",
+      "data": {
+       "@path": "/view/chart"
+      }
+     },
+     {
+      "id": "heat",
+      "component": "Heatmap",
+      "title": "Tasks by day",
+      "data": {
+       "@path": "/tasks"
+      },
+      "dateKey": "due",
+      "weeks": 12
+     },
+     {
+      "id": "stats_note",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/s/count} tasks"
+       }
+      }
+     },
+     {
+      "id": "t_board",
+      "component": "Column",
+      "children": [
+       "board"
+      ]
+     },
+     {
+      "id": "board",
+      "component": "Board",
+      "data": {
+       "@path": "/tasks"
+      },
+      "columns": {
+       "@path": "/columns"
+      },
+      "field": "column",
+      "titleKey": "title",
+      "due": "due",
+      "open": {
+       "event": {
+        "name": "edit",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Tasks board: hold a card and drag it to another column"
+      }
+     },
+     {
+      "id": "t_cal",
+      "component": "Column",
+      "children": [
+       "cal",
+       "day_hint",
+       "day"
+      ]
+     },
+     {
+      "id": "cal",
+      "component": "Calendar",
+      "data": {
+       "@path": "/tasks"
+      },
+      "dateKey": "due",
+      "value": {
+       "@path": "/ui/day"
+      }
+     },
+     {
+      "id": "day_hint",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/day"
+          }
+         }
+        },
+        "then": "Pick a day to see its tasks.",
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "${/ui/day}"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "day",
+      "component": "List",
+      "children": {
+       "path": "/view/day"
+      },
+      "item": {
+       "title": "title",
+       "meta": [
+        "column",
+        "priority",
+        "due"
+       ]
+      },
+      "primary": {
+       "label": "Edit",
+       "a11y": "Edit task",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "t_tbl",
+      "component": "Column",
+      "children": [
+       "tbl"
+      ]
+     },
+     {
+      "id": "tbl",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "title": "title",
+       "edit": true,
+       "meta": [
+        {
+         "field": "column",
+         "label": "Column"
+        },
+        {
+         "field": "priority",
+         "label": "Priority"
+        },
+        {
+         "field": "due",
+         "label": "Due"
+        }
+       ]
+      },
+      "primary": {
+       "label": "Edit",
+       "a11y": "Edit task",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "grid": {
+       "list": "/tasks",
+       "add": {
+        "label": "Add task",
+        "action": {
+         "event": {
+          "name": "row_add"
+         }
+        }
+       },
+       "remove": {
+        "label": "Remove",
+        "action": {
+         "event": {
+          "name": "delete_row",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "t_arr",
+      "component": "Column",
+      "children": [
+       "arr_hint",
+       "arr"
+      ]
+     },
+     {
+      "id": "arr_hint",
+      "component": "Text",
+      "variant": "caption",
+      "text": "Drag a row, or hold it on a touch screen, to put it where you want."
+     },
+     {
+      "id": "arr",
+      "component": "List",
+      "children": {
+       "componentId": "arr_row",
+       "path": "/tasks"
+      },
+      "drag": true
+     },
+     {
+      "id": "arr_row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "arr_t",
+       "arr_up",
+       "arr_dn"
+      ]
+     },
+     {
+      "id": "arr_t",
+      "component": "Text",
+      "text": "${title}",
+      "weight": 1
+     },
+     {
+      "id": "arr_up",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "arr_up_i",
+      "action": {
+       "event": {
+        "name": "move_up",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Move up"
+      }
+     },
+     {
+      "id": "arr_up_i",
+      "component": "Icon",
+      "name": "arrow-up"
+     },
+     {
+      "id": "arr_dn",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "arr_dn_i",
+      "action": {
+       "event": {
+        "name": "move_down",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Move down"
+      }
+     },
+     {
+      "id": "arr_dn_i",
+      "component": "Icon",
+      "name": "arrow-down"
+     },
+     {
+      "id": "lock_row",
+      "component": "Row",
+      "visible": {
+       "@path": "/view/locked"
+      },
+      "children": [
+       "lock_btn"
+      ]
+     },
+     {
+      "id": "lock_btn",
+      "component": "Button",
+      "child": "lock_btn_t",
+      "action": {
+       "event": {
+        "name": "unlock"
+       }
+      }
+     },
+     {
+      "id": "lock_btn_t",
+      "component": "Text",
+      "text": "Unlock"
+     },
+     {
+      "id": "ai_row",
+      "component": "Row",
+      "children": [
+       "ai_sum",
+       "ai_next"
+      ]
+     },
+     {
+      "id": "ai_sum",
+      "component": "Button",
+      "child": "ai_sum_t",
+      "action": {
+       "event": {
+        "name": "ai_summary"
+       }
+      }
+     },
+     {
+      "id": "ai_sum_t",
+      "component": "Text",
+      "text": "Summarize"
+     },
+     {
+      "id": "ai_next",
+      "component": "Button",
+      "child": "ai_next_t",
+      "action": {
+       "event": {
+        "name": "ai_next_do"
+       }
+      }
+     },
+     {
+      "id": "ai_next_t",
+      "component": "Text",
+      "text": "What next?"
+     },
+     {
+      "id": "ai_out",
+      "component": "Text",
+      "text": {
+       "@path": "/ui/ai"
+      }
+     },
+     {
+      "id": "share_row",
+      "component": "Row",
+      "children": [
+       "sh_live",
+       "sh_file",
+       "sh_print",
+       "sh_pdf"
+      ]
+     },
+     {
+      "id": "sh_live",
+      "component": "Button",
+      "child": "sh_live_t",
+      "action": {
+       "event": {
+        "name": "live"
+       }
+      }
+     },
+     {
+      "id": "sh_live_t",
+      "component": "Text",
+      "text": "Share live"
+     },
+     {
+      "id": "sh_file",
+      "component": "Button",
+      "child": "sh_file_t",
+      "action": {
+       "event": {
+        "name": "send_file"
+       }
+      }
+     },
+     {
+      "id": "sh_file_t",
+      "component": "Text",
+      "text": "Send file"
+     },
+     {
+      "id": "sh_print",
+      "component": "Button",
+      "child": "sh_print_t",
+      "action": {
+       "event": {
+        "name": "print"
+       }
+      }
+     },
+     {
+      "id": "sh_print_t",
+      "component": "Text",
+      "text": "Print"
+     },
+     {
+      "id": "sh_pdf",
+      "component": "Button",
+      "child": "sh_pdf_t",
+      "action": {
+       "event": {
+        "name": "pdf"
+       }
+      }
+     },
+     {
+      "id": "sh_pdf_t",
+      "component": "Text",
+      "text": "PDF"
+     },
+     {
+      "id": "voice_add",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "voice_add_t",
+      "action": {
+       "event": {
+        "name": "speak_add"
+       }
+      }
+     },
+     {
+      "id": "voice_add_t",
+      "component": "Text",
+      "text": "Add by voice"
+     },
+     {
+      "id": "t_more",
+      "component": "Column",
+      "children": [
+       "ai_row",
+       "ai_out",
+       "share_row",
+       "voice_add"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_title",
+       "in_column",
+       "in_priority",
+       "in_due",
+       "in_notes",
+       "f_notes_dict",
+       "f_remind",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## New task"
+     },
+     {
+      "id": "in_title",
+      "component": "TextField",
+      "label": "Title",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/title"
+      },
+      "placeholder": "e.g. Plan weekend trip",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/title"
+          }
+         }
+        },
+        "message": "Title is required"
+       }
+      ],
+      "suggest": {
+       "@path": "/tasks"
+      },
+      "suggestKey": "title"
+     },
+     {
+      "id": "in_column",
+      "component": "ChoicePicker",
+      "label": "Column",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/column"
+      },
+      "options": [
+       {
+        "label": "backlog",
+        "value": "backlog"
+       },
+       {
+        "label": "next",
+        "value": "next"
+       },
+       {
+        "label": "finished",
+        "value": "finished"
+       }
+      ]
+     },
+     {
+      "id": "in_priority",
+      "component": "ChoicePicker",
+      "label": "Priority",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/priority"
+      },
+      "options": [
+       {
+        "label": "low",
+        "value": "low"
+       },
+       {
+        "label": "medium",
+        "value": "medium"
+       },
+       {
+        "label": "high",
+        "value": "high"
+       }
+      ]
+     },
+     {
+      "id": "in_due",
+      "component": "DateTimeInput",
+      "label": "Due",
+      "enableDate": true,
+      "quick": false,
+      "value": {
+       "@path": "/draft/due"
+      }
+     },
+     {
+      "id": "in_notes",
+      "component": "TextField",
+      "label": "Notes",
+      "variant": "longText",
+      "value": {
+       "@path": "/draft/notes"
+      }
+     },
+     {
+      "id": "f_remind",
+      "component": "CheckBox",
+      "label": "Remind me on the Due",
+      "value": {
+       "@path": "/draft/remind"
+      }
+     },
+     {
+      "id": "f_cal",
+      "component": "Button",
+      "child": "f_cal_t",
+      "action": {
+       "event": {
+        "name": "calendar",
+        "context": {
+         "title": {
+          "@path": "/draft/title"
+         },
+         "at": {
+          "@path": "/draft/due"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "f_cal_t",
+      "component": "Text",
+      "text": "Add to calendar"
+     },
+     {
+      "id": "f_notes_dict",
+      "component": "Button",
+      "child": "f_notes_dict_t",
+      "action": {
+       "event": {
+        "name": "dictate"
+       }
+      }
+     },
+     {
+      "id": "f_notes_dict_t",
+      "component": "Text",
+      "text": "Dictate notes"
+     },
+     {
+      "id": "f_hist_h",
+      "component": "Text",
+      "text": "### History"
+     },
+     {
+      "id": "f_hist",
+      "component": "List",
+      "children": {
+       "componentId": "h_row",
+       "path": "/view/history"
+      }
+     },
+     {
+      "id": "h_row",
+      "component": "Text",
+      "variant": "caption",
+      "text": "${why}"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "variant": "primary",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "variant": "borderless",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "text": "Cancel",
+      "component": "Text"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_title",
+       "in_column",
+       "in_priority",
+       "in_due",
+       "in_notes",
+       "f_notes_dict",
+       "f_remind",
+       "f_cal",
+       "f_hist_h",
+       "f_hist",
+       "save",
+       "del",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Edit task"
+     },
+     {
+      "id": "in_title",
+      "component": "TextField",
+      "label": "Title",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/title"
+      },
+      "placeholder": "e.g. Plan weekend trip",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/title"
+          }
+         }
+        },
+        "message": "Title is required"
+       }
+      ],
+      "suggest": {
+       "@path": "/tasks"
+      },
+      "suggestKey": "title"
+     },
+     {
+      "id": "in_column",
+      "component": "ChoicePicker",
+      "label": "Column",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/column"
+      },
+      "options": [
+       {
+        "label": "backlog",
+        "value": "backlog"
+       },
+       {
+        "label": "next",
+        "value": "next"
+       },
+       {
+        "label": "finished",
+        "value": "finished"
+       }
+      ]
+     },
+     {
+      "id": "in_priority",
+      "component": "ChoicePicker",
+      "label": "Priority",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/priority"
+      },
+      "options": [
+       {
+        "label": "low",
+        "value": "low"
+       },
+       {
+        "label": "medium",
+        "value": "medium"
+       },
+       {
+        "label": "high",
+        "value": "high"
+       }
+      ]
+     },
+     {
+      "id": "in_due",
+      "component": "DateTimeInput",
+      "label": "Due",
+      "enableDate": true,
+      "quick": false,
+      "value": {
+       "@path": "/draft/due"
+      }
+     },
+     {
+      "id": "in_notes",
+      "component": "TextField",
+      "label": "Notes",
+      "variant": "longText",
+      "value": {
+       "@path": "/draft/notes"
+      }
+     },
+     {
+      "id": "f_remind",
+      "component": "CheckBox",
+      "label": "Remind me on the Due",
+      "value": {
+       "@path": "/draft/remind"
+      }
+     },
+     {
+      "id": "f_cal",
+      "component": "Button",
+      "child": "f_cal_t",
+      "action": {
+       "event": {
+        "name": "calendar",
+        "context": {
+         "title": {
+          "@path": "/draft/title"
+         },
+         "at": {
+          "@path": "/draft/due"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "f_cal_t",
+      "component": "Text",
+      "text": "Add to calendar"
+     },
+     {
+      "id": "f_notes_dict",
+      "component": "Button",
+      "child": "f_notes_dict_t",
+      "action": {
+       "event": {
+        "name": "dictate"
+       }
+      }
+     },
+     {
+      "id": "f_notes_dict_t",
+      "component": "Text",
+      "text": "Dictate notes"
+     },
+     {
+      "id": "f_hist_h",
+      "component": "Text",
+      "text": "### History"
+     },
+     {
+      "id": "f_hist",
+      "component": "List",
+      "children": {
+       "componentId": "h_row",
+       "path": "/view/history"
+      }
+     },
+     {
+      "id": "h_row",
+      "component": "Text",
+      "variant": "caption",
+      "text": "${why}"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "variant": "primary",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "remove"
+       }
+      }
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": "Delete task"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "variant": "borderless",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "text": "Cancel",
+      "component": "Text"
+     }
+    ]
+   }
+  }
+ ]
+}

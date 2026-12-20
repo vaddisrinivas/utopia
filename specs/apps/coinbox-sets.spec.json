@@ -1,0 +1,302 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "coinbox-sets",
+  "name": "Coin Set Progress",
+  "icon": "chart-bar",
+  "color": "#4c8c78",
+  "category": "Hobbies",
+  "desc": "Track which years you have for a coin series.",
+  "item": "year",
+  "items": "years",
+  "fields": [
+   {
+    "key": "year",
+    "label": "Year",
+    "type": "text"
+   },
+   {
+    "key": "series",
+    "label": "Series",
+    "type": "text"
+   },
+   {
+    "key": "have",
+    "label": "Have",
+    "type": "bool"
+   },
+   {
+    "key": "cost",
+    "label": "Cost",
+    "type": "number"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "year": "1950",
+    "series": "Penny",
+    "have": true,
+    "cost": 1
+   },
+   {
+    "id": "s2",
+    "year": "1951",
+    "series": "Penny",
+    "have": false,
+    "cost": 0
+   },
+   {
+    "id": "s3",
+    "year": "1952",
+    "series": "Penny",
+    "have": true,
+    "cost": 2
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "year",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/years"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/year"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Year is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/years",
+         "top": true,
+         "item": {
+          "year": {
+           "@path": "/draft/year"
+          },
+          "series": {
+           "@path": "/draft/series"
+          },
+          "have": {
+           "@path": "/draft/have"
+          },
+          "cost": {
+           "@path": "/draft/cost"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/years",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "year": {
+           "@path": "/draft/year"
+          },
+          "series": {
+           "@path": "/draft/series"
+          },
+          "have": {
+           "@path": "/draft/have"
+          },
+          "cost": {
+           "@path": "/draft/cost"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Year saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "📊 Coin Set Progress\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "year"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "years": {
+     "text": "year"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "082a585fd46fbed1"
+   }
+  },
+  "permissions": [
+   "camera"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "year": "",
+    "series": "",
+    "have": false,
+    "cost": 0,
+    "photo": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "year"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

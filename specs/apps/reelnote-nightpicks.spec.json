@@ -1,0 +1,371 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "reelnote-nightpicks",
+  "name": "Movie Night Picks",
+  "icon": "pizza",
+  "color": "#c7423d",
+  "category": "Fun",
+  "desc": "Let the household vote on tonight's film.",
+  "item": "pick",
+  "items": "picks",
+  "fields": [
+   {
+    "key": "title",
+    "label": "Title",
+    "type": "text"
+   },
+   {
+    "key": "votes",
+    "label": "Votes",
+    "type": "number",
+    "unit": "votes"
+   },
+   {
+    "key": "mood",
+    "label": "Mood",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "title": "Paddington 2",
+    "votes": 4,
+    "mood": "Cozy"
+   },
+   {
+    "id": "s2",
+    "title": "Dune",
+    "votes": 2,
+    "mood": "Epic"
+   },
+   {
+    "id": "s3",
+    "title": "Shaun of the Dead",
+    "votes": 3,
+    "mood": "Funny"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/picks"
+     },
+     "by": "mood",
+     "field": "votes"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "title",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/picks"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "mood": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "bump": [
+    {
+     "patch": "/picks",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "votes": {
+       "@call": "add",
+       "args": {
+        "a": {
+         "@path": "/$event/v"
+        },
+        "b": 1
+       }
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/title"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Film is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/picks",
+         "top": true,
+         "item": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "votes": {
+           "@path": "/draft/votes"
+          },
+          "mood": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/mood"
+            }
+           }
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/picks",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "votes": {
+           "@path": "/draft/votes"
+          },
+          "mood": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/mood"
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Pick saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🍕 Movie Night Picks\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "title"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "home": [
+    {
+     "id": "r_body",
+     "component": "Row",
+     "align": "center",
+     "children": [
+      "r_info",
+      "r_tag"
+     ]
+    },
+    {
+     "id": "r_info",
+     "component": "Column",
+     "weight": 1,
+     "children": [
+      "r_title",
+      "r_meta"
+     ]
+    },
+    {
+     "id": "r_title",
+     "component": "Text",
+     "text": {
+      "@call": "formatString",
+      "args": {
+       "value": "**${title}**"
+      }
+     }
+    },
+    {
+     "id": "r_meta",
+     "component": "Text",
+     "text": {
+      "@call": "formatString",
+      "args": {
+       "value": "${votes} votes · ${mood}"
+      }
+     },
+     "variant": "caption"
+    },
+    {
+     "id": "r_tag",
+     "component": "Badge",
+     "text": {
+      "@path": "mood"
+     },
+     "tone": "accent"
+    }
+   ]
+  },
+  "props": {
+   "home": {
+    "list": {
+     "item": {
+      "view": "r_body"
+     },
+     "primary": {
+      "label": "+1",
+      "action": {
+       "event": {
+        "name": "bump",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "v": {
+          "@path": "votes"
+         }
+        }
+       }
+      }
+     },
+     "actions": [
+      {
+       "label": "Edit",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       },
+       "a11y": "Edit pick"
+      }
+     ]
+    }
+   }
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "57df3ce43341c9cd"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "title": "",
+    "votes": 0,
+    "mood": [
+     "Cozy"
+    ]
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "title"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

@@ -1,0 +1,276 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "diy-garage",
+  "name": "DIY Garage",
+  "icon": "toolbox",
+  "color": "#6e7b3a",
+  "category": "Home",
+  "desc": "DIY car jobs with parts and difficulty.",
+  "item": "job",
+  "items": "jobs",
+  "fields": [
+   {
+    "key": "name",
+    "label": "Name",
+    "type": "text"
+   },
+   {
+    "key": "level",
+    "label": "Level",
+    "type": "text"
+   },
+   {
+    "key": "parts",
+    "label": "Parts",
+    "type": "number"
+   },
+   {
+    "key": "done",
+    "label": "Done",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "name": "Wiper blades",
+    "level": "Easy",
+    "parts": 20,
+    "done": true
+   },
+   {
+    "id": "s2",
+    "name": "Spark plugs",
+    "level": "Medium",
+    "parts": 45,
+    "done": false
+   },
+   {
+    "id": "s3",
+    "name": "Brake pads",
+    "level": "Hard",
+    "parts": 80,
+    "done": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/jobs"
+     },
+     "by": "level",
+     "field": "parts"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "name",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/jobs"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "level": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Job is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/jobs",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "level": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/level"
+            }
+           }
+          },
+          "parts": {
+           "@path": "/draft/parts"
+          },
+          "done": {
+           "@path": "/draft/done"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/jobs",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "level": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/level"
+            }
+           }
+          },
+          "parts": {
+           "@path": "/draft/parts"
+          },
+          "done": {
+           "@path": "/draft/done"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Job saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🧰 DIY Garage\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "jobs": {
+     "text": "name"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "5dd966bb7a2b4d06"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "name": "",
+    "level": [
+     "Easy"
+    ],
+    "parts": 0,
+    "done": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "name"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

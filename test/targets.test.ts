@@ -24,7 +24,7 @@ describe("capability manifests and the generator", () => {
     const { WHY } = await import("../packages/runtime/why");
     const { NATIVES } = await import("../src/profile");
     const { SYSTEM } = await import("../packages/ai/prompt");
-    expect(PERMISSIONS.at(-1)).toBe("ar");
+    expect(PERMISSIONS).toEqual(expect.arrayContaining(["ar", "rtc"])); // every capability manifest feeds the list (2.8 K11 appended rtc after ar)
     expect(SCREEN).toContain("arStart");
     expect(KIT_COMPONENTS).toEqual(expect.arrayContaining(["Game", "ARScene", "Scene3D"]));
     expect(CANVAS).toEqual(["Game", "ARScene", "Scene3D", "Plot3D", "Thumb3D"]);
@@ -34,7 +34,7 @@ describe("capability manifests and the generator", () => {
     expect(CAP_BUILD.ar).toBeUndefined();
     expect(SYSTEM).toContain(CAP_PROMPT);
     expect(SYSTEM).toContain("Permissions: ai,");
-    expect(SYSTEM).toMatch(/background, ar\. Declare/);
+    expect(SYSTEM).toMatch(/background, ar, rtc\. Declare/);
     expect(capGate({ hosts: [] }, "arStart", { models: ["https://evil.test/a.glb"] })).toMatch(/not in its hosts/);
     expect(capGate({ hosts: [] }, "fetch", {})).toBeNull();
   });
@@ -108,6 +108,7 @@ describe("Discover shows where an app works", () => {
   vi.doMock("../packages/device/bundled", () => ({ catalog: async () => INDEX }));
 
   it("badges each row, and the filter keeps what works on this device (the web here)", async () => {
+    await import("../src/shell/sys/shared"); // nav.go (declared by the Discover app) is a shared capability
     const { discover } = await import("../src/shell/sys/discover");
     const { common } = await import("../src/shell/sys/kit");
     const { parseV1: parsePackage } = await import("./support/v1");

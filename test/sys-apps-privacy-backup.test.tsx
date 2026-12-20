@@ -47,7 +47,7 @@ describe("system apps: privacy, backup", () => {
     await a.press("open", { id: "habits" });
     expect(router.push).toHaveBeenCalledWith("/app/habits/settings?section=permissions");
     expect(perms.isDenied("habits", "camera")).toBe(false);
-    expect(Object.keys(privacy.ops!).sort()).toEqual(["copyAudit", "copyEgress", "copyShares", "deleteMine", "exportMine", "forgetAll", "relock"]);
+    expect(Object.keys(privacy.ops!).sort()).toEqual(["clearMetrics", "copyAudit", "copyEgress", "copyMetrics", "copyShares", "deleteMine", "exportMine", "forgetAll", "metricsToggle", "relock"]);
   });
 
   it("Privacy: no calls yet; Clear all call logs shows only with a log", () => {

@@ -16,6 +16,27 @@ Utopia's phone build carries the TV, watch and car parts. This page says how to 
 | Apple TV | build it on a Mac: `npm run build:tv -- ios --build`, then run it from Xcode (ADR 0055); or AirPlay a phone, iPad or Mac running Utopia with `?tv=1` | |
 | Any browser, TV browser included | nothing: open the web address, add `?tv=1` on a TV | |
 
+## Without a store account
+
+No Apple or Google account is needed (ADR 0081).
+
+**Android phone.** Build a signed APK: `ANDROID_TASKS=assembleRelease scripts/release-android.sh` (check inputs first with `scripts/release-android.sh --dry-run`). It writes `dist-native/android/<name>.apk` and `SHA256SUMS`. Install it three ways:
+
+- Direct: send the APK to the phone, open it, allow installs from that app.
+- Obtainium: attach the APK to a GitHub release, then add the repository address in Obtainium; it checks for updates itself.
+- F-Droid: put the APK in a self-hosted repo (`fdroid update`), add that repo's address in the F-Droid app.
+
+Always sign with the same key, or updates are refused.
+
+**iPhone.** Easiest: open the web address in Safari, tap **Share → Add to Home Screen**. For the native shell without a developer account, run `scripts/release-ios.sh` without `APPLE_TEAM_ID`; it makes `Utopia-unsigned.ipa`, which SideStore, AltStore or Sideloadly sign with a free Apple ID (renewed every 7 days).
+
+What the PWA cannot do on iPhone (the native shell can):
+
+- Background sync and notifications while closed (web push is limited, and only for a home-screen app).
+- Share-sheet target (share extension), widgets, Apple Watch app, Siri/Shortcuts.
+- Contacts, health, Bluetooth and NFC bridges, folder access, secure storage in the Keychain.
+- Storage that iOS will not evict after weeks unused.
+
 ## Build the Android app once
 
 On a computer with the repository and Android Studio's SDK:

@@ -1,12 +1,18 @@
 # coin-collection — Coin Collection
 
 ## data
-start #e18ae81761 coins:[3] draft:object ui:object view:object $me:object
+start #952d2202fd coins:[3] draft:object ui:object view:object $me:object
+computed /view/sortBy = "coin"
+computed /view/desc = false
 computed /view/list = [{"coin":"Morgan dollar","grade":"XF","id":"s1","slabb…#d3c79a6406
 computed /view/s/count = 3
+computed /view/base = [{"coin":"Morgan dollar","grade":"XF","id":"s1","slabb…#053fec7fd3
+computed /view/s/done = 2
 computed /view/s/total = 5840
 computed /view/s/avg = 1946.7
-computed /view/s/done = 2
+computed /view/s/pct = 67
+computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
+computed /view/md = "# Coin Collection\n\n- Morgan dollar\n- Silver Eagle\n- Wheat penny"
 computed /view/chart = [{"label":"XF","value":1881},{"label":"Fine","value":1…#f078b5a671
 reload same; reopen same
 without /coins: filled
@@ -18,74 +24,110 @@ newer data kept: 2
     Row#head align="center"
       Text#title text="# Coin Collection" weight=1
       Button#share variant="borderless" action=share{} @accessibility={"label":"Share coins"}
-        Icon#share_i name="share"
-      Button#add action=new{} variant="primary"
+        Icon#share_i name="share-variant-outline"
+      Button#add variant="primary" action=new{}
         Text#add_t text="+ Coin"
-    Text#tip text="Record where you got it." variant="caption"
     Row#stats
       Stat#st_count label="Coins" value=3
       Stat#st_done label="Slabbed" value="2/3"
       Stat#st_avg label="Avg Year" value=1946.7
-    Progress#progress value=2 max=3 label="2 of 3 slabbed"
-    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Poor","value":"P…#911b8fae09
-    TextField#search label="Search" placeholder="Find coins…" value=""
-    List#list item={"view":"r_body"} tap=false
-      rows /view/list ×3
-        Row#r_body align="center"
-          Button#r_check @accessibility={"label":"Done"} action=toggle{"id":"s1","v":true}
-            Text#r_check_t text="✓"
-          Image#r_photo variant="avatar" url=∅ description="Morgan dollar"
-          Column#r_info weight=1
-            Text#r_title text="**Morgan dollar**"
-            Text#r_meta text="1881 · XF" variant="caption"
-        … 2 more rows #7d8c951126
-      action "Edit" action=edit{"id":"s1"}
-    Text#empty text="" variant="caption"
-    Chart#chart title="Year by Grade" data=[{"label":"XF","value":1881},{"label":"Fine","value":1…#f078b5a671
+    Tabs#tabs tabs=["Coins","Stats","More"]
+      tab 0:
+        Column#t_list
+          TextField#search label="Search" placeholder="Find coins…" value=""
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["coin"] options=[{"label":"Coin","value":"coin"},{"label":"Year","value":"year"}]
+          List#list item={"meta":["year","grade"],"sub":"grade","title":"coin"}
+            rows /view/list ×3
+              item title=["Morgan dollar"] sub=["XF"] meta=[1881,"XF"]
+              … 2 more rows #682c56141f
+            primary "Reopen" action=toggle{"id":"s1","v":true}
+            action "Edit" action=edit{"id":"s1"}
+            action "Duplicate" action=dup{"coin":"Morgan dollar","grade":"XF","id":"s1"…#f6ac3c41d3
+            action "Delete" action=delete_row{"id":"s1"}
+          Text#empty variant="caption" text=""
+      tab 1:
+        Column#t_stats
+          Ring#progress value=2 max=3 size=92 label="2 of 3 Slabbed"
+          Text#stats_note variant="caption" text="3 coins"
+      tab 2:
+        Column#t_more
+          Row#share_row
+            Button#sh_live action=live{}
+              Text#sh_live_t text="Share live"
+            Button#sh_file action=send_file{}
+              Text#sh_file_t text="Send file"
+            Button#sh_print action=print{}
+              Text#sh_print_t text="Print"
+            Button#sh_pdf action=pdf{}
+              Text#sh_pdf_t text="PDF"
 
 ## screen add
   Column#root
     Text#title text="## New coin"
-    Image#f_photo variant="mediumFeature" url="" description="Photo"
-    Button#f_shot action=photo{}
-      Text#f_shot_t text="📷 Photo"
-    Text#f_code text="" variant="caption"
-    Button#f_scan action=scan{}
-      Text#f_scan_t text="🔳 Scan barcode / QR"
     TextField#in_coin label="Coin" variant="shortText" value="" placeholder="e.g. Morgan dollar" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bb0c31b02f
     TextField#in_year label="Year" variant="number" value=1700
-    ChoicePicker#in_grade label="Grade" displayStyle="chips" value=["Poor"] options=[{"label":"Poor","value":"Poor"},{"label":"Fine","valu…#96cd15b500
+    TextField#in_grade label="Grade" variant="shortText" value=["Poor"] placeholder="e.g. XF"
     CheckBox#in_slabbed label="Slabbed" value=false
-    Button#save action=save{} variant="primary"
+    Button#save variant="primary" action=save{}
       Text#save_t text="Save"
-    Button#cancel action=cancel{} variant="borderless"
+    Button#cancel variant="borderless" action=cancel{}
       Text#cancel_t text="Cancel"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
 
 ## screen edit
   Column#root
     Text#title text="## Edit coin"
-    Image#f_photo variant="mediumFeature" url="" description="Photo"
-    Button#f_shot action=photo{}
-      Text#f_shot_t text="📷 Photo"
-    Text#f_code text="" variant="caption"
+    TextField#in_coin label="Coin" variant="shortText" value="" placeholder="e.g. Morgan dollar" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bb0c31b02f
+    TextField#in_year label="Year" variant="number" value=1700
+    TextField#in_grade label="Grade" variant="shortText" value=["Poor"] placeholder="e.g. XF"
+    CheckBox#in_slabbed label="Slabbed" value=false
+    Text#f_hist_h text="### History"
+    List#f_hist
+      rows /view/history ×1
+        Text#h_row variant="caption" text="${why}"
+    Button#save variant="primary" action=save{}
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete coin"
+    Button#cancel variant="borderless" action=cancel{}
+      Text#cancel_t text="Cancel"
     Button#f_scan action=scan{}
       Text#f_scan_t text="🔳 Scan barcode / QR"
     Button#f_look action=look{"code":""}
       Text#f_look_t text="🔎 Look up code"
-    TextField#in_coin label="Coin" variant="shortText" value="" placeholder="e.g. Morgan dollar" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bb0c31b02f
-    TextField#in_year label="Year" variant="number" value=1700
-    ChoicePicker#in_grade label="Grade" displayStyle="chips" value=["Poor"] options=[{"label":"Poor","value":"Poor"},{"label":"Fine","valu…#96cd15b500
-    CheckBox#in_slabbed label="Slabbed" value=false
-    Button#save action=save{} variant="primary"
-      Text#save_t text="Save"
-    Button#del action=remove{}
-      Text#del_t text="Delete coin"
-    Button#cancel action=cancel{} variant="borderless"
-      Text#cancel_t text="Cancel"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
 
 ## actions
 cancel button={}
   headless ok "Done" #67e19d7b69
+delete_row button={"id":"s1"} toast=["Coin deleted"]
+  /coins = [{"coin":"Wheat penny","grade":"Fine","id":"s2","slabb…#c0ad416f1a
+  /view/base = [{"coin":"Wheat penny","grade":"Fine","id":"s2","slabb…#c0ad416f1a
+  /view/chart = [{"label":"Fine","value":1944},{"label":"UNC","value":2015}]
+  /view/list = [{"coin":"Silver Eagle","grade":"UNC","id":"s3","slabb…#bde78b3638
+  /view/md = "# Coin Collection\n\n- Silver Eagle\n- Wheat penny"
+  /view/s/avg = 1979.5
+  /view/s/count = 2
+  /view/s/done = 1
+  /view/s/pct = 50
+  /view/s/total = 3959
+  headless ok "Coin deleted" #67e19d7b69
+dup button={"coin":"Morgan dollar","grade":"XF","id":"s1","slabbed":true,"year":1881} toast=["Coin copied"] native=[["haptic",null]]
+  /coins = [{"at":"2026-03-14T15:09:26.000Z","coin":"Morgan dolla…#7f71b57f4b
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","coin":"Morgan dolla…#7f71b57f4b
+  /view/chart/0/value = 3762
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","coin":"Morgan dolla…#514ba2ec73
+  /view/md = "# Coin Collection\n\n- Morgan dollar\n- Morgan dollar…#3058872c3f
+  /view/s/avg = 1930.3
+  /view/s/count = 4
+  /view/s/done = 3
+  /view/s/pct = 75
+  /view/s/total = 7721
+  headless ok "Coin copied" #f56936ce35
 edit button={"id":"s1"} →edit
   /draft/code = ∅
   /draft/coin = "Morgan dollar"
@@ -95,46 +137,56 @@ edit button={"id":"s1"} →edit
   /draft/slabbed = true
   /draft/year = 1881
   /ui/editing = "s1"
+  /view/history/0/item = {"coin":"Morgan dollar","grade":"XF","id":"s1","slabbe…#f6ac3c41d3
   headless ok "Done" #e12a2c567e
+live button={} native=[["invite",null]]
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
   headless ok "Done" #67e19d7b69
+pdf button={} native=[["pdf",{"text":"# Coin Collection\n\n- Morgan dollar\n- Silver Eagle\n- Wheat penny","title":"Coin Collection"}]]
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+print button={} native=[["print",{"text":"# Coin Collection\n\n- Morgan dollar\n- Silver Eagle\n- Wheat penny","title":"Coin Collection"}]]
 remove button={} toast=["Coin deleted"]
   headless ok "Coin deleted" #67e19d7b69
 save button={} toast=["Coin is required"]
   headless ok "Coin is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
+send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"coin-collection.md","text":"# Coin Collection\n\n- Morgan dollar\n- Silver Eagle\n- Wheat penny"}]]
 share button={} native=[["share","🪙 Coin Collection\n• Morgan dollar\n• Silver Eagle\n• Wheat penny"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /coins/0/slabbed = false
+  /view/base/0/slabbed = false
   /view/list/0/slabbed = false
   /view/s/done = 1
+  /view/s/pct = 33
   headless ok "Done" #67e19d7b69
 
-## expressions ×24
+## expressions ×27
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["# Coi…#4aebceeb7b → "# Coin Collection\n\n- Morgan dollar\n- Silve…#e879928e1a
 {"@call":"concat","args":{"values":["🪙 Coi…#45ab47eb88 → "🪙 Coin Collection\n• Morgan dollar\n• Silver …#ccebadb320
 {"@call":"count","args":{"list":{"@path":"…#8980cb9d6a → 2
 {"@call":"find","args":{"id":{"@path":"/$e…#873dd7f2d8 → null
 {"@call":"first","args":{"value":{"@path":"/draft/grade"}}} → "Poor"
-{"@call":"formatString","args":{"value":"$…#2ee973d181 → "2 of 3 slabbed"
+{"@call":"formatString","args":{"value":"$…#204e0d034d → "3 coins"
+{"@call":"formatString","args":{"value":"$…#3bc8370378 → "2 of 3 Slabbed"
 {"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
-{"@call":"formatString","args":{"value":"${coin}"}} → ""
-{"@call":"formatString","args":{"value":"$…#39c238fcb3 → " · "
-{"@call":"formatString","args":{"value":"**${coin}**"}} → "****"
 {"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
 {"@call":"groupSum","args":{"by":"grade","…#5908c440fc → [{"label":"XF","value":1881},{"label":"Fine","…#f078b5a671
-{"@call":"if","args":{"condition":{"@call"…#dcac162dd4 → ""
-{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
-{"@call":"if","args":{"condition":{"@path"…#88a2150159 → "  "
-{"@call":"if","args":{"condition":{"@path"…#7171b0bc3f → "Not done"
+{"@call":"if","args":{"condition":{"@call"…#41ec6cd414 → ""
+{"@call":"if","args":{"condition":{"@call"…#0d034b719b → "coin"
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#67ef6a93d1 → "Done"
 {"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/coin"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"itemHistory","args":{"id":{"@pat…#35c2086b73 → [{"at":"","changed":[],"item":null,"why":"now"}]
 {"@call":"length","args":{"value":{"@path":"/coins"}}} → 3
 {"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"or","args":{"values":[{"@call":"…#7086af7ef7 → false
+{"@call":"percent","args":{"total":{"@path…#671b6e6d6b → 67
 {"@call":"required","args":{"value":{"@pat…#4ba4b17fdf → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#2f0ee70bbc → 1946.7
 {"@call":"round","args":{"digits":2,"value…#b05486ddb0 → 5840

@@ -1,0 +1,298 @@
+{
+  "family": "agents",
+  "label": "Your own agents",
+  "scope": "Agents the person defines: a goal, what it may touch, how often it runs and a budget; always-on runs ask before they act.",
+  "studied": [
+    "my-day",
+    "homestretch-tasks",
+    "action-items"
+  ],
+  "rivals": [
+    {
+      "name": "Zapier",
+      "note": "triggers and multi-step zaps"
+    },
+    {
+      "name": "Apple Shortcuts",
+      "note": "automations on device"
+    },
+    {
+      "name": "IFTTT",
+      "note": "applets on a schedule"
+    }
+  ],
+  "features": [
+    {
+      "n": 1,
+      "area": "automation",
+      "name": "Name, goal, grants and daily call budget per agent",
+      "status": "have",
+      "uses": [
+        "permission:notifications"
+      ]
+    },
+    {
+      "n": 2,
+      "area": "automation",
+      "name": "Run on a schedule while the app is closed",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/background-runs.md"
+      ]
+    },
+    {
+      "n": 3,
+      "area": "privacy",
+      "name": "Pause, resume and revoke one grant",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/calls.md"
+      ]
+    },
+    {
+      "n": 4,
+      "area": "privacy",
+      "name": "Held steps wait in the Inbox for approval",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/background-runs.md"
+      ]
+    },
+    {
+      "n": 5,
+      "area": "automation",
+      "name": "Custom logic written as a JSON action list",
+      "status": "config",
+      "uses": [
+        "step:if"
+      ]
+    },
+    {
+      "n": 6,
+      "area": "automation",
+      "name": "Trigger on a time of day",
+      "status": "have",
+      "uses": [
+        "trigger:time"
+      ]
+    },
+    {
+      "n": 7,
+      "area": "automation",
+      "name": "Trigger when a connector reports something new",
+      "status": "have",
+      "uses": [
+        "trigger:connector"
+      ]
+    },
+    {
+      "n": 8,
+      "area": "automation",
+      "name": "Trigger when a webhook arrives",
+      "status": "have",
+      "uses": [
+        "trigger:webhook"
+      ]
+    },
+    {
+      "n": 9,
+      "area": "automation",
+      "name": "Trigger on arriving at or leaving a place",
+      "status": "have",
+      "uses": [
+        "trigger:place"
+      ]
+    },
+    {
+      "n": 10,
+      "area": "automation",
+      "name": "Trigger on battery or network change",
+      "status": "have",
+      "uses": [
+        "trigger:battery",
+        "trigger:network"
+      ]
+    },
+    {
+      "n": 11,
+      "area": "automation",
+      "name": "Branch with if/else steps",
+      "status": "have",
+      "uses": [
+        "step:if"
+      ]
+    },
+    {
+      "n": 12,
+      "area": "automation",
+      "name": "Loop over a list of items",
+      "status": "have",
+      "uses": [
+        "step:each"
+      ]
+    },
+    {
+      "n": 13,
+      "area": "automation",
+      "name": "Ask the AI inside a step",
+      "status": "have",
+      "uses": [
+        "step:ask"
+      ]
+    },
+    {
+      "n": 14,
+      "area": "automation",
+      "name": "Call a connector or another app",
+      "status": "have",
+      "uses": [
+        "step:call"
+      ]
+    },
+    {
+      "n": 15,
+      "area": "automation",
+      "name": "Notify with Done and Snooze buttons",
+      "status": "have",
+      "uses": [
+        "trigger:notify"
+      ]
+    },
+    {
+      "n": 16,
+      "area": "automation",
+      "name": "Speak a result aloud",
+      "status": "config",
+      "uses": [
+        "trigger:speak"
+      ]
+    },
+    {
+      "n": 17,
+      "area": "automation",
+      "name": "Edit an agent as a JSON list, with preview",
+      "status": "config",
+      "uses": [
+        "step:script"
+      ]
+    },
+    {
+      "n": 18,
+      "area": "privacy",
+      "name": "Daily call budget stops a runaway agent",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/calls.md"
+      ]
+    },
+    {
+      "n": 19,
+      "area": "privacy",
+      "name": "Grants limited to named hosts and permissions",
+      "status": "have",
+      "uses": [
+        "permission:notifications"
+      ]
+    },
+    {
+      "n": 20,
+      "area": "privacy",
+      "name": "Activity log of every run and held step",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/background-runs.md"
+      ]
+    },
+    {
+      "n": 21,
+      "area": "sharing",
+      "name": "Share an agent definition with another person",
+      "status": "config",
+      "uses": [
+        "doc:docs/guide/sharing.md"
+      ]
+    },
+    {
+      "n": 22,
+      "area": "sharing",
+      "name": "Fork a shared agent and change it",
+      "status": "config",
+      "uses": [
+        "doc:docs/guide/fork.md"
+      ]
+    },
+    {
+      "n": 23,
+      "area": "templates",
+      "name": "Start from a template (daily brief, inbox sorter)",
+      "status": "config",
+      "uses": [
+        "doc:docs/guide/workflows.md"
+      ]
+    },
+    {
+      "n": 24,
+      "area": "views",
+      "name": "List of agents with status and last run",
+      "status": "config",
+      "uses": [
+        "component:List",
+        "component:Badge"
+      ]
+    },
+    {
+      "n": 25,
+      "area": "views",
+      "name": "Run history chart per agent",
+      "status": "config",
+      "uses": [
+        "component:Chart"
+      ]
+    },
+    {
+      "n": 26,
+      "area": "devices",
+      "name": "Runs on a paired always-on device when the phone sleeps",
+      "status": "config",
+      "uses": [
+        "doc:docs/guide/devices.md"
+      ]
+    },
+    {
+      "n": 27,
+      "area": "offline",
+      "name": "Missed runs catch up when the device wakes",
+      "status": "config",
+      "uses": [
+        "doc:docs/guide/background-runs.md"
+      ]
+    },
+    {
+      "n": 28,
+      "area": "history",
+      "name": "Undo the last change an agent made",
+      "status": "config",
+      "uses": [
+        "step:set"
+      ]
+    },
+    {
+      "n": 29,
+      "area": "search",
+      "name": "Find agents and runs by name",
+      "status": "config",
+      "uses": [
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 30,
+      "area": "io",
+      "name": "Export an agent and its history",
+      "status": "config",
+      "uses": [
+        "step:native"
+      ]
+    }
+  ]
+}

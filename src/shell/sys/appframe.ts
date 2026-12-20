@@ -1,7 +1,6 @@
 // What is drawn around an open app (ADR 0036): its top bar's â‹¯ menu (also the sidebar's long-press menu), the notes under the bar and the screens
 // that stand in for one that can't open. The route (src/app/app/[id]) and useApp pass `?id=`, `part` (head, menu, bar, gate) and what they know:
 // locked / one (Utopia is locked to it, or shown as it), run (it is running), here (this is its own screen), open (the menu starts open), picked / note, gate.
-import app from "../../../apps/system/appframe.utopia.json";
 import { router } from "expo-router";
 import { appColor, theme } from "../../renderer/theme";
 import { WHY } from "../../../packages/ai/aiedit";
@@ -21,7 +20,8 @@ import { localize, nm, w } from "../strings/localize";
 import { tell } from "../undo";
 import "./library";
 import { STATE } from "./sync";
-import { one, tile } from "./kit";
+import { one, tile, lazyApp } from "./kit";
+const app = lazyApp("appframe");
 
 let face = false;
 const lost = () => w("Then only this device's own check opens it: Face ID, Touch ID or its passcode. Your other devices get its key through sync. If every device holding the key is lost, its data is gone for good: nobody can recover it.");
@@ -44,7 +44,6 @@ provide("appframe", "The frame of an app: its name, how its top bar looks, the â
       { key: "remove", label: t("menu.remove"), q: t("menu.removeQ", { app: name }), note: t("menu.removeNote"), yes: t("menu.remove") },
     ],
     bar: part === "bar" ? [{
-      empty: one(p?.empty && !locked && demoState().asking !== id, {}), // nothing of its own yet: Show me a demo, Try with sample data
       keep: one(demoState().asking === id, {}), // a demo just ended
 
       wont: wontWork(pkg, hereDevices()).map((text) => ({ text })),
@@ -52,6 +51,7 @@ provide("appframe", "The frame of an app: its name, how its top bar looks, the â
       faces: one(crowd.on, { label: w("Shared with {n} people: see who's in", { n: crowd.count }), members: crowd.members.slice(0, 5).map((m) => ({ name: m.name })) }),
       picked: one(p?.picked, { text: p?.note ? w("Picked up where you left off: {note}", { note: p.note }) : w("Picked up where you left off.") }),
     }] : [],
+    foot: part === "foot" ? [{ empty: one(p?.empty && !locked && demoState().asking !== id, {}) }] : [], // nothing of its own yet: one quiet row under the app: Show me a demo, Try with sample data
     gate: part === "gate" ? [{ loading: gate("loading"), missing: gate("missing"), gone: gate("gone"), failed: gate("failed") }] : [],
   };
 }, { warm: () => canUseFace().then((ok) => void (face = ok), () => undefined) });

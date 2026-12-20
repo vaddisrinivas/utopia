@@ -1,0 +1,781 @@
+{
+ "name": "Haptic Patterns",
+ "description": "Save short tap rhythms and play them back on your phone so you can feel them.",
+ "utopia": {
+  "v": 1,
+  "id": "haptic-patterns",
+  "icon": "vibrate",
+  "color": "#7c5cff",
+  "category": "Fun",
+  "permissions": [
+   "share"
+  ],
+  "lists": {
+   "patterns": {
+    "name": "text",
+    "beats": "text",
+    "speed": "number"
+   }
+  },
+  "computed": {
+   "/view/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/patterns"
+     }
+    }
+   }
+  },
+  "actions": {
+   "play": [
+    {
+     "set": "/ui/beats",
+     "to": {
+      "@path": "/$event/beats"
+     }
+    },
+    {
+     "set": "/ui/speed",
+     "to": {
+      "@path": "/$event/speed"
+     }
+    },
+    {
+     "toast": "Ready. Press Play."
+    }
+   ],
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "edit": [
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/draft",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/patterns"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/beats"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Beats are required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/patterns",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "beats": {
+           "@path": "/draft/beats"
+          },
+          "speed": {
+           "@path": "/draft/speed"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/patterns",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "beats": {
+           "@path": "/draft/beats"
+          },
+          "speed": {
+           "@path": "/draft/speed"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Pattern saved"
+      }
+     ]
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/patterns",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Pattern deleted"
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "Haptic patterns\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/patterns"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "widget": [
+   {
+    "label": "Patterns",
+    "value": "/view/count"
+   }
+  ],
+  "about": {
+   "purpose": "Keep short tap rhythms and feel them on the phone, to remember or share a pattern.",
+   "assumptions": [
+    "Each character is one beat: x is a tap, . is a pause, o is a double tap.",
+    "Each beat lasts the speed in milliseconds.",
+    "The phone has a haptic motor; where it does not, nothing happens and the screen still counts beats."
+   ],
+   "doneWhen": "There is nothing more to save. The list simply stays as it is.",
+   "nonGoals": [
+    "No scores, streaks or goals.",
+    "No music or sound playback.",
+    "No pattern marketplace or accounts."
+   ],
+   "reasons": {
+    "beats": "A single text line keeps patterns easy to type, edit and share.",
+    "speed": "Speed is stored per pattern so a slow heartbeat and a quick rain can both be right."
+   }
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "patterns": [
+      {
+       "id": "p1",
+       "name": "Heartbeat",
+       "beats": "xx......",
+       "speed": 180
+      },
+      {
+       "id": "p2",
+       "name": "Doorbell",
+       "beats": "x.x..x",
+       "speed": 260
+      },
+      {
+       "id": "p3",
+       "name": "Rain",
+       "beats": "x.x.x..x.xx",
+       "speed": 120
+      },
+      {
+       "id": "p4",
+       "name": "SOS",
+       "beats": "xxx...ooo...xxx",
+       "speed": 200
+      }
+     ],
+     "draft": {
+      "name": "",
+      "beats": "",
+      "speed": 200
+     },
+     "ui": {
+      "beats": "",
+      "speed": 200,
+      "editing": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "tip",
+       "st_count",
+       "player",
+       "list",
+       "empty",
+       "actions"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Haptic Patterns"
+     },
+     {
+      "id": "tip",
+      "component": "Text",
+      "text": "Tap Select, then Play. Each character is one beat: x tap, . pause, o double tap.",
+      "variant": "caption"
+     },
+     {
+      "id": "st_count",
+      "component": "Stat",
+      "label": "Patterns",
+      "value": {
+       "@path": "/view/count"
+      }
+     },
+     {
+      "id": "player",
+      "component": "Embed",
+      "height": 90,
+      "html": "<div style='font:16px system-ui;padding:8px'><button id='p' style='font-size:18px;padding:10px 18px'>▶ Play</button> <span id='s' style='color:#888'></span></div><script>var busy=false;document.getElementById('p').onclick=async function(){if(busy)return;busy=true;var b=String(await window.utopia.get('/ui/beats')||'');var ms=Number(await window.utopia.get('/ui/speed'))||200;var s=document.getElementById('s');if(!b){s.textContent='Pick a pattern first';busy=false;return;}for(var i=0;i<b.length;i++){var c=b[i];s.textContent=(i+1)+' / '+b.length;if(c==='x'){await window.utopia.native('haptic');}else if(c==='o'){await window.utopia.native('haptic');await new Promise(function(r){setTimeout(r,70);});await window.utopia.native('haptic');}await new Promise(function(r){setTimeout(r,ms);});}s.textContent='Done';busy=false;};</script>"
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/patterns"
+      },
+      "item": {
+       "view": "r_body"
+      },
+      "tap": false
+     },
+     {
+      "id": "r_body",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "r_info",
+       "r_sel",
+       "r_edit"
+      ]
+     },
+     {
+      "id": "r_info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "r_name",
+       "r_meta"
+      ]
+     },
+     {
+      "id": "r_name",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${name}**"
+       }
+      }
+     },
+     {
+      "id": "r_meta",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${beats} · ${speed} ms per beat"
+       }
+      }
+     },
+     {
+      "id": "r_sel",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "r_sel_t",
+      "action": {
+       "event": {
+        "name": "play",
+        "context": {
+         "beats": {
+          "@path": "beats"
+         },
+         "speed": {
+          "@path": "speed"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "r_sel_t",
+      "component": "Text",
+      "text": "▶ Select"
+     },
+     {
+      "id": "r_edit",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "r_edit_t",
+      "action": {
+       "event": {
+        "name": "edit",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "r_edit_t",
+      "component": "Text",
+      "text": "Edit"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/patterns"
+          }
+         }
+        },
+        "then": "No patterns yet. Add one below.",
+        "else": ""
+       }
+      }
+     },
+     {
+      "id": "actions",
+      "component": "Row",
+      "justify": "spaceBetween",
+      "children": [
+       "share_btn",
+       "add"
+      ]
+     },
+     {
+      "id": "share_btn",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "share_t",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      },
+      "@accessibility": {
+       "label": "Share patterns"
+      }
+     },
+     {
+      "id": "share_t",
+      "component": "Text",
+      "text": "Share"
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "variant": "primary",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      }
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+ Pattern"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_name",
+       "in_beats",
+       "in_speed",
+       "preview",
+       "player2",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## New pattern"
+     },
+     {
+      "id": "in_name",
+      "component": "TextField",
+      "label": "Name",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/name"
+      },
+      "placeholder": "e.g. Heartbeat"
+     },
+     {
+      "id": "in_beats",
+      "component": "TextField",
+      "label": "Beats (x tap, . pause, o double tap)",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/beats"
+      },
+      "placeholder": "e.g. x.x..x",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/beats"
+          }
+         }
+        },
+        "message": "Beats are required"
+       }
+      ]
+     },
+     {
+      "id": "in_speed",
+      "component": "Slider",
+      "label": "Speed (ms per beat)",
+      "min": 60,
+      "max": 400,
+      "steps": 34,
+      "value": {
+       "@path": "/draft/speed"
+      }
+     },
+     {
+      "id": "preview",
+      "component": "Button",
+      "child": "preview_t",
+      "action": {
+       "event": {
+        "name": "play",
+        "context": {
+         "beats": {
+          "@path": "/draft/beats"
+         },
+         "speed": {
+          "@path": "/draft/speed"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "preview_t",
+      "component": "Text",
+      "text": "▶ Preview on this phone"
+     },
+     {
+      "id": "player2",
+      "component": "Embed",
+      "height": 90,
+      "html": "<div style='font:16px system-ui;padding:8px'><button id='p' style='font-size:18px;padding:10px 18px'>▶ Play</button> <span id='s' style='color:#888'></span></div><script>var busy=false;document.getElementById('p').onclick=async function(){if(busy)return;busy=true;var b=String(await window.utopia.get('/ui/beats')||'');var ms=Number(await window.utopia.get('/ui/speed'))||200;var s=document.getElementById('s');if(!b){s.textContent='Pick a pattern first';busy=false;return;}for(var i=0;i<b.length;i++){var c=b[i];s.textContent=(i+1)+' / '+b.length;if(c==='x'){await window.utopia.native('haptic');}else if(c==='o'){await window.utopia.native('haptic');await new Promise(function(r){setTimeout(r,70);});await window.utopia.native('haptic');}await new Promise(function(r){setTimeout(r,ms);});}s.textContent='Done';busy=false;};</script>"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "variant": "primary",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "e_name",
+       "e_beats",
+       "e_speed",
+       "preview",
+       "player3",
+       "save",
+       "del",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Edit pattern"
+     },
+     {
+      "id": "e_name",
+      "component": "TextField",
+      "label": "Name",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/name"
+      }
+     },
+     {
+      "id": "e_beats",
+      "component": "TextField",
+      "label": "Beats (x tap, . pause, o double tap)",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/beats"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/beats"
+          }
+         }
+        },
+        "message": "Beats are required"
+       }
+      ]
+     },
+     {
+      "id": "e_speed",
+      "component": "Slider",
+      "label": "Speed (ms per beat)",
+      "min": 60,
+      "max": 400,
+      "steps": 34,
+      "value": {
+       "@path": "/draft/speed"
+      }
+     },
+     {
+      "id": "preview",
+      "component": "Button",
+      "child": "preview_t",
+      "action": {
+       "event": {
+        "name": "play",
+        "context": {
+         "beats": {
+          "@path": "/draft/beats"
+         },
+         "speed": {
+          "@path": "/draft/speed"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "preview_t",
+      "component": "Text",
+      "text": "▶ Preview on this phone"
+     },
+     {
+      "id": "player3",
+      "component": "Embed",
+      "height": 90,
+      "html": "<div style='font:16px system-ui;padding:8px'><button id='p' style='font-size:18px;padding:10px 18px'>▶ Play</button> <span id='s' style='color:#888'></span></div><script>var busy=false;document.getElementById('p').onclick=async function(){if(busy)return;busy=true;var b=String(await window.utopia.get('/ui/beats')||'');var ms=Number(await window.utopia.get('/ui/speed'))||200;var s=document.getElementById('s');if(!b){s.textContent='Pick a pattern first';busy=false;return;}for(var i=0;i<b.length;i++){var c=b[i];s.textContent=(i+1)+' / '+b.length;if(c==='x'){await window.utopia.native('haptic');}else if(c==='o'){await window.utopia.native('haptic');await new Promise(function(r){setTimeout(r,70);});await window.utopia.native('haptic');}await new Promise(function(r){setTimeout(r,ms);});}s.textContent='Done';busy=false;};</script>"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "variant": "primary",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "remove"
+       }
+      }
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": "Delete pattern"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  }
+ ]
+}

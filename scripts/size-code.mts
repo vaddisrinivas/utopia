@@ -4,6 +4,8 @@
 // A real addition raises the baseline in the same commit (say why); a rewrite that shrinks the code lowers it, so the win stays.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+// @ts-expect-error tsx-only script path
+import { budgetProblem, parse as parseAllow, FILE as ALLOW } from "./core-allow.mts";
 
 export const area = (f: string): string => {
   const top = f.split("/")[0];
@@ -17,7 +19,7 @@ export const area = (f: string): string => {
 /** A raised baseline or budget needs a new "why" in the same file: returns the complaint, or undefined. `before` is the file as it was on master. */
 export function reasonMissing(before: Record<string, unknown> | undefined, now: Record<string, unknown>): string | undefined {
   if (!before) return undefined;
-  const up = ["baseline", "src", "packages", "maxJump"].filter((k) => Number(now[k] ?? 0) > Number(before[k] ?? 0));
+  const up = ["baseline", "packages", "maxJump"].filter((k) => Number(now[k] ?? 0) > Number(before[k] ?? 0));
   return up.length && (!now.why || now.why === before.why) ? `scripts/size-budget.json raises ${up.join(", ")} without a new "why": say what the lines are for` : undefined;
 }
 export const lines = (text: string) => text.split("\n").filter((l) => l.trim()).length;
@@ -34,6 +36,9 @@ if (process.argv[1]?.endsWith("size-code.mts")) {
   const m = measure(files, (f) => { try { return readFileSync(f, "utf8"); } catch { return ""; } }), budget = JSON.parse(readFileSync("scripts/size-budget.json", "utf8")) as { baseline: number; src?: number; packages?: number; maxJump: number; why?: string };
   let before: Record<string, unknown> | undefined;
   try { before = JSON.parse(execFileSync("git", ["show", "master:scripts/size-budget.json"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })); } catch { /* no master here (a clean clone): nothing to compare */ }
+  const allow = parseAllow(readFileSync(ALLOW, "utf8")); budget.src = allow.budget.src; // the src ceiling lives in core-allow.yaml (ADR 0090): it only ratchets down; a raise needs an owner entry there
+  let allowBefore; try { allowBefore = parseAllow(execFileSync("git", ["show", `master:${ALLOW}`], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })); } catch { /* none on master yet */ }
+  const noRaise = budgetProblem(allowBefore, allow); if (noRaise) { console.error(`::error::${noRaise}`); process.exitCode = 1; }
   const noWhy = reasonMissing(before, budget);
   if (noWhy) { console.error(`::error::${noWhy}`); process.exitCode = 1; }
   for (const [a, n] of Object.entries(m.code).sort(([, x], [, y]) => y - x)) console.log(`${a.padEnd(14)} ${String(n).padStart(8)}`);

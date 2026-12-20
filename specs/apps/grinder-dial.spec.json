@@ -1,0 +1,274 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "grinder-dial",
+  "name": "Grinder Dial",
+  "icon": "cog-outline",
+  "color": "#5c4033",
+  "category": "Food",
+  "desc": "Grind setting notes per bean and method.",
+  "item": "setting",
+  "items": "settings",
+  "fields": [
+   {
+    "key": "bean",
+    "label": "Bean",
+    "type": "text"
+   },
+   {
+    "key": "method",
+    "label": "Method",
+    "type": "text"
+   },
+   {
+    "key": "grind",
+    "label": "Grind",
+    "type": "number"
+   },
+   {
+    "key": "note",
+    "label": "Note",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "bean": "Morning blend",
+    "method": "Pour over",
+    "grind": 18,
+    "note": "Clean"
+   },
+   {
+    "id": "s2",
+    "bean": "Espresso roast",
+    "method": "Espresso",
+    "grind": 8,
+    "note": "Chocolatey"
+   },
+   {
+    "id": "s3",
+    "bean": "Single origin",
+    "method": "Press",
+    "grind": 28,
+    "note": "Fruity"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/settings"
+     },
+     "by": "method",
+     "field": "grind"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "bean",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/settings"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "method": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/bean"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Bean is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/settings",
+         "top": true,
+         "item": {
+          "bean": {
+           "@path": "/draft/bean"
+          },
+          "method": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/method"
+            }
+           }
+          },
+          "grind": {
+           "@path": "/draft/grind"
+          },
+          "note": {
+           "@path": "/draft/note"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/settings",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "bean": {
+           "@path": "/draft/bean"
+          },
+          "method": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/method"
+            }
+           }
+          },
+          "grind": {
+           "@path": "/draft/grind"
+          },
+          "note": {
+           "@path": "/draft/note"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Setting saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "⚙️ Grinder Dial\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "bean"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "settings": {
+     "text": "bean"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "135bec40fb05e310"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "bean": "",
+    "method": [
+     "Espresso"
+    ],
+    "grind": 0,
+    "note": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "bean"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

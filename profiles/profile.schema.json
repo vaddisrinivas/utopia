@@ -179,7 +179,8 @@
               "bluetooth",
               "serial",
               "background",
-              "ar"
+              "ar",
+              "rtc"
             ]
           },
           "description": "Permissions no app can use. A profile can lock one off, never on: the permission prompt stays"

@@ -1,0 +1,273 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "spelling-practice",
+  "name": "Spelling Practice",
+  "icon": "format-letter-case",
+  "color": "#6366f1",
+  "category": "Study",
+  "desc": "Practise this week's spelling words.",
+  "item": "word",
+  "items": "words",
+  "fields": [
+   {
+    "key": "word",
+    "label": "Word",
+    "type": "text"
+   },
+   {
+    "key": "list",
+    "label": "List",
+    "type": "text"
+   },
+   {
+    "key": "tries",
+    "label": "Tries",
+    "type": "number"
+   },
+   {
+    "key": "known",
+    "label": "Known",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "word": "necessary",
+    "list": "Week 1",
+    "tries": 3,
+    "known": false
+   },
+   {
+    "id": "s2",
+    "word": "beautiful",
+    "list": "Week 1",
+    "tries": 6,
+    "known": true
+   },
+   {
+    "id": "s3",
+    "word": "separate",
+    "list": "Week 2",
+    "tries": 2,
+    "known": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/words"
+     },
+     "by": "list",
+     "field": "tries"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "word",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/words"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "list": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/word"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Word is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/words",
+         "top": true,
+         "item": {
+          "word": {
+           "@path": "/draft/word"
+          },
+          "list": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/list"
+            }
+           }
+          },
+          "tries": {
+           "@path": "/draft/tries"
+          },
+          "known": {
+           "@path": "/draft/known"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/words",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "word": {
+           "@path": "/draft/word"
+          },
+          "list": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/list"
+            }
+           }
+          },
+          "tries": {
+           "@path": "/draft/tries"
+          },
+          "known": {
+           "@path": "/draft/known"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Word saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🔤 Spelling Practice\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "word"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "words": {
+     "text": "word"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "774e028b917105e3"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "word": "",
+    "list": [
+     "Week 1"
+    ],
+    "tries": 0,
+    "known": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "word"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

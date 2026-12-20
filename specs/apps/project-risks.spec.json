@@ -1,0 +1,346 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "agents",
+  "id": "project-risks",
+  "name": "Project Risks",
+  "icon": "alert-outline",
+  "color": "#e76f51",
+  "category": "Work",
+  "desc": "Risks to a project with likelihood and a mitigation.",
+  "item": "risk",
+  "items": "risks",
+  "fields": [
+   {
+    "key": "risk",
+    "label": "Risk",
+    "type": "text"
+   },
+   {
+    "key": "level",
+    "label": "Level",
+    "type": "text"
+   },
+   {
+    "key": "plan",
+    "label": "Plan",
+    "type": "text"
+   },
+   {
+    "key": "handled",
+    "label": "Handled",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "risk": "Key dev goes on leave",
+    "level": "High",
+    "plan": "Document and cross-train.",
+    "handled": false
+   },
+   {
+    "id": "s2",
+    "risk": "Vendor delay",
+    "level": "Medium",
+    "plan": "Order two weeks early.",
+    "handled": true
+   },
+   {
+    "id": "s3",
+    "risk": "Scope creep",
+    "level": "Medium",
+    "plan": "Written change requests.",
+    "handled": false
+   }
+  ],
+  "omit": [
+   "remind",
+   "digest",
+   "bg",
+   "lock"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/risks"
+     },
+     "field": "level"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "risk",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/risks"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "level": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/plan",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/plan"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/plan"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/risk"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Risk is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/risks",
+         "top": true,
+         "item": {
+          "risk": {
+           "@path": "/draft/risk"
+          },
+          "level": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/level"
+            }
+           }
+          },
+          "plan": {
+           "@path": "/draft/plan"
+          },
+          "handled": {
+           "@path": "/draft/handled"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/risks",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "risk": {
+           "@path": "/draft/risk"
+          },
+          "level": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/level"
+            }
+           }
+          },
+          "plan": {
+           "@path": "/draft/plan"
+          },
+          "handled": {
+           "@path": "/draft/handled"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Risk saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "⚠️ Project Risks\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "risk"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate mitigation"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate mitigation"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "1badf1fabfef38db"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf",
+   "add_by_voice",
+   "speak_add"
+  ],
+  "data": {
+   "draft": {
+    "risk": "",
+    "level": [
+     "Low"
+    ],
+    "plan": "",
+    "handled": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "risk"
+    ],
+    "said": "",
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

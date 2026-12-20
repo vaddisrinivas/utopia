@@ -15,7 +15,7 @@ import { compile } from "../scripts/lib/catalog";
 import { fakeDevice } from "./fakeDevice";
 
 afterEach(() => { cleanup(); localStorage.clear(); });
-const IDS = ["media-studio", ...["simple", "ai", "glance", "shared"].map((f) => `media-studio-${f}`)];
+const IDS = ["media-studio", ...["ai", "glance", "shared"].map((f) => `media-studio-${f}`)];
 const file = (id: string) => JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8"));
 const demo = (id: string) => JSON.parse(readFileSync(`apps/demos/${id}.demo.json`, "utf8")) as DemoTrack;
 const pkg = (id: string) => parsePackage(file(id));
@@ -166,7 +166,7 @@ describe("what a person can do", () => {
   });
   it("the family members hold the studio's data, the shared one is live, the assistant takes one box", async () => {
     const base = file("media-studio").messages[0].createSurface.dataModel;
-    for (const f of ["simple", "ai", "glance", "shared"]) expect(file(`media-studio-${f}`).messages[0].createSurface.dataModel.media.slice(0, 3)).toEqual(base.media.slice(0, 3));
+    for (const f of ["ai", "glance", "shared"]) expect(file(`media-studio-${f}`).messages[0].createSurface.dataModel.media.slice(0, 3)).toEqual(base.media.slice(0, 3));
     expect(file("media-studio-shared").utopia.data.shares).toEqual(expect.arrayContaining(["media"]));
     const ai = open("media-studio-ai");
     ai.rt.write("/ui/say", "birthday card"); await run(ai.rt, "find_say"); await run(ai.rt, "ask_say");

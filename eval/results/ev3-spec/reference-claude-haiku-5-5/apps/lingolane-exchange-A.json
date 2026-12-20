@@ -1,0 +1,2598 @@
+{
+ "name": "Conversation Practice Log",
+ "description": "Log each conversation practice session with a language partner.",
+ "utopia": {
+  "v": 1,
+  "id": "conversation-practice-log",
+  "icon": "translate",
+  "color": "#2a9d8f",
+  "category": "Language",
+  "permissions": [
+   "share",
+   "notify",
+   "calendar",
+   "microphone",
+   "biometrics",
+   "ai"
+  ],
+  "computed": {
+   "/view/sortBy": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/sort"
+       }
+      }
+     },
+     "then": "date",
+     "else": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@path": "/ui/sort"
+       }
+      }
+     }
+    }
+   },
+   "/view/desc": {
+    "@call": "or",
+    "args": {
+     "values": [
+      {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/view/sortBy"
+        },
+        "b": "date"
+       }
+      },
+      {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/view/sortBy"
+        },
+        "b": "minutes"
+       }
+      }
+     ]
+    }
+   },
+   "/view/list": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/view/sortBy"
+       },
+       "b": "_manual"
+      }
+     },
+     "then": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/view/base"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "language": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     },
+     "else": {
+      "@call": "sort",
+      "args": {
+       "by": {
+        "@path": "/view/sortBy"
+       },
+       "desc": {
+        "@path": "/view/desc"
+       },
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/view/base"
+         },
+         "search": {
+          "@path": "/ui/q"
+         },
+         "where": {
+          "language": {
+           "@path": "/ui/f/0"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/s/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/practice sessions"
+     }
+    }
+   },
+   "/view/base": {
+    "@path": "/practice sessions"
+   },
+   "/view/s/total": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@path": "/practice sessions"
+       },
+       "field": "minutes"
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/s/avg": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "avg",
+      "args": {
+       "list": {
+        "@path": "/practice sessions"
+       },
+       "field": "minutes"
+      }
+     },
+     "digits": 1
+    }
+   },
+   "/view/trend": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/practice sessions"
+     },
+     "date": "date",
+     "days": 14,
+     "field": "minutes"
+    }
+   },
+   "/view/s/week": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/practice sessions"
+     },
+     "above": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": -7
+       }
+      }
+     }
+    }
+   },
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/practice sessions"
+     },
+     "by": "language",
+     "field": "minutes"
+    }
+   },
+   "/view/s/dow": {
+    "@call": "weekday",
+    "args": {
+     "date": {
+      "@call": "today",
+      "args": {}
+     }
+    }
+   },
+   "/view/back": {
+    "@call": "linksTo",
+    "args": {
+     "list": {
+      "@path": "/practice sessions"
+     },
+     "title": {
+      "@path": "/draft/title"
+     },
+     "field": "notes",
+     "except": {
+      "@path": "/ui/editing"
+     }
+    }
+   },
+   "/view/words": {
+    "@call": "textLen",
+    "args": {
+     "value": {
+      "@path": "/draft/notes"
+     }
+    }
+   },
+   "/view/day": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/practice sessions"
+     },
+     "where": {
+      "date": {
+       "@path": "/ui/day"
+      }
+     }
+    }
+   },
+   "/view/history": {
+    "@call": "itemHistory",
+    "args": {
+     "list": "practice sessions",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    }
+   },
+   "/view/locked": {
+    "@call": "and",
+    "args": {
+     "values": [
+      {
+       "@path": "/settings/lock"
+      },
+      {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/ui/open"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "/view/ai_names": {
+    "@call": "join",
+    "args": {
+     "list": {
+      "@call": "pluck",
+      "args": {
+       "list": {
+        "@path": "/view/list"
+       },
+       "field": "title"
+      }
+     },
+     "sep": ", "
+    }
+   },
+   "/view/md": {
+    "@call": "concat",
+    "args": {
+     "values": [
+      "# Conversation Practice Log\n\n- ",
+      {
+       "@call": "join",
+       "args": {
+        "list": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@path": "/view/list"
+          },
+          "field": "title"
+         }
+        },
+        "sep": "\n- "
+       }
+      }
+     ]
+    }
+   }
+  },
+  "actions": {
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "set": "/draft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "edit": [
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/draft",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/practice sessions"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/title"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Topic is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/practice sessions",
+         "top": true,
+         "item": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "partner": {
+           "@path": "/draft/partner"
+          },
+          "language": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/language"
+            }
+           }
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "minutes": {
+           "@path": "/draft/minutes"
+          },
+          "notes": {
+           "@path": "/draft/notes"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/practice sessions",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "partner": {
+           "@path": "/draft/partner"
+          },
+          "language": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/language"
+            }
+           }
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "minutes": {
+           "@path": "/draft/minutes"
+          },
+          "notes": {
+           "@path": "/draft/notes"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "call": "after_save"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Practice session saved"
+      }
+     ]
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/practice sessions",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Practice session deleted"
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "delete_row": [
+    {
+     "remove": "/practice sessions",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": "Practice session deleted"
+    }
+   ],
+   "dup": [
+    {
+     "add": "/practice sessions",
+     "top": true,
+     "item": {
+      "title": {
+       "@path": "/$event/title"
+      },
+      "partner": {
+       "@path": "/$event/partner"
+      },
+      "language": {
+       "@path": "/$event/language"
+      },
+      "date": {
+       "@path": "/$event/date"
+      },
+      "minutes": {
+       "@path": "/$event/minutes"
+      },
+      "notes": {
+       "@path": "/$event/notes"
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "toast": "Practice session copied"
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "Conversation Practice Log\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "title"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "quick": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/quick"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Type what to add"
+      }
+     ],
+     "else": [
+      {
+       "add": "/practice sessions",
+       "top": true,
+       "item": {
+        "@call": "parseText",
+        "args": {
+         "text": {
+          "@path": "/ui/quick"
+         },
+         "fields": [
+          "title",
+          "date"
+         ]
+        }
+       }
+      },
+      {
+       "set": "/ui/quick",
+       "to": ""
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "toast": "Practice session added"
+      }
+     ]
+    }
+   ],
+   "row_add": [
+    {
+     "add": "/practice sessions",
+     "top": true,
+     "item": {
+      "title": "New practice session",
+      "partner": "",
+      "language": "Spanish",
+      "date": "",
+      "minutes": 0,
+      "notes": ""
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "move_up": [
+    {
+     "move": "/practice sessions",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "by": -1
+    }
+   ],
+   "move_down": [
+    {
+     "move": "/practice sessions",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "by": 1
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "Conversation Practice Log: ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/notes",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/notes"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/notes"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "speak": [
+    {
+     "native": "speak",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/$event/text"
+        },
+        ". ",
+        {
+         "@path": "/$event/more"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "unlock": [
+    {
+     "native": "unlock",
+     "into": "/ui/open"
+    }
+   ],
+   "ai_summary": [
+    {
+     "ask": {
+      "@call": "formatString",
+      "args": {
+       "value": "In three short lines summarize my practice sessions: ${/view/ai_names}"
+      }
+     },
+     "into": "/ui/ai"
+    }
+   ],
+   "ai_next_do": [
+    {
+     "ask": {
+      "@call": "formatString",
+      "args": {
+       "value": "From these practice sessions what should I do next, and why? One short paragraph. ${/view/ai_names}"
+      }
+     },
+     "into": "/ui/ai"
+    }
+   ],
+   "live": [
+    {
+     "native": "invite"
+    }
+   ],
+   "send_file": [
+    {
+     "native": "shareFile",
+     "args": {
+      "name": "conversation-practice-log.md",
+      "text": {
+       "@path": "/view/md"
+      },
+      "mime": "text/markdown"
+     }
+    }
+   ],
+   "print": [
+    {
+     "native": "print",
+     "args": {
+      "title": "Conversation Practice Log",
+      "text": {
+       "@path": "/view/md"
+      }
+     }
+    }
+   ],
+   "pdf": [
+    {
+     "native": "pdf",
+     "args": {
+      "title": "Conversation Practice Log",
+      "text": {
+       "@path": "/view/md"
+      }
+     }
+    }
+   ],
+   "add_by_voice": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/text"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Say what to add"
+      }
+     ],
+     "else": [
+      {
+       "add": "/practice sessions",
+       "top": true,
+       "item": {
+        "title": {
+         "@path": "/$event/text"
+        }
+       }
+      },
+      {
+       "native": "haptic"
+      }
+     ]
+    }
+   ],
+   "speak_add": [
+    {
+     "native": "dictate",
+     "into": "/ui/said"
+    },
+    {
+     "call": "add_by_voice",
+     "args": {
+      "text": {
+       "@path": "/ui/said"
+      }
+     }
+    }
+   ],
+   "after_save": [
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/remind"
+        },
+        {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@call": "daysBetween",
+           "args": {
+            "from": {
+             "@call": "today",
+             "args": {}
+            },
+            "to": {
+             "@path": "/draft/date"
+            }
+           }
+          },
+          "b": 0
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "native": "notify",
+       "args": {
+        "id": {
+         "@call": "formatString",
+         "args": {
+          "value": "conversation-practice-log-${/draft/title}"
+         }
+        },
+        "title": {
+         "@call": "formatString",
+         "args": {
+          "value": "Conversation Practice Log: ${/draft/title}"
+         }
+        },
+        "body": "Conversation Practice Log reminder",
+        "at": {
+         "@path": "/draft/date"
+        }
+       }
+      },
+      {
+       "toast": "Reminder set"
+      }
+     ]
+    }
+   ]
+  },
+  "lists": {
+   "practice sessions": {
+    "title": "text",
+    "partner": "text",
+    "language": "choice",
+    "date": "date",
+    "minutes": "number",
+    "notes": "longtext"
+   }
+  },
+  "widget": [
+   {
+    "label": "Practice sessions",
+    "value": "/view/s/count"
+   },
+   {
+    "label": "Total Duration",
+    "value": "/view/s/total",
+    "unit": "min"
+   },
+   {
+    "label": "This week",
+    "value": "/view/s/week",
+    "unit": "min"
+   }
+  ],
+  "contributes": {
+   "widget": [
+    {
+     "kind": "list",
+     "label": "Practice sessions",
+     "value": "/view/list",
+     "field": "title",
+     "max": 5
+    },
+    {
+     "label": "Practice sessions",
+     "value": "/view/s/count"
+    },
+    {
+     "label": "Total Duration",
+     "value": "/view/s/total",
+     "unit": "min"
+    },
+    {
+     "label": "This week",
+     "value": "/view/s/week",
+     "unit": "min"
+    }
+   ],
+   "home": {
+    "title": "Conversation Practice Log",
+    "lines": [
+     {
+      "label": "Practice sessions",
+      "value": "/view/s/count"
+     },
+     {
+      "label": "Total Duration",
+      "value": "/view/s/total"
+     },
+     {
+      "label": "This week",
+      "value": "/view/s/week"
+     }
+    ]
+   },
+   "shortcuts": [
+    {
+     "label": "New practice session",
+     "action": "add_by_voice",
+     "phrase": "add a practice session"
+    }
+   ]
+  },
+  "accepts": {
+   "practice sessions": {
+    "text": "title",
+    "date": "date"
+   }
+  },
+  "keys": {
+   "n": {
+    "action": "new",
+    "label": "New practice session"
+   },
+   "s": {
+    "action": "share",
+    "label": "Share the list"
+   }
+  },
+  "settings": [
+   {
+    "label": "Ask for Face ID or fingerprint",
+    "type": "switch",
+    "path": "/settings/lock",
+    "default": false
+   }
+  ]
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "practice sessions": [
+      {
+       "id": "s1",
+       "title": "Ordering food at a café",
+       "partner": "Ana",
+       "language": "Spanish",
+       "date": "2024-05-02",
+       "minutes": 30,
+       "notes": "Struggled with subjunctive, practiced polite requests."
+      },
+      {
+       "id": "s2",
+       "title": "Weekend plans",
+       "partner": "Marc",
+       "language": "French",
+       "date": "2024-05-04",
+       "minutes": 45,
+       "notes": "Good flow, need to work on past tense verbs."
+      },
+      {
+       "id": "s3",
+       "title": "Describing my job",
+       "partner": "Yuki",
+       "language": "Japanese",
+       "date": "2024-05-07",
+       "minutes": 25,
+       "notes": "Learned new vocabulary for office terms."
+      }
+     ],
+     "columns": [
+      {
+       "name": "Spanish",
+       "label": "Spanish",
+       "value": "Spanish"
+      },
+      {
+       "name": "French",
+       "label": "French",
+       "value": "French"
+      },
+      {
+       "name": "German",
+       "label": "German",
+       "value": "German"
+      },
+      {
+       "name": "Japanese",
+       "label": "Japanese",
+       "value": "Japanese"
+      },
+      {
+       "name": "Mandarin",
+       "label": "Mandarin",
+       "value": "Mandarin"
+      },
+      {
+       "name": "Other",
+       "label": "Other",
+       "value": "Other"
+      }
+     ],
+     "draft": {
+      "title": "",
+      "partner": "",
+      "language": [
+       "Spanish"
+      ],
+      "date": "",
+      "minutes": 0,
+      "notes": "",
+      "remind": false
+     },
+     "ui": {
+      "q": "",
+      "editing": "",
+      "f": [
+       ""
+      ],
+      "sort": [
+       "date"
+      ],
+      "quick": "",
+      "day": "",
+      "added": "",
+      "heard": "",
+      "open": false,
+      "ai": "",
+      "said": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "lock_row",
+       "stats",
+       "quick_row",
+       "tabs"
+      ]
+     },
+     {
+      "id": "tabs",
+      "component": "Tabs",
+      "tabs": [
+       {
+        "title": "Practice sessions",
+        "child": "t_list"
+       },
+       {
+        "title": "Board",
+        "child": "t_board"
+       },
+       {
+        "title": "Calendar",
+        "child": "t_cal"
+       },
+       {
+        "title": "Table",
+        "child": "t_tbl"
+       },
+       {
+        "title": "Order",
+        "child": "t_arr"
+       },
+       {
+        "title": "Chart",
+        "child": "vega_c"
+       },
+       {
+        "title": "Stats",
+        "child": "t_stats"
+       },
+       {
+        "title": "More",
+        "child": "t_more"
+       }
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "title",
+       "share",
+       "add"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Conversation Practice Log",
+      "weight": 1
+     },
+     {
+      "id": "share",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "share_i",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      },
+      "@accessibility": {
+       "label": "Share practice sessions"
+      }
+     },
+     {
+      "id": "share_i",
+      "component": "Icon",
+      "name": "share-variant-outline"
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "variant": "primary",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      }
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+ Practice session"
+     },
+     {
+      "id": "t_list",
+      "component": "Column",
+      "children": [
+       "search",
+       "filters",
+       "sorts",
+       "list",
+       "empty"
+      ],
+      "visible": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/view/locked"
+        }
+       }
+      }
+     },
+     {
+      "id": "search",
+      "component": "TextField",
+      "label": "Search",
+      "placeholder": "Find practice sessions…",
+      "value": {
+       "@path": "/ui/q"
+      }
+     },
+     {
+      "id": "filters",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/ui/f"
+      },
+      "options": [
+       {
+        "label": "All",
+        "value": ""
+       },
+       {
+        "label": "Spanish",
+        "value": "Spanish"
+       },
+       {
+        "label": "French",
+        "value": "French"
+       },
+       {
+        "label": "German",
+        "value": "German"
+       },
+       {
+        "label": "Japanese",
+        "value": "Japanese"
+       },
+       {
+        "label": "Mandarin",
+        "value": "Mandarin"
+       },
+       {
+        "label": "Other",
+        "value": "Other"
+       }
+      ]
+     },
+     {
+      "id": "sorts",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "label": "Sort by",
+      "value": {
+       "@path": "/ui/sort"
+      },
+      "options": [
+       {
+        "label": "Topic",
+        "value": "title"
+       },
+       {
+        "label": "Language",
+        "value": "language"
+       },
+       {
+        "label": "Date",
+        "value": "date"
+       },
+       {
+        "label": "Duration",
+        "value": "minutes"
+       },
+       {
+        "label": "Manual",
+        "value": "_manual"
+       }
+      ]
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "title": "title",
+       "sub": "partner",
+       "meta": [
+        "partner",
+        "language",
+        "date",
+        "minutes"
+       ]
+      },
+      "primary": {
+       "label": "Edit",
+       "a11y": "Edit practice session",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Duplicate",
+        "action": {
+         "event": {
+          "name": "dup",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "title": {
+            "@path": "title"
+           },
+           "partner": {
+            "@path": "partner"
+           },
+           "language": {
+            "@path": "language"
+           },
+           "date": {
+            "@path": "date"
+           },
+           "minutes": {
+            "@path": "minutes"
+           },
+           "notes": {
+            "@path": "notes"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Read aloud",
+        "action": {
+         "event": {
+          "name": "speak",
+          "context": {
+           "text": {
+            "@path": "title"
+           },
+           "more": {
+            "@path": "notes"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Delete",
+        "danger": true,
+        "a11y": "Delete practice session",
+        "action": {
+         "event": {
+          "name": "delete_row",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/practice sessions"
+          }
+         }
+        },
+        "then": "Nothing here yet. Tap + Practice session to add one.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/list"
+            }
+           }
+          },
+          "then": "No matches.",
+          "else": ""
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "tip",
+      "component": "Text",
+      "variant": "caption"
+     },
+     {
+      "id": "quick_row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "quick_f",
+       "quick_go"
+      ]
+     },
+     {
+      "id": "quick_f",
+      "component": "TextField",
+      "label": "Quick add",
+      "placeholder": "e.g. Ordering food at a café tomorrow",
+      "value": {
+       "@path": "/ui/quick"
+      },
+      "weight": 1
+     },
+     {
+      "id": "quick_go",
+      "component": "Button",
+      "child": "quick_go_t",
+      "action": {
+       "event": {
+        "name": "quick"
+       }
+      }
+     },
+     {
+      "id": "quick_go_t",
+      "component": "Text",
+      "text": "Add"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_count",
+       "st_total",
+       "st_week"
+      ]
+     },
+     {
+      "id": "st_count",
+      "component": "Stat",
+      "label": "Practice sessions",
+      "value": {
+       "@path": "/view/s/count"
+      }
+     },
+     {
+      "id": "st_total",
+      "component": "Stat",
+      "label": "Total Duration",
+      "value": {
+       "@path": "/view/s/total"
+      },
+      "caption": "min"
+     },
+     {
+      "id": "st_week",
+      "component": "Stat",
+      "label": "This week",
+      "value": {
+       "@path": "/view/s/week"
+      },
+      "caption": "min"
+     },
+     {
+      "id": "t_stats",
+      "component": "Column",
+      "children": [
+       "trend",
+       "chart",
+       "heat",
+       "stats_note"
+      ]
+     },
+     {
+      "id": "trend",
+      "component": "Plot",
+      "variant": "columns",
+      "title": "Last 2 weeks",
+      "data": {
+       "@path": "/view/trend"
+      }
+     },
+     {
+      "id": "chart",
+      "component": "Plot",
+      "variant": "donut",
+      "title": "By Language",
+      "data": {
+       "@path": "/view/chart"
+      }
+     },
+     {
+      "id": "heat",
+      "component": "Heatmap",
+      "title": "Practice sessions by day",
+      "data": {
+       "@path": "/practice sessions"
+      },
+      "dateKey": "date",
+      "weeks": 12
+     },
+     {
+      "id": "stats_note",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/s/count} practice sessions"
+       }
+      }
+     },
+     {
+      "id": "t_board",
+      "component": "Column",
+      "children": [
+       "board"
+      ]
+     },
+     {
+      "id": "board",
+      "component": "Board",
+      "data": {
+       "@path": "/practice sessions"
+      },
+      "columns": {
+       "@path": "/columns"
+      },
+      "field": "language",
+      "titleKey": "title",
+      "due": "date",
+      "assignee": "partner",
+      "open": {
+       "event": {
+        "name": "edit",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Practice sessions board: hold a card and drag it to another column"
+      }
+     },
+     {
+      "id": "t_cal",
+      "component": "Column",
+      "children": [
+       "cal",
+       "day_hint",
+       "day"
+      ]
+     },
+     {
+      "id": "cal",
+      "component": "Calendar",
+      "data": {
+       "@path": "/practice sessions"
+      },
+      "dateKey": "date",
+      "value": {
+       "@path": "/ui/day"
+      }
+     },
+     {
+      "id": "day_hint",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/day"
+          }
+         }
+        },
+        "then": "Pick a day to see its practice sessions.",
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "${/ui/day}"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "day",
+      "component": "List",
+      "children": {
+       "path": "/view/day"
+      },
+      "item": {
+       "title": "title",
+       "sub": "partner",
+       "meta": [
+        "partner",
+        "language",
+        "date",
+        "minutes"
+       ]
+      },
+      "primary": {
+       "label": "Edit",
+       "a11y": "Edit practice session",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "t_tbl",
+      "component": "Column",
+      "children": [
+       "tbl"
+      ]
+     },
+     {
+      "id": "tbl",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "title": "title",
+       "edit": true,
+       "meta": [
+        {
+         "field": "partner",
+         "label": "Language partner",
+         "editable": true
+        },
+        {
+         "field": "language",
+         "label": "Language"
+        },
+        {
+         "field": "date",
+         "label": "Date"
+        },
+        {
+         "field": "minutes",
+         "label": "Duration",
+         "editable": "number",
+         "total": "sum"
+        }
+       ]
+      },
+      "primary": {
+       "label": "Edit",
+       "a11y": "Edit practice session",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "grid": {
+       "list": "/practice sessions",
+       "add": {
+        "label": "Add practice session",
+        "action": {
+         "event": {
+          "name": "row_add"
+         }
+        }
+       },
+       "remove": {
+        "label": "Remove",
+        "action": {
+         "event": {
+          "name": "delete_row",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "t_arr",
+      "component": "Column",
+      "children": [
+       "arr_hint",
+       "arr"
+      ]
+     },
+     {
+      "id": "arr_hint",
+      "component": "Text",
+      "variant": "caption",
+      "text": "Drag a row, or hold it on a touch screen, to put it where you want."
+     },
+     {
+      "id": "arr",
+      "component": "List",
+      "children": {
+       "componentId": "arr_row",
+       "path": "/practice sessions"
+      },
+      "drag": true
+     },
+     {
+      "id": "arr_row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "arr_t",
+       "arr_up",
+       "arr_dn"
+      ]
+     },
+     {
+      "id": "arr_t",
+      "component": "Text",
+      "text": "${title}",
+      "weight": 1
+     },
+     {
+      "id": "arr_up",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "arr_up_i",
+      "action": {
+       "event": {
+        "name": "move_up",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Move up"
+      }
+     },
+     {
+      "id": "arr_up_i",
+      "component": "Icon",
+      "name": "arrow-up"
+     },
+     {
+      "id": "arr_dn",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "arr_dn_i",
+      "action": {
+       "event": {
+        "name": "move_down",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Move down"
+      }
+     },
+     {
+      "id": "arr_dn_i",
+      "component": "Icon",
+      "name": "arrow-down"
+     },
+     {
+      "id": "vega_c",
+      "component": "VegaChart",
+      "spec": {
+       "mark": "bar",
+       "encoding": {
+        "x": {
+         "field": "date",
+         "type": "temporal"
+        },
+        "y": {
+         "field": "minutes",
+         "type": "quantitative",
+         "aggregate": "sum"
+        }
+       }
+      },
+      "data": {
+       "@path": "/practice sessions"
+      },
+      "width": 360,
+      "height": 220
+     },
+     {
+      "id": "lock_row",
+      "component": "Row",
+      "visible": {
+       "@path": "/view/locked"
+      },
+      "children": [
+       "lock_btn"
+      ]
+     },
+     {
+      "id": "lock_btn",
+      "component": "Button",
+      "child": "lock_btn_t",
+      "action": {
+       "event": {
+        "name": "unlock"
+       }
+      }
+     },
+     {
+      "id": "lock_btn_t",
+      "component": "Text",
+      "text": "Unlock"
+     },
+     {
+      "id": "ai_row",
+      "component": "Row",
+      "children": [
+       "ai_sum",
+       "ai_next"
+      ]
+     },
+     {
+      "id": "ai_sum",
+      "component": "Button",
+      "child": "ai_sum_t",
+      "action": {
+       "event": {
+        "name": "ai_summary"
+       }
+      }
+     },
+     {
+      "id": "ai_sum_t",
+      "component": "Text",
+      "text": "Summarize"
+     },
+     {
+      "id": "ai_next",
+      "component": "Button",
+      "child": "ai_next_t",
+      "action": {
+       "event": {
+        "name": "ai_next_do"
+       }
+      }
+     },
+     {
+      "id": "ai_next_t",
+      "component": "Text",
+      "text": "What next?"
+     },
+     {
+      "id": "ai_out",
+      "component": "Text",
+      "text": {
+       "@path": "/ui/ai"
+      }
+     },
+     {
+      "id": "share_row",
+      "component": "Row",
+      "children": [
+       "sh_live",
+       "sh_file",
+       "sh_print",
+       "sh_pdf"
+      ]
+     },
+     {
+      "id": "sh_live",
+      "component": "Button",
+      "child": "sh_live_t",
+      "action": {
+       "event": {
+        "name": "live"
+       }
+      }
+     },
+     {
+      "id": "sh_live_t",
+      "component": "Text",
+      "text": "Share live"
+     },
+     {
+      "id": "sh_file",
+      "component": "Button",
+      "child": "sh_file_t",
+      "action": {
+       "event": {
+        "name": "send_file"
+       }
+      }
+     },
+     {
+      "id": "sh_file_t",
+      "component": "Text",
+      "text": "Send file"
+     },
+     {
+      "id": "sh_print",
+      "component": "Button",
+      "child": "sh_print_t",
+      "action": {
+       "event": {
+        "name": "print"
+       }
+      }
+     },
+     {
+      "id": "sh_print_t",
+      "component": "Text",
+      "text": "Print"
+     },
+     {
+      "id": "sh_pdf",
+      "component": "Button",
+      "child": "sh_pdf_t",
+      "action": {
+       "event": {
+        "name": "pdf"
+       }
+      }
+     },
+     {
+      "id": "sh_pdf_t",
+      "component": "Text",
+      "text": "PDF"
+     },
+     {
+      "id": "voice_add",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "voice_add_t",
+      "action": {
+       "event": {
+        "name": "speak_add"
+       }
+      }
+     },
+     {
+      "id": "voice_add_t",
+      "component": "Text",
+      "text": "Add by voice"
+     },
+     {
+      "id": "t_more",
+      "component": "Column",
+      "children": [
+       "ai_row",
+       "ai_out",
+       "share_row",
+       "voice_add"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_title",
+       "in_partner",
+       "in_language",
+       "in_date",
+       "in_minutes",
+       "in_notes",
+       "f_notes_dict",
+       "f_remind",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## New practice session"
+     },
+     {
+      "id": "in_title",
+      "component": "TextField",
+      "label": "Topic",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/title"
+      },
+      "placeholder": "e.g. Ordering food at a café",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/title"
+          }
+         }
+        },
+        "message": "Topic is required"
+       }
+      ],
+      "suggest": {
+       "@path": "/practice sessions"
+      },
+      "suggestKey": "title"
+     },
+     {
+      "id": "in_partner",
+      "component": "TextField",
+      "label": "Language partner",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/partner"
+      },
+      "placeholder": "e.g. Ana"
+     },
+     {
+      "id": "in_language",
+      "component": "ChoicePicker",
+      "label": "Language",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/language"
+      },
+      "options": [
+       {
+        "label": "Spanish",
+        "value": "Spanish"
+       },
+       {
+        "label": "French",
+        "value": "French"
+       },
+       {
+        "label": "German",
+        "value": "German"
+       },
+       {
+        "label": "Japanese",
+        "value": "Japanese"
+       },
+       {
+        "label": "Mandarin",
+        "value": "Mandarin"
+       },
+       {
+        "label": "Other",
+        "value": "Other"
+       }
+      ]
+     },
+     {
+      "id": "in_date",
+      "component": "DateTimeInput",
+      "label": "Date",
+      "enableDate": true,
+      "quick": false,
+      "value": {
+       "@path": "/draft/date"
+      }
+     },
+     {
+      "id": "in_minutes",
+      "component": "TextField",
+      "label": "Duration (min)",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/minutes"
+      }
+     },
+     {
+      "id": "in_notes",
+      "component": "RichText",
+      "label": "notes",
+      "variant": "longText",
+      "value": {
+       "@path": "/draft/notes"
+      },
+      "placeholder": "Write here",
+      "mode": "edit"
+     },
+     {
+      "id": "f_words",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/words} characters"
+       }
+      }
+     },
+     {
+      "id": "f_back_h",
+      "component": "Text",
+      "text": "### Linked from"
+     },
+     {
+      "id": "f_back",
+      "component": "List",
+      "children": {
+       "componentId": "back_row",
+       "path": "/view/back"
+      }
+     },
+     {
+      "id": "back_row",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "back_t",
+      "action": {
+       "event": {
+        "name": "edit",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "back_t",
+      "component": "Text",
+      "text": "${title}"
+     },
+     {
+      "id": "f_remind",
+      "component": "CheckBox",
+      "label": "Remind me on the Date",
+      "value": {
+       "@path": "/draft/remind"
+      }
+     },
+     {
+      "id": "f_cal",
+      "component": "Button",
+      "child": "f_cal_t",
+      "action": {
+       "event": {
+        "name": "calendar",
+        "context": {
+         "title": {
+          "@path": "/draft/title"
+         },
+         "at": {
+          "@path": "/draft/date"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "f_cal_t",
+      "component": "Text",
+      "text": "Add to calendar"
+     },
+     {
+      "id": "f_notes_dict",
+      "component": "Button",
+      "child": "f_notes_dict_t",
+      "action": {
+       "event": {
+        "name": "dictate"
+       }
+      }
+     },
+     {
+      "id": "f_notes_dict_t",
+      "component": "Text",
+      "text": "Dictate notes"
+     },
+     {
+      "id": "f_hist_h",
+      "component": "Text",
+      "text": "### History"
+     },
+     {
+      "id": "f_hist",
+      "component": "List",
+      "children": {
+       "componentId": "h_row",
+       "path": "/view/history"
+      }
+     },
+     {
+      "id": "h_row",
+      "component": "Text",
+      "variant": "caption",
+      "text": "${why}"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "variant": "primary",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "variant": "borderless",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "text": "Cancel",
+      "component": "Text"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_title",
+       "in_partner",
+       "in_language",
+       "in_date",
+       "in_minutes",
+       "in_notes",
+       "f_notes_dict",
+       "f_remind",
+       "f_words",
+       "f_back_h",
+       "f_back",
+       "f_cal",
+       "f_hist_h",
+       "f_hist",
+       "save",
+       "del",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Edit practice session"
+     },
+     {
+      "id": "in_title",
+      "component": "TextField",
+      "label": "Topic",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/title"
+      },
+      "placeholder": "e.g. Ordering food at a café",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/title"
+          }
+         }
+        },
+        "message": "Topic is required"
+       }
+      ],
+      "suggest": {
+       "@path": "/practice sessions"
+      },
+      "suggestKey": "title"
+     },
+     {
+      "id": "in_partner",
+      "component": "TextField",
+      "label": "Language partner",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/partner"
+      },
+      "placeholder": "e.g. Ana"
+     },
+     {
+      "id": "in_language",
+      "component": "ChoicePicker",
+      "label": "Language",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/language"
+      },
+      "options": [
+       {
+        "label": "Spanish",
+        "value": "Spanish"
+       },
+       {
+        "label": "French",
+        "value": "French"
+       },
+       {
+        "label": "German",
+        "value": "German"
+       },
+       {
+        "label": "Japanese",
+        "value": "Japanese"
+       },
+       {
+        "label": "Mandarin",
+        "value": "Mandarin"
+       },
+       {
+        "label": "Other",
+        "value": "Other"
+       }
+      ]
+     },
+     {
+      "id": "in_date",
+      "component": "DateTimeInput",
+      "label": "Date",
+      "enableDate": true,
+      "quick": false,
+      "value": {
+       "@path": "/draft/date"
+      }
+     },
+     {
+      "id": "in_minutes",
+      "component": "TextField",
+      "label": "Duration (min)",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/minutes"
+      }
+     },
+     {
+      "id": "in_notes",
+      "component": "RichText",
+      "label": "notes",
+      "variant": "longText",
+      "value": {
+       "@path": "/draft/notes"
+      },
+      "placeholder": "Write here",
+      "mode": "edit"
+     },
+     {
+      "id": "f_words",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/words} characters"
+       }
+      }
+     },
+     {
+      "id": "f_back_h",
+      "component": "Text",
+      "text": "### Linked from"
+     },
+     {
+      "id": "f_back",
+      "component": "List",
+      "children": {
+       "componentId": "back_row",
+       "path": "/view/back"
+      }
+     },
+     {
+      "id": "back_row",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "back_t",
+      "action": {
+       "event": {
+        "name": "edit",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "back_t",
+      "component": "Text",
+      "text": "${title}"
+     },
+     {
+      "id": "f_remind",
+      "component": "CheckBox",
+      "label": "Remind me on the Date",
+      "value": {
+       "@path": "/draft/remind"
+      }
+     },
+     {
+      "id": "f_cal",
+      "component": "Button",
+      "child": "f_cal_t",
+      "action": {
+       "event": {
+        "name": "calendar",
+        "context": {
+         "title": {
+          "@path": "/draft/title"
+         },
+         "at": {
+          "@path": "/draft/date"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "f_cal_t",
+      "component": "Text",
+      "text": "Add to calendar"
+     },
+     {
+      "id": "f_notes_dict",
+      "component": "Button",
+      "child": "f_notes_dict_t",
+      "action": {
+       "event": {
+        "name": "dictate"
+       }
+      }
+     },
+     {
+      "id": "f_notes_dict_t",
+      "component": "Text",
+      "text": "Dictate notes"
+     },
+     {
+      "id": "f_hist_h",
+      "component": "Text",
+      "text": "### History"
+     },
+     {
+      "id": "f_hist",
+      "component": "List",
+      "children": {
+       "componentId": "h_row",
+       "path": "/view/history"
+      }
+     },
+     {
+      "id": "h_row",
+      "component": "Text",
+      "variant": "caption",
+      "text": "${why}"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "variant": "primary",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "remove"
+       }
+      }
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": "Delete practice session"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "variant": "borderless",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "text": "Cancel",
+      "component": "Text"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,848 @@
+{
+ "name": "CBT Worksheet",
+ "description": "Write down a situation, the thought it set off and a balanced alternative, then see how the feeling changed.",
+ "utopia": {
+  "v": 1,
+  "id": "cbt-worksheet",
+  "icon": "head-lightbulb-outline",
+  "color": "#4c6ef5",
+  "category": "Health",
+  "permissions": [],
+  "about": {
+   "purpose": "Help the person slow down a hard moment, test a thought against the evidence and write a fairer one.",
+   "doneWhen": "A worksheet is saved and shows in the list. Nothing else is asked for, and no streak or score is kept.",
+   "nonGoals": [
+    "Scoring or judging thoughts",
+    "Streaks or points",
+    "Reminders that pressure the person",
+    "Replacing a therapist"
+   ],
+   "reasons": {
+    "mood_before_after": "Seeing the feeling before and after shows the person whether the exercise helped, without judging them.",
+    "evidence_for_against": "Listing evidence on both sides is the core CBT step for testing a thought.",
+    "alternative": "A balanced thought is written in the person's own words, not supplied by the app."
+   },
+   "assumptions": [
+    "One worksheet is written per hard moment.",
+    "Feelings are rated from 0 to 100 by the person.",
+    "Entries stay on this device."
+   ],
+   "protected": [
+    "the balanced alternative field"
+   ]
+  },
+  "lists": {
+   "worksheets": {
+    "date": "date",
+    "situation": "longtext",
+    "feeling": "text",
+    "thought": "longtext",
+    "evidence_for": "longtext",
+    "evidence_against": "longtext",
+    "alternative": "longtext",
+    "mood_before": "number",
+    "mood_after": "number"
+   }
+  },
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/worksheets"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     },
+     "by": "date",
+     "desc": true
+    }
+   },
+   "/view/s/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/worksheets"
+     }
+    }
+   },
+   "/view/s/before": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "avg",
+      "args": {
+       "list": {
+        "@path": "/worksheets"
+       },
+       "field": "mood_before"
+      }
+     },
+     "digits": 0
+    }
+   },
+   "/view/s/after": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "avg",
+      "args": {
+       "list": {
+        "@path": "/worksheets"
+       },
+       "field": "mood_after"
+      }
+     },
+     "digits": 0
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/situation"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Write the situation first"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/worksheets",
+         "top": true,
+         "item": {
+          "date": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/draft/date"
+              }
+             }
+            },
+            "then": {
+             "@call": "today",
+             "args": {}
+            },
+            "else": {
+             "@path": "/draft/date"
+            }
+           }
+          },
+          "situation": {
+           "@path": "/draft/situation"
+          },
+          "feeling": {
+           "@path": "/draft/feeling"
+          },
+          "thought": {
+           "@path": "/draft/thought"
+          },
+          "evidence_for": {
+           "@path": "/draft/evidence_for"
+          },
+          "evidence_against": {
+           "@path": "/draft/evidence_against"
+          },
+          "alternative": {
+           "@path": "/draft/alternative"
+          },
+          "mood_before": {
+           "@path": "/draft/mood_before"
+          },
+          "mood_after": {
+           "@path": "/draft/mood_after"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/worksheets",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "date": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/draft/date"
+              }
+             }
+            },
+            "then": {
+             "@call": "today",
+             "args": {}
+            },
+            "else": {
+             "@path": "/draft/date"
+            }
+           }
+          },
+          "situation": {
+           "@path": "/draft/situation"
+          },
+          "feeling": {
+           "@path": "/draft/feeling"
+          },
+          "thought": {
+           "@path": "/draft/thought"
+          },
+          "evidence_for": {
+           "@path": "/draft/evidence_for"
+          },
+          "evidence_against": {
+           "@path": "/draft/evidence_against"
+          },
+          "alternative": {
+           "@path": "/draft/alternative"
+          },
+          "mood_before": {
+           "@path": "/draft/mood_before"
+          },
+          "mood_after": {
+           "@path": "/draft/mood_after"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Worksheet saved"
+      }
+     ]
+    }
+   ],
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "go": "form"
+    }
+   ],
+   "edit": [
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/draft",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/worksheets"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "go": "form"
+    }
+   ],
+   "delete": [
+    {
+     "remove": "/worksheets",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Worksheet deleted"
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ]
+  },
+  "widget": [
+   {
+    "label": "Worksheets",
+    "value": "/view/s/count"
+   },
+   {
+    "label": "Avg feeling after",
+    "value": "/view/s/after"
+   }
+  ]
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "worksheets": [
+      {
+       "id": "s1",
+       "date": "2026-11-30",
+       "situation": "Sent a message to a friend and got a short reply",
+       "feeling": "anxious",
+       "thought": "She must be annoyed with me",
+       "evidence_for": "The reply was short",
+       "evidence_against": "She has replied warmly before and mentioned she was busy this week",
+       "alternative": "She is probably busy. A short reply is not a sign that she is angry.",
+       "mood_before": 70,
+       "mood_after": 40
+      },
+      {
+       "id": "s2",
+       "date": "2026-12-01",
+       "situation": "Missed a deadline at work",
+       "feeling": "ashamed",
+       "thought": "I always mess things up",
+       "evidence_for": "This deadline slipped",
+       "evidence_against": "I met the last three deadlines. This week I had a sick day.",
+       "alternative": "I missed one deadline this week. I can tell my manager and agree a plan.",
+       "mood_before": 80,
+       "mood_after": 45
+      },
+      {
+       "id": "s3",
+       "date": "2026-12-02",
+       "situation": "Felt left out at a family dinner",
+       "feeling": "lonely",
+       "thought": "Nobody really wants me there",
+       "evidence_for": "I was not asked to help plan it",
+       "evidence_against": "They saved me a seat and asked about my week",
+       "alternative": "I was not part of the planning, and they still wanted me there.",
+       "mood_before": 60,
+       "mood_after": 35
+      }
+     ],
+     "draft": {
+      "date": "",
+      "situation": "",
+      "feeling": "",
+      "thought": "",
+      "evidence_for": "",
+      "evidence_against": "",
+      "alternative": "",
+      "mood_before": 50,
+      "mood_after": 50
+     },
+     "ui": {
+      "q": "",
+      "editing": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "tip",
+       "stats",
+       "search",
+       "list",
+       "empty"
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "title",
+       "add"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# CBT Worksheet",
+      "weight": 1
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "variant": "primary",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      }
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+ Worksheet"
+     },
+     {
+      "id": "tip",
+      "component": "Text",
+      "text": "Thoughts are guesses, not facts. Write one down, check it against the evidence, then write a fairer one.",
+      "variant": "caption"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_count",
+       "st_before",
+       "st_after"
+      ]
+     },
+     {
+      "id": "st_count",
+      "component": "Stat",
+      "label": "Worksheets",
+      "value": {
+       "@path": "/view/s/count"
+      }
+     },
+     {
+      "id": "st_before",
+      "component": "Stat",
+      "label": "Avg feeling before",
+      "value": {
+       "@path": "/view/s/before"
+      },
+      "caption": "out of 100"
+     },
+     {
+      "id": "st_after",
+      "component": "Stat",
+      "label": "Avg feeling after",
+      "value": {
+       "@path": "/view/s/after"
+      },
+      "caption": "out of 100"
+     },
+     {
+      "id": "search",
+      "component": "TextField",
+      "label": "Search",
+      "placeholder": "Find a situation or thought…",
+      "value": {
+       "@path": "/ui/q"
+      }
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "view": "r_body"
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "edit",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        },
+        "a11y": "Edit worksheet"
+       }
+      ],
+      "tap": false
+     },
+     {
+      "id": "r_body",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "r_info"
+      ]
+     },
+     {
+      "id": "r_info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "r_title",
+       "r_thought",
+       "r_alt",
+       "r_meta"
+      ]
+     },
+     {
+      "id": "r_title",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${situation}**"
+       }
+      }
+     },
+     {
+      "id": "r_thought",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "Thought: ${thought}"
+       }
+      }
+     },
+     {
+      "id": "r_alt",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "alternative"
+          }
+         }
+        },
+        "then": "No balanced thought yet",
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "Balanced: ${alternative}"
+         }
+        }
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "r_meta",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${date} · ${feeling} · feeling ${mood_before} → ${mood_after}"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/worksheets"
+          }
+         }
+        },
+        "then": "No worksheets yet. Tap + Worksheet to write the first one, whenever a hard moment passes.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/list"
+            }
+           }
+          },
+          "then": "No matches.",
+          "else": ""
+         }
+        }
+       }
+      },
+      "variant": "caption"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "form",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "tip",
+       "in_date",
+       "in_situation",
+       "in_feeling",
+       "in_mood_before",
+       "in_thought",
+       "in_for",
+       "in_against",
+       "in_alt",
+       "in_mood_after",
+       "save",
+       "cancel",
+       "del"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/editing"
+          }
+         }
+        },
+        "then": "## New worksheet",
+        "else": "## Edit worksheet"
+       }
+      }
+     },
+     {
+      "id": "tip",
+      "component": "Text",
+      "text": "Write it as it happened. You do not need to be sure it is true yet.",
+      "variant": "caption"
+     },
+     {
+      "id": "in_date",
+      "component": "DateTimeInput",
+      "label": "Date",
+      "enableDate": true,
+      "value": {
+       "@path": "/draft/date"
+      }
+     },
+     {
+      "id": "in_situation",
+      "component": "TextField",
+      "label": "Situation: what happened? (where, when, who)",
+      "variant": "longText",
+      "value": {
+       "@path": "/draft/situation"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/situation"
+          }
+         }
+        },
+        "message": "Write the situation first"
+       }
+      ]
+     },
+     {
+      "id": "in_feeling",
+      "component": "TextField",
+      "label": "Feeling (one or two words)",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/feeling"
+      }
+     },
+     {
+      "id": "in_mood_before",
+      "component": "Slider",
+      "label": "How strong was the feeling before? (0–100)",
+      "min": 0,
+      "max": 100,
+      "steps": 100,
+      "value": {
+       "@path": "/draft/mood_before"
+      }
+     },
+     {
+      "id": "in_thought",
+      "component": "TextField",
+      "label": "Automatic thought: what went through your mind?",
+      "variant": "longText",
+      "value": {
+       "@path": "/draft/thought"
+      }
+     },
+     {
+      "id": "in_for",
+      "component": "TextField",
+      "label": "Evidence for the thought",
+      "variant": "longText",
+      "value": {
+       "@path": "/draft/evidence_for"
+      }
+     },
+     {
+      "id": "in_against",
+      "component": "TextField",
+      "label": "Evidence against the thought",
+      "variant": "longText",
+      "value": {
+       "@path": "/draft/evidence_against"
+      }
+     },
+     {
+      "id": "in_alt",
+      "component": "TextField",
+      "label": "Balanced alternative: a fairer, more realistic thought",
+      "variant": "longText",
+      "value": {
+       "@path": "/draft/alternative"
+      }
+     },
+     {
+      "id": "in_mood_after",
+      "component": "Slider",
+      "label": "How strong is the feeling now? (0–100)",
+      "min": 0,
+      "max": 100,
+      "steps": 100,
+      "value": {
+       "@path": "/draft/mood_after"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "variant": "primary",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "delete"
+       }
+      },
+      "visible": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/editing"
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": "Delete worksheet"
+     }
+    ]
+   }
+  }
+ ]
+}

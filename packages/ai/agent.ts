@@ -21,6 +21,7 @@ import { appsFor, myServers, runAs } from "../runtime/connectors";
 import { library } from "../device/device";
 import { explainValue, oddRows, sourceLines, sources, whatIf } from "../runtime/explain";
 import { hereText } from "./here";
+import { extraSkillIndex, readAnySkill, withLayers } from "./layers";
 import { AppRuntime } from "../runtime/runtime";
 import type { JsonObject } from "../../src/a2ui/types";
 import { risky, run } from "../runtime/capabilities";
@@ -157,8 +158,8 @@ export function tools(): ToolSet {
   });
   out.read_skill = tool({
     description: "Load a skill: the full operating guide for a layer (user, developer, contributor, maintainer). The index is in your instructions.",
-    inputSchema: obj<{ layer: string }>({ layer: { type: "string", enum: LAYERS } }, ["layer"]),
-    execute: async ({ layer }) => readSkill(layer),
+    inputSchema: obj<{ layer: string }>({ layer: { type: "string", description: `One of ${LAYERS.join(", ")}, or the name of one of the person's own skills.` } }, ["layer"]),
+    execute: async ({ layer }) => (LAYERS.includes(layer) ? undefined : readAnySkill(layer)) ?? readSkill(layer),
   });
   for (const c of COMMANDS) out[c.id] = tool({
     description: `${c.title}. ${c.about}`,
@@ -169,11 +170,11 @@ export function tools(): ToolSet {
   return out;
 }
 
-const instructions = () =>
+const instructions = () => withLayers(
   `${DATA_RULE}\nYou are Utopia's assistant. The person keeps their life in small apps on this device, and you run them: answer from their data, change it, and do anything they could do by hand in Utopia (install, remove or clear apps, sync, backup, settings, open screens). Use the tools; read an app before changing it; if the same tool fails twice, stop and say plainly what you are missing (a value, a permission, a connection) or that you cannot do it; if no tool fits, call more_tools with words for what you need. Be brief. Today is ${new Date().toDateString()}.
-${skillIndex()}
+${skillIndex()}${extraSkillIndex() ? " " + extraSkillIndex() : ""}
 ${hereText()}
-Apps: ${library.all().filter((a) => !isShut(a.utopia.id)).map((a) => `${a.utopia.id} (${a.name}: ${Object.keys(a.utopia.lists ?? {}).join(", ") || "no lists"})`).join("; ")}${replyIn()}`;
+Apps: ${library.all().filter((a) => !isShut(a.utopia.id)).map((a) => `${a.utopia.id} (${a.name}: ${Object.keys(a.utopia.lists ?? {}).join(", ") || "no lists"})`).join("; ")}${replyIn()}`);
 
 /** What a risky step asks before it runs: the action and the app it acts on, in words ("Remove an app: Habits?"). */
 export function asking(name: string, input: unknown): string {

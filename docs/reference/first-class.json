@@ -1345,19 +1345,19 @@
    "fine": {
     "android": {
      "cell": "native",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/utopiaCatalog.tsx"
     },
     "ios": {
      "cell": "native",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/utopiaCatalog.tsx"
     },
     "ipados": {
      "cell": "native",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/utopiaCatalog.tsx"
     },
     "web": {
      "cell": "web",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/utopiaCatalog.tsx"
     },
     "mac": {
      "cell": "web",
@@ -1365,19 +1365,19 @@
     },
     "windows": {
      "cell": "web",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/utopiaCatalog.tsx"
     },
     "linux": {
      "cell": "web",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/utopiaCatalog.tsx"
     },
     "tvAndroid": {
      "cell": "native",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/utopiaCatalog.tsx"
     },
     "tvos": {
      "cell": "native",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/utopiaCatalog.tsx"
     },
     "wearos": {
      "cell": "native",
@@ -1397,7 +1397,7 @@
     },
     "headset": {
      "cell": "web",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/utopiaCatalog.tsx"
     }
    }
   },
@@ -1485,19 +1485,19 @@
    "fine": {
     "android": {
      "cell": "native",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/board.tsx"
     },
     "ios": {
      "cell": "native",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/board.tsx"
     },
     "ipados": {
      "cell": "native",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/board.tsx"
     },
     "web": {
      "cell": "web",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/board.tsx"
     },
     "mac": {
      "cell": "web",
@@ -1505,19 +1505,19 @@
     },
     "windows": {
      "cell": "web",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/board.tsx"
     },
     "linux": {
      "cell": "web",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/board.tsx"
     },
     "tvAndroid": {
      "cell": "native",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/board.tsx"
     },
     "tvos": {
      "cell": "native",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/board.tsx"
     },
     "wearos": {
      "cell": "n/a",
@@ -1537,7 +1537,7 @@
     },
     "headset": {
      "cell": "web",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/board.tsx"
     }
    }
   },
@@ -1905,19 +1905,19 @@
    "fine": {
     "android": {
      "cell": "native",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/kit.tsx"
     },
     "ios": {
      "cell": "native",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/kit.tsx"
     },
     "ipados": {
      "cell": "native",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/kit.tsx"
     },
     "web": {
      "cell": "web",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/kit.tsx"
     },
     "mac": {
      "cell": "web",
@@ -1925,19 +1925,19 @@
     },
     "windows": {
      "cell": "web",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/kit.tsx"
     },
     "linux": {
      "cell": "web",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/kit.tsx"
     },
     "tvAndroid": {
      "cell": "native",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/kit.tsx"
     },
     "tvos": {
      "cell": "native",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/kit.tsx"
     },
     "wearos": {
      "cell": "n/a",
@@ -1957,7 +1957,7 @@
     },
     "headset": {
      "cell": "web",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/kit.tsx"
     }
    }
   },
@@ -1975,19 +1975,19 @@
    "fine": {
     "android": {
      "cell": "native",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/kit.tsx"
     },
     "ios": {
      "cell": "native",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/kit.tsx"
     },
     "ipados": {
      "cell": "native",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/kit.tsx"
     },
     "web": {
      "cell": "web",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/kit.tsx"
     },
     "mac": {
      "cell": "web",
@@ -1995,19 +1995,19 @@
     },
     "windows": {
      "cell": "web",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/kit.tsx"
     },
     "linux": {
      "cell": "web",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/kit.tsx"
     },
     "tvAndroid": {
      "cell": "native",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/kit.tsx"
     },
     "tvos": {
      "cell": "native",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/kit.tsx"
     },
     "wearos": {
      "cell": "n/a",
@@ -2027,7 +2027,7 @@
     },
     "headset": {
      "cell": "web",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/kit.tsx"
     }
    }
   },
@@ -2115,19 +2115,19 @@
    "fine": {
     "android": {
      "cell": "native",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/kit.tsx"
     },
     "ios": {
      "cell": "native",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/kit.tsx"
     },
     "ipados": {
      "cell": "native",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/kit.tsx"
     },
     "web": {
      "cell": "web",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/kit.tsx"
     },
     "mac": {
      "cell": "web",
@@ -2135,19 +2135,19 @@
     },
     "windows": {
      "cell": "web",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/kit.tsx"
     },
     "linux": {
      "cell": "web",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/kit.tsx"
     },
     "tvAndroid": {
      "cell": "native",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/kit.tsx"
     },
     "tvos": {
      "cell": "native",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/kit.tsx"
     },
     "wearos": {
      "cell": "n/a",
@@ -2167,7 +2167,7 @@
     },
     "headset": {
      "cell": "web",
-     "ev": "src/renderer/basicCatalog.tsx"
+     "ev": "src/renderer/kit.tsx"
     }
    }
   },
@@ -3223,6 +3223,146 @@
   },
   {
    "kind": "component",
+   "id": "Waveform",
+   "feature": "shell",
+   "api": {
+    "android": "native view",
+    "ios": "native view",
+    "ipados": "native view",
+    "tvAndroid": "native view",
+    "tvos": "native view"
+   },
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "src/renderer/pads.tsx"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "src/renderer/pads.tsx"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "src/renderer/pads.tsx"
+    },
+    "web": {
+     "cell": "web",
+     "ev": "src/renderer/pads.tsx"
+    },
+    "mac": {
+     "cell": "web",
+     "ev": "desktop/mac/main.swift (the page in a web view)"
+    },
+    "windows": {
+     "cell": "web",
+     "ev": "src/renderer/pads.tsx"
+    },
+    "linux": {
+     "cell": "web",
+     "ev": "src/renderer/pads.tsx"
+    },
+    "tvAndroid": {
+     "cell": "native",
+     "ev": "src/renderer/pads.tsx"
+    },
+    "tvos": {
+     "cell": "native",
+     "ev": "src/renderer/pads.tsx"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "not drawn on this surface"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "not drawn on this surface"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "not drawn on this surface"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "not drawn on this surface"
+    },
+    "headset": {
+     "cell": "web",
+     "ev": "src/renderer/pads.tsx"
+    }
+   }
+  },
+  {
+   "kind": "component",
+   "id": "Pad",
+   "feature": "shell",
+   "api": {
+    "android": "native view",
+    "ios": "native view",
+    "ipados": "native view",
+    "tvAndroid": "native view",
+    "tvos": "native view"
+   },
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "src/renderer/pads.tsx"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "src/renderer/pads.tsx"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "src/renderer/pads.tsx"
+    },
+    "web": {
+     "cell": "web",
+     "ev": "src/renderer/pads.tsx"
+    },
+    "mac": {
+     "cell": "web",
+     "ev": "desktop/mac/main.swift (the page in a web view)"
+    },
+    "windows": {
+     "cell": "web",
+     "ev": "src/renderer/pads.tsx"
+    },
+    "linux": {
+     "cell": "web",
+     "ev": "src/renderer/pads.tsx"
+    },
+    "tvAndroid": {
+     "cell": "native",
+     "ev": "src/renderer/pads.tsx"
+    },
+    "tvos": {
+     "cell": "native",
+     "ev": "src/renderer/pads.tsx"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "not drawn on this surface"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "not drawn on this surface"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "not drawn on this surface"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "not drawn on this surface"
+    },
+    "headset": {
+     "cell": "web",
+     "ev": "src/renderer/pads.tsx"
+    }
+   }
+  },
+  {
+   "kind": "component",
    "id": "Sketch",
    "feature": "shell",
    "api": {
@@ -4046,6 +4186,70 @@
     "headset": {
      "cell": "native",
      "ev": "modules/utopia-ar/visionos/UtopiaImmersive.swift (RealityKit) and modules/utopia-ar/androidxr/UtopiaXrScene.kt (SceneCore)"
+    }
+   }
+  },
+  {
+   "kind": "block",
+   "id": "block:rtc",
+   "feature": "shell",
+   "api": {},
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "src/renderer/Collection.tsx"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "src/renderer/Collection.tsx"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "src/renderer/Collection.tsx"
+    },
+    "web": {
+     "cell": "web",
+     "ev": "src/renderer/Collection.tsx"
+    },
+    "mac": {
+     "cell": "web",
+     "ev": "desktop/mac/main.swift (the page in a web view)"
+    },
+    "windows": {
+     "cell": "web",
+     "ev": "src/renderer/Collection.tsx"
+    },
+    "linux": {
+     "cell": "web",
+     "ev": "src/renderer/Collection.tsx"
+    },
+    "tvAndroid": {
+     "cell": "native",
+     "ev": "src/renderer/Collection.tsx"
+    },
+    "tvos": {
+     "cell": "native",
+     "ev": "src/renderer/Collection.tsx"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "not drawn on this surface"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "not drawn on this surface"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "not drawn on this surface"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "not drawn on this surface"
+    },
+    "headset": {
+     "cell": "web",
+     "ev": "src/renderer/Collection.tsx"
     }
    }
   },
@@ -9043,6 +9247,70 @@
   },
   {
    "kind": "op",
+   "id": "agent",
+   "feature": "core",
+   "api": {},
+   "fine": {
+    "android": {
+     "cell": "missing",
+     "ev": "no run handler registered"
+    },
+    "ios": {
+     "cell": "missing",
+     "ev": "no run handler registered"
+    },
+    "ipados": {
+     "cell": "missing",
+     "ev": "no run handler registered"
+    },
+    "web": {
+     "cell": "missing",
+     "ev": "no run handler registered"
+    },
+    "mac": {
+     "cell": "missing",
+     "ev": "no run handler registered"
+    },
+    "windows": {
+     "cell": "missing",
+     "ev": "no run handler registered"
+    },
+    "linux": {
+     "cell": "missing",
+     "ev": "no run handler registered"
+    },
+    "tvAndroid": {
+     "cell": "missing",
+     "ev": "no run handler registered"
+    },
+    "tvos": {
+     "cell": "missing",
+     "ev": "no run handler registered"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "headset": {
+     "cell": "missing",
+     "ev": "no run handler registered"
+    }
+   }
+  },
+  {
+   "kind": "op",
    "id": "arStart",
    "feature": "ar",
    "api": {
@@ -12739,6 +13007,70 @@
     "headset": {
      "cell": "web",
      "ev": "src/shell/sys/removed.ts"
+    }
+   }
+  },
+  {
+   "kind": "capability",
+   "id": "requests",
+   "feature": "shell",
+   "api": {},
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "src/shell/sys/requests.ts"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "src/shell/sys/requests.ts"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "src/shell/sys/requests.ts"
+    },
+    "web": {
+     "cell": "web",
+     "ev": "src/shell/sys/requests.ts"
+    },
+    "mac": {
+     "cell": "web",
+     "ev": "src/shell/sys/requests.ts"
+    },
+    "windows": {
+     "cell": "web",
+     "ev": "src/shell/sys/requests.ts"
+    },
+    "linux": {
+     "cell": "web",
+     "ev": "src/shell/sys/requests.ts"
+    },
+    "tvAndroid": {
+     "cell": "native",
+     "ev": "src/shell/sys/requests.ts"
+    },
+    "tvos": {
+     "cell": "fallback",
+     "ev": "mirrored from a phone"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "not the runtime"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "not the runtime"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "not the runtime"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "not the runtime"
+    },
+    "headset": {
+     "cell": "web",
+     "ev": "src/shell/sys/requests.ts"
     }
    }
   },

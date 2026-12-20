@@ -1,0 +1,85 @@
+{
+ "family": "shop",
+ "id": "shop-orders",
+ "name": "Shop Orders",
+ "icon": "cart-outline",
+ "color": "#2a9d8f",
+ "category": "Work",
+ "desc": "Customer orders, totals and fulfilment.",
+ "item": "order",
+ "items": "orders",
+ "tip": "Tick when shipped.",
+ "fields": [
+  {
+   "key": "order",
+   "label": "Order",
+   "type": "text"
+  },
+  {
+   "key": "total",
+   "label": "Total",
+   "type": "number"
+  },
+  {
+   "key": "status",
+   "label": "Status",
+   "type": "choice",
+   "options": [
+    "New",
+    "Paid",
+    "Packed",
+    "Shipped",
+    "Refunded"
+   ]
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  },
+  {
+   "key": "shipped",
+   "label": "Shipped",
+   "type": "bool"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  }
+ ],
+ "seed": [
+  {
+   "order": "Mia: 2 mugs",
+   "total": 28,
+   "status": "Paid",
+   "notes": "Gift wrap.",
+   "shipped": false,
+   "date": "2026-12-15"
+  },
+  {
+   "order": "Ola: tote bag",
+   "total": 18,
+   "status": "Shipped",
+   "notes": "",
+   "shipped": true,
+   "date": "2026-12-16"
+  },
+  {
+   "order": "Raj: poster set",
+   "total": 42,
+   "status": "New",
+   "notes": "Ask for address.",
+   "shipped": false,
+   "date": "2026-12-17"
+  }
+ ],
+ "with": [
+  "person",
+  "files",
+  "ics",
+  "place",
+  "attach"
+ ],
+ "replaces": []
+}

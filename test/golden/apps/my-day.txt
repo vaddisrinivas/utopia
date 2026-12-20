@@ -1,7 +1,7 @@
 # my-day — My Day
 
 ## data
-start #859729c878 view:object tasks:[39] steps:[5] projects:[4] nl:object settings:object nav:[6] draft:object pdraft:object ui:object $version:number $me:object
+start #4ff165de30 view:object tasks:[39] steps:[5] projects:[4] nl:object settings:object nav:[6] draft:object pdraft:object ui:object $version:number $me:object
 computed /view/now = "2026-03-14"
 computed /view/yest = "2026-03-13"
 computed /view/d1 = "2026-03-15"
@@ -80,39 +80,52 @@ newer data kept: 2
       rows /nav ×6
         Button#but2 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Go to Today"}
           Text#tex1 text="Today"
-        … 5 more rows #43ce7bbc9b
+        … 5 more rows #c09190dd31
     Row#row7 align="center"
-      Text#tex6 text="# Today" weight=1
+      Text#tex6 text="# My Day"
+      Button#but67 action=share{} variant="borderless" @accessibility={"label":"Share my day"}
+        Glyph#gly67i name="share-variant" size=22
+      Button#but69 action=speak{} variant="borderless" @accessibility={"label":"Read my day aloud"}
+        Glyph#gly69i name="volume-high" size=22
+    Row#row82 align="center"
+      Text#tex8 text="Saturday, March 14, 2026" variant="caption" weight=1
       List#lis5 direction="horizontal"
         rows /$apps/$share/members ×0
-    Text#tex8 text="Saturday, March 14, 2026" variant="caption"
     List#lis79 item={"view":"row77"}
       rows /view/ifLast ×0
-    Row#row14 align="center"
-      Ring#rin9 value=0 max=1 label="Nothing due" @accessibility={"label":"0 of 1 tasks done today"}
-      Row#row13 align="center"
+    Row#row14 align="center" stackBelow="medium"
+      Ring#rin9 value=0 max=1 label="Nothing due" @accessibility={"label":"0 of 1 tasks done today"} visible=false only="wide"
+      Text#tex80 text="Nothing due today. A clear day: add a task below, or enjoy the quiet." variant="caption" weight=1 visible=true
+      Row#row13 align="center" only="wide"
         Stat#sta10 label="Due today" value=0 weight=1
         Stat#sta11 label="Overdue" value=0 weight=1
         Stat#sta12 label="Inbox" value=2 weight=1
+      Column#col85 only="phone" visible=false weight=1
+        Text#tex83 text="0 due · 0 overdue · 2 inbox" variant="caption"
+        Progress#pro84 value=0 max=1
+    Text#tex81 text="**Quick add**"
     Row#row20 align="end"
-      TextField#tex15 label="Quick add" variant="shortText" placeholder="call the plumber tomorrow 9am p1" value="" weight=1 @accessibility={"label":"Quick add a task"}
+      TextField#tex15 variant="shortText" placeholder="e.g. call the plumber tomorrow 9am p1" value="" weight=1 onSubmit={"event":{"name":"quick"}} @accessibility={"label":"Quick add a task"} only="wide"
+      TextField#tex86 variant="shortText" placeholder="Add a task…" value="" weight=1 onSubmit={"event":{"name":"quick"}} @accessibility={"label":"Quick add a task"} only="phone"
       Button#but17 variant="primary" action=quick{} @accessibility={"label":"Add task"}
         Glyph#gly16 name="plus" color="onFill" size=22
-    Row#row22 align="center"
-      Text#tex21 text="Try “water plants every week”, “gym fri 6pm p2”, or “…#e207a61eb2 variant="caption" weight=1
-      Button#but19 action=new{"due":"2026-03-14"} variant="borderless" @accessibility={"label":"New task with details"}
+      Button#but19 action=new{"due":"2026-03-14"} variant="borderless" @accessibility={"label":"New task with details"} only="wide"
         Text#tex18 text="Details"
-    Row#row73 stackBelow="medium" align="start"
-      Column#col71 weight=3
-        Row#row37 align="center"
+      Button#but88 action=new{"due":"2026-03-14"} variant="borderless" @accessibility={"label":"New task with details"} only="phone"
+        Glyph#gly87 name="pencil-outline" size=22
+    Row#row22 align="center"
+      Text#tex21 text="Try “call the plumber tomorrow 9am p1”, “water plants…#40cbdbd0c1 variant="caption" weight=1
+    Row#row73 align="start" columns={"compact":1,"expanded":2}
+      Column#col71
+        Row#row37 align="center" visible=false
           Text#tex36 text="### Overdue · 0" weight=1
           Button#but35 action=to_today{} variant="borderless" @accessibility={"label":"Move all overdue tasks to today"}
             Text#tex34 text="Move all to today"
-        List#lis38 item={"view":"row32"} tap=false
+        List#lis38 item={"view":"row32"} tap=false visible=false cards=false
           rows /view/overdue ×0
         Row#row40 align="center"
           Text#tex39 text="### ⭐ Focus" weight=1
-        List#lis41 empty="Star up to three tasks to keep them here, all day." item={"view":"row32"} tap=false
+        List#lis41 empty="Star up to three tasks to keep them here, all day." item={"view":"row32"} tap=false emptyIcon="star-outline" cards=false
           rows /view/focus ×2
             Row#row32 align="center"
               Button#but24 variant="borderless" action=toggle{"id":"t1"} @accessibility={"label":"Mark done: Call the plumber"}
@@ -127,37 +140,31 @@ newer data kept: 2
             … 1 more rows #5cdc7ce97b
         Row#row45 align="center"
           Text#tex44 text="### Today" weight=1
-          Button#but43 action=new{"due":"2026-03-14"} variant="primary" @accessibility={"label":"New task for today"}
+          Button#but43 action=new{"due":"2026-03-14"} variant="borderless" @accessibility={"label":"New task for today"}
             Text#tex42 text="+ Task"
-        List#lis46 empty="A clear day. Add a task above, or pick one from Inbox or Upcoming." item={"view":"row32"} tap=false
+        List#lis46 empty="A clear day. Add a task above, or pick one from Inbox or Upcoming." item={"view":"row32"} tap=false emptyIcon="white-balance-sunny" cards=false
           rows /view/today ×0
-        Row#row52 align="center"
+        Row#row52 align="center" visible=false
           Text#tex51 text="### Done today · 0" weight=1
-        List#lis53 empty="Tick a task and it lands here." item={"view":"row50"} tap=false
+        List#lis53 empty="Tick a task and it lands here." item={"view":"row50"} tap=false visible=false emptyIcon="check-circle-outline" cards=false
           rows /view/doneToday ×0
-        Row#row70
-          Button#but67 action=share{} variant="borderless"
-            Text#tex66 text="📤 Share my day"
-          Button#but69 action=speak{} variant="borderless"
-            Text#tex68 text="🔊 Read it to me"
-      Column#col72 weight=2
+      Column#col72
         Column#col65
           Text#tex57 text="### Also today"
           Text#tex62 text="**Habits left**"
-          List#lis58 empty="Habits you still owe today appear here."
+          List#lis58 empty="Nothing left. Habits you still owe today show up here." emptyIcon="check-circle-outline"
             rows /view/left ×1
               Text#tex54 text="⬜️ Read 20 pages  ·  🔥 2"
           Text#tex63 text="**To buy**"
-          List#lis59 empty="Your shopping list appears here."
+          List#lis59 empty="Nothing to buy. Your Food shopping list shows up here." emptyIcon="cart-outline"
             rows /view/buy ×7
               Text#tex55 text="🛒 Salmon fillets"
               … 6 more rows #31eacf6661
           Text#tex64 text="**Meals planned**"
-          List#lis60
+          List#lis60 empty="Nothing planned yet. Plan meals in Food." emptyIcon="silverware-fork-knife"
             rows /$apps/food/meals ×14
               Text#tex56 text="🍽  · "
               … 13 more rows #5b7d7b2e2a
-          Text#tex61 text="Habits and Food fill this in when they're installed (read only)." variant="caption"
 
 ## screen inbox
   Column#root
@@ -165,12 +172,12 @@ newer data kept: 2
       rows /nav ×6
         Button#but2 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Go to Today"}
           Text#tex1 text="Today"
-        … 5 more rows #43ce7bbc9b
+        … 5 more rows #c09190dd31
     Row#row5 align="center"
       Text#tex4 text="# Inbox" weight=1
     Text#tex6 text="Capture first, sort later. Triage each one to Today, …#543c40db7a variant="caption"
     Row#row12 align="end"
-      TextField#tex7 label="Quick add" variant="shortText" placeholder="call the plumber tomorrow 9am p1" value="" weight=1 @accessibility={"label":"Quick add a task"}
+      TextField#tex7 label="Quick add" variant="shortText" placeholder="call the plumber tomorrow 9am p1" value="" weight=1 onSubmit={"event":{"name":"quick"}} @accessibility={"label":"Quick add a task"}
       Button#but9 variant="primary" action=quick{} @accessibility={"label":"Add task"}
         Glyph#gly8 name="plus" color="onFill" size=22
     Row#row14 align="center"
@@ -218,7 +225,7 @@ newer data kept: 2
       rows /nav ×6
         Button#but2 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Go to Today"}
           Text#tex1 text="Today"
-        … 5 more rows #43ce7bbc9b
+        … 5 more rows #c09190dd31
     Row#row7 align="center"
       Text#tex6 text="# Upcoming" weight=1
       Button#but5 action=new{"due":"2026-03-15"} variant="primary" @accessibility={"label":"New task"}
@@ -267,7 +274,7 @@ newer data kept: 2
       rows /nav ×6
         Button#but2 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Go to Today"}
           Text#tex1 text="Today"
-        … 5 more rows #43ce7bbc9b
+        … 5 more rows #c09190dd31
     Row#row5 align="center"
       Text#tex4 text="# Plan" weight=1
     Text#tex6 text="Block time for your tasks. Tap an hour to add one, dr…#dd435cdb63 variant="caption"
@@ -297,7 +304,7 @@ newer data kept: 2
       rows /nav ×6
         Button#but2 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Go to Today"}
           Text#tex1 text="Today"
-        … 5 more rows #43ce7bbc9b
+        … 5 more rows #c09190dd31
     Row#row7 align="center"
       Text#tex6 text="# Lists" weight=1
       Button#but5 action=proj_new{} variant="primary" @accessibility={"label":"New list"}
@@ -365,7 +372,7 @@ newer data kept: 2
       rows /nav ×6
         Button#but2 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Go to Today"}
           Text#tex1 text="Today"
-        … 5 more rows #43ce7bbc9b
+        … 5 more rows #c09190dd31
     Row#row5 align="center"
       Text#tex4 text="# Stats" weight=1
     Text#tex6 text="How much you finish, and when." variant="caption"
@@ -1122,7 +1129,7 @@ triage button={"due":"2026-03-14","id":"t16","someday":false} native=[["haptic",
 undo args={}
   headless ok "Done" #2b958c6323
 
-## expressions ×210
+## expressions ×215
 {"@call":"add","args":{"a":{"@call":"add",…#fcc5a64366 → 22
 {"@call":"add","args":{"a":{"@call":"first…#96709ee230 → 0
 {"@call":"add","args":{"a":{"@path":"/view/span"},"b":0}} → 1
@@ -1208,6 +1215,7 @@ undo args={}
 {"@call":"formatString","args":{"value":"$…#ddbec16378 → "0 h planned on Sat, Mar 14 · 0 due today"
 {"@call":"formatString","args":{"value":"$…#f04cf542cf → "0 of 5 tasks done today"
 {"@call":"formatString","args":{"value":"$…#18b16aeff2 → "0 of 1 tasks done today"
+{"@call":"formatString","args":{"value":"$…#be5ad599f3 → "0 due · 0 overdue · 2 inbox"
 {"@call":"formatString","args":{"value":"$…#0ea3d1460b → "Saturday, March 14, 2026"
 {"@call":"formatString","args":{"value":"${icon} ${name}"}} → " "
 {"@call":"formatString","args":{"value":"$…#351ae115f8 → "Mark done: "
@@ -1239,6 +1247,9 @@ undo args={}
 {"@call":"freeSlots","args":{"date":{"@pat…#77efbbfcd3 → [{"mins":480,"time":"09:00","until":"17:00"}]
 {"@call":"groupCount","args":{"field":"lis…#9cd0b7514c → [{"label":"Work","value":6},{"label":"Home","v…#3adcb5028f
 {"@call":"groupCount","args":{"field":"lis…#6f06f6567f → [{"label":"Home","value":3},{"label":"Work","v…#0763f3ec56
+{"@call":"gt","args":{"a":{"@call":"add","…#729aa4dc01 → false
+{"@call":"gt","args":{"a":{"@path":"/view/…#464e5fcf3a → false
+{"@call":"gt","args":{"a":{"@path":"/view/…#3c90e470bd → false
 {"@call":"if","args":{"condition":{"@call"…#db320c3846 → null
 {"@call":"if","args":{"condition":{"@call"…#68c6656a93 → "muted"
 {"@call":"if","args":{"condition":{"@call"…#52bbf9c61f → null
@@ -1297,6 +1308,7 @@ undo args={}
 {"@call":"nextDate","args":{"date":{"@call…#6e6187fce4 → "2026-03-15"
 {"@call":"nextDue","args":{"due":{"@path":…#ee81fcbf3d → ! Unknown function nextDue
 {"@call":"not","args":{"value":{"@call":"e…#a293051fd7 → false
+{"@call":"not","args":{"value":{"@call":"g…#cae52d3d2b → true
 {"@call":"not","args":{"value":{"@call":"i…#70b9919184 → false
 {"@call":"not","args":{"value":{"@call":"i…#d550a00859 → false
 {"@call":"not","args":{"value":{"@call":"i…#3b7b8e86b1 → false

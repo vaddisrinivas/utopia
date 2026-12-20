@@ -1,0 +1,398 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "studio",
+  "id": "raise-case",
+  "name": "Raise Case",
+  "icon": "chart-line",
+  "color": "#2d6a4f",
+  "category": "Work",
+  "desc": "Build evidence for a raise or promotion.",
+  "item": "achievement",
+  "items": "achievements",
+  "fields": [
+   {
+    "key": "win",
+    "label": "Win",
+    "type": "text"
+   },
+   {
+    "key": "impact",
+    "label": "Impact",
+    "type": "text"
+   },
+   {
+    "key": "date",
+    "label": "Date",
+    "type": "date"
+   },
+   {
+    "key": "shared",
+    "label": "Shared",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "win": "Cut onboarding time",
+    "impact": "From 5 days to 2.",
+    "date": "2026-10-12",
+    "shared": true
+   },
+   {
+    "id": "s2",
+    "win": "Closed Orbit account",
+    "impact": "$40k annual contract.",
+    "date": "2026-11-18",
+    "shared": false
+   },
+   {
+    "id": "s3",
+    "win": "Mentored two interns",
+    "impact": "Both received offers.",
+    "date": "2026-11-30",
+    "shared": false
+   }
+  ],
+  "omit": [
+   "lock",
+   "ai",
+   "bg"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "date",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/achievements"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/impact",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/impact"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/impact"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/win"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Achievement is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/achievements",
+         "top": true,
+         "item": {
+          "win": {
+           "@path": "/draft/win"
+          },
+          "impact": {
+           "@path": "/draft/impact"
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "shared": {
+           "@path": "/draft/shared"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/achievements",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "win": {
+           "@path": "/draft/win"
+          },
+          "impact": {
+           "@path": "/draft/impact"
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "shared": {
+           "@path": "/draft/shared"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/date"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "📈 ${/draft/win}"
+           }
+          },
+          "body": "Raise Case reminder",
+          "at": {
+           "@path": "/draft/date"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Achievement saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "📈 Raise Case\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "win"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "📈 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate impact"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate impact"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "a61b273ae5fd3ef2"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf",
+   "add_by_voice",
+   "speak_add",
+   "after_save"
+  ],
+  "data": {
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "date"
+    ],
+    "said": "",
+    "added": "",
+    "heard": "",
+    "found": {}
+   }
+  }
+ }
+}

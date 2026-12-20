@@ -75,3 +75,11 @@ The JSON Schema (`packages/spec/utopia-v1.schema.json`) mirrors this with `$defs
 - **No new grants.** Blocks are pure layout. They need no permission and ask for nothing at install, so `extraAsks` and the install screen are untouched.
 - **No core renderer change.** `Surface.tsx` and the catalogs are unchanged; expansion feeds them only components they already know.
 - **Old files keep working.** `blocks` is optional and additive. An app that *uses* a custom block won't render on an older Utopia (it would meet an unknown component), so such an app should set `utopia.needs` once `LEVEL` rises; this change leaves `LEVEL` at 1.
+
+## Gotcha: `align` is alignSelf
+
+On any component `align` places the component itself in its parent (like CSS align-self), not its children. A Row inside a Button with `"align": "center"` is centred in the button; use `"align": "stretch"` so rows left-align (the sidebar rows in `apps/system/nav.utopia.json`).
+
+Guard (R100): `scripts/align-audit.mts` lists every `align:"center"` in `apps/system` and fails (`test/alignGuard.test.ts`) on a centred Row in a non-primary Button; an intended one goes in `scripts/align-allow.json` as `file#id`. A fixed-width tile Button pads and centres its child, so give the tile Column `"tile": true` (kit layout `packages/kit/components/tile.tsx`) to put its left edge on the shelf's.
+
+Home (R99): the same fix applies to every button-body Row on Home and to the Today widget ring row (`widgets.ts` `stat()`): `"stretch"`, so labels share one left edge and the ring sits at the right.

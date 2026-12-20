@@ -1,0 +1,26 @@
+{
+ "id": "care-circle",
+ "name": "Care Circle",
+ "icon": "heart-outline",
+ "color": "#d81b60",
+ "category": "Family",
+ "desc": "One shared list for a person you look after: check-ins, medication doses and who covers which day.",
+ "item": "care item",
+ "items": "care items",
+ "tip": "The person cared for sees their own list first and can ask for a change without the circle.",
+ "kind": "checklist",
+ "fields": [
+  { "key": "person", "label": "Person cared for", "type": "text" },
+  { "key": "task", "label": "What", "type": "text" },
+  { "key": "type", "label": "Type", "type": "choice", "options": ["Check-in", "Medication", "Rota"] },
+  { "key": "who", "label": "Covered by", "type": "text" },
+  { "key": "due", "label": "Due", "type": "date" },
+  { "key": "done", "label": "Done", "type": "bool" },
+  { "key": "notes", "label": "Notes", "type": "longtext" }
+ ],
+ "seed": [
+  { "person": "Grandma", "task": "Morning call", "type": "Check-in", "who": "Asha", "due": "2026-12-18", "done": false, "notes": "" },
+  { "person": "Grandma", "task": "Blood pressure tablet", "type": "Medication", "who": "Grandma", "due": "2026-12-18", "done": true, "notes": "With breakfast" },
+  { "person": "Grandma", "task": "Weekend visit and shopping", "type": "Rota", "who": "Ravi", "due": "2026-12-20", "done": false, "notes": "" }
+ ]
+}

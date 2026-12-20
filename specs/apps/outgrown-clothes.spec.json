@@ -1,0 +1,330 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "outgrown-clothes",
+  "name": "Outgrown Clothes",
+  "icon": "tshirt-crew-outline",
+  "color": "#fb923c",
+  "category": "Family",
+  "desc": "Sort kids' clothes to pass on or keep.",
+  "item": "garment",
+  "items": "garments",
+  "fields": [
+   {
+    "key": "item",
+    "label": "Item",
+    "type": "text"
+   },
+   {
+    "key": "fate",
+    "label": "Fate",
+    "type": "text"
+   },
+   {
+    "key": "size",
+    "label": "Size",
+    "type": "number"
+   },
+   {
+    "key": "sorted",
+    "label": "Sorted",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "item": "Winter coat",
+    "fate": "Hand down",
+    "size": 4,
+    "sorted": false
+   },
+   {
+    "id": "s2",
+    "item": "Wellies",
+    "fate": "Donate",
+    "size": 7,
+    "sorted": true
+   },
+   {
+    "id": "s3",
+    "item": "School jumper",
+    "fate": "Keep",
+    "size": 7,
+    "sorted": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/garments"
+     },
+     "by": "fate",
+     "field": "size"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "item",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/garments"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "fate": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/item"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Item is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/garments",
+         "top": true,
+         "item": {
+          "item": {
+           "@path": "/draft/item"
+          },
+          "fate": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/fate"
+            }
+           }
+          },
+          "size": {
+           "@path": "/draft/size"
+          },
+          "sorted": {
+           "@path": "/draft/sorted"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/garments",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "item": {
+           "@path": "/draft/item"
+          },
+          "fate": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/fate"
+            }
+           }
+          },
+          "size": {
+           "@path": "/draft/size"
+          },
+          "sorted": {
+           "@path": "/draft/sorted"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Garment saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "👕 Outgrown Clothes\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "item"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "garments": {
+     "text": "item"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "d187d4b3b11dedf1"
+   }
+  },
+  "permissions": [
+   "camera"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "item": "",
+    "fate": [
+     "Keep"
+    ],
+    "size": 0,
+    "sorted": false,
+    "photo": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "item"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

@@ -18,11 +18,12 @@ function scripted(...replies: string[]) {
   return { ai, sent };
 }
 
+const FULL = { specFirst: false }; // these tests script the full-JSON path (the fallback)
 const valid = toolApps().find((a) => a.utopia.id === "tool-wc")!;
 
 it("a valid reply becomes the app", async () => {
   const { ai, sent } = scripted("```json\n" + JSON.stringify(valid) + "\n```");
-  const app = await generate(ai, "count words");
+  const app = await generate(ai, "count words", undefined, undefined, FULL);
   expect(check(app)).toEqual([]);
   expect(app.utopia.id).toBe("tool-wc");
   expect(sent).toHaveLength(1);
@@ -33,7 +34,7 @@ it("an invalid reply is sent back with its problems, and the fixed reply is used
   const broken = { ...valid, messages: [] };
   const { ai, sent } = scripted(JSON.stringify(broken), JSON.stringify(valid));
   const statuses: string[] = [];
-  const app = await generate(ai, "count words", undefined, (s) => statuses.push(s));
+  const app = await generate(ai, "count words", undefined, (s) => statuses.push(s), FULL);
   expect(app.utopia.id).toBe("tool-wc");
   expect(sent).toHaveLength(2);
   expect(sent[1].messages.at(-1)!.content).toMatch(/problem|fix/i);
@@ -43,10 +44,10 @@ it("an invalid reply is sent back with its problems, and the fixed reply is used
 it("lint warnings get one repair round; a valid file stands if the repair breaks it", async () => {
   const warned = { ...valid, utopia: { ...valid.utopia, actions: { ...valid.utopia.actions, unused: [{ toast: "hi" }] } } };
   const fixed = scripted(JSON.stringify(warned), JSON.stringify(valid));
-  expect(await generate(fixed.ai, "count words")).toEqual(valid);
+  expect(await generate(fixed.ai, "count words", undefined, undefined, FULL)).toEqual(valid);
   expect(fixed.sent[1].messages.at(-1)!.content).toContain("warning: action unused: no button triggers it");
   const broke = scripted(JSON.stringify(warned), "not json", "nope");
-  expect(await generate(broke.ai, "count words")).toEqual(warned);
+  expect(await generate(broke.ai, "count words", undefined, undefined, FULL)).toEqual(warned);
   expect(broke.sent).toHaveLength(3);
 });
 
@@ -81,17 +82,17 @@ it("a spec with no text field gets a Name, and its example rows get names instea
 
 it("when the full format fails three times, the guided way still gives an app", async () => {
   const { ai } = scripted("not json", "still not", "nope", JSON.stringify(filled));
-  expect((await generate(ai, "runs")).name).toBe("Run Log");
+  expect((await generate(ai, "runs", undefined, undefined, FULL)).name).toBe("Run Log");
 });
 
 it("gives up with the problems after three bad replies", async () => {
   const { ai } = scripted("not json", "still not", "nope");
-  await expect(generate(ai, "x")).rejects.toThrow(/Could not build a valid app/);
+  await expect(generate(ai, "x", undefined, undefined, FULL)).rejects.toThrow(/Could not build a valid app/);
 });
 
 it("the prompt teaches the built-in tools, and its examples are real tools", async () => {
   const { ai, sent } = scripted(JSON.stringify(valid));
-  await generate(ai, "x");
+  await generate(ai, "x", undefined, undefined, FULL);
   const TOOLS = new Set((await import("../packages/tools/list.json")).default.map((t: { id: string }) => t.id)); // the generated list (tools.test keeps it in step): not every library loaded
   const docs = sent[0].system.match(/"native": "tool"[^\n]*/)![0];
   const ids = [...docs.matchAll(/"([a-z0-9.-]+)" \{/g)].map((m) => m[1]);
@@ -105,7 +106,7 @@ import { changes, counts, protectedChanges, scopeCreep } from "../packages/runti
 
 it("a reply that talks (a question, two designs, 'not a fit') is returned as Talk, not retried", async () => {
   const { ai, sent } = scripted(JSON.stringify({ say: "A list does it.", ask: ["Cancel?", "Missing date?", "third"], options: [{ name: "Simpler", tradeoff: "no reminders" }, { name: "Flexible", tradeoff: "needs notifications" }, { name: "x", tradeoff: "" }], notAFit: true }));
-  const e = await generate(ai, "shopping").catch((x) => x);
+  const e = await generate(ai, "shopping", undefined, undefined, FULL).catch((x) => x);
   expect(e).toBeInstanceOf(Talk);
   expect(e.ask).toEqual(["Cancel?", "Missing date?"]); // at most 2 questions, at most 2 designs
   expect(e.options.map((o: { name: string }) => o.name)).toEqual(["Simpler", "Flexible"]);
@@ -143,4 +144,21 @@ it("changes() says what an update removes first, counts() sizes an app, scopeCre
   expect(counts(a)).toMatchObject({ lists: 1, actions: 2 });
   expect(scopeCreep({ nonGoals: ["No social sharing or leaderboards"] }, "let friends see a leaderboard")).toEqual(["No social sharing or leaderboards"]);
   expect(scopeCreep({ nonGoals: ["No social sharing"] }, "add a chart")).toEqual([]);
+});
+
+const SPEC = { family: "money", id: "tip-log", name: "Tip Log", icon: "cash", color: "#2e7d32", category: "Money", desc: "Tips I earned", item: "tip", items: "tips", kind: "log",
+    fields: [{ key: "where", label: "Where", type: "text", options: [], unit: "", min: null, max: null }, { key: "amount", label: "Amount", type: "number", options: [], unit: "$", min: null, max: null }], seed: [["Cafe", "5"], ["Bar", "12"]] };
+
+it("spec-first: a model that returns a family spec gets an app made by the family generator, in one call", async () => {
+  const { ai, sent } = scripted(JSON.stringify(SPEC));
+  const app = await generate(ai, "log my tips");
+  expect(sent.length).toBe(1);
+  expect(app.utopia.id).toBe("tip-log");
+  expect(check(app)).toEqual([]);
+});
+
+it("spec-first falls back to the full file when the spec is none or unusable", async () => {
+  const { ai, sent } = scripted(JSON.stringify({ ...SPEC, family: "none" }), "```json\n" + JSON.stringify(valid) + "\n```");
+  expect(await generate(ai, "count words")).toEqual(valid);
+  expect(sent.length).toBe(2);
 });

@@ -7,6 +7,7 @@ import { resolveIcon } from "../../../packages/device/home";
 import type { UtopiaPackage } from "../../../packages/runtime/package";
 import { pref } from "../commands";
 import { strings } from "../strings";
+export { lazyApp, type Lazy, type SysPkg } from "./lazyApp";
 
 export type Args = Record<string, unknown>;
 /**
@@ -17,7 +18,7 @@ export type Args = Record<string, unknown>;
  */
 /** A route's params (`/history?id=…`), passed to `state`, `ops` and `warm` of a system app that is a whole screen. */
 export type Params = Record<string, string>;
-export type Sys = { app: unknown; state?: (p?: Params) => unknown; ops?: Record<string, (a: Args, p?: Params) => unknown>; warm?: (p?: Params) => Promise<void> | undefined | void; reset?: (p?: Params) => void; mount?: (p?: Params) => JsonObject; run?: (name: string, a: Args, p?: Params) => unknown };
+export type Sys = { app: unknown; load?: () => Promise<void>; ready?: () => boolean; state?: (p?: Params) => unknown; ops?: Record<string, (a: Args, p?: Params) => unknown>; warm?: (p?: Params) => Promise<void> | undefined | void; reset?: (p?: Params) => void; mount?: (p?: Params) => JsonObject; run?: (name: string, a: Args, p?: Params) => unknown };
 // `mount` and `run`: a system app on the capability registry (../capabilities.ts) reads all of /$sys from its declared providers and runs `sys.<capability>` natives through it.
 
 /** Installed apps, as pickers list them. */

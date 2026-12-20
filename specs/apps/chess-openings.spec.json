@@ -1,0 +1,273 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "chess-openings",
+  "name": "Chess Openings",
+  "icon": "chess-knight",
+  "color": "#343a40",
+  "category": "Fun",
+  "desc": "Openings you study and how they score.",
+  "item": "opening",
+  "items": "openings",
+  "fields": [
+   {
+    "key": "opening",
+    "label": "Opening",
+    "type": "text"
+   },
+   {
+    "key": "side",
+    "label": "Side",
+    "type": "text"
+   },
+   {
+    "key": "winrate",
+    "label": "Winrate",
+    "type": "number"
+   },
+   {
+    "key": "drilled",
+    "label": "Drilled",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "opening": "Italian Game",
+    "side": "White",
+    "winrate": 58,
+    "drilled": true
+   },
+   {
+    "id": "s2",
+    "opening": "Caro-Kann",
+    "side": "Black",
+    "winrate": 52,
+    "drilled": false
+   },
+   {
+    "id": "s3",
+    "opening": "London System",
+    "side": "White",
+    "winrate": 61,
+    "drilled": true
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/openings"
+     },
+     "by": "side",
+     "field": "winrate"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "opening",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/openings"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "side": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/opening"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Opening is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/openings",
+         "top": true,
+         "item": {
+          "opening": {
+           "@path": "/draft/opening"
+          },
+          "side": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/side"
+            }
+           }
+          },
+          "winrate": {
+           "@path": "/draft/winrate"
+          },
+          "drilled": {
+           "@path": "/draft/drilled"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/openings",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "opening": {
+           "@path": "/draft/opening"
+          },
+          "side": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/side"
+            }
+           }
+          },
+          "winrate": {
+           "@path": "/draft/winrate"
+          },
+          "drilled": {
+           "@path": "/draft/drilled"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Opening saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "♞ Chess Openings\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "opening"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "openings": {
+     "text": "opening"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "f9324885d4d4603d"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "opening": "",
+    "side": [
+     "White"
+    ],
+    "winrate": 0,
+    "drilled": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "opening"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,155 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "silent-auction",
+  "name": "Silent Auction",
+  "icon": "bell",
+  "color": "#a3752b",
+  "category": "Social",
+  "desc": "Items and current bids for a silent auction.",
+  "item": "lot",
+  "items": "lots",
+  "fields": [
+   {
+    "key": "item",
+    "label": "Item",
+    "type": "text"
+   },
+   {
+    "key": "bid",
+    "label": "Bid",
+    "type": "number"
+   },
+   {
+    "key": "bidder",
+    "label": "Bidder",
+    "type": "text"
+   },
+   {
+    "key": "sold",
+    "label": "Sold",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "item": "Spa day",
+    "bid": 120,
+    "bidder": "Cara",
+    "sold": false
+   },
+   {
+    "id": "s2",
+    "item": "Signed jersey",
+    "bid": 250,
+    "bidder": "Dev",
+    "sold": true
+   },
+   {
+    "id": "s3",
+    "item": "Dinner for 4",
+    "bid": 90,
+    "bidder": "Esa",
+    "sold": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "item",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/lots"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🔔 Silent Auction\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "item"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "lots": {
+     "text": "item"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "7e1d5ff87929af6d"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "item"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

@@ -90,7 +90,7 @@ const f = (id: string, o: Omit<Feature, "id">): Feature => ({ id, ...o });
 const T = (path: RegExp, text?: RegExp): Probe[] => [["windows", path, text], ["linux", path, text]];
 const FEATURES: Feature[] = [
   f("shell", { fam: ["*"] }), // pure shell logic: JS on every platform, no OS API behind it
-  f("core", { ops: ["fetch", "tool", "publish", "connector", "dropFile", "invite", "navigate", "picture", "loop", "mediaSearch"] }),
+  f("core", { ops: ["fetch", "tool", "publish", "connector", "dropFile", "invite", "navigate", "picture", "loop", "mediaSearch", "agent"] }),
   f("camera", { hw: ["camera"], ops: ["pickImage", "scan", "pickVideo"], fam: ["scan"], api: "a=CameraX / ML Kit;i=AVFoundation / VisionKit;m=AVFoundation;w=MediaCapture;l=PipeWire;b=getUserMedia", probe: [["mac", /^desktop\/mac\/ops\/Scan\.swift$/]], bridge: { mac: "mac-ops" } }),
   f("photos", { hw: ["camera"], ops: ["savePhoto", "thumbnail"], api: "a=MediaStore;i=PhotoKit;m=PhotoKit;w=Windows.Storage Pictures;l=xdg portal;b=File System Access" }),
   f("ocr", { ops: ["ocr"], api: "a=ML Kit text recognition;i=Vision;m=Vision;w=Windows.Media.Ocr;b=TextDetector", probe: [["mac", /^desktop\/mac\/main\.swift$/, /Vision|VNRecognizeText/]] }),

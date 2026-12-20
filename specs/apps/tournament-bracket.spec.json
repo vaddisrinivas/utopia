@@ -1,0 +1,423 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "game",
+  "id": "tournament-bracket",
+  "name": "Tournament Matches",
+  "icon": "medal",
+  "color": "#c9a227",
+  "category": "Fun",
+  "desc": "Track matches and winners in a tournament.",
+  "item": "matche",
+  "items": "matches",
+  "fields": [
+   {
+    "key": "match",
+    "label": "Match",
+    "type": "text"
+   },
+   {
+    "key": "round",
+    "label": "Round",
+    "type": "text"
+   },
+   {
+    "key": "winner",
+    "label": "Winner",
+    "type": "text"
+   },
+   {
+    "key": "played",
+    "label": "Played",
+    "type": "bool"
+   },
+   {
+    "key": "when",
+    "label": "When",
+    "type": "date"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "match": "Reds vs Blues",
+    "round": "Quarter",
+    "winner": "Reds",
+    "played": true,
+    "when": "2026-11-15"
+   },
+   {
+    "id": "s2",
+    "match": "Greens vs Golds",
+    "round": "Quarter",
+    "winner": "",
+    "played": false,
+    "when": "2026-11-15"
+   },
+   {
+    "id": "s3",
+    "match": "Winner QF1 vs QF2",
+    "round": "Semi",
+    "winner": "",
+    "played": false,
+    "when": "2026-11-22"
+   }
+  ],
+  "omit": []
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/matches"
+     },
+     "field": "round"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "when",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/matches"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "round": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🥇 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/match"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Match is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/matches",
+         "top": true,
+         "item": {
+          "match": {
+           "@path": "/draft/match"
+          },
+          "round": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/round"
+            }
+           }
+          },
+          "winner": {
+           "@path": "/draft/winner"
+          },
+          "played": {
+           "@path": "/draft/played"
+          },
+          "when": {
+           "@path": "/draft/when"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/matches",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "match": {
+           "@path": "/draft/match"
+          },
+          "round": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/round"
+            }
+           }
+          },
+          "winner": {
+           "@path": "/draft/winner"
+          },
+          "played": {
+           "@path": "/draft/played"
+          },
+          "when": {
+           "@path": "/draft/when"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/when"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🥇 ${/draft/match}"
+           }
+          },
+          "body": "Tournament Matches reminder",
+          "at": {
+           "@path": "/draft/when"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Match saved"
+      }
+     ]
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/matches",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Match deleted"
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🥇 Tournament Matches\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "match"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/when",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/match"
+        },
+        "at": {
+         "@path": "/draft/when"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "matches": {
+     "text": "match",
+     "date": "when"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "4dc294398f45f5fa"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "match": "",
+    "round": [
+     "Round 1"
+    ],
+    "winner": "",
+    "played": false,
+    "when": "",
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "when"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

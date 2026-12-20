@@ -1,0 +1,1047 @@
+{
+ "name": "Roll Tight Muscles",
+ "description": "Roll tight muscles after training with a 90-second timer, then log how tight they were before and after.",
+ "utopia": {
+  "v": 1,
+  "id": "tight-muscle-roll",
+  "icon": "foot-print",
+  "color": "#2b8a3e",
+  "category": "Health",
+  "permissions": [],
+  "lists": {
+   "sessions": {
+    "muscle": "text",
+    "minutes": "number",
+    "before": "number",
+    "after": "number",
+    "date": "date",
+    "note": "longtext"
+   }
+  },
+  "computed": {
+   "/view/weekStart": {
+    "@call": "addDays",
+    "args": {
+     "date": {
+      "@call": "today",
+      "args": {}
+     },
+     "days": -7
+    }
+   },
+   "/view/recent": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/sessions"
+     },
+     "above": {
+      "date": {
+       "@path": "/view/weekStart"
+      }
+     }
+    }
+   },
+   "/view/minutesWeek": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@path": "/view/recent"
+     },
+     "field": "minutes"
+    }
+   },
+   "/view/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/view/recent"
+     }
+    }
+   },
+   "/view/before": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "avg",
+      "args": {
+       "list": {
+        "@path": "/sessions"
+       },
+       "field": "before"
+      }
+     },
+     "digits": 1
+    }
+   },
+   "/view/after": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "avg",
+      "args": {
+       "list": {
+        "@path": "/sessions"
+       },
+       "field": "after"
+      }
+     },
+     "digits": 1
+    }
+   },
+   "/view/byMuscle": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/sessions"
+     },
+     "by": "muscle",
+     "field": "minutes"
+    }
+   },
+   "/view/sorted": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@path": "/sessions"
+     },
+     "by": "date",
+     "desc": true
+    }
+   }
+  },
+  "actions": {
+   "new_session": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "go": "log"
+    }
+   ],
+   "save_session": [
+    {
+     "if": {
+      "@call": "or",
+      "args": {
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/muscle"
+          }
+         }
+        },
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/minutes"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "toast": "Name the muscle and the minutes"
+      }
+     ],
+     "else": [
+      {
+       "add": "/sessions",
+       "item": {
+        "muscle": {
+         "@path": "/draft/muscle"
+        },
+        "minutes": {
+         "@path": "/draft/minutes"
+        },
+        "before": {
+         "@path": "/draft/before"
+        },
+        "after": {
+         "@path": "/draft/after"
+        },
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "note": {
+         "@path": "/draft/note"
+        }
+       }
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Session saved"
+      }
+     ]
+    }
+   ],
+   "edit_session": [
+    {
+     "set": "/draft",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/sessions"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "save_edit": [
+    {
+     "if": {
+      "@call": "or",
+      "args": {
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/muscle"
+          }
+         }
+        },
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/minutes"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "toast": "Name the muscle and the minutes"
+      }
+     ],
+     "else": [
+      {
+       "patch": "/sessions",
+       "id": {
+        "@path": "/draft/id"
+       },
+       "with": {
+        "muscle": {
+         "@path": "/draft/muscle"
+        },
+        "minutes": {
+         "@path": "/draft/minutes"
+        },
+        "before": {
+         "@path": "/draft/before"
+        },
+        "after": {
+         "@path": "/draft/after"
+        },
+        "note": {
+         "@path": "/draft/note"
+        }
+       }
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Session updated"
+      }
+     ]
+    }
+   ],
+   "delete_session": [
+    {
+     "remove": "/sessions",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": "Session deleted"
+    }
+   ],
+   "delete_here": [
+    {
+     "remove": "/sessions",
+     "id": {
+      "@path": "/draft/id"
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Session deleted"
+    }
+   ],
+   "start_roll": [
+    {
+     "set": "/timer/to",
+     "to": {
+      "@call": "addSeconds",
+      "args": {
+       "seconds": 90
+      }
+     }
+    }
+   ],
+   "rolled": [
+    {
+     "set": "/timer/to",
+     "to": ""
+    },
+    {
+     "toast": "Time's up. Log how it felt."
+    }
+   ]
+  },
+  "widget": [
+   {
+    "label": "Minutes rolled this week",
+    "value": "/view/minutesWeek"
+   },
+   {
+    "label": "Sessions this week",
+    "value": "/view/count"
+   }
+  ],
+  "about": {
+   "assumptions": [
+    "Each session covers one or a few muscle groups, rolled for a few minutes.",
+    "Tightness is a self-rating from 1 (loose) to 5 (very tight), given before and after rolling."
+   ],
+   "purpose": "Make rolling after training easy to start, and easy to notice over time.",
+   "doneWhen": "A session is logged and appears in the history. Nothing else is asked for.",
+   "nonGoals": [
+    "Streaks, scores or reminders that push you to roll",
+    "Medical advice or injury diagnosis"
+   ],
+   "reasons": {
+    "tightness_scale": "A quick 1 to 5 self-rating takes seconds to give after training.",
+    "timer_90s": "About 90 seconds is a short, easy length to start on one spot."
+   }
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "sessions": [
+      {
+       "id": "r1",
+       "at": "2026-11-18T07:30:00.000Z",
+       "muscle": "Calves",
+       "minutes": 4,
+       "before": 4,
+       "after": 2,
+       "date": "2026-11-18",
+       "note": "After the hill run"
+      },
+      {
+       "id": "r2",
+       "at": "2026-11-20T18:10:00.000Z",
+       "muscle": "Quads",
+       "minutes": 6,
+       "before": 4,
+       "after": 3,
+       "date": "2026-11-20",
+       "note": ""
+      },
+      {
+       "id": "r3",
+       "at": "2026-11-23T07:05:00.000Z",
+       "muscle": "Hamstrings",
+       "minutes": 5,
+       "before": 3,
+       "after": 2,
+       "date": "2026-11-23",
+       "note": "Stiff after the deadlifts"
+      }
+     ],
+     "draft": {
+      "id": "",
+      "muscle": "",
+      "minutes": "",
+      "before": 3,
+      "after": 3,
+      "note": ""
+     },
+     "timer": {
+      "to": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "sub",
+       "stats_a",
+       "stats_b",
+       "chart",
+       "btns",
+       "recent_h",
+       "list",
+       "empty"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Roll tight muscles"
+     },
+     {
+      "id": "sub",
+      "component": "Text",
+      "text": "Roll after training, then log how tight you felt before and after.",
+      "variant": "caption"
+     },
+     {
+      "id": "stats_a",
+      "component": "Row",
+      "children": [
+       "st_min",
+       "st_count"
+      ]
+     },
+     {
+      "id": "st_min",
+      "component": "Stat",
+      "label": "Minutes rolled this week",
+      "value": {
+       "@path": "/view/minutesWeek"
+      }
+     },
+     {
+      "id": "st_count",
+      "component": "Stat",
+      "label": "Sessions this week",
+      "value": {
+       "@path": "/view/count"
+      }
+     },
+     {
+      "id": "stats_b",
+      "component": "Row",
+      "children": [
+       "st_before",
+       "st_after"
+      ]
+     },
+     {
+      "id": "st_before",
+      "component": "Stat",
+      "label": "Avg tightness before (1 to 5)",
+      "value": {
+       "@path": "/view/before"
+      }
+     },
+     {
+      "id": "st_after",
+      "component": "Stat",
+      "label": "Avg tightness after (1 to 5)",
+      "value": {
+       "@path": "/view/after"
+      }
+     },
+     {
+      "id": "chart",
+      "component": "Chart",
+      "title": "Minutes by muscle",
+      "data": {
+       "@path": "/view/byMuscle"
+      }
+     },
+     {
+      "id": "btns",
+      "component": "Row",
+      "justify": "spaceBetween",
+      "children": [
+       "go_roll",
+       "go_log"
+      ]
+     },
+     {
+      "id": "go_roll",
+      "component": "Button",
+      "variant": "primary",
+      "child": "go_roll_t",
+      "action": {
+       "event": {
+        "name": "go",
+        "context": {
+         "to": "roll"
+        }
+       }
+      }
+     },
+     {
+      "id": "go_roll_t",
+      "component": "Text",
+      "text": "Start a roll"
+     },
+     {
+      "id": "go_log",
+      "component": "Button",
+      "child": "go_log_t",
+      "action": {
+       "event": {
+        "name": "new_session"
+       }
+      }
+     },
+     {
+      "id": "go_log_t",
+      "component": "Text",
+      "text": "Log a session"
+     },
+     {
+      "id": "recent_h",
+      "component": "Text",
+      "text": "## History"
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/sorted"
+      },
+      "item": {
+       "view": "r_body"
+      },
+      "tap": false
+     },
+     {
+      "id": "r_body",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "r_info",
+       "r_edit",
+       "r_del"
+      ]
+     },
+     {
+      "id": "r_info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "r_title",
+       "r_meta",
+       "r_note"
+      ]
+     },
+     {
+      "id": "r_title",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${muscle}** · ${minutes} min"
+       }
+      }
+     },
+     {
+      "id": "r_meta",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${date} · tight ${before} → ${after}"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "r_note",
+      "component": "Text",
+      "text": {
+       "@path": "note"
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "r_edit",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "r_edit_i",
+      "action": {
+       "event": {
+        "name": "edit_session",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Edit session"
+      }
+     },
+     {
+      "id": "r_edit_i",
+      "component": "Icon",
+      "name": "edit"
+     },
+     {
+      "id": "r_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "r_del_i",
+      "action": {
+       "event": {
+        "name": "delete_session",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Delete session"
+      }
+     },
+     {
+      "id": "r_del_i",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/sessions"
+          }
+         }
+        },
+        "then": "Nothing logged yet. Roll after your next training, then log how it felt.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "roll",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "help",
+       "cd",
+       "start",
+       "tips",
+       "log",
+       "done"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": "## Roll"
+     },
+     {
+      "id": "help",
+      "component": "Text",
+      "text": "Go slowly over one muscle at a time, about 30 seconds per spot. Pause on tender spots and breathe. Stop if anything hurts sharply.",
+      "variant": "caption"
+     },
+     {
+      "id": "cd",
+      "component": "Countdown",
+      "label": "Time left",
+      "to": {
+       "@path": "/timer/to"
+      },
+      "action": {
+       "event": {
+        "name": "rolled"
+       }
+      },
+      "visible": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/timer/to"
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "start",
+      "component": "Button",
+      "variant": "primary",
+      "child": "start_t",
+      "action": {
+       "event": {
+        "name": "start_roll"
+       }
+      },
+      "visible": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/timer/to"
+        }
+       }
+      }
+     },
+     {
+      "id": "start_t",
+      "component": "Text",
+      "text": "Start 90 seconds"
+     },
+     {
+      "id": "tips",
+      "component": "Text",
+      "text": "Good spots after training: calves, quads, hamstrings, glutes, upper back and the outer thigh.",
+      "variant": "caption"
+     },
+     {
+      "id": "log",
+      "component": "Button",
+      "child": "log_t",
+      "action": {
+       "event": {
+        "name": "new_session"
+       }
+      }
+     },
+     {
+      "id": "log_t",
+      "component": "Text",
+      "text": "Log this session"
+     },
+     {
+      "id": "done",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "done_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "done_t",
+      "component": "Text",
+      "text": "Done"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "log",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "f_muscle",
+       "f_minutes",
+       "f_before",
+       "f_after",
+       "f_note",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## New session"
+     },
+     {
+      "id": "f_muscle",
+      "component": "TextField",
+      "label": "Muscle",
+      "placeholder": "e.g. Calves",
+      "value": {
+       "@path": "/draft/muscle"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/muscle"
+          }
+         }
+        },
+        "message": "Name the muscle"
+       }
+      ]
+     },
+     {
+      "id": "f_minutes",
+      "component": "TextField",
+      "label": "Minutes",
+      "variant": "number",
+      "placeholder": "e.g. 4",
+      "value": {
+       "@path": "/draft/minutes"
+      }
+     },
+     {
+      "id": "f_before",
+      "component": "Slider",
+      "label": "Tight before (1 loose, 5 very tight)",
+      "min": 1,
+      "max": 5,
+      "steps": 4,
+      "value": {
+       "@path": "/draft/before"
+      }
+     },
+     {
+      "id": "f_after",
+      "component": "Slider",
+      "label": "Tight after (1 loose, 5 very tight)",
+      "min": 1,
+      "max": 5,
+      "steps": 4,
+      "value": {
+       "@path": "/draft/after"
+      }
+     },
+     {
+      "id": "f_note",
+      "component": "TextField",
+      "label": "Note",
+      "placeholder": "e.g. stiff after the hill run",
+      "value": {
+       "@path": "/draft/note"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "variant": "primary",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save_session"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "f_muscle",
+       "f_minutes",
+       "f_before",
+       "f_after",
+       "f_note",
+       "save",
+       "del",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Edit session"
+     },
+     {
+      "id": "f_muscle",
+      "component": "TextField",
+      "label": "Muscle",
+      "value": {
+       "@path": "/draft/muscle"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/muscle"
+          }
+         }
+        },
+        "message": "Name the muscle"
+       }
+      ]
+     },
+     {
+      "id": "f_minutes",
+      "component": "TextField",
+      "label": "Minutes",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/minutes"
+      }
+     },
+     {
+      "id": "f_before",
+      "component": "Slider",
+      "label": "Tight before (1 loose, 5 very tight)",
+      "min": 1,
+      "max": 5,
+      "steps": 4,
+      "value": {
+       "@path": "/draft/before"
+      }
+     },
+     {
+      "id": "f_after",
+      "component": "Slider",
+      "label": "Tight after (1 loose, 5 very tight)",
+      "min": 1,
+      "max": 5,
+      "steps": 4,
+      "value": {
+       "@path": "/draft/after"
+      }
+     },
+     {
+      "id": "f_note",
+      "component": "TextField",
+      "label": "Note",
+      "value": {
+       "@path": "/draft/note"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "variant": "primary",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save_edit"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "delete_here"
+       }
+      }
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": "Delete session"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  }
+ ]
+}

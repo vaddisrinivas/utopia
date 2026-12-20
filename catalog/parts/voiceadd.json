@@ -1,0 +1,55 @@
+{
+ "id": "voiceadd",
+ "summary": "Add by voice: a button that dictates a new item (needs the microphone; the glance part's add_by_voice does the adding).",
+ "needs": [],
+ "provides": [
+  "native:dictate",
+  "permission:microphone"
+ ],
+ "actions": {
+  "speak_add": [
+   {
+    "native": "dictate",
+    "into": "/ui/said"
+   },
+   {
+    "call": "add_by_voice",
+    "args": {
+     "text": {
+      "@path": "/ui/said"
+     }
+    }
+   }
+  ]
+ },
+ "perms": [
+  "microphone"
+ ],
+ "ui": {
+  "said": ""
+ },
+ "components": [
+  {
+   "id": "voice_add",
+   "component": "Button",
+   "variant": "borderless",
+   "child": "voice_add_t",
+   "action": {
+    "event": {
+     "name": "speak_add"
+    }
+   }
+  },
+  {
+   "id": "voice_add_t",
+   "component": "Text",
+   "text": "Add by voice"
+  }
+ ],
+ "top": [
+  {
+   "id": "voice_add",
+   "order": 75
+  }
+ ]
+}

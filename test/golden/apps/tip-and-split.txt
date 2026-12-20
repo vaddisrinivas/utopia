@@ -1,12 +1,17 @@
 # tip-and-split — Tip & Split
 
 ## data
-start #fa2aeb1628 bill:number tip:number people:number $me:object total:number each:number
+start #52c687bd95 bill:number tip:number people:number payer:string draft:object diners:[3] $me:object total:number each:number mult:number sub:number billTotal:number open:[2] openTotal:number
 computed /total = 99.12
 computed /each = 33.04
+computed /mult = 1.18
+computed /sub = 84
+computed /billTotal = 99.12
+computed /open = [{"amount":26,"id":"d2","name":"Ben","settled":false},…#cbd5ae27b6
+computed /openTotal = 49.56
 reload same; reopen same
 without /bill: filled
-migrate 0→1: /$golden = 30; /$version = 1
+migrate 0→1: /$golden = 83; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -29,18 +34,77 @@ newer data kept: 2
       Stat#s2 label="Total" value="$99.12"
     Button#share variant="primary" action=share{}
       Text#share_t text="Share with the table"
+    Button#bill_go variant="borderless" action=go{"to":"bill"}
+      Text#bill_go_t text="Split by item"
+
+## screen bill
+  Column#root
+    Text#t text="## Split by item"
+    Row#stats
+      Stat#s1 label="Bill with tip" value="$99.12"
+      Stat#s2 label="Still owed" value="$49.56"
+    TextField#who label="Paid by" value="Ana"
+    List#list item={"view":"rb"} tap=false
+      rows /diners ×3
+        Row#rb align="center"
+          Text#ri weight=1 text="**Ana** · $42.00 · owes $49.56"
+          Button#rd variant="borderless" action=removeDiner{"id":"d1"}
+            Icon#rdi name="delete"
+        … 2 more rows #ed90bdcac5
+    TextField#name label="Name" value=""
+    TextField#amt label="Their items" variant="number" value=0
+    Button#add action=addDiner{} variant="primary"
+      Text#add_t text="Add person"
+    Text#settleh text="### Settle up"
+    List#open item={"view":"ob"} tap=false
+      rows /open ×2
+        Row#ob align="center"
+          Text#oi weight=1 text="**Ben** pays Ana $30.68"
+          Button#oa action=settle{"id":"d2"}
+            Text#oa_t text="Paid"
+        … 1 more rows #82def80555
+    Button#inv action=invite{}
+      Text#inv_t text="Invite the table"
+    Button#sh action=share{}
+      Text#sh_t text="Share the split"
 
 ## actions
+addDiner button={} toast=["Who is it?"]
+  headless ok "Who is it?" #67e19d7b69
+invite button={} native=[["invite",null]]
 preset button={"t":15} native=[["haptic",null]]
+  /billTotal = 96.6
   /each = 32.2
+  /mult = 1.15
+  /openTotal = 48.3
   /tip = 15
   /total = 96.6
-  headless ok "Done" #13e71dcd97
+  headless ok "Done" #142551e1c0
+removeDiner button={"id":"d1"}
+  /billTotal = 49.56
+  /diners = [{"amount":26,"id":"d2","name":"Ben","settled":false},…#cbd5ae27b6
+  /sub = 42
+  headless ok "Done" #67e19d7b69
+settle button={"id":"d2"} toast=["Marked paid"]
+  /diners/1/settled = true
+  /open = [{"amount":16,"id":"d3","name":"Chloe","settled":false}]
+  /openTotal = 18.88
+  headless ok "Marked paid" #67e19d7b69
 share button={} native=[["share","We each owe $33.04 (total $99.12, 18% tip)"]]
 
-## expressions ×5
+## expressions ×15
+{"@call":"add","args":{"a":1,"b":{"@call":…#027e1176ee → 1.18
+{"@call":"filter","args":{"list":{"@path":…#6cfc7d481f → [{"amount":26,"id":"d2","name":"Ben","settled"…#cbd5ae27b6
+{"@call":"formatCurrency","args":{"currenc…#f60c65fba6 → "$99.12"
 {"@call":"formatCurrency","args":{"currenc…#263bb8188f → "$33.04"
+{"@call":"formatCurrency","args":{"currenc…#5606afd900 → "$49.56"
 {"@call":"formatCurrency","args":{"currenc…#db4b2f39cd → "$99.12"
+{"@call":"formatString","args":{"value":"*…#5057963776 → "**** pays Ana $0.00"
+{"@call":"formatString","args":{"value":"*…#5201ca444a → "**** · $NaN · owes $0.00"
 {"@call":"formatString","args":{"value":"W…#7cbfbf7041 → "We each owe $33.04 (total $99.12, 18% tip)"
+{"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
 {"@call":"round","args":{"digits":2,"value…#34833eac85 → 33.04
+{"@call":"round","args":{"digits":2,"value…#f902bb94f3 → 49.56
 {"@call":"round","args":{"digits":2,"value…#3497893a6a → 99.12
+{"@call":"round","args":{"digits":2,"value…#4ea539c781 → 99.12
+{"@call":"sum","args":{"field":"amount","l…#3802569f45 → 84

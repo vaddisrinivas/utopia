@@ -1,7 +1,8 @@
 import { library } from "../../../packages/device/device";
 import { t } from "../strings";
-import app from "../../../apps/system/sources.utopia.json";
 import { ops, system } from "../capabilities";
+import { lazyApp } from "./kit";
+const app = lazyApp("sources");
 
 /** Settings › App sources: links to lists of app files; their apps show in Discover, and updates come from them. */
 ops("sources", {

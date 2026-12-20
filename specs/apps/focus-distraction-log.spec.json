@@ -1,0 +1,246 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "focus-distraction-log",
+  "name": "Distraction Log",
+  "icon": "cancel",
+  "color": "#f97316",
+  "category": "Work",
+  "desc": "Note what pulled you off task.",
+  "item": "event",
+  "items": "events",
+  "fields": [
+   {
+    "key": "trigger",
+    "label": "Trigger",
+    "type": "text"
+   },
+   {
+    "key": "count",
+    "label": "Count",
+    "type": "number"
+   },
+   {
+    "key": "fix",
+    "label": "Fix",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "trigger": "Social feed",
+    "count": 6,
+    "fix": "Block app"
+   },
+   {
+    "id": "s2",
+    "trigger": "Slack pings",
+    "count": 9,
+    "fix": "Mute"
+   },
+   {
+    "id": "s3",
+    "trigger": "Snack run",
+    "count": 2,
+    "fix": "Prep"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "trigger",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/events"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "bump": [
+    {
+     "patch": "/events",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "count": {
+       "@call": "add",
+       "args": {
+        "a": {
+         "@path": "/$event/v"
+        },
+        "b": 1
+       }
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🚫 Distraction Log\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "trigger"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "home": [
+    {
+     "id": "r_body",
+     "component": "Row",
+     "align": "center",
+     "children": [
+      "r_info"
+     ]
+    },
+    {
+     "id": "r_info",
+     "component": "Column",
+     "weight": 1,
+     "children": [
+      "r_title",
+      "r_meta"
+     ]
+    },
+    {
+     "id": "r_title",
+     "component": "Text",
+     "text": {
+      "@call": "formatString",
+      "args": {
+       "value": "**${trigger}**"
+      }
+     }
+    },
+    {
+     "id": "r_meta",
+     "component": "Text",
+     "text": {
+      "@call": "formatString",
+      "args": {
+       "value": "${count} times · ${fix}"
+      }
+     },
+     "variant": "caption"
+    }
+   ]
+  },
+  "props": {
+   "home": {
+    "list": {
+     "item": {
+      "view": "r_body"
+     },
+     "primary": {
+      "label": "+1",
+      "action": {
+       "event": {
+        "name": "bump",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "v": {
+          "@path": "count"
+         }
+        }
+       }
+      }
+     },
+     "actions": [
+      {
+       "label": "Edit",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       },
+       "a11y": "Edit event"
+      }
+     ]
+    }
+   }
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "2b7ebab0b7c55c35"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "trigger"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

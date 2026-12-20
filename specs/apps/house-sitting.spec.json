@@ -1,0 +1,348 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "agents",
+  "id": "house-sitting",
+  "name": "House Sitting",
+  "icon": "home-heart",
+  "color": "#0d9488",
+  "category": "Home",
+  "desc": "Notes for whoever minds your house while away.",
+  "item": "task",
+  "items": "tasks",
+  "fields": [
+   {
+    "key": "task",
+    "label": "Task",
+    "type": "text"
+   },
+   {
+    "key": "freq",
+    "label": "Freq",
+    "type": "text"
+   },
+   {
+    "key": "note",
+    "label": "Note",
+    "type": "text"
+   },
+   {
+    "key": "done",
+    "label": "Done",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "task": "Water plants",
+    "freq": "Weekly",
+    "note": "Balcony ones twice",
+    "done": false
+   },
+   {
+    "id": "s2",
+    "task": "Collect post",
+    "freq": "Daily",
+    "note": "Pile on hall table",
+    "done": false
+   },
+   {
+    "id": "s3",
+    "task": "Put bins out",
+    "freq": "Weekly",
+    "note": "Tuesday night",
+    "done": false
+   }
+  ],
+  "omit": [
+   "remind",
+   "digest",
+   "bg",
+   "lock"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/tasks"
+     },
+     "field": "freq"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "task",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/tasks"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "freq": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/note",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/note"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/note"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/task"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Task is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/tasks",
+         "top": true,
+         "item": {
+          "task": {
+           "@path": "/draft/task"
+          },
+          "freq": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/freq"
+            }
+           }
+          },
+          "note": {
+           "@path": "/draft/note"
+          },
+          "done": {
+           "@path": "/draft/done"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/tasks",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "task": {
+           "@path": "/draft/task"
+          },
+          "freq": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/freq"
+            }
+           }
+          },
+          "note": {
+           "@path": "/draft/note"
+          },
+          "done": {
+           "@path": "/draft/done"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Task saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🏡 House Sitting\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "task"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate details"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate details"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "02318a4d3a519cd6"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf",
+   "add_by_voice",
+   "speak_add"
+  ],
+  "data": {
+   "draft": {
+    "task": "",
+    "freq": [
+     "Daily"
+    ],
+    "note": "",
+    "done": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "task"
+    ],
+    "quick": "",
+    "said": "",
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

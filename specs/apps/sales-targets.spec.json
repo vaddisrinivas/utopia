@@ -1,0 +1,155 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "sales-targets",
+  "name": "Sales Targets",
+  "icon": "bow-arrow",
+  "color": "#d90429",
+  "category": "Work",
+  "desc": "Monthly sales target against what you have closed.",
+  "item": "target",
+  "items": "targets",
+  "fields": [
+   {
+    "key": "month",
+    "label": "Month",
+    "type": "text"
+   },
+   {
+    "key": "target",
+    "label": "Target",
+    "type": "number",
+    "unit": "$"
+   },
+   {
+    "key": "closed",
+    "label": "Closed",
+    "type": "number",
+    "unit": "$"
+   },
+   {
+    "key": "hit",
+    "label": "Hit",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "month": "October",
+    "target": 8000,
+    "closed": 9200,
+    "hit": true
+   },
+   {
+    "id": "s2",
+    "month": "November",
+    "target": 8000,
+    "closed": 7100,
+    "hit": false
+   },
+   {
+    "id": "s3",
+    "month": "December",
+    "target": 9000,
+    "closed": 3500,
+    "hit": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "month",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/targets"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🏹 Sales Targets\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "month"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "targets": {
+     "text": "month"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "3b0235e9c052d0ce"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "month"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

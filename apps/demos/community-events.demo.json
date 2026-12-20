@@ -47,28 +47,36 @@
      "name": "Diwali celebration",
      "type": "Festival",
      "date": "2026-11-12",
-     "where": "Main hall"
+     "where": "Main hall",
+     "until": "2026-11-14",
+     "notes": ""
     },
     {
      "id": "s2",
      "name": "Thanksgiving potluck",
      "type": "Potluck",
      "date": "2026-11-26",
-     "where": "Fellowship room"
+     "where": "Fellowship room",
+     "until": "2026-11-29",
+     "notes": ""
     },
     {
      "id": "s3",
      "name": "Advent service",
      "type": "Service",
      "date": "2026-12-06",
-     "where": "Sanctuary"
+     "where": "Sanctuary",
+     "until": "2026-12-10",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "name": "Diwali celebration",
      "type": "Festival",
      "date": "2026-11-12",
-     "where": "Main hall"
+     "where": "Main hall",
+     "until": "2026-11-14",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +88,34 @@
    "do": "tap",
    "target": {
     "label": "+ Event"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Send as calendar file"
    }
   },
   {

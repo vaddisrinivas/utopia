@@ -1,0 +1,431 @@
+{
+ "name": "Haptic Patterns",
+ "description": "Tap a pattern and feel it. Build your own from a number of pulses.",
+ "utopia": {
+  "v": 1,
+  "id": "haptic-patterns",
+  "icon": "vibrate",
+  "color": "#7c3aed",
+  "category": "Fun",
+  "permissions": [],
+  "lists": {
+   "patterns": {
+    "name": "text",
+    "pulses": "number"
+   }
+  },
+  "about": {
+   "purpose": "Let people feel simple buzz patterns and make their own.",
+   "assumptions": [
+    "A pattern is a count of pulses. Each pulse is one haptic buzz.",
+    "The phone sets the gap between pulses, so rhythm is approximate.",
+    "Patterns are kept on this device only."
+   ],
+   "doneWhen": "There is nothing left to add or remove. The screen stays calm with no extra prompts.",
+   "nonGoals": [
+    "Scores, streaks or timed challenges",
+    "Sending patterns to other people"
+   ],
+   "reasons": {
+    "pulses": "A count is the one thing the haptic engine can reliably repeat.",
+    "tap": "A single pulse lets people check how strong the phone buzz is."
+   },
+   "protected": [
+    "patterns"
+   ]
+  },
+  "actions": {
+   "tap": [
+    {
+     "native": "haptic"
+    }
+   ],
+   "play": [
+    {
+     "each": {
+      "@call": "range",
+      "args": {
+       "n": {
+        "@path": "/$event/pulses"
+       }
+      }
+     },
+     "do": [
+      {
+       "native": "haptic"
+      }
+     ]
+    }
+   ],
+   "add_pattern": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Give the pattern a name first"
+      }
+     ],
+     "else": [
+      {
+       "add": "/patterns",
+       "item": {
+        "name": {
+         "@path": "/draft/name"
+        },
+        "pulses": {
+         "@path": "/draft/pulses"
+        }
+       }
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Pattern saved"
+      }
+     ]
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/patterns",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": "Pattern deleted"
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "patterns": [
+      {
+       "id": "p1",
+       "name": "Single tap",
+       "pulses": 1
+      },
+      {
+       "id": "p2",
+       "name": "Double tap",
+       "pulses": 2
+      },
+      {
+       "id": "p3",
+       "name": "Triple tap",
+       "pulses": 3
+      },
+      {
+       "id": "p4",
+       "name": "Heartbeat",
+       "pulses": 2
+      },
+      {
+       "id": "p5",
+       "name": "Rumble",
+       "pulses": 6
+      }
+     ],
+     "draft": {
+      "name": "",
+      "pulses": 3
+     }
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "sub",
+       "tap_row",
+       "list",
+       "empty",
+       "new_btn"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Haptic Patterns"
+     },
+     {
+      "id": "sub",
+      "component": "Text",
+      "text": "Each pulse is one buzz. Your phone sets the gap between them.",
+      "variant": "caption"
+     },
+     {
+      "id": "tap_row",
+      "component": "Button",
+      "variant": "primary",
+      "child": "tap_t",
+      "action": {
+       "event": {
+        "name": "tap"
+       }
+      }
+     },
+     {
+      "id": "tap_t",
+      "component": "Text",
+      "text": "Feel a single tap"
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/patterns"
+      },
+      "item": {
+       "view": "row"
+      },
+      "tap": false
+     },
+     {
+      "id": "row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "r_info",
+       "r_play",
+       "r_del"
+      ]
+     },
+     {
+      "id": "r_info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "r_name",
+       "r_meta"
+      ]
+     },
+     {
+      "id": "r_name",
+      "component": "Text",
+      "text": {
+       "@path": "name"
+      }
+     },
+     {
+      "id": "r_meta",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${pulses} pulses"
+       }
+      }
+     },
+     {
+      "id": "r_play",
+      "component": "Button",
+      "variant": "primary",
+      "child": "r_play_t",
+      "action": {
+       "event": {
+        "name": "play",
+        "context": {
+         "pulses": {
+          "@path": "pulses"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "r_play_t",
+      "component": "Text",
+      "text": "Feel it"
+     },
+     {
+      "id": "r_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "r_del_i",
+      "action": {
+       "event": {
+        "name": "remove",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Delete pattern"
+      }
+     },
+     {
+      "id": "r_del_i",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/patterns"
+          }
+         }
+        },
+        "then": "No patterns yet. Add one below.",
+        "else": ""
+       }
+      }
+     },
+     {
+      "id": "new_btn",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "new_t",
+      "action": {
+       "event": {
+        "name": "go",
+        "context": {
+         "to": "new"
+        }
+       }
+      }
+     },
+     {
+      "id": "new_t",
+      "component": "Text",
+      "text": "+ New pattern"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "new",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_name",
+       "in_pulses",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## New pattern"
+     },
+     {
+      "id": "in_name",
+      "component": "TextField",
+      "label": "Name",
+      "variant": "shortText",
+      "placeholder": "e.g. Coffee ready",
+      "value": {
+       "@path": "/draft/name"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/name"
+          }
+         }
+        },
+        "message": "Name is required"
+       }
+      ]
+     },
+     {
+      "id": "in_pulses",
+      "component": "TextField",
+      "label": "Pulses (1 to 12)",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/pulses"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "numeric",
+         "args": {
+          "value": {
+           "@path": "/draft/pulses"
+          },
+          "min": 1,
+          "max": 12
+         }
+        },
+        "message": "Use a number from 1 to 12"
+       }
+      ]
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "variant": "primary",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "add_pattern"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save pattern"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  }
+ ]
+}

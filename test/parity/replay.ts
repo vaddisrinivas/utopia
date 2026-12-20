@@ -5,6 +5,7 @@ import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import { A2UI_VERSION, ROOT_SCOPE, evaluate, type Json } from "../../src/a2ui";
 import { utopiaCatalogSpec, type UtopiaPackage } from "../../packages/runtime/package";
 import { AppRuntime } from "../../packages/runtime/runtime";
+import { loadTypes } from "../../packages/runtime/typefns";
 import { fakeDevice } from "../fakeDevice";
 import file from "./recordings.json";
 import { v2to1 } from "../../packages/spec/src/v1to2"; // not scripts/lib/catalog: the debug build bundles this file, and that one reads the disk
@@ -73,6 +74,7 @@ export async function frozen<T>(at: number, run: () => Promise<T>, seed = 7): Pr
 export async function replay(rec: Recording) {
   const pkg = APPS[rec.app];
   if (!pkg) throw new Error(`${rec.app} is not bundled in test/parity/replay.ts`);
+  await loadTypes(pkg); // the libraries an app calls (dateIn, moneyAdd...) load on demand when it opens; a headless replay must do the same
   return frozen(Date.parse(recordings.at), async () => {
     const toasts: string[] = [], dev = fakeDevice(pkg.utopia.permissions, pkg.utopia.hosts);
     const rt = new AppRuntime(pkg, undefined, { toast: (m) => toasts.push(m), ask: async () => "AI says hi", native: dev.native });

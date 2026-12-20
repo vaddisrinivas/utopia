@@ -66,3 +66,5 @@ export async function ocrImage(src: string): Promise<string | null> {
     (bmp as { close?: () => void }).close?.();
   }
 }
+
+export { mediaRender, mediaTrim, trimWav } from "../capabilities/media/ops";

@@ -1,0 +1,2044 @@
+{
+ "name": "Mowing & Snow Routes",
+ "description": "Plan and track the mowing or snow clearing stops for each client on a route.",
+ "utopia": {
+  "v": 1,
+  "id": "mowing-snow-routes",
+  "icon": "snowflake",
+  "color": "#2e86ab",
+  "category": "Work",
+  "permissions": [
+   "share",
+   "notify",
+   "calendar",
+   "biometrics",
+   "microphone"
+  ],
+  "computed": {
+   "/view/sortBy": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/sort"
+       }
+      }
+     },
+     "then": "visitDate",
+     "else": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@path": "/ui/sort"
+       }
+      }
+     }
+    }
+   },
+   "/view/desc": {
+    "@call": "or",
+    "args": {
+     "values": [
+      {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/view/sortBy"
+        },
+        "b": "visitDate"
+       }
+      },
+      {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/view/sortBy"
+        },
+        "b": "areaSqm"
+       }
+      }
+     ]
+    }
+   },
+   "/view/list": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/view/sortBy"
+       },
+       "b": "_manual"
+      }
+     },
+     "then": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/view/base"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "service": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     },
+     "else": {
+      "@call": "sort",
+      "args": {
+       "by": {
+        "@path": "/view/sortBy"
+       },
+       "desc": {
+        "@path": "/view/desc"
+       },
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/view/base"
+         },
+         "search": {
+          "@path": "/ui/q"
+         },
+         "where": {
+          "service": {
+           "@path": "/ui/f/0"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/s/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/stops"
+     }
+    }
+   },
+   "/view/base": {
+    "@path": "/stops"
+   },
+   "/view/s/done": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/stops"
+     },
+     "where": {
+      "done": true
+     }
+    }
+   },
+   "/view/s/total": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@path": "/stops"
+       },
+       "field": "areaSqm"
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/s/avg": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "avg",
+      "args": {
+       "list": {
+        "@path": "/stops"
+       },
+       "field": "areaSqm"
+      }
+     },
+     "digits": 1
+    }
+   },
+   "/view/trend": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/stops"
+     },
+     "date": "visitDate",
+     "days": 14,
+     "field": "areaSqm"
+    }
+   },
+   "/view/s/week": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/stops"
+     },
+     "above": {
+      "visitDate": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": -7
+       }
+      }
+     }
+    }
+   },
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/stops"
+     },
+     "by": "service",
+     "field": "areaSqm"
+    }
+   },
+   "/view/s/pct": {
+    "@call": "percent",
+    "args": {
+     "value": {
+      "@path": "/view/s/done"
+     },
+     "total": {
+      "@path": "/view/s/count"
+     }
+    }
+   },
+   "/view/s/dow": {
+    "@call": "weekday",
+    "args": {
+     "date": {
+      "@call": "today",
+      "args": {}
+     }
+    }
+   },
+   "/view/history": {
+    "@call": "itemHistory",
+    "args": {
+     "list": "stops",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    }
+   },
+   "/view/locked": {
+    "@call": "and",
+    "args": {
+     "values": [
+      {
+       "@path": "/settings/lock"
+      },
+      {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/ui/open"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "/view/md": {
+    "@call": "concat",
+    "args": {
+     "values": [
+      "# Mowing & Snow Routes\n\n- ",
+      {
+       "@call": "join",
+       "args": {
+        "list": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@path": "/view/list"
+          },
+          "field": "client"
+         }
+        },
+        "sep": "\n- "
+       }
+      }
+     ]
+    }
+   }
+  },
+  "actions": {
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "set": "/draft/visitDate",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "edit": [
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/draft",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/stops"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/client"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Client is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/stops",
+         "top": true,
+         "item": {
+          "client": {
+           "@path": "/draft/client"
+          },
+          "service": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/service"
+            }
+           }
+          },
+          "address": {
+           "@path": "/draft/address"
+          },
+          "visitDate": {
+           "@path": "/draft/visitDate"
+          },
+          "areaSqm": {
+           "@path": "/draft/areaSqm"
+          },
+          "done": {
+           "@path": "/draft/done"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/stops",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "client": {
+           "@path": "/draft/client"
+          },
+          "service": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/service"
+            }
+           }
+          },
+          "address": {
+           "@path": "/draft/address"
+          },
+          "visitDate": {
+           "@path": "/draft/visitDate"
+          },
+          "areaSqm": {
+           "@path": "/draft/areaSqm"
+          },
+          "done": {
+           "@path": "/draft/done"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "call": "after_save"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Stop saved"
+      }
+     ]
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/stops",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Stop deleted"
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "delete_row": [
+    {
+     "remove": "/stops",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": "Stop deleted"
+    }
+   ],
+   "dup": [
+    {
+     "add": "/stops",
+     "top": true,
+     "item": {
+      "client": {
+       "@path": "/$event/client"
+      },
+      "service": {
+       "@path": "/$event/service"
+      },
+      "address": {
+       "@path": "/$event/address"
+      },
+      "visitDate": {
+       "@path": "/$event/visitDate"
+      },
+      "areaSqm": {
+       "@path": "/$event/areaSqm"
+      },
+      "done": {
+       "@path": "/$event/done"
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "toast": "Stop copied"
+    }
+   ],
+   "toggle": [
+    {
+     "patch": "/stops",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "done": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/$event/v"
+        }
+       }
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "Mowing & Snow Routes\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "client"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "row_add": [
+    {
+     "add": "/stops",
+     "top": true,
+     "item": {
+      "client": "New stop",
+      "service": "Mowing",
+      "address": "",
+      "visitDate": "",
+      "areaSqm": 0,
+      "done": false
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "Mowing & Snow Routes: ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "unlock": [
+    {
+     "native": "unlock",
+     "into": "/ui/open"
+    }
+   ],
+   "live": [
+    {
+     "native": "invite"
+    }
+   ],
+   "send_file": [
+    {
+     "native": "shareFile",
+     "args": {
+      "name": "mowing-snow-routes.md",
+      "text": {
+       "@path": "/view/md"
+      },
+      "mime": "text/markdown"
+     }
+    }
+   ],
+   "print": [
+    {
+     "native": "print",
+     "args": {
+      "title": "Mowing & Snow Routes",
+      "text": {
+       "@path": "/view/md"
+      }
+     }
+    }
+   ],
+   "pdf": [
+    {
+     "native": "pdf",
+     "args": {
+      "title": "Mowing & Snow Routes",
+      "text": {
+       "@path": "/view/md"
+      }
+     }
+    }
+   ],
+   "add_by_voice": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/text"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Say what to add"
+      }
+     ],
+     "else": [
+      {
+       "add": "/stops",
+       "top": true,
+       "item": {
+        "client": {
+         "@path": "/$event/text"
+        }
+       }
+      },
+      {
+       "native": "haptic"
+      }
+     ]
+    }
+   ],
+   "speak_add": [
+    {
+     "native": "dictate",
+     "into": "/ui/said"
+    },
+    {
+     "call": "add_by_voice",
+     "args": {
+      "text": {
+       "@path": "/ui/said"
+      }
+     }
+    }
+   ],
+   "after_save": [
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/remind"
+        },
+        {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@call": "daysBetween",
+           "args": {
+            "from": {
+             "@call": "today",
+             "args": {}
+            },
+            "to": {
+             "@path": "/draft/visitDate"
+            }
+           }
+          },
+          "b": 0
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "native": "notify",
+       "args": {
+        "id": {
+         "@call": "formatString",
+         "args": {
+          "value": "mowing-snow-routes-${/draft/client}"
+         }
+        },
+        "title": {
+         "@call": "formatString",
+         "args": {
+          "value": "Mowing & Snow Routes: ${/draft/client}"
+         }
+        },
+        "body": "Mowing & Snow Routes reminder",
+        "at": {
+         "@path": "/draft/visitDate"
+        }
+       }
+      },
+      {
+       "toast": "Reminder set"
+      }
+     ]
+    }
+   ]
+  },
+  "lists": {
+   "stops": {
+    "client": "text",
+    "service": "choice",
+    "address": "text",
+    "visitDate": "date",
+    "areaSqm": "number",
+    "done": "bool"
+   }
+  },
+  "widget": [
+   {
+    "label": "Stops",
+    "value": "/view/s/count"
+   },
+   {
+    "label": "Done",
+    "value": "/view/s/done",
+    "of": "/view/s/count"
+   },
+   {
+    "label": "This week",
+    "value": "/view/s/week"
+   }
+  ],
+  "contributes": {
+   "widget": [
+    {
+     "kind": "list",
+     "label": "Stops",
+     "value": "/view/list",
+     "field": "client",
+     "max": 5
+    },
+    {
+     "label": "Stops",
+     "value": "/view/s/count"
+    },
+    {
+     "label": "Done",
+     "value": "/view/s/done",
+     "of": "/view/s/count"
+    },
+    {
+     "label": "This week",
+     "value": "/view/s/week"
+    }
+   ],
+   "home": {
+    "title": "Mowing & Snow Routes",
+    "lines": [
+     {
+      "label": "Stops",
+      "value": "/view/s/count"
+     },
+     {
+      "label": "This week",
+      "value": "/view/s/week"
+     }
+    ]
+   },
+   "shortcuts": [
+    {
+     "label": "New stop",
+     "action": "add_by_voice",
+     "phrase": "add a stop"
+    }
+   ]
+  },
+  "shares": [
+   "stops"
+  ],
+  "accepts": {
+   "stops": {
+    "text": "client",
+    "date": "visitDate"
+   }
+  },
+  "keys": {
+   "n": {
+    "action": "new",
+    "label": "New stop"
+   },
+   "s": {
+    "action": "share",
+    "label": "Share the list"
+   }
+  },
+  "settings": [
+   {
+    "label": "Ask for Face ID or fingerprint",
+    "type": "switch",
+    "path": "/settings/lock",
+    "default": false
+   }
+  ]
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "stops": [
+      {
+       "id": "s1",
+       "client": "Maple Court 12",
+       "service": "Mowing",
+       "address": "12 Maple Court",
+       "visitDate": "2024-06-03",
+       "areaSqm": 450,
+       "done": true
+      },
+      {
+       "id": "s2",
+       "client": "Elm Street 8",
+       "service": "Snow clearing",
+       "address": "8 Elm Street",
+       "visitDate": "2024-12-10",
+       "areaSqm": 220,
+       "done": false
+      },
+      {
+       "id": "s3",
+       "client": "Harbor View 3",
+       "service": "Mowing",
+       "address": "3 Harbor View Road",
+       "visitDate": "2024-06-05",
+       "areaSqm": 610,
+       "done": false
+      }
+     ],
+     "columns": [
+      {
+       "name": "Mowing",
+       "label": "Mowing",
+       "value": "Mowing"
+      },
+      {
+       "name": "Snow clearing",
+       "label": "Snow clearing",
+       "value": "Snow clearing"
+      }
+     ],
+     "draft": {
+      "client": "",
+      "service": [
+       "Mowing"
+      ],
+      "address": "",
+      "visitDate": "",
+      "areaSqm": 0,
+      "done": false,
+      "remind": false
+     },
+     "ui": {
+      "q": "",
+      "editing": "",
+      "f": [
+       ""
+      ],
+      "sort": [
+       "visitDate"
+      ],
+      "added": "",
+      "open": false,
+      "said": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "lock_row",
+       "stats",
+       "tabs"
+      ]
+     },
+     {
+      "id": "tabs",
+      "component": "Tabs",
+      "tabs": [
+       {
+        "title": "Stops",
+        "child": "t_list"
+       },
+       {
+        "title": "Board",
+        "child": "t_board"
+       },
+       {
+        "title": "Table",
+        "child": "t_tbl"
+       },
+       {
+        "title": "Chart",
+        "child": "vega_c"
+       },
+       {
+        "title": "Stats",
+        "child": "t_stats"
+       },
+       {
+        "title": "More",
+        "child": "t_more"
+       }
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "title",
+       "share",
+       "add"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Mowing & Snow Routes",
+      "weight": 1
+     },
+     {
+      "id": "share",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "share_i",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      },
+      "@accessibility": {
+       "label": "Share stops"
+      }
+     },
+     {
+      "id": "share_i",
+      "component": "Icon",
+      "name": "share-variant-outline"
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "variant": "primary",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      }
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+ Stop"
+     },
+     {
+      "id": "t_list",
+      "component": "Column",
+      "children": [
+       "search",
+       "filters",
+       "sorts",
+       "list",
+       "empty"
+      ],
+      "visible": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/view/locked"
+        }
+       }
+      }
+     },
+     {
+      "id": "search",
+      "component": "TextField",
+      "label": "Search",
+      "placeholder": "Find stops…",
+      "value": {
+       "@path": "/ui/q"
+      }
+     },
+     {
+      "id": "filters",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/ui/f"
+      },
+      "options": [
+       {
+        "label": "All",
+        "value": ""
+       },
+       {
+        "label": "Mowing",
+        "value": "Mowing"
+       },
+       {
+        "label": "Snow clearing",
+        "value": "Snow clearing"
+       }
+      ]
+     },
+     {
+      "id": "sorts",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "label": "Sort by",
+      "value": {
+       "@path": "/ui/sort"
+      },
+      "options": [
+       {
+        "label": "Client",
+        "value": "client"
+       },
+       {
+        "label": "Service",
+        "value": "service"
+       },
+       {
+        "label": "Visit date",
+        "value": "visitDate"
+       },
+       {
+        "label": "Area",
+        "value": "areaSqm"
+       }
+      ]
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "title": "client",
+       "sub": "address",
+       "meta": [
+        "service",
+        "address",
+        "visitDate",
+        "areaSqm"
+       ]
+      },
+      "primary": {
+       "label": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@path": "done"
+         },
+         "then": "Reopen",
+         "else": "Done"
+        }
+       },
+       "action": {
+        "event": {
+         "name": "toggle",
+         "context": {
+          "id": {
+           "@path": "id"
+          },
+          "v": {
+           "@path": "done"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "a11y": "Edit stop",
+        "action": {
+         "event": {
+          "name": "edit",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Duplicate",
+        "action": {
+         "event": {
+          "name": "dup",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "client": {
+            "@path": "client"
+           },
+           "service": {
+            "@path": "service"
+           },
+           "address": {
+            "@path": "address"
+           },
+           "visitDate": {
+            "@path": "visitDate"
+           },
+           "areaSqm": {
+            "@path": "areaSqm"
+           },
+           "done": {
+            "@path": "done"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Delete",
+        "danger": true,
+        "a11y": "Delete stop",
+        "action": {
+         "event": {
+          "name": "delete_row",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/stops"
+          }
+         }
+        },
+        "then": "Nothing here yet. Tap + Stop to add one.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/list"
+            }
+           }
+          },
+          "then": "No matches.",
+          "else": ""
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "tip",
+      "component": "Text",
+      "variant": "caption"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_count",
+       "st_done",
+       "st_week"
+      ]
+     },
+     {
+      "id": "st_count",
+      "component": "Stat",
+      "label": "Stops",
+      "value": {
+       "@path": "/view/s/count"
+      }
+     },
+     {
+      "id": "st_done",
+      "component": "Stat",
+      "label": "Done",
+      "value": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/s/done}/${/view/s/count}"
+       }
+      }
+     },
+     {
+      "id": "st_week",
+      "component": "Stat",
+      "label": "This week",
+      "value": {
+       "@path": "/view/s/week"
+      }
+     },
+     {
+      "id": "t_stats",
+      "component": "Column",
+      "children": [
+       "progress",
+       "trend",
+       "chart",
+       "heat",
+       "stats_note"
+      ]
+     },
+     {
+      "id": "progress",
+      "component": "Ring",
+      "value": {
+       "@path": "/view/s/done"
+      },
+      "max": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "/view/s/count"
+        },
+        "then": {
+         "@path": "/view/s/count"
+        },
+        "else": 1
+       }
+      },
+      "size": 92,
+      "label": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/s/done} of ${/view/s/count} Done"
+       }
+      }
+     },
+     {
+      "id": "yay",
+      "component": "Confetti",
+      "when": {
+       "@call": "and",
+       "args": {
+        "values": [
+         {
+          "@path": "/view/s/count"
+         },
+         {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@path": "/view/s/done"
+           },
+           "b": {
+            "@path": "/view/s/count"
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "trend",
+      "component": "Plot",
+      "variant": "columns",
+      "title": "Last 2 weeks",
+      "data": {
+       "@path": "/view/trend"
+      }
+     },
+     {
+      "id": "chart",
+      "component": "Plot",
+      "variant": "donut",
+      "title": "By Service",
+      "data": {
+       "@path": "/view/chart"
+      }
+     },
+     {
+      "id": "heat",
+      "component": "Heatmap",
+      "title": "Stops by day",
+      "data": {
+       "@path": "/stops"
+      },
+      "dateKey": "visitDate",
+      "weeks": 12
+     },
+     {
+      "id": "stats_note",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/s/count} stops"
+       }
+      }
+     },
+     {
+      "id": "t_board",
+      "component": "Column",
+      "children": [
+       "board"
+      ]
+     },
+     {
+      "id": "board",
+      "component": "Board",
+      "data": {
+       "@path": "/stops"
+      },
+      "columns": {
+       "@path": "/columns"
+      },
+      "field": "service",
+      "titleKey": "client",
+      "due": "visitDate",
+      "assignee": "address",
+      "open": {
+       "event": {
+        "name": "edit",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Stops board: hold a card and drag it to another column"
+      }
+     },
+     {
+      "id": "t_tbl",
+      "component": "Column",
+      "children": [
+       "tbl"
+      ]
+     },
+     {
+      "id": "tbl",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "title": "client",
+       "edit": true,
+       "meta": [
+        {
+         "field": "service",
+         "label": "Service"
+        },
+        {
+         "field": "address",
+         "label": "Address",
+         "editable": true
+        },
+        {
+         "field": "visitDate",
+         "label": "Visit date"
+        },
+        {
+         "field": "areaSqm",
+         "label": "Area",
+         "editable": "number",
+         "total": "sum"
+        },
+        {
+         "field": "done",
+         "label": "Done",
+         "editable": "check"
+        }
+       ]
+      },
+      "primary": {
+       "label": "Edit",
+       "a11y": "Edit stop",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "grid": {
+       "list": "/stops",
+       "add": {
+        "label": "Add stop",
+        "action": {
+         "event": {
+          "name": "row_add"
+         }
+        }
+       },
+       "remove": {
+        "label": "Remove",
+        "action": {
+         "event": {
+          "name": "delete_row",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "vega_c",
+      "component": "VegaChart",
+      "spec": {
+       "mark": "bar",
+       "encoding": {
+        "x": {
+         "field": "visitDate",
+         "type": "temporal"
+        },
+        "y": {
+         "field": "areaSqm",
+         "type": "quantitative",
+         "aggregate": "sum"
+        }
+       }
+      },
+      "data": {
+       "@path": "/stops"
+      },
+      "width": 360,
+      "height": 220
+     },
+     {
+      "id": "lock_row",
+      "component": "Row",
+      "visible": {
+       "@path": "/view/locked"
+      },
+      "children": [
+       "lock_btn"
+      ]
+     },
+     {
+      "id": "lock_btn",
+      "component": "Button",
+      "child": "lock_btn_t",
+      "action": {
+       "event": {
+        "name": "unlock"
+       }
+      }
+     },
+     {
+      "id": "lock_btn_t",
+      "component": "Text",
+      "text": "Unlock"
+     },
+     {
+      "id": "share_row",
+      "component": "Row",
+      "children": [
+       "sh_live",
+       "sh_file",
+       "sh_print",
+       "sh_pdf"
+      ]
+     },
+     {
+      "id": "sh_live",
+      "component": "Button",
+      "child": "sh_live_t",
+      "action": {
+       "event": {
+        "name": "live"
+       }
+      }
+     },
+     {
+      "id": "sh_live_t",
+      "component": "Text",
+      "text": "Share live"
+     },
+     {
+      "id": "sh_file",
+      "component": "Button",
+      "child": "sh_file_t",
+      "action": {
+       "event": {
+        "name": "send_file"
+       }
+      }
+     },
+     {
+      "id": "sh_file_t",
+      "component": "Text",
+      "text": "Send file"
+     },
+     {
+      "id": "sh_print",
+      "component": "Button",
+      "child": "sh_print_t",
+      "action": {
+       "event": {
+        "name": "print"
+       }
+      }
+     },
+     {
+      "id": "sh_print_t",
+      "component": "Text",
+      "text": "Print"
+     },
+     {
+      "id": "sh_pdf",
+      "component": "Button",
+      "child": "sh_pdf_t",
+      "action": {
+       "event": {
+        "name": "pdf"
+       }
+      }
+     },
+     {
+      "id": "sh_pdf_t",
+      "component": "Text",
+      "text": "PDF"
+     },
+     {
+      "id": "voice_add",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "voice_add_t",
+      "action": {
+       "event": {
+        "name": "speak_add"
+       }
+      }
+     },
+     {
+      "id": "voice_add_t",
+      "component": "Text",
+      "text": "Add by voice"
+     },
+     {
+      "id": "t_more",
+      "component": "Column",
+      "children": [
+       "share_row",
+       "voice_add"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_client",
+       "in_service",
+       "in_address",
+       "in_visitDate",
+       "in_areaSqm",
+       "in_done",
+       "f_remind",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## New stop"
+     },
+     {
+      "id": "in_client",
+      "component": "TextField",
+      "label": "Client",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/client"
+      },
+      "placeholder": "e.g. Maple Court 12",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/client"
+          }
+         }
+        },
+        "message": "Client is required"
+       }
+      ]
+     },
+     {
+      "id": "in_service",
+      "component": "ChoicePicker",
+      "label": "Service",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/service"
+      },
+      "options": [
+       {
+        "label": "Mowing",
+        "value": "Mowing"
+       },
+       {
+        "label": "Snow clearing",
+        "value": "Snow clearing"
+       }
+      ]
+     },
+     {
+      "id": "in_address",
+      "component": "TextField",
+      "label": "Address",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/address"
+      },
+      "placeholder": "e.g. 12 Maple Court"
+     },
+     {
+      "id": "in_visitDate",
+      "component": "DateTimeInput",
+      "label": "Visit date",
+      "enableDate": true,
+      "quick": false,
+      "value": {
+       "@path": "/draft/visitDate"
+      }
+     },
+     {
+      "id": "in_areaSqm",
+      "component": "TextField",
+      "label": "Area (m²)",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/areaSqm"
+      }
+     },
+     {
+      "id": "in_done",
+      "component": "CheckBox",
+      "label": "Done",
+      "value": {
+       "@path": "/draft/done"
+      }
+     },
+     {
+      "id": "f_remind",
+      "component": "CheckBox",
+      "label": "Remind me on the Visit date",
+      "value": {
+       "@path": "/draft/remind"
+      }
+     },
+     {
+      "id": "f_cal",
+      "component": "Button",
+      "child": "f_cal_t",
+      "action": {
+       "event": {
+        "name": "calendar",
+        "context": {
+         "title": {
+          "@path": "/draft/client"
+         },
+         "at": {
+          "@path": "/draft/visitDate"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "f_cal_t",
+      "component": "Text",
+      "text": "Add to calendar"
+     },
+     {
+      "id": "f_hist_h",
+      "component": "Text",
+      "text": "### History"
+     },
+     {
+      "id": "f_hist",
+      "component": "List",
+      "children": {
+       "componentId": "h_row",
+       "path": "/view/history"
+      }
+     },
+     {
+      "id": "h_row",
+      "component": "Text",
+      "variant": "caption",
+      "text": "${why}"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "variant": "primary",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "variant": "borderless",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "text": "Cancel",
+      "component": "Text"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_client",
+       "in_service",
+       "in_address",
+       "in_visitDate",
+       "in_areaSqm",
+       "in_done",
+       "f_remind",
+       "f_cal",
+       "f_hist_h",
+       "f_hist",
+       "save",
+       "del",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Edit stop"
+     },
+     {
+      "id": "in_client",
+      "component": "TextField",
+      "label": "Client",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/client"
+      },
+      "placeholder": "e.g. Maple Court 12",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/client"
+          }
+         }
+        },
+        "message": "Client is required"
+       }
+      ]
+     },
+     {
+      "id": "in_service",
+      "component": "ChoicePicker",
+      "label": "Service",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/service"
+      },
+      "options": [
+       {
+        "label": "Mowing",
+        "value": "Mowing"
+       },
+       {
+        "label": "Snow clearing",
+        "value": "Snow clearing"
+       }
+      ]
+     },
+     {
+      "id": "in_address",
+      "component": "TextField",
+      "label": "Address",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/address"
+      },
+      "placeholder": "e.g. 12 Maple Court"
+     },
+     {
+      "id": "in_visitDate",
+      "component": "DateTimeInput",
+      "label": "Visit date",
+      "enableDate": true,
+      "quick": false,
+      "value": {
+       "@path": "/draft/visitDate"
+      }
+     },
+     {
+      "id": "in_areaSqm",
+      "component": "TextField",
+      "label": "Area (m²)",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/areaSqm"
+      }
+     },
+     {
+      "id": "in_done",
+      "component": "CheckBox",
+      "label": "Done",
+      "value": {
+       "@path": "/draft/done"
+      }
+     },
+     {
+      "id": "f_remind",
+      "component": "CheckBox",
+      "label": "Remind me on the Visit date",
+      "value": {
+       "@path": "/draft/remind"
+      }
+     },
+     {
+      "id": "f_cal",
+      "component": "Button",
+      "child": "f_cal_t",
+      "action": {
+       "event": {
+        "name": "calendar",
+        "context": {
+         "title": {
+          "@path": "/draft/client"
+         },
+         "at": {
+          "@path": "/draft/visitDate"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "f_cal_t",
+      "component": "Text",
+      "text": "Add to calendar"
+     },
+     {
+      "id": "f_hist_h",
+      "component": "Text",
+      "text": "### History"
+     },
+     {
+      "id": "f_hist",
+      "component": "List",
+      "children": {
+       "componentId": "h_row",
+       "path": "/view/history"
+      }
+     },
+     {
+      "id": "h_row",
+      "component": "Text",
+      "variant": "caption",
+      "text": "${why}"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "variant": "primary",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "remove"
+       }
+      }
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": "Delete stop"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "variant": "borderless",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "text": "Cancel",
+      "component": "Text"
+     }
+    ]
+   }
+  }
+ ]
+}

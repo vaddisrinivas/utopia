@@ -48,7 +48,7 @@ export async function runHeadless(id: string, action: string, event: Record<stri
     ask: smallAI() ? (p) => {
       const over = checkBudget(id, "ask");
       if (over) throw new Error(`${pkg.name} ${over}`);
-      return ask(smallAI(p.length)!, p);
+      return ask(smallAI(p.length)!, p, id);
     } : undefined,
     linked: () => open(id).linked(),
     native: async (kind, args) => {

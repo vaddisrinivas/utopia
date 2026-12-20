@@ -79,18 +79,17 @@ describe("Home page on GridLayout", () => {
 describe("New widget (a JSON system app)", () => {
   it("catalog widget: review it, allow what it reads, save, and it is on Home's page", async () => {
     render(<SysApp id="widgetnew" />);
-    await act(async () => fireEvent.click(await screen.findByRole("button", { name: "From the catalog" })));
-    await act(async () => fireEvent.click((await screen.findAllByRole("button", { name: /^Review / }))[0]));
+    await act(async () => fireEvent.click(await screen.findByRole("button", { name: "Water +1" }))); // an example chip builds its widget with no model
     const allow = await screen.findAllByRole("button", { name: /^Allow reading/ });
     expect(allow.length).toBeGreaterThan(0);
-    expect(screen.getByRole("button", { name: "Save and add" }).getAttribute("aria-disabled")).toBe("true"); // nothing is saved before the person allowed what it reads
+    expect(screen.getByRole("button", { name: "Add to Home" }).getAttribute("aria-disabled")).toBe("true"); // nothing is saved before the person allowed what it reads
     for (const b of allow) await act(async () => fireEvent.click(b));
-    await act(async () => fireEvent.click(await screen.findByRole("button", { name: "Save and add" })));
+    await act(async () => fireEvent.click(await screen.findByRole("button", { name: "Add to Home" })));
     await waitFor(() => expect(blocks().some((b) => b.type === "widget" && b.app === "yours")).toBe(true));
   });
   it("build it by hand: Preview waits for a title, an app and what to read", async () => {
     render(<SysApp id="widgetnew" />);
-    await act(async () => fireEvent.click(await screen.findByRole("button", { name: "Build it" })));
+    await act(async () => fireEvent.click(await screen.findByRole("button", { name: "Build it by hand" })));
     expect((await screen.findByRole("button", { name: "Preview" })).getAttribute("aria-disabled")).toBe("true");
     await act(async () => fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Cash" } }));
     await act(async () => fireEvent.change(screen.getByLabelText("App id"), { target: { value: "money" } }));

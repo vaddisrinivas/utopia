@@ -11,6 +11,7 @@ import { frameCmds, gesture, toneUri, type GameDef } from "../../packages/blocks
 import { Scene, useSizes } from "./SkiaDraw";
 import { at, type Point } from "./draw";
 import { theme } from "./theme";
+import { cueOps } from "./game";
 
 const c = theme.color;
 type EndInfo = { score: number; outcome: "won" | "lost"; level: number; time: number };
@@ -50,6 +51,7 @@ export default function GameView({ game, w, label, still, hosts, level, autoplay
 
   const sound = (name: string) => {
     const s = game.sounds?.[name] as { hz?: number; uri?: string } | undefined;
+    for (const op of cueOps(s)) void import("../../packages/native/device").then((m) => m.native(op.native, op.args), () => undefined); // a buzz or a spoken line the sound carries; failing is silent
     try {
       const p = players.current.get(name);
       if (p) { void p.seekTo(0); p.play(); return; }

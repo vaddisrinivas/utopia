@@ -20,6 +20,7 @@ newer data kept: 2
     Tabs#tabs tabs=["Chats","Calls","Party","Car","People"]
       tab 0:
         Column#t_chats
+          Text#ch_h text="Talk to your people: pick a chat, or add a friend to start one." variant="caption"
           List#ch_l item={"view":"ch_r"}
             rows /rooms ×3
               Row#ch_r align="center"
@@ -29,6 +30,8 @@ newer data kept: 2
               … 2 more rows #961b7116df
           Button#ch_n action=open_room{"id":"g1"} variant="primary"
             Text#ch_n_t text="Open the family chat"
+          Button#ch_new action=pick_friend{}
+            Text#ch_new_t text="New chat"
       tab 1:
         Column#t_calls
           Text#cl_h text="Calls" variant="h3"
@@ -37,6 +40,7 @@ newer data kept: 2
               Text#cl_v_t text="Voice call"
             Button#cl_vid action=call_start{"kind":"video"}
               Text#cl_vid_t text="Video call"
+          Text#cl_e text="No calls yet. Calls you make or take land here; start one above." variant="caption" visible=false
           List#cl_l item={"view":"cl_r"}
             rows /calls ×1
               Row#cl_r align="center"
@@ -45,26 +49,32 @@ newer data kept: 2
                 Badge#cl_s text="ended" tone="good"
       tab 2:
         Column#t_party
-          Text#w_h text="Movie night: Short films" variant="h3"
-          Video#w_v url="data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28…#fa93a81fc6
-          Text#w_s text="Ana is hosting · 0s · paused" variant="caption"
-          Row#w_c align="center"
-            Button#w_pp action=party_toggle{} variant="primary"
-              Text#w_pp_t text="Play / Pause"
-            Button#w_b action=party_seek{"by":-10}
-              Text#w_b_t text="-10s"
-            Button#w_f10 action=party_seek{"by":10}
-              Text#w_f10_t text="+10s"
-            Button#w_dim action=party_dim{}
-              Text#w_dim_t text="Cinema light"
-          Text#w_q text="Up next" variant="caption"
-          Carousel#w_qs data=[{"caption":"42 min","id":"q1","image":"","name":"Shor…#455d893453 titleKey="name" captionKey="caption" imageKey="image" action=party_load{}
-          TextField#w_f label="Find in the queue" variant="shortText" value="" action=party_find{}
-          Text#w_m text="[]" variant="caption" visible=false
+          Text#w_e text="Watch together: one person hosts a video and everyone…#b271550d75 variant="caption" visible=false
+          Column#w_live visible=true
+            Text#w_h text="Movie night: Short films" variant="h3"
+            Video#w_v url="data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28…#fa93a81fc6
+            Text#w_s text="Ana is hosting · 0s · paused" variant="caption"
+            Row#w_c align="center"
+              Button#w_pp action=party_toggle{} variant="primary"
+                Text#w_pp_t text="Play / Pause"
+              Button#w_b action=party_seek{"by":-10}
+                Text#w_b_t text="-10s"
+              Button#w_f10 action=party_seek{"by":10}
+                Text#w_f10_t text="+10s"
+              Button#w_dim action=party_dim{}
+                Text#w_dim_t text="Cinema light"
+          Button#w_inv action=copy_invite{} variant="primary" visible=false
+            Text#w_inv_t text="Copy an invite"
+          Column#w_queue visible=true
+            Text#w_q text="Up next" variant="caption"
+            Carousel#w_qs data=[{"caption":"42 min","id":"q1","image":"","name":"Shor…#455d893453 titleKey="name" captionKey="caption" imageKey="image" action=party_load{}
+            TextField#w_f label="Find in the queue" variant="shortText" value="" action=party_find{}
+            Text#w_m text="[]" variant="caption" visible=false
       tab 3:
         Column#t_car
+          Text#cr_e text="Car mode reads your latest message aloud and takes a …#2fa117d20e variant="caption" visible=true
           Text#cr_h text="Car mode" variant="h3"
-          Text#cr_l text="Latest: Ana: Watch the game tonight together?" variant="h3"
+          Text#cr_l text="Latest: Ana: Watch the game tonight together?" variant="h3" visible=true
           Button#cr_r action=car_read{} variant="primary" size="large"
             Text#cr_r_t text="Read aloud"
           Button#cr_v action=car_reply{} size="large"
@@ -86,7 +96,7 @@ newer data kept: 2
           Row#pp_b align="center"
             Button#pp_me action=presence{}
               Text#pp_me_t text="Update my status"
-            Button#pp_inv action=pick_friend{}
+            Button#pp_inv action=pick_friend{} variant="primary"
               Text#pp_inv_t text="Add a friend"
             Modal#pp_mod
               trigger:
@@ -135,22 +145,36 @@ newer data kept: 2
                 Text#m_pl_t text="Play"
               Button#m_sh action=share_media{"uri":""}
                 Text#m_sh_t text="Share"
-        … 3 more rows #46a926ebff
+              Button#m_un action=unsend{"id":"m1"} visible=false
+                Text#m_un_t text="Unsend"
+              Button#m_ed action=edit_msg{"id":"m1"} visible=false
+                Text#m_ed_t text="Edit to draft"
+        … 3 more rows #70639a94e2
     Row#cmp align="center"
       TextField#c_f label="Message" variant="shortText" value="" weight=1 action=send{}
       Button#c_send action=send{} variant="primary"
         Text#c_send_t text="Send"
     Row#tools align="center"
       Button#t_mic action=voice_toggle{} variant="borderless" @accessibility={"label":"Voice note"}
-        Icon#t_mic_i name="microphone"
+        Row#t_mic_r align="center"
+          Icon#t_mic_i name="microphone"
+          Text#t_mic_l text="Voice note" variant="caption"
       Button#t_dict action=dictate_draft{} variant="borderless" @accessibility={"label":"Dictate"}
-        Icon#t_dict_i name="account-voice"
+        Row#t_dict_r align="center"
+          Icon#t_dict_i name="account-voice"
+          Text#t_dict_l text="Dictate" variant="caption"
       Button#t_file action=attach_file{} variant="borderless" @accessibility={"label":"Attach a file"}
-        Icon#t_file_i name="paperclip"
+        Row#t_file_r align="center"
+          Icon#t_file_i name="paperclip"
+          Text#t_file_l text="File" variant="caption"
       Button#t_vid action=attach_video{} variant="borderless" @accessibility={"label":"Attach a video"}
-        Icon#t_vid_i name="video-outline"
+        Row#t_vid_r align="center"
+          Icon#t_vid_i name="video-outline"
+          Text#t_vid_l text="Video" variant="caption"
       Button#t_loc action=share_location{} variant="borderless" @accessibility={"label":"Share location"}
-        Icon#t_loc_i name="map-marker"
+        Row#t_loc_r align="center"
+          Icon#t_loc_i name="map-marker"
+          Text#t_loc_l text="Location" variant="caption"
 
 ## screen call
   Column#root
@@ -231,6 +255,8 @@ dial button={} native=[["call","+15550100"]]
 dictate_draft button={} native=[["dictate",null]]
   /ui/draft = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
+edit_msg button={"id":"m1"}
+  headless ok "Done" #67e19d7b69
 noop button={}
   headless ok "Done" #67e19d7b69
 on_game_ended args={}
@@ -310,6 +336,14 @@ toggle_cam button={}
 toggle_mute button={}
   /ui/mute = true
   headless ok "Done" #f031b8b99f
+unsend button={"id":"m1"}
+  /messages/0/kind = "deleted"
+  /messages/0/text = "Message unsent"
+  /messages/0/up = 0
+  /view/msgs/0/kind = "deleted"
+  /view/msgs/0/text = "Message unsent"
+  /view/msgs/0/up = 0
+  headless ok "Done" #67e19d7b69
 voice_toggle button={} native=[["record",null]]
   /people = [{"battery":62,"device":"Pixel 9","id":"p1","name":"An…#2a8b0607bc
   /ui/me = "Guest 56"
@@ -317,13 +351,14 @@ voice_toggle button={} native=[["record",null]]
   /ui/recording = true
   /view/online = 2
 
-## expressions ×50
+## expressions ×56
 {"@call":"add","args":{"a":{"@path":"/$event/n"},"b":1}} → 1
 {"@call":"and","args":{"values":[{"@call":…#7b9e0bbbc0 → false
 {"@call":"concat","args":{"values":["Guest…#ba34cc9030 → "Guest 27"
 {"@call":"concat","args":{"values":[{"@pat…#904f7dee9a → "Ana is hosting · 0s · paused"
 {"@call":"concat","args":{"values":[{"@pat…#3b2d31d63b → " · "
 {"@call":"count","args":{"list":{"@path":"…#7ea422db1f → 1
+{"@call":"eq","args":{"a":{"@path":"from"}…#8c78010388 → false
 {"@call":"eq","args":{"a":{"@path":"kind"},"b":"media"}} → false
 {"@call":"eq","args":{"a":{"@path":"kind"},"b":"video"}} → false
 {"@call":"eq","args":{"a":{"@path":"kind"},"b":"voice"}} → false
@@ -350,8 +385,11 @@ voice_toggle button={} native=[["record",null]]
 {"@call":"if","args":{"condition":{"@call"…#a06fa43602 → 0
 {"@call":"if","args":{"condition":{"@call"…#c89c63c447 → 0
 {"@call":"if","args":{"condition":{"@call"…#c00ce05abe → "This device"
+{"@call":"isEmpty","args":{"value":{"@path":"/calls"}}} → false
+{"@call":"isEmpty","args":{"value":{"@path":"/queue"}}} → false
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/me"}}} → true
 {"@call":"not","args":{"value":{"@call":"i…#6338e7dde8 → false
+{"@call":"not","args":{"value":{"@call":"i…#7080f55b77 → true
 {"@call":"not","args":{"value":{"@call":"i…#7a5997f259 → false
 {"@call":"not","args":{"value":{"@call":"i…#e7073a8b6d → false
 {"@call":"not","args":{"value":{"@call":"i…#8150d4d347 → false
@@ -361,6 +399,8 @@ voice_toggle button={} native=[["record",null]]
 {"@call":"not","args":{"value":{"@call":"i…#736fb182a2 → false
 {"@call":"not","args":{"value":{"@call":"i…#1b0a5625fa → true
 {"@call":"not","args":{"value":{"@call":"i…#4681020923 → false
+{"@call":"not","args":{"value":{"@call":"i…#8293cd9fe8 → true
+{"@call":"not","args":{"value":{"@call":"i…#4d39bc4f0b → true
 {"@call":"not","args":{"value":{"@call":"i…#1798bf7244 → false
 {"@call":"not","args":{"value":{"@call":"i…#bd2e7a31cd → false
 {"@call":"not","args":{"value":{"@path":"/…#cd7ea805b2 → true

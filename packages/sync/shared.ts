@@ -9,6 +9,8 @@ import { can, left, type Members, type Role } from "./session";
 import * as crdt from "./crdt";
 import { newCode, open, seal, space, syncCrdt, wholeIo, type Wrap } from "./sync";
 import { netFetch } from "../net/fetch";
+import type { z } from "zod";
+import type { recordRoles } from "../../contracts/schemas";
 const fetch = netFetch("sync", { gate: "relays" });
 
 /**
@@ -24,7 +26,7 @@ export type Share = { relay: string; code: string; app: string; role: Role; me: 
 /** Devices asking the owner to add them (with the name they go by), or saying (signed) that they left. */
 export type Asks = Record<string, { key: string; leave?: string; name?: string; inv?: string }>;
 type Lib = { order?: string[]; apps?: Record<string, unknown>; data?: Record<string, unknown>; signers?: Record<string, string> };
-export type Slice = Lib & { members?: Members; roster?: string; closed?: true; next?: Record<string, string>; asks?: Asks; conflicts?: crdt.Conflict[] }; // `conflicts`: clashes this round found, for the library to keep (ADR 0022)
+export type Slice = Lib & { members?: Members; roster?: string; closed?: true; next?: Record<string, string>; asks?: Asks; /** requests recipients made on the owner's records (K18, WR6): read from the same inbox as asks, handed to the owner's Requests list */ requests?: Record<string, unknown>; conflicts?: crdt.Conflict[]; /** per-record roles for this app's rows (ADR 0088), checked on this device's push */ rules?: RecordRoles[] }; // `conflicts`: clashes this round found, for the library to keep (ADR 0022)
 type Seen = Parameters<typeof syncCrdt>[3];
 
 /** The share closed, or you were removed (the code rotated without you). */
@@ -51,10 +53,12 @@ export function within<T extends Lib>(s: T, id: string, part: Slice): T {
 }
 
 const memberId = () => bytesToHex(randomBytes(8));
-/** Start sharing an app: you own the new space. */
+/** Where a share lives when nobody typed a relay: the public Nostr relays (sealed ciphertext only, ADR 0003). Typing a relay URL still wins. */
+export const DEFAULT_RELAY = "nostr";
+/** Start sharing an app: you own the new space. A blank relay means DEFAULT_RELAY, so sharing needs no setup. */
 export function newShare(relay: string, app: string): Share {
   const k = keygen();
-  return { relay: relay.trim(), code: newCode(), app, role: "owner", me: memberId(), key: k.secret, owner: k.key };
+  return { relay: relay.trim() || DEFAULT_RELAY, code: newCode(), app, role: "owner", me: memberId(), key: k.secret, owner: k.key };
 }
 /** The session a share is: the owner and the code it lives on (a new code, after someone is removed, is a new session, so old passes stop). */
 export const sessionId = (c: Pick<Share, "owner" | "code">) => `${c.owner}.${c.code}`;
@@ -123,7 +127,7 @@ const pull = async (relay: string, s: Space) => {
   return { rev: got.rev, t: got.blob ? open(s.key, got.blob, s.id, got.rev) : undefined };
 };
 /** What a store holds, with the vetted roster: the slice. */
-const slicing = (store: ReturnType<typeof crdt.load>, b?: Slice) => ({ ...(crdt.snapshot(store) as Slice), conflicts: crdt.open(store), ...(b?.members && { members: b.members }), ...(b?.roster && { roster: b.roster }) }) as Slice;
+const slicing = (store: ReturnType<typeof crdt.load>, b?: Slice, more: crdt.Conflict[] = []) => ({ ...(crdt.snapshot(store) as Slice), conflicts: [...crdt.open(store), ...more], ...(b?.members && { members: b.members }), ...(b?.roster && { roster: b.roster }) }) as Slice;
 
 /**
  * One round for a shared app: pull, merge with this device's slice, push. Owners and editors push; anyone else only pulls and, until
@@ -133,7 +137,8 @@ const slicing = (store: ReturnType<typeof crdt.load>, b?: Slice) => ({ ...(crdt.
  */
 export async function syncShare(c: Share, base: Slice, mine: Slice, s = space(c.code), seen?: Seen, leave = false): Promise<Slice> {
   try {
-    const role = roleOf(base, c), store = crdt.seed(lib(base));
+    const role = roleOf(base, c), store = crdt.seed(lib(base)), held = enforce(c, base, mine);
+    mine = held.mine;
     let got: ReturnType<typeof vet>, out = { members: base.members, roster: base.roster } as Slice; // what the roster says now: the vetted push's, or the one we had
     const round = async (members: Members | undefined, roster: string | undefined) => {
       out = { members, roster };
@@ -146,14 +151,14 @@ export async function syncShare(c: Share, base: Slice, mine: Slice, s = space(c.
       await syncCrdt(c.relay, s, store, seen, wrap);
     };
     if (role === "owner") {
-      const asks = await asked(c, s), members: Members = { ...(mine.members ?? base.members), [c.me]: { role: "owner", key: c.owner, ...(c.name && { name: c.name }) } };
+      const box = await inboxOf(c, s), asks = (box.asks ?? {}) as Asks, members: Members = { ...(mine.members ?? base.members), [c.me]: { role: "owner", key: c.owner, ...(c.name && { name: c.name }) } };
       for (const [k, a] of Object.entries(asks)) if (holds(members[k]?.key, a.leave, `leave:${k}`)) delete members[k];
       await round(members, sig(c.key, rosterOf(members)));
-      return { ...slicing(store, out), members, roster: sig(c.key, rosterOf(members)), asks: pick(asks, (k) => !Object.hasOwn(members, k) && !asks[k].leave) };
+      return { ...slicing(store, out, held.conflicts), members, roster: sig(c.key, rosterOf(members)), asks: pick(asks, (k) => !Object.hasOwn(members, k) && !asks[k].leave), ...(box.requests && { requests: box.requests }) };
     }
     if (role && can(role, "write")) { // leaving too: an editor hands in the last edits before asking out, so nothing made here is left only on one device
       await round(base.members, base.roster);
-      if (!leave) return slicing(store, out);
+      if (!leave) return slicing(store, out, held.conflicts);
     }
     const pulled = await pull(c.relay, s), v = pulled.t === undefined ? undefined : vet(c, s, pulled.t, pulled.rev);
     if (v) crdt.take(store, content(v));
@@ -169,17 +174,24 @@ export async function syncShare(c: Share, base: Slice, mine: Slice, s = space(c.
 /** What a vetted push brings: its content, or (an older Utopia's push) its snapshot fields. */
 const content = (b: Slice & { crdt?: unknown }) => (b.crdt ? { crdt: b.crdt } : lib(b));
 const lib = (s: Slice): Lib => ({ order: s.order, apps: s.apps, data: s.data, signers: s.signers });
-/** The asks in the owner's inbox. */
-async function asked(c: Share, s: Space) {
+/** What is in the owner's inbox: asks to join and requests for changes. */
+async function inboxOf(c: Share, s: Space) {
   const store = crdt.load(), { t } = await pull(c.relay, inbox(s));
   if (t) crdt.take(store, t);
-  return ((crdt.snapshot(store) as Slice).asks ?? {}) as Asks;
+  return crdt.snapshot(store) as Slice;
 }
 /** Puts this device's ask in the owner's inbox: the other devices' asks there are kept (cells merge). */
 async function postAsk(c: Share, s: Space, ask: Asks[string]) {
   const store = crdt.load();
   crdt.edit(store, { asks: {} }, { asks: { [c.me]: ask } }); // (an empty base would only fill gaps)
   await syncCrdt(wholeIo(c.relay, inbox(s).id), inbox(s), store); // the owner reads it as one blob (asked)
+}
+
+/** A recipient's request for a change, posted to the owner's inbox on the share's own relay (no new server); the owner's next round returns it in `Slice.requests`. The same id twice is one request. */
+export async function sendRequest(c: Share, req: { id: string }, s = space(c.code)) {
+  const store = crdt.load();
+  crdt.edit(store, { requests: {} }, { requests: { [req.id]: req } });
+  await syncCrdt(wholeIo(c.relay, inbox(s).id), inbox(s), store);
 }
 
 /** Overwrites a space with a signed {closed: true}: nothing more reaches it, and every device still on it is told. `next` moves the members who stay to a new code. */
@@ -202,4 +214,44 @@ export async function rotate(c: Share, part: Slice, without: string[]): Promise<
   const { asks: _, ...base } = await syncShare(share, {}, { ...part, members });
   await close(c, undefined, { code: share.code, members });
   return { share, base };
+}
+
+// ---- per-record roles (ADR 0088, contract data.record-roles): checked when a change merges in.
+export type RecordRoles = z.infer<typeof recordRoles>;
+type Rows = Record<string, Record<string, unknown>>;
+/** The role one member has on one row: the rule's owner is always owner; unlisted members get the rule's default (none = may not edit). */
+export const rowRole = (r: RecordRoles, key: string): Role | "none" => (key === r.owner ? "owner" : (r.roles[key] ?? r.default ?? "editor"));
+/** Whether `key` may edit (`delete`: remove) the row: editors edit, only owners delete. */
+export const rowCan = (r: RecordRoles, key: string, act: "edit" | "delete") => { const x = rowRole(r, key); return act === "delete" ? x === "owner" : x === "owner" || x === "editor"; };
+/**
+ * `after` (one app's tables, `{table: {rowId: value}}`) as signed by `by`, with every change a row's roles refuse put back to `before`.
+ * Each refusal is returned as a conflict (the refused version is `other`, a refused delete is `gone`), so it is kept, never dropped.
+ */
+export function guardRows(before: Rows, after: Rows, rules: RecordRoles[], by: string, at = Date.now()): { rows: Rows; conflicts: crdt.Conflict[] } {
+  const rows: Rows = Object.fromEntries(Object.entries(after).map(([t, v]) => [t, { ...v }])), conflicts: crdt.Conflict[] = [];
+  for (const r of rules) {
+    const was = before[r.table]?.[r.row], now = after[r.table]?.[r.row];
+    if (JSON.stringify(was) === JSON.stringify(now)) continue;
+    const gone = now === undefined;
+    if (rowCan(r, by, gone ? "delete" : "edit")) continue;
+    if (was === undefined) delete (rows[r.table] ??= {})[r.row]; else (rows[r.table] ??= {})[r.row] = was;
+    conflicts.push({ app: r.app, path: `${r.table}/${r.row}`, other: (gone ? null : now) as crdt.Conflict["other"], at, by, ...(gone && { gone: true }), keep: (was ?? null) as crdt.Conflict["other"], keepGone: was === undefined });
+  }
+  return { rows, conflicts };
+}
+
+/** One app's rows as `{table: {rowId: value}}`: a list of `{id}` objects becomes a map, anything else is left out (no per-row rules apply). */
+const rowsOf = (d: unknown): Rows => Object.fromEntries(Object.entries((d ?? {}) as Record<string, unknown>).flatMap(([t, v]) => Array.isArray(v) && v.every((x) => x && typeof x === "object" && "id" in x) ? [[t, Object.fromEntries(v.map((x) => [String((x as { id: unknown }).id), x]))]] : []));
+/** Puts the guarded rows back into the app's data: lists keep their shape, order and any rows the rules did not touch. */
+const rowsBack = (d: Record<string, unknown>, rows: Rows, was: Rows) => Object.fromEntries(Object.entries(d).map(([t, v]) => {
+  if (!rows[t] || !Array.isArray(v)) return [t, v];
+  const have = new Set((v as { id: unknown }[]).map((x) => String(x.id))), keep = (v as { id: unknown }[]).map((x) => rows[t][String(x.id)] ?? x).filter((x) => rows[t][String((x as { id: unknown }).id)] !== undefined);
+  return [t, [...keep, ...Object.keys(rows[t]).filter((k) => !have.has(k) && was[t]?.[k] !== undefined).map((k) => rows[t][k])]];
+}));
+/** What this device pushes, with each change the app's per-record roles refuse put back (the refusal comes back as a conflict, never dropped). */
+function enforce(c: Share, base: Slice, mine: Slice): { mine: Slice; conflicts: crdt.Conflict[] } {
+  const rules = (mine.rules ?? base.rules)?.filter((r) => r.app === c.app), d = mine.data?.[c.app];
+  if (!rules?.length || !d || typeof d !== "object") return { mine, conflicts: [] };
+  const was = rowsOf(base.data?.[c.app]), { rows, conflicts } = guardRows(was, rowsOf(d), rules, c.me);
+  return { mine: { ...mine, data: { ...mine.data, [c.app]: rowsBack(d as Record<string, unknown>, rows, was) } }, conflicts };
 }

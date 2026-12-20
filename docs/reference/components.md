@@ -28,9 +28,9 @@ Apps draw screens from these components only. The catalog id is `https://utopia.
 | `Button` | Runs an action when tapped. `variant`: `primary`, `borderless`, or `danger` (red, for Remove and the like); it can be bound, e.g. primary when chosen. |
 | `TextField` | Text input; variants shortText, longText, number, obscured, email, phone, url, code. `suggest` (a bound list of strings, or of rows with `suggestKey`; `suggestMax`, default 6) offers matching values as you type, a combobox with a listbox: arrows move, Enter or a tap takes one, Escape closes; with rows it offers the values the app has already used. `quickAdd` (a path) makes Enter write the typed line as fields to that path first ("milk tomorrow 5pm #shop !high" gives title, due, time, tags, priority; `quickFields` limits it to the names the list has), then `onSubmit` runs. |
 | `CheckBox` | Yes/no input. `variant: "switch"` draws a switch; with an `action` it runs that instead of writing `value`. |
-| `ChoicePicker` | Pick one or several options, as chips or checkboxes; `direction: "horizontal"` puts the chips on one line that swipes on a phone and wraps where there is room. Sort and filter bars are ChoicePickers bound to data: `options` `[{label, value}]`, `value` a path; a computed value then reads it (`sort` with `by` the picked key, `filter` with `where`). |
+| `ChoicePicker` | Pick one or several options, as chips or checkboxes; `displayStyle: "menu"` is one compact dropdown row for a long list (the pick shows on it, the options open under it); `direction: "horizontal"` puts the chips on one line that swipes on a phone and wraps where there is room. Sort and filter bars are ChoicePickers bound to data: `options` `[{label, value}]`, `value` a path; a computed value then reads it (`sort` with `by` the picked key, `filter` with `where`). |
 | `Slider` | A number between min and max. |
-| `DateTimeInput` | Date and/or time. |
+| `DateTimeInput` | Date and/or time. Quick chips (Today, Tomorrow, Next week) show only when `quick` is true. |
 
 From `apps/tip-and-split.utopia.json`, a text field bound to data:
 
@@ -103,6 +103,8 @@ From `apps/tip-and-split.utopia.json`, a Stat:
 | `Badge` | A small pill with a tone and icon. |
 | `Ring` | A progress ring. |
 | `RichText` | A Markdown text field with a formatting toolbar (bold, italic, headings, checklist, lists, quote, code, link, [[note link]]); `mode: view` reads it with tickable boxes and tappable [[links]] (link, linkAction, changeAction, imageAction). |
+| `Waveform` | Bars from `peaks` (a bound list of 0..1 numbers) with a selected range: `start` and `end` (bound numbers, 0..`max`, default 1) move by dragging or tapping (the nearer end follows). `onChange` runs after a write. |
+| `Pad` | A square pad: drag the dot to set `x` and `y` (bound numbers, `min`..`max`, default -1..1; `yMin` and `yMax` if y has its own range; y grows up). `size` sets the side (default 220). `onChange` runs after a write. |
 | `Sketch` | Draw with a finger, pen or mouse; kept as text in `value`, with colours, undo and clear (`readOnly` shows it). |
 | `Svg` | SVG markup with `{{name}}` filled from `values` (bound); scripts, event handlers and links outside the app's `hosts` are removed. Size with `width`, `height`. |
 | `Skia` | Drawing as data with Skia: `draw` is a list of commands (`rect`, `circle`, `oval`, `line`, `path`, `text`, `image`, `group` with a `transform`, `shader` with SkSL `src` and `uniforms`), fills may be gradients; `onTap` and `onDrag` actions get `x` and `y`. Focusable, so TV arrow keys reach it. The web loads Skia's wasm on first use. |

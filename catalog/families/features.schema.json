@@ -27,7 +27,14 @@
         "home",
         "learning",
         "work",
-        "fun"
+        "fun",
+        "studio",
+        "rooms",
+        "shop",
+        "care",
+        "field",
+        "world",
+        "agents"
       ],
       "description": "A family id from packages/device/families.ts."
     },

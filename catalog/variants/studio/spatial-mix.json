@@ -1,0 +1,81 @@
+{
+ "family": "studio",
+ "id": "spatial-mix",
+ "name": "Spatial Mix",
+ "icon": "microphone",
+ "color": "#7c5cff",
+ "category": "Fun",
+ "desc": "Place each sound in 3D space around the listener.",
+ "item": "source",
+ "items": "sources",
+ "tip": "Tap a take to edit it.",
+ "fields": [
+  {
+   "key": "title",
+   "label": "Source",
+   "type": "text"
+  },
+  {
+   "key": "azimuth",
+   "label": "Azimuth",
+   "type": "number",
+   "min": -180,
+   "max": 180,
+   "unit": "deg",
+   "as": "pad",
+   "with": "elevation"
+  },
+  {
+   "key": "elevation",
+   "label": "Elevation",
+   "type": "number",
+   "min": -90,
+   "max": 90,
+   "unit": "deg",
+   "as": "skip"
+  },
+  {
+   "key": "distance",
+   "label": "Distance",
+   "type": "number",
+   "min": 0,
+   "max": 50,
+   "unit": "m"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "title": "Narrator",
+   "azimuth": 0,
+   "elevation": 0,
+   "distance": 1,
+   "notes": ""
+  },
+  {
+   "title": "Rain",
+   "azimuth": 120,
+   "elevation": 45,
+   "distance": 8,
+   "notes": ""
+  },
+  {
+   "title": "Footsteps",
+   "azimuth": -90,
+   "elevation": 0,
+   "distance": 3,
+   "notes": ""
+  }
+ ],
+ "with": [
+  "files"
+ ],
+ "replaces": [],
+ "omit": [
+  "dictate"
+ ]
+}

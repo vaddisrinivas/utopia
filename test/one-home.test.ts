@@ -17,6 +17,9 @@ const SHELL: Record<string, "opens a page" | "device-wide" | "workflow rule"> = 
   "sys.privacy.copyEgress": "device-wide",
   "sys.privacy.copyAudit": "device-wide",
   "sys.privacy.forgetAll": "device-wide",
+  "sys.privacy.metricsToggle": "device-wide",
+  "sys.privacy.copyMetrics": "device-wide",
+  "sys.privacy.clearMetrics": "device-wide",
   "sys.privacy.copyShares": "device-wide",
   "sys.privacy.exportMine": "device-wide",
   "sys.privacy.deleteMine": "device-wide",
@@ -39,7 +42,7 @@ describe("one home per setting", () => {
   });
   it("no shell screen has a switch for what the page owns", () => {
     for (const id of ["privacy", "flows"]) {
-      const text = readFileSync(`apps/system/${id}.utopia.json`, "utf8");
+      const text = readFileSync(`apps/system/${id}.utopia.json`, "utf8").replace(/^.*"id": "metricsSw".*$/m, ""); // the device-wide usage-counts switch is not a per-app setting
       expect(text, id).not.toMatch(/"component":\s*"(Switch|CheckBox)"/);
       expect(text, id).not.toMatch(/sys\.[a-z]+\.(allow|grant|setLinks|setFlows|setRead|toggle)/);
     }

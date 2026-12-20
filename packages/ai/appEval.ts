@@ -9,21 +9,24 @@ import tier3 from "../../eval/apps/tier3.json";
 import tier4 from "../../eval/apps/tier4.json";
 import tier5 from "../../eval/apps/tier5.json";
 import tier6 from "../../eval/apps/tier6.json";
-import type { JsonObject } from "../../src/a2ui/types";
-import { generate, guided, type AI } from "./ai";
-import { check, lint, surfaces, type UtopiaPackage } from "../runtime/package";
-import { extractJson } from "./prompt";
-import { AppRuntime, type RuntimeHost } from "../runtime/runtime";
+import tier7 from "../../eval/apps/tier7.json";
+import heldout from "../../eval/apps/heldout12.json";
+import { generate, guided, Talk, type AI } from "./ai";
+import { generateFromIntent } from "./intentgen";
+import type { Intent } from "./intent";
+import { surfaces, type UtopiaPackage } from "../runtime/package";
+import { extractJson } from "./extract";
+import type { RuntimeHost } from "../runtime/runtime";
+import { metaOf, staticScore, type Obj, type Static } from "./staticscore";
+export { staticScore };
 
 /** `kind` says how to check it structurally (see `structural`); `judge` or none: left to the judge. */
 type Feature = { id: string; what: string; kind?: string; arg?: string | number };
 export type Prompt = { id: string; prompt: string; features: Feature[]; tier: number };
-export const TIERS = [tier1, tier2, tier3, tier4, tier5, tier6].map((t) => ({ tier: t.tier, name: t.name, prompts: t.prompts.map((p) => ({ ...p, tier: t.tier }) as Prompt) }));
+export const TIERS = [tier1, tier2, tier3, tier4, tier5, tier6, tier7, { ...heldout, tier: 8 }].map((t) => ({ tier: t.tier, name: t.name, prompts: t.prompts.map((p) => ({ ...p, tier: t.tier }) as Prompt) }));
 export const PROMPTS: Prompt[] = TIERS.flatMap((t) => t.prompts);
-export type Mode = "guided" | "freehand";
+export type Mode = "guided" | "freehand" | "intent";
 
-type Obj = Record<string, any>;
-const metaOf = (p: UtopiaPackage) => p.utopia as unknown as Obj;
 const lists = (p: UtopiaPackage) => Object.keys(metaOf(p).lists ?? {});
 const models = (p: UtopiaPackage): Obj[] => Object.values(metaOf(p).model ?? {}) as Obj[];
 const rx = (arg: unknown) => new RegExp(String(arg), "i");
@@ -57,56 +60,6 @@ export function structural(p: UtopiaPackage, f: Feature): boolean | undefined {
   }
 }
 
-const SAMPLE = (name: string) => (/id$|^id$/.test(name) ? "x1" : /date|due|day|when/.test(name) ? "2027-01-15" : /count|qty|amount|cost|price|num|km|score|value|points|total/.test(name) ? 3 : /done|checked|taken|paid|bool|ok/.test(name) ? true : "Test");
-const hasOp = (ops: unknown, key: string): boolean => JSON.stringify(ops).includes(`"${key}":`);
-const eventNames = (ops: unknown) => [...new Set([...JSON.stringify(ops).matchAll(/\/\$event\/([A-Za-z0-9_]+)/g)].map((m) => m[1]))];
-
-type Played = "pass" | "fail" | "n/a";
-type Static = { valid: boolean; problems: string[]; warnings: number; runs: Played; add: Played; edit: Played; run: Played; notes: string[] };
-
-/** Opens the app headless (every screen, no errors) and plays three scripts: add a row, edit one, run another action. `host` is the device stand-in. */
-async function play(pkg: UtopiaPackage, host: RuntimeHost = {}): Promise<Pick<Static, "runs" | "add" | "edit" | "run" | "notes">> {
-  const notes: string[] = [];
-  let rt: AppRuntime;
-  const open = () => (rt = new AppRuntime(pkg, undefined, { toast: () => undefined, ask: async () => "ok", ...host }));
-  const show = (r: AppRuntime) => { for (const id of surfaces(pkg)) { r.stack = [id]; r.processor.process({ version: "1.0", updateDataModel: { surfaceId: id, path: "/", value: r.data } }); } };
-  let runs: Played = "pass";
-  try { open(); show(rt!); if (rt!.errors.length || rt!.failures.length) { runs = "fail"; notes.push(`open: ${[...rt!.errors.map(String), ...rt!.failures].slice(0, 2).join("; ")}`); } } catch (e) { runs = "fail"; notes.push(`open: ${(e as Error).message}`); }
-  if (runs === "fail") return { runs, add: "n/a", edit: "n/a", run: "n/a", notes };
-  const actions = pkg.utopia.actions ?? {};
-  const names = Object.keys(actions).filter((n) => !/^(go|back)$/.test(n));
-  /** Plays one action on a fresh runtime with drafts filled and event fields made up; true when it ran clean and changed data. */
-  const tryAction = async (name: string, arg?: Obj): Promise<boolean> => {
-    const r = open();
-    const fill = (o: unknown): unknown => (typeof o === "string" ? (o === "" ? "Test" : o) : Array.isArray(o) ? o : o && typeof o === "object" ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, fill(v)])) : o);
-    for (const [k, v] of Object.entries(r.data)) if (v && typeof v === "object" && !Array.isArray(v)) r.data[k] = fill(v) as JsonObject;
-    for (const k of ["draft", "new", "form"]) if (typeof r.data[k] === "string") r.data[k] = "Test";
-    const event: Obj = { ...arg };
-    for (const n of eventNames(actions[name])) if (!(n in event)) event[n] = n === "id" ? (Object.values(r.data).flatMap((v) => (Array.isArray(v) ? v : [])) as Obj[]).find((x) => x?.id)?.id ?? "x1" : SAMPLE(n);
-    const before = JSON.stringify(r.data), failed = r.failures.length;
-    try { await r.onAction({ action: { name, context: event } } as never); } catch (e) { notes.push(`${name}: ${(e as Error).message}`); return false; }
-    if (r.failures.length > failed) { notes.push(`${name}: ${r.failures.at(-1)}`); return false; }
-    return JSON.stringify(r.data) !== before;
-  };
-  const first = async (pick: (n: string) => boolean): Promise<Played> => {
-    const cands = names.filter(pick);
-    if (!cands.length) return "n/a";
-    for (const n of cands.slice(0, 4)) if (await tryAction(n)) return "pass";
-    return "fail";
-  };
-  const add = await first((n) => hasOp(actions[n], "add") && !/session|move|start|branch/i.test(n));
-  const edit = await first((n) => hasOp(actions[n], "patch") && !/advance|next|state|move/i.test(n));
-  const run = await first((n) => !hasOp(actions[n], "add") && !hasOp(actions[n], "remove") && !/^(edit|cancel|save)/i.test(n) && !hasOp(actions[n], "native"));
-  return { runs, add, edit, run, notes };
-}
-
-async function staticScore(pkg: unknown, host?: RuntimeHost): Promise<Static> {
-  let problems: string[] = [];
-  try { problems = check(pkg, false, true); } catch (e) { problems = [(e as Error).message]; }
-  if (problems.length) return { valid: false, problems: problems.slice(0, 5), warnings: 0, runs: "n/a", add: "n/a", edit: "n/a", run: "n/a", notes: [] };
-  const p = pkg as UtopiaPackage;
-  return { valid: true, problems: [], warnings: lint(p).length, ...(await play(p, host)) };
-}
 
 /** The judge: one call per app for the checklist items only it can answer. Replies `{results: [{id, met, reason}]}`; a compact view of the app, not the file. */
 const JUDGE_SYSTEM = "You judge whether a generated app meets a list of required features. Be strict and literal: a feature is met only if the app really has it. Reply with JSON only.";
@@ -117,9 +70,10 @@ const summary = (p: UtopiaPackage) => {
 };
 type Verdict = { id: string; met: boolean; reason: string; by: "structure" | "judge" };
 
-async function verdicts(pkg: UtopiaPackage, prompt: Prompt, judge: AI | undefined, jr: { calls: number }): Promise<Verdict[]> {
+async function verdicts(pkg: UtopiaPackage, prompt: Prompt, judge: AI | undefined, jr: { calls: number }, mode: Mode = "freehand"): Promise<Verdict[]> {
   const out: Verdict[] = [], rest: Feature[] = [];
   for (const f of prompt.features) {
+    if (mode === "guided" && !GUIDED_KINDS.has(f.kind)) continue; // not promised by the guided path
     const s = structural(pkg, f);
     if (s === undefined) rest.push(f); else out.push({ id: f.id, met: s, reason: s ? "found in the app's structure" : "not found in the app's structure", by: "structure" });
   }
@@ -127,7 +81,7 @@ async function verdicts(pkg: UtopiaPackage, prompt: Prompt, judge: AI | undefine
     let got: { id: string; met: boolean; reason: string }[] = [];
     if (judge) {
       jr.calls++;
-      const text = await judge.reply([{ role: "user", content: `Request: ${prompt.prompt}\n\nApp (compact):\n${summary(pkg)}\n\nFeatures to judge:\n${rest.map((f) => `- ${f.id}: ${f.what}`).join("\n")}` }], "low", JUDGE_SYSTEM, JUDGE_SCHEMA).catch((e) => `{"error":"${(e as Error).message.replace(/"/g, "'")}"}`);
+      const text = await judge.reply([{ role: "user", content: `Request: ${prompt.prompt}${mode === "guided" ? "\n\nThis app came from the simple tracker path (a list, checklist, log or counter with a few fields). Judge what that path can honestly deliver for the request; do not require screens, rules or 3D it never offers." : ""}\n\nApp (compact):\n${summary(pkg)}\n\nFeatures to judge:\n${rest.map((f) => `- ${f.id}: ${f.what}`).join("\n")}` }], "low", JUDGE_SYSTEM, JUDGE_SCHEMA).catch((e) => `{"error":"${(e as Error).message.replace(/"/g, "'")}"}`);
       try { got = (extractJson(text) as { results?: typeof got }).results ?? []; } catch { /* unparsable: the features count as unmet below */ }
     }
     for (const f of rest) { const g = got.find((x) => x.id === f.id); out.push({ id: f.id, met: !!g?.met, reason: g?.reason ?? (judge ? "the judge gave no answer" : "no judge ran"), by: "judge" }); }
@@ -142,28 +96,41 @@ export type Run = {
 export type Meter = { inTok: number; outTok: number };
 
 /** An AI held to `cap` model calls: after that it repeats its last reply (free), so a valid file already made still stands. `calls` counts real ones. */
-function capped(ai: AI, cap: number) {
+export function capped(ai: AI, cap: number) {
   const st = { calls: 0, last: "" };
-  const wrapped: AI = { ...ai, reply: async (m, e, s, sc) => (st.calls >= cap ? st.last : (st.calls++, (st.last = await ai.reply(m, e, s, sc)))) };
+  const wrapped: AI = { ...ai, reply: async (m, e, s, sc, t) => (st.calls >= cap ? st.last : (st.calls++, (st.last = await ai.reply(m, e, s, sc, t)))) };
   return { ai: wrapped, st };
 }
 
 const PASS_COVERAGE = 0.8;
+/** Checklist kinds the guided path (SPEC_PROMPT: list / checklist / log / counter) promises. The rest (relations, states, sessions, 3D...) is freehand's job and is not held against guided. */
+export const GUIDED_KINDS = new Set<string | undefined>(["lists", "field", "id_field", "action", "computed", "judge", undefined]);
+/** The attempts a run may use: repair rounds are what make freehand fair, so fewer than 2 needs an explicit --no-repair. */
+import { DEFAULT_ATTEMPTS, resolveAttempts } from "../../eval/attempts";
+export { DEFAULT_ATTEMPTS, resolveAttempts };
 /** One prompt, one mode: build, then score. `meter` is read for tokens (the caller counts them); `price` is [in, out] dollars per million. */
-export async function runOne(ai: AI, prompt: Prompt, mode: Mode, o: { attempts: number; judge?: AI; host?: RuntimeHost; meter?: Meter; price?: [number, number]; dom?: (pkg: UtopiaPackage) => Promise<string | undefined>; keep?: (pkg: UtopiaPackage) => string | undefined; now?: () => number }): Promise<Run> {
+export async function runOne(ai: AI, prompt: Prompt, mode: Mode, o: { attempts: number; judge?: AI; host?: RuntimeHost; meter?: Meter; price?: [number, number]; dom?: (pkg: UtopiaPackage) => Promise<string | undefined>; keep?: (pkg: UtopiaPackage) => string | undefined; now?: () => number; /** intent mode: a starting intent for this request (config B: the nearest catalog app) */ base?: (request: string) => Intent | undefined }): Promise<Run> {
   const now = o.now ?? Date.now, t0 = now(), m0 = { ...(o.meter ?? { inTok: 0, outTok: 0 }) };
   const { ai: capAI, st } = capped(ai, o.attempts);
+  let talked = 0;
   let pkg: UtopiaPackage | undefined, error: string | undefined;
-  try { pkg = mode === "guided" ? await guided(capAI, prompt.prompt) : await generate(capAI, prompt.prompt); } catch (e) { error = (e as Error).message.split("\n").slice(0, 2).join(" | "); }
+  try {
+    try { pkg = mode === "guided" ? await guided(capAI, prompt.prompt) : mode === "intent" ? await generateFromIntent(capAI, prompt.prompt, { rounds: Math.max(0, o.attempts - 1), base: o.base?.(prompt.prompt) }) : await generate(capAI, prompt.prompt); } catch (e) {
+      if (!(e instanceof Talk) || mode !== "freehand") throw e;
+      // The benchmark gives no chance to answer a question or accept "a plain list is a better fit"; the person in the app would say "build it anyway".
+      talked = st.calls; st.calls = 0; // the follow-up gets its own budget: at --attempts 1 the capped AI would only repeat the talk reply
+      pkg = await generate(capAI, `${prompt.prompt}\n\nBuild the app now, even if a simpler tool would do. Do not ask questions: state your assumptions in utopia.about.assumptions.`);
+    }
+  } catch (e) { error = (e as Error).message.split("\n").slice(0, 2).join(" | "); }
   const ms = now() - t0;
   const inTok = (o.meter?.inTok ?? 0) - m0.inTok, outTok = (o.meter?.outTok ?? 0) - m0.outTok, [pi, po] = o.price ?? [0, 0];
   const stat = pkg ? await staticScore(pkg, o.host) : undefined;
   if (pkg && stat?.valid && stat.runs === "pass" && o.dom) { const bad = await o.dom(pkg); if (bad) { stat.runs = "fail"; stat.notes.push(`render: ${bad}`); } }
   const jr = { calls: 0 };
-  const v = pkg && stat?.valid ? await verdicts(pkg, prompt, o.judge, jr) : prompt.features.map((f) => ({ id: f.id, met: false, reason: "no valid app", by: "structure" as const }));
-  const coverage = v.filter((x) => x.met).length / v.length;
+  const v = pkg && stat?.valid ? await verdicts(pkg, prompt, o.judge, jr, mode) : prompt.features.map((f) => ({ id: f.id, met: false, reason: "no valid app", by: "structure" as const }));
+  const coverage = v.length ? v.filter((x) => x.met).length / v.length : 0;
   const works = !!stat?.valid && stat.runs === "pass" && stat.add !== "fail" && stat.edit !== "fail" && stat.run !== "fail";
-  return { prompt: prompt.id, tier: prompt.tier, mode, ok: !!pkg && !error, ...(error ? { error } : {}), ...(pkg ? { path: o.keep?.(pkg) } : {}), calls: st.calls, repairs: Math.max(0, st.calls - 1), ms, inTok, outTok, usd: +((inTok * pi + outTok * po) / 1e6).toFixed(4), ...(stat ? { stat } : {}), verdicts: v, coverage: +coverage.toFixed(2), pass: works && coverage >= PASS_COVERAGE };
+  return { prompt: prompt.id, tier: prompt.tier, mode, ok: !!pkg && !error, ...(error ? { error } : {}), ...(pkg ? { path: o.keep?.(pkg) } : {}), calls: st.calls + talked, repairs: Math.max(0, st.calls + talked - 1), ms, inTok, outTok, usd: +((inTok * pi + outTok * po) / 1e6).toFixed(4), ...(stat ? { stat } : {}), verdicts: v, coverage: +coverage.toFixed(2), pass: works && coverage >= PASS_COVERAGE };
 }
 
 /** For each mode: the highest tier where at least two thirds of its prompts pass (every tier below counts only if it passes too), and the most complex app that passed. */
@@ -183,6 +150,19 @@ export function leaderboard(runs: Run[]) {
 }
 
 export type Scorecard = { model: string; date: string; attempts: number; judge: string; priceNote: string; runs: Run[]; judgeCalls: number };
+/** One row of the success / latency / cost table: per mode over a scorecard's runs. */
+export type SummaryRow = { mode: Mode | "all"; runs: number; passed: number; successRate: number; p50s: number; p95s: number; usd: number; usdPerPass: number | null };
+const quantile = (xs: number[], q: number) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.ceil(q * s.length) - 1)] : 0; };
+export function summarize(runs: Run[]): SummaryRow[] {
+  return (["guided", "freehand", "intent", "all"] as const).flatMap((mode) => {
+    const rs = mode === "all" ? runs : runs.filter((r) => r.mode === mode);
+    if (!rs.length) return [];
+    const passed = rs.filter((r) => r.pass).length, usd = rs.reduce((a, r) => a + r.usd, 0), ms = rs.map((r) => r.ms / 1000);
+    return [{ mode, runs: rs.length, passed, successRate: +(passed / rs.length).toFixed(2), p50s: +quantile(ms, 0.5).toFixed(1), p95s: +quantile(ms, 0.95).toFixed(1), usd: +usd.toFixed(4), usdPerPass: passed ? +(usd / passed).toFixed(4) : null }];
+  });
+}
+export const summaryMarkdown = (rows: SummaryRow[]) => ["| mode | passed | success | p50 s | p95 s | $ total | $ per pass |", "|---|---|---|---|---|---|---|", ...rows.map((r) => `| ${r.mode} | ${r.passed}/${r.runs} | ${Math.round(r.successRate * 100)}% | ${r.p50s} | ${r.p95s} | ${r.usd.toFixed(3)} | ${r.usdPerPass ?? "–"} |`)].join("\n");
+
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 const sum = (rs: Run[], f: (r: Run) => number) => rs.reduce((a, r) => a + f(r), 0);
 
@@ -196,7 +176,7 @@ export function markdown(card: Scorecard): string {
     if (!rs.length) continue;
     L.push(`| ${t.tier} ${t.name} | ${mode} | ${rs.filter((r) => r.pass).length}/${rs.length} | ${rs.filter((r) => r.stat?.valid).length}/${rs.length} | ${pct(sum(rs, (r) => r.coverage) / rs.length)} | ${(sum(rs, (r) => r.stat?.warnings ?? 0) / rs.length).toFixed(1)} | ${(sum(rs, (r) => r.repairs) / rs.length).toFixed(1)} | ${(sum(rs, (r) => r.ms) / rs.length / 1000).toFixed(0)} | ${Math.round(sum(rs, (r) => r.inTok))}/${Math.round(sum(rs, (r) => r.outTok))} | ${sum(rs, (r) => r.usd).toFixed(3)} |`);
   }
-  L.push("", `Total: ${sum(card.runs, (r) => r.inTok)} tokens in, ${sum(card.runs, (r) => r.outTok)} out, about $${sum(card.runs, (r) => r.usd).toFixed(2)}.`, "", "## Runs", "", "| prompt | mode | pass | valid | lint | opens | add | edit | run | coverage | calls | unmet |", "|---|---|---|---|---|---|---|---|---|---|---|---|");
+  L.push("", "## Success, latency, cost", "", summaryMarkdown(summarize(card.runs)), "", `Total: ${sum(card.runs, (r) => r.inTok)} tokens in, ${sum(card.runs, (r) => r.outTok)} out, about $${sum(card.runs, (r) => r.usd).toFixed(2)}.`, "", "## Runs", "", "| prompt | mode | pass | valid | lint | opens | add | edit | run | coverage | calls | unmet |", "|---|---|---|---|---|---|---|---|---|---|---|---|");
   for (const r of card.runs) L.push(`| ${r.prompt} | ${r.mode} | ${r.pass ? "✓" : "✗"} | ${r.stat?.valid ? "✓" : "✗"} | ${r.stat?.warnings ?? "–"} | ${r.stat?.runs ?? "–"} | ${r.stat?.add ?? "–"} | ${r.stat?.edit ?? "–"} | ${r.stat?.run ?? "–"} | ${pct(r.coverage)} | ${r.calls} | ${r.verdicts.filter((v) => !v.met).map((v) => v.id).join(", ") || (r.error ? `error: ${r.error.slice(0, 60)}` : "")} |`);
   return `${L.join("\n")}\n`;
 }

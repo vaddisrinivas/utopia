@@ -1,10 +1,10 @@
 // What floats over every screen (ADR 0076): a save that failed says so instead of vanishing (tap to dismiss), and a small Offline chip (ADR 0063: never a page; everything keeps
 // working from this device, changes wait here and go when the network is back). The words and look are apps/system/banner.utopia.json; the frame that floats it is renderer/shellHost.
-import app from "../../../apps/system/banner.utopia.json";
 import { onSaveFailed } from "../../../packages/sync/storage";
 import { ops, provide, system } from "../capabilities";
 import { w } from "../strings/localize";
-import { one } from "./kit";
+import { one, lazyApp } from "./kit";
+const app = lazyApp("banner");
 
 const full = (e: unknown) => /quota|full|space/i.test(`${(e as Error)?.name} ${(e as Error)?.message}`);
 let why = "", off = globalThis.navigator?.onLine === false;

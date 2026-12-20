@@ -1,0 +1,287 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "recallcards-mnemonics",
+  "name": "Memory Tricks",
+  "icon": "brain",
+  "color": "#7d4fa8",
+  "category": "Study",
+  "desc": "Save mnemonics that help you remember.",
+  "item": "trick",
+  "items": "tricks",
+  "fields": [
+   {
+    "key": "trick",
+    "label": "Trick",
+    "type": "text"
+   },
+   {
+    "key": "topic",
+    "label": "Topic",
+    "type": "text"
+   },
+   {
+    "key": "stuck",
+    "label": "Stuck",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "trick": "Never Eat Shredded Wheat",
+    "topic": "Compass points",
+    "stuck": true
+   },
+   {
+    "id": "s2",
+    "trick": "ROYGBIV",
+    "topic": "Rainbow colours",
+    "stuck": true
+   },
+   {
+    "id": "s3",
+    "trick": "PEMDAS",
+    "topic": "Order of operations",
+    "stuck": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "trick",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/tricks"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/trick"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Mnemonic is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/tricks",
+         "top": true,
+         "item": {
+          "trick": {
+           "@path": "/draft/trick"
+          },
+          "topic": {
+           "@path": "/draft/topic"
+          },
+          "stuck": {
+           "@path": "/draft/stuck"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/tricks",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "trick": {
+           "@path": "/draft/trick"
+          },
+          "topic": {
+           "@path": "/draft/topic"
+          },
+          "stuck": {
+           "@path": "/draft/stuck"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Trick saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🧠 Memory Tricks\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "trick"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "tricks": {
+     "text": "trick"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "3b75470928962d1d"
+   }
+  },
+  "permissions": [
+   "camera"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "trick": "",
+    "topic": "",
+    "stuck": false,
+    "photo": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "trick"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

@@ -8,12 +8,12 @@ import { bakedClient, cloudOn, CLOUDS, connectCloud, forgetCloud, type Cloud } f
 import { command } from "../commands";
 import { tell } from "../undo";
 import { t } from "../strings";
-import app from "../../../apps/system/backup.utopia.json";
 import { ops, provide, system } from "../capabilities";
 
 import { w } from "../strings/localize";
 import { locale } from "../strings";
-import { one } from "./kit";
+import { one, lazyApp } from "./kit";
+const app = lazyApp("backup");
 let file: Backup | null = null, sure = false, found: string[] | null = null; // the picked backup, whether Replace was pressed once, the backups listed there
 const first = (e: unknown) => { throw new Error((e as Error).message.split("\n")[0]); }; // toasted: its first line, as before
 const when = (at: number) => new Date(at).toLocaleString(locale(), { dateStyle: "medium", timeStyle: "short" });

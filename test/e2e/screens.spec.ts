@@ -14,7 +14,7 @@ const update = !!process.env.E2E_UPDATE, base = `test/baselines/${process.platfo
 mkdirSync(base, { recursive: true });
 mkdirSync(`${out}/new/${process.platform}`, { recursive: true });
 const SCREENS = [["home", "/"], ["discover", "/discover"], ["create", "/create"], ["settings", "/settings"], ["inbox", "/inbox"], ["showcase", "/app/showcase"]] as const;
-const SIZES = [[390, 844], [1440, 900]] as const;
+const SIZES = [[390, 844], [1440, 900], [844, 390]] as const; // 844x390 only for Discover (DISC2)
 const AT = Date.parse("2026-03-08T12:30:00Z"); // the parity recordings' instant
 const LISTED = ["book-notes", "fuel-log", "gradebook", "kid-bank", "split-bills", "tip-and-split", "trip-pot", "trip-split"]; // none is a starter: each shows Get, whatever revision the catalog has
 
@@ -32,7 +32,7 @@ const steady = async (p: Page) => {
 
 for (const mode of ["dark", "light"] as const)
   for (const [width, height] of SIZES)
-    for (const [name, path] of SCREENS)
+    for (const [name, path] of SCREENS.filter(([n]) => height > 800 || n === "discover"))
       test(`${name} at ${width}, ${mode}`, async ({ person }) => {
         const { ctx, page: p } = await person({
           viewport: { width, height }, colorScheme: mode, locale: "en-US", timezoneId: "UTC", reducedMotion: "reduce", deviceScaleFactor: 1,

@@ -1,0 +1,79 @@
+{
+ "family": "field",
+ "id": "field-inspection",
+ "name": "Site Inspection",
+ "icon": "hard-hat",
+ "color": "#c07a2c",
+ "category": "Work",
+ "desc": "Check a site against a list, geotag it, attach photos, sync back.",
+ "item": "inspection",
+ "items": "inspections",
+ "tip": "Works offline; syncs when you are back online.",
+ "kind": "checklist",
+ "fields": [
+  {
+   "key": "name",
+   "label": "Site",
+   "type": "text"
+  },
+  {
+   "key": "when",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "status",
+   "label": "Result",
+   "type": "choice",
+   "options": [
+    "Pass",
+    "Fail",
+    "Follow up"
+   ]
+  },
+  {
+   "key": "score",
+   "label": "Score",
+   "type": "number",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "key": "fixed",
+   "label": "Fixed",
+   "type": "bool"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "name": "Pump house",
+   "when": "2026-12-13",
+   "status": "Pass",
+   "score": 92,
+   "fixed": true,
+   "notes": ""
+  },
+  {
+   "name": "North gate",
+   "when": "2026-12-16",
+   "status": "Follow up",
+   "score": 61,
+   "fixed": false,
+   "notes": ""
+  }
+ ],
+ "with": [
+  "place",
+  "photo",
+  "scan",
+  "voice",
+  "person",
+  "files"
+ ],
+ "replaces": []
+}

@@ -100,7 +100,7 @@ describe("utopia package", () => {
   it("holds the size limits", () => {
     const big = structuredClone(habits) as any;
     big.messages[0].createSurface.dataModel.notes = "x".repeat((LIMITS.dataKB + 1) * 1024);
-    expect(check(big)).toEqual([expect.stringMatching(/^starting data is \d+ KB; the limit is 200 KB$/)]);
+    expect(check(big)).toEqual([]); // 200 KB of starting data is a normal app; only the 512 KB file limit applies
     big.messages[1].createSurface.dataModel = { more: "x".repeat(LIMITS.fileKB * 1024) };
     expect(check(big)).toEqual([expect.stringMatching(/^the file is \d+ KB; the limit is 512 KB$/)]);
     const many = structuredClone(habits) as any;
@@ -164,6 +164,14 @@ describe("runtime + renderer", () => {
     expect(shared).toEqual([["haptic", undefined], ["share", "I've done 1 of 2 habits today 🔥"]]);
   });
 
+  it("Add habit saves the list in the same turn as the action, with no timer between (the e2e 'text inside an app' loss was the browser's storage hand-off, not a late app write)", async () => {
+    const writes: { habits: unknown[]; draft: { name: string } }[] = [];
+    const rt = new AppRuntime(parsePackage(habits), { habits: [] }, { save: (d) => void writes.push(structuredClone(d) as never) });
+    rt.write("/draft/name", "Zyxwv stretch");
+    expect(writes.at(-1)).toMatchObject({ habits: [], draft: { name: "Zyxwv stretch" } }); // typing saves the draft
+    await rt.onAction({ action: { name: "add_habit", context: {} } } as never);
+    expect(writes.at(-1)).toMatchObject({ habits: [{ name: "Zyxwv stretch" }], draft: { name: "" } }); // one save has the new list and the cleared draft: never the list lost with the draft kept
+  });
   it("restores saved data over the package defaults", () => {
     const rt = new AppRuntime(parsePackage(habits), { habits: [] });
     expect(rt.data.stats).toEqual({ done: 0, total: 0 });

@@ -1,0 +1,266 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "calm-mantra-bank",
+  "name": "Mantra Bank",
+  "icon": "bell",
+  "color": "#d97706",
+  "category": "Health",
+  "desc": "Keep phrases and mantras that help you settle.",
+  "item": "mantra",
+  "items": "mantras",
+  "fields": [
+   {
+    "key": "name",
+    "label": "Name",
+    "type": "text"
+   },
+   {
+    "key": "use",
+    "label": "Use",
+    "type": "text"
+   },
+   {
+    "key": "favorite",
+    "label": "Favorite",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "name": "This too shall pass",
+    "use": "Anxiety",
+    "favorite": true
+   },
+   {
+    "id": "s2",
+    "name": "One breath at a time",
+    "use": "Focus",
+    "favorite": false
+   },
+   {
+    "id": "s3",
+    "name": "Let the day go",
+    "use": "Sleep",
+    "favorite": false
+   },
+   {
+    "id": "s4",
+    "name": "Thank you",
+    "use": "Gratitude",
+    "favorite": true
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/mantras"
+     },
+     "field": "use"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "name",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/mantras"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "use": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Mantra is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/mantras",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "use": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/use"
+            }
+           }
+          },
+          "favorite": {
+           "@path": "/draft/favorite"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/mantras",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "use": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/use"
+            }
+           }
+          },
+          "favorite": {
+           "@path": "/draft/favorite"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Mantra saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🔔 Mantra Bank\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "mantras": {
+     "text": "name"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "f2a5414a028d2e17"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "name": "",
+    "use": [
+     "Anxiety"
+    ],
+    "favorite": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "name"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

@@ -1,0 +1,286 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "lingolane-verbs",
+  "name": "Verb Drills",
+  "icon": "format-letter-case",
+  "color": "#8a4fb5",
+  "category": "Study",
+  "desc": "Track verb conjugations you are practising.",
+  "item": "verb",
+  "items": "verbs",
+  "fields": [
+   {
+    "key": "verb",
+    "label": "Verb",
+    "type": "text"
+   },
+   {
+    "key": "lang",
+    "label": "Lang",
+    "type": "text"
+   },
+   {
+    "key": "tense",
+    "label": "Tense",
+    "type": "text"
+   },
+   {
+    "key": "level",
+    "label": "Level",
+    "type": "number"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "verb": "hablar",
+    "lang": "Spanish",
+    "tense": "Present",
+    "level": 4
+   },
+   {
+    "id": "s2",
+    "verb": "aller",
+    "lang": "French",
+    "tense": "Future",
+    "level": 2
+   },
+   {
+    "id": "s3",
+    "verb": "haben",
+    "lang": "German",
+    "tense": "Past",
+    "level": 3
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/verbs"
+     },
+     "by": "lang",
+     "field": "level"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "verb",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/verbs"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "lang": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/verb"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Verb is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/verbs",
+         "top": true,
+         "item": {
+          "verb": {
+           "@path": "/draft/verb"
+          },
+          "lang": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/lang"
+            }
+           }
+          },
+          "tense": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/tense"
+            }
+           }
+          },
+          "level": {
+           "@path": "/draft/level"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/verbs",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "verb": {
+           "@path": "/draft/verb"
+          },
+          "lang": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/lang"
+            }
+           }
+          },
+          "tense": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/tense"
+            }
+           }
+          },
+          "level": {
+           "@path": "/draft/level"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Verb saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🔤 Verb Drills\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "verb"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "verbs": {
+     "text": "verb"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "c705f02e3db71645"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "verb": "",
+    "lang": [
+     "Spanish"
+    ],
+    "tense": [
+     "Present"
+    ],
+    "level": 0
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "verb"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

@@ -1,0 +1,562 @@
+{
+ "name": "Practice Log",
+ "description": "Log music practice time and what you worked on, with weekly totals and minutes per piece.",
+ "utopia": {
+  "v": 1,
+  "id": "music-practice-log",
+  "icon": "music-note",
+  "color": "#7048e8",
+  "category": "Hobbies",
+  "permissions": [],
+  "lists": {
+   "sessions": {
+    "date": "date",
+    "minutes": "number",
+    "piece": "text",
+    "notes": "longtext"
+   }
+  },
+  "about": {
+   "purpose": "Show how much and on what you practise, so you can see your own pattern.",
+   "doneWhen": "Each session is saved and listed. Nothing else is asked for.",
+   "nonGoals": [
+    "No streaks, no goals, no reminders, no timer."
+   ],
+   "assumptions": [
+    "Minutes are typed in after practising, not timed by the app.",
+    "One session is one piece or exercise on one day."
+   ],
+   "reasons": {
+    "date": "Practice happens on different days, so each session keeps its own date for the weekly total.",
+    "minutes": "Minutes are the one number every session has, so totals stay comparable."
+   },
+   "protected": [
+    "sessions"
+   ]
+  },
+  "computed": {
+   "/view/total": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@path": "/sessions"
+     },
+     "field": "minutes"
+    }
+   },
+   "/view/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/sessions"
+     }
+    }
+   },
+   "/view/week": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/sessions"
+       },
+       "above": {
+        "date": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "days": -7
+         }
+        }
+       }
+      }
+     },
+     "field": "minutes"
+    }
+   },
+   "/view/byPiece": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/sessions"
+     },
+     "by": "piece",
+     "field": "minutes"
+    }
+   },
+   "/view/recent": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@path": "/sessions"
+     },
+     "by": "date",
+     "desc": true
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/piece"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Say what you worked on"
+      }
+     ],
+     "else": [
+      {
+       "add": "/sessions",
+       "item": {
+        "date": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/date"
+            }
+           }
+          },
+          "then": {
+           "@call": "today",
+           "args": {}
+          },
+          "else": {
+           "@path": "/draft/date"
+          }
+         }
+        },
+        "minutes": {
+         "@path": "/draft/minutes"
+        },
+        "piece": {
+         "@path": "/draft/piece"
+        },
+        "notes": {
+         "@path": "/draft/notes"
+        }
+       }
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Practice saved"
+      }
+     ]
+    }
+   ],
+   "delete": [
+    {
+     "remove": "/sessions",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": "Session deleted"
+    }
+   ]
+  },
+  "widget": [
+   {
+    "label": "Minutes this week",
+    "value": "/view/week"
+   },
+   {
+    "label": "Sessions",
+    "value": "/view/count"
+   }
+  ]
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "sessions": [
+      {
+       "id": "p1",
+       "at": "2026-11-18T18:00:00.000Z",
+       "date": "2026-11-18",
+       "minutes": 30,
+       "piece": "C major scales",
+       "notes": "Slow, metronome at 60"
+      },
+      {
+       "id": "p2",
+       "at": "2026-11-20T18:00:00.000Z",
+       "date": "2026-11-20",
+       "minutes": 45,
+       "piece": "Bach Invention 4",
+       "notes": "Left hand, bars 1-8"
+      },
+      {
+       "id": "p3",
+       "at": "2026-11-24T07:30:00.000Z",
+       "date": "2026-11-24",
+       "minutes": 25,
+       "piece": "C major scales",
+       "notes": ""
+      }
+     ],
+     "draft": {
+      "date": "",
+      "minutes": 0,
+      "piece": "",
+      "notes": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "sub",
+       "stats",
+       "chart",
+       "list_head",
+       "list",
+       "empty",
+       "new_btn"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Practice"
+     },
+     {
+      "id": "sub",
+      "component": "Text",
+      "text": "Log what you worked on and for how long.",
+      "variant": "caption"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_total",
+       "st_week",
+       "st_count"
+      ]
+     },
+     {
+      "id": "st_total",
+      "component": "Stat",
+      "label": "Total minutes",
+      "value": {
+       "@path": "/view/total"
+      }
+     },
+     {
+      "id": "st_week",
+      "component": "Stat",
+      "label": "Minutes this week",
+      "value": {
+       "@path": "/view/week"
+      }
+     },
+     {
+      "id": "st_count",
+      "component": "Stat",
+      "label": "Sessions",
+      "value": {
+       "@path": "/view/count"
+      }
+     },
+     {
+      "id": "chart",
+      "component": "Chart",
+      "title": "Minutes by piece",
+      "data": {
+       "@path": "/view/byPiece"
+      }
+     },
+     {
+      "id": "list_head",
+      "component": "Text",
+      "text": "## Recent sessions"
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/recent"
+      },
+      "item": {
+       "view": "row_body"
+      },
+      "tap": false
+     },
+     {
+      "id": "row_body",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "row_info",
+       "row_del"
+      ]
+     },
+     {
+      "id": "row_info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "row_title",
+       "row_meta"
+      ]
+     },
+     {
+      "id": "row_title",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${piece}** · ${minutes} min"
+       }
+      }
+     },
+     {
+      "id": "row_meta",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@call": "formatDate",
+          "args": {
+           "value": {
+            "@path": "date"
+           },
+           "format": "MMM d"
+          }
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "notes"
+             }
+            }
+           },
+           "then": "",
+           "else": {
+            "@call": "concat",
+            "args": {
+             "values": [
+              " · ",
+              {
+               "@path": "notes"
+              }
+             ]
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "row_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "row_del_i",
+      "action": {
+       "event": {
+        "name": "delete",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Delete session"
+      }
+     },
+     {
+      "id": "row_del_i",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/sessions"
+          }
+         }
+        },
+        "then": "Nothing logged yet. Tap New session after your next practice.",
+        "else": ""
+       }
+      }
+     },
+     {
+      "id": "new_btn",
+      "component": "Button",
+      "variant": "primary",
+      "child": "new_t",
+      "action": {
+       "event": {
+        "name": "go",
+        "context": {
+         "to": "add"
+        }
+       }
+      }
+     },
+     {
+      "id": "new_t",
+      "component": "Text",
+      "text": "New session"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_piece",
+       "in_min",
+       "in_date",
+       "in_notes",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## New session"
+     },
+     {
+      "id": "in_piece",
+      "component": "TextField",
+      "label": "What you worked on",
+      "placeholder": "e.g. C major scale, Bach Invention 4",
+      "value": {
+       "@path": "/draft/piece"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/piece"
+          }
+         }
+        },
+        "message": "Say what you worked on"
+       }
+      ]
+     },
+     {
+      "id": "in_min",
+      "component": "TextField",
+      "variant": "number",
+      "label": "Minutes",
+      "value": {
+       "@path": "/draft/minutes"
+      }
+     },
+     {
+      "id": "in_date",
+      "component": "DateTimeInput",
+      "label": "Date (empty means today)",
+      "value": {
+       "@path": "/draft/date"
+      },
+      "enableDate": true,
+      "enableTime": false
+     },
+     {
+      "id": "in_notes",
+      "component": "TextField",
+      "variant": "longText",
+      "label": "Notes (optional)",
+      "value": {
+       "@path": "/draft/notes"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "variant": "primary",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save session"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  }
+ ]
+}

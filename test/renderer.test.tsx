@@ -130,6 +130,22 @@ describe("A2uiSurface", () => {
   });
 });
 
+describe("ChoicePicker menu style", () => {
+  it("shows the picked option on one row and lists the options only when opened", () => {
+    const { processor } = mount(
+      surface(
+        [{ id: "root", component: "ChoicePicker", displayStyle: "menu", variant: "mutuallyExclusive", label: "When", value: { "@path": "/w" }, options: [{ label: "At a time", value: "time" }, { label: "A place", value: "place" }] }],
+        { w: ["time"] },
+      ),
+    );
+    expect(screen.queryByText("A place")).toBeNull();
+    fireEvent.click(screen.getByText("At a time"));
+    fireEvent.click(screen.getByText("A place"));
+    expect(processor.getSurface("s")!.data.w).toEqual(["place"]);
+    expect(screen.queryByText("At a time")).toBeNull();
+  });
+});
+
 describe("long lists on the app screen (AppPage)", () => {
   const items = (n: number) => surface(
     [

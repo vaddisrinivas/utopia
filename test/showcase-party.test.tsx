@@ -22,7 +22,7 @@ import { fakeDevice } from "./fakeDevice";
 registerTools({ apps: () => [], group: () => undefined, run: () => null, info: () => toolList as never }); // like utopia-check: `uses` may name a tool
 afterEach(() => { cleanup(); localStorage.clear(); });
 
-const IDS = ["party-game", ...["simple", "pro", "ai", "glance", "shared"].map((f) => `party-game-${f}`)];
+const IDS = ["party-game", ...["pro", "ai", "shared"].map((f) => `party-game-${f}`)];
 const file = (id: string) => JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8"));
 const pkg = (id: string) => parsePackage(file(id));
 const keys = (rt: AppRuntime) => rt.data as never as Record<string, any>;

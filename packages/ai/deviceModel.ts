@@ -3,7 +3,8 @@
 // far and a short list of tools (the tool search already picked them), and answers in JSON: one tool to call with its args, or a reply.
 import type { LanguageModelV4, LanguageModelV4CallOptions, LanguageModelV4Content, LanguageModelV4StreamPart } from "@ai-sdk/provider";
 import type { AI } from "./ai";
-import { extractJson } from "./prompt";
+import { extractJson } from "./extract";
+import { WEBLLM_SIZE_MB } from "./webllm";
 
 type Part = { type: string; text?: string; toolName?: string; input?: unknown; output?: { value?: unknown } };
 const clip = (v: unknown, n = 600) => (typeof v === "string" ? v : JSON.stringify(v ?? "")).slice(0, n);
@@ -50,4 +51,23 @@ export function deviceModel(ai: AI): LanguageModelV4 {
       return { stream: new ReadableStream({ start: (ctl) => (parts.forEach((p) => ctl.enqueue(p)), ctl.close()) }) };
     },
   };
+}
+
+/** What this device can offer with no key and no server (K24). `native`: the phone's own model; `webllm`: a model fetched once in a browser with WebGPU. */
+export interface NoSetupCaps { native: boolean; webgpu: boolean }
+export interface NoSetupPath { path: "native" | "webllm" | "none"; downloadMB: number; limits: string[] }
+
+/** Which no-setup path Create can use here, what it costs to start, and what it can't do. */
+export function noSetupPath(c: NoSetupCaps): NoSetupPath {
+  if (c.native) return { path: "native", downloadMB: 0, limits: ["Small model: short answers and simple apps; a whole big app may need your cloud AI"] };
+  if (c.webgpu) return { path: "webllm", downloadMB: WEBLLM_SIZE_MB, limits: [`First use downloads about ${WEBLLM_SIZE_MB} MB once, then works offline`, "Small model: simple apps only"] };
+  return { path: "none", downloadMB: 0, limits: ["This device has no on-device model: add a key or a server in Settings"] };
+}
+
+/** K01 timer marks for the no-setup path: step and ms since the gate was shown, in order. Create emits one per step. */
+export const pathMarks: { step: "gate" | "chosen" | "draft" | "installed"; ms: number }[] = [];
+let t0 = 0;
+export function markStep(step: (typeof pathMarks)[number]["step"], now = Date.now()): void {
+  if (step === "gate") (pathMarks.length = 0, t0 = now); // a new visit to the gate starts a new run
+  pathMarks.push({ step, ms: now - t0 });
 }

@@ -14,8 +14,8 @@ const tracks: Record<string, { title: string; steps: Step[] }> = {
   ] },
 };
 const lines: Record<string, [string, string[]]> = {
-  "party-game-simple": ["Reveal", ["Party Game Simple: one screen.", "Type your name, tap an answer."]], "party-game-pro": ["Host a party", ["Party Game Pro: your own deck, exports and a warm-up game.", "The host controls the rounds."]],
-  "party-game-ai": ["Write one", ["Party Game Assistant: name a topic.", "It writes a question with four answers."]], "party-game-glance": ["Reveal", ["Party Game Glance: leader and round at a glance.", "One tap reveals."]],
+  "party-game-pro": ["Host a party", ["Party Game Pro: your own deck, exports and a warm-up game.", "The host controls the rounds."]],
+  "party-game-ai": ["Write one", ["Party Game Assistant: name a topic.", "It writes a question with four answers."]], 
   "party-game-shared": ["Host a party", ["Party Game Together: invite the group.", "Every phone sees the same rounds live."]],
 };
 for (const [id, [button, [a, b]]] of Object.entries(lines)) tracks[id] = { title: `${members[id].name} tour`, steps: [cap(a), hi(button), cap(b)] };

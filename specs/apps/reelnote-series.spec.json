@@ -1,0 +1,274 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "reelnote-series",
+  "name": "Series Tracker",
+  "icon": "television",
+  "color": "#2f6fb5",
+  "category": "Fun",
+  "desc": "Track which episode you are on in each show.",
+  "item": "series",
+  "items": "seriess",
+  "fields": [
+   {
+    "key": "show",
+    "label": "Show",
+    "type": "text"
+   },
+   {
+    "key": "season",
+    "label": "Season",
+    "type": "number"
+   },
+   {
+    "key": "ep",
+    "label": "Ep",
+    "type": "number"
+   },
+   {
+    "key": "status",
+    "label": "Status",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "show": "Slow Horses",
+    "season": 3,
+    "ep": 4,
+    "status": "Watching"
+   },
+   {
+    "id": "s2",
+    "show": "Severance",
+    "season": 2,
+    "ep": 1,
+    "status": "Paused"
+   },
+   {
+    "id": "s3",
+    "show": "Ted Lasso",
+    "season": 3,
+    "ep": 12,
+    "status": "Finished"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/seriess"
+     },
+     "by": "status",
+     "field": "season"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "show",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/seriess"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "status": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/show"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Show is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/seriess",
+         "top": true,
+         "item": {
+          "show": {
+           "@path": "/draft/show"
+          },
+          "season": {
+           "@path": "/draft/season"
+          },
+          "ep": {
+           "@path": "/draft/ep"
+          },
+          "status": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/status"
+            }
+           }
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/seriess",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "show": {
+           "@path": "/draft/show"
+          },
+          "season": {
+           "@path": "/draft/season"
+          },
+          "ep": {
+           "@path": "/draft/ep"
+          },
+          "status": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/status"
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Series saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "📺 Series Tracker\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "show"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "seriess": {
+     "text": "show"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "110591d39ca3c097"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "show": "",
+    "season": 1,
+    "ep": 0,
+    "status": [
+     "Watching"
+    ]
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "show"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

@@ -1,0 +1,327 @@
+{
+  "family": "world",
+  "label": "Physical world",
+  "scope": "AR placement, physics toys and haptic feedback.",
+  "studied": [
+    "ar-sports",
+    "ar-sports-pro",
+    "ar-sports-ai"
+  ],
+  "rivals": [
+    {
+      "name": "IKEA Place",
+      "note": "place furniture in your room"
+    },
+    {
+      "name": "Measure (Apple)",
+      "note": "distances in AR"
+    },
+    {
+      "name": "Sandbox physics toys",
+      "note": "drop and stack with gravity"
+    },
+    {
+      "name": "Haptic apps (Lofelt, Core Haptics demos)",
+      "note": "patterns and rhythm"
+    }
+  ],
+  "features": [
+    {
+      "n": 1,
+      "area": "views",
+      "name": "Place a virtual object on a real surface",
+      "status": "have",
+      "uses": [
+        "component:ARScene",
+        "native:arStart"
+      ]
+    },
+    {
+      "n": 2,
+      "area": "views",
+      "name": "Anchor stays put when you walk around",
+      "status": "have",
+      "uses": [
+        "component:ARScene"
+      ]
+    },
+    {
+      "n": 3,
+      "area": "views",
+      "name": "Scale and rotate a placed object with two fingers",
+      "status": "config",
+      "uses": [
+        "component:ARScene"
+      ]
+    },
+    {
+      "n": 4,
+      "area": "views",
+      "name": "Save a placement and reopen it later",
+      "status": "config",
+      "uses": [
+        "component:ARScene",
+        "doc:docs/guide/ar.md"
+      ]
+    },
+    {
+      "n": 5,
+      "area": "views",
+      "name": "Measure a distance between two points",
+      "status": "config",
+      "uses": [
+        "component:ARScene"
+      ]
+    },
+    {
+      "n": 6,
+      "area": "views",
+      "name": "Place several objects in one scene",
+      "status": "have",
+      "uses": [
+        "component:ARScene"
+      ]
+    },
+    {
+      "n": 7,
+      "area": "views",
+      "name": "Share a placed scene with another person",
+      "status": "config",
+      "uses": [
+        "component:ARScene",
+        "doc:docs/guide/sharing.md"
+      ]
+    },
+    {
+      "n": 8,
+      "area": "views",
+      "name": "Catalogue of objects to place (name, size, photo)",
+      "status": "config",
+      "uses": [
+        "component:List"
+      ]
+    },
+    {
+      "n": 9,
+      "area": "play",
+      "name": "Drop a toy and watch it fall and bounce",
+      "status": "have",
+      "uses": [
+        "component:Game"
+      ]
+    },
+    {
+      "n": 10,
+      "area": "play",
+      "name": "Gravity follows the tilt of the phone",
+      "status": "have",
+      "uses": [
+        "native:motion",
+        "component:Game"
+      ]
+    },
+    {
+      "n": 11,
+      "area": "play",
+      "name": "Push and fling a toy with a finger",
+      "status": "have",
+      "uses": [
+        "component:Game"
+      ]
+    },
+    {
+      "n": 12,
+      "area": "play",
+      "name": "Stack blocks that topple",
+      "status": "have",
+      "uses": [
+        "component:Game"
+      ]
+    },
+    {
+      "n": 13,
+      "area": "play",
+      "name": "Choose toy material (bouncy, heavy, floaty)",
+      "status": "config",
+      "uses": [
+        "component:Game"
+      ]
+    },
+    {
+      "n": 14,
+      "area": "play",
+      "name": "Reset the toy box in one tap",
+      "status": "config",
+      "uses": [
+        "component:Game"
+      ]
+    },
+    {
+      "n": 15,
+      "area": "play",
+      "name": "Toys collide with real surfaces in AR",
+      "status": "config",
+      "uses": [
+        "component:ARScene",
+        "component:Game"
+      ]
+    },
+    {
+      "n": 16,
+      "area": "play",
+      "name": "Slow motion and pause",
+      "status": "config",
+      "uses": [
+        "component:Game"
+      ]
+    },
+    {
+      "n": 17,
+      "area": "play",
+      "name": "Score or goal for a toy challenge",
+      "status": "config",
+      "uses": [
+        "component:Game",
+        "doc:docs/guide/games.md"
+      ]
+    },
+    {
+      "n": 18,
+      "area": "other",
+      "name": "Tap on collision",
+      "status": "have",
+      "uses": [
+        "native:haptic",
+        "component:Game"
+      ]
+    },
+    {
+      "n": 19,
+      "area": "other",
+      "name": "Distinct patterns (tick, thud, rumble)",
+      "status": "have",
+      "uses": [
+        "native:haptic"
+      ]
+    },
+    {
+      "n": 20,
+      "area": "other",
+      "name": "Strength set per toy",
+      "status": "config",
+      "uses": [
+        "native:haptic"
+      ]
+    },
+    {
+      "n": 21,
+      "area": "other",
+      "name": "Haptics off switch and reduced-motion respect",
+      "status": "config",
+      "uses": [
+        "native:haptic"
+      ]
+    },
+    {
+      "n": 22,
+      "area": "other",
+      "name": "Texture feel while sliding a finger",
+      "status": "config",
+      "uses": [
+        "native:haptic"
+      ]
+    },
+    {
+      "n": 23,
+      "area": "other",
+      "name": "Haptic cue when a placement snaps to a surface",
+      "status": "config",
+      "uses": [
+        "native:haptic",
+        "component:ARScene"
+      ]
+    },
+    {
+      "n": 24,
+      "area": "other",
+      "name": "Rhythm trainer: feel the beat",
+      "status": "config",
+      "uses": [
+        "native:haptic"
+      ]
+    },
+    {
+      "n": 25,
+      "area": "capture",
+      "name": "Photo of the real room next to the placement",
+      "status": "config",
+      "uses": [
+        "component:List"
+      ]
+    },
+    {
+      "n": 26,
+      "area": "capture",
+      "name": "Record a short clip of the scene",
+      "status": "config",
+      "uses": [
+        "component:ARScene"
+      ]
+    },
+    {
+      "n": 27,
+      "area": "capture",
+      "name": "Notes on each placement or toy",
+      "status": "config",
+      "uses": [
+        "component:List"
+      ]
+    },
+    {
+      "n": 28,
+      "area": "devices",
+      "name": "Works on phone, tablet and headset",
+      "status": "config",
+      "uses": [
+        "doc:docs/guide/ar.md"
+      ]
+    },
+    {
+      "n": 29,
+      "area": "devices",
+      "name": "Falls back to a flat 2D view without AR",
+      "status": "config",
+      "uses": [
+        "component:ARScene",
+        "component:Game"
+      ]
+    },
+    {
+      "n": 30,
+      "area": "devices",
+      "name": "Works offline",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/ar.md"
+      ]
+    },
+    {
+      "n": 31,
+      "area": "privacy",
+      "name": "Camera used only while the scene is open",
+      "status": "have",
+      "uses": [
+        "permission:camera"
+      ]
+    },
+    {
+      "n": 32,
+      "area": "privacy",
+      "name": "Room photos stay on the device",
+      "status": "have",
+      "uses": [
+        "permission:camera"
+      ]
+    }
+  ]
+}

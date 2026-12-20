@@ -4,7 +4,7 @@
 // browser, the Mac app and the phone apps' web view. The connection is made here; nothing about it passes through the app.
 import type { DOMProps } from "expo/dom";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as PE, type ReactNode } from "react";
-import { w } from "../shell/strings/localize";
+import { w } from "../shell/strings/word";
 import { type Guest, type GuestEvent, type Input, type Layout, type Player, type Rtc, httpMail, join } from "../../packages/blocks/live";
 import type { Colors } from "./Frame.dom";
 import { NO_STRAP, connectStrap, strapSupported } from "./hr";

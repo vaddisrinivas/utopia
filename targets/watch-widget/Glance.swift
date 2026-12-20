@@ -27,6 +27,7 @@ struct Provider: TimelineProvider {
   func getTimeline(in c: Context, completion: @escaping (Timeline<Entry>) -> Void) { completion(Timeline(entries: [current()], policy: .after(Date().addingTimeInterval(30 * 60)))) }
 }
 
+@available(iOS 17.0, watchOS 10.0, *)
 struct GlanceView: View {
   @Environment(\.widgetFamily) var family
   let entry: Entry
@@ -43,20 +44,30 @@ struct GlanceView: View {
   }
 }
 
+@available(iOS 17.0, watchOS 10.0, *)
 struct GlanceComplication: Widget {
+  // accessoryCorner exists on watchOS only; the target is also compiled for the iOS SDK
+  private var families: [WidgetFamily] {
+    #if os(watchOS)
+    [.accessoryCircular, .accessoryCorner, .accessoryRectangular, .accessoryInline]
+    #else
+    [.accessoryCircular, .accessoryRectangular, .accessoryInline]
+    #endif
+  }
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: "UtopiaGlance", provider: Provider()) { entry in
       GlanceView(entry: entry).containerBackground(.fill.tertiary, for: .widget)
     }
     .configurationDisplayName("Utopia")
     .description("The number your pinned app shows, or what is left today.")
-    .supportedFamilies([.accessoryCircular, .accessoryCorner, .accessoryRectangular, .accessoryInline])
+    .supportedFamilies(families)
   }
 }
 
 // MARK: the Smart Stack: one widget for any app
 
 /// The apps the phone's glance holds (the shared copy), as a choice for the widget: pick one in the Smart Stack's editor, or let the stack suggest the ones with something open.
+@available(iOS 17.0, watchOS 10.0, *)
 struct AppChoice: AppEntity {
   static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "App")
   static let defaultQuery = AppQuery()
@@ -65,24 +76,29 @@ struct AppChoice: AppEntity {
   var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(name)") }
 }
 
+@available(iOS 17.0, watchOS 10.0, *)
 private func glanceApps() -> [[String: Any]] {
   guard let id = Bundle.main.bundleIdentifier, let end = id.range(of: ".watchkitapp"), let j = UserDefaults(suiteName: "group.\(id[..<end.lowerBound])")?.string(forKey: "glance"),
         let g = (try? JSONSerialization.jsonObject(with: Data(j.utf8))) as? [String: Any] else { return [] }
   return g["apps"] as? [[String: Any]] ?? []
 }
+@available(iOS 17.0, watchOS 10.0, *)
 private func choices() -> [AppChoice] { glanceApps().compactMap { a in (a["id"] as? String).map { AppChoice(id: $0, name: a["name"] as? String ?? $0) } } }
 
+@available(iOS 17.0, watchOS 10.0, *)
 struct AppQuery: EntityQuery {
   func entities(for ids: [String]) async throws -> [AppChoice] { choices().filter { ids.contains($0.id) } }
   func suggestedEntities() async throws -> [AppChoice] { choices() }
   func defaultResult() async -> AppChoice? { choices().first }
 }
 
+@available(iOS 17.0, watchOS 10.0, *)
 struct PickApp: WidgetConfigurationIntent {
   static let title: LocalizedStringResource = "App"
   @Parameter(title: "App") var app: AppChoice?
 }
 
+@available(iOS 17.0, watchOS 10.0, *)
 struct AppEntry: TimelineEntry {
   let date: Date
   let name: String
@@ -94,6 +110,7 @@ struct AppEntry: TimelineEntry {
 }
 
 /// One app's number and what is open in it, from the app's glance view. Its relevance is high when something is open (more for something late), so the Smart Stack raises it.
+@available(iOS 17.0, watchOS 10.0, *)
 struct AppProvider: AppIntentTimelineProvider {
   private func entry(_ id: String?) -> AppEntry {
     let apps = glanceApps(), a = apps.first { $0["id"] as? String == id } ?? apps.first
@@ -112,6 +129,7 @@ struct AppProvider: AppIntentTimelineProvider {
   }
 }
 
+@available(iOS 17.0, watchOS 10.0, *)
 struct AppView: View {
   let entry: AppEntry
   var body: some View {
@@ -123,6 +141,7 @@ struct AppView: View {
   }
 }
 
+@available(iOS 17.0, watchOS 10.0, *)
 struct AppSmartStack: Widget {
   var body: some WidgetConfiguration {
     AppIntentConfiguration(kind: "UtopiaApp", intent: PickApp.self, provider: AppProvider()) { entry in
@@ -136,5 +155,9 @@ struct AppSmartStack: Widget {
 
 @main
 struct GlanceBundle: WidgetBundle {
-  var body: some Widget { GlanceComplication(); AppSmartStack() }
+  // The Smart Stack widget needs AppIntents-in-extensions APIs (iOS 17 / watchOS 10); the target is built for the iOS SDK too, so it is gated.
+  @WidgetBundleBuilder var body: some Widget {
+    if #available(iOS 17.0, watchOS 10.0, *) { GlanceComplication() }
+    if #available(iOS 17.0, watchOS 10.0, *) { AppSmartStack() }
+  }
 }

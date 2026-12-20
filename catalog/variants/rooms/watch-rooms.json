@@ -1,0 +1,73 @@
+{
+ "family": "rooms",
+ "id": "watch-rooms",
+ "name": "Watch Rooms",
+ "icon": "television-play",
+ "color": "#ff006e",
+ "category": "Social",
+ "desc": "Plan watch-together rooms and keep what you saw.",
+ "item": "room",
+ "items": "rooms",
+ "tip": "Pick the film first, then invite.",
+ "fields": [
+  {
+   "key": "what",
+   "label": "Room",
+   "type": "text"
+  },
+  {
+   "key": "time",
+   "label": "Day",
+   "type": "date"
+  },
+  {
+   "key": "who",
+   "label": "Who",
+   "type": "text"
+  },
+  {
+   "key": "done",
+   "label": "Done",
+   "type": "bool"
+  },
+  {
+   "key": "until",
+   "label": "Until",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "what": "Film night",
+   "time": "2026-12-24",
+   "who": "Friends",
+   "done": false,
+   "until": "2026-12-24",
+   "notes": ""
+  },
+  {
+   "what": "Match day",
+   "time": "2026-12-27",
+   "who": "Dad, Uncle",
+   "done": false,
+   "until": "2026-12-27",
+   "notes": ""
+  },
+  {
+   "what": "Series finale",
+   "time": "2026-12-30",
+   "who": "Ana",
+   "done": false,
+   "until": "2026-12-30",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "carousel"
+ ]
+}

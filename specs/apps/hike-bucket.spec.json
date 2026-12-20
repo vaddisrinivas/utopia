@@ -1,0 +1,381 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "hike-bucket",
+  "name": "Trail Bucket List",
+  "icon": "shoe-formal",
+  "color": "#2d6a4f",
+  "category": "Fitness",
+  "desc": "Hikes and trails you want to complete.",
+  "item": "trail",
+  "items": "trails",
+  "fields": [
+   {
+    "key": "trail",
+    "label": "Trail",
+    "type": "text"
+   },
+   {
+    "key": "distance",
+    "label": "Distance",
+    "type": "number",
+    "unit": "km"
+   },
+   {
+    "key": "difficulty",
+    "label": "Difficulty",
+    "type": "text"
+   },
+   {
+    "key": "done",
+    "label": "Done",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "trail": "Ridge loop",
+    "distance": 12,
+    "difficulty": "Medium",
+    "done": true
+   },
+   {
+    "id": "s2",
+    "trail": "Falls trail",
+    "distance": 6,
+    "difficulty": "Easy",
+    "done": false
+   },
+   {
+    "id": "s3",
+    "trail": "Summit traverse",
+    "distance": 21,
+    "difficulty": "Hard",
+    "done": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/trails"
+     },
+     "by": "difficulty",
+     "field": "distance"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "trail",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/trails"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "difficulty": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "here": [
+    {
+     "native": "location",
+     "into": "/draft/place"
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "map": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/lat"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "No place saved for this one"
+      }
+     ],
+     "else": [
+      {
+       "native": "openUrl",
+       "args": {
+        "@call": "formatString",
+        "args": {
+         "value": "https://maps.google.com/?q=${/$event/lat},${/$event/lng}"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/trail"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Trail is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/trails",
+         "top": true,
+         "item": {
+          "trail": {
+           "@path": "/draft/trail"
+          },
+          "distance": {
+           "@path": "/draft/distance"
+          },
+          "difficulty": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/difficulty"
+            }
+           }
+          },
+          "done": {
+           "@path": "/draft/done"
+          },
+          "place": {
+           "@path": "/draft/place"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/trails",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "trail": {
+           "@path": "/draft/trail"
+          },
+          "distance": {
+           "@path": "/draft/distance"
+          },
+          "difficulty": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/difficulty"
+            }
+           }
+          },
+          "done": {
+           "@path": "/draft/done"
+          },
+          "place": {
+           "@path": "/draft/place"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Trail saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🥾 Trail Bucket List\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "trail"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_here",
+     "component": "Button",
+     "child": "f_here_t",
+     "action": {
+      "event": {
+       "name": "here"
+      }
+     }
+    },
+    {
+     "id": "f_here_t",
+     "component": "Text",
+     "text": "📍 Use my location"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_here",
+     "component": "Button",
+     "child": "f_here_t",
+     "action": {
+      "event": {
+       "name": "here"
+      }
+     }
+    },
+    {
+     "id": "f_map",
+     "component": "Button",
+     "child": "f_map_t",
+     "action": {
+      "event": {
+       "name": "map",
+       "context": {
+        "lat": {
+         "@path": "/draft/place/lat"
+        },
+        "lng": {
+         "@path": "/draft/place/lng"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_here_t",
+     "component": "Text",
+     "text": "📍 Use my location"
+    },
+    {
+     "id": "f_map_t",
+     "component": "Text",
+     "text": "🗺 Open in maps"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "trails": {
+     "text": "trail"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "bb15b4d1b7a43ba8"
+   }
+  },
+  "permissions": [
+   "location",
+   "web"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "trail": "",
+    "distance": 1,
+    "difficulty": [
+     "Easy"
+    ],
+    "done": false,
+    "place": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "trail"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

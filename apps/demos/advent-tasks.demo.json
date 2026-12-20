@@ -47,28 +47,40 @@
      "activity": "Make paper snowflakes",
      "day": "2026-12-01",
      "kind": "Craft",
-     "done": false
+     "done": false,
+     "until": "2026-12-03",
+     "repeat": "Never",
+     "notes": ""
     },
     {
      "id": "s2",
      "activity": "Donate toys",
      "day": "2026-12-02",
      "kind": "Kindness",
-     "done": false
+     "done": false,
+     "until": "2026-12-05",
+     "repeat": "Never",
+     "notes": ""
     },
     {
      "id": "s3",
      "activity": "Hot chocolate walk",
      "day": "2026-12-03",
      "kind": "Outing",
-     "done": false
+     "done": false,
+     "until": "2026-12-07",
+     "repeat": "Never",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "activity": "Make paper snowflakes",
      "day": "2026-12-01",
      "kind": "Craft",
-     "done": false
+     "done": false,
+     "until": "2026-12-03",
+     "repeat": "Never",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +92,34 @@
    "do": "tap",
    "target": {
     "label": "+ Activity"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Pull from my calendar"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
    }
   },
   {

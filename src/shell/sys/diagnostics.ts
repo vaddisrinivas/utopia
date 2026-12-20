@@ -6,12 +6,12 @@ import { library } from "../../../packages/device/device";
 import { CONTRACTS } from "../../../packages/runtime/contracts.gen";
 import { diagnostics as report, events } from "../../../packages/device/log";
 import { command } from "../commands";
-import app from "../../../apps/system/diagnostics.utopia.json";
 import { ops, provide, system } from "../capabilities";
 
 import { w } from "../strings/localize";
 import { locale } from "../strings";
-import { one } from "./kit";
+import { one, lazyApp } from "./kit";
+const app = lazyApp("diagnostics");
 let open = ""; // the crash report being read
 const run = async (id: string, p?: Record<string, unknown>) => {
   const r = await command(id, p);

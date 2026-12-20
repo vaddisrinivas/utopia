@@ -12,6 +12,19 @@ import { theme } from "./theme";
 import { withCtx } from "./draw";
 
 const GameView = lazy(() => skiaReady().then(() => import("./GameView")));
+/** What a game sound entry may add to its tone or file: a buzz and/or spoken text (ADR 0083 args, ADR 0087). */
+export type Cue = { haptic?: "light" | "medium" | "heavy" | "success" | "warning" | "error" | "select" | number[]; speak?: string | { text: string; lang?: string; rate?: number; pitch?: number } };
+export type CueOp = { native: "haptic" | "speak"; args: object };
+const KINDS = ["light", "medium", "heavy", "success", "warning", "error", "select"];
+/** The native ops one sound entry asks for; anything malformed is dropped (a cue must never break a game). */
+export function cueOps(s: unknown): CueOp[] {
+  const c = (s ?? {}) as Cue, out: CueOp[] = [];
+  if (typeof c.haptic === "string" && KINDS.includes(c.haptic)) out.push({ native: "haptic", args: { kind: c.haptic } });
+  else if (Array.isArray(c.haptic) && c.haptic.length <= 32 && c.haptic.every((n) => typeof n === "number" && n >= 0)) out.push({ native: "haptic", args: { pattern: c.haptic } });
+  const t = typeof c.speak === "string" ? { text: c.speak } : c.speak;
+  if (t && typeof t.text === "string" && t.text && t.text.length <= 4000) out.push({ native: "speak", args: t });
+  return out;
+}
 const can = !(isWeb() && typeof WebAssembly === "undefined");
 const Note = ({ children }: { children: string }) => <Text style={{ color: theme.color.muted }}>{children}</Text>;
 

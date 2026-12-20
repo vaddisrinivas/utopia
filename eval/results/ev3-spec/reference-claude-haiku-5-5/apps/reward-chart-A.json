@@ -1,0 +1,1204 @@
+{
+ "name": "Stars",
+ "description": "Earn stars for habits and chores, and trade them for rewards.",
+ "utopia": {
+  "v": 1,
+  "id": "stars-chores",
+  "icon": "star-circle-outline",
+  "color": "#f59f00",
+  "category": "Family",
+  "permissions": [],
+  "lists": {
+   "items": {
+    "name": "text",
+    "stars": "number"
+   },
+   "rewards": {
+    "name": "text",
+    "cost": "number"
+   },
+   "log": {
+    "name": "text",
+    "stars": "number",
+    "date": "date",
+    "from": "text"
+   }
+  },
+  "computed": {
+   "/view/balance": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@path": "/log"
+     },
+     "field": "stars"
+    }
+   },
+   "/view/today": {
+    "@call": "today",
+    "args": {}
+   },
+   "/view/todayEarned": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/log"
+     },
+     "where": {
+      "date": {
+       "@path": "/view/today"
+      }
+     },
+     "above": {
+      "stars": 0
+     }
+    }
+   },
+   "/view/todayStars": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@path": "/view/todayEarned"
+     },
+     "field": "stars"
+    }
+   },
+   "/view/todayDone": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/view/todayEarned"
+     }
+    }
+   },
+   "/view/hist": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@path": "/log"
+     },
+     "by": "date",
+     "desc": true
+    }
+   }
+  },
+  "actions": {
+   "tick": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@call": "find",
+        "args": {
+         "list": {
+          "@path": "/log"
+         },
+         "id": {
+          "@call": "concat",
+          "args": {
+           "values": [
+            {
+             "@path": "/$event/id"
+            },
+            "-",
+            {
+             "@call": "today",
+             "args": {}
+            }
+           ]
+          }
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "add": "/log",
+       "item": {
+        "id": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           {
+            "@path": "/$event/id"
+           },
+           "-",
+           {
+            "@call": "today",
+            "args": {}
+           }
+          ]
+         }
+        },
+        "name": {
+         "@path": "/$event/name"
+        },
+        "stars": {
+         "@path": "/$event/stars"
+        },
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "from": {
+         "@path": "/$event/id"
+        }
+       }
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "toast": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          "+",
+          {
+           "@path": "/$event/stars"
+          },
+          " stars for ",
+          {
+           "@path": "/$event/name"
+          }
+         ]
+        }
+       }
+      }
+     ],
+     "else": [
+      {
+       "remove": "/log",
+       "id": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          {
+           "@path": "/$event/id"
+          },
+          "-",
+          {
+           "@call": "today",
+           "args": {}
+          }
+         ]
+        }
+       }
+      },
+      {
+       "toast": "Stars taken back"
+      }
+     ]
+    }
+   ],
+   "redeem": [
+    {
+     "if": {
+      "@call": "lt",
+      "args": {
+       "a": {
+        "@path": "/view/balance"
+       },
+       "b": {
+        "@path": "/$event/cost"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Not enough stars yet. Keep going."
+      }
+     ],
+     "else": [
+      {
+       "add": "/log",
+       "item": {
+        "id": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "reward-",
+           {
+            "@path": "/$event/id"
+           },
+           "-",
+           {
+            "@call": "now",
+            "args": {}
+           }
+          ]
+         }
+        },
+        "name": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "Reward: ",
+           {
+            "@path": "/$event/name"
+           }
+          ]
+         }
+        },
+        "stars": {
+         "@call": "mul",
+         "args": {
+          "a": {
+           "@path": "/$event/cost"
+          },
+          "b": -1
+         }
+        },
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "from": "reward"
+       }
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "toast": "Enjoy your reward!"
+      }
+     ]
+    }
+   ],
+   "add_item": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Name the habit or chore first"
+      }
+     ],
+     "else": [
+      {
+       "add": "/items",
+       "item": {
+        "name": {
+         "@path": "/draft/name"
+        },
+        "stars": {
+         "@path": "/draft/stars"
+        }
+       }
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Added"
+      }
+     ]
+    }
+   ],
+   "delete_item": [
+    {
+     "remove": "/items",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": "Removed. Past stars stay in history."
+    }
+   ],
+   "add_reward": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/rdraft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Name the reward first"
+      }
+     ],
+     "else": [
+      {
+       "add": "/rewards",
+       "item": {
+        "name": {
+         "@path": "/rdraft/name"
+        },
+        "cost": {
+         "@path": "/rdraft/cost"
+        }
+       }
+      },
+      {
+       "reset": "/rdraft"
+      },
+      {
+       "toast": "Reward added"
+      }
+     ]
+    }
+   ],
+   "delete_reward": [
+    {
+     "remove": "/rewards",
+     "id": {
+      "@path": "/$event/id"
+     }
+    }
+   ]
+  },
+  "widget": [
+   {
+    "label": "Stars today",
+    "value": "/view/todayStars"
+   },
+   {
+    "label": "Balance",
+    "value": "/view/balance"
+   }
+  ],
+  "about": {
+   "purpose": "Make good habits and chores visible by giving a star each time they are done, and let stars be traded for rewards chosen together.",
+   "assumptions": [
+    "Each habit or chore gives the same stars every time it is ticked.",
+    "A tick can be undone the same day, so a mistake costs nothing.",
+    "Rewards are agreed by the household and are not enforced by the app."
+   ],
+   "doneWhen": "Shows a calm all-done note when every habit and chore is ticked today. Nothing else is asked for.",
+   "nonGoals": [
+    "Taking stars away as a punishment",
+    "Streaks or scores to chase",
+    "Ranking people against each other"
+   ],
+   "reasons": {
+    "stars_not_points": "Stars mark effort, not a grade.",
+    "undo": "A tick can be taken back, so a slip is easy to fix."
+   },
+   "protected": [
+    "/rewards"
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "items": [
+      {
+       "id": "h1",
+       "at": "2026-11-18T08:00:00.000Z",
+       "name": "Make bed",
+       "stars": 2
+      },
+      {
+       "id": "h2",
+       "at": "2026-11-18T08:00:00.000Z",
+       "name": "Read 10 pages",
+       "stars": 3
+      },
+      {
+       "id": "h3",
+       "at": "2026-11-18T08:00:00.000Z",
+       "name": "Tidy room",
+       "stars": 4
+      }
+     ],
+     "log": [
+      {
+       "id": "l1",
+       "at": "2026-11-20T18:00:00.000Z",
+       "name": "Make bed",
+       "stars": 2,
+       "date": "2026-11-20",
+       "from": "h1"
+      },
+      {
+       "id": "l2",
+       "at": "2026-11-20T19:00:00.000Z",
+       "name": "Read 10 pages",
+       "stars": 3,
+       "date": "2026-11-20",
+       "from": "h2"
+      },
+      {
+       "id": "l3",
+       "at": "2026-11-21T18:00:00.000Z",
+       "name": "Tidy room",
+       "stars": 4,
+       "date": "2026-11-21",
+       "from": "h3"
+      }
+     ],
+     "rewards": [
+      {
+       "id": "r1",
+       "at": "2026-11-18T08:00:00.000Z",
+       "name": "Movie night",
+       "cost": 20
+      },
+      {
+       "id": "r2",
+       "at": "2026-11-18T08:00:00.000Z",
+       "name": "Pick dinner",
+       "cost": 10
+      }
+     ],
+     "draft": {
+      "name": "",
+      "stars": 1
+     },
+     "rdraft": {
+      "name": "",
+      "cost": 10
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "sub",
+       "balance_row",
+       "list",
+       "empty",
+       "alldone",
+       "nav"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Stars"
+     },
+     {
+      "id": "sub",
+      "component": "Text",
+      "text": "Tick a habit or chore to earn its stars. Tap again to take it back.",
+      "variant": "caption"
+     },
+     {
+      "id": "balance_row",
+      "component": "Row",
+      "children": [
+       "st_bal",
+       "st_today"
+      ]
+     },
+     {
+      "id": "st_bal",
+      "component": "Stat",
+      "label": "Balance",
+      "value": {
+       "@path": "/view/balance"
+      },
+      "caption": "stars"
+     },
+     {
+      "id": "st_today",
+      "component": "Stat",
+      "label": "Today",
+      "value": {
+       "@path": "/view/todayStars"
+      },
+      "caption": "stars earned"
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/items"
+      },
+      "item": {
+       "view": "row_body"
+      },
+      "tap": false
+     },
+     {
+      "id": "row_body",
+      "component": "Row",
+      "children": [
+       "row_tick",
+       "row_info",
+       "row_stars",
+       "row_del"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "row_tick",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "row_tick_t",
+      "action": {
+       "event": {
+        "name": "tick",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "name": {
+          "@path": "name"
+         },
+         "stars": {
+          "@path": "stars"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Tick for today"
+      }
+     },
+     {
+      "id": "row_tick_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@call": "find",
+           "args": {
+            "list": {
+             "@path": "/log"
+            },
+            "id": {
+             "@call": "concat",
+             "args": {
+              "values": [
+               {
+                "@path": "id"
+               },
+               "-",
+               {
+                "@path": "/view/today"
+               }
+              ]
+             }
+            }
+           }
+          }
+         }
+        },
+        "then": "⬜️",
+        "else": "✅"
+       }
+      }
+     },
+     {
+      "id": "row_info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "row_name"
+      ]
+     },
+     {
+      "id": "row_name",
+      "component": "Text",
+      "text": {
+       "@path": "name"
+      }
+     },
+     {
+      "id": "row_stars",
+      "component": "Badge",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "+",
+         {
+          "@path": "stars"
+         },
+         " ⭐"
+        ]
+       }
+      },
+      "tone": "accent"
+     },
+     {
+      "id": "row_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "row_del_i",
+      "action": {
+       "event": {
+        "name": "delete_item",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Delete"
+      }
+     },
+     {
+      "id": "row_del_i",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/items"
+          }
+         }
+        },
+        "then": "Nothing here yet. Add a habit or chore to start earning stars.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "alldone",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "and",
+         "args": {
+          "values": [
+           {
+            "@call": "gt",
+            "args": {
+             "a": {
+              "@call": "length",
+              "args": {
+               "value": {
+                "@path": "/items"
+               }
+              }
+             },
+             "b": 0
+            }
+           },
+           {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "/view/todayDone"
+             },
+             "b": {
+              "@call": "length",
+              "args": {
+               "value": {
+                "@path": "/items"
+               }
+              }
+             }
+            }
+           }
+          ]
+         }
+        },
+        "then": "All done for today. Nothing left to tick.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "nav",
+      "component": "Row",
+      "children": [
+       "b_add",
+       "b_rewards",
+       "b_hist"
+      ]
+     },
+     {
+      "id": "b_add",
+      "component": "Button",
+      "variant": "primary",
+      "child": "t_add",
+      "action": {
+       "event": {
+        "name": "go",
+        "context": {
+         "to": "add"
+        }
+       }
+      }
+     },
+     {
+      "id": "t_add",
+      "component": "Text",
+      "text": "+ Habit or chore"
+     },
+     {
+      "id": "b_rewards",
+      "component": "Button",
+      "child": "t_rewards",
+      "action": {
+       "event": {
+        "name": "go",
+        "context": {
+         "to": "rewards"
+        }
+       }
+      }
+     },
+     {
+      "id": "t_rewards",
+      "component": "Text",
+      "text": "Rewards"
+     },
+     {
+      "id": "b_hist",
+      "component": "Button",
+      "child": "t_hist",
+      "action": {
+       "event": {
+        "name": "go",
+        "context": {
+         "to": "history"
+        }
+       }
+      }
+     },
+     {
+      "id": "t_hist",
+      "component": "Text",
+      "text": "History"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "name",
+       "stars",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": "## New habit or chore"
+     },
+     {
+      "id": "name",
+      "component": "TextField",
+      "label": "What",
+      "placeholder": "e.g. Make bed",
+      "value": {
+       "@path": "/draft/name"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/name"
+          }
+         }
+        },
+        "message": "Name it first"
+       }
+      ]
+     },
+     {
+      "id": "stars",
+      "component": "Slider",
+      "label": "Stars each time it is done",
+      "min": 1,
+      "max": 10,
+      "steps": 9,
+      "value": {
+       "@path": "/draft/stars"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "variant": "primary",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "add_item"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "rewards",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "bal",
+       "list",
+       "empty",
+       "h2",
+       "rname",
+       "rcost",
+       "radd",
+       "done"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": "# Rewards"
+     },
+     {
+      "id": "bal",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "You have ${/view/balance} stars."
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/rewards"
+      },
+      "item": {
+       "view": "row_r"
+      },
+      "tap": false
+     },
+     {
+      "id": "row_r",
+      "component": "Row",
+      "children": [
+       "r_info",
+       "r_redeem",
+       "r_del"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "r_info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "r_name",
+       "r_cost"
+      ]
+     },
+     {
+      "id": "r_name",
+      "component": "Text",
+      "text": {
+       "@path": "name"
+      }
+     },
+     {
+      "id": "r_cost",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${cost} stars"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "r_redeem",
+      "component": "Button",
+      "variant": "primary",
+      "child": "r_redeem_t",
+      "action": {
+       "event": {
+        "name": "redeem",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "name": {
+          "@path": "name"
+         },
+         "cost": {
+          "@path": "cost"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "r_redeem_t",
+      "component": "Text",
+      "text": "Redeem"
+     },
+     {
+      "id": "r_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "r_del_i",
+      "action": {
+       "event": {
+        "name": "delete_reward",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Delete reward"
+      }
+     },
+     {
+      "id": "r_del_i",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/rewards"
+          }
+         }
+        },
+        "then": "Add a reward you would like to earn, like a movie night.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "h2",
+      "component": "Text",
+      "text": "## Add a reward"
+     },
+     {
+      "id": "rname",
+      "component": "TextField",
+      "label": "Reward",
+      "placeholder": "e.g. Movie night",
+      "value": {
+       "@path": "/rdraft/name"
+      }
+     },
+     {
+      "id": "rcost",
+      "component": "TextField",
+      "variant": "number",
+      "label": "Stars it costs",
+      "value": {
+       "@path": "/rdraft/cost"
+      }
+     },
+     {
+      "id": "radd",
+      "component": "Button",
+      "variant": "primary",
+      "child": "radd_t",
+      "action": {
+       "event": {
+        "name": "add_reward"
+       }
+      }
+     },
+     {
+      "id": "radd_t",
+      "component": "Text",
+      "text": "Add reward"
+     },
+     {
+      "id": "done",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "done_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "done_t",
+      "component": "Text",
+      "text": "Done"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "history",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "hlist",
+       "hempty",
+       "back"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": "## History"
+     },
+     {
+      "id": "hlist",
+      "component": "List",
+      "children": {
+       "path": "/view/hist"
+      },
+      "item": {
+       "view": "row_h"
+      },
+      "tap": false
+     },
+     {
+      "id": "row_h",
+      "component": "Column",
+      "children": [
+       "h_t",
+       "h_sub"
+      ]
+     },
+     {
+      "id": "h_t",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${name}** · ${stars} ⭐"
+       }
+      }
+     },
+     {
+      "id": "h_sub",
+      "component": "Text",
+      "text": {
+       "@path": "date"
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "hempty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/log"
+          }
+         }
+        },
+        "then": "Nothing logged yet.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "back",
+      "component": "Button",
+      "variant": "primary",
+      "child": "back_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "back_t",
+      "component": "Text",
+      "text": "Done"
+     }
+    ]
+   }
+  }
+ ]
+}

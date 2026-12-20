@@ -1,0 +1,487 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "sneaker-rotation",
+  "name": "Sneaker Rotation",
+  "icon": "shoe-sneaker",
+  "color": "#ef233c",
+  "category": "Hobbies",
+  "desc": "Sneakers you own and wear counts.",
+  "item": "sneaker",
+  "items": "sneakers",
+  "fields": [
+   {
+    "key": "shoe",
+    "label": "Shoe",
+    "type": "text"
+   },
+   {
+    "key": "brand",
+    "label": "Brand",
+    "type": "text"
+   },
+   {
+    "key": "wears",
+    "label": "Wears",
+    "type": "number"
+   },
+   {
+    "key": "deadstock",
+    "label": "Deadstock",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "shoe": "Dunk Low Panda",
+    "brand": "Nike",
+    "wears": 14,
+    "deadstock": false
+   },
+   {
+    "id": "s2",
+    "shoe": "990v5",
+    "brand": "New Balance",
+    "wears": 32,
+    "deadstock": false
+   },
+   {
+    "id": "s3",
+    "shoe": "Gazelle",
+    "brand": "Adidas",
+    "wears": 0,
+    "deadstock": true
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/sneakers"
+     },
+     "by": "brand",
+     "field": "wears"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "shoe",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/sneakers"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "brand": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "bump": [
+    {
+     "patch": "/sneakers",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "wears": {
+       "@call": "add",
+       "args": {
+        "a": {
+         "@path": "/$event/v"
+        },
+        "b": 1
+       }
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/shoe"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Sneaker is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/sneakers",
+         "top": true,
+         "item": {
+          "shoe": {
+           "@path": "/draft/shoe"
+          },
+          "brand": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/brand"
+            }
+           }
+          },
+          "wears": {
+           "@path": "/draft/wears"
+          },
+          "deadstock": {
+           "@path": "/draft/deadstock"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/sneakers",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "shoe": {
+           "@path": "/draft/shoe"
+          },
+          "brand": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/brand"
+            }
+           }
+          },
+          "wears": {
+           "@path": "/draft/wears"
+          },
+          "deadstock": {
+           "@path": "/draft/deadstock"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Sneaker saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "👟 Sneaker Rotation\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "shoe"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "home": [
+    {
+     "id": "r_body",
+     "component": "Row",
+     "align": "center",
+     "children": [
+      "r_check",
+      "r_photo",
+      "r_info"
+     ]
+    },
+    {
+     "id": "r_check",
+     "component": "Button",
+     "child": "r_check_t",
+     "@accessibility": {
+      "label": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "deadstock"
+        },
+        "then": "Done",
+        "else": "Not done"
+       }
+      }
+     },
+     "action": {
+      "event": {
+       "name": "toggle",
+       "context": {
+        "id": {
+         "@path": "id"
+        },
+        "v": {
+         "@path": "deadstock"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "r_check_t",
+     "component": "Text",
+     "text": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@path": "deadstock"
+       },
+       "then": "✓",
+       "else": "  "
+      }
+     }
+    },
+    {
+     "id": "r_photo",
+     "component": "Image",
+     "variant": "avatar",
+     "url": {
+      "@path": "photo"
+     },
+     "description": {
+      "@call": "formatString",
+      "args": {
+       "value": "${shoe}"
+      }
+     }
+    },
+    {
+     "id": "r_info",
+     "component": "Column",
+     "weight": 1,
+     "children": [
+      "r_title",
+      "r_meta"
+     ]
+    },
+    {
+     "id": "r_title",
+     "component": "Text",
+     "text": {
+      "@call": "formatString",
+      "args": {
+       "value": "**${shoe}**"
+      }
+     }
+    },
+    {
+     "id": "r_meta",
+     "component": "Text",
+     "text": {
+      "@call": "formatString",
+      "args": {
+       "value": "${brand} · ${wears}"
+      }
+     },
+     "variant": "caption"
+    }
+   ]
+  },
+  "props": {
+   "home": {
+    "list": {
+     "item": {
+      "view": "r_body"
+     },
+     "primary": {
+      "label": "+1",
+      "action": {
+       "event": {
+        "name": "bump",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "v": {
+          "@path": "wears"
+         }
+        }
+       }
+      }
+     },
+     "actions": [
+      {
+       "label": "Edit",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       },
+       "a11y": "Edit sneaker"
+      }
+     ],
+     "tap": false
+    }
+   }
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "c50c9020dca7be98"
+   }
+  },
+  "permissions": [
+   "camera"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "shoe": "",
+    "brand": [
+     "Nike"
+    ],
+    "wears": 0,
+    "deadstock": false,
+    "photo": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "shoe"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

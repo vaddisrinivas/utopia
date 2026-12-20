@@ -1,0 +1,86 @@
+{
+ "family": "studio",
+ "id": "clip-trimmer",
+ "name": "Clip Trimmer",
+ "icon": "microphone",
+ "color": "#7c5cff",
+ "category": "Fun",
+ "desc": "Record a clip, set its start and end.",
+ "item": "clip",
+ "items": "clips",
+ "tip": "Tap a take to edit it.",
+ "fields": [
+  {
+   "key": "title",
+   "label": "Title",
+   "type": "text"
+  },
+  {
+   "key": "start",
+   "label": "Start",
+   "type": "number",
+   "min": 0,
+   "max": 3600,
+   "unit": "s",
+   "as": "wave",
+   "with": "end"
+  },
+  {
+   "key": "end",
+   "label": "End",
+   "type": "number",
+   "min": 0,
+   "max": 3600,
+   "unit": "s",
+   "as": "skip"
+  },
+  {
+   "key": "fade",
+   "label": "Fade",
+   "type": "bool"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "title": "Voice memo",
+   "start": 2,
+   "end": 58,
+   "fade": true,
+   "date": "2026-12-15",
+   "notes": ""
+  },
+  {
+   "title": "Interview intro",
+   "start": 0,
+   "end": 30,
+   "fade": false,
+   "date": "2026-12-16",
+   "notes": ""
+  },
+  {
+   "title": "Song idea",
+   "start": 5,
+   "end": 95,
+   "fade": true,
+   "date": "2026-12-17",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "files"
+ ],
+ "replaces": [],
+ "omit": [
+  "dictate"
+ ]
+}

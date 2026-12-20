@@ -1,0 +1,54 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "version": 1,
+ "note": "The one vocabulary for app specs: field types, kinds, units, canonical field names with synonyms, which component a field type gets, the actions every kind must have, and the plain-words messages. Read by packages/ai/family.ts (compose), packages/ai/specfirst.ts (spec schema, names), packages/ai/specmsg.ts (messages), eval/reference/score.ts (same-field match) and scripts/family-gen.mts (app-spec.schema.json). Add a name, unit or message here, not in code.",
+ "fieldTypes": ["text", "longtext", "number", "choice", "bool", "date"],
+ "kinds": ["list", "counter", "checklist", "log"],
+ "units": ["$", "€", "£", "%", "min", "h", "s", "kg", "lb", "g", "oz", "km", "mi", "m", "ft", "l", "ml", "gal", "cm", "in", "kcal", "bpm", "reps", "pages", "steps", "°C", "°F"],
+ "names": [
+  { "name": "title", "type": "text", "synonyms": ["name"] },
+  { "name": "mins", "type": "number", "synonyms": ["minutes", "duration", "durationmin", "time"] },
+  { "name": "date", "type": "date", "synonyms": ["day", "when", "on"] },
+  { "name": "notes", "type": "longtext", "synonyms": ["note", "comment", "details", "description"] },
+  { "name": "done", "type": "bool", "synonyms": ["complete", "completed"] },
+  { "name": "qty", "type": "number", "synonyms": ["quantity"] },
+  { "name": "cost", "type": "number", "synonyms": ["price"] },
+  { "name": "level", "type": "choice", "synonyms": ["difficulty"] }
+ ],
+ "components": {
+  "text": { "component": "TextField", "variant": "shortText" },
+  "longtext": { "component": "TextField", "variant": "longText" },
+  "number": { "component": "TextField", "variant": "number" },
+  "range": { "component": "Slider" },
+  "choice": { "component": "ChoicePicker", "displayStyle": "chips" },
+  "bool": { "component": "CheckBox" },
+  "date": { "component": "DateTimeInput", "enableDate": true, "quick": false }
+ },
+ "rangeMax": 100,
+ "mandatoryParts": ["core"],
+ "required": [{ "type": "text", "key": "title", "label": "Title" }],
+ "kindNeeds": { "counter": { "type": "number", "key": "count", "label": "Count" }, "checklist": { "type": "bool", "key": "done", "label": "Done" }, "log": { "type": "number", "key": "amount", "label": "Amount" } },
+ "ops": {
+  "list": ["new", "edit", "save", "remove"],
+  "counter": ["new", "edit", "save", "remove", "bump"],
+  "checklist": ["new", "edit", "save", "remove", "toggle"],
+  "log": ["new", "edit", "save", "remove"]
+ },
+ "messages": {
+  "noFields": "The spec has no fields. Add at least one text field; its value is the title of each entry.",
+  "noText": "{items} have no title field. Add a text field (for example \"title\"); it names each entry.",
+  "choiceNoOptions": "Field \"{key}\" is a choice but lists no options. Give 2 or more options, or make it text.",
+  "choiceOneOption": "Field \"{key}\" has only one option. Add another, or make it a bool.",
+  "dupKey": "Two fields are both called \"{key}\". Give each field its own key.",
+  "badKey": "Field key \"{key}\" must be camelCase letters and digits (for example \"dueDate\").",
+  "rangeOrder": "Field \"{key}\" has min {min} above max {max}. Swap them.",
+  "seedWidth": "Sample row {row} has {got} values but there are {want} fields. Give one value per field, in field order.",
+  "badType": "Field \"{key}\" has type \"{type}\". Use one of: {types}.",
+  "badKind": "The kind \"{kind}\" is not known. Use one of: {kinds}.",
+  "badFamily": "The family \"{family}\" is not known. Use one of: {families}, or none. Closest: \"{closest}\".",
+  "badColor": "The color \"{color}\" is not #rrggbb. Write it like #3366cc.",
+  "badId": "The id \"{id}\" must be lowercase words joined by dashes (for example \"allowance-tracker\").",
+  "noOp": "The app has no \"{op}\" action, so {why}. Re-add the core part.",
+  "required": "Added the field \"{key}\" ({type}) because the {family} family needs it."
+ }
+}

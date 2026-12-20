@@ -47,28 +47,36 @@
      "person": "Greenway Foods",
      "topic": "Demo feedback",
      "due": "2026-12-08",
-     "sent": false
+     "sent": false,
+     "until": "2026-12-10",
+     "notes": ""
     },
     {
      "id": "s2",
      "person": "Accountant",
      "topic": "Missing receipts",
      "due": "2026-12-10",
-     "sent": false
+     "sent": false,
+     "until": "2026-12-13",
+     "notes": ""
     },
     {
      "id": "s3",
      "person": "Landlord",
      "topic": "Lease renewal",
      "due": "2026-12-04",
-     "sent": true
+     "sent": true,
+     "until": "2026-12-08",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "person": "Greenway Foods",
      "topic": "Demo feedback",
      "due": "2026-12-08",
-     "sent": false
+     "sent": false,
+     "until": "2026-12-10",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +88,34 @@
    "do": "tap",
    "target": {
     "label": "+ Follow-up"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Summarize"
    }
   },
   {

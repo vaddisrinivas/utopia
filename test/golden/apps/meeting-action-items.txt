@@ -49,7 +49,7 @@ newer data kept: 2
       Text#f_shot_t text="📷 Photo"
     TextField#in_action label="Action" variant="shortText" value="" placeholder="e.g. Send recap" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#4419da9741
     TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Ana"
-    DateTimeInput#in_due label="Due" enableDate=true value=""
+    DateTimeInput#in_due label="Due" enableDate=true value="" quick=true
     CheckBox#in_done label="Done" value=false
     CheckBox#f_remind label="🔔 Remind me on the due" value=false
     Button#save action=save{} variant="primary"
@@ -65,7 +65,7 @@ newer data kept: 2
       Text#f_shot_t text="📷 Photo"
     TextField#in_action label="Action" variant="shortText" value="" placeholder="e.g. Send recap" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#4419da9741
     TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Ana"
-    DateTimeInput#in_due label="Due" enableDate=true value=""
+    DateTimeInput#in_due label="Due" enableDate=true value="" quick=true
     CheckBox#in_done label="Done" value=false
     CheckBox#f_remind label="🔔 Remind me on the due" value=false
     Button#f_cal action=calendar{"at":"","title":""}

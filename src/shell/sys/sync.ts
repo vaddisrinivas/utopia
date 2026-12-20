@@ -6,8 +6,8 @@ import { report, diag, type SyncState, type Why } from "../../../packages/sync/s
 import { ops, provide, system } from "../capabilities";
 import { locale } from "../strings";
 import { nm, w } from "../strings/localize";
-import app from "../../../apps/system/sync.utopia.json";
-import { one } from "./kit";
+import { one, lazyApp } from "./kit";
+const app = lazyApp("sync");
 
 const when = (t?: number) => (t ? new Date(t).toLocaleString(locale()) : w("never"));
 /** The four states in words, here and on the indicators (SyncDot). */

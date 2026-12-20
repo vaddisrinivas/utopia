@@ -177,9 +177,11 @@ test("four people share one app", async ({ person }) => {
   await openShare(po);
   await rowButton(po, `Device ${codes.C}`, "Remove").click();
   await textHas(po, "Removed", 8000);
-  await po.getByRole("button", { name: "Copy link" }).click();
-  const code2 = (await po.evaluate(() => (window as unknown as { __clip: string }).__clip)).slice("utopia-invite:".length);
-  check("removing C moves the share to a new code", !!code2 && code2 !== code1);
+  // the new key is made after "Removed" shows: copy again until the link is the new one (a copy made mid-rekey copies nothing or the old link)
+  const clipNow = () => po.evaluate(() => (window as unknown as { __clip?: string }).__clip);
+  const rekeyed = await poll(async () => { await po.getByRole("button", { name: "Copy link" }).click(); const c = await clipNow(); return typeof c === "string" && c !== link; }, 15000);
+  const code2 = ((await clipNow()) ?? "").slice("utopia-invite:".length);
+  check("removing C moves the share to a new code", rekeyed && !!code2 && code2 !== code1);
   await closeShare(po);
   await addExpense(pb, "After removal B");
   check("B and D keep working on the new code", await converge([po, pb, pd], async () => (await Promise.all([po, pd].map((p) => has(p, "After removal B")))).every(Boolean)));

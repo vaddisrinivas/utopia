@@ -1,0 +1,396 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "hiring-open-roles",
+  "name": "Open Roles",
+  "icon": "bullhorn-variant-outline",
+  "color": "#f59e0b",
+  "category": "Work",
+  "desc": "List open roles with openings and deadlines.",
+  "item": "role",
+  "items": "roles",
+  "fields": [
+   {
+    "key": "role",
+    "label": "Role",
+    "type": "text"
+   },
+   {
+    "key": "team",
+    "label": "Team",
+    "type": "text"
+   },
+   {
+    "key": "openings",
+    "label": "Openings",
+    "type": "number"
+   },
+   {
+    "key": "close",
+    "label": "Close",
+    "type": "date"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "role": "Designer",
+    "team": "Brand",
+    "openings": 1,
+    "close": "2026-12-20"
+   },
+   {
+    "id": "s2",
+    "role": "Engineer",
+    "team": "Core",
+    "openings": 2,
+    "close": "2026-12-30"
+   },
+   {
+    "id": "s3",
+    "role": "PM",
+    "team": "Growth",
+    "openings": 1,
+    "close": "2026-12-18"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/s/soon": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/roles"
+     },
+     "above": {
+      "close": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": -1
+       }
+      }
+     },
+     "below": {
+      "close": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": 8
+       }
+      }
+     }
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "close",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/roles"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "📢 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/role"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Role is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/roles",
+         "top": true,
+         "item": {
+          "role": {
+           "@path": "/draft/role"
+          },
+          "team": {
+           "@path": "/draft/team"
+          },
+          "openings": {
+           "@path": "/draft/openings"
+          },
+          "close": {
+           "@path": "/draft/close"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/roles",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "role": {
+           "@path": "/draft/role"
+          },
+          "team": {
+           "@path": "/draft/team"
+          },
+          "openings": {
+           "@path": "/draft/openings"
+          },
+          "close": {
+           "@path": "/draft/close"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/close"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "📢 ${/draft/role}"
+           }
+          },
+          "body": "Open Roles reminder",
+          "at": {
+           "@path": "/draft/close"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Role saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "📢 Open Roles\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "role"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/close",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/role"
+        },
+        "at": {
+         "@path": "/draft/close"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "roles": {
+     "text": "role",
+     "date": "close"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "7b39f7beb215744c"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "role": "",
+    "team": "",
+    "openings": 0,
+    "close": "",
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "close"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

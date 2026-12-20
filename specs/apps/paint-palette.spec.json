@@ -1,0 +1,424 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "paint-palette",
+  "name": "Paint Inventory",
+  "icon": "brush",
+  "color": "#d62828",
+  "category": "Home",
+  "desc": "Paints you own, to avoid rebuying.",
+  "item": "paint",
+  "items": "paints",
+  "fields": [
+   {
+    "key": "color",
+    "label": "Color",
+    "type": "text"
+   },
+   {
+    "key": "brand",
+    "label": "Brand",
+    "type": "text"
+   },
+   {
+    "key": "left",
+    "label": "Left",
+    "type": "number",
+    "unit": "%"
+   },
+   {
+    "key": "rebuy",
+    "label": "Rebuy",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "color": "Burnt sienna",
+    "brand": "Winsor",
+    "left": 40,
+    "rebuy": false
+   },
+   {
+    "id": "s2",
+    "color": "Ultramarine",
+    "brand": "Daniel Smith",
+    "left": 10,
+    "rebuy": true
+   },
+   {
+    "id": "s3",
+    "color": "Titanium white",
+    "brand": "Golden",
+    "left": 25,
+    "rebuy": true
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/paints"
+     },
+     "by": "brand",
+     "field": "left"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "color",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/paints"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "brand": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "scan": [
+    {
+     "native": "scan",
+     "into": "/draft/code"
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "look": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/code"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Scan a code first"
+      }
+     ],
+     "else": [
+      {
+       "native": "openUrl",
+       "args": {
+        "@call": "formatString",
+        "args": {
+         "value": "https://www.google.com/search?q=${/$event/code}"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/color"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Colour is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/paints",
+         "top": true,
+         "item": {
+          "color": {
+           "@path": "/draft/color"
+          },
+          "brand": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/brand"
+            }
+           }
+          },
+          "left": {
+           "@path": "/draft/left"
+          },
+          "rebuy": {
+           "@path": "/draft/rebuy"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "code": {
+           "@path": "/draft/code"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/paints",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "color": {
+           "@path": "/draft/color"
+          },
+          "brand": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/brand"
+            }
+           }
+          },
+          "left": {
+           "@path": "/draft/left"
+          },
+          "rebuy": {
+           "@path": "/draft/rebuy"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "code": {
+           "@path": "/draft/code"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Paint saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🖌️ Paint Inventory\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "color"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_scan",
+     "component": "Button",
+     "child": "f_scan_t",
+     "action": {
+      "event": {
+       "name": "scan"
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_scan_t",
+     "component": "Text",
+     "text": "🔳 Scan barcode / QR"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_scan",
+     "component": "Button",
+     "child": "f_scan_t",
+     "action": {
+      "event": {
+       "name": "scan"
+      }
+     }
+    },
+    {
+     "id": "f_look",
+     "component": "Button",
+     "child": "f_look_t",
+     "action": {
+      "event": {
+       "name": "look",
+       "context": {
+        "code": {
+         "@path": "/draft/code"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_scan_t",
+     "component": "Text",
+     "text": "🔳 Scan barcode / QR"
+    },
+    {
+     "id": "f_look_t",
+     "component": "Text",
+     "text": "🔎 Look up code"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "paints": {
+     "text": "color"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "c336efb40226b026"
+   }
+  },
+  "permissions": [
+   "camera",
+   "web"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "color": "",
+    "brand": [
+     "Winsor"
+    ],
+    "left": 0,
+    "rebuy": false,
+    "photo": "",
+    "code": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "color"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,374 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "tip-jar",
+  "name": "Tip Jar",
+  "icon": "cup-outline",
+  "color": "#ffb703",
+  "category": "Money",
+  "desc": "Record daily tips and split them fairly.",
+  "item": "day",
+  "items": "days",
+  "fields": [
+   {
+    "key": "day",
+    "label": "Day",
+    "type": "text"
+   },
+   {
+    "key": "tips",
+    "label": "Tips",
+    "type": "number",
+    "unit": "$"
+   },
+   {
+    "key": "date",
+    "label": "Date",
+    "type": "date"
+   },
+   {
+    "key": "paid",
+    "label": "Paid",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "day": "Friday dinner",
+    "tips": 186,
+    "date": "2026-12-04",
+    "paid": true
+   },
+   {
+    "id": "s2",
+    "day": "Saturday brunch",
+    "tips": 142,
+    "date": "2026-12-05",
+    "paid": false
+   },
+   {
+    "id": "s3",
+    "day": "Sunday lunch",
+    "tips": 97,
+    "date": "2026-12-06",
+    "paid": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "date",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/days"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   },
+   "/view/trend": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/days"
+     },
+     "date": "date",
+     "days": 14
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🫙 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/day"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Day is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/days",
+         "top": true,
+         "item": {
+          "day": {
+           "@path": "/draft/day"
+          },
+          "tips": {
+           "@path": "/draft/tips"
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "paid": {
+           "@path": "/draft/paid"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/days",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "day": {
+           "@path": "/draft/day"
+          },
+          "tips": {
+           "@path": "/draft/tips"
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "paid": {
+           "@path": "/draft/paid"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/date"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🫙 ${/draft/day}"
+           }
+          },
+          "body": "Tip Jar reminder",
+          "at": {
+           "@path": "/draft/date"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Day saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🫙 Tip Jar\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "day"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/day"
+        },
+        "at": {
+         "@path": "/draft/date"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "days": {
+     "text": "day",
+     "date": "date"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "3d18e830cbd88b65"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "day": "",
+    "tips": 0,
+    "date": "",
+    "paid": false,
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "date"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

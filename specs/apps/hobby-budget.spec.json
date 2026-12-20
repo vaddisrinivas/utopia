@@ -1,0 +1,419 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "hobby-budget",
+  "name": "Hobby Budget",
+  "icon": "cash-multiple",
+  "color": "#38b000",
+  "category": "Money",
+  "desc": "Spending on your hobbies by category.",
+  "item": "expense",
+  "items": "expenses",
+  "fields": [
+   {
+    "key": "what",
+    "label": "What",
+    "type": "text"
+   },
+   {
+    "key": "hobby",
+    "label": "Hobby",
+    "type": "text"
+   },
+   {
+    "key": "amount",
+    "label": "Amount",
+    "type": "number",
+    "unit": "$"
+   },
+   {
+    "key": "date",
+    "label": "Date",
+    "type": "date"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "what": "Guitar strings",
+    "hobby": "Music",
+    "amount": 14,
+    "date": "2026-11-04"
+   },
+   {
+    "id": "s2",
+    "what": "ND filter",
+    "hobby": "Photo",
+    "amount": 45,
+    "date": "2026-11-11"
+   },
+   {
+    "id": "s3",
+    "what": "Yarn bundle",
+    "hobby": "Craft",
+    "amount": 38,
+    "date": "2026-11-19"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/expenses"
+     },
+     "by": "hobby",
+     "field": "amount"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "date",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/expenses"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "hobby": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/s/week": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/expenses"
+         },
+         "above": {
+          "date": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "days": -7
+           }
+          }
+         }
+        }
+       },
+       "field": "amount"
+      }
+     },
+     "digits": 2
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "💰 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/what"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "What is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/expenses",
+         "top": true,
+         "item": {
+          "what": {
+           "@path": "/draft/what"
+          },
+          "hobby": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/hobby"
+            }
+           }
+          },
+          "amount": {
+           "@path": "/draft/amount"
+          },
+          "date": {
+           "@path": "/draft/date"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/expenses",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "what": {
+           "@path": "/draft/what"
+          },
+          "hobby": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/hobby"
+            }
+           }
+          },
+          "amount": {
+           "@path": "/draft/amount"
+          },
+          "date": {
+           "@path": "/draft/date"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/date"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "💰 ${/draft/what}"
+           }
+          },
+          "body": "Hobby Budget reminder",
+          "at": {
+           "@path": "/draft/date"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Expense saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "💰 Hobby Budget\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "what"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/what"
+        },
+        "at": {
+         "@path": "/draft/date"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "f4a46beae3c5d440"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "what": "",
+    "hobby": [
+     "Music"
+    ],
+    "amount": 0,
+    "date": "",
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "date"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

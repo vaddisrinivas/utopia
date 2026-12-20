@@ -38,6 +38,7 @@ const COMPONENTS: Record<string, ComponentType<SectionProps>> = {
   sources: system("sources"),
   connections: system("connections"),
   privacy: system("privacy"),
+  requests: system("requests"),
   help: system("help"),
   whatsnew: system("whatsnew"),
   diagnostics: system("diagnostics"),

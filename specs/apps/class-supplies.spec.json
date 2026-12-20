@@ -1,0 +1,248 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "class-supplies",
+  "name": "Class Supplies",
+  "icon": "content-cut",
+  "color": "#e86a92",
+  "category": "Study",
+  "desc": "Supplies a teacher still needs.",
+  "item": "supply",
+  "items": "supplies",
+  "fields": [
+   {
+    "key": "item",
+    "label": "Item",
+    "type": "text"
+   },
+   {
+    "key": "qty",
+    "label": "Qty",
+    "type": "number"
+   },
+   {
+    "key": "have",
+    "label": "Have",
+    "type": "bool"
+   },
+   {
+    "key": "from",
+    "label": "From",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "item": "Glue sticks",
+    "qty": 30,
+    "have": false,
+    "from": "Parents"
+   },
+   {
+    "id": "s2",
+    "item": "Markers",
+    "qty": 12,
+    "have": true,
+    "from": "PTA"
+   },
+   {
+    "id": "s3",
+    "item": "Tissues",
+    "qty": 10,
+    "have": false,
+    "from": ""
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "item",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/supplies"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/item"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Supply is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/supplies",
+         "top": true,
+         "item": {
+          "item": {
+           "@path": "/draft/item"
+          },
+          "qty": {
+           "@path": "/draft/qty"
+          },
+          "have": {
+           "@path": "/draft/have"
+          },
+          "from": {
+           "@path": "/draft/from"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/supplies",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "item": {
+           "@path": "/draft/item"
+          },
+          "qty": {
+           "@path": "/draft/qty"
+          },
+          "have": {
+           "@path": "/draft/have"
+          },
+          "from": {
+           "@path": "/draft/from"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Supply saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "✂️ Class Supplies\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "item"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "supplies": {
+     "text": "item"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "68ce32e508c5f984"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "item": "",
+    "qty": 1,
+    "have": false,
+    "from": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "item"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

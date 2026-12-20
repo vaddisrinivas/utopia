@@ -1,8 +1,9 @@
 import { library } from "../../../packages/device/device";
 import { ops, provide, system } from "../capabilities";
-import app from "../../../apps/system/removed.utopia.json";
 import { locale } from "../strings";
 import { w } from "../strings/localize";
+import { lazyApp } from "./kit";
+const app = lazyApp("removed");
 
 /** `/removed`: apps removed lately (kept 30 days on this device with their data), each with Restore. */
 provide("removed", "Apps removed in the last 30 days, each with when it went and a Restore label", () => ({

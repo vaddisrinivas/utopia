@@ -6,7 +6,7 @@ import { ScrollView, View } from "react-native";
 import { closeIntro, closed, introDue, markIntro, opened } from "../shell/introState";
 import { parsePackage } from "../../packages/runtime/package";
 import { AppRuntime } from "../../packages/runtime/runtime";
-import { SYSTEM } from "../shell/sys/registry";
+import { SYSTEM, useLoaded } from "../shell/sys/registry";
 import { common, type Args, type Params } from "../shell/sys/kit";
 import { isShut, onLocks } from "../../packages/device/applock";
 import { lang } from "../shell/strings";
@@ -20,7 +20,8 @@ import { PlainText } from "./basicCatalog";
 const PARAMS = new WeakMap<object, Params>(); // a whole screen's route params (`/history?id=…`), per running app
 
 /** One system app, live: its runtime re-reads /$sys after every op it runs. */
-export function SysApp({ id, params, refresh }: { id: string; params?: Params; refresh?: number }) {
+export const SysApp = (p: { id: string; params?: Params; refresh?: number }) => (useLoaded(p.id) ? <Running {...p} /> : null); // the package is fetched when first opened
+function Running({ id, params, refresh }: { id: string; params?: Params; refresh?: number }) {
   const sys = SYSTEM[id], key = JSON.stringify(params ?? {}), lg = lang();
   const { runtime, self } = useMemo(() => {
     sys.reset?.(params); // a fresh visit: nothing of the last one (a picked file, an open confirm) comes back
@@ -58,10 +59,10 @@ export const system = (id: string) => function Section() {
 
 /** A route that only mounts a system app: its name is the title, the route's params its params (a catch-all's segments joined by "/"). */
 export function SysScreen({ id, options }: { id: string; options?: object }) {
-  const p = useLocalSearchParams<Record<string, string | string[]>>();
+  const p = useLocalSearchParams<Record<string, string | string[]>>(), ready = useLoaded(id);
   return (
     <ScrollView contentContainerStyle={page} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: nm(SYSTEM[id].app as never), ...options }} />
+      <Stack.Screen options={{ title: ready ? nm(SYSTEM[id].app as never) : "", ...options }} />
       <SysApp id={id} params={Object.fromEntries(Object.entries(p).map(([k, v]) => [k, [v].flat().join("/")]))} />
     </ScrollView>
   );

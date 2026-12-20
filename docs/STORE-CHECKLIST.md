@@ -23,6 +23,8 @@ Everything here is prepared, not submitted. No store account exists yet; the bui
 - `scripts/release-ios.sh` → `dist-native/ios/Utopia.ipa`. Upload it yourself with Transporter or Xcode's Organizer.
 - `scripts/mac.sh` → `dist-mac/Utopia.dmg`, signed, notarised and stapled when both Mac values are set. Notarising sends the DMG to Apple's notary service; that is not a store upload.
 
+- No account yet: `scripts/release-android.sh --dry-run` checks signing inputs; install paths (APK, Obtainium, F-Droid, PWA, SideStore) are in `docs/guide/install-devices.md`.
+
 ## 4. Privacy answers (App Store "App Privacy", Play "Data safety")
 
 Suggested from the code as of 2026-12-08; confirm before you submit.

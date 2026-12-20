@@ -2,9 +2,10 @@ import { router } from "expo-router";
 import { toast } from "../../renderer/ui";
 import { trustKey } from "../../../packages/device/quick";
 import { names, voice, type VoiceAsk, type VoiceDone } from "../../../packages/device/voice";
-import app from "../../../apps/system/voice.utopia.json";
 import { ops, provide, system } from "../capabilities";
 import { w } from "../strings/localize";
+import { lazyApp } from "./kit";
+const app = lazyApp("voice");
 
 let r: VoiceAsk = { do: "open" }, mine = false, first: VoiceDone | null = null;
 const finish = (d: VoiceDone) => (d.open && !d.open.startsWith("voice") ? router.replace(`/${d.open}` as never) : (toast(d.text), router.replace("/")));

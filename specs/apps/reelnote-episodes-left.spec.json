@@ -1,0 +1,368 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "reelnote-episodes-left",
+  "name": "Binge Meter",
+  "icon": "sofa-outline",
+  "color": "#7d3f98",
+  "category": "Fun",
+  "desc": "Count episodes left in each series.",
+  "item": "series",
+  "items": "seriess",
+  "fields": [
+   {
+    "key": "show",
+    "label": "Show",
+    "type": "text"
+   },
+   {
+    "key": "left",
+    "label": "Left",
+    "type": "number"
+   },
+   {
+    "key": "service",
+    "label": "Service",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "show": "Slow Horses",
+    "left": 8,
+    "service": "StreamA"
+   },
+   {
+    "id": "s2",
+    "show": "Andor",
+    "left": 12,
+    "service": "StreamB"
+   },
+   {
+    "id": "s3",
+    "show": "The Bear",
+    "left": 6,
+    "service": "StreamC"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/seriess"
+     },
+     "by": "service",
+     "field": "left"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "show",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/seriess"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "service": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "bump": [
+    {
+     "patch": "/seriess",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "left": {
+       "@call": "add",
+       "args": {
+        "a": {
+         "@path": "/$event/v"
+        },
+        "b": 1
+       }
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/show"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Show is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/seriess",
+         "top": true,
+         "item": {
+          "show": {
+           "@path": "/draft/show"
+          },
+          "left": {
+           "@path": "/draft/left"
+          },
+          "service": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/service"
+            }
+           }
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/seriess",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "show": {
+           "@path": "/draft/show"
+          },
+          "left": {
+           "@path": "/draft/left"
+          },
+          "service": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/service"
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Series saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🛋️ Binge Meter\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "show"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "home": [
+    {
+     "id": "r_body",
+     "component": "Row",
+     "align": "center",
+     "children": [
+      "r_info",
+      "r_tag"
+     ]
+    },
+    {
+     "id": "r_info",
+     "component": "Column",
+     "weight": 1,
+     "children": [
+      "r_title",
+      "r_meta"
+     ]
+    },
+    {
+     "id": "r_title",
+     "component": "Text",
+     "text": {
+      "@call": "formatString",
+      "args": {
+       "value": "**${show}**"
+      }
+     }
+    },
+    {
+     "id": "r_meta",
+     "component": "Text",
+     "text": {
+      "@call": "formatString",
+      "args": {
+       "value": "${left} eps · ${service}"
+      }
+     },
+     "variant": "caption"
+    },
+    {
+     "id": "r_tag",
+     "component": "Badge",
+     "text": {
+      "@path": "service"
+     },
+     "tone": "accent"
+    }
+   ]
+  },
+  "props": {
+   "home": {
+    "list": {
+     "item": {
+      "view": "r_body"
+     },
+     "primary": {
+      "label": "+1",
+      "action": {
+       "event": {
+        "name": "bump",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "v": {
+          "@path": "left"
+         }
+        }
+       }
+      }
+     },
+     "actions": [
+      {
+       "label": "Edit",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       },
+       "a11y": "Edit series"
+      }
+     ]
+    }
+   }
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "852f42cc521a41b5"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "show": "",
+    "left": 0,
+    "service": [
+     "StreamA"
+    ]
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "show"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

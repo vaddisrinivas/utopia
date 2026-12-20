@@ -192,3 +192,38 @@ export const authToken = obj({
 export const egressEntry = obj({
   at: z.number(), app: z.string(), caller: obj({ kind: callerKind, id: z.string() }), host: z.string(), method: z.string(), out: z.int().min(0), in: z.int().min(0), status: z.int().optional(), allowed: z.boolean(), via: z.string().optional(), why: z.string().optional(),
 });
+
+/** action.native-args (ADR 0083): the `{native, args}` step of the 2.8 native ops. Registered by name in packages/native/registry.ts (R83); the web answers an unsupported one with a typed error. */
+const peer = z.string().min(1);
+const ice = obj({ urls: z.union([z.string(), z.array(z.string())]), username: z.string().optional(), credential: z.string().optional() });
+export const nativeArgs = z.discriminatedUnion("native", [
+  obj({ native: z.literal("webrtc.call"), args: obj({ room: z.string().min(1), peers: z.array(peer).max(3).optional(), video: z.boolean().optional(), audio: z.boolean().optional(), ice: z.array(ice).optional(), end: z.boolean().optional() }) }),
+  obj({ native: z.literal("media.render"), args: obj({ src: z.string(), to: z.enum(["mp4", "m4a", "wav", "webm"]), width: z.number().int().min(1).optional(), height: z.number().int().min(1).optional(), kbps: z.number().int().min(1).optional(), into: z.string().optional() }) }),
+  obj({ native: z.literal("media.trim"), args: obj({ src: z.string(), from: z.number().min(0), to: z.number().min(0), into: z.string().optional() }) }),
+  obj({ native: z.literal("audio.spatial"), args: obj({ source: z.string(), pan: z.number().min(-1).max(1).optional(), position: z.tuple([z.number(), z.number(), z.number()]).optional(), gain: z.number().min(0).max(1).optional(), refDistance: z.number().min(0).optional() }) }),
+  obj({ native: z.literal("video.seek"), args: obj({ player: z.string(), to: z.number().min(0) }) }),
+  obj({ native: z.literal("haptic"), args: obj({ kind: z.enum(["light", "medium", "heavy", "success", "warning", "error", "select"]).optional(), pattern: z.array(z.number().min(0)).max(32).optional() }) }),
+  obj({ native: z.literal("speak"), args: obj({ text: z.string().max(4000), lang: z.string().optional(), rate: z.number().min(0.1).max(4).optional(), pitch: z.number().min(0).max(2).optional() }) }),
+]);
+/** app.video-bind (ADR 0083): the state-bound props of a `Video` component. Each is a binding to the app's data; the player writes `position` and `playing` back and a `seek` change moves it. */
+export const videoBind = obj({
+  component: z.literal("Video"), src: z.union([z.string(), bound]), playing: bound.optional(), position: bound.optional(), seek: bound.optional(), duration: bound.optional(), muted: z.union([z.boolean(), bound]).optional(), loop: z.boolean().optional(),
+  onEnd: z.unknown().optional().describe("an action"),
+});
+/** app.ar-physics (ADR 0083): the `physics` of an AR scene: which scene nodes are bodies and how they move; each body's last pose is kept per scene. */
+export const arPhysics = obj({
+  gravity: z.tuple([z.number(), z.number(), z.number()]).optional(),
+  bodies: z.array(obj({ node: z.string(), type: z.enum(["static", "dynamic", "kinematic"]), shape: z.enum(["box", "sphere", "capsule", "plane"]).optional(), mass: z.number().min(0).optional(), restitution: z.number().min(0).max(1).optional(), friction: z.number().min(0).max(1).optional(), pose: obj({ position: z.tuple([z.number(), z.number(), z.number()]), rotation: z.tuple([z.number(), z.number(), z.number()]).optional() }).optional() })),
+  persist: z.boolean().optional(),
+});
+/** data.record-roles (ADR 0083): who may do what to one row of a shared table; checked on merge, a refused edit is kept as a conflict, never dropped. */
+export const recordRoles = obj({
+  app: z.string(), table: z.string(), row: z.string(), owner: z.string(),
+  roles: z.record(z.string(), z.enum(["owner", "editor", "viewer"])), default: z.enum(["editor", "viewer", "none"]).optional(), at: z.number(),
+});
+/** action.relay-run (ADR 0083): an automation the relay or runner runs with no phone awake: a schedule or a webhook, then a run of one of the app's actions. */
+export const relayRun = obj({
+  id: z.string(), app: z.string(), action: z.string(), enabled: z.boolean().optional(),
+  trigger: z.discriminatedUnion("kind", [obj({ kind: z.literal("schedule"), every: z.string().optional(), at: z.string().optional(), days: z.array(z.string()).optional(), tz: z.string().optional() }), obj({ kind: z.literal("webhook"), path: z.string().regex(/^[a-z0-9-]+$/), secret: z.boolean().optional() })]),
+  args: z.record(z.string(), z.unknown()).optional(), mode: z.enum(["single", "restart", "queued", "parallel"]).optional(), last: obj({ at: z.number(), ok: z.boolean(), msg: z.string().optional() }).optional(),
+});

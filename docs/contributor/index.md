@@ -33,6 +33,7 @@ Native builds: `npm run ios`, `npm run android`. `ios/` and `android/` are gener
 | [Packages and folders](packages.md) | Every top-level folder and workspace: what it owns |
 | [Adding things](adding.md) | A component, an op, a native op, a tool, a Settings section, a connector |
 | [Scripts](scripts.md) | Every npm script and helper script |
+| [Hooks](hooks.md) | Git and Claude Code hooks that stop wasted work |
 | [What Utopia owns vs uses](ownership.md) | The core versus libraries |
 | [Feature checklist](feature-checklist.md) | What a feature must have before it lands: tests, strings, privacy, maintenance cost |
 | [Testing](testing.md) | Unit tests, app tests, goldens, browser e2e, device checks |

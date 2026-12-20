@@ -1,0 +1,159 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "vocab-japanese",
+  "name": "Kanji Tracker",
+  "icon": "translate",
+  "color": "#c9184a",
+  "category": "Study",
+  "desc": "Track kanji you are studying and your recall.",
+  "item": "kanji",
+  "items": "kanji",
+  "fields": [
+   {
+    "key": "kanji",
+    "label": "Kanji",
+    "type": "text"
+   },
+   {
+    "key": "reading",
+    "label": "Reading",
+    "type": "text"
+   },
+   {
+    "key": "recall",
+    "label": "Recall",
+    "type": "number"
+   },
+   {
+    "key": "review",
+    "label": "Review",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "kanji": "水",
+    "reading": "mizu / sui",
+    "recall": 5,
+    "review": false
+   },
+   {
+    "id": "s2",
+    "kanji": "食べる",
+    "reading": "taberu",
+    "recall": 4,
+    "review": false
+   },
+   {
+    "id": "s3",
+    "kanji": "勉強",
+    "reading": "benkyou",
+    "recall": 2,
+    "review": true
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "kanji",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/kanji"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🈶 Kanji Tracker\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "kanji"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "kanji": {
+     "text": "kanji"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "71787059d58b4a9f"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "kanji": "",
+    "reading": "",
+    "recall": 1,
+    "review": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "kanji"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

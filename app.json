@@ -1,13 +1,13 @@
 {
   "expo": {
-    "version": "2.7.1",
+    "version": "2.8.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#0b0f17",
     "ios": {
       "supportsTablet": true,
-      "buildNumber": "15",
+      "buildNumber": "16",
       "privacyManifests": {
         "NSPrivacyTracking": false,
         "NSPrivacyTrackingDomains": [],
@@ -34,13 +34,13 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#2a2466",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "versionCode": 15,
+      "versionCode": 16,
       "permissions": [
         "POST_NOTIFICATIONS",
         "ACTIVITY_RECOGNITION",
@@ -239,6 +239,13 @@
               "displayName": "Utopia",
               "description": "The widgets on your Utopia Home, in any size, on the home or lock screen.",
               "supportedFamilies": ["systemSmall", "systemMedium", "systemLarge", "systemExtraLarge", "accessoryRectangular", "accessoryCircular", "accessoryInline"],
+              "ios": {
+                "configuration": {
+                  "title": "Which widget",
+                  "description": "Pick which widget on your Utopia Home this one shows.",
+                  "parameters": { "slot": { "type": "enum", "title": "Widget", "default": "auto", "values": [{ "value": "auto", "title": "Home order" }, { "value": "slot1", "title": "Widget 1" }, { "value": "slot2", "title": "Widget 2" }, { "value": "slot3", "title": "Widget 3" }, { "value": "slot4", "title": "Widget 4" }, { "value": "slot5", "title": "Widget 5" }, { "value": "slot6", "title": "Widget 6" }, { "value": "slot7", "title": "Widget 7" }, { "value": "slot8", "title": "Widget 8" }] } }
+                }
+              },
               "android": {
                 "minWidth": 110,
                 "minHeight": 110,

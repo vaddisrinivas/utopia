@@ -35,7 +35,7 @@ const state = (p?: Params) => {
   const path = p?.path ?? "/", part = p?.part ?? "side", mark = (on: boolean) => (on ? "accent" : "muted");
   const place = ([icon, label, href]: (typeof PLACES)[number], deep: boolean) => ({ icon, label: t(label), href, on: path === href, tint: mark(path === href || (deep && path.startsWith(`${href}/`))) });
   const row = (a: UtopiaPackage, deep = false, group = "") => {
-    const id = a.utopia.id, item = { id, href: `/app/${id}`, name: a.name, ...tile(a), on: path === `/app/${id}` };
+    const id = a.utopia.id, on = path === `/app/${id}`, item = { id, href: `/app/${id}`, name: a.name, ...tile(a), on, pad: on ? [] : [{}] };
     return { fold: [], group: one(!!group, { text: group }), app: deep ? [] : [item], deep: deep ? [{ app: [item] }] : [] };
   };
   if (part === "bottom") return { side: [], bottom: [{ tabs: places().map((x) => place(x, false)) }] };
@@ -44,13 +44,13 @@ const state = (p?: Params) => {
     bottom: [],
     side: [{
       find: { label: t("launch.searchMake"), hint: keys.length ? keys[0][0] : "", keys: keys.length ? (/⌘/.test(keys[0][0]) ? "Meta+K" : "Control+K") : "" },
-      homeOn: path === "/", homeLabel: t("nav.home"),
+      homeOn: path === "/", homePad: path === "/" ? [] : [{}], homeLabel: t("nav.home"),
       rows: [
         ...loose.map((a) => row(a)),
         ...shelves.flatMap((f) => {
           const on = open.includes(f.id), here = !on && f.apps.some((id) => path === `/app/${id}`);
           return [
-            { fold: [{ id: f.id, name: f.name, count: String(f.list.length), glyph: on ? "mdi:folder-open-outline" : "mdi:folder-outline", chev: on ? "expand-less" : "expand-more", a11y: w("Folder {name}", { name: f.name }), here }], group: [], app: [], deep: [] },
+            { fold: [{ pad: [{}], id: f.id, name: f.name, count: String(f.list.length), glyph: on ? "mdi:folder-open-outline" : "mdi:folder-outline", chev: on ? "expand-less" : "expand-more", a11y: w("Folder {name}", { name: f.name }), here }], group: [], app: [], deep: [] },
             ...(on ? f.list.map((a, i) => { const g = f.id === TOOLS_ID ? toolGroup(a.utopia.id) : undefined; return row(a, true, g && g !== (i ? toolGroup(f.list[i - 1].utopia.id) : undefined) ? g : ""); }) : []),
           ];
         }),

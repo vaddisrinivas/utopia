@@ -1,0 +1,139 @@
+{
+ "version": 1,
+ "title": "Huddle Rooms tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Huddle Rooms: Quick calls with a shared board, for a few people."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a room: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/rooms",
+   "value": [
+    {
+     "id": "s1",
+     "what": "Sunday family call",
+     "time": "2026-12-20",
+     "who": "Everyone",
+     "done": false,
+     "until": "2026-12-20",
+     "notes": ""
+    },
+    {
+     "id": "s2",
+     "what": "Trip plan board",
+     "time": "2026-12-22",
+     "who": "Ana, Bo",
+     "done": false,
+     "until": "2026-12-22",
+     "notes": ""
+    },
+    {
+     "id": "s3",
+     "what": "Homework huddle",
+     "time": "2026-12-23",
+     "who": "Kids",
+     "done": false,
+     "until": "2026-12-23",
+     "notes": ""
+    },
+    {
+     "id": "demo-new",
+     "what": "Sunday family call",
+     "time": "2026-12-20",
+     "who": "Everyone",
+     "done": false,
+     "until": "2026-12-20",
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Room"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Name the room after what you will decide."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

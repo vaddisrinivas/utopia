@@ -1,0 +1,364 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "leave-planner",
+  "name": "Leave Planner",
+  "icon": "beach",
+  "color": "#ffd166",
+  "category": "Work",
+  "desc": "Plan days off and see how much leave remains.",
+  "item": "leave",
+  "items": "leaves",
+  "fields": [
+   {
+    "key": "reason",
+    "label": "Reason",
+    "type": "text"
+   },
+   {
+    "key": "days",
+    "label": "Days",
+    "type": "number",
+    "unit": "days"
+   },
+   {
+    "key": "start",
+    "label": "Start",
+    "type": "date"
+   },
+   {
+    "key": "approved",
+    "label": "Approved",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "reason": "Christmas break",
+    "days": 6,
+    "start": "2026-12-24",
+    "approved": true
+   },
+   {
+    "id": "s2",
+    "reason": "Long weekend",
+    "days": 3,
+    "start": "2027-01-29",
+    "approved": false
+   },
+   {
+    "id": "s3",
+    "reason": "Dentist",
+    "days": 1,
+    "start": "2026-12-11",
+    "approved": true
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "start",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/leaves"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🏖️ ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/reason"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Reason is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/leaves",
+         "top": true,
+         "item": {
+          "reason": {
+           "@path": "/draft/reason"
+          },
+          "days": {
+           "@path": "/draft/days"
+          },
+          "start": {
+           "@path": "/draft/start"
+          },
+          "approved": {
+           "@path": "/draft/approved"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/leaves",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "reason": {
+           "@path": "/draft/reason"
+          },
+          "days": {
+           "@path": "/draft/days"
+          },
+          "start": {
+           "@path": "/draft/start"
+          },
+          "approved": {
+           "@path": "/draft/approved"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/start"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🏖️ ${/draft/reason}"
+           }
+          },
+          "body": "Leave Planner reminder",
+          "at": {
+           "@path": "/draft/start"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Leave saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🏖️ Leave Planner\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "reason"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/start",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/reason"
+        },
+        "at": {
+         "@path": "/draft/start"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "leaves": {
+     "text": "reason",
+     "date": "start"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "62956f5018529c52"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "reason": "",
+    "days": 1,
+    "start": "",
+    "approved": false,
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "start"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

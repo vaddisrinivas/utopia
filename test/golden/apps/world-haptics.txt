@@ -1,0 +1,188 @@
+# world-haptics — World Haptics
+
+## data
+start #ec0f6e1ceb patterns:[3] draft:object ui:object view:object $me:object
+computed /view/sortBy = "pattern"
+computed /view/desc = false
+computed /view/list = [{"id":"s1","kind":"thud","notes":"","pattern":"Door k…#0a729086ed
+computed /view/s/count = 3
+computed /view/base = [{"id":"s1","kind":"thud","notes":"","pattern":"Door k…#f2bf451b5f
+computed /view/s/total = 17
+computed /view/s/avg = 5.7
+computed /view/chart = [{"label":"thud","value":6},{"label":"tick","value":3}…#6dcfe2076f
+computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
+computed /view/md = "# World Haptics\n\n- Door knock\n- Engine\n- Metronome"
+reload same; reopen same
+without /patterns: filled
+migrate 0→1: /$golden = 26; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# World Haptics" weight=1
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share patterns"}
+        Icon#share_i name="share-variant-outline"
+      Button#add variant="primary" action=new{}
+        Text#add_t text="+ Pattern"
+    Text#tip variant="caption" text="Set strength 1 to 10."
+    Row#stats
+      Stat#st_count label="Patterns" value=3
+      Stat#st_total label="Total Strength" value=17
+      Stat#st_avg label="Avg Strength" value=5.7
+    Tabs#tabs tabs=["Patterns","Table","Stats","More"]
+      tab 0:
+        Column#t_list
+          TextField#search label="Search" placeholder="Find patterns…" value=""
+          ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"tick","value":"t…#c180a29e17
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["pattern"] options=[{"label":"Pattern","value":"pattern"},{"label":"Stren…#6323fa3134
+          List#list item={"meta":["strength","kind"],"title":"pattern"}
+            rows /view/list ×3
+              item title=["Door knock"] meta=[6,"thud"]
+              … 2 more rows #e56e0cdb89
+            primary "Edit" action=edit{"id":"s1"}
+            action "Duplicate" action=dup{"id":"s1","kind":"thud","notes":"","pattern":…#671f40e313
+            action "Play" action=feel{}
+            action "Delete" action=delete_row{"id":"s1"}
+          Text#empty variant="caption" text=""
+      tab 1:
+        Column#t_tbl
+          List#tbl item={"edit":true,"meta":[{"editable":"number","field":"str…#3daeeaef0e grid={"add":{"action":{"event":{"name":"row_add"}},"label":…#cf535f2d7d
+            rows /view/list ×3
+              item title=["Door knock"] edit=[null] meta=[6,"thud"]
+              … 2 more rows #88ad21a517
+            primary "Edit" action=edit{"id":"s1"}
+      tab 2:
+        Column#t_stats
+          Plot#chart variant="donut" title="By Kind" data=[{"label":"thud","value":6},{"label":"tick","value":3}…#6dcfe2076f
+          Text#stats_note variant="caption" text="3 patterns"
+      tab 3:
+        Column#t_more
+          Row#share_row
+            Button#sh_live action=live{}
+              Text#sh_live_t text="Share live"
+            Button#sh_file action=send_file{}
+              Text#sh_file_t text="Send file"
+            Button#sh_print action=print{}
+              Text#sh_print_t text="Print"
+            Button#sh_pdf action=pdf{}
+              Text#sh_pdf_t text="PDF"
+          Button#voice_add variant="borderless" action=speak_add{}
+            Text#voice_add_t text="Add by voice"
+
+## screen add
+  Column#root
+    Text#title text="## New pattern"
+    TextField#in_pattern label="Pattern" variant="shortText" value="" placeholder="e.g. Door knock" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#25572cabf6
+    Slider#in_strength label="Strength" min=0 max=10 steps=10 size="large" value=0
+    ChoicePicker#in_kind label="Kind" displayStyle="chips" value=["tick"] options=[{"label":"tick","value":"tick"},{"label":"thud","valu…#9c3666c6a5
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Button#save variant="primary" action=save{}
+      Text#save_t text="Save"
+    Button#cancel variant="borderless" action=cancel{}
+      Text#cancel_t text="Cancel"
+
+## screen edit
+  Column#root
+    Text#title text="## Edit pattern"
+    TextField#in_pattern label="Pattern" variant="shortText" value="" placeholder="e.g. Door knock" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#25572cabf6
+    Slider#in_strength label="Strength" min=0 max=10 steps=10 size="large" value=0
+    ChoicePicker#in_kind label="Kind" displayStyle="chips" value=["tick"] options=[{"label":"tick","value":"tick"},{"label":"thud","valu…#9c3666c6a5
+    TextField#in_notes label="Notes" variant="longText" value=""
+    Text#f_hist_h text="### History"
+    List#f_hist
+      rows /view/history ×1
+        Text#h_row variant="caption" text="${why}"
+    Button#save variant="primary" action=save{}
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete pattern"
+    Button#cancel variant="borderless" action=cancel{}
+      Text#cancel_t text="Cancel"
+
+## actions
+add_by_voice args={} toast=["Say what to add"]
+  headless ok "Done" #ab650f218d
+cancel button={}
+  headless ok "Done" #67e19d7b69
+delete_row button={"id":"s1"} toast=["Pattern deleted"]
+  /patterns = [{"id":"s2","kind":"tick","notes":"","pattern":"Metron…#ede9e28efc
+  /view/base = [{"id":"s2","kind":"tick","notes":"","pattern":"Metron…#ede9e28efc
+  /view/chart = [{"label":"tick","value":3},{"label":"rumble","value":8}]
+  /view/list = [{"id":"s3","kind":"rumble","notes":"","pattern":"Engi…#fb83072d63
+  /view/md = "# World Haptics\n\n- Engine\n- Metronome"
+  /view/s/avg = 5.5
+  /view/s/count = 2
+  /view/s/total = 11
+  headless ok "Pattern deleted" #67e19d7b69
+dup button={"id":"s1","kind":"thud","notes":"","pattern":"Door knock","strength":6} toast=["Pattern copied"] native=[["haptic",null]]
+  /patterns = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#78ae363662
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#78ae363662
+  /view/chart/0/value = 12
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#1061dfa261
+  /view/md = "# World Haptics\n\n- Door knock\n- Door knock\n- Engine\n- Metronome"
+  /view/s/avg = 5.8
+  /view/s/count = 4
+  /view/s/total = 23
+  headless ok "Pattern copied" #88115177af
+edit button={"id":"s1"} →edit
+  /draft/id = "s1"
+  /draft/kind = "thud"
+  /draft/pattern = "Door knock"
+  /draft/strength = 6
+  /ui/editing = "s1"
+  /view/history/0/item = {"id":"s1","kind":"thud","notes":"","pattern":"Door knock","strength":6}
+  headless ok "Done" #e12a2c567e
+feel button={} native=[["haptic",null]]
+  headless ok "Done" #67e19d7b69
+live button={} native=[["invite",null]]
+new button={} →add
+  headless ok "Done" #67e19d7b69
+pdf button={} native=[["pdf",{"text":"# World Haptics\n\n- Door knock\n- Engine\n- Metronome","title":"World Haptics"}]]
+print button={} native=[["print",{"text":"# World Haptics\n\n- Door knock\n- Engine\n- Metronome","title":"World Haptics"}]]
+remove button={} toast=["Pattern deleted"]
+  headless ok "Pattern deleted" #67e19d7b69
+row_add args={} native=[["haptic",null]]
+  /patterns = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#c1fe6d00ad
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#c1fe6d00ad
+  /view/chart/0/label = "tick"
+  /view/chart/0/value = 3
+  /view/chart/1/label = "thud"
+  /view/chart/1/value = 6
+  /view/list = [{"id":"s1","kind":"thud","notes":"","pattern":"Door k…#e16f1b9be9
+  /view/md = "# World Haptics\n\n- Door knock\n- Engine\n- Metronome\n- New pattern"
+  /view/s/avg = 4.3
+  /view/s/count = 4
+  headless ok "Done" #0451346a90
+save button={} toast=["Pattern is required"]
+  headless ok "Pattern is required" #67e19d7b69
+send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"world-haptics.md","text":"# World Haptics\n\n- Door knock\n- Engine\n- Metronome"}]]
+share button={} native=[["share","World Haptics\n• Door knock\n• Engine\n• Metronome"]]
+speak_add button={} native=[["dictate",null],["haptic",null]]
+  /patterns = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#7123c01eab
+  /ui/said = "two lattes and a croissant"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#7123c01eab
+  /view/chart = [{"label":"—","value":0},{"label":"thud","value":6},{"…#1cb3ca9518
+  /view/list = [{"id":"s1","kind":"thud","notes":"","pattern":"Door k…#214b86fc71
+  /view/md = "# World Haptics\n\n- Door knock\n- Engine\n- Metronom…#5883ed5d72
+  /view/s/count = 4
+
+## expressions ×18
+{"@call":"concat","args":{"values":["# Wor…#ed98c56575 → "# World Haptics\n\n- Door knock\n- Engine\n- Metronome"
+{"@call":"concat","args":{"values":["World…#969e453f66 → "World Haptics\n• Door knock\n• Engine\n• Metronome"
+{"@call":"find","args":{"id":{"@path":"/$e…#18d2abe36d → null
+{"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "tick"
+{"@call":"formatString","args":{"value":"$…#746963f8bd → "3 patterns"
+{"@call":"groupSum","args":{"by":"kind","f…#a71c88c627 → [{"label":"thud","value":6},{"label":"tick","v…#6dcfe2076f
+{"@call":"if","args":{"condition":{"@call"…#8875e5ff24 → [{"id":"s1","kind":"thud","notes":"","pattern"…#0a729086ed
+{"@call":"if","args":{"condition":{"@call"…#f3a8378f69 → ""
+{"@call":"if","args":{"condition":{"@call"…#f39f46fd54 → "pattern"
+{"@call":"isEmpty","args":{"value":{"@path…#45072f97dd → true
+{"@call":"isEmpty","args":{"value":{"@path…#3073113093 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"itemHistory","args":{"id":{"@pat…#ecc98095e5 → [{"at":"","changed":[],"item":null,"why":"now"}]
+{"@call":"length","args":{"value":{"@path":"/patterns"}}} → 3
+{"@call":"or","args":{"values":[{"@call":"…#cbc0eb18c1 → false
+{"@call":"required","args":{"value":{"@pat…#d2324d53b6 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":1,"value…#09ba9d6dea → 5.7
+{"@call":"round","args":{"digits":2,"value…#0761928a27 → 17

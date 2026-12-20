@@ -1,0 +1,364 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "metronome-goals",
+  "name": "Tempo Targets",
+  "icon": "music-circle-outline",
+  "color": "#d00000",
+  "category": "Hobbies",
+  "desc": "Tempo goals for passages and etudes.",
+  "item": "passage",
+  "items": "passages",
+  "fields": [
+   {
+    "key": "passage",
+    "label": "Passage",
+    "type": "text"
+   },
+   {
+    "key": "current",
+    "label": "Current",
+    "type": "number",
+    "unit": "bpm"
+   },
+   {
+    "key": "deadline",
+    "label": "Deadline",
+    "type": "date"
+   },
+   {
+    "key": "hit",
+    "label": "Hit",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "passage": "Chopin Etude bars 12-16",
+    "current": 84,
+    "deadline": "2026-12-10",
+    "hit": false
+   },
+   {
+    "id": "s2",
+    "passage": "Paradiddles",
+    "current": 120,
+    "deadline": "2026-11-30",
+    "hit": true
+   },
+   {
+    "id": "s3",
+    "passage": "Cadenza",
+    "current": 72,
+    "deadline": "2026-12-24",
+    "hit": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "deadline",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/passages"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🥁 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/passage"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Passage is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/passages",
+         "top": true,
+         "item": {
+          "passage": {
+           "@path": "/draft/passage"
+          },
+          "current": {
+           "@path": "/draft/current"
+          },
+          "deadline": {
+           "@path": "/draft/deadline"
+          },
+          "hit": {
+           "@path": "/draft/hit"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/passages",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "passage": {
+           "@path": "/draft/passage"
+          },
+          "current": {
+           "@path": "/draft/current"
+          },
+          "deadline": {
+           "@path": "/draft/deadline"
+          },
+          "hit": {
+           "@path": "/draft/hit"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/deadline"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🥁 ${/draft/passage}"
+           }
+          },
+          "body": "Tempo Targets reminder",
+          "at": {
+           "@path": "/draft/deadline"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Passage saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🥁 Tempo Targets\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "passage"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/deadline",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/passage"
+        },
+        "at": {
+         "@path": "/draft/deadline"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "passages": {
+     "text": "passage",
+     "date": "deadline"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "296d34a2f4d0541d"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "passage": "",
+    "current": 40,
+    "deadline": "",
+    "hit": false,
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "deadline"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

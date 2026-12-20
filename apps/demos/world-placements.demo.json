@@ -1,0 +1,135 @@
+{
+ "version": 1,
+ "title": "World Placements tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "World Placements: Objects you placed in real rooms."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a placement: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/placements",
+   "value": [
+    {
+     "id": "s1",
+     "object": "Armchair",
+     "room": "Living room",
+     "scale": 100,
+     "snapped": true,
+     "notes": ""
+    },
+    {
+     "id": "s2",
+     "object": "Floor lamp",
+     "room": "Bedroom",
+     "scale": 90,
+     "snapped": false,
+     "notes": ""
+    },
+    {
+     "id": "s3",
+     "object": "Bookshelf",
+     "room": "Study",
+     "scale": 110,
+     "snapped": true,
+     "notes": ""
+    },
+    {
+     "id": "demo-new",
+     "object": "Armchair",
+     "room": "Living room",
+     "scale": 100,
+     "snapped": true,
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Placement"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Share live"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Send file"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Name the object and the room."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

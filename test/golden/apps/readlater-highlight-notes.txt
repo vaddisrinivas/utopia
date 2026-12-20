@@ -1,9 +1,14 @@
 # readlater-highlight-notes — Highlights
 
 ## data
-start #33bd6988e0 highlights:[3] draft:object ui:object view:object $me:object
+start #e6580034d3 highlights:[3] draft:object ui:object view:object $me:object
+computed /view/sortBy = "quote"
+computed /view/desc = false
 computed /view/list = [{"id":"s2","note":"Use","quote":"Less is more","sourc…#b25c607294
 computed /view/s/count = 3
+computed /view/base = [{"id":"s1","note":"Try it","quote":"Start small","sou…#39427fc990
+computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
+computed /view/md = "# Highlights\n\n- Less is more\n- Ship early\n- Start small"
 reload same; reopen same
 without /highlights: filled
 migrate 0→1: /$golden = 28; /$version = 1
@@ -14,81 +19,134 @@ newer data kept: 2
     Row#head align="center"
       Text#title text="# Highlights" weight=1
       Button#share variant="borderless" action=share{} @accessibility={"label":"Share highlights"}
-        Icon#share_i name="share"
-      Button#add action=new{} variant="primary"
+        Icon#share_i name="share-variant-outline"
+      Button#add variant="primary" action=new{}
         Text#add_t text="+ Highlight"
-    Text#tip text="Add the source." variant="caption"
     Row#stats
       Stat#st_count label="Highlights" value=3
-    TextField#search label="Search" placeholder="Find highlights…" value=""
-    List#list item={"view":"r_body"}
-      rows /view/list ×3
-        Row#r_body align="center"
-          Column#r_info weight=1
-            Text#r_title text="**Less is more**"
-            Text#r_meta text="Design" variant="caption"
-        … 2 more rows #06b33eeea6
-      action "Edit" action=edit{"id":"s2"}
-    Text#empty text="" variant="caption"
+    Tabs#tabs tabs=["Highlights","Stats","More"]
+      tab 0:
+        Column#t_list
+          TextField#search label="Search" placeholder="Find highlights…" value=""
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["quote"] options=[{"label":"Quote","value":"quote"}]
+          List#list item={"meta":["source","note"],"sub":"source","title":"quote"}
+            rows /view/list ×3
+              item title=["Less is more"] sub=["Design"] meta=["Design","Use"]
+              … 2 more rows #2cb620f112
+            primary "Edit" action=edit{"id":"s2"}
+            action "Duplicate" action=dup{"id":"s2","note":"Use","quote":"Less is more"…#d906ad44a4
+            action "Delete" action=delete_row{"id":"s2"}
+          Text#empty variant="caption" text=""
+      tab 1:
+        Column#t_stats
+          Text#stats_note variant="caption" text="3 highlights"
+      tab 2:
+        Column#t_more
+          Row#share_row
+            Button#sh_live action=live{}
+              Text#sh_live_t text="Share live"
+            Button#sh_file action=send_file{}
+              Text#sh_file_t text="Send file"
+            Button#sh_print action=print{}
+              Text#sh_print_t text="Print"
+            Button#sh_pdf action=pdf{}
+              Text#sh_pdf_t text="PDF"
+          Button#voice_add variant="borderless" action=speak_add{}
+            Text#voice_add_t text="Add by voice"
 
 ## screen add
   Column#root
     Text#title text="## New highlight"
     TextField#in_quote label="Quote" variant="shortText" value="" placeholder="e.g. Start small" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0662ae65d5
     TextField#in_source label="Source" variant="shortText" value="" placeholder="e.g. Habits"
-    TextField#in_note label="Note" variant="longText" value=""
+    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Try it"
+    Button#save variant="primary" action=save{}
+      Text#save_t text="Save"
+    Button#cancel variant="borderless" action=cancel{}
+      Text#cancel_t text="Cancel"
     Button#f_dict action=dictate{}
       Text#f_dict_t text="🎙 Dictate note"
-    Button#save action=save{} variant="primary"
-      Text#save_t text="Save"
-    Button#cancel action=cancel{} variant="borderless"
-      Text#cancel_t text="Cancel"
 
 ## screen edit
   Column#root
     Text#title text="## Edit highlight"
     TextField#in_quote label="Quote" variant="shortText" value="" placeholder="e.g. Start small" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0662ae65d5
     TextField#in_source label="Source" variant="shortText" value="" placeholder="e.g. Habits"
-    TextField#in_note label="Note" variant="longText" value=""
-    Button#f_dict action=dictate{}
-      Text#f_dict_t text="🎙 Dictate note"
-    Button#save action=save{} variant="primary"
+    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Try it"
+    Text#f_hist_h text="### History"
+    List#f_hist
+      rows /view/history ×1
+        Text#h_row variant="caption" text="${why}"
+    Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#del action=remove{}
       Text#del_t text="Delete highlight"
-    Button#cancel action=cancel{} variant="borderless"
+    Button#cancel variant="borderless" action=cancel{}
       Text#cancel_t text="Cancel"
+    Button#f_dict action=dictate{}
+      Text#f_dict_t text="🎙 Dictate note"
 
 ## actions
+add_by_voice args={} toast=["Say what to add"]
+  headless ok "Done" #d6dd274320
 cancel button={}
   headless ok "Done" #67e19d7b69
+delete_row button={"id":"s2"} toast=["Highlight deleted"]
+  /highlights = [{"id":"s1","note":"Try it","quote":"Start small","sou…#cc84bb8d45
+  /view/base = [{"id":"s1","note":"Try it","quote":"Start small","sou…#cc84bb8d45
+  /view/list = [{"id":"s3","note":"Remember","quote":"Ship early","so…#2c98ef6305
+  /view/md = "# Highlights\n\n- Ship early\n- Start small"
+  /view/s/count = 2
+  headless ok "Highlight deleted" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/note = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
+dup button={"id":"s2","note":"Use","quote":"Less is more","source":"Design"} toast=["Highlight copied"] native=[["haptic",null]]
+  /highlights = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#259286abe5
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#259286abe5
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#f43708bc6d
+  /view/md = "# Highlights\n\n- Less is more\n- Less is more\n- Shi…#143cf5526c
+  /view/s/count = 4
+  headless ok "Highlight copied" #cbe82977f7
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/note = "Use"
   /draft/quote = "Less is more"
   /draft/source = "Design"
   /ui/editing = "s2"
+  /view/history/0/item = {"id":"s2","note":"Use","quote":"Less is more","source":"Design"}
   headless ok "Done" #e12a2c567e
+live button={} native=[["invite",null]]
 new button={} →add
   headless ok "Done" #67e19d7b69
+pdf button={} native=[["pdf",{"text":"# Highlights\n\n- Less is more\n- Ship early\n- Start small","title":"Highlights"}]]
+print button={} native=[["print",{"text":"# Highlights\n\n- Less is more\n- Ship early\n- Start small","title":"Highlights"}]]
 remove button={} toast=["Highlight deleted"]
   headless ok "Highlight deleted" #67e19d7b69
 save button={} toast=["Quote is required"]
   headless ok "Quote is required" #67e19d7b69
+send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"readlater-highlight-notes.md","text":"# Highlights\n\n- Less is more\n- Ship early\n- Start small"}]]
 share button={} native=[["share","🖍️ Highlights\n• Less is more\n• Ship early\n• Start small"]]
+speak_add button={} native=[["dictate",null],["haptic",null]]
+  /highlights = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#7f9b2bc792
+  /ui/said = "two lattes and a croissant"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#7f9b2bc792
+  /view/list = [{"id":"s2","note":"Use","quote":"Less is more","sourc…#0e99e79acd
+  /view/md = "# Highlights\n\n- Less is more\n- Ship early\n- Start…#5aaaa827d7
+  /view/s/count = 4
 
-## expressions ×11
+## expressions ×14
+{"@call":"concat","args":{"values":["# Hig…#f4009291dc → "# Highlights\n\n- Less is more\n- Ship early\n- Start small"
 {"@call":"concat","args":{"values":["🖍️ Hi…#e3c98513c1 → "🖍️ Highlights\n• Less is more\n• Ship early\n• Start small"
 {"@call":"concat","args":{"values":[{"@pat…#f367c67c19 → ""
 {"@call":"find","args":{"id":{"@path":"/$e…#a3e2642265 → null
-{"@call":"formatString","args":{"value":"${source}"}} → ""
-{"@call":"formatString","args":{"value":"**${quote}**"}} → "****"
-{"@call":"if","args":{"condition":{"@call"…#e0a67f8fa5 → ""
+{"@call":"formatString","args":{"value":"$…#63f1ebd16b → "3 highlights"
+{"@call":"if","args":{"condition":{"@call"…#43a76f11aa → ""
+{"@call":"if","args":{"condition":{"@call"…#7b2396d59f → "quote"
+{"@call":"isEmpty","args":{"value":{"@path…#45072f97dd → true
 {"@call":"isEmpty","args":{"value":{"@path…#9c2cd88aa9 → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"itemHistory","args":{"id":{"@pat…#2c79820e5e → [{"at":"","changed":[],"item":null,"why":"now"}]
 {"@call":"length","args":{"value":{"@path":"/highlights"}}} → 3
 {"@call":"required","args":{"value":{"@pat…#c956a7bcca → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"sort","args":{"by":"quote","desc…#3315808f86 → [{"id":"s2","note":"Use","quote":"Less is more…#b25c607294

@@ -10,9 +10,8 @@ const tracks: Record<string, J[]> = {
   "ar-sports": [cap("AR Sports: hoop, putt and darts. Flick to throw."), hi("Start a match"), tap("Start a match"), open("hoop"), cap("Real physics: the ball bounces off the rim."), open("darts"), cap("Darts: aim with the flick, the wobble is seeded."),
     open("room"), cap("Place the course on a table with AR, or use the 3D view. Tap the targets to throw."), open("scores"), cap("The leaderboard is shared with friends."), open("devices"), cap("The app says what each device cannot do.")],
   "ar-sports-pro": [cap("AR Sports Pro: stats by sport and a results export."), hi("Stats"), open("stats")],
-  "ar-sports-simple": [cap("AR Sports Simple: one game on one screen."), hi("Your name")],
+  
   "ar-sports-ai": [cap("AR Sports Coach: three tips from your own scores."), hi("Tips from my scores")],
-  "ar-sports-glance": [cap("AR Sports Glance: leader, points and round at a glance."), hi("My points")],
   "ar-sports-shared": [cap("AR Sports Together: invite the group, every phone sees the same scores."), hi("Invite friends")],
 };
 mkdirSync("apps/demos", { recursive: true });

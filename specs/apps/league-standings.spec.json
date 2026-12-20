@@ -1,0 +1,287 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "league-standings",
+  "name": "League Standings",
+  "icon": "chart-bar",
+  "color": "#5b6ee1",
+  "category": "Fitness",
+  "desc": "Wins and losses for each team in the league.",
+  "item": "team",
+  "items": "teams",
+  "fields": [
+   {
+    "key": "team",
+    "label": "Team",
+    "type": "text"
+   },
+   {
+    "key": "wins",
+    "label": "Wins",
+    "type": "number"
+   },
+   {
+    "key": "coach",
+    "label": "Coach",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "team": "Thunder",
+    "wins": 6,
+    "coach": "Dana"
+   },
+   {
+    "id": "s2",
+    "team": "Comets",
+    "wins": 5,
+    "coach": "Raj"
+   },
+   {
+    "id": "s3",
+    "team": "Wolves",
+    "wins": 3,
+    "coach": "Mei"
+   },
+   {
+    "id": "s4",
+    "team": "Sharks",
+    "wins": 2,
+    "coach": "Tom"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "team",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/teams"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/team"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Team is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/teams",
+         "top": true,
+         "item": {
+          "team": {
+           "@path": "/draft/team"
+          },
+          "wins": {
+           "@path": "/draft/wins"
+          },
+          "coach": {
+           "@path": "/draft/coach"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/teams",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "team": {
+           "@path": "/draft/team"
+          },
+          "wins": {
+           "@path": "/draft/wins"
+          },
+          "coach": {
+           "@path": "/draft/coach"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Team saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "📊 League Standings\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "team"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "71b38380fc4a91fe"
+   }
+  },
+  "permissions": [
+   "camera"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "team": "",
+    "wins": 0,
+    "coach": "",
+    "photo": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "team"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

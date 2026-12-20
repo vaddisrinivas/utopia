@@ -29,20 +29,24 @@
           {"id": "sideBox", "component": "Column", "weight": 1, "children": ["find", "home", "rows", "dock"]},
           {"id": "find", "component": "Row", "align": "center", "shape": "pill", "children": ["findBtn", "findHint"]},
           {"id": "findBtn", "component": "Button", "weight": 1, "variant": "borderless", "child": "findBody", "@accessibility": {"label": {"@path": "find/label"}, "keyshortcuts": {"@path": "find/keys"}}, "action": {"event": {"name": "open", "context": {"href": "/find"}}}},
-          {"id": "findBody", "component": "Row", "align": "center", "weight": 1, "children": ["findIcon", "findText"]},
+          {"id": "findBody", "component": "Row", "align": "stretch", "weight": 1, "children": ["findIcon", "findText"]},
           {"id": "findIcon", "component": "Glyph", "name": "magnify", "size": 18, "color": "muted", "@accessibility": {"hidden": true}},
           {"id": "findText", "component": "Text", "weight": 1, "maxLines": 1, "text": {"@path": "find/label"}, "variant": "caption"},
           {"id": "findHint", "component": "Text", "text": {"@path": "find/hint"}, "variant": "caption", "@accessibility": {"hidden": true}},
           {"id": "home", "component": "Button", "variant": {"@call": "if", "args": {"condition": {"@path": "homeOn"}, "then": "primary", "else": "borderless"}}, "child": "homeBody", "action": {"event": {"name": "open", "context": {"href": "/"}}}, "@accessibility": {"label": {"@path": "homeLabel"}}},
-          {"id": "homeBody", "component": "Row", "align": "center", "children": ["homeIcon", "homeText"]},
-          {"id": "homeIcon", "component": "Glyph", "name": "home", "size": 20, "@accessibility": {"hidden": true}},
+          {"id": "homeBody", "component": "Row", "align": "stretch", "children": ["padHome", "homeIcon", "homeText"]},
+          {"id": "homeIcon", "component": "Glyph", "name": "home", "size": 24, "@accessibility": {"hidden": true}},
           {"id": "homeText", "component": "Text", "text": {"@path": "homeLabel"}},
 
           {"id": "rows", "component": "List", "weight": 1, "children": {"componentId": "row", "path": "rows"}},
           {"id": "row", "component": "Column", "children": ["rowFold", "rowGroup", "rowApp", "rowDeep"]},
           {"id": "rowFold", "component": "Column", "children": {"componentId": "foldBtn", "path": "fold"}},
           {"id": "foldBtn", "component": "Button", "variant": "borderless", "child": "foldBody", "action": {"event": {"name": "fold", "context": {"id": {"@path": "id"}}}}, "@accessibility": {"label": {"@path": "a11y"}}},
-          {"id": "foldBody", "component": "Row", "align": "center", "children": ["foldIcon", "foldName", "foldCount", "foldChev"]},
+          {"id": "navPad", "component": "Column", "width": 8, "children": []},
+          {"id": "padApp", "component": "Row", "children": {"componentId": "navPad", "path": "pad"}},
+          {"id": "padHome", "component": "Row", "children": {"componentId": "navPad", "path": "homePad"}},
+          {"id": "padFold", "component": "Row", "children": {"componentId": "navPad", "path": "pad"}},
+          {"id": "foldBody", "component": "Row", "align": "stretch", "children": ["padFold", "foldIcon", "foldName", "foldCount", "foldChev"]},
           {"id": "foldIcon", "component": "Glyph", "name": {"@path": "glyph"}, "size": 20, "color": "muted", "@accessibility": {"hidden": true}},
           {"id": "foldName", "component": "Text", "weight": 1, "text": {"@path": "name"}},
           {"id": "foldCount", "component": "Text", "text": {"@path": "count"}, "variant": "caption"},
@@ -55,7 +59,7 @@
           {"id": "deepGap", "component": "Column", "width": 12, "children": []},
           {"id": "deepApp", "component": "Column", "weight": 1, "children": {"componentId": "appBtn", "path": "app"}},
           {"id": "appBtn", "component": "Button", "variant": {"@call": "if", "args": {"condition": {"@path": "on"}, "then": "primary", "else": "borderless"}}, "child": "appBody", "action": {"event": {"name": "open", "context": {"href": {"@path": "href"}}}}, "hold": {"event": {"name": "hold", "context": {"id": {"@path": "id"}}}}, "@accessibility": {"label": {"@path": "name"}}},
-          {"id": "appBody", "component": "Row", "align": "center", "children": ["appIcon", "appName"]},
+          {"id": "appBody", "component": "Row", "align": "stretch", "children": ["padApp", "appIcon", "appName"]},
           {"id": "appIcon", "component": "Avatar", "icon": {"@path": "icon"}, "glyph": {"@path": "glyph"}, "color": {"@path": "color"}, "url": {"@path": "url"}, "size": 24, "@accessibility": {"hidden": true}},
           {"id": "appName", "component": "Text", "weight": 1, "text": {"@path": "name"}},
 
@@ -68,9 +72,10 @@
           {"id": "bottom", "component": "Column", "children": {"componentId": "bottomBox", "path": "/$sys/navbar/bottom"}},
           {"id": "bottomBox", "component": "Row", "justify": "spaceAround", "@accessibility": {"role": "tablist"}, "children": {"componentId": "tabBtn", "path": "tabs"}},
           {"id": "tabBtn", "component": "Button", "weight": 1, "variant": "borderless", "child": "tabBody", "action": {"event": {"name": "tab", "context": {"href": {"@path": "href"}}}}, "@accessibility": {"label": {"@path": "label"}, "role": "tab", "selected": {"@path": "on"}}},
-          {"id": "tabBody", "component": "Column", "align": "center", "children": ["tabIcon", "tabText"]},
+          {"id": "tabBody", "component": "Column", "children": ["tabIconRow", "tabText"]},
+          {"id": "tabIconRow", "component": "Row", "justify": "center", "children": ["tabIcon"]},
           {"id": "tabIcon", "component": "Glyph", "name": {"@path": "icon"}, "size": 24, "color": {"@path": "tint"}, "@accessibility": {"hidden": true}},
-          {"id": "tabText", "component": "Text", "text": {"@path": "label"}, "variant": "caption", "@accessibility": {"hidden": true}}
+          {"id": "tabText", "component": "Text", "text": {"@path": "label"}, "variant": "caption", "align": "center", "maxLines": 1, "@accessibility": {"hidden": true}}
         ]
       }
     }

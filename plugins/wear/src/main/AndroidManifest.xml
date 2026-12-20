@@ -5,6 +5,8 @@
   <!-- Timers: the notification that says one ended (Ops.kt) -->
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <uses-permission android:name="android.permission.VIBRATE" />
+  <!-- Always-on: the ambient observer keeps the screen's dimmed state (Wear2.kt) -->
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
   <!-- A workout's route and moves (Workout.kt), and the relay mailbox of a watch on its own network (Mailbox.kt) -->
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
   <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
@@ -33,7 +35,7 @@
     <!-- Apps that run here on this watch's own data, with no phone (Apps.kt, ADR 0074) -->
     <activity android:name=".Apps" android:label="Apps" android:exported="true" android:taskAffinity="" android:launchMode="singleTask" android:theme="@android:style/Theme.DeviceDefault" />
     <!-- One app's glance (Glance.kt), opened from the list -->
-    <activity android:name=".AppGlance" android:label="Utopia" android:exported="false" android:taskAffinity="" android:theme="@android:style/Theme.DeviceDefault" />
+    <activity android:name=".AppGlance" android:label="Utopia" android:exported="true" android:taskAffinity="" android:theme="@android:style/Theme.DeviceDefault" />
     <!-- A workout with GPS and heart rate (Workout.kt), the now-playing remote and a rotary timer (Media.kt) -->
     <activity android:name=".Workout" android:label="Workout" android:exported="false" android:taskAffinity="" android:theme="@android:style/Theme.DeviceDefault" />
     <activity android:name=".Media" android:label="Now playing" android:exported="false" android:taskAffinity="" android:theme="@android:style/Theme.DeviceDefault" />
@@ -82,9 +84,20 @@
       <intent-filter><action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" /></intent-filter>
       <meta-data android:name="androidx.wear.tiles.PREVIEW" android:resource="@mipmap/ic_launcher" />
     </service>
-    <service android:name=".TodayCount" android:exported="true" android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+    <service android:name=".TodayCount" android:exported="true" android:label="@string/complication_today" android:icon="@mipmap/ic_launcher" android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
       <intent-filter><action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" /></intent-filter>
-      <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SHORT_TEXT,RANGED_VALUE" />
+      <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SHORT_TEXT,RANGED_VALUE,SMALL_IMAGE" />
+      <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="0" />
+    </service>
+    <!-- One named slot per app (Tile.kt): glasses against the goal, and tasks left; a tap opens that app -->
+    <service android:name=".WaterComplication" android:exported="true" android:label="@string/complication_water" android:icon="@mipmap/ic_launcher" android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+      <intent-filter><action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" /></intent-filter>
+      <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SHORT_TEXT,RANGED_VALUE,SMALL_IMAGE" />
+      <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="0" />
+    </service>
+    <service android:name=".TasksComplication" android:exported="true" android:label="@string/complication_tasks" android:icon="@mipmap/ic_launcher" android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+      <intent-filter><action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" /></intent-filter>
+      <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SHORT_TEXT,SMALL_IMAGE" />
       <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="0" />
     </service>
   </application>

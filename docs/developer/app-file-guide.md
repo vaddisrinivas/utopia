@@ -165,3 +165,7 @@ An `examples` entry opens the app on its `data` (or empty) and passes if nothing
 - A `model` is a `.glb` or `.gltf` file, at most 25 MB, held by the app or on a host in `hosts` (with permission `web`). Apps never carry scripts or shaders; `material` takes a preset or a colour.
 - Where there is no WebXR and no system viewer (Mac and Windows browsers, iPhone without a `usdz`), the block stays a 3D view with no AR button.
 - A phone can't run AR on a simulator. Check it on a real phone.
+
+## Empty lists
+
+A `List` with `empty: "text"` shows that one muted line when it has no rows (never a large block). Add `emptyIcon: "<icon name>"` for a small section-specific icon; with none, the line has no icon. Hide a whole section (heading plus action) at zero with `visible` on its components, for example `visible: { "@call": "gt", "args": { "a": { "@path": "/view/n" }, "b": 0 } }`.

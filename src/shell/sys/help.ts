@@ -1,7 +1,8 @@
 import { router } from "expo-router";
 import { showIntro } from "../introState";
 import { ops, system } from "../capabilities";
-import app from "../../../apps/system/help.utopia.json";
+import { lazyApp } from "./kit";
+const app = lazyApp("help");
 
 /** Settings › Help: the user guide and reference at /docs (bundled, so it opens offline too), and the first-run intro again. */
 ops("help", {

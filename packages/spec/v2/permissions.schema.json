@@ -29,7 +29,8 @@
           "bluetooth",
           "serial",
           "background-sync",
-          "ar"
+          "ar",
+          "rtc"
         ]
       }
     },

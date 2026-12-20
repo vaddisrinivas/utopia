@@ -28,3 +28,13 @@ describe("widget nodes", () => {
     expect(s.widgets.map((w) => [w.key, w.title])).toEqual([["x", "Own"]]);
   });
 });
+
+describe("the phone snapshot carries WID1 fields", () => {
+  it("a widget with a button and a look has them in its placed form; one without has none", () => {
+    const w = { ...W.build({ title: "Cups", id: "cups", sources: [], layout: "stat" }), buttons: [{ label: "+1", app: "water", action: "add" }], look: { tint: "wallpaper" as const }, ai: { perDay: 3 } };
+    W.custom.save(w);
+    P.page.set([{ id: "y", type: "widget", app: "yours", widget: "cups", size: "m" }]);
+    expect(N.widgetsSnapshot().widgets[0]).toMatchObject({ look: { tint: "wallpaper" }, aiLeft: 3, buttons: [] }); // +1 is not in Quick actions yet, so no key to tap
+    expect(N.widgetsSnapshot(8, (l) => (l === "+1" ? "k1" : undefined)).widgets[0].buttons).toEqual([{ label: "+1", k: "k1" }]);
+  });
+});

@@ -1,0 +1,274 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "benchwarmer-draft",
+  "name": "Draft Board",
+  "icon": "note-text-outline",
+  "color": "#3a8f6b",
+  "category": "Fun",
+  "desc": "Rank players for the fantasy draft.",
+  "item": "prospect",
+  "items": "prospects",
+  "fields": [
+   {
+    "key": "player",
+    "label": "Player",
+    "type": "text"
+   },
+   {
+    "key": "tier",
+    "label": "Tier",
+    "type": "text"
+   },
+   {
+    "key": "round",
+    "label": "Round",
+    "type": "number"
+   },
+   {
+    "key": "taken",
+    "label": "Taken",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "player": "Jake Rivers",
+    "tier": "Tier 1",
+    "round": 1,
+    "taken": true
+   },
+   {
+    "id": "s2",
+    "player": "Dom Hale",
+    "tier": "Tier 1",
+    "round": 2,
+    "taken": false
+   },
+   {
+    "id": "s3",
+    "player": "Eli Cross",
+    "tier": "Tier 2",
+    "round": 5,
+    "taken": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/prospects"
+     },
+     "by": "tier",
+     "field": "round"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "player",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/prospects"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "tier": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/player"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Player is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/prospects",
+         "top": true,
+         "item": {
+          "player": {
+           "@path": "/draft/player"
+          },
+          "tier": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/tier"
+            }
+           }
+          },
+          "round": {
+           "@path": "/draft/round"
+          },
+          "taken": {
+           "@path": "/draft/taken"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/prospects",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "player": {
+           "@path": "/draft/player"
+          },
+          "tier": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/tier"
+            }
+           }
+          },
+          "round": {
+           "@path": "/draft/round"
+          },
+          "taken": {
+           "@path": "/draft/taken"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Prospect saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🗒️ Draft Board\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "player"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "prospects": {
+     "text": "player"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "d56040e9aacebe08"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "player": "",
+    "tier": [
+     "Tier 1"
+    ],
+    "round": 1,
+    "taken": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "player"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Names in the watch face's complication picker: each must be recognisable as Utopia's and say what it shows -->
+  <string name="complication_today">Utopia today</string>
+  <string name="complication_water">Utopia water</string>
+  <string name="complication_tasks">Utopia tasks</string>
+</resources>

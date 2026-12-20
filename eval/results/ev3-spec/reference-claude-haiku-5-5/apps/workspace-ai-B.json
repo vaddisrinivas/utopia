@@ -1,0 +1,1064 @@
+{
+ "name": "Say It",
+ "description": "Say or type what you need: it adds a task, an event or an expense.",
+ "about": {
+  "purpose": "Turn one sentence, typed or spoken, into the right entry without filling in a form.",
+  "doneWhen": "The entry is saved and the lists show what is open. When nothing is open, a plain line says so.",
+  "nonGoals": [
+   "Reminders, alarms or calendar sync",
+   "Budgets, targets or streaks",
+   "Scoring or pressure about open items"
+  ],
+  "reasons": {
+   "parse_text": "One sentence is quicker to say than a form, and parseText reads dates, times and amounts from it.",
+   "kind_picker": "The person can set the kind; left empty, the AI guesses from the words.",
+   "kept_lists": "Tasks and events are shared types so other apps can read them."
+  },
+  "assumptions": [
+   "An amount in the sentence makes an expense.",
+   "A sentence with a time or a weekday makes an event when the kind is left to guess.",
+   "Anything else becomes a task."
+  ]
+ },
+ "utopia": {
+  "v": 1,
+  "id": "say-it",
+  "icon": "microphone-message",
+  "color": "#4c6ef5",
+  "category": "Tools",
+  "permissions": [
+   "ai",
+   "microphone"
+  ],
+  "types": {
+   "tasks": "task",
+   "events": "event"
+  },
+  "lists": {
+   "expenses": {
+    "title": "text",
+    "amount": "number",
+    "currency": "text",
+    "due": "date"
+   }
+  },
+  "functions": {
+   "orElse": {
+    "params": [
+     "a",
+     "b"
+    ],
+    "body": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/$arg/a"
+        }
+       }
+      },
+      "then": {
+       "@path": "/$arg/b"
+      },
+      "else": {
+       "@path": "/$arg/a"
+      }
+     }
+    }
+   }
+  },
+  "computed": {
+   "/view/openTasks": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/tasks"
+     },
+     "where": {
+      "done": false
+     }
+    }
+   },
+   "/view/openCount": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/view/openTasks"
+     }
+    }
+   },
+   "/view/eventCount": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/events"
+     }
+    }
+   },
+   "/view/nextEvents": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@path": "/events"
+     },
+     "by": "start"
+    }
+   },
+   "/view/expenses": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@path": "/expenses"
+     },
+     "by": "due",
+     "desc": true
+    }
+   },
+   "/view/spent": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@path": "/expenses"
+       },
+       "field": "amount"
+      }
+     },
+     "digits": 2
+    }
+   }
+  },
+  "actions": {
+   "speak": [
+    {
+     "native": "dictate",
+     "into": "/draft/text"
+    }
+   ],
+   "add": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/text"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Say or type what you need first"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/draft/kinds"
+         }
+        }
+       },
+       "then": [
+        {
+         "ask": {
+          "@call": "formatString",
+          "args": {
+           "value": "Which one is this: task, event or expense? Reply with one word only. Text: ${/draft/text}"
+          }
+         },
+         "into": "/ui/kind"
+        }
+       ],
+       "else": [
+        {
+         "set": "/ui/kind",
+         "to": {
+          "@call": "join",
+          "args": {
+           "list": {
+            "@path": "/draft/kinds"
+           },
+           "sep": ""
+          }
+         }
+        }
+       ]
+      },
+      {
+       "set": "/ui/parsed",
+       "to": {
+        "@call": "parseText",
+        "args": {
+         "text": {
+          "@path": "/draft/text"
+         },
+         "fields": [
+          "title",
+          "due",
+          "time",
+          "amount",
+          "currency",
+          "priority",
+          "location"
+         ]
+        }
+       }
+      },
+      {
+       "if": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/ui/kind"
+         },
+         "b": "expense"
+        }
+       },
+       "then": [
+        {
+         "add": "/expenses",
+         "item": {
+          "title": {
+           "@call": "orElse",
+           "args": {
+            "a": {
+             "@path": "/ui/parsed/title"
+            },
+            "b": {
+             "@path": "/draft/text"
+            }
+           }
+          },
+          "amount": {
+           "@call": "orElse",
+           "args": {
+            "a": {
+             "@path": "/ui/parsed/amount"
+            },
+            "b": 0
+           }
+          },
+          "currency": {
+           "@call": "orElse",
+           "args": {
+            "a": {
+             "@path": "/ui/parsed/currency"
+            },
+            "b": ""
+           }
+          },
+          "due": {
+           "@call": "orElse",
+           "args": {
+            "a": {
+             "@path": "/ui/parsed/due"
+            },
+            "b": {
+             "@call": "today",
+             "args": {}
+            }
+           }
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "if": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@path": "/ui/kind"
+           },
+           "b": "event"
+          }
+         },
+         "then": [
+          {
+           "add": "/events",
+           "item": {
+            "title": {
+             "@call": "orElse",
+             "args": {
+              "a": {
+               "@path": "/ui/parsed/title"
+              },
+              "b": {
+               "@path": "/draft/text"
+              }
+             }
+            },
+            "start": {
+             "@call": "concat",
+             "args": {
+              "values": [
+               {
+                "@call": "orElse",
+                "args": {
+                 "a": {
+                  "@path": "/ui/parsed/due"
+                 },
+                 "b": {
+                  "@call": "today",
+                  "args": {}
+                 }
+                }
+               },
+               " ",
+               {
+                "@call": "orElse",
+                "args": {
+                 "a": {
+                  "@path": "/ui/parsed/time"
+                 },
+                 "b": ""
+                }
+               }
+              ]
+             }
+            },
+            "end": "",
+            "location": {
+             "@call": "orElse",
+             "args": {
+              "a": {
+               "@path": "/ui/parsed/location"
+              },
+              "b": ""
+             }
+            },
+            "notes": ""
+           }
+          }
+         ],
+         "else": [
+          {
+           "add": "/tasks",
+           "item": {
+            "title": {
+             "@call": "orElse",
+             "args": {
+              "a": {
+               "@path": "/ui/parsed/title"
+              },
+              "b": {
+               "@path": "/draft/text"
+              }
+             }
+            },
+            "notes": "",
+            "done": false,
+            "due": {
+             "@call": "orElse",
+             "args": {
+              "a": {
+               "@path": "/ui/parsed/due"
+              },
+              "b": ""
+             }
+            },
+            "priority": {
+             "@call": "orElse",
+             "args": {
+              "a": {
+               "@path": "/ui/parsed/priority"
+              },
+              "b": ""
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "toast": {
+        "@call": "formatString",
+        "args": {
+         "value": "Added as ${/ui/kind}"
+        }
+       }
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "reset": "/ui/kind"
+      },
+      {
+       "reset": "/ui/parsed"
+      }
+     ]
+    }
+   ],
+   "done_task": [
+    {
+     "set": "/ui/row",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/tasks"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "patch": "/tasks",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "done": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/ui/row/done"
+        }
+       }
+      }
+     }
+    },
+    {
+     "reset": "/ui/row"
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "remove_task": [
+    {
+     "remove": "/tasks",
+     "id": {
+      "@path": "/$event/id"
+     }
+    }
+   ],
+   "remove_event": [
+    {
+     "remove": "/events",
+     "id": {
+      "@path": "/$event/id"
+     }
+    }
+   ],
+   "remove_expense": [
+    {
+     "remove": "/expenses",
+     "id": {
+      "@path": "/$event/id"
+     }
+    }
+   ]
+  },
+  "widget": [
+   {
+    "label": "Open tasks",
+    "value": "/view/openCount"
+   },
+   {
+    "label": "Spent",
+    "value": "/view/spent"
+   }
+  ]
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "draft": {
+      "text": "",
+      "kinds": []
+     },
+     "ui": {
+      "kind": "",
+      "parsed": {},
+      "row": {}
+     },
+     "tasks": [
+      {
+       "id": "t1",
+       "at": "2026-12-14T09:00:00.000Z",
+       "title": "Renew passport",
+       "notes": "",
+       "done": false,
+       "due": "2026-12-20",
+       "priority": ""
+      },
+      {
+       "id": "t2",
+       "at": "2026-12-14T09:05:00.000Z",
+       "title": "Water the plants",
+       "notes": "",
+       "done": true,
+       "due": "2026-12-15",
+       "priority": ""
+      },
+      {
+       "id": "t3",
+       "at": "2026-12-14T09:10:00.000Z",
+       "title": "Book the dentist",
+       "notes": "",
+       "done": false,
+       "due": "",
+       "priority": "2"
+      }
+     ],
+     "events": [
+      {
+       "id": "ev1",
+       "at": "2026-12-13T18:00:00.000Z",
+       "title": "Dinner with Sam",
+       "start": "2026-12-18 19:00",
+       "end": "",
+       "location": "Ramiro",
+       "notes": ""
+      },
+      {
+       "id": "ev2",
+       "at": "2026-12-13T18:05:00.000Z",
+       "title": "Team call",
+       "start": "2026-12-16 10:30",
+       "end": "",
+       "location": "",
+       "notes": ""
+      }
+     ],
+     "expenses": [
+      {
+       "id": "e1",
+       "at": "2026-12-14T08:00:00.000Z",
+       "title": "Coffee with Sam",
+       "amount": 6.5,
+       "currency": "EUR",
+       "due": "2026-12-14"
+      },
+      {
+       "id": "e2",
+       "at": "2026-12-14T08:05:00.000Z",
+       "title": "Train ticket",
+       "amount": 24,
+       "currency": "EUR",
+       "due": "2026-12-13"
+      }
+     ]
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "sub",
+       "input",
+       "kind",
+       "speak_btn",
+       "add_btn",
+       "stats",
+       "tabs"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Say it"
+     },
+     {
+      "id": "sub",
+      "component": "Text",
+      "text": "Type or speak what you need. It becomes a task, an event or an expense.",
+      "variant": "caption"
+     },
+     {
+      "id": "input",
+      "component": "TextField",
+      "label": "What do you need?",
+      "variant": "longText",
+      "placeholder": "e.g. Call the dentist Friday 9am, or Lunch 12 EUR",
+      "value": {
+       "@path": "/draft/text"
+      }
+     },
+     {
+      "id": "kind",
+      "component": "ChoicePicker",
+      "label": "Kind (leave empty and it guesses)",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/draft/kinds"
+      },
+      "options": [
+       {
+        "label": "Task",
+        "value": "task"
+       },
+       {
+        "label": "Event",
+        "value": "event"
+       },
+       {
+        "label": "Expense",
+        "value": "expense"
+       }
+      ]
+     },
+     {
+      "id": "speak_btn",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "speak_t",
+      "action": {
+       "event": {
+        "name": "speak"
+       }
+      }
+     },
+     {
+      "id": "speak_t",
+      "component": "Text",
+      "text": "🎙 Speak it"
+     },
+     {
+      "id": "add_btn",
+      "component": "Button",
+      "variant": "primary",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "add"
+       }
+      }
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "Add it"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_open",
+       "st_events",
+       "st_spent"
+      ]
+     },
+     {
+      "id": "st_open",
+      "component": "Stat",
+      "label": "Open tasks",
+      "value": {
+       "@path": "/view/openCount"
+      }
+     },
+     {
+      "id": "st_events",
+      "component": "Stat",
+      "label": "Events",
+      "value": {
+       "@path": "/view/eventCount"
+      }
+     },
+     {
+      "id": "st_spent",
+      "component": "Stat",
+      "label": "Spent",
+      "value": {
+       "@path": "/view/spent"
+      },
+      "currency": "auto"
+     },
+     {
+      "id": "tabs",
+      "component": "Tabs",
+      "tabs": [
+       {
+        "title": "Tasks",
+        "child": "tasks_col"
+       },
+       {
+        "title": "Events",
+        "child": "events_col"
+       },
+       {
+        "title": "Expenses",
+        "child": "exp_col"
+       }
+      ]
+     },
+     {
+      "id": "tasks_col",
+      "component": "Column",
+      "children": [
+       "tasks_list",
+       "tasks_empty"
+      ]
+     },
+     {
+      "id": "tasks_list",
+      "component": "List",
+      "children": {
+       "path": "/view/openTasks"
+      },
+      "item": {
+       "view": "task_row"
+      },
+      "tap": false
+     },
+     {
+      "id": "task_row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "task_check",
+       "task_info",
+       "task_del"
+      ]
+     },
+     {
+      "id": "task_check",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "task_check_i",
+      "action": {
+       "event": {
+        "name": "done_task",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Mark done"
+      }
+     },
+     {
+      "id": "task_check_i",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "done"
+        },
+        "then": "✅",
+        "else": "⬜️"
+       }
+      }
+     },
+     {
+      "id": "task_info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "task_title",
+       "task_meta"
+      ]
+     },
+     {
+      "id": "task_title",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${title}**"
+       }
+      }
+     },
+     {
+      "id": "task_meta",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "due"
+          }
+         }
+        },
+        "then": "No date",
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "Due ${due}"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "task_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "task_del_i",
+      "action": {
+       "event": {
+        "name": "remove_task",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Delete task"
+      }
+     },
+     {
+      "id": "task_del_i",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "tasks_empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/openTasks"
+          }
+         }
+        },
+        "then": "Nothing open. Add a task above, or say it.",
+        "else": ""
+       }
+      }
+     },
+     {
+      "id": "events_col",
+      "component": "Column",
+      "children": [
+       "events_list",
+       "events_empty"
+      ]
+     },
+     {
+      "id": "events_list",
+      "component": "List",
+      "children": {
+       "path": "/view/nextEvents"
+      },
+      "item": {
+       "view": "event_row"
+      },
+      "tap": false
+     },
+     {
+      "id": "event_row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "event_info",
+       "event_del"
+      ]
+     },
+     {
+      "id": "event_info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "event_title",
+       "event_meta"
+      ]
+     },
+     {
+      "id": "event_title",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${title}**"
+       }
+      }
+     },
+     {
+      "id": "event_meta",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${start} · ${location}"
+       }
+      }
+     },
+     {
+      "id": "event_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "event_del_i",
+      "action": {
+       "event": {
+        "name": "remove_event",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Delete event"
+      }
+     },
+     {
+      "id": "event_del_i",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "events_empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/events"
+          }
+         }
+        },
+        "then": "No events yet. Say one, such as Dinner Friday 7pm.",
+        "else": ""
+       }
+      }
+     },
+     {
+      "id": "exp_col",
+      "component": "Column",
+      "children": [
+       "exp_list",
+       "exp_empty"
+      ]
+     },
+     {
+      "id": "exp_list",
+      "component": "List",
+      "children": {
+       "path": "/view/expenses"
+      },
+      "item": {
+       "view": "exp_row"
+      },
+      "tap": false
+     },
+     {
+      "id": "exp_row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "exp_info",
+       "exp_del"
+      ]
+     },
+     {
+      "id": "exp_info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "exp_title",
+       "exp_meta"
+      ]
+     },
+     {
+      "id": "exp_title",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${title}**"
+       }
+      }
+     },
+     {
+      "id": "exp_meta",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${amount} ${currency} · ${due}"
+       }
+      }
+     },
+     {
+      "id": "exp_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "exp_del_i",
+      "action": {
+       "event": {
+        "name": "remove_expense",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Delete expense"
+      }
+     },
+     {
+      "id": "exp_del_i",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "exp_empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/expenses"
+          }
+         }
+        },
+        "then": "No expenses yet. Say one, such as Lunch 12 EUR.",
+        "else": ""
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

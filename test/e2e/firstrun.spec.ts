@@ -45,3 +45,12 @@ test("What's new shows once after an update", async ({ person }) => {
   await page.getByRole("button", { name: "Got it" }).click();
   await page.evaluate(() => localStorage.getItem("utopia:whatsnew")).then((v) => check("it is marked read", v === "2.7"));
 });
+
+test("first-app timer: steps add up, slowest is named, over budget fails, a backwards mark throws", async () => {
+  const { measure } = await import(/* @vite-ignore */ ["../../scripts", "first-app-timer.mts"].join("/"));
+  const t = measure({ installed: 4000, askOrCreate: 9000, firstRow: 30000 });
+  check("total is the last mark", t.totalMs === 30000 && t.ok);
+  check("slowest step is named", t.slowest === "Ask/Create to first saved row");
+  check("over 60 s fails", !measure({ installed: 1, askOrCreate: 2, firstRow: 61000 }).ok);
+  check("a backwards mark throws", (() => { try { measure({ installed: 5, askOrCreate: 2, firstRow: 9 }); return false; } catch { return true; } })());
+});

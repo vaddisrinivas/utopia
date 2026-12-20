@@ -1,0 +1,584 @@
+{
+ "name": "Volunteer Hours",
+ "description": "Log the hours you volunteer, by place, and see your totals.",
+ "utopia": {
+  "v": 1,
+  "id": "volunteer-hours",
+  "icon": "hand-heart-outline",
+  "color": "#2f9e6e",
+  "category": "Social",
+  "permissions": [
+   "share"
+  ],
+  "lists": {
+   "shifts": {
+    "place": "text",
+    "date": "date",
+    "hours": "number",
+    "note": "longtext"
+   }
+  },
+  "computed": {
+   "/view/total": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@path": "/shifts"
+     },
+     "field": "hours"
+    }
+   },
+   "/view/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/shifts"
+     }
+    }
+   },
+   "/view/month": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/shifts"
+       },
+       "above": {
+        "date": {
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "month"
+         }
+        }
+       }
+      }
+     },
+     "field": "hours"
+    }
+   },
+   "/view/byPlace": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/shifts"
+     },
+     "by": "place",
+     "field": "hours"
+    }
+   },
+   "/view/recent": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@path": "/shifts"
+     },
+     "by": "date",
+     "desc": true
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "add": "/shifts",
+     "top": true,
+     "item": {
+      "place": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "/draft/place"
+        },
+        "then": {
+         "@path": "/draft/place"
+        },
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/$event/place"
+          },
+          "then": {
+           "@path": "/$event/place"
+          },
+          "else": "Volunteering"
+         }
+        }
+       }
+      },
+      "date": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "/draft/date"
+        },
+        "then": {
+         "@path": "/draft/date"
+        },
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/$event/date"
+          },
+          "then": {
+           "@path": "/$event/date"
+          },
+          "else": {
+           "@call": "today",
+           "args": {}
+          }
+         }
+        }
+       }
+      },
+      "hours": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "/draft/hours"
+        },
+        "then": {
+         "@path": "/draft/hours"
+        },
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/$event/hours"
+          },
+          "then": {
+           "@path": "/$event/hours"
+          },
+          "else": 1
+         }
+        }
+       }
+      },
+      "note": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "/draft/note"
+        },
+        "then": {
+         "@path": "/draft/note"
+        },
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/$event/note"
+          },
+          "then": {
+           "@path": "/$event/note"
+          },
+          "else": ""
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Hours logged"
+    }
+   ],
+   "delete": [
+    {
+     "remove": "/shifts",
+     "id": {
+      "@path": "/$event/id"
+     }
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "formatString",
+      "args": {
+       "value": "I have volunteered ${/view/total} hours across ${/view/count} shifts."
+      }
+     }
+    }
+   ]
+  },
+  "widget": [
+   {
+    "label": "Total hours",
+    "value": "/view/total"
+   },
+   {
+    "label": "This month",
+    "value": "/view/month"
+   }
+  ],
+  "about": {
+   "purpose": "Keep an accurate record of volunteer service hours, e.g. for a certificate or report.",
+   "assumptions": [
+    "Hours are decimal numbers (1.5 = 90 minutes)",
+    "Date defaults to today if left empty",
+    "An empty place is saved as Volunteering and empty hours as 1, so a save always records something; edit the values on the form before saving"
+   ],
+   "doneWhen": "The shift is saved and totals update.",
+   "nonGoals": [
+    "No streaks, rankings or pressure to log more"
+   ],
+   "reasons": {
+    "defaults": "Saving never silently fails; missing values get plain defaults that the person can see in the list."
+   }
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "shifts": [
+      {
+       "id": "s1",
+       "at": "2026-03-02T10:00:00.000Z",
+       "place": "Food Bank",
+       "date": "2026-03-02",
+       "hours": 3,
+       "note": "Sorted donations"
+      },
+      {
+       "id": "s2",
+       "at": "2026-03-09T10:00:00.000Z",
+       "place": "Animal Shelter",
+       "date": "2026-03-09",
+       "hours": 2.5,
+       "note": "Dog walking"
+      },
+      {
+       "id": "s3",
+       "at": "2026-03-16T10:00:00.000Z",
+       "place": "Food Bank",
+       "date": "2026-03-16",
+       "hours": 4,
+       "note": ""
+      }
+     ],
+     "draft": {
+      "place": "",
+      "date": "",
+      "hours": 0,
+      "note": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "stats",
+       "chart",
+       "list",
+       "empty",
+       "btns"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Volunteer hours"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "s_total",
+       "s_month",
+       "s_count"
+      ]
+     },
+     {
+      "id": "s_total",
+      "component": "Stat",
+      "label": "Total hours",
+      "value": {
+       "@path": "/view/total"
+      }
+     },
+     {
+      "id": "s_month",
+      "component": "Stat",
+      "label": "This month",
+      "value": {
+       "@path": "/view/month"
+      }
+     },
+     {
+      "id": "s_count",
+      "component": "Stat",
+      "label": "Shifts",
+      "value": {
+       "@path": "/view/count"
+      }
+     },
+     {
+      "id": "chart",
+      "component": "Chart",
+      "title": "Hours by place",
+      "data": {
+       "@path": "/view/byPlace"
+      }
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/recent"
+      },
+      "item": {
+       "view": "row"
+      },
+      "tap": false
+     },
+     {
+      "id": "row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "r_info",
+       "r_del"
+      ]
+     },
+     {
+      "id": "r_info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "r_t",
+       "r_m"
+      ]
+     },
+     {
+      "id": "r_t",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${place}** · ${hours} h"
+       }
+      }
+     },
+     {
+      "id": "r_m",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${formatDate(value: ${date}, format: 'MMM d, yyyy')} ${note}"
+       }
+      }
+     },
+     {
+      "id": "r_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "r_del_i",
+      "action": {
+       "event": {
+        "name": "delete",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Delete shift"
+      }
+     },
+     {
+      "id": "r_del_i",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/shifts"
+          }
+         }
+        },
+        "then": "No shifts yet. Tap Log hours to add one.",
+        "else": ""
+       }
+      }
+     },
+     {
+      "id": "btns",
+      "component": "Row",
+      "justify": "spaceBetween",
+      "children": [
+       "add",
+       "share"
+      ]
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "variant": "primary",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "go",
+        "context": {
+         "to": "add"
+        }
+       }
+      }
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "Log hours"
+     },
+     {
+      "id": "share",
+      "component": "Button",
+      "child": "share_t",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      }
+     },
+     {
+      "id": "share_t",
+      "component": "Text",
+      "text": "Share total"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "place",
+       "date",
+       "hours",
+       "note",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": "## Log hours"
+     },
+     {
+      "id": "place",
+      "component": "TextField",
+      "label": "Place or organisation",
+      "value": {
+       "@path": "/draft/place"
+      }
+     },
+     {
+      "id": "date",
+      "component": "DateTimeInput",
+      "label": "Date (today if empty)",
+      "enableDate": true,
+      "enableTime": false,
+      "value": {
+       "@path": "/draft/date"
+      }
+     },
+     {
+      "id": "hours",
+      "component": "TextField",
+      "label": "Hours",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/hours"
+      }
+     },
+     {
+      "id": "note",
+      "component": "TextField",
+      "label": "What you did",
+      "variant": "longText",
+      "value": {
+       "@path": "/draft/note"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "variant": "primary",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  }
+ ]
+}

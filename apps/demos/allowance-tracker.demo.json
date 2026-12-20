@@ -47,28 +47,32 @@
      "what": "Weekly allowance",
      "kid": "Sam",
      "amount": 10,
-     "date": "2026-11-08"
+     "date": "2026-11-08",
+     "notes": ""
     },
     {
      "id": "s2",
      "what": "Comic book",
      "kid": "Sam",
      "amount": -6,
-     "date": "2026-11-10"
+     "date": "2026-11-10",
+     "notes": ""
     },
     {
      "id": "s3",
      "what": "Walked neighbour's dog",
      "kid": "Ava",
      "amount": 5,
-     "date": "2026-11-12"
+     "date": "2026-11-12",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "what": "Weekly allowance",
      "kid": "Sam",
      "amount": 10,
-     "date": "2026-11-08"
+     "date": "2026-11-08",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +84,34 @@
    "do": "tap",
    "target": {
     "label": "+ Entry"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add the new lines"
    }
   },
   {

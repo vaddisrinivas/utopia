@@ -1,0 +1,301 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "garden-plots",
+  "name": "Community Garden",
+  "icon": "flower-outline",
+  "color": "#6aa84f",
+  "category": "Home",
+  "desc": "Plot assignments for a shared garden.",
+  "item": "plot",
+  "items": "plots",
+  "fields": [
+   {
+    "key": "plot",
+    "label": "Plot",
+    "type": "text"
+   },
+   {
+    "key": "gardener",
+    "label": "Gardener",
+    "type": "text"
+   },
+   {
+    "key": "crop",
+    "label": "Crop",
+    "type": "text"
+   },
+   {
+    "key": "paid",
+    "label": "Paid",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "plot": "A1",
+    "gardener": "Elena",
+    "crop": "Tomatoes",
+    "paid": true
+   },
+   {
+    "id": "s2",
+    "plot": "A2",
+    "gardener": "Frank",
+    "crop": "Beans",
+    "paid": false
+   },
+   {
+    "id": "s3",
+    "plot": "B1",
+    "gardener": "Gus",
+    "crop": "Kale",
+    "paid": true
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "plot",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/plots"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/plot"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Plot is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/plots",
+         "top": true,
+         "item": {
+          "plot": {
+           "@path": "/draft/plot"
+          },
+          "gardener": {
+           "@path": "/draft/gardener"
+          },
+          "crop": {
+           "@path": "/draft/crop"
+          },
+          "paid": {
+           "@path": "/draft/paid"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/plots",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "plot": {
+           "@path": "/draft/plot"
+          },
+          "gardener": {
+           "@path": "/draft/gardener"
+          },
+          "crop": {
+           "@path": "/draft/crop"
+          },
+          "paid": {
+           "@path": "/draft/paid"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Plot saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🌻 Community Garden\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "plot"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "plots": {
+     "text": "plot"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "d03ff900fa643917"
+   }
+  },
+  "permissions": [
+   "camera"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "plot": "",
+    "gardener": "",
+    "crop": "",
+    "paid": false,
+    "photo": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "plot"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

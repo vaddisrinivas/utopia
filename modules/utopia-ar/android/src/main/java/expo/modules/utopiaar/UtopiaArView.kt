@@ -65,7 +65,7 @@ class UtopiaArView(context: Context, appContext: AppContext) : ExpoView(context,
     stop()
     spec = ArScene.parse(scene) ?: ArScene.EMPTY
     restore = spec.persist?.let { store.load(it.key, it.scope) } // the room as it was left: pins reappear in place once the reference picture is seen again
-    physics = spec.bodies.takeIf { b -> b.any { it.body == "dynamic" } }?.let { ArPhysics(it) }
+    physics = spec.bodies.takeIf { b -> b.any { it.body == "dynamic" } }?.let { ArPhysics(it, spec.gravity) }
     audio = if (spec.audio.isEmpty()) null else ArSpatialAudio(context).also { if (it.load(spec.audio) > 0) it.start() }
     active = WeakReference(this)
     val activity = appContext.currentActivity as? ComponentActivity ?: return status("error", "AR needs an open screen")

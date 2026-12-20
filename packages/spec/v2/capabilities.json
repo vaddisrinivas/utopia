@@ -309,6 +309,12 @@
       "privileged": true
     },
     {
+      "name": "requests",
+      "description": "Requests people made on what you shared: those open (with Accept and Decline) and those decided",
+      "mount": "/$sys/requests",
+      "privileged": true
+    },
+    {
       "name": "run",
       "description": "The action a link asks to run, with its values, when it needs a yes first",
       "mount": "/$sys/run",
@@ -400,6 +406,18 @@
     }
   ],
   "ops": [
+    {
+      "name": "accessibility.large",
+      "description": "Switch on large text and large touch targets in one tap; it saves and reloads Utopia",
+      "native": "sys.accessibility.large",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
     {
       "name": "agents.add",
       "description": "Make an agent in a workspace: name, what it may do (comma-separated, e.g. notes.*), calls a day; its token is shown once on the Workspaces screen",
@@ -648,6 +666,22 @@
       }
     },
     {
+      "name": "ai.notes",
+      "description": "Save your own notes for the assistant (added after its built-in rules, up to 4000 characters)",
+      "native": "sys.ai.notes",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "ai.save",
       "description": "Save the key, server address and model",
       "native": "sys.ai.save",
@@ -669,6 +703,49 @@
           "key",
           "url",
           "model"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ai.skillAdd",
+      "description": "Add one of your own skills for the assistant: a kebab-case name, a one-line description and the guide text",
+      "native": "sys.ai.skillAdd",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "body"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ai.skillDrop",
+      "description": "Remove one of your own skills by name",
+      "native": "sys.ai.skillDrop",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
         ],
         "additionalProperties": false
       }
@@ -929,6 +1006,22 @@
       }
     },
     {
+      "name": "appsettings.notes",
+      "description": "Save the route's app's own notes for the assistant (its utopia.assistant prompt, up to 4000 characters; empty removes it)",
+      "native": "sys.appsettings.notes",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "appsettings.option",
       "description": "Set one of the app's own options (a switch, a choice or a typed value)",
       "native": "sys.appsettings.option",
@@ -957,6 +1050,49 @@
         "type": "object",
         "properties": {},
         "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "appsettings.skillAdd",
+      "description": "Add or replace one skill in the route's app's own AI notes: a kebab-case name, a one-line description and the guide text",
+      "native": "sys.appsettings.skillAdd",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "body"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "appsettings.skillDrop",
+      "description": "Remove one skill from the route's app's own AI notes by name",
+      "native": "sys.appsettings.skillDrop",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
         "additionalProperties": false
       }
     },
@@ -1929,6 +2065,58 @@
       "name": "create.clear",
       "description": "Forget the last check (the reply was edited)",
       "native": "sys.create.clear",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "create.confirmDone",
+      "description": "On the confirm screen: build from the spec (ok) or drop it, leaving the box as if unsent",
+      "native": "sys.create.confirmDone",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "create.confirmEdit",
+      "description": "On the confirm screen: change the spec (remove a field, add a suggested one, rename, other family)",
+      "native": "sys.create.confirmEdit",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "arg": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "arg"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "create.device",
+      "description": "Use this device's own AI (no key, no server); undo by adding a key in Settings",
+      "native": "sys.create.device",
       "privileged": true,
       "inputSchema": {
         "type": "object",
@@ -4427,9 +4615,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "relay"
-        ],
+        "required": [],
         "additionalProperties": false
       }
     },
@@ -4437,6 +4623,18 @@
       "name": "people.sync",
       "description": "Sync the shared app now",
       "native": "sys.people.sync",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "privacy.clearMetrics",
+      "description": "Delete the usage counts",
+      "native": "sys.privacy.clearMetrics",
       "privileged": true,
       "inputSchema": {
         "type": "object",
@@ -4461,6 +4659,18 @@
       "name": "privacy.copyEgress",
       "description": "Copy the log of calls to outside accounts as CSV",
       "native": "sys.privacy.copyEgress",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "privacy.copyMetrics",
+      "description": "Copy the usage counts as a file text to send yourself; nothing is sent for you",
+      "native": "sys.privacy.copyMetrics",
       "privileged": true,
       "inputSchema": {
         "type": "object",
@@ -4509,6 +4719,18 @@
       "name": "privacy.forgetAll",
       "description": "Clear every app's call log",
       "native": "sys.privacy.forgetAll",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "privacy.metricsToggle",
+      "description": "Turn usage counts on or off (off by default; counts stay on this device)",
+      "native": "sys.privacy.metricsToggle",
       "privileged": true,
       "inputSchema": {
         "type": "object",
@@ -4709,6 +4931,103 @@
       "result": "array"
     },
     {
+      "name": "requests.accept",
+      "description": "Apply a request to the record, unless it changed since (then the request stays open as a conflict)",
+      "native": "sys.requests.accept",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "result": "array"
+    },
+    {
+      "name": "requests.ask",
+      "description": "A recipient asks the creator to change a shared record (id app record from base change note?); it is sent to the creator over the share's own relay",
+      "native": "sys.requests.ask",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "app": {
+            "type": "string"
+          },
+          "record": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "base": {},
+          "change": {},
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "app",
+          "record",
+          "from",
+          "base",
+          "change"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "requests.decline",
+      "description": "Decline a request; it stays in the list",
+      "native": "sys.requests.decline",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "result": "array"
+    },
+    {
+      "name": "requests.review",
+      "description": "Creator accepts or declines a request against the current record; a newer edit is never overwritten (status conflict)",
+      "native": "sys.requests.review",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {},
+          "current": {},
+          "accept": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "request",
+          "current",
+          "accept"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "run.go",
       "description": "Run the action the link named (after a yes the first time)",
       "native": "sys.run.go",
@@ -4752,7 +5071,7 @@
     },
     {
       "name": "settings.set",
-      "description": "Change a look, accessibility or language pref (mode accent density font pack look scale contrast motion target eink lang digits); it saves and reloads Utopia",
+      "description": "Change a look, accessibility or language pref (mode accent density font pack look scale contrast motion speed style target eink lang digits); it saves and reloads Utopia",
       "native": "sys.settings.set",
       "privileged": true,
       "inputSchema": {
@@ -5392,7 +5711,7 @@
     },
     {
       "name": "widgetnew.ask",
-      "description": "Ask the assistant for a widget and preview what it wrote (checked before it is shown)",
+      "description": "Describe a widget in one sentence (the assistant fills a small spec, checked before it is shown), or paste a shared widget's JSON",
       "native": "sys.widgetnew.ask",
       "privileged": true,
       "inputSchema": {
@@ -5470,6 +5789,24 @@
       "result": "array"
     },
     {
+      "name": "widgetnew.size",
+      "description": "Pick the size the preview shows",
+      "native": "sys.widgetnew.size",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "size"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "widgetnew.way",
       "description": "Choose how to make the widget: catalog, build or ask",
       "native": "sys.widgetnew.way",
@@ -5483,6 +5820,24 @@
         },
         "required": [
           "way"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "workspace.ask",
+      "description": "Open or close the Delete confirm for the open workspace",
+      "native": "sys.workspace.ask",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "on"
         ],
         "additionalProperties": false
       }
@@ -5525,6 +5880,24 @@
         "additionalProperties": false
       },
       "result": "object"
+    },
+    {
+      "name": "workspace.delete",
+      "description": "Delete a workspace (not Personal): its apps are Personal's again, no app data is moved or deleted",
+      "native": "sys.workspace.delete",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "workspace.leave",

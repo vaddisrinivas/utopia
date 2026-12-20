@@ -47,28 +47,44 @@
      "topic": "Coding",
      "date": "2026-12-01",
      "mins": 120,
-     "rating": "Sharp"
+     "rating": "Sharp",
+     "until": "2026-12-03",
+     "done": false,
+     "repeat": "Never",
+     "notes": ""
     },
     {
      "id": "s2",
      "topic": "Reading",
      "date": "2026-12-02",
      "mins": 60,
-     "rating": "Okay"
+     "rating": "Okay",
+     "until": "2026-12-05",
+     "done": false,
+     "repeat": "Never",
+     "notes": ""
     },
     {
      "id": "s3",
      "topic": "Design",
      "date": "2026-12-03",
      "mins": 90,
-     "rating": "Sharp"
+     "rating": "Sharp",
+     "until": "2026-12-07",
+     "done": false,
+     "repeat": "Never",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "topic": "Coding",
      "date": "2026-12-01",
      "mins": 120,
-     "rating": "Sharp"
+     "rating": "Sharp",
+     "until": "2026-12-03",
+     "done": false,
+     "repeat": "Never",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +96,34 @@
    "do": "tap",
    "target": {
     "label": "+ Session"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Pull from my calendar"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
    }
   },
   {

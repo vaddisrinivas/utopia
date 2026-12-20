@@ -1,0 +1,6 @@
+{
+ "family": "turns",
+ "label": "Apps whose state is an append-only log of turns or moves",
+ "shell": true,
+ "scope": "Shell family (ADR 0089): the app is its name, icon and colour plus the spec extras (lists, actions, computed, screens, data). Not offered to the app-maker; compose() gives the bare app."
+}

@@ -1,0 +1,441 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "invoice-quote-estimates",
+  "name": "Estimates",
+  "icon": "note-edit-outline",
+  "color": "#8b5cf6",
+  "category": "Money",
+  "desc": "Create price estimates and track acceptance.",
+  "item": "estimate",
+  "items": "estimates",
+  "fields": [
+   {
+    "key": "title",
+    "label": "Title",
+    "type": "text"
+   },
+   {
+    "key": "client",
+    "label": "Client",
+    "type": "text"
+   },
+   {
+    "key": "amount",
+    "label": "Amount",
+    "type": "number",
+    "unit": "$"
+   },
+   {
+    "key": "valid",
+    "label": "Valid",
+    "type": "date"
+   },
+   {
+    "key": "state",
+    "label": "State",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "title": "Site refresh",
+    "client": "Nova",
+    "amount": 3200,
+    "valid": "2026-12-15",
+    "state": "Sent"
+   },
+   {
+    "id": "s2",
+    "title": "Brand kit",
+    "client": "Acme",
+    "amount": 1800,
+    "valid": "2026-12-12",
+    "state": "Accepted"
+   },
+   {
+    "id": "s3",
+    "title": "Photos",
+    "client": "Echo",
+    "amount": 600,
+    "valid": "2026-12-18",
+    "state": "Sent"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/s/soon": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/estimates"
+     },
+     "above": {
+      "valid": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": -1
+       }
+      }
+     },
+     "below": {
+      "valid": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": 8
+       }
+      }
+     }
+    }
+   },
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/estimates"
+     },
+     "by": "state",
+     "field": "amount"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "valid",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/estimates"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "state": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "📝 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/title"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Estimate is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/estimates",
+         "top": true,
+         "item": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "client": {
+           "@path": "/draft/client"
+          },
+          "amount": {
+           "@path": "/draft/amount"
+          },
+          "valid": {
+           "@path": "/draft/valid"
+          },
+          "state": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/state"
+            }
+           }
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/estimates",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "client": {
+           "@path": "/draft/client"
+          },
+          "amount": {
+           "@path": "/draft/amount"
+          },
+          "valid": {
+           "@path": "/draft/valid"
+          },
+          "state": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/state"
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/valid"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "📝 ${/draft/title}"
+           }
+          },
+          "body": "Estimates reminder",
+          "at": {
+           "@path": "/draft/valid"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Estimate saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "📝 Estimates\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "title"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/valid",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/title"
+        },
+        "at": {
+         "@path": "/draft/valid"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "estimates": {
+     "text": "title",
+     "date": "valid"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "df661e762b34b689"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "title": "",
+    "client": "",
+    "amount": 0,
+    "valid": "",
+    "state": [
+     "Sent"
+    ],
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "valid"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

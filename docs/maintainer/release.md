@@ -6,6 +6,22 @@ Back to the [maintainer guide](index.md). Why one gated release: [ADR 0015](../d
 
 A release does not test: it ships a commit `scripts/mirror.sh` already proved. mirror.sh runs every check on this Mac (static checks, every test, the web build, the browser checks) and pushes the snapshot only if all pass; `release.yml` refuses a tag whose commit has no `Mirror-Of` trailer, and builds with the tools commit in its `Tools-Of` trailer. Before a release, also run the device checks locally (`scripts/devices/ios.sh`, `android.sh`, `mac.mts`; [device matrix](devices.md)).
 
+Core is gated by `docs/decisions/core-allow.yaml` ([ADR 0090](../decisions/0090-core-ratchet.md)): owner-only entries per lane, a `src` line ceiling that only ratchets down (`docs/roadmap/prep/merge-lane.sh` lowers it after a merge that shrank core). `size:code` in the gate fails a raise without an owner entry.
+
+## One command
+
+`scripts/release.sh vX.Y.Z --dry` runs build:web, vitest, bundle:check and `pregate --fast` in parallel, then the mirror dry run; it prints PASS/FAIL/SKIP per stage with the first error and records the HEAD sha in `~/.cache/release/<tag>.json`.
+`scripts/release.sh vX.Y.Z --go` refuses unless that dry run passed on the same HEAD, the tree is clean, and `package.json`/`app.json` say the version. It prints each external action first, then: `mirror.sh master --push`, annotated tag on the snapshot and push of that tag, `gh workflow run release.yml --ref main -f tag=`, `gh run watch --exit-status`, `scripts/release-ios.sh` (a failure warns, does not block), then a read-only curl of `apps.thetechcruise.com` for the version (`RELEASE_LIVE_URL` overrides).
+A re-run resumes after the last done step (existing tag, dispatched run id and pushed snapshot are reused). Never force-pushes, never merges; gh uses its own login. Test: `test/release-script.test.ts` (stubs only).
+
+## Merging lanes
+
+- `scripts/merge-lane.sh <ID> "<title>"` (the `docs/roadmap/prep/merge-lane.sh` wrapper calls it) merges one lane and always ends with `MERGED <sha> <subject>` or `NOT MERGED: <reason>`, checked against `git log master`; exit 0 only on MERGED.
+- `lane.sh merge` squashes into a temp worktree, regenerates every generated file, then runs `scripts/merge-integrate.sh` BEFORE the commit: generators in `--check`, `contracts:check`, `size:code`, and the guard tests (skills, sys-lazy, presets, retired, features, families, levels, parity, spec-coverage, discover, targets). First failure aborts, main checkout untouched.
+- `MERGE_BUNDLE=1` adds the web build, `bundle:check` and the startup-bundle test on the regenerated tree (bundle budgets are measured only there).
+- Budgets are never auto-raised: a lane over by <=1% gets `raise by N, why?` printed; the owner edits `size-budget.json` / `bundle-budgets.json`. The src ceiling still ratchets down after a merge.
+- `scripts/pq-doctor.sh` sets pueue to 4 parallel and prints `pueue kill <id>` for jobs running >30 min at no CPU or stuck on `tail -f --pid`.
+
 ## Steps
 
 1. Raise `version` in `package.json` and `app.json`, plus `ios.buildNumber` and `android.versionCode`; publish it with `scripts/mirror.sh master --push`.
@@ -14,9 +30,10 @@ A release does not test: it ships a commit `scripts/mirror.sh` already proved. m
    - **gate:** fails at once, with the reason, if mirror.sh did not push the commit or the tag differs from `app.json`'s version; uses the tools commit that tag's CI run tested (the `tools-sha` artifact CI's `pin` job uploads), not the `tools` branch as it is now, and fails if that artifact is missing (re-run CI on the commit);
    - builds, in parallel: the web app (deployed to GitHub Pages with the signed catalog from the `apps` branch), the Android APK and AAB (signed with the upload key; the Android job fails if its secrets are missing), the Mac DMG (ad-hoc signed unless a Developer ID is set) and the CycloneDX SBOM;
    - **smoke-tests each artifact** (`scripts/smoke-release.sh`): the APK parses as the right app and version and verifies under signature scheme v2/v3, the AAB is intact, the DMG mounts with the right version and a valid signature, the live site answers with its service worker and tool pack index. Installing and launching on devices was the device matrix's job on CI, for this same commit;
+   - **native smoke** (`scripts/native-smoke.sh ios <Utopia.app>` / `android <signed.apk>`, emulator or simulator only): opens My Day, Food, Habits, Business Card, Money, Notes, Showcase and Workspace by `<scheme>://app/<id>` (scheme from brand.json), saves screenshots to `~/.cache/utopia-shots/native-smoke/`, fails on "This app couldn't open" (idb if installed, else tesseract OCR). Run it before tagging. On iOS it seeds consent (`utopia:grant:<id>` in the app's expo-sqlite store) so each app itself is shot, not its Allow page. iOS needs a Release simulator build (embeds the JS bundle; Debug needs Metro) with `-destination "generic/platform=iOS Simulator"` (not `-sdk`, the watch target needs the watchOS SDK); apps open one after another by deep link, so a loop when a second app opens over the first shows up here.
    - scans the files (`scripts/scan-release.sh`), writes `SHA256SUMS` (signed keyless with cosign), attests every file (SLSA), adds the tool pack this version shipped with (`*-toolpack.tar.gz`, `toolpack-compat.json`), and publishes the GitHub release.
 5. Check the live site, install the APK, open the DMG.
-6. The Windows and Linux app (`desktop/tauri`, [ADR 0054](../decisions/0054-tauri-for-windows-and-linux.md)) is built by the manual `desktop.yml` workflow (`gh workflow run desktop.yml`): NSIS, MSI, deb, rpm and AppImage as artifacts, unsigned, no updater. Locally on a Mac, `npx expo export -p web && cd desktop/tauri && cargo build` needs Rust 1.92 or newer; `UTOPIA_AT=x,y` puts its window on a virtual display. Not yet attached to the release.
+6. The Windows and Linux app (`desktop/tauri`, [ADR 0054](../decisions/0054-tauri-for-windows-and-linux.md)) is built by the manual `desktop.yml` workflow (`gh workflow run desktop.yml`): NSIS, MSI, deb, rpm and AppImage as artifacts, unsigned, no updater. Locally on a Mac, `npm run build:editor && npx expo export -p web && cd desktop/tauri && cargo build` needs Rust 1.92 or newer; `UTOPIA_AT=x,y` puts its window on a virtual display. Not yet attached to the release.
 7. Headsets ([ADR 0056](../decisions/0056-native-headsets.md)): Vision Pro runs the iPad build; the Android APK runs as a window on Galaxy XR and Quest. `UTOPIA_HEADSET=1` before the Android build adds the SceneCore scene view and sets minSdk 34. Not in the release workflow.
 8. iOS is built on a Mac with `scripts/release-ios.sh` ([store checklist](../STORE-CHECKLIST.md)); nothing uploads to a store automatically. There is no EAS.
 

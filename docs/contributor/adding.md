@@ -20,6 +20,38 @@ The Utopia and kit components and the ops are defined once, in [`packages/spec/l
 
 Basic A2UI components (Text, Row, Button…) are the A2UI spec's: describe them under `components:` in `docs/reference-text.yaml`.
 
+## A component without touching core (ADR 0091)
+
+Anything that is not a new primitive goes in `packages/kit/`, never in `src/renderer/`.
+
+1. `packages/kit/components/hello.tsx`:
+   ```tsx
+   import { Text } from "react-native";
+   import { defineComponent } from "../registry";
+   defineComponent({ name: "Hello", doc: "Says hello to `who`.", props: { type: "object", properties: { who: { type: "string" } } }, render: ({ def, node }) => <Text>{`hello ${node.string(def.who)}`}</Text> });
+   ```
+2. One line in `packages/kit/index.ts`: `import "./components/hello";`
+3. `packages/kit/components/Hello.component.json`: `{"name": "Hello", "doc": "...", "props": <the same JSON Schema>}`. No `language.yaml` edit: `npx tsx scripts/language.mts` (or `npm run docs`) adds it to the types, check() and `ui.catalog.json` (`x-utopia-props`).
+4. A layout that takes over a Row or Column uses `defineLayout({ name, kind: "Column", match, render })` (see `components/form.tsx`).
+5. Sizes are tokens in `packages/spec/v2/theme.tokens.json`, read as `theme.page.*`; never a number in a component.
+6. Any component takes `when` ({minWidth, maxWidth, platform}), `maxWidth`, `gap`, `align` and `onPress` as data. `test/extensionPoints.test.tsx` runs this example.
+
+## A component without touching core (ADR 0091)
+
+Anything that is not a new primitive goes in `packages/kit/`, never in `src/renderer/`.
+
+1. `packages/kit/components/hello.tsx`:
+   ```tsx
+   import { Text } from "react-native";
+   import { defineComponent } from "../registry";
+   defineComponent({ name: "Hello", doc: "Says hello to `who`.", props: { type: "object", properties: { who: { type: "string" } } }, render: ({ def, node }) => <Text>{`hello ${node.string(def.who)}`}</Text> });
+   ```
+2. One line in `packages/kit/index.ts`: `import "./components/hello";`
+3. `packages/kit/components/Hello.component.json`: `{"name": "Hello", "doc": "...", "props": <the same JSON Schema>}`. No `language.yaml` edit: `npx tsx scripts/language.mts` (or `npm run docs`) adds it to the types, check() and `ui.catalog.json` (`x-utopia-props`).
+4. A layout that takes over a Row or Column uses `defineLayout({ name, kind: "Column", match, render })` (see `components/form.tsx`).
+5. Sizes are tokens in `packages/spec/v2/theme.tokens.json`, read as `theme.page.*`; never a number in a component.
+6. Any component takes `when` ({minWidth, maxWidth, platform}), `maxWidth`, `gap`, `align` and `onPress` as data. `test/extensionPoints.test.tsx` runs this example.
+
 ## Adding a building block
 
 A block that is more than one component (a game kit, AR, 3D) is one folder, [`packages/capabilities/<name>/`](../../packages/capabilities/types.ts) ([why](../decisions/0025-capability-manifests.md)). Copy `packages/capabilities/ar/`.

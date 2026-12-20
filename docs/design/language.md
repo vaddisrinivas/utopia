@@ -30,7 +30,7 @@ One file, W3C Design Tokens (DTCG 2025.10). `theme.ts` reads it; a theme pack or
 | `space` | a 4-point step; comfortable `space(3)` = 12, compact 9; the page is 1200 wide at most with a gutter of 5 steps |
 | `radius` | `sm` 8, `md` 12, `lg` 20, `pill` |
 | `elevation` | levels 0 flat, 1 card, 2 raised, 3 sheet |
-| `motion` | `fast` 120, `base` 220, `slow` 400 ms, `ease-out`; all zero with reduce motion |
+| `motion` | `fast` 120, `base` 220, `slow` 400 ms (look-set), times `scale` (Settings Speed: slower 1.4, normal 1, faster 0.7); `stagger` 40 ms, `distance` 8 px; `ease` standard/decelerate/accelerate (cubic-bezier) and `spring`; Settings Style gentle (decelerate, soft spring) or snappy (standard, stiff spring) picks `curve` and `spring`; a theme pack may override any; all zero with reduce motion |
 | `icon` | `sm` 16, `md` 20, `lg` 24, `xl` 32 |
 | `target` | the least pressable size per form factor: 44 phone, tablet, desktop; 48 watch; 56 TV and car. Settings can raise it |
 | `breakpoint` | `medium` 600, `expanded` 840 (Material window size classes) |
@@ -59,7 +59,7 @@ Material Design Icons (Pictogrammers, Apache-2.0; about 7,000 icons on one 24-po
 
 ## Navigation by size
 
-The renderer and shell read the window (`useWindowClass`) and the platform (`isTV`), never the app.
+The renderer and shell read the window (`useWindowClass`) and the platform (`isTV`), never the app. Apps get the class of the width left after the shell sidebar (`useWindowClass`, 232 off a 840+ window); the shell itself decides rail and tabs from the whole window (`useShellClass`).
 
 | Form factor | Utopia's places | Inside an app |
 |---|---|---|
@@ -93,7 +93,7 @@ An app draws meaning; the renderer and the app route place it (`src/renderer/chr
 
 - The header's back and home are a plain icon (`HeadBtn`), not an outlined circle. A focus ring shows for the keyboard only (`:focus-visible`), never after a tap.
 - Buttons in a row wrap; only text-only borderless buttons form the segmented strip. Swatches wrap. A heading is `variant: h3` (bold, the section size); a title with its notes under it sits close.
-- Discover: a pack's mark is an icon, Tools are a button beside Scan and not a category chip, a category shows its count only while searching. Create lists no counts.
+- Discover: search and the tool buttons share one row (file, link, scan and tools are icon-only, named for screen readers); search matches an app's name and description only, never its category; a pack's mark is an icon, Tools are a button beside Scan and not a category chip, a category shows its count only while searching. Create lists no counts.
 - Settings is three levels (`docs/design/settings.md`).
 - `scripts/design-shots.mts --all-system` shoots every system screen at phone, tablet and desktop, light and dark, into `review/design-d5/`.
 
@@ -124,3 +124,11 @@ An app draws meaning; the renderer and the app route place it (`src/renderer/chr
 ## Adding to the language
 
 A new colour, size or icon size goes in the tokens file (and its test), never into a component. A new mark is an MDI name. A pattern a second app needs becomes a component in the renderer with a spec entry (ADR 0040 is the model), not a style in an app.
+
+- A page's icon-only "…" (a `Modal` whose trigger is an icon button) is listed in the shell ⋯ menu, not drawn a second time on the page (R89; `PublishMenu` in renderer/chrome.tsx).
+
+## Default layout rules (SIMPLE1)
+
+One scroll container per screen (never the document and an inner scroller together), no text past the viewport edge at 390, 844x390 and 1440, one column on Home, and grid cells of equal width. `test/e2e/use.spec.ts` (`SIMPLE1:`) checks the first two; its `KNOWN` set lists the sizes that still fail until the core diffs in `docs/roadmap/reports/SIMPLE1.md` land.
+
+LAYOUT2: the renderer no longer groups an expanded root Column's sections side by side (one column, ADR 0089); a Row with `columns` is full width so equal cells share the whole row. `KNOWN` now holds only the landscape (844x390) double scroll, a shell-frame fault.

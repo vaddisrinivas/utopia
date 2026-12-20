@@ -1,0 +1,423 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "squadsheet-carpool",
+  "name": "Away Day Lifts",
+  "icon": "car",
+  "color": "#5b5b7a",
+  "category": "Fitness",
+  "desc": "Arrange lifts to away matches.",
+  "item": "lift",
+  "items": "lifts",
+  "fields": [
+   {
+    "key": "driver",
+    "label": "Driver",
+    "type": "text"
+   },
+   {
+    "key": "match",
+    "label": "Match",
+    "type": "date"
+   },
+   {
+    "key": "seats",
+    "label": "Seats",
+    "type": "number"
+   },
+   {
+    "key": "confirmed",
+    "label": "Confirmed",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "driver": "Dana",
+    "match": "2026-12-05",
+    "seats": 3,
+    "confirmed": true
+   },
+   {
+    "id": "s2",
+    "driver": "Raj",
+    "match": "2026-12-12",
+    "seats": 4,
+    "confirmed": false
+   },
+   {
+    "id": "s3",
+    "driver": "Kim",
+    "match": "2026-12-19",
+    "seats": 2,
+    "confirmed": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "match",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/lifts"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   },
+   "/view/trend": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/lifts"
+     },
+     "date": "match",
+     "days": 14
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🚗 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/driver"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Driver is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/lifts",
+         "top": true,
+         "item": {
+          "driver": {
+           "@path": "/draft/driver"
+          },
+          "match": {
+           "@path": "/draft/match"
+          },
+          "seats": {
+           "@path": "/draft/seats"
+          },
+          "confirmed": {
+           "@path": "/draft/confirmed"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/lifts",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "driver": {
+           "@path": "/draft/driver"
+          },
+          "match": {
+           "@path": "/draft/match"
+          },
+          "seats": {
+           "@path": "/draft/seats"
+          },
+          "confirmed": {
+           "@path": "/draft/confirmed"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/match"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🚗 ${/draft/driver}"
+           }
+          },
+          "body": "Away Day Lifts reminder",
+          "at": {
+           "@path": "/draft/match"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Lift saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🚗 Away Day Lifts\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "driver"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/match",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/driver"
+        },
+        "at": {
+         "@path": "/draft/match"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "lifts": {
+     "text": "driver",
+     "date": "match"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "1df0ceae35c41ef5"
+   }
+  },
+  "permissions": [
+   "camera",
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "driver": "",
+    "match": "",
+    "seats": 1,
+    "confirmed": false,
+    "photo": "",
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "match"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

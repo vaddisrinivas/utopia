@@ -1,0 +1,389 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "star-targets",
+  "name": "Sky Targets",
+  "icon": "telescope",
+  "color": "#03045e",
+  "category": "Hobbies",
+  "desc": "Celestial objects to observe this season.",
+  "item": "target",
+  "items": "targets",
+  "fields": [
+   {
+    "key": "object",
+    "label": "Object",
+    "type": "text"
+   },
+   {
+    "key": "type",
+    "label": "Type",
+    "type": "text"
+   },
+   {
+    "key": "best",
+    "label": "Best",
+    "type": "date"
+   },
+   {
+    "key": "seen",
+    "label": "Seen",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "object": "Saturn",
+    "type": "Planet",
+    "best": "2026-11-20",
+    "seen": true
+   },
+   {
+    "id": "s2",
+    "object": "Andromeda M31",
+    "type": "Galaxy",
+    "best": "2026-11-14",
+    "seen": false
+   },
+   {
+    "id": "s3",
+    "object": "Orion Nebula M42",
+    "type": "Nebula",
+    "best": "2026-12-10",
+    "seen": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/targets"
+     },
+     "field": "type"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "best",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/targets"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "type": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🔭 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/object"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Object is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/targets",
+         "top": true,
+         "item": {
+          "object": {
+           "@path": "/draft/object"
+          },
+          "type": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/type"
+            }
+           }
+          },
+          "best": {
+           "@path": "/draft/best"
+          },
+          "seen": {
+           "@path": "/draft/seen"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/targets",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "object": {
+           "@path": "/draft/object"
+          },
+          "type": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/type"
+            }
+           }
+          },
+          "best": {
+           "@path": "/draft/best"
+          },
+          "seen": {
+           "@path": "/draft/seen"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/best"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🔭 ${/draft/object}"
+           }
+          },
+          "body": "Sky Targets reminder",
+          "at": {
+           "@path": "/draft/best"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Target saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🔭 Sky Targets\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "object"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/best",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/object"
+        },
+        "at": {
+         "@path": "/draft/best"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "targets": {
+     "text": "object",
+     "date": "best"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "e40796fd2eb94a15"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "object": "",
+    "type": [
+     "Planet"
+    ],
+    "best": "",
+    "seen": false,
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "best"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

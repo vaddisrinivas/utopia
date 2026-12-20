@@ -1,13 +1,19 @@
 # lingolane-exchange — Chat Partners
 
 ## data
-start #7475218239 chats:[3] draft:object ui:object view:object $me:object
+start #c7243a4997 chats:[3] draft:object ui:object view:object $me:object
+computed /view/sortBy = "day"
+computed /view/desc = true
 computed /view/list = [{"day":"2026-12-05","id":"s3","lang":"Spanish","mins"…#9839339e27
 computed /view/s/count = 3
+computed /view/base = [{"day":"2026-12-01","id":"s1","lang":"Spanish","mins"…#f0b0d8e49e
 computed /view/s/total = 95
 computed /view/s/avg = 31.7
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
 computed /view/s/week = 95
+computed /view/s/dow = "sat"
+computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
+computed /view/md = "# Chat Partners\n\n- Marta\n- Luc\n- Marta"
 computed /view/chart = [{"label":"Spanish","value":75},{"label":"French","value":20}]
 reload same; reopen same
 without /chats: filled
@@ -19,72 +25,106 @@ newer data kept: 2
     Row#head align="center"
       Text#title text="# Chat Partners" weight=1
       Button#share variant="borderless" action=share{} @accessibility={"label":"Share chats"}
-        Icon#share_i name="share"
-      Button#add action=new{} variant="primary"
+        Icon#share_i name="share-variant-outline"
+      Button#add variant="primary" action=new{}
         Text#add_t text="+ Chat"
-    Text#tip text="Note one new word each time." variant="caption"
     Row#stats
       Stat#st_count label="Chats" value=3
-      Stat#st_total label="Total Minutes" value=95 caption="min"
-      Stat#st_week label="This week" value=95 caption="min"
-    Chart#trend variant="columns" title="Minutes · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
-    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Spanish","value"…#b462981b87
-    TextField#search label="Search" placeholder="Find chats…" value=""
-    List#list item={"view":"r_body"}
-      rows /view/list ×3
-        Row#r_body align="center"
-          Image#r_photo variant="avatar" url=∅ description="Marta"
-          Column#r_info weight=1
-            Text#r_title text="**Marta**"
-            Text#r_meta text="Dec 5 · 45 min · Spanish" variant="caption"
-          Badge#r_tag text="Spanish" tone="accent"
-        … 2 more rows #77b740ce83
-      action "Edit" action=edit{"id":"s3"}
-    Text#empty text="" variant="caption"
-    Plot#chart variant="donut" title="Minutes by Language" data=[{"label":"Spanish","value":75},{"label":"French","value":20}]
-    Heatmap#heat title="Chats by day" data=[{"day":"2026-12-01","id":"s1","lang":"Spanish","mins"…#f0b0d8e49e dateKey="day" weeks=12
+      Stat#st_total label="Total Mins" value=95
+      Stat#st_week label="This week" value=95
+    Tabs#tabs tabs=["Chats","Stats","More"]
+      tab 0:
+        Column#t_list
+          TextField#search label="Search" placeholder="Find chats…" value=""
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["day"] options=[{"label":"Partner","value":"partner"},{"label":"Day",…#1c11ba67a1
+          List#list item={"meta":["day","mins","lang"],"sub":"lang","title":"partner"}
+            rows /view/list ×3
+              item title=["Marta"] sub=["Spanish"] meta=["2026-12-05",45,"Spanish"]
+              … 2 more rows #b50a5b8f85
+            primary "Edit" action=edit{"id":"s3"}
+            action "Duplicate" action=dup{"day":"2026-12-05","id":"s3","lang":"Spanish"…#64807d8811
+            action "Delete" action=delete_row{"id":"s3"}
+          Text#empty variant="caption" text=""
+      tab 1:
+        Column#t_stats
+          Plot#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+          Heatmap#heat title="Chats by day" data=[{"day":"2026-12-01","id":"s1","lang":"Spanish","mins"…#f0b0d8e49e dateKey="day" weeks=12
+          Text#stats_note variant="caption" text="3 chats"
+      tab 2:
+        Column#t_more
+          Row#share_row
+            Button#sh_live action=live{}
+              Text#sh_live_t text="Share live"
+            Button#sh_file action=send_file{}
+              Text#sh_file_t text="Send file"
+            Button#sh_print action=print{}
+              Text#sh_print_t text="Print"
+            Button#sh_pdf action=pdf{}
+              Text#sh_pdf_t text="PDF"
 
 ## screen add
   Column#root
     Text#title text="## New chat"
-    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    TextField#in_partner label="Partner" variant="shortText" value="" placeholder="e.g. Marta" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#eedebc9f0b
+    DateTimeInput#in_day label="Day" enableDate=true quick=false value=""
+    TextField#in_mins label="Mins" variant="number" value=0
+    TextField#in_lang label="Lang" variant="shortText" value=["Spanish"] placeholder="e.g. Spanish"
+    Button#save variant="primary" action=save{}
+      Text#save_t text="Save"
+    Button#cancel variant="borderless" action=cancel{}
+      Text#cancel_t text="Cancel"
     Button#f_shot action=photo{}
       Text#f_shot_t text="📷 Photo"
-    TextField#in_partner label="Partner" variant="shortText" value="" placeholder="e.g. Marta" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#eedebc9f0b
-    DateTimeInput#in_day label="Date" enableDate=true value=""
-    TextField#in_mins label="Minutes (min)" variant="number" value=0
-    ChoicePicker#in_lang label="Language" displayStyle="chips" value=["Spanish"] options=[{"label":"Spanish","value":"Spanish"},{"label":"Frenc…#d4036f3c41
-    CheckBox#f_remind label="🔔 Remind me on the date" value=false
-    Button#save action=save{} variant="primary"
-      Text#save_t text="Save"
-    Button#cancel action=cancel{} variant="borderless"
-      Text#cancel_t text="Cancel"
 
 ## screen edit
   Column#root
     Text#title text="## Edit chat"
-    Image#f_photo variant="mediumFeature" url="" description="Photo"
-    Button#f_shot action=photo{}
-      Text#f_shot_t text="📷 Photo"
     TextField#in_partner label="Partner" variant="shortText" value="" placeholder="e.g. Marta" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#eedebc9f0b
-    DateTimeInput#in_day label="Date" enableDate=true value=""
-    TextField#in_mins label="Minutes (min)" variant="number" value=0
-    ChoicePicker#in_lang label="Language" displayStyle="chips" value=["Spanish"] options=[{"label":"Spanish","value":"Spanish"},{"label":"Frenc…#d4036f3c41
-    CheckBox#f_remind label="🔔 Remind me on the date" value=false
-    Button#f_cal action=calendar{"at":"","title":""}
-      Text#f_cal_t text="📅 Add to calendar"
-    Button#save action=save{} variant="primary"
+    DateTimeInput#in_day label="Day" enableDate=true quick=false value=""
+    TextField#in_mins label="Mins" variant="number" value=0
+    TextField#in_lang label="Lang" variant="shortText" value=["Spanish"] placeholder="e.g. Spanish"
+    Text#f_hist_h text="### History"
+    List#f_hist
+      rows /view/history ×1
+        Text#h_row variant="caption" text="${why}"
+    Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#del action=remove{}
       Text#del_t text="Delete chat"
-    Button#cancel action=cancel{} variant="borderless"
+    Button#cancel variant="borderless" action=cancel{}
       Text#cancel_t text="Cancel"
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
 
 ## actions
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🤝 "}]]
   /ui/added = "added"
 cancel button={}
   headless ok "Done" #67e19d7b69
+delete_row button={"id":"s3"} toast=["Chat deleted"]
+  /chats = [{"day":"2026-12-01","id":"s1","lang":"Spanish","mins"…#f9a53afbfa
+  /view/base = [{"day":"2026-12-01","id":"s1","lang":"Spanish","mins"…#f9a53afbfa
+  /view/chart/0/value = 30
+  /view/list = [{"day":"2026-12-03","id":"s2","lang":"French","mins":…#04b4620bc8
+  /view/md = "# Chat Partners\n\n- Luc\n- Marta"
+  /view/s/avg = 25
+  /view/s/count = 2
+  /view/s/total = 50
+  /view/s/week = 50
+  headless ok "Chat deleted" #67e19d7b69
+dup button={"day":"2026-12-05","id":"s3","lang":"Spanish","mins":45,"partner":"Marta"} toast=["Chat copied"] native=[["haptic",null]]
+  /chats = [{"at":"2026-03-14T15:09:26.000Z","day":"2026-12-05","…#e298faaec0
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","day":"2026-12-05","…#e298faaec0
+  /view/chart/0/value = 120
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","day":"2026-12-05","…#5f7d676846
+  /view/md = "# Chat Partners\n\n- Marta\n- Marta\n- Luc\n- Marta"
+  /view/s/avg = 35
+  /view/s/count = 4
+  /view/s/total = 140
+  /view/s/week = 140
+  headless ok "Chat copied" #630e4a1cc0
 edit button={"id":"s3"} →edit
   /draft/day = "2026-12-05"
   /draft/id = "s3"
@@ -94,37 +134,45 @@ edit button={"id":"s3"} →edit
   /draft/photo = ∅
   /draft/remind = ∅
   /ui/editing = "s3"
+  /view/history/0/item = {"day":"2026-12-05","id":"s3","lang":"Spanish","mins":…#64807d8811
   headless ok "Done" #e12a2c567e
+live button={} native=[["invite",null]]
 new button={} →add
   /draft/day = "2026-03-14"
   headless ok "Done" #7fddf2b783
+pdf button={} native=[["pdf",{"text":"# Chat Partners\n\n- Marta\n- Luc\n- Marta","title":"Chat Partners"}]]
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+print button={} native=[["print",{"text":"# Chat Partners\n\n- Marta\n- Luc\n- Marta","title":"Chat Partners"}]]
 remove button={} toast=["Chat deleted"]
   headless ok "Chat deleted" #67e19d7b69
 save button={} toast=["Partner is required"]
   headless ok "Partner is required" #67e19d7b69
+send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"lingolane-exchange.md","text":"# Chat Partners\n\n- Marta\n- Luc\n- Marta"}]]
 share button={} native=[["share","🤝 Chat Partners\n• Marta\n• Luc\n• Marta"]]
 
-## expressions ×21
+## expressions ×24
 {"@call":"and","args":{"values":[{"@path":…#596130af7e → false
+{"@call":"concat","args":{"values":["# Cha…#f5eb43152d → "# Chat Partners\n\n- Marta\n- Luc\n- Marta"
 {"@call":"concat","args":{"values":["🤝 Cha…#a16db664fc → "🤝 Chat Partners\n• Marta\n• Luc\n• Marta"
 {"@call":"daily","args":{"date":"day","day…#468dd84c81 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
 {"@call":"find","args":{"id":{"@path":"/$e…#8a6e9cf69d → null
 {"@call":"first","args":{"value":{"@path":"/draft/lang"}}} → "Spanish"
-{"@call":"formatString","args":{"value":"$…#1fb74896d1 → " ·  min · "
-{"@call":"formatString","args":{"value":"${partner}"}} → ""
-{"@call":"formatString","args":{"value":"**${partner}**"}} → "****"
+{"@call":"formatString","args":{"value":"$…#81f55c52cc → "3 chats"
 {"@call":"formatString","args":{"value":"🤝…#7f774928e6 → "🤝 "
 {"@call":"formatString","args":{"value":"🤝…#0a2329d80b → "🤝 "
 {"@call":"groupSum","args":{"by":"lang","f…#2be4091914 → [{"label":"Spanish","value":75},{"label":"French","value":20}]
-{"@call":"if","args":{"condition":{"@call"…#c1d3802448 → ""
+{"@call":"if","args":{"condition":{"@call"…#06eec857b5 → ""
+{"@call":"if","args":{"condition":{"@call"…#f76e5b65de → "day"
 {"@call":"isEmpty","args":{"value":{"@path…#ca2361fce9 → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"itemHistory","args":{"id":{"@pat…#2599942c3b → [{"at":"","changed":[],"item":null,"why":"now"}]
 {"@call":"length","args":{"value":{"@path":"/chats"}}} → 3
+{"@call":"or","args":{"values":[{"@call":"…#f24c4792ad → true
 {"@call":"required","args":{"value":{"@pat…#415932c8c1 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#f5284e1993 → 31.7
 {"@call":"round","args":{"digits":2,"value…#3e121c5a6a → 95
 {"@call":"round","args":{"digits":2,"value…#0f13d46508 → 95
 {"@call":"sort","args":{"by":"day","desc":…#9571323cea → [{"day":"2026-12-05","id":"s3","lang":"Spanish…#9839339e27
 {"@call":"today","args":{}} → "2026-03-14"
+{"@call":"weekday","args":{"date":{"@call"…#f647fee0d2 → "sat"

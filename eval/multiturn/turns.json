@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "note": "Scripted user personas. fix: the app is flawed after one shot; each turn is a complaint or request in a person's words (never checklist ids). edit: a passing app gets one change request; `verify` is a structural check (appEval structural kinds) the result must also meet.",
+  "fix": {
+    "t7-farm-fields": ["I can add fields but I can't tell which crop goes with which field, make crops their own list and link each field to one", "I tried to delete a field that still has a crop growing and it let me. It should refuse until the crop is harvested", "the harvest date should be set by a Harvest button on the field"],
+    "t7-gen-stories": ["the people in a story are just typed text. Keep a list of family members and let me pick who is in each story", "I want a reminder every month to record one more story", "show who told each story next to the date"],
+    "t7-game-pairs": ["it is not a game yet. Show a grid of face down cards, flip two, keep them if they match and flip back if not", "count my turns and show the fewest turns as my best", "add a New game button that reshuffles the board"],
+    "t7-game-echo": ["make it playable: four coloured pads light up in a pattern and I tap them back in order", "each round adds one more step to the pattern, and one wrong tap ends the run", "keep my longest streak and show it"],
+    "t7-coffee": ["when I tap add a cup nothing is counted. Make the button add one to today's count", "I want a history: one line per day with how many cups I had and what my limit was that day", "let me change my daily limit and tell me when I am over it"],
+    "t7-allowance": ["I want a list of kids and each earning or spending entry belongs to one kid", "show each kid's balance (earned minus spent)", "show money with two decimals and a dollar sign"],
+    "t7-petvet": ["keep a list of pets and link each vet visit or vaccine to a pet", "each vaccine needs a next due date", "remind me the day before a vaccine is due"],
+    "t7-classes": ["link each booking to a class and a member", "a class must not take more bookings than its capacity", "cancelling a booking should free the spot"],
+    "t7-volunteers": ["keep volunteers and shifts as separate lists and let me sign a volunteer up for a shift", "a shift needs a headcount and should not take more people than that", "a volunteer must not be signed up for two shifts at the same time"],
+    "t7-envelopes": ["make categories with a monthly limit and link every expense to a category", "show how much is left in each category", "warn me when a category goes over its limit"],
+    "t7-mealplan": ["I want one screen for the week's meals and another for the grocery list", "build the grocery list from the meals", "let me tick off what I bought"],
+    "t7-carpool": ["when I tap Book nothing is saved. Make it add the ride", "link each ride to a driver and let drivers accept or decline a swap", "share the schedule with the other parents and remind me the evening before"],
+    "t7-kanban": ["I need three columns: backlog, doing and done, and a way to move a card between them", "do not let more than 3 cards be in doing", "show the columns as a board"]
+  },
+  "edit": {
+    "t7-sleep": { "ask": "add a Mood field with a few choices to each entry", "verify": { "kind": "field", "arg": "mood" } },
+    "t7-gifts": { "ask": "add a Priority field with high, medium and low", "verify": { "kind": "field", "arg": "priorit" } },
+    "t7-movies": { "ask": "add a Rating field with a number from 1 to 5", "verify": { "kind": "field", "arg": "rating" } },
+    "t7-mileage": { "ask": "add a Notes field to each trip", "verify": { "kind": "field", "arg": "note" } },
+    "t7-wine": { "ask": "remind me every Friday at 6pm to log a bottle", "verify": { "kind": "schedule" } },
+    "t7-moods": { "ask": "share this with my partner", "verify": { "kind": "shares" } },
+    "t7-subs": { "ask": "add a Renewal date field and remind me each morning", "verify": { "kind": "field", "arg": "renew" } },
+    "t7-rentals": { "ask": "do not let two rentals for the same item overlap: add a rule", "verify": { "kind": "rule" } },
+    "t7-tutor": { "ask": "add a Status field that can be planned, done or cancelled", "verify": { "kind": "field", "arg": "status" } },
+    "t7-warranty": { "ask": "add a Store field and a rule that the name is required", "verify": { "kind": "rule" } }
+  }
+}

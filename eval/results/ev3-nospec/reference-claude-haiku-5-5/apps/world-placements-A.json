@@ -1,0 +1,892 @@
+{
+ "name": "Placed",
+ "description": "Objects you placed in real rooms: where each one sits, when you put it there, and a photo.",
+ "utopia": {
+  "v": 1,
+  "id": "placed",
+  "icon": "sofa-outline",
+  "color": "#7c5cff",
+  "category": "Home",
+  "permissions": [
+   "camera"
+  ],
+  "about": {
+   "assumptions": [
+    "One object sits in one room at a time.",
+    "Room and spot are free text, so you name them your way.",
+    "Photos are taken with the camera and stored in the app."
+   ],
+   "purpose": "Remember where things are in your home, so you can find them again.",
+   "doneWhen": "Nothing is left to place, and the list shows what you have.",
+   "nonGoals": [
+    "Tracking value, insurance or resale.",
+    "Reminders or streaks about moving things."
+   ],
+   "reasons": {
+    "room": "Grouping by room makes the list easy to scan.",
+    "spot": "A short note on the exact place saves a search."
+   }
+  },
+  "lists": {
+   "objects": {
+    "name": "text",
+    "room": "text",
+    "spot": "text",
+    "photo": "image",
+    "notes": "longtext",
+    "placed": "date"
+   }
+  },
+  "computed": {
+   "/view/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/objects"
+     }
+    }
+   },
+   "/view/rooms": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/objects"
+     },
+     "field": "room"
+    }
+   },
+   "/view/roomCount": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/view/rooms"
+     }
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/objects"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     },
+     "by": "placed",
+     "desc": true
+    }
+   }
+  },
+  "actions": {
+   "add_object": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Name the object first"
+      }
+     ],
+     "else": [
+      {
+       "add": "/objects",
+       "item": {
+        "name": {
+         "@path": "/draft/name"
+        },
+        "room": {
+         "@path": "/draft/room"
+        },
+        "spot": {
+         "@path": "/draft/spot"
+        },
+        "photo": {
+         "@path": "/draft/photo"
+        },
+        "notes": {
+         "@path": "/draft/notes"
+        },
+        "placed": {
+         "@path": "/draft/placed"
+        }
+       }
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Placed"
+      }
+     ]
+    }
+   ],
+   "edit": [
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/draft",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/objects"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "save_edit": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Name the object first"
+      }
+     ],
+     "else": [
+      {
+       "patch": "/objects",
+       "id": {
+        "@path": "/ui/editing"
+       },
+       "with": {
+        "name": {
+         "@path": "/draft/name"
+        },
+        "room": {
+         "@path": "/draft/room"
+        },
+        "spot": {
+         "@path": "/draft/spot"
+        },
+        "photo": {
+         "@path": "/draft/photo"
+        },
+        "notes": {
+         "@path": "/draft/notes"
+        },
+        "placed": {
+         "@path": "/draft/placed"
+        }
+       }
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Saved"
+      }
+     ]
+    }
+   ],
+   "delete": [
+    {
+     "remove": "/objects",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": "Removed"
+    }
+   ],
+   "delete_editing": [
+    {
+     "remove": "/objects",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Removed"
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ]
+  },
+  "widget": [
+   {
+    "label": "Objects placed",
+    "value": "/view/count"
+   },
+   {
+    "label": "Rooms",
+    "value": "/view/roomCount"
+   }
+  ]
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "objects": [
+      {
+       "id": "o1",
+       "at": "2024-03-14T09:00:00.000Z",
+       "name": "Brass lamp",
+       "room": "Living room",
+       "spot": "By the window, left of the sofa",
+       "photo": "",
+       "notes": "Bought at the Sunday market",
+       "placed": "2024-03-14"
+      },
+      {
+       "id": "o2",
+       "at": "2025-01-02T10:00:00.000Z",
+       "name": "Blue ceramic bowl",
+       "room": "Kitchen",
+       "spot": "Top shelf, above the kettle",
+       "photo": "",
+       "notes": "",
+       "placed": "2025-01-02"
+      },
+      {
+       "id": "o3",
+       "at": "2025-06-20T18:30:00.000Z",
+       "name": "Reading chair",
+       "room": "Bedroom",
+       "spot": "Corner, under the window",
+       "photo": "",
+       "notes": "Moved from the hallway",
+       "placed": "2025-06-20"
+      }
+     ],
+     "draft": {
+      "name": "",
+      "room": "",
+      "spot": "",
+      "photo": "",
+      "notes": "",
+      "placed": ""
+     },
+     "ui": {
+      "q": "",
+      "editing": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "sub",
+       "stats",
+       "chart",
+       "search",
+       "list",
+       "empty",
+       "new_btn"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Placed"
+     },
+     {
+      "id": "sub",
+      "component": "Text",
+      "text": "Things you have put in rooms, and where they are.",
+      "variant": "caption"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_count",
+       "st_rooms"
+      ]
+     },
+     {
+      "id": "st_count",
+      "component": "Stat",
+      "label": "Objects",
+      "value": {
+       "@path": "/view/count"
+      }
+     },
+     {
+      "id": "st_rooms",
+      "component": "Stat",
+      "label": "Rooms",
+      "value": {
+       "@path": "/view/roomCount"
+      }
+     },
+     {
+      "id": "chart",
+      "component": "Plot",
+      "variant": "bar",
+      "title": "Objects per room",
+      "data": {
+       "@path": "/view/rooms"
+      },
+      "labelKey": "label",
+      "valueKey": "value"
+     },
+     {
+      "id": "search",
+      "component": "TextField",
+      "label": "Search",
+      "placeholder": "Lamp, kitchen, shelf…",
+      "value": {
+       "@path": "/ui/q"
+      }
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "view": "r_body"
+      },
+      "tap": false
+     },
+     {
+      "id": "r_body",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "r_info",
+       "r_edit",
+       "r_del"
+      ]
+     },
+     {
+      "id": "r_info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "r_name",
+       "r_meta"
+      ]
+     },
+     {
+      "id": "r_name",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${name}**"
+       }
+      }
+     },
+     {
+      "id": "r_meta",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${room} · ${spot}"
+       }
+      }
+     },
+     {
+      "id": "r_edit",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "r_edit_i",
+      "action": {
+       "event": {
+        "name": "edit",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Edit object"
+      }
+     },
+     {
+      "id": "r_edit_i",
+      "component": "Icon",
+      "name": "edit"
+     },
+     {
+      "id": "r_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "r_del_i",
+      "action": {
+       "event": {
+        "name": "delete",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Delete object"
+      }
+     },
+     {
+      "id": "r_del_i",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/objects"
+          }
+         }
+        },
+        "then": "Nothing placed yet. Add the first thing you put somewhere.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/list"
+            }
+           }
+          },
+          "then": "No matches.",
+          "else": ""
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "new_btn",
+      "component": "Button",
+      "variant": "primary",
+      "child": "new_t",
+      "action": {
+       "event": {
+        "name": "go",
+        "context": {
+         "to": "new"
+        }
+       }
+      }
+     },
+     {
+      "id": "new_t",
+      "component": "Text",
+      "text": "+ Place an object"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "new",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "f_name",
+       "f_room",
+       "f_spot",
+       "f_placed",
+       "f_notes",
+       "f_photo",
+       "photo_note",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Place an object"
+     },
+     {
+      "id": "f_name",
+      "component": "TextField",
+      "label": "Object",
+      "placeholder": "e.g. Brass lamp",
+      "value": {
+       "@path": "/draft/name"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/name"
+          }
+         }
+        },
+        "message": "Name the object"
+       }
+      ]
+     },
+     {
+      "id": "f_room",
+      "component": "TextField",
+      "label": "Room",
+      "placeholder": "e.g. Living room",
+      "value": {
+       "@path": "/draft/room"
+      }
+     },
+     {
+      "id": "f_spot",
+      "component": "TextField",
+      "label": "Where in the room",
+      "placeholder": "e.g. by the window",
+      "value": {
+       "@path": "/draft/spot"
+      }
+     },
+     {
+      "id": "f_placed",
+      "component": "DateTimeInput",
+      "label": "Placed on",
+      "value": {
+       "@path": "/draft/placed"
+      },
+      "enableDate": true,
+      "enableTime": false
+     },
+     {
+      "id": "f_notes",
+      "component": "TextField",
+      "variant": "longText",
+      "label": "Notes",
+      "value": {
+       "@path": "/draft/notes"
+      }
+     },
+     {
+      "id": "f_photo",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "f_photo_t",
+      "action": {
+       "event": {
+        "name": "photo"
+       }
+      }
+     },
+     {
+      "id": "f_photo_t",
+      "component": "Text",
+      "text": "📷 Add photo"
+     },
+     {
+      "id": "photo_note",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/photo"
+          }
+         }
+        },
+        "then": "No photo yet.",
+        "else": "Photo added."
+       }
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "variant": "primary",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "add_object"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "e_name",
+       "e_room",
+       "e_spot",
+       "e_placed",
+       "e_notes",
+       "e_photo",
+       "e_photo_note",
+       "save",
+       "del",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Edit object"
+     },
+     {
+      "id": "e_name",
+      "component": "TextField",
+      "label": "Object",
+      "value": {
+       "@path": "/draft/name"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/name"
+          }
+         }
+        },
+        "message": "Name the object"
+       }
+      ]
+     },
+     {
+      "id": "e_room",
+      "component": "TextField",
+      "label": "Room",
+      "value": {
+       "@path": "/draft/room"
+      }
+     },
+     {
+      "id": "e_spot",
+      "component": "TextField",
+      "label": "Where in the room",
+      "value": {
+       "@path": "/draft/spot"
+      }
+     },
+     {
+      "id": "e_placed",
+      "component": "DateTimeInput",
+      "label": "Placed on",
+      "value": {
+       "@path": "/draft/placed"
+      },
+      "enableDate": true,
+      "enableTime": false
+     },
+     {
+      "id": "e_notes",
+      "component": "TextField",
+      "variant": "longText",
+      "label": "Notes",
+      "value": {
+       "@path": "/draft/notes"
+      }
+     },
+     {
+      "id": "e_photo",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "e_photo_t",
+      "action": {
+       "event": {
+        "name": "photo"
+       }
+      }
+     },
+     {
+      "id": "e_photo_t",
+      "component": "Text",
+      "text": "📷 Change photo"
+     },
+     {
+      "id": "e_photo_note",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/photo"
+          }
+         }
+        },
+        "then": "No photo yet.",
+        "else": "Photo added."
+       }
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "variant": "primary",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save_edit"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "delete_editing"
+       }
+      }
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": "Delete object"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  }
+ ]
+}

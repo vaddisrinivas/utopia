@@ -29,7 +29,7 @@ const usage = (root: string) => {
   return seen;
 };
 
-export async function v2Files(root: string, language: { ops: Record<string, Op>; components: Record<string, { group: string; doc: string }>; v2: Record<string, OpV2> }, natives: string[], permissions: readonly string[]) {
+export async function v2Files(root: string, language: { ops: Record<string, Op>; components: Record<string, { group: string; doc: string; props?: unknown }>; v2: Record<string, OpV2> }, natives: string[], permissions: readonly string[]) {
   const { utopiaCatalogSpec } = await import("../packages/runtime/package");
   const basic = JSON.parse(readFileSync(join(root, "spec/a2ui-v1.0/basic_catalog.json"), "utf8")).functions as Record<string, { description?: string; properties: { args: object } }>;
   const used = usage(root);
@@ -70,6 +70,7 @@ export async function v2Files(root: string, language: { ops: Record<string, Op>;
   const ui = {
     $schema: META, $id: `ui.catalog.json`, title: "Utopia catalog (ui)", description: `The catalog ${"https://utopia.dev/catalog/v1"}: A2UI's basic components plus Utopia's own, as the \`catalog.json\` that A2UI's message schema resolves. The envelope of every component is A2UI's (id, @accessibility, ...); a component's own properties are checked by Utopia's check() until each has a schema here.`,
     "x-utopia-components": { basic: [...BASIC_COMPONENT_TYPES], ...Object.fromEntries(["utopia", "kit"].map((g) => [g, Object.fromEntries(Object.entries(language.components).filter(([, c]) => c.group === g).map(([k, c]) => [k, c.doc]))])) },
+    ...(Object.values(language.components).some((c) => c.props) && { "x-utopia-props": Object.fromEntries(Object.entries(language.components).filter(([, c]) => c.props).map(([k, c]) => [k, c.props])) }), // kit components' own props (packages/kit/components/*.component.json)
     $defs: {
       anyComponent: { allOf: [{ $ref: `${A2UI}/common_types.json#/$defs/ComponentCommon` }], required: ["component"], properties: { component: { type: "string" } }, additionalProperties: true },
       anyFunction: { type: "object", required: ["@call"], properties: { "@call": { type: "string" } }, additionalProperties: true },

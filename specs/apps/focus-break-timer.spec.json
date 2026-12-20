@@ -1,0 +1,369 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "focus-break-timer",
+  "name": "Break Planner",
+  "icon": "coffee-outline",
+  "color": "#a16207",
+  "category": "Work",
+  "desc": "Schedule and count micro breaks.",
+  "item": "break",
+  "items": "breaks",
+  "fields": [
+   {
+    "key": "idea",
+    "label": "Idea",
+    "type": "text"
+   },
+   {
+    "key": "taken",
+    "label": "Taken",
+    "type": "number",
+    "unit": "breaks"
+   },
+   {
+    "key": "kind",
+    "label": "Kind",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "idea": "Neck rolls",
+    "taken": 3,
+    "kind": "Stretch"
+   },
+   {
+    "id": "s2",
+    "idea": "Around block",
+    "taken": 1,
+    "kind": "Walk"
+   },
+   {
+    "id": "s3",
+    "idea": "Refill",
+    "taken": 4,
+    "kind": "Water"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/breaks"
+     },
+     "by": "kind",
+     "field": "taken"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "idea",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/breaks"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "kind": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "bump": [
+    {
+     "patch": "/breaks",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "taken": {
+       "@call": "add",
+       "args": {
+        "a": {
+         "@path": "/$event/v"
+        },
+        "b": 1
+       }
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/idea"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Break is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/breaks",
+         "top": true,
+         "item": {
+          "idea": {
+           "@path": "/draft/idea"
+          },
+          "taken": {
+           "@path": "/draft/taken"
+          },
+          "kind": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/kind"
+            }
+           }
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/breaks",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "idea": {
+           "@path": "/draft/idea"
+          },
+          "taken": {
+           "@path": "/draft/taken"
+          },
+          "kind": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/kind"
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Break saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "☕ Break Planner\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "idea"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "home": [
+    {
+     "id": "r_body",
+     "component": "Row",
+     "align": "center",
+     "children": [
+      "r_info",
+      "r_tag"
+     ]
+    },
+    {
+     "id": "r_info",
+     "component": "Column",
+     "weight": 1,
+     "children": [
+      "r_title",
+      "r_meta"
+     ]
+    },
+    {
+     "id": "r_title",
+     "component": "Text",
+     "text": {
+      "@call": "formatString",
+      "args": {
+       "value": "**${idea}**"
+      }
+     }
+    },
+    {
+     "id": "r_meta",
+     "component": "Text",
+     "text": {
+      "@call": "formatString",
+      "args": {
+       "value": "${taken} breaks · ${kind}"
+      }
+     },
+     "variant": "caption"
+    },
+    {
+     "id": "r_tag",
+     "component": "Badge",
+     "text": {
+      "@path": "kind"
+     },
+     "tone": "accent"
+    }
+   ]
+  },
+  "props": {
+   "home": {
+    "list": {
+     "item": {
+      "view": "r_body"
+     },
+     "primary": {
+      "label": "+1",
+      "action": {
+       "event": {
+        "name": "bump",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "v": {
+          "@path": "taken"
+         }
+        }
+       }
+      }
+     },
+     "actions": [
+      {
+       "label": "Edit",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       },
+       "a11y": "Edit break"
+      }
+     ]
+    }
+   }
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "6712c8b3717099a6"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "idea": "",
+    "taken": 0,
+    "kind": [
+     "Stretch"
+    ]
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "idea"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

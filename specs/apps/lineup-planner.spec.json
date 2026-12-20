@@ -1,0 +1,387 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "game",
+  "id": "lineup-planner",
+  "name": "Lineup Planner",
+  "icon": "puzzle-outline",
+  "color": "#3b8ea5",
+  "category": "Fitness",
+  "desc": "Plan who plays where each game.",
+  "item": "slot",
+  "items": "slots",
+  "fields": [
+   {
+    "key": "player",
+    "label": "Player",
+    "type": "text"
+   },
+   {
+    "key": "pos",
+    "label": "Pos",
+    "type": "text"
+   },
+   {
+    "key": "game",
+    "label": "Game",
+    "type": "text"
+   },
+   {
+    "key": "date",
+    "label": "Date",
+    "type": "date"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "player": "Maya",
+    "pos": "Start",
+    "game": "vs Hawks",
+    "date": "2026-12-05"
+   },
+   {
+    "id": "s2",
+    "player": "Leo",
+    "pos": "Bench",
+    "game": "vs Hawks",
+    "date": "2026-12-05"
+   },
+   {
+    "id": "s3",
+    "player": "Ana",
+    "pos": "Start",
+    "game": "vs Hawks",
+    "date": "2026-12-05"
+   }
+  ],
+  "omit": []
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/slots"
+     },
+     "field": "pos"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "date",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/slots"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "pos": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🧩 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/player"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Player is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/slots",
+         "top": true,
+         "item": {
+          "player": {
+           "@path": "/draft/player"
+          },
+          "pos": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/pos"
+            }
+           }
+          },
+          "game": {
+           "@path": "/draft/game"
+          },
+          "date": {
+           "@path": "/draft/date"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/slots",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "player": {
+           "@path": "/draft/player"
+          },
+          "pos": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/pos"
+            }
+           }
+          },
+          "game": {
+           "@path": "/draft/game"
+          },
+          "date": {
+           "@path": "/draft/date"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/date"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🧩 ${/draft/player}"
+           }
+          },
+          "body": "Lineup Planner reminder",
+          "at": {
+           "@path": "/draft/date"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Slot saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🧩 Lineup Planner\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "player"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/player"
+        },
+        "at": {
+         "@path": "/draft/date"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "slots": {
+     "text": "player",
+     "date": "date"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "0eca32bee4f0875e"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "player": "",
+    "pos": [
+     "Start"
+    ],
+    "game": "",
+    "date": "",
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "date"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

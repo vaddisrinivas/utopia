@@ -1,0 +1,374 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "tax-set-aside",
+  "name": "Tax Set-Aside",
+  "icon": "bank-outline",
+  "color": "#6d597a",
+  "category": "Money",
+  "desc": "Move a share of every payment into a tax pot.",
+  "item": "payment",
+  "items": "payments",
+  "fields": [
+   {
+    "key": "source",
+    "label": "Source",
+    "type": "text"
+   },
+   {
+    "key": "amount",
+    "label": "Amount",
+    "type": "number",
+    "unit": "$"
+   },
+   {
+    "key": "date",
+    "label": "Date",
+    "type": "date"
+   },
+   {
+    "key": "moved",
+    "label": "Moved",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "source": "Northwind Studio",
+    "amount": 1800,
+    "date": "2026-11-30",
+    "moved": true
+   },
+   {
+    "id": "s2",
+    "source": "Kite Labs",
+    "amount": 2400,
+    "date": "2026-12-03",
+    "moved": false
+   },
+   {
+    "id": "s3",
+    "source": "Workshop fee",
+    "amount": 600,
+    "date": "2026-12-05",
+    "moved": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "date",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/payments"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   },
+   "/view/trend": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/payments"
+     },
+     "date": "date",
+     "days": 14
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🏛️ ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/source"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Payment from is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/payments",
+         "top": true,
+         "item": {
+          "source": {
+           "@path": "/draft/source"
+          },
+          "amount": {
+           "@path": "/draft/amount"
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "moved": {
+           "@path": "/draft/moved"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/payments",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "source": {
+           "@path": "/draft/source"
+          },
+          "amount": {
+           "@path": "/draft/amount"
+          },
+          "date": {
+           "@path": "/draft/date"
+          },
+          "moved": {
+           "@path": "/draft/moved"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/date"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🏛️ ${/draft/source}"
+           }
+          },
+          "body": "Tax Set-Aside reminder",
+          "at": {
+           "@path": "/draft/date"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Payment saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🏛️ Tax Set-Aside\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "source"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/source"
+        },
+        "at": {
+         "@path": "/draft/date"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "payments": {
+     "text": "source",
+     "date": "date"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "e32d9ffe0228201b"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "source": "",
+    "amount": 0,
+    "date": "",
+    "moved": false,
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "date"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

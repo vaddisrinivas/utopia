@@ -81,6 +81,33 @@ describe("create, rename, leave", () => {
     expect(list().map((x) => x.id)).toEqual([PERSONAL]);
     expect(() => run("workspace.leave", { id: PERSONAL })).toThrow();
   });
+  it("the New workspace field makes one only on Enter or Create (a field `action` fires on every keystroke: it made one workspace per letter)", () => {
+    const spec = JSON.parse(readFileSync("apps/system/workspaces.utopia.json", "utf8"));
+    const c = (id: string) => spec.messages[0].createSurface.components.find((x: { id: string }) => x.id === id);
+    expect(c("newField").action).toBeUndefined();
+    expect(c("newField").onSubmit.event.name).toBe("create");
+    expect(c("renameRow").action).toBeUndefined();
+    expect(spec.utopia.actions.create[0].args.name).toEqual({ "@path": "/newName" });
+  });
+  it("a taken name gets a number; Personal's name is taken; delete moves apps back to Personal and loses no data", () => {
+    const a = run("workspace.new", { name: "Side project" }) as string, b = run("workspace.new", { name: "side project" }) as string;
+    expect(workspaces.get(b)?.name).toBe("side project 2");
+    expect(workspaces.get(run("workspace.new", { name: "Personal" }) as string)?.name).toBe("Personal 2");
+    run("workspace.rename", { id: a, name: "Side project" }); // its own name is not a clash
+    expect(workspaces.get(a)?.name).toBe("Side project");
+    run("workspace.assign", { id: a, app: "chess", on: true });
+    const st = () => (SYSTEM.workspaces.mount!() as unknown as { workspaces: { team: { mine: { asking: unknown[] }[]; notMine: unknown[]; hasGroups: unknown[] }[] } }).workspaces.team[0];
+    run("workspace.switch", { id: a });
+    expect([st().mine.length, st().notMine.length, st().hasGroups.length, st().mine[0]?.asking.length]).toEqual([1, 0, 0, 0]);
+    run("workspace.ask", { on: true });
+    expect(st().mine[0]?.asking.length).toBe(1);
+    run("workspace.delete", { id: a });
+    expect(st()?.mine[0]?.asking.length ?? 0).toBe(0);
+    expect(current()).toBe(PERSONAL);
+    expect(shown()).toContain("chess");
+    expect(library.data("chess")).toEqual({ items: [{ id: "1", text: "chess data" }] });
+    expect(() => run("workspace.delete", { id: PERSONAL })).toThrow();
+  });
   it("a workspace left here does not come back from another device's sync", () => {
     const id = run("workspace.new", { name: "Family" }) as string;
     const snap = JSON.parse(JSON.stringify(workspaces.all()));

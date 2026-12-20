@@ -18,3 +18,14 @@ Back to the [contributor guide](index.md). Moved from the README. The reasoning 
 | Number and text formatting in the renderer | `@formatjs/intl-pluralrules` (plural rules) |
 
 Libraries are checked for licences on every tools build (`scripts/tools-licences.mts` on the `tools` branch). Versions are in `package.json`.
+
+## Touching core (ADR 0090)
+
+A lane may change core (the paths in `scripts/core-guard.mts`) only if `docs/decisions/core-allow.yaml` has an `open` entry for its exact id, covering those paths, and the lane's net core lines against its merge-base stay within `maxNet`; `scripts/lane.sh check` fails with the number otherwise. Only the owner edits that file (agents are denied; commits need `Approved-by: owner`). The `src` ceiling lives there too and only ratchets down after merges; raising it needs an owner `budget.raises` entry. Prefer an extension point (a `visible` binding, theme tokens, a JSON app) over a core edit. `lane.sh check` also always runs the tests in `scripts/always-tests.txt`.
+
+## Core fitness ratchets (CORE3)
+
+`test/core-fitness.test.ts` freezes the shape of the core (`src/renderer`, `src/a2ui`, `src/app`, `src/brand*.ts`, `src/profile.ts`, `app.config.ts`, `packages/native/registry.ts`) at today's numbers. Ceilings and a `why` each live in `test/core-fitness.json`; counting is plain line regexes over `git ls-files` (tests and `.gen.` files excluded), about 1 s.
+- Line limit: no core file over 500 lines, except frozen ones (`fileLines`), which may only shrink; a frozen entry that no longer matches the file fails the test, so lower it.
+- Ceilings: shell imports (renderer, app), `Platform.OS`, literal style numbers and hex colours (outside `theme.ts`), DOM access in the renderer (outside `*.web.*`). `src/a2ui` may import only itself, `packages/spec` and npm packages.
+- Lowering a ceiling is free. Raising one needs an owner-signed `core-allow.yaml` entry (CORE1) and an ADR. Keep this test in CORE1's always-run list.

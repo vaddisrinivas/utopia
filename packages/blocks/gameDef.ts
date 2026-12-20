@@ -3,6 +3,7 @@
 // only the functions in GAME_FUNCTIONS (plus the game's own `functions`) are callable.
 import { b64 } from "./base64";
 import type { Cmd } from "./draw";
+import { expandPreset, PRESET_KEYS, PRESETS } from "./gamePresets";
 
 type Obj = Record<string, unknown>;
 export const isObj = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.isArray(v);
@@ -12,7 +13,7 @@ export const GAME_FUNCTIONS = [
   "and", "or", "not", "eq", "neq", "gt", "lt", "add", "sub", "mul", "div", "round", "percent", "length", "count", "sum", "avg", "min", "max", "filter", "exclude", "take", "first", "find", "pluck", "isEmpty", "if", "join", "concat", "sort",
   "gte", "lte", "mod", "abs", "floor", "ceil", "sqrt", "sin", "cos", "atan2", "pow", "clamp", "mix", "dist", "sign", "lo", "hi", "rand", "randInt",
 ] as const;
-const TOP = ["seed", "world", "values", "entities", "templates", "levels", "rules", "input", "sounds", "functions"] as const;
+const TOP = ["seed", "world", "values", "entities", "templates", "levels", "rules", "input", "sounds", "functions", ...PRESET_KEYS] as const;
 const SHAPES = ["rect", "circle", "glyph", "path", "svg", "image"] as const;
 const BODIES = ["static", "dynamic", "kinematic"] as const;
 const VERBS = ["set", "inc", "spawn", "remove", "sound", "score", "win", "lose", "level", "if"] as const;
@@ -33,7 +34,7 @@ type Level = { name?: string; entities?: EntityDef[]; values?: Obj; world?: Obj 
 export type GameDef = {
   seed?: number; world?: { w?: number; h?: number; background?: string; gravity?: [number, number]; walls?: boolean; camera?: { follow?: string; lerp?: number } };
   values?: Obj; entities?: EntityDef[]; templates?: Record<string, EntityDef>; levels?: Level[]; rules?: Rule[]; input?: Binding[];
-  sounds?: Record<string, Tone | { uri: string }>; functions?: Record<string, unknown>;
+  sounds?: Record<string, Tone | { uri: string }>; functions?: Record<string, unknown>; preset?: "pairs" | "echo" | "board"; symbols?: string[]; cols?: number; rounds?: number; rows?: number; win?: number; players?: "bot" | "two"; bot?: "random" | "greedy"; marks?: string[];
 };
 
 type Suggest = (key: string, known: readonly string[]) => string;
@@ -44,7 +45,8 @@ const exprWords = (v: unknown): string => JSON.stringify(v)?.slice(0, 40) ?? "no
 export function gameProblems(g: unknown, suggest: Suggest = plain): string[] {
   const out: string[] = [];
   if (!isObj(g)) return ["game: must be an object like {world, entities, rules, input}"];
-  const def = g as GameDef & Obj;
+  const def = expandPreset(g as GameDef & Obj) as GameDef & Obj;
+  if ((g as Obj).preset !== undefined && !(PRESETS as readonly unknown[]).includes((g as Obj).preset)) out.push(`preset: use ${PRESETS.join(" or ")}`);
   for (const k of Object.keys(def)) (TOP as readonly string[]).includes(k) || out.push(`game: unknown key "${k}"; ${suggest(k, TOP)}. A game is data: there is no code, script or eval`);
   const values = isObj(def.values) ? Object.keys(def.values) : [], fns = isObj(def.functions) ? Object.keys(def.functions) : [], sounds = isObj(def.sounds) ? Object.keys(def.sounds) : [];
   const templates = isObj(def.templates) ? Object.keys(def.templates) : [];

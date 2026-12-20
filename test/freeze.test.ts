@@ -12,7 +12,7 @@ const repo = () => {
   g("init", "-q");
   const commit = (file: string, msg: string) => { mkdirSync(join(d, file, ".."), { recursive: true }); writeFileSync(join(d, file), msg + Math.random()); g("add", "-A"); g("commit", "-qm", msg); };
   const run = (...a: string[]) => spawnSync("node", [script, ...a], { cwd: d, encoding: "utf8" });
-  return { commit, g, run };
+  return { commit, g, run, dir: d };
 };
 
 describe("freeze guard", () => {
@@ -35,5 +35,15 @@ describe("freeze guard", () => {
     r.g("checkout", "-q", "--orphan", "mirror"); r.commit("x.txt", `Snapshot\n\nMirror-Of: ${sha}`); r.g("tag", "v2.7.0"); r.g("checkout", "-q", "master");
     expect(r.run().status).toBe(0);
     r.commit("src/renderer/a.ts", "new core change"); expect(r.run().status).toBe(1);
+  });
+  it("an owner core-allow entry for the commit's lane covers it; uncovered paths or lanes still fail (ADR 0094)", () => {
+    const r = repo(); r.commit("x.txt", "a"); r.g("tag", "v2.7.0");
+    r.commit("docs/decisions/core-allow.yaml", "ALLOW seed");
+    const yaml = (lane: string, p: string, by = "owner") => `version: 1\nbudget: {src: 1}\nentries:\n  - {lane: ${lane}, status: merged, paths: ["${p}"], maxNet: 0, reason: better-in-core, approvedBy: ${by}, date: "2026-12-19"}\n`;
+    const set = (y: string) => writeFileSync(join(r.dir, "docs/decisions/core-allow.yaml"), y);
+    set(yaml("LANEA", "src/renderer/**")); r.g("add", "-A"); r.g("commit", "-qm", "ALLOW entry");
+    r.commit("src/renderer/a.ts", "LANEA: covered"); { const o = r.run("HEAD~1..HEAD"); expect(o.stderr).toBe(""); expect(o.status).toBe(0); }
+    r.commit("src/renderer/b.ts", "LANEB: no entry for this lane"); expect(r.run("HEAD~1..HEAD").status).toBe(1);
+    r.commit("app.config.ts", "LANEA: path outside entry"); expect(r.run("HEAD~1..HEAD").status).toBe(1);
   });
 });

@@ -1,6 +1,7 @@
-import app from "../../../apps/system/scan.utopia.json";
 import { ops, provide, system } from "../capabilities";
 import { tell } from "../undo";
+import { lazyApp } from "./kit";
+const app = lazyApp("scan");
 
 /** What the camera bridge (src/app/scan.tsx, which draws only the camera frame) tells the screen drawn over it. */
 export const camera: { granted: boolean | null; note: string; ask: () => void } = { granted: null, note: "Point at a Utopia code: an app, shared data, or a sync pairing.", ask: () => undefined };

@@ -5,11 +5,11 @@
       "id": "app.file",
       "surface": "app",
       "title": "App file (.utopia.json)",
-      "version": "2.4.0",
+      "version": "2.13.0",
       "owner": "packages/spec/src/format.ts",
       "carries": "apps/*.utopia.json, the catalog, share and install, backups",
-      "schema": "docs/contracts/app.file/2.4.0.schema.json",
-      "url": "https://apps.thetechcruise.com/contracts/app.file/2.4.0.schema.json",
+      "schema": "docs/contracts/app.file/2.13.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/app.file/2.13.0.schema.json",
       "published": [
         "1.6.1",
         "1.7.0",
@@ -25,7 +25,16 @@
         "2.1.0",
         "2.2.0",
         "2.3.0",
-        "2.4.0"
+        "2.4.0",
+        "2.5.0",
+        "2.6.0",
+        "2.7.0",
+        "2.8.0",
+        "2.9.0",
+        "2.10.0",
+        "2.11.0",
+        "2.12.0",
+        "2.13.0"
       ],
       "compat": {
         "minor": "Add an optional field, op, component, permission or capability; widen what a field accepts. An older Utopia still opens the app (`needs`/`wants` name what it lacks).",
@@ -774,6 +783,106 @@
       "deprecation": "A format is never removed from the reader: the writer moves on, the reader keeps the migration. Sync between builds that differ by a major is refused with a message, never merged wrong.",
       "migrations": [],
       "goldens": "contracts/goldens/egress.entry"
+    },
+    {
+      "id": "action.native-args",
+      "surface": "action",
+      "title": "2.8 native op arguments",
+      "version": "1.0.0",
+      "owner": "packages/native/registry.ts",
+      "carries": "the `{native, args}` step for webrtc.call, media.render, media.trim, audio.spatial, video.seek, haptic and speak",
+      "schema": "docs/contracts/action.native-args/1.0.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/action.native-args/1.0.0.schema.json",
+      "published": [
+        "1.0.0"
+      ],
+      "compat": {
+        "minor": "Add an optional argument, field, tool or trigger.",
+        "major": "Remove or retype an argument or field; rename an action, tool or link path; change what a run does."
+      },
+      "deprecation": "2 minor releases; a removed name answers with a message that says what replaced it.",
+      "migrations": [],
+      "goldens": "contracts/goldens/action.native-args"
+    },
+    {
+      "id": "app.video-bind",
+      "surface": "app",
+      "title": "Video bound to state",
+      "version": "1.0.0",
+      "owner": "src/renderer/kit.tsx",
+      "carries": "the `Video` component of an app file",
+      "schema": "docs/contracts/app.video-bind/1.0.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/app.video-bind/1.0.0.schema.json",
+      "published": [
+        "1.0.0"
+      ],
+      "compat": {
+        "minor": "Add an optional field, op, component, permission or capability; widen what a field accepts. An older Utopia still opens the app (`needs`/`wants` name what it lacks).",
+        "major": "Remove or rename a field, op or component; narrow a type; make an optional field required; change what an existing op means. Needs a migration that keeps every installed app and its data."
+      },
+      "deprecation": "A deprecated field keeps working for at least 2 minor releases and 6 months, flagged by lint() the whole time; it is removed only with a major version.",
+      "migrations": [],
+      "goldens": "contracts/goldens/app.video-bind"
+    },
+    {
+      "id": "app.ar-physics",
+      "surface": "app",
+      "title": "AR physics",
+      "version": "1.0.0",
+      "owner": "packages/scene/native.ts",
+      "carries": "the physics of an AR scene, kept per scene",
+      "schema": "docs/contracts/app.ar-physics/1.0.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/app.ar-physics/1.0.0.schema.json",
+      "published": [
+        "1.0.0"
+      ],
+      "compat": {
+        "minor": "Add an optional field, op, component, permission or capability; widen what a field accepts. An older Utopia still opens the app (`needs`/`wants` name what it lacks).",
+        "major": "Remove or rename a field, op or component; narrow a type; make an optional field required; change what an existing op means. Needs a migration that keeps every installed app and its data."
+      },
+      "deprecation": "A deprecated field keeps working for at least 2 minor releases and 6 months, flagged by lint() the whole time; it is removed only with a major version.",
+      "migrations": [],
+      "goldens": "contracts/goldens/app.ar-physics"
+    },
+    {
+      "id": "data.record-roles",
+      "surface": "data",
+      "title": "Per-record roles",
+      "version": "1.0.0",
+      "owner": "packages/sync/shared.ts",
+      "carries": "the role of each member on one row of a shared table",
+      "schema": "docs/contracts/data.record-roles/1.0.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/data.record-roles/1.0.0.schema.json",
+      "published": [
+        "1.0.0"
+      ],
+      "compat": {
+        "minor": "Add an optional field or table that a reader may ignore. Never change the meaning of an existing one.",
+        "major": "Anything an existing reader would misread or lose. The old format stays readable forever (local data always migrates forward without loss); a sync format may refuse the other side with `Newer`."
+      },
+      "deprecation": "A format is never removed from the reader: the writer moves on, the reader keeps the migration. Sync between builds that differ by a major is refused with a message, never merged wrong.",
+      "migrations": [],
+      "goldens": "contracts/goldens/data.record-roles"
+    },
+    {
+      "id": "action.relay-run",
+      "surface": "action",
+      "title": "Relay-run automation",
+      "version": "1.0.0",
+      "owner": "packages/runner/flows.ts",
+      "carries": "an automation the relay runs while no device is awake",
+      "schema": "docs/contracts/action.relay-run/1.0.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/action.relay-run/1.0.0.schema.json",
+      "published": [
+        "1.0.0"
+      ],
+      "compat": {
+        "minor": "Add an optional argument, field, tool or trigger.",
+        "major": "Remove or retype an argument or field; rename an action, tool or link path; change what a run does."
+      },
+      "deprecation": "2 minor releases; a removed name answers with a message that says what replaced it.",
+      "migrations": [],
+      "goldens": "contracts/goldens/action.relay-run"
     },
     {
       "id": "build.eval-scorecard",

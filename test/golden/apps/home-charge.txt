@@ -1,13 +1,19 @@
 # home-charge — Home Charging Cost
 
 ## data
-start #638cca4fd2 charges:[3] draft:object ui:object view:object $me:object
+start #61e9c60f11 charges:[3] draft:object ui:object view:object $me:object
+computed /view/sortBy = "date"
+computed /view/desc = true
 computed /view/list = [{"date":"2026-12-06","id":"s3","kwh":15,"note":"Sunny…#0b613e30fc
 computed /view/s/count = 3
+computed /view/base = [{"date":"2026-12-01","id":"s1","kwh":28,"note":"Overn…#d989a292d6
 computed /view/s/total = 52
 computed /view/s/avg = 17.3
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
 computed /view/s/week = 52
+computed /view/s/dow = "sat"
+computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
+computed /view/md = "# Home Charging Cost\n\n- Sunny noon\n- Quick top-up\n- Overnight"
 computed /view/chart = [{"label":"Off-peak","value":28},{"label":"Peak","valu…#aa74ac74ac
 reload same; reopen same
 without /charges: filled
@@ -19,65 +25,107 @@ newer data kept: 2
     Row#head align="center"
       Text#title text="# Home Charging Cost" weight=1
       Button#share variant="borderless" action=share{} @accessibility={"label":"Share charges"}
-        Icon#share_i name="share"
-      Button#add action=new{} variant="primary"
+        Icon#share_i name="share-variant-outline"
+      Button#add variant="primary" action=new{}
         Text#add_t text="+ Charge"
-    Text#tip text="Charge off-peak." variant="caption"
     Row#stats
       Stat#st_count label="Charges" value=3
-      Stat#st_total label="Total Energy" value=52 caption="kWh"
-      Stat#st_week label="This week" value=52 caption="kWh"
-    Chart#trend variant="columns" title="Energy · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
-    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Peak","value":"P…#689fd680fe
-    TextField#search label="Search" placeholder="Find charges…" value=""
-    List#list item={"view":"r_body"}
-      rows /view/list ×3
-        Row#r_body align="center"
-          Column#r_info weight=1
-            Text#r_title text="**Sunny noon**"
-            Text#r_meta text="Dec 6 · 15 kWh · Solar" variant="caption"
-          Badge#r_tag text="Solar" tone="accent"
-        … 2 more rows #d0275abe7e
-      action "Edit" action=edit{"id":"s3"}
-    Text#empty text="" variant="caption"
-    Plot#chart variant="donut" title="Energy by Tariff" data=[{"label":"Off-peak","value":28},{"label":"Peak","valu…#aa74ac74ac
-    Heatmap#heat title="Charges by day" data=[{"date":"2026-12-01","id":"s1","kwh":28,"note":"Overn…#d989a292d6 dateKey="date" weeks=12
+      Stat#st_total label="Total Kwh" value=52
+      Stat#st_week label="This week" value=52
+    Tabs#tabs tabs=["Charges","Stats","More"]
+      tab 0:
+        Column#t_list
+          TextField#search label="Search" placeholder="Find charges…" value=""
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["date"] options=[{"label":"Note","value":"note"},{"label":"Date","valu…#1e54caca17
+          List#list item={"meta":["date","kwh","tariff"],"sub":"tariff","title":"note"}
+            rows /view/list ×3
+              item title=["Sunny noon"] sub=["Solar"] meta=["2026-12-06",15,"Solar"]
+              … 2 more rows #a2bc5caf7e
+            primary "Edit" action=edit{"id":"s3"}
+            action "Duplicate" action=dup{"date":"2026-12-06","id":"s3","kwh":15,"note"…#574d40e096
+            action "Delete" action=delete_row{"id":"s3"}
+          Text#empty variant="caption" text=""
+      tab 1:
+        Column#t_stats
+          Plot#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+          Heatmap#heat title="Charges by day" data=[{"date":"2026-12-01","id":"s1","kwh":28,"note":"Overn…#d989a292d6 dateKey="date" weeks=12
+          Text#stats_note variant="caption" text="3 charges"
+      tab 2:
+        Column#t_more
+          Row#share_row
+            Button#sh_live action=live{}
+              Text#sh_live_t text="Share live"
+            Button#sh_file action=send_file{}
+              Text#sh_file_t text="Send file"
+            Button#sh_print action=print{}
+              Text#sh_print_t text="Print"
+            Button#sh_pdf action=pdf{}
+              Text#sh_pdf_t text="PDF"
 
 ## screen add
   Column#root
     Text#title text="## New charge"
     TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Overnight" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dda9940469
-    DateTimeInput#in_date label="Date" enableDate=true value=""
-    Slider#in_kwh label="Energy (kWh)" min=0 max=100 steps=100 value=0
-    ChoicePicker#in_tariff label="Tariff" displayStyle="chips" value=["Peak"] options=[{"label":"Peak","value":"Peak"},{"label":"Off-peak","…#6a79c3b5d8
-    CheckBox#f_remind label="🔔 Remind me on the date" value=false
-    Button#save action=save{} variant="primary"
+    DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
+    TextField#in_kwh label="Kwh" variant="number" value=0
+    TextField#in_tariff label="Tariff" variant="shortText" value=["Peak"] placeholder="e.g. Off-peak"
+    Button#save variant="primary" action=save{}
       Text#save_t text="Save"
-    Button#cancel action=cancel{} variant="borderless"
+    Button#cancel variant="borderless" action=cancel{}
       Text#cancel_t text="Cancel"
 
 ## screen edit
   Column#root
     Text#title text="## Edit charge"
     TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Overnight" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dda9940469
-    DateTimeInput#in_date label="Date" enableDate=true value=""
-    Slider#in_kwh label="Energy (kWh)" min=0 max=100 steps=100 value=0
-    ChoicePicker#in_tariff label="Tariff" displayStyle="chips" value=["Peak"] options=[{"label":"Peak","value":"Peak"},{"label":"Off-peak","…#6a79c3b5d8
-    CheckBox#f_remind label="🔔 Remind me on the date" value=false
-    Button#f_cal action=calendar{"at":"","title":""}
-      Text#f_cal_t text="📅 Add to calendar"
-    Button#save action=save{} variant="primary"
+    DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
+    TextField#in_kwh label="Kwh" variant="number" value=0
+    TextField#in_tariff label="Tariff" variant="shortText" value=["Peak"] placeholder="e.g. Off-peak"
+    Text#f_hist_h text="### History"
+    List#f_hist
+      rows /view/history ×1
+        Text#h_row variant="caption" text="${why}"
+    Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#del action=remove{}
       Text#del_t text="Delete charge"
-    Button#cancel action=cancel{} variant="borderless"
+    Button#cancel variant="borderless" action=cancel{}
       Text#cancel_t text="Cancel"
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
 
 ## actions
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏠 "}]]
   /ui/added = "added"
 cancel button={}
   headless ok "Done" #67e19d7b69
+delete_row button={"id":"s3"} toast=["Charge deleted"]
+  /charges = [{"date":"2026-12-01","id":"s1","kwh":28,"note":"Overn…#ca91eb80cb
+  /view/base = [{"date":"2026-12-01","id":"s1","kwh":28,"note":"Overn…#ca91eb80cb
+  /view/chart = [{"label":"Off-peak","value":28},{"label":"Peak","value":9}]
+  /view/list = [{"date":"2026-12-03","id":"s2","kwh":9,"note":"Quick …#d6370a082c
+  /view/md = "# Home Charging Cost\n\n- Quick top-up\n- Overnight"
+  /view/s/avg = 18.5
+  /view/s/count = 2
+  /view/s/total = 37
+  /view/s/week = 37
+  headless ok "Charge deleted" #67e19d7b69
+dup button={"date":"2026-12-06","id":"s3","kwh":15,"note":"Sunny noon","tariff":"Solar"} toast=["Charge copied"] native=[["haptic",null]]
+  /charges = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-06",…#aa20ac559c
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-06",…#aa20ac559c
+  /view/chart/0/label = "Solar"
+  /view/chart/0/value = 30
+  /view/chart/1/label = "Off-peak"
+  /view/chart/1/value = 28
+  /view/chart/2/label = "Peak"
+  /view/chart/2/value = 9
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-06",…#01755336fc
+  /view/md = "# Home Charging Cost\n\n- Sunny noon\n- Sunny noon\n-…#ac07250a5d
+  /view/s/avg = 16.8
+  /view/s/count = 4
+  /view/s/total = 67
+  /view/s/week = 67
+  headless ok "Charge copied" #b17f7a444a
 edit button={"id":"s3"} →edit
   /draft/date = "2026-12-06"
   /draft/id = "s3"
@@ -86,34 +134,43 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/tariff = "Solar"
   /ui/editing = "s3"
+  /view/history/0/item = {"date":"2026-12-06","id":"s3","kwh":15,"note":"Sunny …#574d40e096
   headless ok "Done" #e12a2c567e
+live button={} native=[["invite",null]]
 new button={} →add
   /draft/date = "2026-03-14"
   headless ok "Done" #3c3fdf06c4
+pdf button={} native=[["pdf",{"text":"# Home Charging Cost\n\n- Sunny noon\n- Quick top-up\n- Overnight","title":"Home Charging Cost"}]]
+print button={} native=[["print",{"text":"# Home Charging Cost\n\n- Sunny noon\n- Quick top-up\n- Overnight","title":"Home Charging Cost"}]]
 remove button={} toast=["Charge deleted"]
   headless ok "Charge deleted" #67e19d7b69
 save button={} toast=["Note is required"]
   headless ok "Note is required" #67e19d7b69
+send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"home-charge.md","text":"# Home Charging Cost\n\n- Sunny noon\n- Quick top-up\n- Overnight"}]]
 share button={} native=[["share","🏠 Home Charging Cost\n• Sunny noon\n• Quick top-up\n• Overnight"]]
 
-## expressions ×20
+## expressions ×24
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["# Hom…#855dc0bc3c → "# Home Charging Cost\n\n- Sunny noon\n- Quick…#952c17f812
 {"@call":"concat","args":{"values":["🏠 Hom…#ab2f440347 → "🏠 Home Charging Cost\n• Sunny noon\n• Quick t…#3a0a56f88e
 {"@call":"daily","args":{"date":"date","da…#2cf7d6a5ef → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
 {"@call":"find","args":{"id":{"@path":"/$e…#985a93b918 → null
 {"@call":"first","args":{"value":{"@path":"/draft/tariff"}}} → "Peak"
-{"@call":"formatString","args":{"value":"$…#8b0f850e61 → " ·  kWh · "
-{"@call":"formatString","args":{"value":"**${note}**"}} → "****"
+{"@call":"formatString","args":{"value":"$…#e2b7213ebe → "3 charges"
 {"@call":"formatString","args":{"value":"🏠…#95b26cd4fc → "🏠 "
 {"@call":"formatString","args":{"value":"🏠 ${/draft/note}"}} → "🏠 "
 {"@call":"groupSum","args":{"by":"tariff",…#e415556f2d → [{"label":"Off-peak","value":28},{"label":"Pea…#aa74ac74ac
-{"@call":"if","args":{"condition":{"@call"…#4b3fb74a90 → ""
+{"@call":"if","args":{"condition":{"@call"…#778b6db776 → ""
+{"@call":"if","args":{"condition":{"@call"…#0ff43930da → "date"
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/note"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"itemHistory","args":{"id":{"@pat…#856441d143 → [{"at":"","changed":[],"item":null,"why":"now"}]
 {"@call":"length","args":{"value":{"@path":"/charges"}}} → 3
+{"@call":"or","args":{"values":[{"@call":"…#d831a96cc4 → true
 {"@call":"required","args":{"value":{"@pat…#77bd814e4d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#c74fdc7c7f → 17.3
 {"@call":"round","args":{"digits":2,"value…#44de84a1d1 → 52
 {"@call":"round","args":{"digits":2,"value…#2f73eeebc4 → 52
 {"@call":"sort","args":{"by":"date","desc"…#91b9ecb845 → [{"date":"2026-12-06","id":"s3","kwh":15,"note…#0b613e30fc
 {"@call":"today","args":{}} → "2026-03-14"
+{"@call":"weekday","args":{"date":{"@call"…#f647fee0d2 → "sat"

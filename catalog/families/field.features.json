@@ -1,0 +1,314 @@
+{
+  "family": "field",
+  "label": "Field work and surveys",
+  "scope": "Offline forms, geotagged photos and checklists collected away from a desk, synced back.",
+  "studied": [
+    "field-service",
+    "field-trips",
+    "field-notebook"
+  ],
+  "rivals": [
+    {
+      "name": "KoboToolbox",
+      "note": "offline survey forms, skip logic, GPS"
+    },
+    {
+      "name": "ODK Collect",
+      "note": "open-source offline data collection"
+    },
+    {
+      "name": "SurveyCTO",
+      "note": "encrypted offline surveys, review"
+    },
+    {
+      "name": "Fulcrum",
+      "note": "inspections, geotag, photo, sync"
+    }
+  ],
+  "features": [
+    {
+      "n": 1,
+      "area": "capture",
+      "name": "Offline forms that fill with no signal",
+      "status": "have",
+      "uses": [
+        "doc:docs/decisions/0074-independent-devices.md"
+      ]
+    },
+    {
+      "n": 2,
+      "area": "capture",
+      "name": "Geotag each record with my location",
+      "status": "have",
+      "uses": [
+        "native:location"
+      ]
+    },
+    {
+      "n": 3,
+      "area": "capture",
+      "name": "Photo on each record",
+      "status": "have",
+      "uses": [
+        "native:pickImage"
+      ]
+    },
+    {
+      "n": 4,
+      "area": "capture",
+      "name": "Scan a barcode or QR into a field",
+      "status": "have",
+      "uses": [
+        "native:scan"
+      ]
+    },
+    {
+      "n": 5,
+      "area": "capture",
+      "name": "Voice note on a record",
+      "status": "have",
+      "uses": [
+        "native:record"
+      ]
+    },
+    {
+      "n": 6,
+      "area": "fields",
+      "name": "Text, number, date, choice and yes/no fields",
+      "status": "have",
+      "uses": [
+        "component:List"
+      ]
+    },
+    {
+      "n": 7,
+      "area": "fields",
+      "name": "Required fields and number ranges",
+      "status": "config",
+      "uses": [
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 8,
+      "area": "fields",
+      "name": "Skip logic: show a field only when another has an answer",
+      "status": "config",
+      "uses": [
+        "step:if"
+      ]
+    },
+    {
+      "n": 9,
+      "area": "fields",
+      "name": "Calculated fields (totals, scores)",
+      "status": "config",
+      "uses": [
+        "function:add"
+      ]
+    },
+    {
+      "n": 10,
+      "area": "fields",
+      "name": "Pick from a list of sites or respondents",
+      "status": "config",
+      "uses": [
+        "component:ChoicePicker"
+      ]
+    },
+    {
+      "n": 11,
+      "area": "offline",
+      "name": "Work for days with no network, nothing lost",
+      "status": "have",
+      "uses": [
+        "doc:docs/decisions/0074-independent-devices.md"
+      ]
+    },
+    {
+      "n": 12,
+      "area": "offline",
+      "name": "Edits queue and sync when back online",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/sharing.md"
+      ]
+    },
+    {
+      "n": 13,
+      "area": "offline",
+      "name": "Conflicts shown as a diff, merged by a person",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/sharing.md"
+      ]
+    },
+    {
+      "n": 14,
+      "area": "offline",
+      "name": "Offline map tiles for a survey region",
+      "status": "gap",
+      "gap": "map-offline"
+    },
+    {
+      "n": 15,
+      "area": "offline",
+      "name": "Record a GPS route while walking a site",
+      "status": "gap",
+      "gap": "location-track"
+    },
+    {
+      "n": 16,
+      "area": "views",
+      "name": "List of all records with search",
+      "status": "have",
+      "uses": [
+        "component:List"
+      ]
+    },
+    {
+      "n": 17,
+      "area": "views",
+      "name": "Table view for review",
+      "status": "config",
+      "uses": [
+        "component:List"
+      ]
+    },
+    {
+      "n": 18,
+      "area": "views",
+      "name": "Board by status",
+      "status": "config",
+      "uses": [
+        "component:Board"
+      ]
+    },
+    {
+      "n": 19,
+      "area": "views",
+      "name": "Map of where records were taken",
+      "status": "have",
+      "uses": [
+        "component:Map"
+      ]
+    },
+    {
+      "n": 20,
+      "area": "views",
+      "name": "Charts of answers and counts",
+      "status": "config",
+      "uses": [
+        "component:Chart"
+      ]
+    },
+    {
+      "n": 21,
+      "area": "sharing",
+      "name": "Send records to a team lead or back-office",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/sharing.md"
+      ]
+    },
+    {
+      "n": 22,
+      "area": "sharing",
+      "name": "Per-record roles: collectors edit own, lead sees all",
+      "status": "have",
+      "uses": [
+        "doc:docs/decisions/0088-per-record-roles-on-merge.md"
+      ]
+    },
+    {
+      "n": 23,
+      "area": "sharing",
+      "name": "Share one survey with many collectors",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/sharing.md"
+      ]
+    },
+    {
+      "n": 24,
+      "area": "io",
+      "name": "Export results as GeoJSON or CSV",
+      "status": "config",
+      "uses": [
+        "step:native"
+      ]
+    },
+    {
+      "n": 25,
+      "area": "io",
+      "name": "Import a list of sites to visit",
+      "status": "config",
+      "uses": [
+        "step:native"
+      ]
+    },
+    {
+      "n": 26,
+      "area": "io",
+      "name": "Print or PDF a finished inspection",
+      "status": "config",
+      "uses": [
+        "step:native"
+      ]
+    },
+    {
+      "n": 27,
+      "area": "automation",
+      "name": "Remind to finish drafts and sync",
+      "status": "have",
+      "uses": [
+        "trigger:time"
+      ]
+    },
+    {
+      "n": 28,
+      "area": "automation",
+      "name": "Background sync when connectivity returns",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/sharing.md"
+      ]
+    },
+    {
+      "n": 29,
+      "area": "privacy",
+      "name": "Lock the app with device auth",
+      "status": "have",
+      "uses": [
+        "native:unlock"
+      ]
+    },
+    {
+      "n": 30,
+      "area": "privacy",
+      "name": "Data stays on the device until shared",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/privacy.md"
+      ]
+    },
+    {
+      "n": 31,
+      "area": "history",
+      "name": "Edit history and undo per record",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/sharing.md"
+      ]
+    },
+    {
+      "n": 32,
+      "area": "devices",
+      "name": "Works on phone, tablet and a laptop",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/devices.md"
+      ]
+    }
+  ]
+}

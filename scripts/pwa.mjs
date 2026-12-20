@@ -7,6 +7,7 @@ import { join, relative, sep } from "node:path";
 const dist = process.argv[2] ?? "dist";
 const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 const files = [...["_expo", "assets"].flatMap((d) => walk(join(dist, d))).map((f) => relative(dist, f).split(sep).join("/")), ...["game-frame.html", "editor/index.html"].filter((f) => existsSync(join(dist, f)))].sort(); // game-frame.html: the empty page sealed games run in (src/games/Frame.dom.tsx)
+if (!existsSync(join(dist, "editor/index.html"))) throw new Error("dist/editor/index.html is missing: run `npm run build:editor` before `expo export` (without it the Notes body editor 404s and only a title can be typed)");
 const version = createHash("sha256").update(files.join("\n")).update(readFileSync(join(dist, "index.html"))).digest("hex").slice(0, 12);
 const sw = join(dist, "sw.js"), html = join(dist, "index.html");
 // the page loads sw.js?v=<version>: a fresh URL each release, so no CDN or browser cache can hand back an old one
@@ -16,10 +17,14 @@ const sw = join(dist, "sw.js"), html = join(dist, "index.html");
 // The one outside script is Google's sign-in (exactly that URL), loaded only when someone connects Google Drive (packages/sync/drive.ts); its window and frames are https, already allowed.
 // manifest-src data:: shown as one app, the page's install manifest is made on the device (packages/device/solo.ts); without it the browser refuses that manifest.
 const csp = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client; object-src 'none'; base-uri 'self'; form-action 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; font-src 'self' data:; frame-src 'self' https:; connect-src 'self' https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* data: blob:; worker-src 'self' blob:; manifest-src 'self' data:";
-// First paint without waiting for any script (ADR 0063): the page's own colour (dark or light, as the device prefers) and a small mark in the root, which React replaces when Home draws.
-const first = `<style>html,body{background:#0b0f17}@media (prefers-color-scheme:light){html,body{background:#f4f6fa}}#boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}#boot svg{width:48px;height:48px;opacity:.9;animation:boot 1.2s ease-in-out infinite alternate}@keyframes boot{from{opacity:.35}to{opacity:.9}}@media (prefers-reduced-motion:reduce){#boot svg{animation:none}}</style>`;
-const mark = `<div id="boot" role="status" aria-label="Loading"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="#7c9cff" stroke-width="4"/><circle cx="24" cy="24" r="7" fill="#7c9cff"/></svg></div>`;
-writeFileSync(html, readFileSync(html, "utf8").replace(/<script src="([^"]*\/__common-[^"]*)" defer>/, '<script data-lazy-common src="$1" type="text/lazy">').replace("<head>", `<head><meta http-equiv="Content-Security-Policy" content="${csp}"/>${first}`).replace("</head>", `<meta name="utopia-build" content="${version}"/></head>`).replace('<div id="root"></div>', `<div id="root">${mark}</div>`));
+// First paint without waiting for any script (ADR 0083): scripts/splash.html is an inline SVG that draws Utopia (horizon, mountains, towers, lake, emblem, wordmark) with CSS only, no request; public/splash.js adds `loaded` (bundle in) and `done` (first screen drawn, and on a session's first load the drawing has finished: fade out). The page's colour still follows the device; the CSP needs nothing new.
+const base = ((existsSync("app.json") && JSON.parse(readFileSync("app.json", "utf8")).expo?.experiments?.baseUrl) || "").replace(/\/+$/, "");
+const [first, mark] = (([, st, body]) => [st, body])(readFileSync("scripts/splash.html", "utf8").match(/^(<style>[\s\S]*?<\/style>)\n([\s\S]*?)\s*$/));
+const pre = `<style>html,body{background:#0b0f17}@media (prefers-color-scheme:light){html,body{background:#f4f6fa}}</style>`;
+// Chrome caches icons by URL: every icon URL carries ?v=<hash of the icon files>, so a new icon reaches existing users with the release
+const iconHash = createHash("sha256").update(["favicon.ico", "icon-180.png", "icon-192.png", "icon-512.png", "icon-512-maskable.png"].map((f) => (existsSync(join(dist, f)) ? readFileSync(join(dist, f)) : "")).join("|")).digest("hex").slice(0, 8);
+const icons = `<link rel="icon" href="${base}/favicon.ico?v=${iconHash}"/><link rel="apple-touch-icon" href="${base}/icon-180.png?v=${iconHash}"/>`;
+writeFileSync(html, readFileSync(html, "utf8").replace(/<script src="([^"]*\/__common-[^"]*)" defer>/, '<script data-lazy-common src="$1" type="text/lazy">').replace(/<link rel="(?:shortcut )?icon"[^>]*>/, "").replace("<head>", `<head><meta http-equiv="Content-Security-Policy" content="${csp}"/>${pre}${first}${icons}`).replace("</head>", `<meta name="utopia-build" content="${version}"/></head>`).replace('<div id="root"></div>', `${mark}<div id="root"></div><script src="${base}/splash.js"></script>`));
 const out = readFileSync(sw, "utf8").replace("const FILES = [];", `const FILES = ${JSON.stringify(files)};`).replace('"utopia-dev"', `"utopia-${version}"`);
 if (!out.includes(version)) throw new Error("sw.js placeholders not found");
 writeFileSync(sw, out);
@@ -27,6 +32,6 @@ console.log(`sw.js: ${files.length} files, cache utopia-${version}`);
 
 // Who this build is (brand.json, docs/guide/fork.md): the installed app's name, and the custom domain GitHub Pages serves it on (none: <owner>.github.io/<repo>)
 const brand = JSON.parse(readFileSync("brand.json", "utf8")), mf = join(dist, "manifest.webmanifest");
-if (existsSync(mf)) writeFileSync(mf, JSON.stringify({ ...JSON.parse(readFileSync(mf, "utf8")), name: brand.name, short_name: brand.name }, null, 2));
+if (existsSync(mf)) { const m = JSON.parse(readFileSync(mf, "utf8")); writeFileSync(mf, JSON.stringify({ ...m, name: brand.name, short_name: brand.name, icons: m.icons?.map((i) => ({ ...i, src: `${i.src}?v=${iconHash}` })) }, null, 2)); }
 if (brand.domain) writeFileSync(join(dist, "CNAME"), `${brand.domain}\n`);
 else rmSync(join(dist, "CNAME"), { force: true });

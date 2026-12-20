@@ -47,28 +47,36 @@
      "name": "Sam Cho",
      "role": "Designer",
      "stage": "Interview",
-     "next": "2026-12-09"
+     "next": "2026-12-09",
+     "until": "2026-12-11",
+     "notes": ""
     },
     {
      "id": "s2",
      "name": "Lee Park",
      "role": "Engineer",
      "stage": "Screen",
-     "next": "2026-12-08"
+     "next": "2026-12-08",
+     "until": "2026-12-11",
+     "notes": ""
     },
     {
      "id": "s3",
      "name": "Kim Diaz",
      "role": "PM",
      "stage": "Offer",
-     "next": "2026-12-10"
+     "next": "2026-12-10",
+     "until": "2026-12-14",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "name": "Sam Cho",
      "role": "Designer",
      "stage": "Interview",
-     "next": "2026-12-09"
+     "next": "2026-12-09",
+     "until": "2026-12-11",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +88,34 @@
    "do": "tap",
    "target": {
     "label": "+ Candidate"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Send as calendar file"
    }
   },
   {

@@ -55,7 +55,7 @@ describe("gallery generator", () => {
     const index = html(join(out, "gallery/index.html"));
     expect(index).toContain('id="q"');
     expect(index).toContain('class="cat"');
-    expect(index.match(/class="card"/g)!.length).toBeLessThan(182); // 179 cards = real apps (42 formerly aliased ids are kept apps now; the showcase family members add a few); aliased ids have no card, which would be 40+ more
+    expect(index.match(/class="card"/g)!.length).toBeLessThan(270); // 263 cards = real apps (71 more formerly aliased ids became apps in GF3, 192 + 71; 42 formerly aliased ids are kept apps now; the showcase and 2.8 family members add more); aliased ids have no card, which would be 40+ more
     expect(index.match(/<b>Habits<\/b>/g)!.length).toBe(1);
     expect(index).not.toContain("Habits: habits.");
     expect(html(join(out, "gallery/t/app-action-items.html"))).toContain("http-equiv=\"refresh\""); // an old id redirects to its template

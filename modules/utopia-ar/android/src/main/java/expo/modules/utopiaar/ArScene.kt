@@ -11,7 +11,7 @@ import org.json.JSONObject
 data class SceneAudio(val id: String, val anchor: String?, val uri: String, val position: FloatArray, val spatial: Boolean, val loop: Boolean, val volume: Float, val refDistance: Float, val maxDistance: Float, val rolloff: Float)
 data class SceneBody(val id: String, val anchor: String?, val body: String, val shape: String, val mass: Float, val restitution: Float, val friction: Float, val position: FloatArray, val size: FloatArray)
 data class ScenePersist(val key: String, val scope: String)
-data class ArScene(val audio: List<SceneAudio> = emptyList(), val bodies: List<SceneBody> = emptyList(), val persist: ScenePersist? = null) {
+data class ArScene(val audio: List<SceneAudio> = emptyList(), val bodies: List<SceneBody> = emptyList(), val persist: ScenePersist? = null, val gravity: Float = -9.81f) {
   /** Counts, for a check that both sides read the same scene (same JSON as ios: sorted keys). */
   fun summary() = "{\"audio\":${audio.size},\"bodies\":${bodies.size}" + (persist?.let { ",\"persist\":{\"key\":${JSONObject.quote(it.key)},\"scope\":${JSONObject.quote(it.scope)}}" } ?: "") + "}"
 
@@ -33,6 +33,7 @@ data class ArScene(val audio: List<SceneAudio> = emptyList(), val bodies: List<S
             b.optDouble("friction", 0.5).toFloat(), b.getJSONArray("position").floats(), b.getJSONArray("size").floats())
         } } ?: emptyList(),
         persist = o.optJSONObject("persist")?.let { ScenePersist(it.getString("key"), it.optString("scope", "device")) },
+        gravity = o.optJSONArray("gravity")?.let { it.getDouble(1).toFloat() } ?: -9.81f,
       )
     } catch (e: Exception) { null }
   }

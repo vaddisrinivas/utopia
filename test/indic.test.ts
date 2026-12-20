@@ -9,6 +9,7 @@ Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
 const { lang, langVersion, locale, onLang, refreshLang, replyIn, setDigits, setLang, speechTag, t } = await import("../src/shell/strings");
 const { basicFunctions } = await import("../src/a2ui/functions");
 const { transliterate } = await import("../packages/blocks/translit");
+await (await import("../packages/runtime/lazyLib")).preloadLibs(); // transliterate loads its tables after Home (PERF1)
 
 beforeEach(() => (disk.clear(), setLang(null)));
 const run = (fn: string, args: Record<string, unknown>) => (basicFunctions[fn].run as (a: unknown, c: unknown) => unknown)(args, { locale: locale() });

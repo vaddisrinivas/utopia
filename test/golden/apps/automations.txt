@@ -1,7 +1,7 @@
 # automations — Automations
 
 ## data
-start #22daa31c80 rules:[11] history:[3] ui:object $me:object view:object
+start #af7ecf815e rules:[11] history:[3] ui:object $me:object view:object
 computed /view/on = 3
 computed /view/n = 11
 reload same; reopen same
@@ -12,7 +12,7 @@ newer data kept: 2
 ## screen home
   Column#root
     Text#h text="# Automations"
-    Row#stats align="center"
+    Row#stats visible=true align="center"
       Stat#s_on label="Rules on" value=3 caption="of all your rules"
       Stat#s_ran label="Runs today" value=1
       Stat#s_last label="Last run" value=""
@@ -21,12 +21,13 @@ newer data kept: 2
         Text#b_new_t text="New rule"
       Button#b_hist action=show_history{}
         Text#b_hist_t text="History"
+      Button#b_more action=show_more{}
+        Text#b_more_t text="Details"
+    Row#bar2 align="center" visible=true
       Button#b_undo action=undo_last{}
         Text#b_undo_t text="Undo last run"
       Button#b_stop action=pause_all{}
         Text#b_stop_t text="Pause all"
-      Button#b_more action=show_more{}
-        Text#b_more_t text="Details"
     List#rules item={"view":"rr"} tap=false
       rows /rules ×11
         Row#rr align="center"
@@ -56,6 +57,8 @@ newer data kept: 2
       Button#b_back action=back{} variant="borderless" @accessibility={"label":"Back"}
         Icon#b_back_i name="arrow-left"
       Text#title text="# History" weight=1
+    Button#clr action=clear_history{}
+      Text#clr_t text="Clear history"
     List#hl item={"view":"hr"} tap=false
       rows /history ×3
         Row#hr align="center"
@@ -72,8 +75,9 @@ newer data kept: 2
         Icon#b_back_i name="arrow-left"
       Text#title text="# New rule" weight=1
     TextField#name label="Name" variant="shortText" value=""
-    ChoicePicker#when label="When" displayStyle="chips" variant="mutuallyExclusive" value=["time"] options=[{"label":"At a time","value":"time"},{"label":"Every …#8bf65985b7
+    ChoicePicker#when label="When" displayStyle="menu" variant="mutuallyExclusive" value=["time"] options=[{"label":"At a time","value":"time"},{"label":"Every …#8bf65985b7
     TextField#detail label="Starts when (in words)" variant="shortText" value=""
+    TextField#cond label="Only if (optional, in words)" variant="shortText" value=""
     TextField#then label="Then do" variant="shortText" value=""
     Button#ai action=ai_step{}
       Text#ai_t text="Write the step with AI"
@@ -97,6 +101,9 @@ ai_step button={}
   headless refused "AI is not connected — add a key in Utopia settings"
 call_hook args={} native=[["connector",{"message":" ran","use":"hook.ping"}]]
   headless ok "Done" #fd79c6a692
+clear_history button={} toast=["History cleared"]
+  /history = []
+  headless ok "History cleared" #fd79c6a692
 daily_check args={}
   /history = [{"at":"2026-03-14","id":"0000000000000001","kind":"ra…#373933004d
   headless ok "Done" #31ed1a4fb6
@@ -117,7 +124,7 @@ down button={"id":"r1"}
   /rules/1/when = "time"
   headless ok "Done" #fd79c6a692
 drop_rule button={"id":"r1"} toast=["Rule removed"]
-  /rules = [{"detail":"Every 15 minutes","enabled":true,"id":"r2"…#597812d671
+  /rules = [{"cond":"","detail":"Every 15 minutes","enabled":true…#d26aaf6670
   /view/n = 10
   /view/on = 2
   headless ok "Rule removed" #fd79c6a692
@@ -125,6 +132,10 @@ dry_run button={"name":"Morning briefing","perms":"Sends you a notification",…
   /history = [{"at":"2026-03-14","id":"0000000000000003","kind":"dr…#f4ceb7f782
   /ui/plan = "If this ran now: Notify with today's list. It would: …#dc10aa09b8
   headless ok "Done" #fc96552e81
+duplicate_rule args={} toast=["Copied, off until you turn it on"]
+  /rules = [{"at":"2026-03-14T15:09:26.000Z","enabled":false,"id"…#845922a4fa
+  /view/n = 12
+  headless ok "Copied, off until you turn it on" #6025d1f19b
 new_rule button={} →new
   headless ok "Done" #fd79c6a692
 pause_all button={} toast=["Every rule paused"]
@@ -134,11 +145,11 @@ pause_all button={} toast=["Every rule paused"]
   /view/on = 0
   headless ok "Every rule paused" #fd79c6a692
 run_now button={"id":"r1","name":"Morning briefing","runs":4,"then":"Notify with today's list"} native=[["notify",{"title":"Morning briefing ran"}],["haptic",null],["connector",{"message":"Morning briefing ran","use":"hook.ping"}]]
-  /history = [{"at":"2026-03-14","id":"0000000000000005","kind":"ra…#95b7f2f5d5
+  /history = [{"at":"2026-03-14","id":"0000000000000007","kind":"ra…#887c8398c7
   /rules/0/runs = 5
   /ui/last = "Morning briefing"
   /ui/ran = 2
-  headless ok "Done" #360d7e35a5
+  headless ok "Done" #7b819eab1f
 save_rule button={} toast=["Name the rule first"]
   headless ok "Name the rule first" #fd79c6a692
 show_history button={} →history
@@ -157,19 +168,22 @@ up button={"id":"r1"}
 words button={} toast=["Name the rule first"]
   headless ok "Name the rule first" #fd79c6a692
 
-## expressions ×15
+## expressions ×18
 {"@call":"add","args":{"a":{"@path":"/$event/runs"},"b":1}} → 1
 {"@call":"count","args":{"list":{"@path":"…#d4aad98d26 → 3
 {"@call":"first","args":{"value":{"@path":…#5e1723ed0f → "time"
+{"@call":"formatString","args":{"value":"$…#ebc51c006a → " (copy)"
 {"@call":"formatString","args":{"value":"$…#b89d05586e → " ran"
 {"@call":"formatString","args":{"value":"$…#f8693ed0c3 → ": "
 {"@call":"formatString","args":{"value":"${rule} · ${at}"}} → " · "
 {"@call":"formatString","args":{"value":"D…#3cd6e6c3a4 → "Done: "
 {"@call":"formatString","args":{"value":"I…#c4e1917544 → "If this ran now: . It would: . Nothing has changed."
 {"@call":"formatString","args":{"value":"W…#8da71e405b → "Write one short step for an automation named …#34af05b21a
+{"@call":"if","args":{"condition":{"@call"…#6065ed0b88 → ∅
 {"@call":"if","args":{"condition":{"@path"…#6becfe7687 → "Off"
 {"@call":"isEmpty","args":{"value":{"@path…#7776183268 → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/last"}}} → true
 {"@call":"length","args":{"value":{"@path":"/rules"}}} → 11
+{"@call":"not","args":{"value":{"@call":"i…#3e68576eb6 → true
 {"@call":"not","args":{"value":{"@path":"/$event/enabled"}}} → true
 {"@call":"today","args":{}} → "2026-03-14"

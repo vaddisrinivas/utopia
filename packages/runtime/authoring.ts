@@ -61,7 +61,7 @@ function metrics(p: UtopiaPackage, out: string[], strict: boolean) {
   for (const s of surfacesOf(p)) if (defsOf(s).length > t.components) out.push(`screen ${String(s.surfaceId)}: ${defsOf(s).length} components (more than ${t.components}); blocks or a second screen keep it readable`);
 }
 
-const ARGS: Record<string, string[]> = { count: ["list", "where", "search", "below", "above"], sum: ["list", "field"], avg: ["list", "field"], min: ["list", "field"], max: ["list", "field"], add: ["a", "b"], sub: ["a", "b"], mul: ["a", "b"], div: ["a", "b"], gt: ["a", "b"], lt: ["a", "b"], eq: ["a", "b"], neq: ["a", "b"], round: ["value", "digits"], sort: ["list", "by", "desc", "locale", "numeric"], percent: ["value", "total"] };
+const ARGS: Record<string, string[]> = { count: ["list", "where", "search", "below", "above", "only"], sum: ["list", "field"], avg: ["list", "field"], min: ["list", "field"], max: ["list", "field"], add: ["a", "b"], sub: ["a", "b"], mul: ["a", "b"], div: ["a", "b"], gt: ["a", "b"], lt: ["a", "b"], eq: ["a", "b"], neq: ["a", "b"], round: ["value", "digits"], sort: ["list", "by", "desc", "locale", "numeric"], percent: ["value", "total"] };
 const MATH = new Set(["add", "sub", "mul", "div", "gt", "lt", "round", "percent"]), NUMERIC = /^-?(\d+\.?\d*|\.\d+)$/;
 
 /** Calls whose arguments can't mean what they say: a wrong argument name, arithmetic on text, sum of a text field or of a field the list doesn't have. Types come from the starting data and `utopia.lists`; what can't be known is left alone. */

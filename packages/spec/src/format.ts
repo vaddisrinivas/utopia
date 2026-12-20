@@ -11,7 +11,7 @@ import type { SessionDef } from "../../sync/session";
  * plus a `utopia` block that tells the local agent how to answer the app's events. Any A2UI renderer can show it.
  */
 export type Op = Record<string, unknown>;
-const DEVICES = ["phone", "tablet", "desktop", "web", "headset", "watch", "tv"] as const;
+export const DEVICES = ["phone", "tablet", "desktop", "web", "headset", "watch", "tv", "car"] as const;
 const INPUTS = ["touch", "keyboard", "gamepad", "tilt"] as const;
 const ORIENTATIONS = ["any", "portrait", "landscape"] as const;
 const SURFACES = ["screen", "glance", "template", "immersive", "headless"] as const, TRANSPORTS = ["eventual", "turn", "realtime", "nearby"] as const; // ADR 0042, 0045: declared now, read by the shell later
@@ -19,7 +19,7 @@ type Surface = (typeof SURFACES)[number];
 export type Transport = (typeof TRANSPORTS)[number];
 export type Device = (typeof DEVICES)[number];
 export type Input = (typeof INPUTS)[number];
-export type Targets = { devices?: Device[]; input?: Input[]; orientation?: (typeof ORIENTATIONS)[number]; bestOn?: Device[]; surfaces?: Surface[]; transport?: Transport };
+export type Targets = { devices?: Device[]; input?: Input[]; orientation?: (typeof ORIENTATIONS)[number]; bestOn?: Device[]; surfaces?: Surface[]; transport?: Transport; notOn?: Partial<Record<Device, string>> };
 /** What is wrong with an app's `targets`, as sentences that say the fix. */
 export function targetProblems(t: unknown): string[] {
   if (!t || typeof t !== "object" || Array.isArray(t)) return ['targets must be an object like {"devices": ["phone"], "input": ["tilt"], "orientation": "portrait", "bestOn": ["phone"]}'];
@@ -31,7 +31,11 @@ export function targetProblems(t: unknown): string[] {
   }
   if (o.orientation !== undefined && !(ORIENTATIONS as readonly unknown[]).includes(o.orientation)) out.push(`targets.orientation must be one of ${ORIENTATIONS.join(", ")}`);
   if (o.transport !== undefined && !(TRANSPORTS as readonly unknown[]).includes(o.transport)) out.push(`targets.transport must be one of ${TRANSPORTS.join(", ")}`);
-  for (const k of Object.keys(o)) ["devices", "input", "orientation", "bestOn", "surfaces", "transport"].includes(k) || out.push(`targets.${k}: unknown key; use devices, input, orientation, bestOn, surfaces, transport`);
+  if (o.notOn !== undefined) {
+    if (!o.notOn || typeof o.notOn !== "object" || Array.isArray(o.notOn)) out.push('targets.notOn must be an object like {"watch": "why it does not work there"}');
+    else for (const [d, why] of Object.entries(o.notOn)) { (DEVICES as readonly string[]).includes(d) || out.push(`targets.notOn: "${d}" must be one of ${DEVICES.join(", ")}`); typeof why === "string" || out.push(`targets.notOn.${d} must say why, as text`); }
+  }
+  for (const k of Object.keys(o)) ["devices", "input", "orientation", "bestOn", "surfaces", "transport", "notOn"].includes(k) || out.push(`targets.${k}: unknown key; use devices, input, orientation, bestOn, surfaces, transport, notOn`);
   return out;
 }
 export type UtopiaMeta = {
@@ -46,6 +50,8 @@ export type UtopiaMeta = {
   /** what this app can't run without: a format level (a number, see LEVEL) or feature names ("component:Gauge", "native:nfc"; see CAPABILITIES). An older Utopia refuses it with one message naming what it lacks. */
   needs?: number | string[];
   /** feature names the app would like but works without: what's missing degrades (an unknown component draws a small "needs a newer Utopia" note, an unknown native fails with its message) */
+  /** ids of older apps this one replaces: their data, history, grants and lock move here on install (ADR 0093) */
+  replaces?: string[];
   wants?: string[];
   /** words the app shows, by language then key: { "en": { "hi": "Hello" }, "de": { "hi": "Hallo" } }; read with ${t(key: 'hi')} in the device's language, English if it has none */
   strings?: Record<string, Record<string, string>>;
@@ -104,6 +110,8 @@ export type UtopiaMeta = {
   settings?: SettingField[];
   /** the app in the maker's words, kept through every edit and shown on its page (about.ts): why it exists, when it is done, what it must never grow into, what it assumes, why its rules are as they are, and what an update must not touch */
   about?: About;
+  /** the app's own AI notes (ADR 0095, optional, additive): text added after the assistant's rules while this app is in use, and skills it can load; off until the person accepts them at install */
+  assistant?: Assistant;
 };
 /** Widget sizes: s 1x1, m 2x1, l 2x2, xl 4x2 cells (ADR 0060). */
 export const WIDGET_SIZES = ["s", "m", "l", "xl"] as const;
@@ -111,7 +119,12 @@ export type WidgetSize = (typeof WIDGET_SIZES)[number];
 /** One data source of a widget: an app and the paths read from it, read-only. The widget's own app needs no grant; another app does (the person's read grant). */
 export type WidgetSource = { app: string; paths: string[] };
 /** A widget (ADR 0060): a small A2UI subtree (root id `root`) bound to the data of its `sources` (the app's own when none), `actions` it may run in its app, shown at `sizes`. Others show it only when `shareable`. */
-export type WidgetDef = { id: string; title: string; sizes: WidgetSize[]; components: { id: string; component: string; [k: string]: unknown }[]; actions?: string[]; refresh?: "change" | "minute" | "hour" | "day"; shareable?: boolean; sources?: WidgetSource[] };
+export type WidgetDef = { id: string; title: string; sizes: WidgetSize[]; components: { id: string; component: string; [k: string]: unknown }[]; actions?: string[]; refresh?: "change" | "minute" | "hour" | "day"; shareable?: boolean; sources?: WidgetSource[]; buttons?: WidgetButton[]; look?: WidgetLook; ai?: { perDay: number }; sample?: Record<string, unknown> };
+/** `sample` (optional, additive): made-up data a preview draws when nothing real can be read yet, laid out like the widget's sources (`{"water": {"glasses": 3}}`); a saved widget never uses it. */
+/** A button on a widget (additive, optional): it runs `action` of `app` through the same ops and data store as the app's own screen, with no app launch; `confirm` asks for a second tap first. `app` must be the widget's own app or one of its `sources`. */
+export type WidgetButton = { label: string; app: string; action: string; args?: Record<string, string>; confirm?: boolean };
+/** Reproducible look tokens (additive, optional): corner `radius` and `pad` in points, an `accent` colour, and `tint`: "wallpaper" follows Material You on Android and the tinted mode on iOS. */
+export type WidgetLook = { radius?: number; pad?: number; accent?: string; tint?: "wallpaper" | "none" };
 /** The kinds of option an app can declare under `utopia.settings`. */
 export const SETTING_TYPES = ["switch", "choice", "number", "text", "time"] as const;
 type SettingType = (typeof SETTING_TYPES)[number];
@@ -119,6 +132,8 @@ type SettingType = (typeof SETTING_TYPES)[number];
 export type SettingField = { label: string; type: SettingType; path: string; default?: unknown; options?: (string | { label: string; value: string })[]; min?: number; max?: number; step?: number; unit?: string; hint?: string; run?: string };
 /** `protected` lists what the assistant and updates must leave as it is: "list.field", "action:<name>", "screen:<id>" or "computed:/path". */
 export type About = { purpose?: string; doneWhen?: string; nonGoals?: string[]; assumptions?: string[]; reasons?: Record<string, string>; protected?: string[] };
+/** `prompt` up to 4000 characters; up to 8 `skills` (kebab-case `name` up to 40, `description` up to 200, `body` up to 4000). */
+export type Assistant = { prompt?: string; skills?: { name: string; description?: string; body: string }[] };
 export const CATEGORIES = ["Home", "Food", "Money", "Health", "Fitness", "Work", "Study", "Travel", "Family", "Hobbies", "Social", "Fun", "Games", "3D & AR", "Tools", "Workspace"] as const;
 export type Category = (typeof CATEGORIES)[number];
 /** The app's category; none, or one this Utopia doesn't know yet, is "Other". */
@@ -147,7 +162,7 @@ export const PERMISSIONS = ["ai", "share", "camera", "location", "notify", "web"
 export type Permission = (typeof PERMISSIONS)[number];
 /** Every key the format allows: the `utopia` block's, then each op's own parameters. lint() flags any other (so AI repair fixes typos and the catalog gate refuses them) but install doesn't: an older Utopia must still open a newer app. A new field starts here. */
 export const KEYS: Record<"utopia" | "schedule" | (typeof OPS)[number], readonly string[]> = {
-  utopia: ["v", "id", "icon", "color", "category", "rev", "permissions", "actions", "hosts", "connectors", "blocks", "shares", "uses", "reads", "writes", "subscribes", "computed", "widget", "widgets", "contributes", "lists", "model", "types", "needs", "wants", "strings", "accepts", "dataVersion", "migrations", "schedule", "functions", "settings", "about", "session", "targets", "keys"],
+  utopia: ["v", "id", "icon", "color", "category", "rev", "permissions", "actions", "hosts", "connectors", "blocks", "shares", "uses", "reads", "writes", "subscribes", "computed", "widget", "widgets", "contributes", "lists", "model", "types", "needs", "wants", "replaces", "strings", "accepts", "dataVersion", "migrations", "schedule", "functions", "settings", "about", "assistant", "session", "targets", "keys"],
   schedule: ["run", "every", "at", "days"],
   ...OP_KEYS,
 };
@@ -155,7 +170,7 @@ export const KEYS: Record<"utopia" | "schedule" | (typeof OPS)[number], readonly
 export const DATA_VERSION = "$version";
 /** The old format level. `needs: <number>` above it still refuses an app; new features are asked for by name (CAPABILITIES) and never raise it. */
 export const LEVEL = 1;
-/** Hard limits, far above every app in apps/ (largest on 2026-12-07, after the flagship rebuilds: 198 KB file, 22 KB starting data, 44 actions, ops nested 8 deep). */
+/** Hard limits. fileKB bounds the whole file, starting data included (a 427 KB Telugu text app is real); dataKB is only the bridge message cap. */
 export const LIMITS = { fileKB: 512, dataKB: 200, actions: 200, depth: 8, scriptMs: 2000, scriptKB: 64, functions: 50 } as const;
 /** A reminder's `repeat` (notify): day, week, month, year, or weekdays like ["mon","thu"] (→ [1, 4]). Anything else: undefined, so it fires once. */
 export type Repeat = "day" | "week" | "month" | "year" | number[];

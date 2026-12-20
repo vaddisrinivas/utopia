@@ -1,6 +1,7 @@
 // Spatial audio and physics hints for the Echo game and AR sports. The model is WebAudio's inverse distance; a native viewer applies the same numbers
 // (AVAudioEnvironmentNode on iOS, the platform spatializer on Android), so a scene sounds alike everywhere.
 import { worldPoses, type Entity, type Poses, type SceneDoc } from "./index";
+import type { NativeAudioFrame } from "../capabilities/audio3d";
 import { dot, len, norm, rotate, sub, type Pose, type Vec3 } from "./math";
 
 export type AudioSource = { id: string; asset: string; position: Vec3; distance: number; gain: number; /** -1 hard left … 1 hard right */ pan: number; loop: boolean; spatial: boolean };
@@ -15,6 +16,12 @@ export function audioSources(doc: SceneDoc, listener: Pose, poses: Poses = world
     const gain = !spatial ? vol : d > max ? 0 : vol * (ref / (ref + roll * (Math.max(d, ref) - ref)));
     return { id: e.id, asset: e.asset, position: p, distance: d, gain, pan: spatial && d > 1e-6 ? Math.max(-1, Math.min(1, dot(norm(off), right))) : 0, loop: c.loop === true, spatial };
   });
+}
+
+/** One frame for a native player: the listener and every source's pan, gain and position (schema: packages/capabilities/audio3d). Same numbers as `audioSources`, so native and web sound alike. */
+export function nativeAudioFrame(doc: SceneDoc, listener: Pose, poses: Poses = worldPoses(doc)): NativeAudioFrame {
+  return { v: 1, listener: { position: listener.position, forward: rotate(listener.rotation, [0, 0, -1]), up: rotate(listener.rotation, [0, 1, 0]) },
+    voices: audioSources(doc, listener, poses).map((s) => ({ id: s.id, asset: s.asset, loop: s.loop, spatial: s.spatial, gain: s.gain, pan: s.pan, position: s.position })) };
 }
 
 // The slice of WebAudio the web viewer uses, so it runs on a real AudioContext and on a test double alike.
@@ -42,7 +49,7 @@ export function spatialAudio(ctx: AudioLike, doc: SceneDoc, buffers: Record<stri
     update(listener: Pose, poses: Poses = worldPoses(doc)) {
       const f = rotate(listener.rotation, [0, 0, -1]), u = rotate(listener.rotation, [0, 1, 0]), l = ctx.listener;
       [l.positionX.value, l.positionY.value, l.positionZ.value] = listener.position; [l.forwardX.value, l.forwardY.value, l.forwardZ.value] = f; [l.upX.value, l.upY.value, l.upZ.value] = u;
-      for (const [id, { p }] of live) [p.positionX.value, p.positionY.value, p.positionZ.value] = poses[id].position;
+      for (const [id, { p }] of live) [p.positionX.value, p.positionY.value, p.positionZ.value] = poses[id]?.position ?? [p.positionX.value, p.positionY.value, p.positionZ.value];
     },
     stop() { for (const { p, src } of live.values()) { src.stop(); p.disconnect(); } live.clear(); },
   };

@@ -6,6 +6,7 @@ import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { AppView } from "../src/renderer/AppView";
 import { check, lint, parsePackage, surfaces } from "../packages/runtime/package";
 import { AppRuntime } from "../packages/runtime/runtime";
+import { loadTypes } from "../packages/runtime/typefns";
 import { fakeDevice } from "./fakeDevice";
 import "./sandbox";
 import { readdirSync, readFileSync } from "node:fs";
@@ -27,6 +28,7 @@ afterAll(() => {
 });
 
 export async function smoke(pkg: ReturnType<typeof parsePackage>, press = 40) {
+  await loadTypes(pkg); // the shell does this when an app opens (useApp)
   const toasts: string[] = [];
   const rt = new AppRuntime(pkg, undefined, { toast: (m) => toasts.push(m), ask: async (p) => (/JSON/.test(p) ? '["AI says hi"]' : "AI says hi"), native: fakeDevice(pkg.utopia.permissions, pkg.utopia.hosts, {}, pkg.utopia.connectors).native });
   const view = render(<AppView runtime={rt} />);

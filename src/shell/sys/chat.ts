@@ -1,5 +1,6 @@
-import app from "../../../apps/system/chat.utopia.json";
 import { ops, provide, system } from "../capabilities";
+import { lazyApp } from "./kit";
+const app = lazyApp("chat");
 
 type Engine = typeof import("../../../packages/ai/chat");
 // The AI SDK under Ask Utopia is big: its engine (packages/ai/chat.ts) loads when the screen opens (and a few seconds after start-up), not with the first load.

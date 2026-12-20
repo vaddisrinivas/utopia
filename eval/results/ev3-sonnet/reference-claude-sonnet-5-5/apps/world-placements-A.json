@@ -1,0 +1,734 @@
+{
+ "name": "Placed",
+ "description": "Remember the virtual objects you placed in your real rooms, and bring them back in AR.",
+ "utopia": {
+  "v": 1,
+  "id": "placed-objects",
+  "icon": "cube-scan",
+  "color": "#7c5cff",
+  "category": "3D & AR",
+  "permissions": [
+   "ar"
+  ],
+  "lists": {
+   "objects": {
+    "name": "text",
+    "room": "choice",
+    "kind": "choice",
+    "color": "text",
+    "note": "longtext",
+    "size": "number",
+    "x": "number",
+    "z": "number"
+   }
+  },
+  "about": {
+   "purpose": "Keep a record of the virtual objects you placed in real rooms and re-open them in AR.",
+   "assumptions": [
+    "Objects are simple shapes placed on a detected floor or table, offset from where you start the AR view.",
+    "Position is entered as metres right and forward from your starting point."
+   ],
+   "doneWhen": "Each object you want to remember is saved in its room.",
+   "nonGoals": [
+    "No scores, streaks or sharing pressure."
+   ],
+   "reasons": {
+    "name_required": "An unnamed object is hard to find again."
+   }
+  },
+  "computed": {
+   "/view/list": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/room/0"
+       }
+      }
+     },
+     "then": {
+      "@path": "/objects"
+     },
+     "else": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/objects"
+       },
+       "where": {
+        "room": {
+         "@path": "/ui/room/0"
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/objects"
+     }
+    }
+   },
+   "/view/shown": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/view/list"
+     }
+    }
+   }
+  },
+  "actions": {
+   "add_object": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Name the object first"
+      }
+     ],
+     "else": [
+      {
+       "add": "/objects",
+       "top": true,
+       "item": {
+        "name": {
+         "@path": "/draft/name"
+        },
+        "room": {
+         "@path": "/draft/room/0"
+        },
+        "kind": {
+         "@path": "/draft/kind/0"
+        },
+        "color": {
+         "@path": "/draft/color/0"
+        },
+        "note": {
+         "@path": "/draft/note"
+        },
+        "size": {
+         "@path": "/draft/s"
+        },
+        "x": {
+         "@path": "/draft/x"
+        },
+        "z": {
+         "@path": "/draft/z"
+        }
+       }
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Object saved"
+      }
+     ]
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/objects",
+     "id": {
+      "@path": "/$event/id"
+     }
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "objects": [
+      {
+       "id": "o1",
+       "at": "2026-01-05T10:00:00.000Z",
+       "name": "Reading lamp",
+       "room": "Living room",
+       "kind": "cylinder",
+       "color": "#f4b942",
+       "note": "Left of the sofa",
+       "size": 0.2,
+       "x": -0.8,
+       "z": -1.2
+      },
+      {
+       "id": "o2",
+       "at": "2026-01-06T10:00:00.000Z",
+       "name": "Plant stand",
+       "room": "Bedroom",
+       "kind": "box",
+       "color": "#3fb97a",
+       "note": "By the window",
+       "size": 0.3,
+       "x": 0.6,
+       "z": -1.5
+      },
+      {
+       "id": "o3",
+       "at": "2026-01-07T10:00:00.000Z",
+       "name": "Fruit bowl",
+       "room": "Kitchen",
+       "kind": "sphere",
+       "color": "#e8590c",
+       "note": "Island counter",
+       "size": 0.25,
+       "x": 0,
+       "z": -1
+      }
+     ],
+     "draft": {
+      "name": "",
+      "room": [
+       "Living room"
+      ],
+      "kind": [
+       "box"
+      ],
+      "color": [
+       "#7c5cff"
+      ],
+      "s": 0.3,
+      "x": 0,
+      "z": -1,
+      "note": ""
+     },
+     "ui": {
+      "room": [
+       ""
+      ]
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "sub",
+       "stats",
+       "rooms",
+       "list",
+       "empty",
+       "btns"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Placed"
+     },
+     {
+      "id": "sub",
+      "component": "Text",
+      "text": "Objects you placed in real rooms.",
+      "variant": "caption"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "s1",
+       "s2"
+      ]
+     },
+     {
+      "id": "s1",
+      "component": "Stat",
+      "label": "Objects",
+      "value": {
+       "@path": "/view/count"
+      }
+     },
+     {
+      "id": "s2",
+      "component": "Stat",
+      "label": "Shown",
+      "value": {
+       "@path": "/view/shown"
+      }
+     },
+     {
+      "id": "rooms",
+      "component": "ChoicePicker",
+      "label": "Room",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/ui/room"
+      },
+      "options": [
+       {
+        "label": "Living room",
+        "value": "Living room"
+       },
+       {
+        "label": "Bedroom",
+        "value": "Bedroom"
+       },
+       {
+        "label": "Kitchen",
+        "value": "Kitchen"
+       },
+       {
+        "label": "Office",
+        "value": "Office"
+       }
+      ]
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "view": "row_body"
+      },
+      "tap": false
+     },
+     {
+      "id": "row_body",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "row_glyph",
+       "row_info",
+       "row_del"
+      ]
+     },
+     {
+      "id": "row_glyph",
+      "component": "Glyph",
+      "name": "cube-outline",
+      "color": "accent"
+     },
+     {
+      "id": "row_info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "row_name",
+       "row_meta"
+      ]
+     },
+     {
+      "id": "row_name",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${name}**"
+       }
+      }
+     },
+     {
+      "id": "row_meta",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${room} · ${kind} · ${note}"
+       }
+      }
+     },
+     {
+      "id": "row_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "row_del_i",
+      "action": {
+       "event": {
+        "name": "remove",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Delete object"
+      }
+     },
+     {
+      "id": "row_del_i",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/list"
+          }
+         }
+        },
+        "then": "Nothing here yet. Add an object to remember it.",
+        "else": ""
+       }
+      }
+     },
+     {
+      "id": "btns",
+      "component": "Row",
+      "justify": "spaceBetween",
+      "children": [
+       "b_add",
+       "b_ar"
+      ]
+     },
+     {
+      "id": "b_add",
+      "component": "Button",
+      "variant": "primary",
+      "child": "b_add_t",
+      "action": {
+       "event": {
+        "name": "go",
+        "context": {
+         "to": "add"
+        }
+       }
+      }
+     },
+     {
+      "id": "b_add_t",
+      "component": "Text",
+      "text": "Add object"
+     },
+     {
+      "id": "b_ar",
+      "component": "Button",
+      "child": "b_ar_t",
+      "action": {
+       "event": {
+        "name": "go",
+        "context": {
+         "to": "ar"
+        }
+       }
+      }
+     },
+     {
+      "id": "b_ar_t",
+      "component": "Text",
+      "text": "View in AR"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "name",
+       "room",
+       "kind",
+       "color",
+       "size",
+       "x",
+       "z",
+       "note",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": "## Add object"
+     },
+     {
+      "id": "name",
+      "component": "TextField",
+      "label": "Name",
+      "value": {
+       "@path": "/draft/name"
+      },
+      "placeholder": "e.g. Reading lamp"
+     },
+     {
+      "id": "room",
+      "component": "ChoicePicker",
+      "label": "Room",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/draft/room"
+      },
+      "options": [
+       {
+        "label": "Living room",
+        "value": "Living room"
+       },
+       {
+        "label": "Bedroom",
+        "value": "Bedroom"
+       },
+       {
+        "label": "Kitchen",
+        "value": "Kitchen"
+       },
+       {
+        "label": "Office",
+        "value": "Office"
+       }
+      ]
+     },
+     {
+      "id": "kind",
+      "component": "ChoicePicker",
+      "label": "Shape",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/draft/kind"
+      },
+      "options": [
+       {
+        "label": "Box",
+        "value": "box"
+       },
+       {
+        "label": "Sphere",
+        "value": "sphere"
+       },
+       {
+        "label": "Cylinder",
+        "value": "cylinder"
+       }
+      ]
+     },
+     {
+      "id": "color",
+      "component": "ChoicePicker",
+      "label": "Colour",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/draft/color"
+      },
+      "options": [
+       {
+        "label": "Violet",
+        "value": "#7c5cff"
+       },
+       {
+        "label": "Amber",
+        "value": "#f4b942"
+       },
+       {
+        "label": "Green",
+        "value": "#3fb97a"
+       },
+       {
+        "label": "Orange",
+        "value": "#e8590c"
+       },
+       {
+        "label": "Pink",
+        "value": "#ff7eb6"
+       }
+      ]
+     },
+     {
+      "id": "size",
+      "component": "Slider",
+      "label": "Size (metres)",
+      "min": 0.1,
+      "max": 1,
+      "steps": 9,
+      "value": {
+       "@path": "/draft/s"
+      }
+     },
+     {
+      "id": "x",
+      "component": "Slider",
+      "label": "Right of start (m)",
+      "min": -3,
+      "max": 3,
+      "steps": 12,
+      "value": {
+       "@path": "/draft/x"
+      }
+     },
+     {
+      "id": "z",
+      "component": "Slider",
+      "label": "Forward of start (m, negative = ahead)",
+      "min": -5,
+      "max": 1,
+      "steps": 12,
+      "value": {
+       "@path": "/draft/z"
+      }
+     },
+     {
+      "id": "note",
+      "component": "TextField",
+      "label": "Note",
+      "variant": "longText",
+      "value": {
+       "@path": "/draft/note"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "variant": "primary",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "add_object"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "ar",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "hint",
+       "scene",
+       "rooms",
+       "back"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": "## In your room"
+     },
+     {
+      "id": "hint",
+      "component": "Text",
+      "variant": "caption",
+      "text": "Point at the floor, then your objects appear where you left them. Filter by room below."
+     },
+     {
+      "id": "scene",
+      "component": "ARScene",
+      "nodes": {
+       "@path": "/view/nodes"
+      },
+      "height": 420
+     },
+     {
+      "id": "rooms",
+      "component": "ChoicePicker",
+      "label": "Room",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/ui/room"
+      },
+      "options": [
+       {
+        "label": "Living room",
+        "value": "Living room"
+       },
+       {
+        "label": "Bedroom",
+        "value": "Bedroom"
+       },
+       {
+        "label": "Kitchen",
+        "value": "Kitchen"
+       },
+       {
+        "label": "Office",
+        "value": "Office"
+       }
+      ]
+     },
+     {
+      "id": "back",
+      "component": "Button",
+      "child": "back_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "back_t",
+      "component": "Text",
+      "text": "Done"
+     }
+    ]
+   }
+  }
+ ]
+}

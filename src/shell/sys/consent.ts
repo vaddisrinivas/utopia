@@ -1,7 +1,6 @@
 // The two screens that stand in front of an app: what it asks for before first open (ADR 0029), and the lock screen of a locked app. Both take `?id=` (the app) from the frame that mounts them.
+import { acceptAssistant } from "../../../packages/ai/layers";
 import { scheduleText, whileOpen } from "../../../packages/runner/schedule";
-import consentApp from "../../../apps/system/consent.utopia.json";
-import lockedApp from "../../../apps/system/locked.utopia.json";
 import { canCheck, unlock } from "../../../packages/device/applock";
 import { library, STOLEN } from "../../../packages/device/device";
 import { schedules } from "../../../packages/runtime/package";
@@ -10,7 +9,9 @@ import { ops, provide, system } from "../capabilities";
 import { asked, publisher, summary } from "../Consent";
 import { localize, nm, w } from "../strings/localize";
 import { tell } from "../undo";
-import { tile } from "./kit";
+import { tile, lazyApp } from "./kit";
+const consentApp = lazyApp("consent");
+const lockedApp = lazyApp("locked");
 
 const pkgOf = (p?: Record<string, string>) => { const a = library.get(p?.id ?? ""); return a ? localize(a) : null; };
 const lines = (xs: unknown[]) => xs.flatMap((text) => (text ? [{ text: String(text) }] : []));
@@ -29,7 +30,7 @@ provide("consent", "What an app asks for before it opens (everything it declares
     by: by.text, byIcon: by.ok ? "verified-user" : "gpp-maybe", allow: more ? w("Allow the new things & open") : w("Allow & open"),
   };
 });
-ops("consent", { allow: ["Allow everything the app asked for, and open it", "id:string", (a) => void (library.grant(String(a.id)), tell())] });
+ops("consent", { allow: ["Allow everything the app asked for, and open it", "id:string", (a) => void (library.grant(String(a.id)), (library.get(String(a.id))?.utopia as { assistant?: unknown } | undefined)?.assistant && acceptAssistant(String(a.id)), tell())] });
 
 let can: boolean | null = null, err = "";
 const shut = (id: string, name: string) => unlock(id, name).then((ok) => void (err = ok ? "" : w("It didn't open: try again.")), (e: Error) => void (err = e.message));

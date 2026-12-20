@@ -1,0 +1,273 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "laundry-tracker",
+  "name": "Laundry",
+  "icon": "basket",
+  "color": "#8b5cf6",
+  "category": "Home",
+  "desc": "Track loads from wash to wardrobe.",
+  "item": "load",
+  "items": "loads",
+  "fields": [
+   {
+    "key": "load",
+    "label": "Load",
+    "type": "text"
+   },
+   {
+    "key": "stage",
+    "label": "Stage",
+    "type": "text"
+   },
+   {
+    "key": "temp",
+    "label": "Temp",
+    "type": "number"
+   },
+   {
+    "key": "done",
+    "label": "Done",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "load": "Whites",
+    "stage": "Washing",
+    "temp": 60,
+    "done": false
+   },
+   {
+    "id": "s2",
+    "load": "Towels",
+    "stage": "Drying",
+    "temp": 40,
+    "done": false
+   },
+   {
+    "id": "s3",
+    "load": "Kids' clothes",
+    "stage": "Folded",
+    "temp": 30,
+    "done": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/loads"
+     },
+     "by": "stage",
+     "field": "temp"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "load",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/loads"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "stage": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/load"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Load is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/loads",
+         "top": true,
+         "item": {
+          "load": {
+           "@path": "/draft/load"
+          },
+          "stage": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/stage"
+            }
+           }
+          },
+          "temp": {
+           "@path": "/draft/temp"
+          },
+          "done": {
+           "@path": "/draft/done"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/loads",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "load": {
+           "@path": "/draft/load"
+          },
+          "stage": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/stage"
+            }
+           }
+          },
+          "temp": {
+           "@path": "/draft/temp"
+          },
+          "done": {
+           "@path": "/draft/done"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Load saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🧺 Laundry\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "load"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "loads": {
+     "text": "load"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "4a9a93b0431322c6"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "load": "",
+    "stage": [
+     "Sorted"
+    ],
+    "temp": 20,
+    "done": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "load"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

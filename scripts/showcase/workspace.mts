@@ -205,8 +205,11 @@ export function workspaceFamily(ws: J): Record<string, J> {
   });
   out["workspace-shared"] = base({
     id: "workspace-shared", name: "Workspace Together", description: "A shared task board for a team: invite them, everyone sees the same cards.", icon: "account-group-outline", lists: ["tasks"], shares: ["tasks"],
-    surfaces: [surface("home", ["h", "b", "i"], text("h", "# Team board"), [{ id: "b", component: "Board", data: P("/tasks"), columns: P("/columns"), field: "stage", titleKey: "title", assignee: "owner" }], btn("i", "Invite the team", "invite", { variant: "primary" }))],
-    actions: { invite: [{ op: "native", name: "invite" }] }, extraSeed: { columns: COLUMNS },
+    surfaces: [surface("home", ["h", "b", "pp", "t", "ta", "i"], text("h", "# Team board"), [{ id: "b", component: "Board", data: P("/tasks"), columns: P("/columns"), field: "stage", titleKey: "title", assignee: "owner" }],
+      [{ id: "pp", component: "Chart", title: "Tasks per person", data: P("/view/ws/byOwner") }],
+      field("t", "New task", "/ws/t/title"), btn("ta", "Add task", "ws_task_add"), btn("i", "Invite the team", "invite", { variant: "primary" }))],
+    computed: { "/view/ws/byOwner": F("groupCount", { list: P("/tasks"), field: "owner" }) },
+    actions: { ...pick("ws_task_add"), invite: [{ op: "native", name: "invite" }] }, extraSeed: { columns: COLUMNS }, ui: { ws: { t: { title: "", owner: "", due: "" } } },
   });
   return out;
 }

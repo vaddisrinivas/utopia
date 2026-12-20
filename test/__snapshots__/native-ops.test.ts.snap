@@ -18,12 +18,34 @@ exports[`native op contract > every op: result or error, with no args and with a
       "err": "Street addresses need the Utopia phone app",
     },
   },
+  "agent": {
+    "full": {
+      "err": "agent: do is history, run or tick",
+    },
+    "none": {
+      "err": "agent: do is history, run or tick",
+    },
+  },
   "arStart": {
     "full": {
       "ok": true,
     },
     "none": {
       "ok": true,
+    },
+  },
+  "audio.spatial": {
+    "full": {
+      "ok": {
+        "error": "unsupported",
+        "op": "audio.spatial",
+      },
+    },
+    "none": {
+      "ok": {
+        "error": "unsupported",
+        "op": "audio.spatial",
+      },
     },
   },
   "awake": {
@@ -264,6 +286,34 @@ exports[`native op contract > every op: result or error, with no args and with a
     },
     "none": {
       "ok": "still running",
+    },
+  },
+  "media.render": {
+    "full": {
+      "ok": {
+        "error": "invalid",
+        "message": "Invalid input: expected string, received undefined",
+      },
+    },
+    "none": {
+      "ok": {
+        "error": "invalid",
+        "message": "Invalid input: expected object, received undefined",
+      },
+    },
+  },
+  "media.trim": {
+    "full": {
+      "ok": {
+        "error": "invalid",
+        "message": "Invalid input: expected string, received undefined",
+      },
+    },
+    "none": {
+      "ok": {
+        "error": "invalid",
+        "message": "Invalid input: expected object, received undefined",
+      },
     },
   },
   "mediaSearch": {
@@ -557,6 +607,34 @@ exports[`native op contract > every op: result or error, with no args and with a
       "err": "Face ID / fingerprint isn't set up on this device",
     },
   },
+  "video.seek": {
+    "full": {
+      "ok": {
+        "error": "unsupported",
+        "op": "video.seek",
+      },
+    },
+    "none": {
+      "ok": {
+        "error": "unsupported",
+        "op": "video.seek",
+      },
+    },
+  },
+  "webrtc.call": {
+    "full": {
+      "ok": {
+        "error": "unsupported",
+        "op": "webrtc.call",
+      },
+    },
+    "none": {
+      "ok": {
+        "error": "unsupported",
+        "op": "webrtc.call",
+      },
+    },
+  },
 }
 `;
 
@@ -564,7 +642,9 @@ exports[`native op contract > permissions: NATIVE gives each op its permission (
 {
   "addEvent": "calendar",
   "address": "location",
+  "agent": "background",
   "arStart": "ar",
+  "audio.spatial": null,
   "awake": null,
   "background": "background",
   "badge": "notify",
@@ -593,6 +673,8 @@ exports[`native op contract > permissions: NATIVE gives each op its permission (
   "locale": null,
   "location": "location",
   "loop": null,
+  "media.render": null,
+  "media.trim": null,
   "mediaSearch": null,
   "motion": "motion",
   "navigate": null,
@@ -629,5 +711,7 @@ exports[`native op contract > permissions: NATIVE gives each op its permission (
   "thumbnail": null,
   "tool": null,
   "unlock": "biometrics",
+  "video.seek": null,
+  "webrtc.call": null,
 }
 `;

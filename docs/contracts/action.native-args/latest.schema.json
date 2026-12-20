@@ -1,0 +1,342 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "native": {
+          "type": "string",
+          "const": "webrtc.call"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "room": {
+              "type": "string",
+              "minLength": 1
+            },
+            "peers": {
+              "maxItems": 3,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "video": {
+              "type": "boolean"
+            },
+            "audio": {
+              "type": "boolean"
+            },
+            "ice": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "urls": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  },
+                  "username": {
+                    "type": "string"
+                  },
+                  "credential": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "urls"
+                ],
+                "additionalProperties": {}
+              }
+            },
+            "end": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "room"
+          ],
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "native",
+        "args"
+      ],
+      "additionalProperties": {}
+    },
+    {
+      "type": "object",
+      "properties": {
+        "native": {
+          "type": "string",
+          "const": "media.render"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "src": {
+              "type": "string"
+            },
+            "to": {
+              "type": "string",
+              "enum": [
+                "mp4",
+                "m4a",
+                "wav",
+                "webm"
+              ]
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "kbps": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "into": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "src",
+            "to"
+          ],
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "native",
+        "args"
+      ],
+      "additionalProperties": {}
+    },
+    {
+      "type": "object",
+      "properties": {
+        "native": {
+          "type": "string",
+          "const": "media.trim"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "src": {
+              "type": "string"
+            },
+            "from": {
+              "type": "number",
+              "minimum": 0
+            },
+            "to": {
+              "type": "number",
+              "minimum": 0
+            },
+            "into": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "src",
+            "from",
+            "to"
+          ],
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "native",
+        "args"
+      ],
+      "additionalProperties": {}
+    },
+    {
+      "type": "object",
+      "properties": {
+        "native": {
+          "type": "string",
+          "const": "audio.spatial"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string"
+            },
+            "pan": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1
+            },
+            "position": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "gain": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "refDistance": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "source"
+          ],
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "native",
+        "args"
+      ],
+      "additionalProperties": {}
+    },
+    {
+      "type": "object",
+      "properties": {
+        "native": {
+          "type": "string",
+          "const": "video.seek"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "player": {
+              "type": "string"
+            },
+            "to": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "player",
+            "to"
+          ],
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "native",
+        "args"
+      ],
+      "additionalProperties": {}
+    },
+    {
+      "type": "object",
+      "properties": {
+        "native": {
+          "type": "string",
+          "const": "haptic"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "light",
+                "medium",
+                "heavy",
+                "success",
+                "warning",
+                "error",
+                "select"
+              ]
+            },
+            "pattern": {
+              "maxItems": 32,
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "native",
+        "args"
+      ],
+      "additionalProperties": {}
+    },
+    {
+      "type": "object",
+      "properties": {
+        "native": {
+          "type": "string",
+          "const": "speak"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 4000
+            },
+            "lang": {
+              "type": "string"
+            },
+            "rate": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 4
+            },
+            "pitch": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "native",
+        "args"
+      ],
+      "additionalProperties": {}
+    }
+  ],
+  "$id": "https://apps.thetechcruise.com/contracts/action.native-args/1.0.0.schema.json"
+}

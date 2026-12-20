@@ -12,6 +12,7 @@ import { defineConfig, type Project } from "@playwright/test";
 execFileSync(process.execPath, ["scripts/games-build.mjs", "--if-needed"], { stdio: "inherit" }); // the engines' pages are build output; specs read them when listed
 
 const url = process.env.E2E_URL ?? "http://localhost:8094";
+const debugUrl = process.env.E2E_DEBUG_URL ?? "http://localhost:8095";
 const GL = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--enable-webgl"]; // headless Chromium with a WebGL2 context (xr, engines, tap, live)
 const suite = (name: string, use: Project["use"] = {}): Project => ({ name, testMatch: `${name}.spec.ts`, use });
 /** A suite that runs in every supported engine: `name` in Chromium, `name:webkit` and `name:firefox` beside it. */
@@ -32,13 +33,13 @@ export default defineConfig({
   use: { baseURL: url, channel: process.env.PW_CHANNEL || undefined, screenshot: "only-on-failure", trace: "retain-on-failure" }, // PW_CHANNEL=msedge: Edge (the Windows job in .github/workflows/devices.yml)
   webServer: [
     { command: `node scripts/serve.mjs dist ${new URL(url).port}`, port: +new URL(url).port, reuseExistingServer: true }, // E2E_URL=http://localhost:8194 serves this tree's dist on another port (another lane may hold 8094)
-    { command: "node scripts/serve.mjs review/web-debug 8095", port: 8095, reuseExistingServer: true },
+    { command: `node scripts/serve.mjs review/web-debug ${new URL(debugUrl).port}`, port: +new URL(debugUrl).port, reuseExistingServer: true }, // E2E_DEBUG_URL likewise: a tree whose 8095 another lane holds would replay that lane's stale debug build
     { command: "npx tsx scripts/relay.mts 8787", port: 8787, reuseExistingServer: true, env: { RELAY_RATE: "6000", RELAY_DIR: mkdtempSync(join(tmpdir(), "utopia-e2e-relay-")) } },
   ],
   projects: [
     suite("crawl"), suite("echo"), suite("csp"), suite("gallery"), suite("gate"), suite("os"), suite("offline"), suite("device"), suite("shell"), suite("tabs"), suite("parity"), suite("screens"), suite("langqa"),
     ...engines("share"), ...engines("onebox"), ...engines("apps"),
-    suite("appsettings"), suite("livehub"), suite("demo"), suite("demotracks"), suite("automations"), suite("describe"), suite("firstrun"), suite("workspace"), suite("sc1"), suite("homefinder", { launchOptions: { args: GL } }), suite("agents"), suite("notes"), suite("scan"), suite("board", { channel: "chromium" }), suite("live", { launchOptions: { args: ["--disable-features=WebRtcHideLocalIpsWithMdns", ...GL] } }), suite("party", { launchOptions: { args: ["--disable-features=WebRtcHideLocalIpsWithMdns", ...GL] } }),
+    suite("appsettings"), suite("assistant"), suite("livehub"), suite("demo"), suite("demotracks"), suite("automations"), suite("describe"), suite("firstrun"), suite("workspace"), suite("sc1"), suite("homefinder", { launchOptions: { args: GL } }), suite("agents"), suite("notes"), suite("use"), suite("scan"), suite("board", { channel: "chromium" }), suite("live", { launchOptions: { args: ["--disable-features=WebRtcHideLocalIpsWithMdns", ...GL] } }), suite("party", { launchOptions: { args: ["--disable-features=WebRtcHideLocalIpsWithMdns", ...GL] } }),
     suite("tap", { launchOptions: { args: GL } }), suite("engines", { launchOptions: { args: GL } }), suite("xr", { launchOptions: { args: GL } }),
     ...["chromium", "webkit", "firefox"].map((b) => ({ ...suite(`games:${b}`, { browserName: b as "chromium" }), testMatch: "games.spec.ts" })), // needs the games catalog in the build (see the top of games.spec.ts)
   ],

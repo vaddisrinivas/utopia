@@ -11,8 +11,10 @@ import { holds as holdsInvite, sign as signInvite } from "../sync/invite";
 const ls = () => globalThis.localStorage, LOG = "utopia:uselog", MAX = 500, WEEK = 7 * 86_400_000;
 const denyKey = (id: string) => `utopia:deny:${id}`;
 const read = <T,>(k: string): T | null => {
+  const raw = ls()?.getItem(k); // no localStorage (Node, a worker) reads as no key
+  if (raw == null) return null; // no throw for a missing key (PERF1)
   try {
-    return JSON.parse(ls().getItem(k) ?? "") as T;
+    return JSON.parse(raw) as T;
   } catch {
     return null;
   }

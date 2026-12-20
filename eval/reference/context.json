@@ -1,0 +1,12 @@
+{
+ "version": 2,
+ "note": "--context compact (default): compactReference() = ops/permissions/types/components generated from language.yaml + these two short apps (eval/reference/compact.ts). --context skill: the files below inlined (EV2 behaviour). Arm B adds fragments of one similar app.",
+ "files": [
+  ".claude/skills/utopia-developer/SKILL.md",
+  "docs/reference/native.md"
+ ],
+ "examples": [
+  "apps/trip-split.utopia.json",
+  "apps/solecase-pairs.utopia.json"
+ ]
+}

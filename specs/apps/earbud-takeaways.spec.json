@@ -1,0 +1,415 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "agents",
+  "id": "earbud-takeaways",
+  "name": "Podcast Notes",
+  "icon": "note-edit-outline",
+  "color": "#4a7c59",
+  "category": "Fun",
+  "desc": "Write key takeaways from episodes you finished.",
+  "item": "note",
+  "items": "notes",
+  "fields": [
+   {
+    "key": "episode",
+    "label": "Episode",
+    "type": "text"
+   },
+   {
+    "key": "idea",
+    "label": "Idea",
+    "type": "text"
+   },
+   {
+    "key": "heard",
+    "label": "Heard",
+    "type": "date"
+   },
+   {
+    "key": "rating",
+    "label": "Rating",
+    "type": "number"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "episode": "The Deep Sea",
+    "idea": "Pressure shapes anatomy",
+    "heard": "2026-12-01",
+    "rating": 5
+   },
+   {
+    "id": "s2",
+    "episode": "Market Moves",
+    "idea": "Index funds beat most picks",
+    "heard": "2026-12-02",
+    "rating": 4
+   },
+   {
+    "id": "s3",
+    "episode": "Lost Tapes",
+    "idea": "Check sources twice",
+    "heard": "2026-12-03",
+    "rating": 3
+   }
+  ],
+  "omit": [
+   "bg",
+   "lock"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "heard",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/notes"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   },
+   "/view/trend": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/notes"
+     },
+     "date": "heard",
+     "days": 14
+    }
+   }
+  },
+  "actions": {
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/idea",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/idea"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/idea"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/episode"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Episode is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/notes",
+         "top": true,
+         "item": {
+          "episode": {
+           "@path": "/draft/episode"
+          },
+          "idea": {
+           "@path": "/draft/idea"
+          },
+          "heard": {
+           "@path": "/draft/heard"
+          },
+          "rating": {
+           "@path": "/draft/rating"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/notes",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "episode": {
+           "@path": "/draft/episode"
+          },
+          "idea": {
+           "@path": "/draft/idea"
+          },
+          "heard": {
+           "@path": "/draft/heard"
+          },
+          "rating": {
+           "@path": "/draft/rating"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/heard"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "📝 ${/draft/episode}"
+           }
+          },
+          "body": "Podcast Notes reminder",
+          "at": {
+           "@path": "/draft/heard"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Note saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "📝 Podcast Notes\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "episode"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "📝 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/heard",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate takeaway"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate takeaway"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "32c985511b9a1735"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf",
+   "add_by_voice",
+   "speak_add",
+   "after_save"
+  ],
+  "data": {
+   "draft": {
+    "episode": "",
+    "idea": "",
+    "heard": "",
+    "rating": 1,
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "heard"
+    ],
+    "added": "",
+    "said": "",
+    "heard": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

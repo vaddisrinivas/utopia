@@ -40,12 +40,13 @@ describe("supply chain settings", () => {
 });
 
 describe("release signing", () => {
-  const gradle = ["buildTypes {", "  debug {", "    signingConfig signingConfigs.debug", "  }", "  release {", "    // Caution!", "    signingConfig signingConfigs.debug", "  }", "}"].join("\n");
+  const gradle = ["signingConfigs {", "}", "buildTypes {", "  debug {", "    signingConfig signingConfigs.debug", "  }", "  release {", "    // Caution!", "    signingConfig signingConfigs.debug", "  }", "}"].join("\n");
   it("the app config plugin leaves the release build type without the debug key, debug keeps it", async () => {
     const { unsignRelease } = (await import("../plugins/gradle.js")).default as unknown as { unsignRelease: (s: string) => string };
     const out = unsignRelease(gradle);
     expect(out).toMatch(/debug \{\s+signingConfig signingConfigs\.debug/);
-    expect(out).toMatch(/release \{[^}]*signingConfig null/);
+    expect(out).toMatch(/release \{[^}]*signingConfigs\.release : null/);
+    expect(out).toMatch(/signingConfigs \{\s+if \(System\.getenv\("ANDROID_KEYSTORE"\)\)/);
     expect(out.match(/signingConfigs\.debug/g)).toHaveLength(1);
   });
   it("the Android script and CI job refuse to build a release without the upload key", () => {
@@ -53,6 +54,6 @@ describe("release signing", () => {
     const wf = readFileSync(".github/workflows/release.yml", "utf8");
     expect(wf).toMatch(/\[ -z "\$KS" \][\s\S]*exit 1/);
     expect(wf).not.toMatch(/debug key \(fine/);
-    expect(readFileSync("plugins/wear/build.gradle", "utf8")).not.toMatch(/release \{ signingConfig/);
+    expect(readFileSync("plugins/wear/build.gradle", "utf8")).not.toMatch(/signingConfigs\.debug.*release/);
   });
 });

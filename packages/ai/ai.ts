@@ -1,31 +1,31 @@
+import { withLayers } from "./layers";
 import { SPEC_PROMPT, SPEC_SCHEMA, forge, fromFilled } from "../../packages/forge/forge";
 import { aiUsed, has } from "../runtime/build";
-import { guideFor } from "./guide";
 import { trimTargets } from "../device/targets";
 import { labelChanges, protectedChanges } from "../runtime/about";
+import { editNotes } from "./selfcheck";
 import { aiAllowed } from "../runtime/policy";
 import { check, lint, upgrade, type UtopiaPackage } from "../runtime/package";
-import { SYSTEM, extractJson, repairPrompt, userPrompt } from "./prompt";
+import { autofix } from "./autofix";
+import type { Spec } from "./specfirst";
+import { feedback } from "./feedback";
+import { extractJson, repairPrompt, userPrompt } from "./extract";
 import { netFetch } from "../net/fetch";
 import { webllmReply, webllmStatus } from "./webllm";
 const fetch = netFetch("ai", { kind: "ai" });
 
-export const MODEL = "claude-opus-5-5";
+import providers from "./providers.json";
+export const MODEL = providers.model;
 /** The `url` that means the browser's own model (Chrome's Gemini Nano today): no key, nothing leaves the device. */
 export const DEVICE = "device";
-/** Known keys, picked by prefix when no server address is set: [prefix, name, base URL, default model]. */
-const KNOWN = [
-  ["sk-ant-", "Claude", "https://api.anthropic.com/v1", MODEL],
-  ["AIza", "Gemini", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-flash-latest"],
-  ["sk-or-", "OpenRouter", "https://openrouter.ai/api/v1", "openrouter/auto"],
-  ["", "OpenAI", "https://api.openai.com/v1", "gpt-5.5"],
-] as const;
+/** Known keys, picked by prefix when no server address is set: [prefix, name, base URL, default model]. Data: providers.json. */
+const KNOWN = providers.known.map((k) => [k.prefix, k.name, k.url, k.model] as const);
 export const known = (key: string) => KNOWN.find(([p]) => key.startsWith(p))!;
 
 type Msg = { role: "user" | "assistant"; content: string };
 type Effort = "low" | "medium" | "high";
 /** A model to talk to. `small` ones (on the device) build apps only the guided way. `schema` holds the reply to a JSON Schema. Scripts and tests make their own. */
-export type AI = { name: string; small?: boolean; reply: (messages: Msg[], effort: Effort, system?: string, schema?: object) => Promise<string> };
+export type AI = { name: string; small?: boolean; reply: (messages: Msg[], effort: Effort, system?: string, schema?: object, /** sampling temperature; omitted = the provider's default */ temperature?: number) => Promise<string> };
 
 /** One request, three retries on network errors, 429 and 5xx. */
 async function post(url: string, headers: Record<string, string>, body: object, tries = 3): Promise<Record<string, any>> {
@@ -43,9 +43,9 @@ async function post(url: string, headers: Record<string, string>, body: object, 
 /** Any OpenAI-style server: OpenRouter, LiteLLM, Ollama, LM Studio, OpenAI, Gemini. */
 const compat = (base: string, key: string, model: string, name: string): AI => ({
   name: `${name} · ${model}`,
-  reply: async (messages, effort, system, schema) => {
+  reply: async (messages, effort, system, schema, temperature) => {
     const json = await post(`${base.replace(/\/$/, "")}/chat/completions`, key ? { authorization: `Bearer ${key}` } : {}, {
-      model, reasoning_effort: effort, ...(schema ? { response_format: { type: "json_schema", json_schema: { name: "app", strict: true, schema } } } : {}), messages: [...(system ? [{ role: "system", content: system }] : []), ...messages],
+      model, reasoning_effort: effort, ...(temperature !== undefined ? { temperature } : {}), ...(schema ? { response_format: { type: "json_schema", json_schema: { name: "app", strict: true, schema } } } : {}), messages: [...(system ? [{ role: "system", content: system }] : []), ...messages],
     });
     const choice = json.choices[0];
     if (choice.finish_reason === "length") throw new Error("Reply was cut off");
@@ -54,19 +54,27 @@ const compat = (base: string, key: string, model: string, name: string): AI => (
   },
 });
 
+/** Models older than Claude 5 (and Opus before 4.5) reject `output_config.effort`; sending it made every Haiku 4.5 judge call fail. */
+export const takesEffort = (model: string) => !/(haiku|sonnet)-(3|4)|opus-(3|4-[01]\b|4$)/.test(model);
+/** The Messages request body for one call; no temperature: Claude 5 models reject it ("deprecated for this model"); candidates differ by their hints instead. */
+export const claudeBody = (model: string, messages: Msg[], effort: Effort, system?: string, schema?: object) => ({
+  model, max_tokens: 32000, ...(takesEffort(model) ? { output_config: { effort } } : {}), fallbacks: "default", messages,
+  ...(schema ? { tools: [{ name: "app", description: "Return the result in this shape.", input_schema: schema }], tool_choice: { type: "tool", name: "app" } } : {}), // structured output: the tool input is the JSON
+  ...(system ? { system: [{ type: "text", text: system, cache_control: { type: "ephemeral", ttl: "1h" } }] } : {}),
+});
+
 /** Claude's own API: keeps the long Create instructions cached and falls back on a refusal. */
 const claude = (key: string, model: string): AI => ({
   name: `Claude · ${model}`,
   reply: async (messages, effort, system, schema) => {
     const msg = await post("https://api.anthropic.com/v1/messages", {
       "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-beta": "server-side-fallback-2026-07-01", "anthropic-dangerous-direct-browser-access": "true",
-    }, {
-      model, max_tokens: 32000, output_config: { effort, ...(schema ? { format: { type: "json_schema", schema } } : {}) }, fallbacks: "default", messages,
-      ...(system ? { system: [{ type: "text", text: system, cache_control: { type: "ephemeral", ttl: "1h" } }] } : {}),
-    });
+    }, claudeBody(model, messages, effort, system, schema));
     if (msg.stop_reason === "refusal") throw new Error("The model declined this request");
     if (msg.stop_reason === "max_tokens") throw new Error("Reply was cut off");
-    return (msg.content as { type: string; text?: string }[]).map((b) => (b.type === "text" ? b.text : "")).join("");
+    const blocks = msg.content as { type: string; text?: string; input?: unknown }[];
+    const tool = blocks.find((b) => b.type === "tool_use");
+    return tool ? JSON.stringify(tool.input) : blocks.map((b) => (b.type === "text" ? b.text : "")).join("");
   },
 });
 
@@ -138,22 +146,42 @@ function talkOf(pkg: unknown): Talk | null {
  * A request for 3D, AR, a game or a 3D chart brings those blocks' contracts along (guide.ts) and never falls back to a plain list app, which would not be what was asked for.
  * `utopia.targets` fields equal to what the blocks imply are dropped. `onStatus` reports progress for the UI.
  */
-export async function generate(ai: AI, description: string, base?: UtopiaPackage, onStatus?: (s: string) => void): Promise<UtopiaPackage> {
+/** `fixes` collects what autofix repaired; `probe` (the eval, a host that can run the app) returns notes on what the scripted add / edit / run did, shown to the model in the repair round. */
+export type GenerateOptions = { fixes?: string[]; /** true: the intent path first (GEN3: the model writes entities, relations, rules, states, schedules; code builds the app) */ intent?: boolean; /** verified apps the intent path may start from (nearest by words; config B) */ catalog?: UtopiaPackage[]; /** false: skip the spec-first path and write the whole file */ specFirst?: boolean; /** spec candidates generated in parallel, the best kept (default 1) */ bestOf?: number; probe?: (pkg: UtopiaPackage) => Promise<string[]>; /** the spec the base app was built from: a change request then edits the spec (a small validated patch) and recompiles, so the app's data paths stay */ spec?: Spec; /** the spec the new app was built from, for the next change request */ onSpec?: (s: Spec) => void; /** shown the spec before anything is built (one-tap edits); null = stop and use the whole-file path */ confirm?: (s: Spec) => Promise<Spec | null> };
+export async function generate(ai: AI, description: string, base?: UtopiaPackage, onStatus?: (s: string) => void, o: GenerateOptions = {}): Promise<UtopiaPackage> {
+  const [{ specFirst }, { build, patchSpec }, { guideFor, unmet, modelGuide }] = await Promise.all([import("./specfirst"), import("./specedit"), import("./guide")]);
   if (ai.small) {
     if (base) throw new Error("The on-device model can make new apps but not change one: add a key or a server in Settings");
     return guided(ai, description, onStatus);
   }
+  if (base && o.spec && o.specFirst !== false) { // a spec-backed app: the change edits the spec, the generator rebuilds; a failed patch falls through to the whole-file path
+    onStatus?.("Remixing…");
+    try { const spec = await patchSpec(ai, o.spec, description), b = build(spec); o.onSpec?.(spec); o.fixes?.push(...b.fixes); return trimTargets(b.pkg); } catch (e) { if (/credit|quota|billing|unauthor/i.test((e as Error).message)) throw e; }
+  }
+  if (!base && o.intent === true) { // GEN3 first pass: intent + 2 repair rounds; anything it cannot build falls through to the paths below
+    onStatus?.("Imagining…");
+    try { const { generateFromIntent } = await import("./intentgen"), { appToIntent, nearest } = await import("./intentbase"), near = o.catalog && nearest(description, o.catalog);
+      return trimTargets(await generateFromIntent(ai, description, { rounds: 2, base: (near && appToIntent(near)) || undefined })); } catch (e) { if (/credit|quota|billing|unauthor/i.test((e as Error).message)) throw e; }
+  }
+  if (!base && o.specFirst !== false && !guideFor(description)) { // a new list/log/checklist app: the model fills a small spec, the family generator expands it
+    onStatus?.("Imagining…");
+    const r = await specFirst(ai, description, undefined, { n: o.bestOf, probe: o.probe, confirm: o.confirm }).catch((e) => { if (/credit|quota|billing|unauthor/i.test((e as Error).message)) throw e; return { error: (e as Error).message }; });
+    if ("pkg" in r) { o.fixes?.push(...r.fixes); if (r.spec) o.onSpec?.(r.spec); return trimTargets(r.pkg); }
+  }
   const guide = guideFor(description, base);
-  const messages: Msg[] = [{ role: "user", content: userPrompt(description, base) + (guide ? `\n\n${guide}` : "") }];
-  let problems: string[] = [], ok: UtopiaPackage | undefined;
+  const model = base ? modelGuide() : "", messages: Msg[] = [{ role: "user", content: userPrompt(description, base) + (guide ? `\n\n${guide}` : "") + (model ? `\n\nData model reference (relations, rules, states):\n${model}` : "") }];
+  let problems: string[] = [], played: string[] = [], ok: UtopiaPackage | undefined;
   for (let attempt = 0; attempt < 3; attempt++) {
     onStatus?.(attempt ? `Fixing ${attempt}…` : base ? "Remixing…" : "Imagining…");
-    const text = await ai.reply(messages, "medium", SYSTEM);
+    const text = await ai.reply(messages, "medium", withLayers((await import("./prompt")).SYSTEM, base?.utopia.id));
     let pkg: unknown;
     try {
       pkg = extractJson(text);
       const talk = talkOf(pkg);
       if (talk) throw talk;
+      const fixed = autofix(pkg); // permissions, unknown keys, times: repaired by code, not by another call
+      pkg = fixed.pkg;
+      o.fixes?.push(...fixed.fixes);
       problems = check(pkg, false, true); // the model writes the runtime's own shape (the prompt teaches it); spec 2 is read too
       if (!problems.length) pkg = upgrade(pkg); // a spec 2 reply is compiled to the runtime shape before it is linted, protected-checked and kept
       if (!problems.length && base) problems = protectedChanges(base, pkg as UtopiaPackage).map((n) => `${n} is protected (utopia.about.protected): leave it exactly as it was`);
@@ -162,13 +190,15 @@ export async function generate(ai: AI, description: string, base?: UtopiaPackage
       problems = [(e as Error).message];
     }
     if (!problems.length) { // valid: lint warnings get one repair round, and this file stands if that round fails
-      const warnings = ok ? [] : [...lint(pkg as UtopiaPackage), ...(base ? labelChanges(base, pkg as UtopiaPackage).map((l) => `label changed, keep the person's wording unless asked: ${l}`) : [])];
+      const warnings = ok ? [] : [...(base ? [] : unmet(description, pkg)), ...lint(pkg as UtopiaPackage), ...(base ? labelChanges(base, pkg as UtopiaPackage).map((l) => `label changed, keep the person's wording unless asked: ${l}`) : []), ...(base ? editNotes(base, pkg as UtopiaPackage, description) : [])];
       ok = trimTargets(pkg as UtopiaPackage);
       if (base?.utopia.about && !ok.utopia.about) ok.utopia.about = base.utopia.about; // what the app says about itself outlives an edit that forgot it
-      if (!warnings.length) return ok;
+      played = ok && o.probe && !warnings.length ? await o.probe(ok).catch(() => []) : []; // a clean file that does nothing when played gets the repair round too
+      if (!warnings.length && !played.length) return ok;
       problems = warnings.map((w) => `warning: ${w}`);
     }
-    messages.push({ role: "assistant", content: text }, { role: "user", content: repairPrompt(problems.slice(0, 30).join("\n")) });
+    messages.push({ role: "assistant", content: text }, { role: "user", content: repairPrompt(feedback(problems, played, o.fixes?.slice(-8))) });
+    played = [];
   }
   if (ok) return ok;
   if (!base && !guide) { // the full format didn't work out: the guided way still gives a working app
@@ -201,5 +231,5 @@ export async function guided(ai: AI, description: string, onStatus?: (s: string)
 }
 
 /** The `ask` op: a short text answer for a running app. */
-export const ask = (ai: AI, prompt: string) =>
-  ai.reply([{ role: "user", content: prompt }], "low", "You are the assistant inside a small personal app. Answer concisely and practically. Plain text unless asked for JSON.");
+export const ask = (ai: AI, prompt: string, appId?: string) =>
+  ai.reply([{ role: "user", content: prompt }], "low", withLayers("You are the assistant inside a small personal app. Answer concisely and practically. Plain text unless asked for JSON.", appId));

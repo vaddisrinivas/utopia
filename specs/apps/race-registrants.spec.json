@@ -1,0 +1,275 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "race-registrants",
+  "name": "Race Entries",
+  "icon": "run",
+  "color": "#e0523f",
+  "category": "Fitness",
+  "desc": "Entrants for a charity run or race.",
+  "item": "runner",
+  "items": "runners",
+  "fields": [
+   {
+    "key": "name",
+    "label": "Name",
+    "type": "text"
+   },
+   {
+    "key": "dist",
+    "label": "Dist",
+    "type": "text"
+   },
+   {
+    "key": "bib",
+    "label": "Bib",
+    "type": "number"
+   },
+   {
+    "key": "picked",
+    "label": "Picked",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "name": "Ellis R.",
+    "dist": "5K",
+    "bib": 101,
+    "picked": true
+   },
+   {
+    "id": "s2",
+    "name": "Fran K.",
+    "dist": "10K",
+    "bib": 214,
+    "picked": false
+   },
+   {
+    "id": "s3",
+    "name": "Gil M.",
+    "dist": "Half",
+    "bib": 305,
+    "picked": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/runners"
+     },
+     "by": "dist",
+     "field": "bib"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "name",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/runners"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "dist": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Runner is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/runners",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "dist": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/dist"
+            }
+           }
+          },
+          "bib": {
+           "@path": "/draft/bib"
+          },
+          "picked": {
+           "@path": "/draft/picked"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/runners",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "dist": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/dist"
+            }
+           }
+          },
+          "bib": {
+           "@path": "/draft/bib"
+          },
+          "picked": {
+           "@path": "/draft/picked"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Runner saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🏃 Race Entries\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "runners": {
+     "text": "name"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "63a54e98da000e76"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "name": "",
+    "dist": [
+     "5K"
+    ],
+    "bib": 1,
+    "picked": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "name"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

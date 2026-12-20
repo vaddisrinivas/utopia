@@ -1,0 +1,829 @@
+{
+ "name": "CBT Worksheet",
+ "description": "Write down a hard moment, the automatic thought behind it, how strong the feeling was, and a more balanced alternative.",
+ "utopia": {
+  "v": 1,
+  "id": "cbt-worksheet",
+  "icon": "head-lightbulb-outline",
+  "color": "#4c6ef5",
+  "category": "Health",
+  "about": {
+   "purpose": "Help the person slow down a hard moment, look at the thought behind it, and write a more balanced way to see it.",
+   "doneWhen": "Each worksheet has a situation, a thought and a balanced alternative, and the list shows a calm empty state when nothing is saved.",
+   "assumptions": [
+    "One worksheet covers one situation.",
+    "Feelings are rated from 0 to 10 by the person.",
+    "Worksheets stay on this device unless the person shares them."
+   ],
+   "nonGoals": [
+    "Diagnosing, treating or replacing a therapist.",
+    "Streaks, scores or reminders that pressure the person to log."
+   ],
+   "reasons": {
+    "three_parts": "Situation, thought and alternative are the standard steps of a thought record.",
+    "feeling_before_after": "Rating the feeling before and after shows whether the alternative helped."
+   }
+  },
+  "lists": {
+   "records": {
+    "situation": "longtext",
+    "thought": "longtext",
+    "emotion": "text",
+    "intensity": "number",
+    "alternative": "longtext",
+    "after": "number"
+   }
+  },
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@path": "/records"
+     },
+     "by": "at",
+     "desc": true
+    }
+   },
+   "/view/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/records"
+     }
+    }
+   }
+  },
+  "actions": {
+   "new_record": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "go": "new"
+    }
+   ],
+   "open": [
+    {
+     "set": "/draft",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/records"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "go": "view"
+    }
+   ],
+   "edit": [
+    {
+     "go": "edit"
+    }
+   ],
+   "save_new": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/situation"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Describe the situation first"
+      }
+     ],
+     "else": [
+      {
+       "add": "/records",
+       "top": true,
+       "item": {
+        "situation": {
+         "@path": "/draft/situation"
+        },
+        "thought": {
+         "@path": "/draft/thought"
+        },
+        "emotion": {
+         "@path": "/draft/emotion"
+        },
+        "intensity": {
+         "@path": "/draft/intensity"
+        },
+        "alternative": {
+         "@path": "/draft/alternative"
+        },
+        "after": {
+         "@path": "/draft/after"
+        }
+       }
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Worksheet saved"
+      }
+     ]
+    }
+   ],
+   "save_edit": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/situation"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Describe the situation first"
+      }
+     ],
+     "else": [
+      {
+       "patch": "/records",
+       "id": {
+        "@path": "/draft/id"
+       },
+       "with": {
+        "situation": {
+         "@path": "/draft/situation"
+        },
+        "thought": {
+         "@path": "/draft/thought"
+        },
+        "emotion": {
+         "@path": "/draft/emotion"
+        },
+        "intensity": {
+         "@path": "/draft/intensity"
+        },
+        "alternative": {
+         "@path": "/draft/alternative"
+        },
+        "after": {
+         "@path": "/draft/after"
+        }
+       }
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "go": "home"
+      },
+      {
+       "toast": "Worksheet updated"
+      }
+     ]
+    }
+   ],
+   "delete": [
+    {
+     "remove": "/records",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "go": "home"
+    },
+    {
+     "toast": "Worksheet deleted"
+    }
+   ]
+  },
+  "widget": [
+   {
+    "label": "Worksheets saved",
+    "value": "/view/count"
+   }
+  ]
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "records": [
+      {
+       "id": "r1",
+       "at": "2026-11-20T18:30:00.000Z",
+       "situation": "Sent a draft to my manager and heard nothing all afternoon.",
+       "thought": "They must think it's bad, and I'll be found out.",
+       "emotion": "Anxious",
+       "intensity": 7,
+       "alternative": "No reply yet doesn't mean a verdict. Managers are often busy. I can ask on Thursday if I still haven't heard.",
+       "after": 4
+      },
+      {
+       "id": "r2",
+       "at": "2026-11-24T09:10:00.000Z",
+       "situation": "Missed the gym for the third day this week.",
+       "thought": "I never follow through. There's no point starting again.",
+       "emotion": "Discouraged",
+       "intensity": 6,
+       "alternative": "I've gone most weeks this year. Three missed days is a pattern to adjust, not proof I can't do it. Tonight I can do a ten-minute walk.",
+       "after": 5
+      }
+     ],
+     "draft": {
+      "situation": "",
+      "thought": "",
+      "emotion": "",
+      "intensity": 5,
+      "alternative": "",
+      "after": 5
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "sub",
+       "count",
+       "new_btn",
+       "list",
+       "empty"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Thought worksheets"
+     },
+     {
+      "id": "sub",
+      "component": "Text",
+      "text": "Write down a hard moment, the thought behind it, and a more balanced way to see it.",
+      "variant": "caption"
+     },
+     {
+      "id": "count",
+      "component": "Stat",
+      "label": "Saved",
+      "value": {
+       "@path": "/view/count"
+      }
+     },
+     {
+      "id": "new_btn",
+      "component": "Button",
+      "variant": "primary",
+      "child": "new_t",
+      "action": {
+       "event": {
+        "name": "new_record"
+       }
+      }
+     },
+     {
+      "id": "new_t",
+      "component": "Text",
+      "text": "New worksheet"
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "view": "row"
+      },
+      "actions": [
+       {
+        "label": "Open",
+        "action": {
+         "event": {
+          "name": "open",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        },
+        "a11y": "Open worksheet"
+       }
+      ]
+     },
+     {
+      "id": "row",
+      "component": "Column",
+      "children": [
+       "r_sit",
+       "r_meta",
+       "r_date"
+      ]
+     },
+     {
+      "id": "r_sit",
+      "component": "Text",
+      "text": "**${situation}**"
+     },
+     {
+      "id": "r_meta",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${emotion} · ${intensity}/10"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "r_date",
+      "component": "Text",
+      "text": {
+       "@call": "formatDate",
+       "args": {
+        "value": {
+         "@path": "at"
+        },
+        "format": "MMM d"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/records"
+          }
+         }
+        },
+        "then": "Nothing saved yet. A worksheet takes about five minutes, and you can stop after any step.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "new",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "n_title",
+       "n_help",
+       "n_sit",
+       "n_thought",
+       "n_emo",
+       "n_int",
+       "n_alt",
+       "n_after",
+       "n_save",
+       "n_cancel"
+      ]
+     },
+     {
+      "id": "n_title",
+      "component": "Text",
+      "text": "## New worksheet"
+     },
+     {
+      "id": "n_help",
+      "component": "Text",
+      "text": "Write the thought as it came, not as you wish it were. Then write what a fair friend would say about it.",
+      "variant": "caption"
+     },
+     {
+      "id": "n_sit",
+      "component": "TextField",
+      "variant": "longText",
+      "label": "1. Situation: what happened?",
+      "placeholder": "Where were you, who was there, what did you do or see?",
+      "value": {
+       "@path": "/draft/situation"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/situation"
+          }
+         }
+        },
+        "message": "Describe the situation"
+       }
+      ]
+     },
+     {
+      "id": "n_thought",
+      "component": "TextField",
+      "variant": "longText",
+      "label": "2. Automatic thought: what went through your mind?",
+      "value": {
+       "@path": "/draft/thought"
+      }
+     },
+     {
+      "id": "n_emo",
+      "component": "TextField",
+      "label": "3. Feeling (one word)",
+      "placeholder": "e.g. anxious, sad, angry",
+      "value": {
+       "@path": "/draft/emotion"
+      }
+     },
+     {
+      "id": "n_int",
+      "component": "Slider",
+      "label": "How strong was the feeling? (0–10)",
+      "min": 0,
+      "max": 10,
+      "steps": 10,
+      "value": {
+       "@path": "/draft/intensity"
+      }
+     },
+     {
+      "id": "n_alt",
+      "component": "TextField",
+      "variant": "longText",
+      "label": "4. Balanced alternative: what is a more fair way to see it?",
+      "placeholder": "What evidence fits, and what would you tell a friend?",
+      "value": {
+       "@path": "/draft/alternative"
+      }
+     },
+     {
+      "id": "n_after",
+      "component": "Slider",
+      "label": "How strong is the feeling now? (0–10)",
+      "min": 0,
+      "max": 10,
+      "steps": 10,
+      "value": {
+       "@path": "/draft/after"
+      }
+     },
+     {
+      "id": "n_save",
+      "component": "Button",
+      "variant": "primary",
+      "child": "n_save_t",
+      "action": {
+       "event": {
+        "name": "save_new"
+       }
+      }
+     },
+     {
+      "id": "n_save_t",
+      "component": "Text",
+      "text": "Save worksheet"
+     },
+     {
+      "id": "n_cancel",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "n_cancel_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "n_cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "view",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "v_title",
+       "h1",
+       "v_sit",
+       "h2",
+       "v_thought",
+       "h3",
+       "v_emo",
+       "h4",
+       "v_alt",
+       "h5",
+       "v_after",
+       "v_edit",
+       "v_del",
+       "v_back"
+      ]
+     },
+     {
+      "id": "v_title",
+      "component": "Text",
+      "text": "## Worksheet"
+     },
+     {
+      "id": "h1",
+      "component": "Text",
+      "text": "### Situation"
+     },
+     {
+      "id": "v_sit",
+      "component": "Text",
+      "text": {
+       "@path": "/draft/situation"
+      }
+     },
+     {
+      "id": "h2",
+      "component": "Text",
+      "text": "### Automatic thought"
+     },
+     {
+      "id": "v_thought",
+      "component": "Text",
+      "text": {
+       "@path": "/draft/thought"
+      }
+     },
+     {
+      "id": "h3",
+      "component": "Text",
+      "text": "### Feeling"
+     },
+     {
+      "id": "v_emo",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/draft/emotion} · ${/draft/intensity}/10"
+       }
+      }
+     },
+     {
+      "id": "h4",
+      "component": "Text",
+      "text": "### Balanced alternative"
+     },
+     {
+      "id": "v_alt",
+      "component": "Text",
+      "text": {
+       "@path": "/draft/alternative"
+      }
+     },
+     {
+      "id": "h5",
+      "component": "Text",
+      "text": "### Feeling now"
+     },
+     {
+      "id": "v_after",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/draft/after}/10"
+       }
+      }
+     },
+     {
+      "id": "v_edit",
+      "component": "Button",
+      "variant": "primary",
+      "child": "v_edit_t",
+      "action": {
+       "event": {
+        "name": "edit"
+       }
+      }
+     },
+     {
+      "id": "v_edit_t",
+      "component": "Text",
+      "text": "Edit"
+     },
+     {
+      "id": "v_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "v_del_t",
+      "action": {
+       "event": {
+        "name": "delete",
+        "context": {
+         "id": {
+          "@path": "/draft/id"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "v_del_t",
+      "component": "Text",
+      "text": "Delete"
+     },
+     {
+      "id": "v_back",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "v_back_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "v_back_t",
+      "component": "Text",
+      "text": "Back"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "e_title",
+       "e_help",
+       "e_sit",
+       "e_thought",
+       "e_emo",
+       "e_int",
+       "e_alt",
+       "e_after",
+       "e_save",
+       "e_cancel"
+      ]
+     },
+     {
+      "id": "e_title",
+      "component": "Text",
+      "text": "## Edit worksheet"
+     },
+     {
+      "id": "e_help",
+      "component": "Text",
+      "text": "Change anything you want to refine. Nothing is lost if you leave without saving.",
+      "variant": "caption"
+     },
+     {
+      "id": "e_sit",
+      "component": "TextField",
+      "variant": "longText",
+      "label": "Situation",
+      "value": {
+       "@path": "/draft/situation"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/situation"
+          }
+         }
+        },
+        "message": "Describe the situation"
+       }
+      ]
+     },
+     {
+      "id": "e_thought",
+      "component": "TextField",
+      "variant": "longText",
+      "label": "Automatic thought",
+      "value": {
+       "@path": "/draft/thought"
+      }
+     },
+     {
+      "id": "e_emo",
+      "component": "TextField",
+      "label": "Feeling (one word)",
+      "value": {
+       "@path": "/draft/emotion"
+      }
+     },
+     {
+      "id": "e_int",
+      "component": "Slider",
+      "label": "How strong was the feeling? (0–10)",
+      "min": 0,
+      "max": 10,
+      "steps": 10,
+      "value": {
+       "@path": "/draft/intensity"
+      }
+     },
+     {
+      "id": "e_alt",
+      "component": "TextField",
+      "variant": "longText",
+      "label": "Balanced alternative",
+      "value": {
+       "@path": "/draft/alternative"
+      }
+     },
+     {
+      "id": "e_after",
+      "component": "Slider",
+      "label": "How strong is the feeling now? (0–10)",
+      "min": 0,
+      "max": 10,
+      "steps": 10,
+      "value": {
+       "@path": "/draft/after"
+      }
+     },
+     {
+      "id": "e_save",
+      "component": "Button",
+      "variant": "primary",
+      "child": "e_save_t",
+      "action": {
+       "event": {
+        "name": "save_edit"
+       }
+      }
+     },
+     {
+      "id": "e_save_t",
+      "component": "Text",
+      "text": "Save changes"
+     },
+     {
+      "id": "e_cancel",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "e_cancel_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "e_cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  }
+ ]
+}

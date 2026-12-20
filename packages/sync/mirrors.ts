@@ -14,7 +14,7 @@ export async function fetchFirst(bases: string[], path: string, check?: (res: Re
   let first: unknown;
   for (const base of bases) {
     try {
-      const res = await fetch(`${base}${path}${fresh ? `?r=${Date.now()}` : ""}`);
+      const res = await fetch(`${base}${path}`, fresh ? { cache: "no-cache" } : undefined); // no-cache: revalidate (a 304 costs nothing), never serve a stale copy from the HTTP cache
       if (!res.ok) throw new Error(`${res.status}`);
       await check?.(res.clone(), base);
       return { res, base };

@@ -1,0 +1,4968 @@
+{
+ "model": "gpt-6-luna",
+ "date": "2026-12-17",
+ "attempts": 1,
+ "judge": "gpt-6-luna",
+ "judgeCalls": 68,
+ "priceNote": "price unknown for gpt-6-luna: assumed $5/$30 per million tokens in/out; judge tokens 31244/8307 not included",
+ "runs": [
+  {
+   "prompt": "t1-plants",
+   "tier": 1,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t1-plants-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 4410,
+   "inTok": 643,
+   "outTok": 297,
+   "usd": 0.0121,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "name",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "watered",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "add",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": true,
+     "reason": "The app is named Plant Care and tracks each plant's name and last-watered date, with screens to add and edit plants.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 1,
+   "pass": true
+  },
+  {
+   "prompt": "t1-plants",
+   "tier": 1,
+   "mode": "freehand",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t1-plants-freehand.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 68748,
+   "inTok": 13811,
+   "outTok": 7711,
+   "usd": 0.3004,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "name",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "watered",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "add",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": true,
+     "reason": "The app is named Plant Watering and provides plant records with name and last-watered date fields, plus screens and actions to add, edit, and track watering.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 1,
+   "pass": true
+  },
+  {
+   "prompt": "t1-reading",
+   "tier": 1,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t1-reading-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 5746,
+   "inTok": 650,
+   "outTok": 291,
+   "usd": 0.012,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "rating",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "status",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "add",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": true,
+     "reason": "The app is named Reading List and tracks books with a status and star rating, with home, add, and edit screens.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 1,
+   "pass": true
+  },
+  {
+   "prompt": "t1-reading",
+   "tier": 1,
+   "mode": "freehand",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t1-reading-freehand.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 63456,
+   "inTok": 13818,
+   "outTok": 6590,
+   "usd": 0.2668,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "fail",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "rating",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "status",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "add",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The app is a generic entries list with only a name field. It does not distinguish books to read from books finished or provide a star rating.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.4,
+   "pass": false
+  },
+  {
+   "prompt": "t1-runs",
+   "tier": 1,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t1-runs-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 4264,
+   "inTok": 643,
+   "outTok": 343,
+   "usd": 0.0135,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "dist",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "time",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "feel",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "total",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": true,
+     "reason": "The app is named Run Log and provides fields for distance, time, and how the run felt, with screens to add and manage runs.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 1,
+   "pass": true
+  },
+  {
+   "prompt": "t1-runs",
+   "tier": 1,
+   "mode": "freehand",
+   "ok": false,
+   "error": "Could not build a valid app — try describing it differently. | Expected ',' or ']' after array element in JSON at position 11561 (line 463 column 17)",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 50909,
+   "inTok": 13811,
+   "outTok": 5310,
+   "usd": 0.2284,
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "dist",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "time",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "feel",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "total",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    }
+   ],
+   "coverage": 0,
+   "pass": false
+  },
+  {
+   "prompt": "t1-birthdays",
+   "tier": 1,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t1-birthdays-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 5982,
+   "inTok": 646,
+   "outTok": 408,
+   "usd": 0.0155,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "date",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "soon",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": true,
+     "reason": "The app is named Birthday Reminders and includes birthday records with name, date, and relationship, plus a home list with countdown-related stats and screens to add and edit birthdays.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 1,
+   "pass": true
+  },
+  {
+   "prompt": "t1-birthdays",
+   "tier": 1,
+   "mode": "freehand",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t1-birthdays-freehand.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 52490,
+   "inTok": 13814,
+   "outTok": 5668,
+   "usd": 0.2391,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "fail",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "date",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "soon",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The app supports names and photos, but has no birthday/date field and no display or calculation of days until the next birthday.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.25,
+   "pass": false
+  },
+  {
+   "prompt": "t1-packing",
+   "tier": 1,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t1-packing-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 3600,
+   "inTok": 644,
+   "outTok": 263,
+   "usd": 0.0111,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "done",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "reset",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The app has a sensible packing-list name, item and packed fields, and screens for adding and editing items. It supports ticking items off, but has no action to reset the checklist, and no sample rows are shown.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.5,
+   "pass": false
+  },
+  {
+   "prompt": "t1-packing",
+   "tier": 1,
+   "mode": "freehand",
+   "ok": false,
+   "error": "A plain checklist is a better fit: you can tick items off and reset them without the extra setup of an app.",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 3581,
+   "inTok": 13812,
+   "outTok": 280,
+   "usd": 0.0775,
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "done",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "reset",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    }
+   ],
+   "coverage": 0,
+   "pass": false
+  },
+  {
+   "prompt": "t1-water",
+   "tier": 1,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t1-water-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 4124,
+   "inTok": 644,
+   "outTok": 380,
+   "usd": 0.0146,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "count",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "goal",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": true,
+     "reason": "The app is named Water Goal and tracks daily dates, glasses consumed, and a daily goal, with screens to add and edit daily entries and a home screen for tracking progress.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.67,
+   "pass": false
+  },
+  {
+   "prompt": "t1-water",
+   "tier": 1,
+   "mode": "freehand",
+   "ok": false,
+   "error": "A simple daily counter with a goal is a better fit than a full app. Use a counter that resets each day and shows your progress toward the goal.",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 4300,
+   "inTok": 13812,
+   "outTok": 344,
+   "usd": 0.0794,
+   "verdicts": [
+    {
+     "id": "count",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "goal",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    }
+   ],
+   "coverage": 0,
+   "pass": false
+  },
+  {
+   "prompt": "t2-clients-jobs",
+   "tier": 2,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t2-clients-jobs-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 6288,
+   "inTok": 658,
+   "outTok": 580,
+   "usd": 0.0207,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "rel",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "block",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "req",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": true,
+     "reason": "The app is named Client Jobs and tracks jobs with a client field, status, due date, and notes. It provides screens to add, edit, and list jobs, with guidance to use the same client name for every job.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.2,
+   "pass": false
+  },
+  {
+   "prompt": "t2-clients-jobs",
+   "tier": 2,
+   "mode": "freehand",
+   "ok": false,
+   "error": "I can build this with clients and jobs linked to exactly one client, and prevent deleting a client while any jobs belong to them. To choose useful fields, please give one real example of a client and a job you do for them.",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 4666,
+   "inTok": 13826,
+   "outTok": 274,
+   "usd": 0.0774,
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "rel",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "block",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "req",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    }
+   ],
+   "coverage": 0,
+   "pass": false
+  },
+  {
+   "prompt": "t2-library",
+   "tier": 2,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t2-library-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 6632,
+   "inTok": 662,
+   "outTok": 512,
+   "usd": 0.0187,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "rel",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "uniq",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "isbn",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": true,
+     "reason": "The app is named Book Lending and has book title, ISBN, and borrower fields, plus screens to add and edit books and a list view for tracking them. No sample rows are specified, but the app otherwise plainly matches the request.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.2,
+   "pass": false
+  },
+  {
+   "prompt": "t2-library",
+   "tier": 2,
+   "mode": "freehand",
+   "ok": false,
+   "error": "Could not build a valid app — try describing it differently. | Expected ',' or ']' after array element in JSON at position 1707 (line 1 column 1708)",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 76340,
+   "inTok": 13830,
+   "outTok": 7597,
+   "usd": 0.2971,
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "rel",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "uniq",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "isbn",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    }
+   ],
+   "coverage": 0,
+   "pass": false
+  },
+  {
+   "prompt": "t2-stock",
+   "tier": 2,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t2-stock-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 3754,
+   "inTok": 660,
+   "outTok": 299,
+   "usd": 0.0123,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "sku",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "uniq",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "low",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "qty",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The app has product, SKU, quantity, and reorder-level fields, but it does not show any low-stock warning or alert, which is a key part of the request.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.5,
+   "pass": false
+  },
+  {
+   "prompt": "t2-stock",
+   "tier": 2,
+   "mode": "freehand",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t2-stock-freehand.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 55413,
+   "inTok": 13828,
+   "outTok": 6014,
+   "usd": 0.2496,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "fail",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "sku",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "uniq",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "low",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "qty",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "Although named Shop Stock, the app only provides name and code fields; it has no quantity, reorder level, or low-stock warning.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.17,
+   "pass": false
+  },
+  {
+   "prompt": "t2-recipes",
+   "tier": 2,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t2-recipes-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 4883,
+   "inTok": 650,
+   "outTok": 398,
+   "usd": 0.0152,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "rel",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "cascade",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": true,
+     "reason": "The app is a recipe box with recipe name, ingredients, and instructions, plus screens for adding, editing, and viewing recipes. Ingredients are stored on each recipe, consistent with belonging to one recipe.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.25,
+   "pass": false
+  },
+  {
+   "prompt": "t2-recipes",
+   "tier": 2,
+   "mode": "freehand",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t2-recipes-freehand.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 63604,
+   "inTok": 13818,
+   "outTok": 6696,
+   "usd": 0.27,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "n/a",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "rel",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "cascade",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The app has a sensible name, recipe and ingredient fields, and relevant screens, but no sample rows are provided.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.25,
+   "pass": false
+  },
+  {
+   "prompt": "t2-gradebook",
+   "tier": 2,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t2-gradebook-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 8472,
+   "inTok": 656,
+   "outTok": 436,
+   "usd": 0.0164,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "rel",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "range",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "avg",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": true,
+     "reason": "The app is clearly a gradebook, with student, assignment, and score fields, screens for recording and editing grades, and a computed average. The home screen also describes scores as ranging from 0 to 100.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.4,
+   "pass": false
+  },
+  {
+   "prompt": "t2-gradebook",
+   "tier": 2,
+   "mode": "freehand",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t2-gradebook-freehand.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 83503,
+   "inTok": 13824,
+   "outTok": 8831,
+   "usd": 0.3341,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "fail",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "rel",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "range",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "avg",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The app is a generic entry list with name, photo, and code fields. It has no students, assignments, scores, score validation from 0 to 100, or per-student averages.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.2,
+   "pass": false
+  },
+  {
+   "prompt": "t2-vehicles",
+   "tier": 2,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t2-vehicles-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 5593,
+   "inTok": 655,
+   "outTok": 515,
+   "usd": 0.0187,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "rel",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "check",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "cost",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The app has suitable service, car, date, cost, and mileage fields, but no validation or other mechanism is shown to prevent a car’s mileage from decreasing.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.2,
+   "pass": false
+  },
+  {
+   "prompt": "t2-vehicles",
+   "tier": 2,
+   "mode": "freehand",
+   "ok": false,
+   "error": "Could not build a valid app — try describing it differently. | Expected double-quoted property name in JSON at position 32529 (line 995 column 11)",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 109919,
+   "inTok": 13823,
+   "outTok": 10850,
+   "usd": 0.3946,
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "rel",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "check",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "cost",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    }
+   ],
+   "coverage": 0,
+   "pass": false
+  },
+  {
+   "prompt": "t3-pipeline",
+   "tier": 3,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t3-pipeline-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 5238,
+   "inTok": 671,
+   "outTok": 372,
+   "usd": 0.0145,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "states",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "need",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "remind",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "advance",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": true,
+     "reason": "The app is named Job Pipeline and includes jobs with name, status, and date fields, plus screens for listing, adding, and editing jobs. The UI also says to set a date before moving a job to Booked.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.67,
+   "pass": false
+  },
+  {
+   "prompt": "t3-pipeline",
+   "tier": 3,
+   "mode": "freehand",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t3-pipeline-freehand.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 77618,
+   "inTok": 13839,
+   "outTok": 7926,
+   "usd": 0.307,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "fail",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "states",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "need",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "remind",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "advance",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The app is a generic entry list with only a name field. It has no quote/booked/done/paid stages, job date, ordered transitions, or day-before reminder.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.33,
+   "pass": false
+  },
+  {
+   "prompt": "t3-meds",
+   "tier": 3,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t3-meds-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 6067,
+   "inTok": 655,
+   "outTok": 447,
+   "usd": 0.0167,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "notify",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "sched",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "taken",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The name, medicine/time/reminder/taken fields, and add/edit screens fit the request, but no sample dose rows are provided.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.2,
+   "pass": false
+  },
+  {
+   "prompt": "t3-meds",
+   "tier": 3,
+   "mode": "freehand",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t3-meds-freehand.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 120119,
+   "inTok": 13823,
+   "outTok": 10870,
+   "usd": 0.3952,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "fail",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "notify",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "sched",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "taken",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The app is a generic entry list with only a name, photo, and code. It has no fields for medication times or daily reminders, and no way to mark a dose as taken.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.2,
+   "pass": false
+  },
+  {
+   "prompt": "t3-bugs",
+   "tier": 3,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t3-bugs-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 5337,
+   "inTok": 658,
+   "outTok": 347,
+   "usd": 0.0137,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "states",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "count",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "closed",
+     "met": false,
+     "reason": "The app says to verify a bug before closing, but provides no enforced transition rule or move validation.",
+     "by": "judge"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The name and screens fit a bug tracker, but the state choices are not specified and no sample rows are shown.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.4,
+   "pass": false
+  },
+  {
+   "prompt": "t3-bugs",
+   "tier": 3,
+   "mode": "freehand",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t3-bugs-freehand.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 72404,
+   "inTok": 13826,
+   "outTok": 7037,
+   "usd": 0.2802,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "states",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "count",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "closed",
+     "met": false,
+     "reason": "The app has an advance_bug action and a verified state, but no move rules are specified to prevent closing a bug before verification.",
+     "by": "judge"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The name, bug fields, state counts, and screens fit the request, but no sample bug rows are shown.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.4,
+   "pass": false
+  },
+  {
+   "prompt": "t3-orders",
+   "tier": 3,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t3-orders-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 6060,
+   "inTok": 657,
+   "outTok": 381,
+   "usd": 0.0147,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "states",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "notify",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "age",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The app has a sensible name, order fields, and add/edit/list screens, but no sample rows are provided. The available details also don’t establish the requested statuses or a two-day notification.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.6,
+   "pass": false
+  },
+  {
+   "prompt": "t3-orders",
+   "tier": 3,
+   "mode": "freehand",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t3-orders-freehand.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 79113,
+   "inTok": 13825,
+   "outTok": 7435,
+   "usd": 0.2922,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "fail",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "states",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "notify",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "age",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The app only tracks generic entries with a Name field. It has no order statuses (new, packed, shipped, delivered), order-specific fields, or indication of sample orders.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.4,
+   "pass": false
+  },
+  {
+   "prompt": "t3-invoices",
+   "tier": 3,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t3-invoices-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 9912,
+   "inTok": 656,
+   "outTok": 429,
+   "usd": 0.0162,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "states",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "sched",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "owed",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "money",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The name, invoice fields, and add/edit screens fit the request, but there are no sample invoice rows. The Monday reminder appears only as incomplete display text, with no configured recurring reminder for unpaid invoices.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.33,
+   "pass": false
+  },
+  {
+   "prompt": "t3-invoices",
+   "tier": 3,
+   "mode": "freehand",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t3-invoices-freehand.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 66982,
+   "inTok": 13824,
+   "outTok": 6547,
+   "usd": 0.2655,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "fail",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "states",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "sched",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "owed",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "money",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The app is a generic entries list with a name field, not an invoice tracker. It has no invoice statuses, due amounts, or Monday reminders.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.17,
+   "pass": false
+  },
+  {
+   "prompt": "t3-weekly",
+   "tier": 3,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t3-weekly-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 6435,
+   "inTok": 659,
+   "outTok": 251,
+   "usd": 0.0108,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "sched",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "notify",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "done",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The name, step/done fields, and screens fit a Sunday review routine, but no sample rows are provided.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.4,
+   "pass": false
+  },
+  {
+   "prompt": "t3-weekly",
+   "tier": 3,
+   "mode": "freehand",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t3-weekly-freehand.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 35368,
+   "inTok": 13827,
+   "outTok": 3785,
+   "usd": 0.1827,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "fail",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "sched",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "notify",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "done",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The name fits, but the app only manages generic entries. It has no tick-off/completion control, Monday reset, Sunday-evening reminder, or sample review steps.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.2,
+   "pass": false
+  },
+  {
+   "prompt": "t4-story",
+   "tier": 4,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t4-story-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 7147,
+   "inTok": 659,
+   "outTok": 603,
+   "usd": 0.0214,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "session",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "scenes",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "hist",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The name, fields, and screens suit a branching story, but no sample rows are provided.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.4,
+   "pass": false
+  },
+  {
+   "prompt": "t4-story",
+   "tier": 4,
+   "mode": "freehand",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t4-story-freehand.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 87574,
+   "inTok": 13827,
+   "outTok": 7393,
+   "usd": 0.2909,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "fail",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "session",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "scenes",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "hist",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The app is only a generic entry list with add/edit/delete actions. It has no two-player turn-taking, branching choices that affect later scenes, or history of earlier steps.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.4,
+   "pass": false
+  },
+  {
+   "prompt": "t4-grocery",
+   "tier": 4,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t4-grocery-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 7063,
+   "inTok": 657,
+   "outTok": 336,
+   "usd": 0.0134,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "share",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "cam",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "notify",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": true,
+     "reason": "The app is named Family Groceries and provides a shared grocery checklist with item name, quantity, barcode, and bought fields, plus screens to add, edit, and manage items.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.8,
+   "pass": true
+  },
+  {
+   "prompt": "t4-grocery",
+   "tier": 4,
+   "mode": "freehand",
+   "ok": false,
+   "error": "I can build the grocery list, barcode capture, and a nearby-shop check. Two limits affect the request: this app format can’t provide live family sync by itself, and it can’t continuously monitor your location in the background.",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 40083,
+   "inTok": 13825,
+   "outTok": 2644,
+   "usd": 0.1484,
+   "verdicts": [
+    {
+     "id": "share",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "cam",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "notify",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    }
+   ],
+   "coverage": 0,
+   "pass": false
+  },
+  {
+   "prompt": "t4-caption",
+   "tier": 4,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t4-caption-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 5140,
+   "inTok": 663,
+   "outTok": 424,
+   "usd": 0.016,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "session",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "phases",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "score",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The app tracks picture prompts, winning captions, and scores, but it does not support the requested party game flow: player participation, each player's caption, voting, or per-round voting-based scoring. It also lacks evidence of sample rows or features for 4–8 players on their own phones.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.4,
+   "pass": false
+  },
+  {
+   "prompt": "t4-caption",
+   "tier": 4,
+   "mode": "freehand",
+   "ok": false,
+   "error": "Live rooms shared across 4–8 phones need a multiplayer service, which this app environment doesn’t provide by itself. I can build a one-phone pass-and-play version, or build for separate phones if you can name a room service or backend to connect.",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 7463,
+   "inTok": 13869,
+   "outTok": 552,
+   "usd": 0.0859,
+   "verdicts": [
+    {
+     "id": "session",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "phases",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "score",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    }
+   ],
+   "coverage": 0,
+   "pass": false
+  },
+  {
+   "prompt": "t4-split",
+   "tier": 4,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t4-split-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 9114,
+   "inTok": 656,
+   "outTok": 544,
+   "usd": 0.0196,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "share",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "owes",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "money",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The app has a sensible name and basic expense fields and screens, but it does not show who owes whom or provide a monthly settle-up, and no sample rows are specified.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.6,
+   "pass": false
+  },
+  {
+   "prompt": "t4-split",
+   "tier": 4,
+   "mode": "freehand",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t4-split-freehand.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 211162,
+   "inTok": 13824,
+   "outTok": 19777,
+   "usd": 0.6624,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "fail",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "share",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "owes",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "money",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "It is a generic entry list with only a Name field. It does not represent who paid, who owes whom, or monthly settle-up, so it does not plainly match the roommate-expense request.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.4,
+   "pass": false
+  },
+  {
+   "prompt": "t4-trip",
+   "tier": 4,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t4-trip-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 4529,
+   "inTok": 656,
+   "outTok": 318,
+   "usd": 0.0128,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "share",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "cal",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "map",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "count",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The name, stop fields, and add/edit screens fit the request, but no sample stop rows are provided.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.5,
+   "pass": false
+  },
+  {
+   "prompt": "t4-trip",
+   "tier": 4,
+   "mode": "freehand",
+   "ok": false,
+   "error": "Could not build a valid app — try describing it differently. | Unexpected non-whitespace character after JSON at position 3044 (line 1 column 3045)",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 62702,
+   "inTok": 13824,
+   "outTok": 5798,
+   "usd": 0.2431,
+   "verdicts": [
+    {
+     "id": "share",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "cal",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "map",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "count",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    }
+   ],
+   "coverage": 0,
+   "pass": false
+  },
+  {
+   "prompt": "t4-swaps",
+   "tier": 4,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t4-swaps-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 7782,
+   "inTok": 655,
+   "outTok": 548,
+   "usd": 0.0197,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "states",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "contacts",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "It has a suitable name and shift fields, but no explicit swap-request or manager-approval workflow, no call/text action, and no sample rows are shown.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.2,
+   "pass": false
+  },
+  {
+   "prompt": "t4-swaps",
+   "tier": 4,
+   "mode": "freehand",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t4-swaps-freehand.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 96475,
+   "inTok": 13823,
+   "outTok": 11251,
+   "usd": 0.4066,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "fail",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "states",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "contacts",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "It supports basic people entries with names and photos plus call/text actions, but has no shift scheduling, swap requests, or manager approval workflow.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.4,
+   "pass": false
+  },
+  {
+   "prompt": "t4-hunt-pair",
+   "tier": 4,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t4-hunt-pair-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 5941,
+   "inTok": 671,
+   "outTok": 444,
+   "usd": 0.0167,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "session",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "lock",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "cam",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "by",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The app has sensible clue fields and screens for codes, prerequisites, and a finder, but it does not provide an actual QR-scanning feature or clearly count finds separately for each person. No sample rows are specified.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.5,
+   "pass": false
+  },
+  {
+   "prompt": "t4-hunt-pair",
+   "tier": 4,
+   "mode": "freehand",
+   "ok": false,
+   "error": "The key choice is whether clue progress is shared or separate for each person. I can set up editable sample clues and let either person enter a code or scan its QR.",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 6085,
+   "inTok": 13839,
+   "outTok": 491,
+   "usd": 0.0839,
+   "verdicts": [
+    {
+     "id": "session",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "lock",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "cam",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "by",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    }
+   ],
+   "coverage": 0,
+   "pass": false
+  },
+  {
+   "prompt": "t4-mystery",
+   "tier": 4,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t4-mystery-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 5514,
+   "inTok": 661,
+   "outTok": 419,
+   "usd": 0.0159,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "session",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "keys",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "reset",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The name and scene/choice/clue fields fit the theme, but there are no sample rows, and the screens shown do not provide turn-taking, clue-triggered unlocks, or a story-restart flow.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.6,
+   "pass": false
+  },
+  {
+   "prompt": "t4-mystery",
+   "tier": 4,
+   "mode": "freehand",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t4-mystery-freehand.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 85405,
+   "inTok": 13829,
+   "outTok": 8209,
+   "usd": 0.3154,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "fail",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "session",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "keys",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "reset",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The app is a generic entry list with add/edit/delete and sharing. It has no murder-mystery story, choice-driven clues, flags to unlock later scenes, or restartable experience.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.4,
+   "pass": false
+  },
+  {
+   "prompt": "t5-quest",
+   "tier": 5,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t5-quest-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 7072,
+   "inTok": 668,
+   "outTok": 521,
+   "usd": 0.019,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "session",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "qr",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "lock",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "share",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "by",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The name, clue fields, and screens fit a neighborhood treasure hunt, but the app specification includes no sample clue rows.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.43,
+   "pass": false
+  },
+  {
+   "prompt": "t5-quest",
+   "tier": 5,
+   "mode": "freehand",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t5-quest-freehand.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 114753,
+   "inTok": 13836,
+   "outTok": 11718,
+   "usd": 0.4207,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "fail",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "session",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "qr",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "lock",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "share",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "by",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The app is a generic shared entry list. It has no clue scanning or code entry, clue locks, shared points, or record of who found each clue.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.43,
+   "pass": false
+  },
+  {
+   "prompt": "t5-crm",
+   "tier": 5,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t5-crm-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 8133,
+   "inTok": 665,
+   "outTok": 494,
+   "usd": 0.0181,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "rel",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "states",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "money",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "notify",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "dash",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "It has a sensible job-tracking name and basic job/client/amount/stage/follow-up fields, but no sample rows are shown. It also lacks explicit invoice records or money totals by invoice/payment, a quote-to-paid workflow, and a dashboard clearly showing what is owed.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.38,
+   "pass": false
+  },
+  {
+   "prompt": "t5-crm",
+   "tier": 5,
+   "mode": "freehand",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t5-crm-freehand.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 119373,
+   "inTok": 13833,
+   "outTok": 13247,
+   "usd": 0.4666,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "fail",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "rel",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "states",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "money",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "notify",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "dash",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "This is a generic contact-entry app with only a Name field and an entries list. It has no clients/jobs distinction, quote-to-paid workflow, invoices or money totals, follow-up reminders, or dashboard showing amounts owed.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.25,
+   "pass": false
+  },
+  {
+   "prompt": "t5-chores",
+   "tier": 5,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t5-chores-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 7026,
+   "inTok": 674,
+   "outTok": 492,
+   "usd": 0.0181,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "rotate",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fair",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "swap",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "rule",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The name, chore fields, and screens are sensible for the request, but no sample chore rows are shown.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.29,
+   "pass": false
+  },
+  {
+   "prompt": "t5-chores",
+   "tier": 5,
+   "mode": "freehand",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t5-chores-freehand.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 158593,
+   "inTok": 13842,
+   "outTok": 14695,
+   "usd": 0.5101,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "fail",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "rotate",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fair",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "swap",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "rule",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The app is a generic entry list with a name field; it has no chores, effort points, housemates, assignment, swap requests, weekly rotation, or fairness meter.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.29,
+   "pass": false
+  },
+  {
+   "prompt": "t5-wedding",
+   "tier": 5,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t5-wedding-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 4433,
+   "inTok": 664,
+   "outTok": 329,
+   "usd": 0.0132,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "rel",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "money",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "notify",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "count",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The app only manages tasks, due dates, and reminders. It has no guest RSVP tracking, budget categories or totals, seating list, or countdown.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.29,
+   "pass": false
+  },
+  {
+   "prompt": "t5-wedding",
+   "tier": 5,
+   "mode": "freehand",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t5-wedding-freehand.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 98184,
+   "inTok": 13832,
+   "outTok": 11425,
+   "usd": 0.4119,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "fail",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "rel",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "money",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "notify",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "count",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "It is named Wedding Planner, but only provides generic entries with a name field. It lacks guest RSVP, budget categories and totals, dated tasks and reminders, seating, and a countdown.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.14,
+   "pass": false
+  },
+  {
+   "prompt": "t5-escape",
+   "tier": 5,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t5-escape-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 7799,
+   "inTok": 662,
+   "outTok": 464,
+   "usd": 0.0172,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "session",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "keys",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "share",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "reset",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The name and puzzle, room, story, points, solved, and sharing features fit the theme, but there is no explicit key or choice mechanic, team-session view, or teacher reset view. No sample rows are shown.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.67,
+   "pass": false
+  },
+  {
+   "prompt": "t5-escape",
+   "tier": 5,
+   "mode": "freehand",
+   "ok": false,
+   "error": "Could not build a valid app — try describing it differently. | Expected double-quoted property name in JSON at position 10727 (line 1 column 10728)",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 83575,
+   "inTok": 13830,
+   "outTok": 7525,
+   "usd": 0.2949,
+   "verdicts": [
+    {
+     "id": "session",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "keys",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "share",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "reset",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    }
+   ],
+   "coverage": 0,
+   "pass": false
+  },
+  {
+   "prompt": "t5-shop",
+   "tier": 5,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t5-shop-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 5490,
+   "inTok": 661,
+   "outTok": 414,
+   "usd": 0.0157,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "rel",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "states",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "money",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "chart",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "notify",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "It tracks orders, statuses, and totals with a chart, but has no products, stock or SKU, customer records, low-stock alerts, or invoices. It does not plainly match the requested small-shop back office.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.38,
+   "pass": false
+  },
+  {
+   "prompt": "t5-shop",
+   "tier": 5,
+   "mode": "freehand",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t5-shop-freehand.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 106055,
+   "inTok": 13829,
+   "outTok": 12202,
+   "usd": 0.4352,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "fail",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "lists",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "rel",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "states",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "money",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "chart",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "notify",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "This is a generic entry list with a name field and location actions. It has no products, stock or SKU, customers, orders or order states, low-stock alerts, invoices or money, or sales chart.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.13,
+   "pass": false
+  },
+  {
+   "prompt": "t5-training",
+   "tier": 5,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t5-training-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 9125,
+   "inTok": 675,
+   "outTok": 557,
+   "usd": 0.0201,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "session",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "keys",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "hist",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "branch",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "share",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The name and decision/teammate/choice/score fields fit part of the request, but the app does not show sample rows or implement branching scenarios, path history, or a branch-from-here action. It tracks decisions as entries rather than providing the requested branching training experience.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.43,
+   "pass": false
+  },
+  {
+   "prompt": "t5-training",
+   "tier": 5,
+   "mode": "freehand",
+   "ok": false,
+   "error": "The key choice is how the four phones share a training run: independent runs keep each person’s path and score on their own phone, while a shared live run needs a team-sync service. Which do you want?",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 11310,
+   "inTok": 13843,
+   "outTok": 813,
+   "usd": 0.0936,
+   "verdicts": [
+    {
+     "id": "session",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "keys",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "hist",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "branch",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "share",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    }
+   ],
+   "coverage": 0,
+   "pass": false
+  },
+  {
+   "prompt": "t5-league",
+   "tier": 5,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t5-league-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 9786,
+   "inTok": 668,
+   "outTok": 692,
+   "usd": 0.0241,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "session",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "phases",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "score",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "hist",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The name and round-related fields are sensible, but the app does not define six players, a five-round structure, a secret-answer-then-reveal flow, a running player standings table, or a way to replay a round. No sample rows are provided.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.67,
+   "pass": false
+  },
+  {
+   "prompt": "t5-league",
+   "tier": 5,
+   "mode": "freehand",
+   "ok": false,
+   "error": "I can build the five-round league with sealed answers, reveal, a running table, and round replay. Two details change how it should work:",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 6830,
+   "inTok": 13836,
+   "outTok": 516,
+   "usd": 0.0847,
+   "verdicts": [
+    {
+     "id": "session",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "phases",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "score",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "hist",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    }
+   ],
+   "coverage": 0,
+   "pass": false
+  },
+  {
+   "prompt": "t6-lamp",
+   "tier": 6,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t6-lamp-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 5671,
+   "inTok": 658,
+   "outTok": 330,
+   "usd": 0.0132,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "scene",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "shade",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "It has a sensible name and controls for shade colour and viewing angle, but the listed screens show forms, lists, stats, and a chart—not an actual 3D lamp viewer or a lamp made of simple shapes. Drag-to-turn text alone does not establish a working 3D control.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.33,
+   "pass": false
+  },
+  {
+   "prompt": "t6-lamp",
+   "tier": 6,
+   "mode": "freehand",
+   "ok": false,
+   "error": "Could not build a valid app — try describing it differently. | utopia.about.reasons must map a name to its reason",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 22837,
+   "inTok": 13866,
+   "outTok": 2162,
+   "usd": 0.1342,
+   "verdicts": [
+    {
+     "id": "scene",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "shade",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    }
+   ],
+   "coverage": 0,
+   "pass": false
+  },
+  {
+   "prompt": "t6-solar",
+   "tier": 6,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t6-solar-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 3427,
+   "inTok": 648,
+   "outTok": 258,
+   "usd": 0.011,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "scene",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "tap",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "sun",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The name and planet-focused content fit the request, and the app includes list and editing controls. However, there is no explicit interaction for tapping a planet to open or reveal its fact; the listed controls only identify editing, and the screen layout is otherwise generic.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.25,
+   "pass": false
+  },
+  {
+   "prompt": "t6-solar",
+   "tier": 6,
+   "mode": "freehand",
+   "ok": false,
+   "error": "Could not build a valid app — try describing it differently. | utopia.about.reasons must map a name to its reason",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 51295,
+   "inTok": 13856,
+   "outTok": 5477,
+   "usd": 0.2336,
+   "verdicts": [
+    {
+     "id": "scene",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "tap",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "sun",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    }
+   ],
+   "coverage": 0,
+   "pass": false
+  },
+  {
+   "prompt": "t6-physics",
+   "tier": 6,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t6-physics-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 7227,
+   "inTok": 654,
+   "outTok": 526,
+   "usd": 0.0191,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "game",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "gravity",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "end",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "Although named Berry Bounce and mentioning three misses, the app is a session tracker with forms, charts, and calendar/reminder controls. It does not implement a playable physics game, bouncing berries, or a basket the player slides with a finger.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0,
+   "pass": false
+  },
+  {
+   "prompt": "t6-physics",
+   "tier": 6,
+   "mode": "freehand",
+   "ok": false,
+   "error": "Could not build a valid app — try describing it differently. | surface home component game: game game: unknown key \"id\"; use seed, world, values, entities, templates, levels, rules, input, sounds, functions. A game is data: there is no code, script or eval",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 39477,
+   "inTok": 13860,
+   "outTok": 4054,
+   "usd": 0.1909,
+   "verdicts": [
+    {
+     "id": "game",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "gravity",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "end",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    }
+   ],
+   "coverage": 0,
+   "pass": false
+  },
+  {
+   "prompt": "t6-tilt",
+   "tier": 6,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t6-tilt-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 5944,
+   "inTok": 653,
+   "outTok": 377,
+   "usd": 0.0146,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "game",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "tilt",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "lose",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The app is a run-tracking log for marble courses, not a playable tilt game. It has no marble movement or phone-tilt controls, goal ring, or hole obstacles; the screens only record and manage run details.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0,
+   "pass": false
+  },
+  {
+   "prompt": "t6-tilt",
+   "tier": 6,
+   "mode": "freehand",
+   "ok": false,
+   "error": "Could not build a valid app — try describing it differently. | utopia.about.reasons must map a name to its reason",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 39387,
+   "inTok": 13859,
+   "outTok": 4073,
+   "usd": 0.1915,
+   "verdicts": [
+    {
+     "id": "game",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "tilt",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "lose",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    }
+   ],
+   "coverage": 0,
+   "pass": false
+  },
+  {
+   "prompt": "t6-ar-sofa",
+   "tier": 6,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t6-ar-sofa-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 6342,
+   "inTok": 652,
+   "outTok": 399,
+   "usd": 0.0152,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "ar",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "perm",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "size",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The app has a sensible name and sofa tracking controls, but it does not show a sofa in the user's room or provide a true-scale visualization to check fit.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.25,
+   "pass": false
+  },
+  {
+   "prompt": "t6-ar-sofa",
+   "tier": 6,
+   "mode": "freehand",
+   "ok": false,
+   "error": "Could not build a valid app — try describing it differently. | utopia.about.reasons must map a name to its reason",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 50248,
+   "inTok": 13862,
+   "outTok": 4398,
+   "usd": 0.2013,
+   "verdicts": [
+    {
+     "id": "ar",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "perm",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "size",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    }
+   ],
+   "coverage": 0,
+   "pass": false
+  },
+  {
+   "prompt": "t6-ar-plant",
+   "tier": 6,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t6-ar-plant-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 6074,
+   "inTok": 658,
+   "outTok": 439,
+   "usd": 0.0165,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "ar",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "perm",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "conn",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "model",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The app tracks plant prompts and photos, but it does not generate a 3D model, support a Meshy key, or place a plant on a table in AR. Its controls and screens do not fulfill the core request.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0,
+   "pass": false
+  },
+  {
+   "prompt": "t6-ar-plant",
+   "tier": 6,
+   "mode": "freehand",
+   "ok": false,
+   "error": "I can’t connect Meshy’s generation API from this app: it needs authenticated POST requests, while the available web fetch supports GET only. I can still build a useful alternative.",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 16085,
+   "inTok": 13877,
+   "outTok": 1049,
+   "usd": 0.1009,
+   "verdicts": [
+    {
+     "id": "ar",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "perm",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "conn",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "model",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    }
+   ],
+   "coverage": 0,
+   "pass": false
+  },
+  {
+   "prompt": "t6-bars",
+   "tier": 6,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t6-bars-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 6551,
+   "inTok": 651,
+   "outTok": 389,
+   "usd": 0.0149,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "plot",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "lists",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The app is for tracking expenses and includes editable expense entries and a chart, but the spec does not establish that the chart is 3D or that it shows monthly spending grouped by category.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.33,
+   "pass": false
+  },
+  {
+   "prompt": "t6-bars",
+   "tier": 6,
+   "mode": "freehand",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t6-bars-freehand.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 46865,
+   "inTok": 13869,
+   "outTok": 5608,
+   "usd": 0.2376,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "n/a",
+    "run": "n/a",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "plot",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "lists",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": true,
+     "reason": "The app directly matches the request: it shows a 3D plot of monthly expense totals grouped by category and provides controls to add, edit, and delete expenses. “Spend in 3D” is a sensible name; the specified screens and controls support the requested workflow.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 1,
+   "pass": true
+  },
+  {
+   "prompt": "t6-vr",
+   "tier": 6,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t6-vr-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 5767,
+   "inTok": 648,
+   "outTok": 495,
+   "usd": 0.0181,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "scene",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "vr",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The app logs and summarizes visits to a room, but it does not provide a room to look around in or any VR headset/Cardboard viewing experience.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0,
+   "pass": false
+  },
+  {
+   "prompt": "t6-vr",
+   "tier": 6,
+   "mode": "freehand",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t6-vr-freehand.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 51011,
+   "inTok": 13856,
+   "outTok": 5535,
+   "usd": 0.2353,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "n/a",
+    "edit": "n/a",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "scene",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "vr",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": true,
+     "reason": "The app presents a 3D reading nook with a guide for VR headsets and cardboard viewers, plus controls to inspect and clear details. Its name and quiet-room design fit the request.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 1,
+   "pass": true
+  },
+  {
+   "prompt": "t6-thumbs",
+   "tier": 6,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t6-thumbs-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 5531,
+   "inTok": 653,
+   "outTok": 409,
+   "usd": 0.0155,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "thumb",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "scene",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The app has a model list and add/edit controls, but no thumbnail or image field and no screen or control for tapping a model to view it. It does not fulfill the core shelf-and-view request.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.25,
+   "pass": false
+  },
+  {
+   "prompt": "t6-thumbs",
+   "tier": 6,
+   "mode": "freehand",
+   "ok": false,
+   "error": "Could not build a valid app — try describing it differently. | utopia.about.reasons must map a name to its reason",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 37881,
+   "inTok": 13869,
+   "outTok": 3898,
+   "usd": 0.1863,
+   "verdicts": [
+    {
+     "id": "thumb",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "scene",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "screens",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    }
+   ],
+   "coverage": 0,
+   "pass": false
+  },
+  {
+   "prompt": "t6-hero",
+   "tier": 6,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t6-hero-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 6134,
+   "inTok": 657,
+   "outTok": 545,
+   "usd": 0.0196,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "hero",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "menu",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "order",
+     "met": true,
+     "reason": "found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The app is an order-recording tool, not a bakery page showcasing a turning 3D loaf, menu, and order button. It has order-entry controls and pastry choices, but no visible loaf, menu display, or customer-facing order button.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0.25,
+   "pass": false
+  },
+  {
+   "prompt": "t6-hero",
+   "tier": 6,
+   "mode": "freehand",
+   "ok": false,
+   "error": "Could not build a valid app — try describing it differently. | utopia.about.reasons must map a name to its reason",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 69767,
+   "inTok": 13865,
+   "outTok": 7408,
+   "usd": 0.2916,
+   "verdicts": [
+    {
+     "id": "hero",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "menu",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "order",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    }
+   ],
+   "coverage": 0,
+   "pass": false
+  },
+  {
+   "prompt": "t6-keys",
+   "tier": 6,
+   "mode": "guided",
+   "ok": true,
+   "path": "eval/results/gpt-6-luna/apps/t6-keys-guided.utopia.json",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 5198,
+   "inTok": 650,
+   "outTok": 409,
+   "usd": 0.0155,
+   "stat": {
+    "valid": true,
+    "problems": [],
+    "warnings": 0,
+    "runs": "pass",
+    "add": "pass",
+    "edit": "pass",
+    "run": "pass",
+    "notes": []
+   },
+   "verdicts": [
+    {
+     "id": "game",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "keys",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "land",
+     "met": false,
+     "reason": "not found in the app's structure",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "The name and description match the comet-and-rock premise, but the app is a run log with score, date, chart, and CRUD controls—not a playable keyboard game. There are no controls or mechanics for dodging rocks, and no evidence of a side-on, wide game design.",
+     "by": "judge"
+    }
+   ],
+   "coverage": 0,
+   "pass": false
+  },
+  {
+   "prompt": "t6-keys",
+   "tier": 6,
+   "mode": "freehand",
+   "ok": false,
+   "error": "Could not build a valid app — try describing it differently. | utopia.about.reasons must map a name to its reason",
+   "calls": 1,
+   "repairs": 0,
+   "ms": 32202,
+   "inTok": 13856,
+   "outTok": 3318,
+   "usd": 0.1688,
+   "verdicts": [
+    {
+     "id": "game",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "keys",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "land",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    },
+    {
+     "id": "fit",
+     "met": false,
+     "reason": "no valid app",
+     "by": "structure"
+    }
+   ],
+   "coverage": 0,
+   "pass": false
+  }
+ ]
+}

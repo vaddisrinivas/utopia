@@ -1,0 +1,285 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "budget-buckets",
+  "name": "Budget Buckets",
+  "icon": "bucket",
+  "color": "#3b82c4",
+  "category": "Money",
+  "desc": "Split monthly income into spending buckets.",
+  "item": "bucket",
+  "items": "buckets",
+  "fields": [
+   {
+    "key": "name",
+    "label": "Name",
+    "type": "text"
+   },
+   {
+    "key": "kind",
+    "label": "Kind",
+    "type": "text"
+   },
+   {
+    "key": "planned",
+    "label": "Planned",
+    "type": "number",
+    "unit": "$"
+   },
+   {
+    "key": "spent",
+    "label": "Spent",
+    "type": "number",
+    "unit": "$"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "name": "Rent",
+    "kind": "Needs",
+    "planned": 1200,
+    "spent": 1200
+   },
+   {
+    "id": "s2",
+    "name": "Dining out",
+    "kind": "Wants",
+    "planned": 150,
+    "spent": 96
+   },
+   {
+    "id": "s3",
+    "name": "Emergency fund",
+    "kind": "Savings",
+    "planned": 300,
+    "spent": 300
+   },
+   {
+    "id": "s4",
+    "name": "Hobbies",
+    "kind": "Wants",
+    "planned": 80,
+    "spent": 35
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/buckets"
+     },
+     "by": "kind",
+     "field": "planned"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "name",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/buckets"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "kind": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Bucket is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/buckets",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "kind": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/kind"
+            }
+           }
+          },
+          "planned": {
+           "@path": "/draft/planned"
+          },
+          "spent": {
+           "@path": "/draft/spent"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/buckets",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "kind": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/kind"
+            }
+           }
+          },
+          "planned": {
+           "@path": "/draft/planned"
+          },
+          "spent": {
+           "@path": "/draft/spent"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Bucket saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🪣 Budget Buckets\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "buckets": {
+     "text": "name"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "120e7b35c4c1d9fd"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "name": "",
+    "kind": [
+     "Needs"
+    ],
+    "planned": 0,
+    "spent": 0
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "name"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

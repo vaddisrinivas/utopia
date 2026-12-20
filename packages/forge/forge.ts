@@ -121,7 +121,7 @@ export function forge(s: Spec, kit = false) {
   const input = (f: Field) =>
     f.type === "choice" ? { id: `in_${f.key}`, component: "ChoicePicker", label: f.label, displayStyle: "chips", value: P(`/draft/${f.key}`), options: f.options!.map((o) => ({ label: o, value: o })) }
     : f.type === "bool" ? { id: `in_${f.key}`, component: "CheckBox", label: f.label, value: P(`/draft/${f.key}`) }
-    : f.type === "date" ? { id: `in_${f.key}`, component: "DateTimeInput", label: f.label, enableDate: true, value: P(`/draft/${f.key}`) }
+    : f.type === "date" ? { id: `in_${f.key}`, component: "DateTimeInput", label: f.label, enableDate: true, quick: f === date && future, value: P(`/draft/${f.key}`) }
     : f.type === "number" && f.max !== undefined && f.max - (f.min ?? 0) <= 100 ? { id: `in_${f.key}`, component: "Slider", label: label(f), min: f.min ?? 0, max: f.max, steps: f.max - (f.min ?? 0), value: P(`/draft/${f.key}`) }
     : { id: `in_${f.key}`, component: "TextField", label: label(f), variant: f.type === "number" ? "number" : f.type === "longtext" ? "longText" : "shortText", value: P(`/draft/${f.key}`) };
   const ex = (f: Field) => (f.type === "text" && typeof s.seed[0]?.[f.key] === "string" ? { placeholder: `e.g. ${s.seed[0][f.key]}` } : {});

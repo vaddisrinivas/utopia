@@ -22,7 +22,7 @@ const tracks: Record<string, { title: string; steps: Step[] }> = {
   "workspace-pro": { title: "Workspace Pro tour", steps: [cap("Workspace Pro: board, calendar and money in tabs."), hi("Share calendar"), cap("Share the calendar as a file.")] },
   "workspace-ai": { title: "Workspace Assistant tour", steps: [cap("Workspace Assistant: say what you need."), hi("Do it"), cap("It writes the task for you.")] },
   "workspace-glance": { title: "Workspace Glance tour", steps: [cap("Workspace Glance: open tasks and the next event."), hi("Open tasks"), cap("Also on the home screen and the watch.")] },
-  "workspace-shared": { title: "Workspace Together tour", steps: [cap("Workspace Together: a shared team board."), hi("Invite the team"), cap("Everyone sees the same cards.")] },
+  "workspace-shared": { title: "Workspace Together tour", steps: [cap("Workspace Together: a shared team board."), hi("Invite the team"), cap("Everyone sees the same cards."), hi("Add task"), cap("Anyone can edit a card; only its owner can delete it.")] },
 };
 mkdirSync("apps/demos", { recursive: true });
 for (const [id, t] of Object.entries(tracks)) writeFileSync(`apps/demos/${id}.demo.json`, JSON.stringify({ version: 1, title: t.title, steps: t.steps }, null, 1) + "\n");

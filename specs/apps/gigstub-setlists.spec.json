@@ -1,0 +1,374 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "gigstub-setlists",
+  "name": "Setlist Notes",
+  "icon": "music",
+  "color": "#7b4aa8",
+  "category": "Fun",
+  "desc": "Jot down setlists and standout songs.",
+  "item": "setlist",
+  "items": "setlists",
+  "fields": [
+   {
+    "key": "band",
+    "label": "Band",
+    "type": "text"
+   },
+   {
+    "key": "day",
+    "label": "Day",
+    "type": "date"
+   },
+   {
+    "key": "best",
+    "label": "Best",
+    "type": "text"
+   },
+   {
+    "key": "songs",
+    "label": "Songs",
+    "type": "number"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "band": "The Night Owls",
+    "day": "2026-11-20",
+    "best": "Lantern",
+    "songs": 18
+   },
+   {
+    "id": "s2",
+    "band": "Velvet Static",
+    "day": "2026-11-28",
+    "best": "Glass Hour",
+    "songs": 16
+   },
+   {
+    "id": "s3",
+    "band": "Mira Soto",
+    "day": "2026-12-03",
+    "best": "Salt",
+    "songs": 20
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "day",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/setlists"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   },
+   "/view/trend": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/setlists"
+     },
+     "date": "day",
+     "days": 14
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🎶 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/band"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Artist is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/setlists",
+         "top": true,
+         "item": {
+          "band": {
+           "@path": "/draft/band"
+          },
+          "day": {
+           "@path": "/draft/day"
+          },
+          "best": {
+           "@path": "/draft/best"
+          },
+          "songs": {
+           "@path": "/draft/songs"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/setlists",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "band": {
+           "@path": "/draft/band"
+          },
+          "day": {
+           "@path": "/draft/day"
+          },
+          "best": {
+           "@path": "/draft/best"
+          },
+          "songs": {
+           "@path": "/draft/songs"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/day"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🎶 ${/draft/band}"
+           }
+          },
+          "body": "Setlist Notes reminder",
+          "at": {
+           "@path": "/draft/day"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Setlist saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🎶 Setlist Notes\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "band"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/day",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/band"
+        },
+        "at": {
+         "@path": "/draft/day"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "setlists": {
+     "text": "band",
+     "date": "day"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "312117499d494135"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "band": "",
+    "day": "",
+    "best": "",
+    "songs": 0,
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "day"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

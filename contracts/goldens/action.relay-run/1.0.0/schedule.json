@@ -1,0 +1,1 @@
+{"id":"daily","app":"notes","action":"digest","trigger":{"kind":"schedule","at":"08:00","days":["mon","tue"],"tz":"UTC"},"mode":"single"}

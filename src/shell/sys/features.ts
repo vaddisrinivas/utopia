@@ -3,14 +3,15 @@ import { TASK, backgroundRun } from "../../../packages/runner/background";
 import { GEOFENCE_TASK } from "../../../packages/native/geofence";
 import { library, native, registerPush } from "../../../packages/device/device";
 import { link } from "../../brand";
-import app from "../../../apps/system/features.utopia.json";
 import { ops, provide, system } from "../capabilities";
 
 import { w } from "../strings/localize";
+import { lazyApp } from "./kit";
+const app = lazyApp("features");
 const web = Platform.OS === "web", ios = Platform.OS === "ios";
 /** A row (the package's own table): its label is the device scripts' test id, so keep it; `kind` is tried through native(), else RUN has its check. */
 type Feature = { label: string; icon: string; kind?: string; args?: unknown; note?: string; noteIos?: string };
-const GROUPS = app.messages[0].createSurface.dataModel.groups as { title: string; rows: Feature[] }[];
+const groups = () => (app.get() as unknown as { messages: { createSurface: { dataModel: { groups: unknown } } }[] }).messages[0].createSurface.dataModel.groups as { title: string; rows: Feature[] }[]; // after the app is loaded
 const res: Record<string, string> = {}; // by label: a feature may have two rows
 let play = ""; // the last voice note, for its Play
 
@@ -52,12 +53,12 @@ const RUN: Record<string, () => Promise<string>> = {
   },
 };
 const show = (v: unknown) => (v === undefined ? "done" : typeof v === "string" ? (v.length > 60 ? `${v.slice(0, 60)}…` : v) : JSON.stringify(v));
-const english = (shown: unknown) => GROUPS.flatMap((g) => g.rows).find((r) => w(r.label) === shown)?.label ?? String(shown); // a row is tried by its English label whatever language it shows
+const english = (shown: unknown) => groups().flatMap((g) => g.rows).find((r) => w(r.label) === shown)?.label ?? String(shown); // a row is tried by its English label whatever language it shows
 const one = (text?: string) => (text ? [{ text, tone: text.startsWith("✗") ? "bad" : "" }] : []); // a failure reads red, as before
 
 /** Settings › Phone features: every phone capability apps can use, grouped, each tried for real with Test; a ✗ says what to change. */
 provide("features", "Phone capabilities grouped, each with its note and the result of its last test", () => ({
-  groups: GROUPS.map((g) => ({
+  groups: groups().map((g) => ({
     title: w(g.title),
     rows: g.rows.map((x) => ({ label: w(x.label), icon: x.icon, note: one(((ios && x.noteIos) || x.note) && w((ios && x.noteIos) || x.note || "")), result: one(res[x.label]), play: x.kind === "record" && play ? [{}] : [] })),
   })),
@@ -65,7 +66,7 @@ provide("features", "Phone capabilities grouped, each with its note and the resu
 ops("features", {
   busy: ["Mark a row as running", "label:string", (a) => void (res[english(a.label)] = "…")],
   test: ["Try one phone feature for real; the result shows on its row", "label:string", async (a) => {
-    const x = GROUPS.flatMap((g) => g.rows).find((r) => r.label === english(a.label));
+    const x = groups().flatMap((g) => g.rows).find((r) => r.label === english(a.label));
     if (!x) return;
     try {
       const v = RUN[x.label] ? await RUN[x.label]() : await native(x.kind!, x.kind === "addEvent" ? { ...(x.args as object), at: new Date(Date.now() + 36e5).toISOString() } : x.args);

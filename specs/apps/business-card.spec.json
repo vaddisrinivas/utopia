@@ -1,0 +1,2804 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "listed",
+  "id": "business-card",
+  "name": "Business Card",
+  "desc": "Your card as a QR anyone can scan, in your style, plus every card you collect: tags, follow-ups and what you talked about.",
+  "icon": "card-account-details-outline",
+  "color": "#2563eb",
+  "category": "Work"
+ },
+ "extras": {
+  "computed": {
+   "/view/vcard": {
+    "@call": "formatString",
+    "args": {
+     "value": "BEGIN:VCARD\nVERSION:3.0\nFN:${/me/name}\nORG:${/me/company}\nTITLE:${/me/title}\nTEL;TYPE=CELL:${/me/phone}\nEMAIL:${/me/email}\nURL:${/me/website}\nEND:VCARD"
+    }
+   },
+   "/view/signature": {
+    "@call": "formatString",
+    "args": {
+     "value": "${/me/name}\n${/me/title} · ${/me/company}\n${/me/phone} · ${/me/email}\n${/me/website}"
+    }
+   },
+   "/view/colors": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@path": "/me/style"
+         }
+        }
+       },
+       "b": "Sunset"
+      }
+     },
+     "then": [
+      "#f9731640",
+      "#db277740"
+     ],
+     "else": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/me/style"
+           }
+          }
+         },
+         "b": "Forest"
+        }
+       },
+       "then": [
+        "#16a34a40",
+        "#0d948840"
+       ],
+       "else": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@path": "/me/style"
+             }
+            }
+           },
+           "b": "Slate"
+          }
+         },
+         "then": [
+          "#64748b33",
+          "#94a3b833"
+         ],
+         "else": [
+          "#2563eb40",
+          "#7c3aed40"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/cards"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "tag": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/ui/tag"
+          }
+         }
+        }
+       }
+      }
+     },
+     "by": "met",
+     "desc": true
+    }
+   },
+   "/view/due": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/cards"
+       },
+       "above": {
+        "follow": "2000-01-01"
+       },
+       "below": {
+        "follow": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "days": 1
+         }
+        }
+       }
+      }
+     },
+     "by": "follow",
+     "desc": false
+    }
+   },
+   "/view/card": {
+    "@call": "find",
+    "args": {
+     "list": {
+      "@path": "/cards"
+     },
+     "id": {
+      "@path": "/ui/open"
+     }
+    }
+   },
+   "/view/card_vcard": {
+    "@call": "formatString",
+    "args": {
+     "value": "BEGIN:VCARD\nVERSION:3.0\nFN:${/view/card/name}\nORG:${/view/card/company}\nTITLE:${/view/card/title}\nTEL;TYPE=CELL:${/view/card/phone}\nEMAIL:${/view/card/email}\nURL:${/view/card/website}\nEND:VCARD"
+    }
+   },
+   "/view/log": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/log"
+       },
+       "where": {
+        "card": {
+         "@path": "/ui/open"
+        }
+       }
+      }
+     },
+     "by": "date",
+     "desc": true
+    }
+   },
+   "/view/s/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/cards"
+     }
+    }
+   },
+   "/view/s/month": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/cards"
+     },
+     "above": {
+      "met": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": -30
+       }
+      }
+     }
+    }
+   },
+   "/view/s/due": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/view/due"
+     }
+    }
+   }
+  },
+  "actions": {
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "formatString",
+      "args": {
+       "value": "${/me/name} — ${/me/title}, ${/me/company}\n📞 ${/me/phone}\n✉️ ${/me/email}\n🌐 ${/me/website}"
+      }
+     }
+    }
+   ],
+   "copy_me": [
+    {
+     "native": "clipboard",
+     "args": {
+      "@path": "/view/vcard"
+     }
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "toast": "Card copied as vCard"
+    }
+   ],
+   "edit_me": [
+    {
+     "go": "me"
+    }
+   ],
+   "done_me": [
+    {
+     "native": "haptic"
+    },
+    {
+     "toast": "Your card is updated"
+    },
+    {
+     "back": true
+    }
+   ],
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/me/photo"
+    }
+   ],
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "set": "/draft/met",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "scan": [
+    {
+     "set": "/ui/scanned",
+     "to": ""
+    },
+    {
+     "native": "scan",
+     "into": "/ui/scanned"
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/scanned"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "set": "/draft/raw",
+       "to": {
+        "@path": "/ui/scanned"
+       }
+      },
+      {
+       "set": "/draft/met",
+       "to": {
+        "@call": "today",
+        "args": {}
+       }
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "go": "add"
+      },
+      {
+       "toast": "Scanned: check the details and save"
+      }
+     ]
+    }
+   ],
+   "contact": [
+    {
+     "native": "pickContact",
+     "into": "/ui/picked"
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/picked/name"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "set": "/draft/name",
+       "to": {
+        "@path": "/ui/picked/name"
+       }
+      },
+      {
+       "set": "/draft/phone",
+       "to": {
+        "@path": "/ui/picked/phone"
+       }
+      },
+      {
+       "set": "/draft/email",
+       "to": {
+        "@path": "/ui/picked/email"
+       }
+      },
+      {
+       "toast": "Filled from your contacts"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Add their name first"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/cards",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "title": {
+           "@path": "/draft/title"
+          },
+          "company": {
+           "@path": "/draft/company"
+          },
+          "phone": {
+           "@path": "/draft/phone"
+          },
+          "email": {
+           "@path": "/draft/email"
+          },
+          "website": {
+           "@path": "/draft/website"
+          },
+          "note": {
+           "@path": "/draft/note"
+          },
+          "met": {
+           "@path": "/draft/met"
+          },
+          "raw": {
+           "@path": "/draft/raw"
+          },
+          "follow": {
+           "@path": "/draft/follow"
+          },
+          "last": {
+           "@path": "/draft/last"
+          },
+          "tag": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/tag"
+            }
+           }
+          },
+          "every": {
+           "@call": "add",
+           "args": {
+            "a": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/draft/every"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/cards",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "title": {
+           "@path": "/draft/title"
+          },
+          "company": {
+           "@path": "/draft/company"
+          },
+          "phone": {
+           "@path": "/draft/phone"
+          },
+          "email": {
+           "@path": "/draft/email"
+          },
+          "website": {
+           "@path": "/draft/website"
+          },
+          "note": {
+           "@path": "/draft/note"
+          },
+          "met": {
+           "@path": "/draft/met"
+          },
+          "raw": {
+           "@path": "/draft/raw"
+          },
+          "follow": {
+           "@path": "/draft/follow"
+          },
+          "last": {
+           "@path": "/draft/last"
+          },
+          "tag": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/tag"
+            }
+           }
+          },
+          "every": {
+           "@call": "add",
+           "args": {
+            "a": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/draft/every"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/follow"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🪪 Follow up with ${/draft/name}"
+           }
+          },
+          "body": {
+           "@path": "/draft/note"
+          },
+          "at": {
+           "@path": "/draft/follow"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/editing"
+           }
+          }
+         },
+         "then": "Card saved",
+         "else": "Card updated"
+        }
+       }
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      }
+     ]
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "open": [
+    {
+     "set": "/ui/open",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "go": "card"
+    }
+   ],
+   "call": [
+    {
+     "native": "call",
+     "args": {
+      "@path": "/view/card/phone"
+     }
+    }
+   ],
+   "email": [
+    {
+     "native": "email",
+     "args": {
+      "to": {
+       "@path": "/view/card/email"
+      },
+      "subject": "Great to meet you",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "Hi ${/view/card/name},\n\nGreat meeting you! Here's my card:\n${/me/name} — ${/me/title}, ${/me/company}\n${/me/phone} · ${/me/email}\n"
+       }
+      }
+     }
+    }
+   ],
+   "copy": [
+    {
+     "native": "clipboard",
+     "args": {
+      "@path": "/view/card_vcard"
+     }
+    },
+    {
+     "toast": "Copied as vCard"
+    }
+   ],
+   "remove": [
+    {
+     "each": {
+      "@path": "/view/log"
+     },
+     "do": [
+      {
+       "remove": "/log",
+       "id": {
+        "@path": "/$event/item/id"
+       }
+      }
+     ]
+    },
+    {
+     "remove": "/cards",
+     "id": {
+      "@path": "/ui/open"
+     }
+    },
+    {
+     "set": "/ui/open",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Card removed"
+    }
+   ],
+   "copy_sig": [
+    {
+     "native": "clipboard",
+     "args": {
+      "@path": "/view/signature"
+     }
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "toast": "Signature copied: paste it into your email settings"
+    }
+   ],
+   "edit": [
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/ui/open"
+     }
+    },
+    {
+     "set": "/draft",
+     "to": {
+      "@path": "/view/card"
+     }
+    },
+    {
+     "set": "/draft/every",
+     "to": [
+      {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@path": "/view/card/every"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "set": "/draft/remind",
+     "to": false
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "log": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/note"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Write a line about it first"
+      }
+     ],
+     "else": [
+      {
+       "add": "/log",
+       "top": true,
+       "item": {
+        "card": {
+         "@path": "/ui/open"
+        },
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "kind": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/ui/kind"
+          }
+         }
+        },
+        "text": {
+         "@path": "/ui/note"
+        }
+       }
+      },
+      {
+       "patch": "/cards",
+       "id": {
+        "@path": "/ui/open"
+       },
+       "with": {
+        "last": {
+         "@call": "today",
+         "args": {}
+        },
+        "follow": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@path": "/view/card/every"
+            },
+            "b": 0
+           }
+          },
+          "then": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "days": {
+             "@path": "/view/card/every"
+            }
+           }
+          },
+          "else": {
+           "@path": "/view/card/follow"
+          }
+         }
+        }
+       }
+      },
+      {
+       "set": "/ui/note",
+       "to": ""
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "toast": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@path": "/view/card/every"
+           },
+           "b": 0
+          }
+         },
+         "then": {
+          "@call": "formatString",
+          "args": {
+           "value": "Logged · next follow-up ${formatDate(value: ${/view/card/follow}, format: 'MMM d')}"
+          }
+         },
+         "else": "Logged"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "log_del": [
+    {
+     "remove": "/log",
+     "id": {
+      "@path": "/$event/id"
+     }
+    }
+   ],
+   "snooze": [
+    {
+     "patch": "/cards",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "follow": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": 7
+       }
+      }
+     }
+    },
+    {
+     "toast": "Follow-up moved a week out"
+    }
+   ]
+  },
+  "lists": {
+   "cards": {
+    "name": "text",
+    "title": "text",
+    "company": "text",
+    "phone": "text",
+    "email": "text",
+    "website": "url",
+    "met": "date",
+    "note": "longtext",
+    "raw": "text",
+    "tag": "choice",
+    "follow": "date",
+    "every": "number",
+    "last": "date"
+   },
+   "log": {
+    "card": "text",
+    "date": "date",
+    "kind": "choice",
+    "text": "text"
+   }
+  },
+  "top": {
+   "shares": [
+    "cards",
+    "me"
+   ],
+   "widget": [
+    {
+     "label": "Cards",
+     "value": "/view/s/count"
+    },
+    {
+     "label": "Follow up",
+     "value": "/view/s/due"
+    },
+    {
+     "label": "This month",
+     "value": "/view/s/month"
+    }
+   ]
+  },
+  "permissions": [
+   "share",
+   "camera",
+   "contacts",
+   "notify"
+  ],
+  "surfaces": [
+   {
+    "version": "1.0",
+    "createSurface": {
+     "surfaceId": "home",
+     "catalogId": "https://utopia.dev/catalog/v1",
+     "dataModel": {
+      "me": {
+       "name": "Ada Lovelace",
+       "title": "Founder & CEO",
+       "company": "Analytical Engines",
+       "phone": "+1 555 0100",
+       "email": "ada@example.com",
+       "website": "https://example.com",
+       "tagline": "Making machines think, one punch card at a time.",
+       "photo": "",
+       "style": [
+        "Ocean"
+       ]
+      },
+      "cards": [
+       {
+        "id": "c1",
+        "name": "Grace Hopper",
+        "title": "Compiler lead",
+        "company": "Navy Labs",
+        "phone": "+1 555 0101",
+        "email": "grace@example.com",
+        "website": "",
+        "met": "2026-12-03",
+        "note": "Met at the compilers meetup. Wants a demo in January.",
+        "raw": "",
+        "tag": "Conference",
+        "follow": "2026-12-10",
+        "every": 30,
+        "last": "2026-12-03"
+       },
+       {
+        "id": "c2",
+        "name": "Alan Turing",
+        "title": "Research fellow",
+        "company": "Bletchley",
+        "phone": "+44 20 5550 0102",
+        "email": "alan@example.com",
+        "website": "",
+        "met": "2026-11-28",
+        "note": "Interested in the AI chat feature.",
+        "raw": "",
+        "tag": "Partner",
+        "follow": "2026-12-05",
+        "every": 14,
+        "last": "2026-11-28"
+       },
+       {
+        "id": "c3",
+        "name": "Katherine Johnson",
+        "title": "Mathematician",
+        "company": "NASA",
+        "phone": "+1 555 0103",
+        "email": "kj@example.com",
+        "website": "https://nasa.gov",
+        "met": "2026-11-15",
+        "note": "Intro'd by Grace. Follow up on orbital calc app.",
+        "raw": "",
+        "tag": "Client",
+        "follow": "2026-12-14",
+        "every": 0,
+        "last": "2026-11-15"
+       },
+       {
+        "id": "c4",
+        "name": "Linus Pauling",
+        "title": "Chemist",
+        "company": "Caltech",
+        "phone": "+1 555 0104",
+        "email": "linus@example.com",
+        "website": "",
+        "met": "2026-10-30",
+        "note": "",
+        "raw": "",
+        "tag": "Other",
+        "follow": "",
+        "every": 0,
+        "last": "2026-10-30"
+       }
+      ],
+      "draft": {
+       "name": "",
+       "title": "",
+       "company": "",
+       "phone": "",
+       "email": "",
+       "website": "",
+       "note": "",
+       "met": "",
+       "raw": "",
+       "tag": [
+        "Conference"
+       ],
+       "follow": "",
+       "every": [
+        "0"
+       ],
+       "last": "",
+       "remind": false
+      },
+      "ui": {
+       "q": "",
+       "open": "",
+       "scanned": "",
+       "picked": {},
+       "tag": [
+        ""
+       ],
+       "editing": "",
+       "kind": [
+        "Call"
+       ],
+       "note": ""
+      },
+      "view": {},
+      "log": [
+       {
+        "id": "l1",
+        "card": "c1",
+        "date": "2026-12-03",
+        "kind": "Meeting",
+        "text": "Met at the compilers meetup."
+       },
+       {
+        "id": "l2",
+        "card": "c2",
+        "date": "2026-11-28",
+        "kind": "Call",
+        "text": "Walked through the AI chat feature."
+       },
+       {
+        "id": "l3",
+        "card": "c1",
+        "date": "2026-12-05",
+        "kind": "Email",
+        "text": "Sent the demo invite for January."
+       }
+      ]
+     },
+     "components": [
+      {
+       "id": "root",
+       "component": "Column",
+       "children": [
+        "hero",
+        "me_actions",
+        "qr_card",
+        "stats",
+        "due_card",
+        "cards_h",
+        "tagf",
+        "search",
+        "list",
+        "empty"
+       ]
+      },
+      {
+       "id": "hero",
+       "component": "Gradient",
+       "colors": {
+        "@path": "/view/colors"
+       },
+       "child": "hero_col"
+      },
+      {
+       "id": "hero_col",
+       "component": "Column",
+       "children": [
+        "hero_top",
+        "hero_tag",
+        "hero_contact"
+       ]
+      },
+      {
+       "id": "hero_top",
+       "component": "Row",
+       "children": [
+        "hero_av",
+        "hero_names"
+       ],
+       "align": "center"
+      },
+      {
+       "id": "hero_av",
+       "component": "Avatar",
+       "name": {
+        "@path": "/me/name"
+       },
+       "url": {
+        "@path": "/me/photo"
+       },
+       "size": 64
+      },
+      {
+       "id": "hero_names",
+       "component": "Column",
+       "children": [
+        "hero_name",
+        "hero_role"
+       ],
+       "weight": 1
+      },
+      {
+       "id": "hero_name",
+       "component": "Text",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "## ${/me/name}"
+        }
+       }
+      },
+      {
+       "id": "hero_role",
+       "component": "Text",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "**${/me/title}** · ${/me/company}"
+        }
+       }
+      },
+      {
+       "id": "hero_tag",
+       "component": "Text",
+       "text": {
+        "@path": "/me/tagline"
+       },
+       "variant": "caption"
+      },
+      {
+       "id": "hero_contact",
+       "component": "Column",
+       "children": [
+        "hc_phone",
+        "hc_mail",
+        "hc_web"
+       ]
+      },
+      {
+       "id": "hc_phone",
+       "component": "Row",
+       "children": [
+        "hc_phone_i",
+        "hc_phone_t"
+       ],
+       "align": "center"
+      },
+      {
+       "id": "hc_phone_t",
+       "component": "Text",
+       "text": {
+        "@path": "/me/phone"
+       }
+      },
+      {
+       "id": "hc_mail",
+       "component": "Row",
+       "children": [
+        "hc_mail_i",
+        "hc_mail_t"
+       ],
+       "align": "center"
+      },
+      {
+       "id": "hc_mail_t",
+       "component": "Text",
+       "text": {
+        "@path": "/me/email"
+       }
+      },
+      {
+       "id": "hc_web",
+       "component": "Row",
+       "children": [
+        "hc_web_i",
+        "hc_web_t"
+       ],
+       "align": "center"
+      },
+      {
+       "id": "hc_web_t",
+       "component": "Text",
+       "text": {
+        "@path": "/me/website"
+       }
+      },
+      {
+       "id": "me_actions",
+       "component": "Row",
+       "children": [
+        "b_share",
+        "b_edit",
+        "b_copy"
+       ],
+       "justify": "spaceBetween"
+      },
+      {
+       "id": "b_share",
+       "component": "Button",
+       "child": "b_share_t",
+       "action": {
+        "event": {
+         "name": "share"
+        }
+       },
+       "variant": "primary"
+      },
+      {
+       "id": "b_share_t",
+       "component": "Text",
+       "text": "Share card"
+      },
+      {
+       "id": "b_edit",
+       "component": "Button",
+       "child": "b_edit_t",
+       "action": {
+        "event": {
+         "name": "edit_me"
+        }
+       }
+      },
+      {
+       "id": "b_edit_t",
+       "component": "Text",
+       "text": "Edit"
+      },
+      {
+       "id": "b_copy",
+       "component": "Button",
+       "child": "b_copy_t",
+       "action": {
+        "event": {
+         "name": "copy_me"
+        }
+       },
+       "variant": "borderless"
+      },
+      {
+       "id": "b_copy_t",
+       "component": "Text",
+       "text": "Copy vCard"
+      },
+      {
+       "id": "qr_card",
+       "component": "Card",
+       "child": "qr_col"
+      },
+      {
+       "id": "qr_col",
+       "component": "Column",
+       "children": [
+        "qr_t",
+        "qr",
+        "qr_s"
+       ],
+       "align": "center"
+      },
+      {
+       "id": "qr_t",
+       "component": "Text",
+       "text": "### Scan to save my contact"
+      },
+      {
+       "id": "qr",
+       "component": "QR",
+       "value": {
+        "@path": "/view/vcard"
+       },
+       "size": 200
+      },
+      {
+       "id": "qr_s",
+       "component": "Text",
+       "text": "Works with any phone camera — it adds me to contacts.",
+       "variant": "caption"
+      },
+      {
+       "id": "stats",
+       "component": "Row",
+       "children": [
+        "st_cards",
+        "st_due",
+        "st_month"
+       ]
+      },
+      {
+       "id": "st_cards",
+       "component": "Stat",
+       "label": "Cards",
+       "value": {
+        "@path": "/view/s/count"
+       }
+      },
+      {
+       "id": "st_month",
+       "component": "Stat",
+       "label": "Last 30 days",
+       "value": {
+        "@path": "/view/s/month"
+       }
+      },
+      {
+       "id": "cards_h",
+       "component": "Row",
+       "children": [
+        "cards_t",
+        "b_scan",
+        "b_new"
+       ],
+       "align": "center"
+      },
+      {
+       "id": "cards_t",
+       "component": "Text",
+       "text": "## Cards I got",
+       "weight": 1
+      },
+      {
+       "id": "b_scan",
+       "component": "Button",
+       "child": "b_scan_t",
+       "action": {
+        "event": {
+         "name": "scan"
+        }
+       },
+       "@accessibility": {
+        "label": "Scan a card's QR code"
+       }
+      },
+      {
+       "id": "b_scan_t",
+       "component": "Text",
+       "text": "Scan"
+      },
+      {
+       "id": "b_new",
+       "component": "Button",
+       "child": "b_new_t",
+       "action": {
+        "event": {
+         "name": "new"
+        }
+       },
+       "variant": "primary"
+      },
+      {
+       "id": "b_new_t",
+       "component": "Text",
+       "text": "+ Add"
+      },
+      {
+       "id": "search",
+       "component": "TextField",
+       "label": "Search",
+       "variant": "shortText",
+       "value": {
+        "@path": "/ui/q"
+       },
+       "placeholder": "Name, company, note…"
+      },
+      {
+       "id": "list",
+       "component": "List",
+       "children": {
+        "path": "/view/list"
+       },
+       "item": {
+        "view": "r_body"
+       },
+       "actions": [
+        {
+         "label": "Open",
+         "action": {
+          "event": {
+           "name": "open",
+           "context": {
+            "id": {
+             "@path": "id"
+            }
+           }
+          }
+         },
+         "a11y": "Open card"
+        }
+       ]
+      },
+      {
+       "id": "r_body",
+       "component": "Row",
+       "children": [
+        "r_av",
+        "r_info",
+        "r_tag"
+       ],
+       "align": "center"
+      },
+      {
+       "id": "r_av",
+       "component": "Avatar",
+       "name": {
+        "@path": "name"
+       },
+       "size": 40
+      },
+      {
+       "id": "r_info",
+       "component": "Column",
+       "children": [
+        "r_name",
+        "r_meta"
+       ],
+       "weight": 1
+      },
+      {
+       "id": "r_name",
+       "component": "Text",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "**${name}**"
+        }
+       }
+      },
+      {
+       "id": "r_meta",
+       "component": "Text",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "${title} · ${company} · met ${formatDate(value: ${met}, format: 'MMM d')}"
+        }
+       },
+       "variant": "caption"
+      },
+      {
+       "id": "r_tag",
+       "component": "Badge",
+       "text": {
+        "@path": "tag"
+       },
+       "tone": "accent"
+      },
+      {
+       "id": "empty",
+       "component": "Text",
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/cards"
+           }
+          }
+         },
+         "then": "No cards yet. Scan one or tap “+ Add”.",
+         "else": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/view/list"
+             }
+            }
+           },
+           "then": "No cards match.",
+           "else": ""
+          }
+         }
+        }
+       },
+       "variant": "caption"
+      },
+      {
+       "id": "hc_phone_i",
+       "component": "Glyph",
+       "name": "phone",
+       "size": 18,
+       "@accessibility": {
+        "hidden": true
+       }
+      },
+      {
+       "id": "hc_mail_i",
+       "component": "Glyph",
+       "name": "email-outline",
+       "size": 18,
+       "@accessibility": {
+        "hidden": true
+       }
+      },
+      {
+       "id": "hc_web_i",
+       "component": "Glyph",
+       "name": "web",
+       "size": 18,
+       "@accessibility": {
+        "hidden": true
+       }
+      },
+      {
+       "id": "st_due",
+       "component": "Stat",
+       "label": "Follow up",
+       "value": {
+        "@path": "/view/s/due"
+       }
+      },
+      {
+       "id": "tagf",
+       "component": "ChoicePicker",
+       "displayStyle": "chips",
+       "value": {
+        "@path": "/ui/tag"
+       },
+       "options": [
+        {
+         "label": "All",
+         "value": ""
+        },
+        {
+         "label": "Conference",
+         "value": "Conference"
+        },
+        {
+         "label": "Client",
+         "value": "Client"
+        },
+        {
+         "label": "Partner",
+         "value": "Partner"
+        },
+        {
+         "label": "Other",
+         "value": "Other"
+        }
+       ]
+      },
+      {
+       "id": "due_card",
+       "component": "Card",
+       "child": "due_col"
+      },
+      {
+       "id": "due_col",
+       "component": "Column",
+       "children": [
+        "due_t",
+        "due_list",
+        "due_empty"
+       ]
+      },
+      {
+       "id": "due_t",
+       "component": "Text",
+       "text": "### Follow up"
+      },
+      {
+       "id": "due_list",
+       "component": "List",
+       "children": {
+        "path": "/view/due"
+       },
+       "item": {
+        "view": "d_row"
+       },
+       "actions": [
+        {
+         "label": "+1 wk",
+         "action": {
+          "event": {
+           "name": "snooze",
+           "context": {
+            "id": {
+             "@path": "id"
+            }
+           }
+          }
+         },
+         "a11y": "Snooze a week"
+        },
+        {
+         "label": "Open",
+         "action": {
+          "event": {
+           "name": "open",
+           "context": {
+            "id": {
+             "@path": "id"
+            }
+           }
+          }
+         },
+         "a11y": {
+          "@call": "formatString",
+          "args": {
+           "value": "Open ${name}"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "d_row",
+       "component": "Row",
+       "children": [
+        "d_info"
+       ],
+       "align": "center"
+      },
+      {
+       "id": "d_info",
+       "component": "Column",
+       "children": [
+        "d_name",
+        "d_when"
+       ],
+       "weight": 1
+      },
+      {
+       "id": "d_name",
+       "component": "Text",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "**${name}** · ${company}"
+        }
+       }
+      },
+      {
+       "id": "d_when",
+       "component": "Text",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "Due ${formatDate(value: ${follow}, format: 'EEE MMM d')} · last talked ${formatDate(value: ${last}, format: 'MMM d')}"
+        }
+       },
+       "variant": "caption"
+      },
+      {
+       "id": "due_empty",
+       "component": "Text",
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/due"
+           }
+          }
+         },
+         "then": "Nobody to follow up with today.",
+         "else": ""
+        }
+       },
+       "variant": "caption"
+      }
+     ]
+    }
+   },
+   {
+    "version": "1.0",
+    "createSurface": {
+     "surfaceId": "me",
+     "catalogId": "https://utopia.dev/catalog/v1",
+     "components": [
+      {
+       "id": "root",
+       "component": "Column",
+       "children": [
+        "t",
+        "preview",
+        "b_photo",
+        "f_name",
+        "f_title",
+        "f_company",
+        "f_phone",
+        "f_email",
+        "f_web",
+        "f_tag",
+        "f_style",
+        "sig_card",
+        "b_done"
+       ]
+      },
+      {
+       "id": "t",
+       "component": "Text",
+       "text": "## My card"
+      },
+      {
+       "id": "preview",
+       "component": "Row",
+       "children": [
+        "pv_av",
+        "pv_t"
+       ],
+       "align": "center"
+      },
+      {
+       "id": "pv_av",
+       "component": "Avatar",
+       "name": {
+        "@path": "/me/name"
+       },
+       "url": {
+        "@path": "/me/photo"
+       },
+       "size": 72
+      },
+      {
+       "id": "pv_t",
+       "component": "Text",
+       "text": "Everyone who scans your QR gets exactly this.",
+       "weight": 1,
+       "variant": "caption"
+      },
+      {
+       "id": "b_photo",
+       "component": "Button",
+       "child": "b_photo_t",
+       "action": {
+        "event": {
+         "name": "photo"
+        }
+       }
+      },
+      {
+       "id": "b_photo_t",
+       "component": "Text",
+       "text": "📷 Photo"
+      },
+      {
+       "id": "f_name",
+       "component": "TextField",
+       "label": "Name",
+       "variant": "shortText",
+       "value": {
+        "@path": "/me/name"
+       },
+       "@checks": [
+        {
+         "condition": {
+          "@call": "required",
+          "args": {
+           "value": {
+            "@path": "/me/name"
+           }
+          }
+         },
+         "message": "Your name is required"
+        }
+       ]
+      },
+      {
+       "id": "f_title",
+       "component": "TextField",
+       "label": "Title",
+       "variant": "shortText",
+       "value": {
+        "@path": "/me/title"
+       },
+       "placeholder": "e.g. Product designer"
+      },
+      {
+       "id": "f_company",
+       "component": "TextField",
+       "label": "Company",
+       "variant": "shortText",
+       "value": {
+        "@path": "/me/company"
+       }
+      },
+      {
+       "id": "f_phone",
+       "component": "TextField",
+       "label": "Phone",
+       "variant": "shortText",
+       "value": {
+        "@path": "/me/phone"
+       },
+       "placeholder": "+1 555 0100"
+      },
+      {
+       "id": "f_email",
+       "component": "TextField",
+       "label": "Email",
+       "variant": "shortText",
+       "value": {
+        "@path": "/me/email"
+       },
+       "@checks": [
+        {
+         "condition": {
+          "@call": "email",
+          "args": {
+           "value": {
+            "@path": "/me/email"
+           }
+          }
+         },
+         "message": "That email doesn't look right"
+        }
+       ]
+      },
+      {
+       "id": "f_web",
+       "component": "TextField",
+       "label": "Website",
+       "variant": "shortText",
+       "value": {
+        "@path": "/me/website"
+       },
+       "placeholder": "https://"
+      },
+      {
+       "id": "f_tag",
+       "component": "TextField",
+       "label": "Tagline",
+       "variant": "longText",
+       "value": {
+        "@path": "/me/tagline"
+       }
+      },
+      {
+       "id": "b_done",
+       "component": "Button",
+       "child": "b_done_t",
+       "action": {
+        "event": {
+         "name": "done_me"
+        }
+       },
+       "variant": "primary"
+      },
+      {
+       "id": "b_done_t",
+       "component": "Text",
+       "text": "Done"
+      },
+      {
+       "id": "f_style",
+       "component": "ChoicePicker",
+       "label": "Card style",
+       "displayStyle": "chips",
+       "value": {
+        "@path": "/me/style"
+       },
+       "options": [
+        {
+         "label": "Ocean",
+         "value": "Ocean"
+        },
+        {
+         "label": "Sunset",
+         "value": "Sunset"
+        },
+        {
+         "label": "Forest",
+         "value": "Forest"
+        },
+        {
+         "label": "Slate",
+         "value": "Slate"
+        }
+       ]
+      },
+      {
+       "id": "sig_card",
+       "component": "Card",
+       "child": "sig_col"
+      },
+      {
+       "id": "sig_col",
+       "component": "Column",
+       "children": [
+        "sig_t",
+        "sig",
+        "b_sig"
+       ]
+      },
+      {
+       "id": "sig_t",
+       "component": "Text",
+       "text": "### Email signature"
+      },
+      {
+       "id": "sig",
+       "component": "Text",
+       "text": {
+        "@path": "/view/signature"
+       },
+       "variant": "caption"
+      },
+      {
+       "id": "b_sig",
+       "component": "Button",
+       "child": "b_sig_t",
+       "action": {
+        "event": {
+         "name": "copy_sig"
+        }
+       }
+      },
+      {
+       "id": "b_sig_t",
+       "component": "Text",
+       "text": "Copy signature"
+      }
+     ]
+    }
+   },
+   {
+    "version": "1.0",
+    "createSurface": {
+     "surfaceId": "add",
+     "catalogId": "https://utopia.dev/catalog/v1",
+     "components": [
+      {
+       "id": "root",
+       "component": "Column",
+       "children": [
+        "t",
+        "scanned",
+        "b_contact",
+        "f_name",
+        "f_title",
+        "f_company",
+        "f_phone",
+        "f_email",
+        "f_web",
+        "f_tag",
+        "f_met",
+        "f_note",
+        "f_follow",
+        "f_every",
+        "f_remind",
+        "save",
+        "cancel"
+       ]
+      },
+      {
+       "id": "t",
+       "component": "Text",
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/editing"
+           }
+          }
+         },
+         "then": "## New card",
+         "else": "## Edit card"
+        }
+       }
+      },
+      {
+       "id": "scanned",
+       "component": "Text",
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/draft/raw"
+           }
+          }
+         },
+         "then": "",
+         "else": {
+          "@call": "formatString",
+          "args": {
+           "value": "**Scanned:**\n${/draft/raw}"
+          }
+         }
+        }
+       },
+       "variant": "caption"
+      },
+      {
+       "id": "b_contact",
+       "component": "Button",
+       "child": "b_contact_t",
+       "action": {
+        "event": {
+         "name": "contact"
+        }
+       }
+      },
+      {
+       "id": "b_contact_t",
+       "component": "Text",
+       "text": "👤 From my contacts"
+      },
+      {
+       "id": "f_name",
+       "component": "TextField",
+       "label": "Name",
+       "variant": "shortText",
+       "value": {
+        "@path": "/draft/name"
+       },
+       "@checks": [
+        {
+         "condition": {
+          "@call": "required",
+          "args": {
+           "value": {
+            "@path": "/draft/name"
+           }
+          }
+         },
+         "message": "Name is required"
+        }
+       ]
+      },
+      {
+       "id": "f_title",
+       "component": "TextField",
+       "label": "Title",
+       "variant": "shortText",
+       "value": {
+        "@path": "/draft/title"
+       }
+      },
+      {
+       "id": "f_company",
+       "component": "TextField",
+       "label": "Company",
+       "variant": "shortText",
+       "value": {
+        "@path": "/draft/company"
+       }
+      },
+      {
+       "id": "f_phone",
+       "component": "TextField",
+       "label": "Phone",
+       "variant": "shortText",
+       "value": {
+        "@path": "/draft/phone"
+       }
+      },
+      {
+       "id": "f_email",
+       "component": "TextField",
+       "label": "Email",
+       "variant": "shortText",
+       "value": {
+        "@path": "/draft/email"
+       },
+       "@checks": [
+        {
+         "condition": {
+          "@call": "or",
+          "args": {
+           "values": [
+            {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/draft/email"
+              }
+             }
+            },
+            {
+             "@call": "email",
+             "args": {
+              "value": {
+               "@path": "/draft/email"
+              }
+             }
+            }
+           ]
+          }
+         },
+         "message": "That email doesn't look right"
+        }
+       ]
+      },
+      {
+       "id": "f_web",
+       "component": "TextField",
+       "label": "Website",
+       "variant": "shortText",
+       "value": {
+        "@path": "/draft/website"
+       }
+      },
+      {
+       "id": "f_met",
+       "component": "DateTimeInput",
+       "label": "Met on",
+       "enableDate": true,
+       "value": {
+        "@path": "/draft/met"
+       }
+      },
+      {
+       "id": "f_note",
+       "component": "TextField",
+       "label": "Note",
+       "variant": "longText",
+       "value": {
+        "@path": "/draft/note"
+       },
+       "placeholder": "Where you met, what to follow up on"
+      },
+      {
+       "id": "save",
+       "component": "Button",
+       "child": "save_t",
+       "action": {
+        "event": {
+         "name": "save"
+        }
+       },
+       "variant": "primary"
+      },
+      {
+       "id": "save_t",
+       "component": "Text",
+       "text": "Save card"
+      },
+      {
+       "id": "cancel",
+       "component": "Button",
+       "child": "cancel_t",
+       "action": {
+        "event": {
+         "name": "cancel"
+        }
+       },
+       "variant": "borderless"
+      },
+      {
+       "id": "cancel_t",
+       "component": "Text",
+       "text": "Cancel"
+      },
+      {
+       "id": "f_tag",
+       "component": "ChoicePicker",
+       "label": "Tag",
+       "displayStyle": "chips",
+       "value": {
+        "@path": "/draft/tag"
+       },
+       "options": [
+        {
+         "label": "Conference",
+         "value": "Conference"
+        },
+        {
+         "label": "Client",
+         "value": "Client"
+        },
+        {
+         "label": "Partner",
+         "value": "Partner"
+        },
+        {
+         "label": "Other",
+         "value": "Other"
+        }
+       ]
+      },
+      {
+       "id": "f_follow",
+       "component": "DateTimeInput",
+       "label": "Follow up on",
+       "enableDate": true,
+       "value": {
+        "@path": "/draft/follow"
+       },
+       "quick": true
+      },
+      {
+       "id": "f_every",
+       "component": "ChoicePicker",
+       "label": "Then keep in touch",
+       "displayStyle": "chips",
+       "value": {
+        "@path": "/draft/every"
+       },
+       "options": [
+        {
+         "label": "No cadence",
+         "value": "0"
+        },
+        {
+         "label": "2 weeks",
+         "value": "14"
+        },
+        {
+         "label": "Monthly",
+         "value": "30"
+        },
+        {
+         "label": "Quarterly",
+         "value": "90"
+        }
+       ]
+      },
+      {
+       "id": "f_remind",
+       "component": "CheckBox",
+       "label": "🔔 Remind me on the follow-up day",
+       "value": {
+        "@path": "/draft/remind"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "version": "1.0",
+    "createSurface": {
+     "surfaceId": "card",
+     "catalogId": "https://utopia.dev/catalog/v1",
+     "components": [
+      {
+       "id": "root",
+       "component": "Column",
+       "children": [
+        "hero",
+        "actions",
+        "fu_card",
+        "note_card",
+        "hist_card",
+        "qr_card",
+        "b_edit",
+        "del",
+        "back"
+       ]
+      },
+      {
+       "id": "hero",
+       "component": "Gradient",
+       "colors": [
+        "#0f766e",
+        "#2563eb"
+       ],
+       "child": "hero_col"
+      },
+      {
+       "id": "hero_col",
+       "component": "Column",
+       "children": [
+        "av",
+        "name",
+        "role",
+        "since"
+       ],
+       "align": "center"
+      },
+      {
+       "id": "av",
+       "component": "Avatar",
+       "name": {
+        "@path": "/view/card/name"
+       },
+       "size": 80
+      },
+      {
+       "id": "name",
+       "component": "Text",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "## ${/view/card/name}"
+        }
+       }
+      },
+      {
+       "id": "role",
+       "component": "Text",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "${/view/card/title} · **${/view/card/company}**"
+        }
+       }
+      },
+      {
+       "id": "since",
+       "component": "Text",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "Met ${formatDate(value: ${/view/card/met}, format: 'EEE, MMM d yyyy')} · ${/view/card/tag}"
+        }
+       },
+       "variant": "caption"
+      },
+      {
+       "id": "actions",
+       "component": "Row",
+       "children": [
+        "b_call",
+        "b_mail",
+        "b_copy"
+       ],
+       "justify": "spaceBetween"
+      },
+      {
+       "id": "b_call",
+       "component": "Button",
+       "child": "b_call_t",
+       "action": {
+        "event": {
+         "name": "call"
+        }
+       },
+       "variant": "primary"
+      },
+      {
+       "id": "b_call_t",
+       "component": "Text",
+       "text": "📞 Call"
+      },
+      {
+       "id": "b_mail",
+       "component": "Button",
+       "child": "b_mail_t",
+       "action": {
+        "event": {
+         "name": "email"
+        }
+       }
+      },
+      {
+       "id": "b_mail_t",
+       "component": "Text",
+       "text": "✉️ Email"
+      },
+      {
+       "id": "b_copy",
+       "component": "Button",
+       "child": "b_copy_t",
+       "action": {
+        "event": {
+         "name": "copy"
+        }
+       },
+       "variant": "borderless"
+      },
+      {
+       "id": "b_copy_t",
+       "component": "Text",
+       "text": "Copy"
+      },
+      {
+       "id": "note_card",
+       "component": "Card",
+       "child": "note_col"
+      },
+      {
+       "id": "note_col",
+       "component": "Column",
+       "children": [
+        "note_h",
+        "note",
+        "contact"
+       ]
+      },
+      {
+       "id": "note_h",
+       "component": "Text",
+       "text": "### Notes"
+      },
+      {
+       "id": "note",
+       "component": "Text",
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/card/note"
+           }
+          }
+         },
+         "then": "No notes yet.",
+         "else": {
+          "@path": "/view/card/note"
+         }
+        }
+       }
+      },
+      {
+       "id": "contact",
+       "component": "Text",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "${/view/card/phone} · ${/view/card/email}"
+        }
+       },
+       "variant": "caption"
+      },
+      {
+       "id": "qr_card",
+       "component": "Card",
+       "child": "qr_col"
+      },
+      {
+       "id": "qr_col",
+       "component": "Column",
+       "children": [
+        "qr_t",
+        "qr"
+       ],
+       "align": "center"
+      },
+      {
+       "id": "qr_t",
+       "component": "Text",
+       "text": "### Pass it on"
+      },
+      {
+       "id": "qr",
+       "component": "QR",
+       "value": {
+        "@path": "/view/card_vcard"
+       },
+       "size": 180
+      },
+      {
+       "id": "del",
+       "component": "Button",
+       "child": "del_t",
+       "action": {
+        "event": {
+         "name": "remove"
+        }
+       }
+      },
+      {
+       "id": "del_t",
+       "component": "Text",
+       "text": "Remove card"
+      },
+      {
+       "id": "back",
+       "component": "Button",
+       "child": "back_t",
+       "action": {
+        "event": {
+         "name": "back"
+        }
+       },
+       "variant": "borderless"
+      },
+      {
+       "id": "back_t",
+       "component": "Text",
+       "text": "Back"
+      },
+      {
+       "id": "fu_card",
+       "component": "Card",
+       "child": "fu_col"
+      },
+      {
+       "id": "fu_col",
+       "component": "Column",
+       "children": [
+        "fu_t",
+        "fu_when",
+        "fu_kind",
+        "fu_note",
+        "fu_log"
+       ]
+      },
+      {
+       "id": "fu_t",
+       "component": "Text",
+       "text": "### Keep in touch"
+      },
+      {
+       "id": "fu_when",
+       "component": "Text",
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/card/follow"
+           }
+          }
+         },
+         "then": "No follow-up set. Edit the card to pick a day.",
+         "else": {
+          "@call": "formatString",
+          "args": {
+           "value": "Next follow-up ${formatDate(value: ${/view/card/follow}, format: 'EEE MMM d')} · every ${/view/card/every} days (0 = just once)"
+          }
+         }
+        }
+       },
+       "variant": "caption"
+      },
+      {
+       "id": "fu_kind",
+       "component": "ChoicePicker",
+       "displayStyle": "chips",
+       "value": {
+        "@path": "/ui/kind"
+       },
+       "options": [
+        {
+         "label": "Call",
+         "value": "Call"
+        },
+        {
+         "label": "Meeting",
+         "value": "Meeting"
+        },
+        {
+         "label": "Email",
+         "value": "Email"
+        },
+        {
+         "label": "Message",
+         "value": "Message"
+        }
+       ]
+      },
+      {
+       "id": "fu_note",
+       "component": "TextField",
+       "label": "What did you talk about?",
+       "variant": "shortText",
+       "value": {
+        "@path": "/ui/note"
+       }
+      },
+      {
+       "id": "fu_log",
+       "component": "Button",
+       "child": "fu_log_t",
+       "action": {
+        "event": {
+         "name": "log"
+        }
+       },
+       "variant": "primary"
+      },
+      {
+       "id": "fu_log_t",
+       "component": "Text",
+       "text": "Log it"
+      },
+      {
+       "id": "hist_card",
+       "component": "Card",
+       "child": "hist_col"
+      },
+      {
+       "id": "hist_col",
+       "component": "Column",
+       "children": [
+        "hist_t",
+        "hist",
+        "hist_empty"
+       ]
+      },
+      {
+       "id": "hist_t",
+       "component": "Text",
+       "text": "### History"
+      },
+      {
+       "id": "hist",
+       "component": "List",
+       "children": {
+        "path": "/view/log"
+       },
+       "item": {
+        "view": "h_row"
+       },
+       "tap": false
+      },
+      {
+       "id": "h_row",
+       "component": "Row",
+       "children": [
+        "h_info",
+        "h_del"
+       ],
+       "align": "center"
+      },
+      {
+       "id": "h_info",
+       "component": "Column",
+       "children": [
+        "h_when",
+        "h_text"
+       ],
+       "weight": 1
+      },
+      {
+       "id": "h_when",
+       "component": "Text",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "${formatDate(value: ${date}, format: 'EEE MMM d')} · ${kind}"
+        }
+       },
+       "variant": "caption"
+      },
+      {
+       "id": "h_text",
+       "component": "Text",
+       "text": {
+        "@path": "text"
+       }
+      },
+      {
+       "id": "h_del",
+       "component": "Button",
+       "variant": "borderless",
+       "child": "h_del_i",
+       "action": {
+        "event": {
+         "name": "log_del",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       },
+       "@accessibility": {
+        "label": "Remove this entry"
+       }
+      },
+      {
+       "id": "h_del_i",
+       "component": "Glyph",
+       "name": "close",
+       "size": 20
+      },
+      {
+       "id": "hist_empty",
+       "component": "Text",
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/log"
+           }
+          }
+         },
+         "then": "Nothing logged yet.",
+         "else": ""
+        }
+       },
+       "variant": "caption"
+      },
+      {
+       "id": "b_edit",
+       "component": "Button",
+       "child": "b_edit_t",
+       "action": {
+        "event": {
+         "name": "edit"
+        }
+       }
+      },
+      {
+       "id": "b_edit_t",
+       "component": "Text",
+       "text": "Edit card"
+      }
+     ]
+    }
+   }
+  ],
+  "order": [
+   "v",
+   "id",
+   "icon",
+   "color",
+   "category",
+   "permissions",
+   "shares",
+   "computed",
+   "lists",
+   "widget",
+   "actions"
+  ],
+  "rootOrder": [
+   "name",
+   "description",
+   "utopia",
+   "messages"
+  ]
+ }
+}

@@ -4,6 +4,7 @@
 import { Box, Circle, Edge, Vec2, World, type Body } from "planck";
 import { basicFunctions, evaluate, ExpressionError, ROOT_SCOPE, toBoolean, type A2uiFunction } from "../../src/a2ui";
 import { appFunctions, utopiaFunctions } from "../runtime/functions";
+import { expandPreset } from "./gamePresets";
 import { GAME_FUNCTIONS, isObj, LIMITS, type Binding, type Effect, type EntityDef, type Frame, type GameDef, type Rule, type Sprite } from "./gameDef";
 
 /** The fixed step: physics and rules always advance in 1/60 s ticks, whatever the screen's frame rate. */
@@ -34,6 +35,7 @@ export class Game {
   private rng: number;
   private n = 0;
   private acc = 0;
+  private dealt = false;
   private held: Record<string, number> = {};
   private pulsed = new Set<string>();
   private pressed: string[] = [];
@@ -47,7 +49,8 @@ export class Game {
   private rules: Rule[];
 
   constructor(def: GameDef, private opts: { still?: boolean } = {}) {
-    this.def = def;
+    this.def = expandPreset(def);
+    def = this.def;
     this.rng = (num(def.seed, 1) >>> 0) || 1;
     this.binds = (Array.isArray(def.input) ? def.input : []).filter((b) => isObj(b) && typeof b.from === "string" && typeof b.to === "string").slice(0, LIMITS.bindings);
     this.rules = (Array.isArray(def.rules) ? def.rules : []).filter(isObj).slice(0, LIMITS.rules) as Rule[];
@@ -84,7 +87,7 @@ export class Game {
   /** Back to the first level with the score and values the game starts with. Nothing is saved or lost by this: the app keeps its own scores. */
   restart(level = 0) {
     this.score = 0; this.time = 0; this.tick = 0; this.values = structuredClone(isObj(this.def.values) ? this.def.values : {}); this.status = "ready";
-    this.rng = (num(this.def.seed, 1) >>> 0) || 1; this.n = 0; this.events = []; this.problems = []; this.held = {}; this.pulsed.clear(); this.pressed = []; this.pos = {};
+    if (!this.def.preset || !this.dealt) this.rng = (num(this.def.seed, 1) >>> 0) || 1; this.dealt = true; this.n = 0; this.events = []; this.problems = []; this.held = {}; this.pulsed.clear(); this.pressed = []; this.pos = {};
     this.load(level);
   }
   private load(i: number) {

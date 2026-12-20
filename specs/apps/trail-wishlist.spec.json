@@ -1,0 +1,380 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "trail-wishlist",
+  "name": "Trail Wishlist",
+  "icon": "map-outline",
+  "color": "#2f9e6e",
+  "category": "Fitness",
+  "desc": "Hikes you want to do someday.",
+  "item": "trail",
+  "items": "trails",
+  "fields": [
+   {
+    "key": "trail",
+    "label": "Trail",
+    "type": "text"
+   },
+   {
+    "key": "diff",
+    "label": "Diff",
+    "type": "text"
+   },
+   {
+    "key": "miles",
+    "label": "Miles",
+    "type": "number"
+   },
+   {
+    "key": "done",
+    "label": "Done",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "trail": "Hidden Falls",
+    "diff": "Easy",
+    "miles": 2,
+    "done": false
+   },
+   {
+    "id": "s2",
+    "trail": "Granite Peak",
+    "diff": "Hard",
+    "miles": 11,
+    "done": false
+   },
+   {
+    "id": "s3",
+    "trail": "River Walk",
+    "diff": "Easy",
+    "miles": 4,
+    "done": true
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/trails"
+     },
+     "by": "diff",
+     "field": "miles"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "trail",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/trails"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "diff": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "here": [
+    {
+     "native": "location",
+     "into": "/draft/place"
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "map": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/lat"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "No place saved for this one"
+      }
+     ],
+     "else": [
+      {
+       "native": "openUrl",
+       "args": {
+        "@call": "formatString",
+        "args": {
+         "value": "https://maps.google.com/?q=${/$event/lat},${/$event/lng}"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/trail"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Trail is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/trails",
+         "top": true,
+         "item": {
+          "trail": {
+           "@path": "/draft/trail"
+          },
+          "diff": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/diff"
+            }
+           }
+          },
+          "miles": {
+           "@path": "/draft/miles"
+          },
+          "done": {
+           "@path": "/draft/done"
+          },
+          "place": {
+           "@path": "/draft/place"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/trails",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "trail": {
+           "@path": "/draft/trail"
+          },
+          "diff": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/diff"
+            }
+           }
+          },
+          "miles": {
+           "@path": "/draft/miles"
+          },
+          "done": {
+           "@path": "/draft/done"
+          },
+          "place": {
+           "@path": "/draft/place"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Trail saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🗺️ Trail Wishlist\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "trail"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_here",
+     "component": "Button",
+     "child": "f_here_t",
+     "action": {
+      "event": {
+       "name": "here"
+      }
+     }
+    },
+    {
+     "id": "f_here_t",
+     "component": "Text",
+     "text": "📍 Use my location"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_here",
+     "component": "Button",
+     "child": "f_here_t",
+     "action": {
+      "event": {
+       "name": "here"
+      }
+     }
+    },
+    {
+     "id": "f_map",
+     "component": "Button",
+     "child": "f_map_t",
+     "action": {
+      "event": {
+       "name": "map",
+       "context": {
+        "lat": {
+         "@path": "/draft/place/lat"
+        },
+        "lng": {
+         "@path": "/draft/place/lng"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_here_t",
+     "component": "Text",
+     "text": "📍 Use my location"
+    },
+    {
+     "id": "f_map_t",
+     "component": "Text",
+     "text": "🗺 Open in maps"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "trails": {
+     "text": "trail"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "d372a9ba542d9a7d"
+   }
+  },
+  "permissions": [
+   "location",
+   "web"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "trail": "",
+    "diff": [
+     "Easy"
+    ],
+    "miles": 0,
+    "done": false,
+    "place": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "trail"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

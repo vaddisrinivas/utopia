@@ -1,0 +1,1015 @@
+{
+ "name": "Roll Out",
+ "description": "A guided foam-rolling routine: mark what feels tight after training, then roll each area with a timer.",
+ "utopia": {
+  "v": 1,
+  "id": "roll-out",
+  "icon": "human-handsdown",
+  "color": "#2b8a8a",
+  "category": "Fitness",
+  "permissions": [],
+  "lists": {
+   "muscles": {
+    "name": "text",
+    "secs": "number",
+    "tight": "bool",
+    "last": "date"
+   },
+   "log": {
+    "date": "date",
+    "name": "text",
+    "secs": "number"
+   }
+  },
+  "about": {
+   "purpose": "Help you ease tight muscles after training by rolling each tight area for a set time.",
+   "assumptions": [
+    "Each area has its own rolling time in seconds, which you can set when adding it.",
+    "Skipping an area just clears its tight mark and logs nothing."
+   ],
+   "doneWhen": "No area is marked tight; the roll screen says you're all done.",
+   "nonGoals": [
+    "Streaks, scores or pressure to roll every day",
+    "Medical advice"
+   ],
+   "reasons": {
+    "queue": "The tight list is the queue, so finishing or skipping an area brings up the next one on its own."
+   }
+  },
+  "computed": {
+   "/view/tight": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/muscles"
+     },
+     "where": {
+      "tight": true
+     }
+    }
+   },
+   "/view/n": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/muscles"
+     },
+     "where": {
+      "tight": true
+     }
+    }
+   },
+   "/view/cur": {
+    "@call": "take",
+    "args": {
+     "list": {
+      "@call": "sort",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/muscles"
+         },
+         "where": {
+          "tight": true
+         }
+        }
+       },
+       "by": "name"
+      }
+     },
+     "n": 1
+    }
+   },
+   "/view/week": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/log"
+     },
+     "above": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": -7
+       }
+      }
+     }
+    }
+   },
+   "/view/mins": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "div",
+      "args": {
+       "a": {
+        "@call": "sum",
+        "args": {
+         "list": {
+          "@path": "/log"
+         },
+         "field": "secs"
+        }
+       },
+       "b": 60
+      }
+     },
+     "digits": 0
+    }
+   },
+   "/view/recent": {
+    "@call": "take",
+    "args": {
+     "list": {
+      "@call": "sort",
+      "args": {
+       "list": {
+        "@path": "/log"
+       },
+       "by": "at",
+       "desc": true
+      }
+     },
+     "n": 8
+    }
+   }
+  },
+  "actions": {
+   "toggle_tight": [
+    {
+     "patch": "/muscles",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "tight": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/$event/tight"
+        }
+       }
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "clear_all": [
+    {
+     "each": {
+      "@path": "/muscles"
+     },
+     "do": [
+      {
+       "patch": "/muscles",
+       "id": {
+        "@path": "/$event/item/id"
+       },
+       "with": {
+        "tight": false
+       }
+      }
+     ]
+    }
+   ],
+   "start": [
+    {
+     "if": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/view/n"
+       },
+       "b": 0
+      }
+     },
+     "then": [
+      {
+       "toast": "Mark a tight area first"
+      }
+     ],
+     "else": [
+      {
+       "set": "/ui/to",
+       "to": ""
+      },
+      {
+       "go": "roll"
+      }
+     ]
+    }
+   ],
+   "timer": [
+    {
+     "set": "/ui/to",
+     "to": {
+      "@call": "addSeconds",
+      "args": {
+       "seconds": {
+        "@path": "/$event/secs"
+       }
+      }
+     }
+    }
+   ],
+   "done_area": [
+    {
+     "patch": "/muscles",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "tight": false,
+      "last": {
+       "@call": "today",
+       "args": {}
+      }
+     }
+    },
+    {
+     "add": "/log",
+     "item": {
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "name": {
+       "@path": "/$event/name"
+      },
+      "secs": {
+       "@path": "/$event/secs"
+      }
+     }
+    },
+    {
+     "set": "/ui/to",
+     "to": ""
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "skip_area": [
+    {
+     "patch": "/muscles",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "tight": false
+     }
+    },
+    {
+     "set": "/ui/to",
+     "to": ""
+    }
+   ],
+   "add_muscle": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Name the area first"
+      }
+     ],
+     "else": [
+      {
+       "add": "/muscles",
+       "item": {
+        "name": {
+         "@path": "/draft/name"
+        },
+        "secs": {
+         "@path": "/draft/secs"
+        },
+        "tight": false,
+        "last": ""
+       }
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Area added"
+      }
+     ]
+    }
+   ],
+   "delete_muscle": [
+    {
+     "remove": "/muscles",
+     "id": {
+      "@path": "/$event/id"
+     }
+    }
+   ]
+  },
+  "widget": [
+   {
+    "label": "Tight areas",
+    "value": "/view/n"
+   },
+   {
+    "label": "Rolled this week",
+    "value": "/view/week"
+   }
+  ]
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "muscles": [
+      {
+       "id": "m1",
+       "at": "2026-01-01T08:00:00.000Z",
+       "name": "Quads",
+       "secs": 60,
+       "tight": true,
+       "last": ""
+      },
+      {
+       "id": "m2",
+       "at": "2026-01-01T08:01:00.000Z",
+       "name": "Calves",
+       "secs": 45,
+       "tight": true,
+       "last": ""
+      },
+      {
+       "id": "m3",
+       "at": "2026-01-01T08:02:00.000Z",
+       "name": "Hamstrings",
+       "secs": 60,
+       "tight": false,
+       "last": ""
+      },
+      {
+       "id": "m4",
+       "at": "2026-01-01T08:03:00.000Z",
+       "name": "IT band",
+       "secs": 45,
+       "tight": false,
+       "last": ""
+      },
+      {
+       "id": "m5",
+       "at": "2026-01-01T08:04:00.000Z",
+       "name": "Upper back",
+       "secs": 60,
+       "tight": false,
+       "last": ""
+      }
+     ],
+     "log": [],
+     "draft": {
+      "name": "",
+      "secs": 45
+     },
+     "ui": {
+      "to": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "sub",
+       "stats",
+       "hint",
+       "list",
+       "empty",
+       "btns",
+       "hist_t",
+       "hist",
+       "hist_e"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Roll Out"
+     },
+     {
+      "id": "sub",
+      "component": "Text",
+      "text": "Tap the areas that feel tight after training, then start rolling.",
+      "variant": "caption"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "s1",
+       "s2",
+       "s3"
+      ]
+     },
+     {
+      "id": "s1",
+      "component": "Stat",
+      "label": "Tight now",
+      "value": {
+       "@path": "/view/n"
+      }
+     },
+     {
+      "id": "s2",
+      "component": "Stat",
+      "label": "Rolled this week",
+      "value": {
+       "@path": "/view/week"
+      }
+     },
+     {
+      "id": "s3",
+      "component": "Stat",
+      "label": "Total minutes",
+      "value": {
+       "@path": "/view/mins"
+      }
+     },
+     {
+      "id": "hint",
+      "component": "Text",
+      "text": "Your areas",
+      "variant": "caption"
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/muscles"
+      },
+      "item": {
+       "view": "row"
+      },
+      "tap": false
+     },
+     {
+      "id": "row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "row_btn",
+       "row_info",
+       "row_del"
+      ]
+     },
+     {
+      "id": "row_btn",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "row_ic",
+      "action": {
+       "event": {
+        "name": "toggle_tight",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "tight": {
+          "@path": "tight"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Toggle tight"
+      }
+     },
+     {
+      "id": "row_ic",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "tight"
+        },
+        "then": "🔥",
+        "else": "⚪️"
+       }
+      }
+     },
+     {
+      "id": "row_info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "row_n",
+       "row_m"
+      ]
+     },
+     {
+      "id": "row_n",
+      "component": "Text",
+      "text": {
+       "@path": "name"
+      }
+     },
+     {
+      "id": "row_m",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@path": "secs"
+         },
+         "s",
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@path": "last"
+           },
+           "then": {
+            "@call": "concat",
+            "args": {
+             "values": [
+              " · last rolled ",
+              {
+               "@path": "last"
+              }
+             ]
+            }
+           },
+           "else": ""
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "row_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "row_di",
+      "action": {
+       "event": {
+        "name": "delete_muscle",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Delete area"
+      }
+     },
+     {
+      "id": "row_di",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/muscles"
+          }
+         }
+        },
+        "then": "No areas yet. Add one below.",
+        "else": ""
+       }
+      }
+     },
+     {
+      "id": "btns",
+      "component": "Row",
+      "justify": "spaceBetween",
+      "children": [
+       "b_start",
+       "b_add",
+       "b_clear"
+      ]
+     },
+     {
+      "id": "b_start",
+      "component": "Button",
+      "variant": "primary",
+      "child": "b_start_t",
+      "action": {
+       "event": {
+        "name": "start"
+       }
+      }
+     },
+     {
+      "id": "b_start_t",
+      "component": "Text",
+      "text": "Start rolling"
+     },
+     {
+      "id": "b_add",
+      "component": "Button",
+      "child": "b_add_t",
+      "action": {
+       "event": {
+        "name": "go",
+        "context": {
+         "to": "add"
+        }
+       }
+      }
+     },
+     {
+      "id": "b_add_t",
+      "component": "Text",
+      "text": "+ Area"
+     },
+     {
+      "id": "b_clear",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "b_clear_t",
+      "action": {
+       "event": {
+        "name": "clear_all"
+       }
+      }
+     },
+     {
+      "id": "b_clear_t",
+      "component": "Text",
+      "text": "Clear marks"
+     },
+     {
+      "id": "hist_t",
+      "component": "Text",
+      "text": "## Recently rolled"
+     },
+     {
+      "id": "hist",
+      "component": "List",
+      "children": {
+       "path": "/view/recent"
+      },
+      "item": {
+       "view": "h_row"
+      },
+      "tap": false
+     },
+     {
+      "id": "h_row",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "✅ ${name} · ${secs}s · ${date}"
+       }
+      }
+     },
+     {
+      "id": "hist_e",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/log"
+          }
+         }
+        },
+        "then": "Rolled areas will show up here.",
+        "else": ""
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "roll",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "left",
+       "cur",
+       "done_msg",
+       "timer",
+       "back"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Rolling"
+     },
+     {
+      "id": "left",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/n} area(s) left"
+       }
+      }
+     },
+     {
+      "id": "cur",
+      "component": "List",
+      "children": {
+       "path": "/view/cur"
+      },
+      "item": {
+       "view": "c_body"
+      },
+      "tap": false
+     },
+     {
+      "id": "c_body",
+      "component": "Column",
+      "children": [
+       "c_name",
+       "c_tip",
+       "c_btns"
+      ]
+     },
+     {
+      "id": "c_name",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "# ${name}"
+       }
+      }
+     },
+     {
+      "id": "c_tip",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "Roll slowly for ${secs} seconds. Pause on tender spots and breathe."
+       }
+      }
+     },
+     {
+      "id": "c_btns",
+      "component": "Row",
+      "justify": "spaceBetween",
+      "children": [
+       "c_go",
+       "c_done",
+       "c_skip"
+      ]
+     },
+     {
+      "id": "c_go",
+      "component": "Button",
+      "child": "c_go_t",
+      "action": {
+       "event": {
+        "name": "timer",
+        "context": {
+         "secs": {
+          "@path": "secs"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "c_go_t",
+      "component": "Text",
+      "text": "▶ Timer"
+     },
+     {
+      "id": "c_done",
+      "component": "Button",
+      "variant": "primary",
+      "child": "c_done_t",
+      "action": {
+       "event": {
+        "name": "done_area",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "name": {
+          "@path": "name"
+         },
+         "secs": {
+          "@path": "secs"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "c_done_t",
+      "text": "Done ✓",
+      "component": "Text"
+     },
+     {
+      "id": "c_skip",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "c_skip_t",
+      "action": {
+       "event": {
+        "name": "skip_area",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "c_skip_t",
+      "component": "Text",
+      "text": "Skip"
+     },
+     {
+      "id": "done_msg",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/view/n"
+          },
+          "b": 0
+         }
+        },
+        "then": "All done. Nice work, drink some water.",
+        "else": ""
+       }
+      }
+     },
+     {
+      "id": "timer",
+      "component": "Countdown",
+      "label": "Roll time",
+      "to": {
+       "@path": "/ui/to"
+      },
+      "visible": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/to"
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "back",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "back_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "back_t",
+      "component": "Text",
+      "text": "Back"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "name",
+       "secs",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## New area"
+     },
+     {
+      "id": "name",
+      "component": "TextField",
+      "label": "Muscle area",
+      "placeholder": "e.g. Glutes",
+      "value": {
+       "@path": "/draft/name"
+      }
+     },
+     {
+      "id": "secs",
+      "component": "Slider",
+      "label": "Seconds to roll",
+      "min": 15,
+      "max": 120,
+      "steps": 21,
+      "value": {
+       "@path": "/draft/secs"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "variant": "primary",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "add_muscle"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Add area"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  }
+ ]
+}

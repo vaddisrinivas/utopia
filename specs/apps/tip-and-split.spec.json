@@ -1,0 +1,769 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "listed",
+  "id": "tip-and-split",
+  "name": "Tip & Split",
+  "desc": "Bill, tip and people in, fair share out. Split by item, see who pays whom, and keep it live on everyone's phone.",
+  "icon": "abacus",
+  "color": "#9b7bff",
+  "category": "Money"
+ },
+ "extras": {
+  "computed": {
+   "/total": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "mul",
+      "args": {
+       "a": {
+        "@path": "/bill"
+       },
+       "b": {
+        "@call": "add",
+        "args": {
+         "a": 1,
+         "b": {
+          "@call": "div",
+          "args": {
+           "a": {
+            "@path": "/tip"
+           },
+           "b": 100
+          }
+         }
+        }
+       }
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/each": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "div",
+      "args": {
+       "a": {
+        "@call": "mul",
+        "args": {
+         "a": {
+          "@path": "/bill"
+         },
+         "b": {
+          "@call": "add",
+          "args": {
+           "a": 1,
+           "b": {
+            "@call": "div",
+            "args": {
+             "a": {
+              "@path": "/tip"
+             },
+             "b": 100
+            }
+           }
+          }
+         }
+        }
+       },
+       "b": {
+        "@path": "/people"
+       }
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/mult": {
+    "@call": "add",
+    "args": {
+     "a": 1,
+     "b": {
+      "@call": "div",
+      "args": {
+       "a": {
+        "@path": "/tip"
+       },
+       "b": 100
+      }
+     }
+    }
+   },
+   "/sub": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@path": "/diners"
+     },
+     "field": "amount"
+    }
+   },
+   "/billTotal": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "mul",
+      "args": {
+       "a": {
+        "@path": "/sub"
+       },
+       "b": {
+        "@path": "/mult"
+       }
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/open": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/diners"
+     },
+     "where": {
+      "settled": false
+     }
+    }
+   },
+   "/openTotal": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "mul",
+      "args": {
+       "a": {
+        "@call": "sum",
+        "args": {
+         "list": {
+          "@path": "/open"
+         },
+         "field": "amount"
+        }
+       },
+       "b": {
+        "@path": "/mult"
+       }
+      }
+     },
+     "digits": 2
+    }
+   }
+  },
+  "actions": {
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "formatString",
+      "args": {
+       "value": "We each owe ${formatCurrency(value: ${/each}, currency: 'USD')} (total ${formatCurrency(value: ${/total}, currency: 'USD')}, ${/tip}% tip)"
+      }
+     }
+    }
+   ],
+   "preset": [
+    {
+     "set": "/tip",
+     "to": {
+      "@path": "/$event/t"
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "addDiner": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Who is it?"
+      }
+     ],
+     "else": [
+      {
+       "add": "/diners",
+       "item": {
+        "name": {
+         "@path": "/draft/name"
+        },
+        "amount": {
+         "@path": "/draft/amount"
+        },
+        "settled": false
+       }
+      },
+      {
+       "reset": "/draft"
+      }
+     ]
+    }
+   ],
+   "removeDiner": [
+    {
+     "remove": "/diners",
+     "id": {
+      "@path": "/$event/id"
+     }
+    }
+   ],
+   "settle": [
+    {
+     "patch": "/diners",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "settled": true
+     }
+    },
+    {
+     "toast": "Marked paid"
+    }
+   ],
+   "invite": [
+    {
+     "native": "invite"
+    }
+   ]
+  },
+  "lists": {
+   "diners": {
+    "id": "text",
+    "name": "text",
+    "amount": "number",
+    "settled": "bool"
+   }
+  },
+  "top": {
+   "shares": [
+    "diners"
+   ]
+  },
+  "permissions": [
+   "share"
+  ],
+  "surfaces": [
+   {
+    "version": "1.0",
+    "createSurface": {
+     "surfaceId": "home",
+     "catalogId": "https://utopia.dev/catalog/v1",
+     "dataModel": {
+      "bill": 84,
+      "tip": 18,
+      "people": 3,
+      "payer": "Ana",
+      "draft": {
+       "name": "",
+       "amount": 0
+      },
+      "diners": [
+       {
+        "id": "d1",
+        "name": "Ana",
+        "amount": 42,
+        "settled": true
+       },
+       {
+        "id": "d2",
+        "name": "Ben",
+        "amount": 26,
+        "settled": false
+       },
+       {
+        "id": "d3",
+        "name": "Chloe",
+        "amount": 16,
+        "settled": false
+       }
+      ]
+     },
+     "components": [
+      {
+       "id": "root",
+       "component": "Column",
+       "children": [
+        "t",
+        "bill",
+        "tip",
+        "presets",
+        "people",
+        "res",
+        "share",
+        "bill_go"
+       ]
+      },
+      {
+       "id": "t",
+       "component": "Text",
+       "text": "# Tip & Split"
+      },
+      {
+       "id": "bill",
+       "component": "TextField",
+       "label": "Bill",
+       "variant": "number",
+       "value": {
+        "@path": "/bill"
+       }
+      },
+      {
+       "id": "tip",
+       "component": "Slider",
+       "label": "Tip %",
+       "min": 0,
+       "max": 30,
+       "steps": 30,
+       "value": {
+        "@path": "/tip"
+       }
+      },
+      {
+       "id": "presets",
+       "component": "Row",
+       "children": [
+        "p15",
+        "p18",
+        "p20",
+        "p25"
+       ]
+      },
+      {
+       "id": "p15",
+       "component": "Button",
+       "child": "p15_t",
+       "action": {
+        "event": {
+         "name": "preset",
+         "context": {
+          "t": 15
+         }
+        }
+       }
+      },
+      {
+       "id": "p15_t",
+       "component": "Text",
+       "text": "15%"
+      },
+      {
+       "id": "p18",
+       "component": "Button",
+       "child": "p18_t",
+       "action": {
+        "event": {
+         "name": "preset",
+         "context": {
+          "t": 18
+         }
+        }
+       }
+      },
+      {
+       "id": "p18_t",
+       "component": "Text",
+       "text": "18%"
+      },
+      {
+       "id": "p20",
+       "component": "Button",
+       "child": "p20_t",
+       "action": {
+        "event": {
+         "name": "preset",
+         "context": {
+          "t": 20
+         }
+        }
+       }
+      },
+      {
+       "id": "p20_t",
+       "component": "Text",
+       "text": "20%"
+      },
+      {
+       "id": "p25",
+       "component": "Button",
+       "child": "p25_t",
+       "action": {
+        "event": {
+         "name": "preset",
+         "context": {
+          "t": 25
+         }
+        }
+       }
+      },
+      {
+       "id": "p25_t",
+       "component": "Text",
+       "text": "25%"
+      },
+      {
+       "id": "people",
+       "component": "Slider",
+       "label": "People",
+       "min": 1,
+       "max": 20,
+       "steps": 19,
+       "value": {
+        "@path": "/people"
+       }
+      },
+      {
+       "id": "res",
+       "component": "Row",
+       "children": [
+        "s1",
+        "s2"
+       ]
+      },
+      {
+       "id": "s1",
+       "component": "Stat",
+       "label": "Each pays",
+       "value": {
+        "@call": "formatCurrency",
+        "args": {
+         "value": {
+          "@path": "/each"
+         },
+         "currency": "USD"
+        }
+       }
+      },
+      {
+       "id": "s2",
+       "component": "Stat",
+       "label": "Total",
+       "value": {
+        "@call": "formatCurrency",
+        "args": {
+         "value": {
+          "@path": "/total"
+         },
+         "currency": "USD"
+        }
+       }
+      },
+      {
+       "id": "share",
+       "component": "Button",
+       "variant": "primary",
+       "child": "share_t",
+       "action": {
+        "event": {
+         "name": "share"
+        }
+       }
+      },
+      {
+       "id": "share_t",
+       "component": "Text",
+       "text": "Share with the table"
+      },
+      {
+       "id": "bill_go",
+       "component": "Button",
+       "variant": "borderless",
+       "child": "bill_go_t",
+       "action": {
+        "event": {
+         "name": "go",
+         "context": {
+          "to": "bill"
+         }
+        }
+       }
+      },
+      {
+       "id": "bill_go_t",
+       "component": "Text",
+       "text": "Split by item"
+      }
+     ]
+    }
+   },
+   {
+    "version": "1.0",
+    "createSurface": {
+     "surfaceId": "bill",
+     "catalogId": "https://utopia.dev/catalog/v1",
+     "components": [
+      {
+       "id": "root",
+       "component": "Column",
+       "children": [
+        "t",
+        "stats",
+        "who",
+        "list",
+        "name",
+        "amt",
+        "add",
+        "settleh",
+        "open",
+        "inv",
+        "sh"
+       ]
+      },
+      {
+       "id": "t",
+       "component": "Text",
+       "text": "## Split by item"
+      },
+      {
+       "id": "stats",
+       "component": "Row",
+       "children": [
+        "s1",
+        "s2"
+       ]
+      },
+      {
+       "id": "s1",
+       "component": "Stat",
+       "label": "Bill with tip",
+       "value": {
+        "@call": "formatCurrency",
+        "args": {
+         "value": {
+          "@path": "/billTotal"
+         },
+         "currency": "USD"
+        }
+       }
+      },
+      {
+       "id": "s2",
+       "component": "Stat",
+       "label": "Still owed",
+       "value": {
+        "@call": "formatCurrency",
+        "args": {
+         "value": {
+          "@path": "/openTotal"
+         },
+         "currency": "USD"
+        }
+       }
+      },
+      {
+       "id": "who",
+       "component": "TextField",
+       "label": "Paid by",
+       "value": {
+        "@path": "/payer"
+       }
+      },
+      {
+       "id": "list",
+       "component": "List",
+       "children": {
+        "path": "/diners"
+       },
+       "item": {
+        "view": "rb"
+       },
+       "tap": false
+      },
+      {
+       "id": "rb",
+       "component": "Row",
+       "align": "center",
+       "children": [
+        "ri",
+        "rd"
+       ]
+      },
+      {
+       "id": "ri",
+       "component": "Text",
+       "weight": 1,
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "**${name}** · ${formatCurrency(value: ${amount}, currency: 'USD')} · owes ${formatCurrency(value: ${mul(a: ${amount}, b: ${/mult})}, currency: 'USD')}"
+        }
+       }
+      },
+      {
+       "id": "rd",
+       "component": "Button",
+       "variant": "borderless",
+       "child": "rdi",
+       "action": {
+        "event": {
+         "name": "removeDiner",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "rdi",
+       "component": "Icon",
+       "name": "delete"
+      },
+      {
+       "id": "name",
+       "component": "TextField",
+       "label": "Name",
+       "value": {
+        "@path": "/draft/name"
+       }
+      },
+      {
+       "id": "amt",
+       "component": "TextField",
+       "label": "Their items",
+       "variant": "number",
+       "value": {
+        "@path": "/draft/amount"
+       }
+      },
+      {
+       "id": "add",
+       "component": "Button",
+       "child": "add_t",
+       "action": {
+        "event": {
+         "name": "addDiner"
+        }
+       },
+       "variant": "primary"
+      },
+      {
+       "id": "add_t",
+       "component": "Text",
+       "text": "Add person"
+      },
+      {
+       "id": "settleh",
+       "component": "Text",
+       "text": "### Settle up"
+      },
+      {
+       "id": "open",
+       "component": "List",
+       "children": {
+        "path": "/open"
+       },
+       "item": {
+        "view": "ob"
+       },
+       "tap": false
+      },
+      {
+       "id": "ob",
+       "component": "Row",
+       "align": "center",
+       "children": [
+        "oi",
+        "oa"
+       ]
+      },
+      {
+       "id": "oi",
+       "component": "Text",
+       "weight": 1,
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "**${name}** pays ${/payer} ${formatCurrency(value: ${mul(a: ${amount}, b: ${/mult})}, currency: 'USD')}"
+        }
+       }
+      },
+      {
+       "id": "oa",
+       "component": "Button",
+       "child": "oa_t",
+       "action": {
+        "event": {
+         "name": "settle",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "oa_t",
+       "component": "Text",
+       "text": "Paid"
+      },
+      {
+       "id": "inv",
+       "component": "Button",
+       "child": "inv_t",
+       "action": {
+        "event": {
+         "name": "invite"
+        }
+       }
+      },
+      {
+       "id": "inv_t",
+       "component": "Text",
+       "text": "Invite the table"
+      },
+      {
+       "id": "sh",
+       "component": "Button",
+       "child": "sh_t",
+       "action": {
+        "event": {
+         "name": "share"
+        }
+       }
+      },
+      {
+       "id": "sh_t",
+       "component": "Text",
+       "text": "Share the split"
+      }
+     ]
+    }
+   }
+  ],
+  "order": [
+   "v",
+   "id",
+   "icon",
+   "color",
+   "category",
+   "permissions",
+   "computed",
+   "shares",
+   "lists",
+   "actions"
+  ],
+  "rootOrder": [
+   "name",
+   "description",
+   "utopia",
+   "messages"
+  ],
+  "known": [
+   "icon button with no label at rd"
+  ]
+ }
+}

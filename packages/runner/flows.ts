@@ -14,6 +14,7 @@ import { acceptsOf, initialData, needsScreen, scheduleOf, utopiaCatalogSpec } fr
 import { actionName, lastDue, runDue, startSchedules } from "./schedule";
 import { applyYaml, flowsYaml, fromAutomation, isAutomation } from "./automation";
 import { drainHooks, hookAddress } from "./webhooks";
+import { makeLedger } from "./runs";
 import { runDeviceJobs } from "../runtime/jobs/device";
 import { Meter, adopt, allow, approve, held, irreversible, needs, revoke, standing } from "./guard";
 import { firstRun, explain, finish, labelOf, newTrace, retry, type Trace } from "./trace";
@@ -105,7 +106,9 @@ export const flowRuns = (): Run[] => {
 /** Adds a run to the list in Your data: a rule's, or an app's schedule (`app` names it in the device log). */
 const logRun = (r: Omit<Run, "at">, app = "workflows") => {
   if (!r.ok) log(app, "workflow", "run failed"); // successful runs are listed in Your data; the log keeps room for failures
-  globalThis.localStorage.setItem("utopia:flowRuns", JSON.stringify([{ at: Date.now(), ...r }, ...flowRuns()].slice(0, 100)));
+  const at = Date.now();
+  globalThis.localStorage.setItem("utopia:flowRuns", JSON.stringify([{ at, ...r }, ...flowRuns()].slice(0, 100)));
+  if (r.by === "webhook") makeLedger(globalThis.localStorage).add({ at, ok: r.ok, source: "webhook", flow: r.flow, ...(!r.ok && { error: r.text }) }); // the run ledger lists webhook-fired runs beside the passes (K15)
 };
 const record = (f: Flow, item: Row, ok: boolean, text: string, tr?: Trace) => logRun({ by: kind(f), flow: f.name || f.id, item: String(item.title ?? item.name ?? item.text ?? item.id ?? ""), ok, text, ...(tr && { trace: finish(tr, f.steps?.length ?? 0) }) });
 // a failure is recorded and sent to the inbox, never swallowed

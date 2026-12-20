@@ -61,6 +61,9 @@ self.addEventListener("fetch", (e) => {
     }));
     return;
   }
+  // The catalog (index and app files) is not content-hashed and changes without a new build: network first, so an index and the file it lists are always from the same push
+  // (stale-while-revalidate served an older index beside a newer file, and the rev check then said "App not found"); the cached copy is only for offline.
+  if (/\/catalog(-games)?\//.test(new URL(req.url).pathname)) return e.respondWith(fetch(req, { cache: "no-cache" }).then((res) => keep(req, res)).catch((err) => caches.match(req).then((hit) => { if (!hit) throw err; return hit; })));
   e.respondWith(caches.match(req).then((hit) => {
     if (hit && HASHED.test(new URL(req.url).pathname)) return hit;
     const net = fetch(req).then((res) => keep(req, res));

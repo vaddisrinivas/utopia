@@ -1,7 +1,7 @@
 // The file formats rivals use, one registry keyed by format id: `read` turns a file into the rows `toImport` maps onto a list's fields, `write` turns a list's rows back into a file.
 // Pure and sync, so a formula can call them (`readFile`, `writeFile` in packages/runtime/functions.ts). A binary file (FIT) goes in and out as base64 text.
 // Standards: vCard RFC 6350 and iCalendar RFC 5545 (ical.js), GPX 1.1 (fast-xml-parser), FIT (fit-file-parser), schema.org/Recipe JSON-LD, YAML front matter (yaml).
-import ICAL from "ical.js";
+import { ICAL } from "../blocks/ical";
 import { lazyLib } from "../runtime/lazyLib";
 import { XMLBuilder, XMLParser } from "fast-xml-parser";
 import { parse as yamlParse, stringify as yamlStringify } from "yaml";

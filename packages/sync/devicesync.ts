@@ -1,7 +1,7 @@
 import { secret, setSecret } from "../../packages/native/secrets";
 import { approve, enable, ownCheck, requests, retire, revoke, round, addRecovery, recover, devices as listed, descriptors, publish, roots as ringRoots, signer as ringSigner, hasRecovery, status, type Keep, type Rooms, type State } from "./devicekeys";
 import { thisDevice } from "../runtime/descriptor";
-import { isNostr, nostrIo } from "./nostr";
+import { isNostr, nostrIo } from "./nostrRoute";
 import { httpIo, setRoot, space, space2 } from "./sync";
 
 /** Device keys wired to this device's secrets and the relay in use (devicekeys.ts has the rules). Nothing here runs for a device that never turned them on. */

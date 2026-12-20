@@ -2,7 +2,6 @@
 import { Platform } from "react-native";
 import { requireOptionalNativeModule } from "expo";
 import * as Clipboard from "expo-clipboard";
-import app from "../../../apps/system/quick.utopia.json";
 import { actions } from "../../../packages/runtime/registry";
 import { addQuick, linkOf, quick, quickable, removeQuick, runQuick } from "../../../packages/device/quick";
 import { SHELL, type VoiceAsk } from "../../../packages/device/voice";
@@ -10,7 +9,8 @@ import { toast } from "../../renderer/ui";
 import { ops, provide, system } from "../capabilities";
 import { COMMANDS } from "../commands";
 import { w } from "../strings/localize";
-import { one } from "./kit";
+import { one, lazyApp } from "./kit";
+const app = lazyApp("quick");
 
 const pin = requireOptionalNativeModule<{ pin(key: string, label: string, url: string): boolean }>("UtopiaVoice")?.pin;
 type Param = { name: string; noOpts: object[]; hasOpts: object[] }; // a nested list of 0 or 1 holds its own `val` (what the form is writing)

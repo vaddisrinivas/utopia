@@ -55,3 +55,15 @@ export const device = {
     return a.localUri ?? a.uri;
   },
 };
+
+/** Typed answer of an op this device can't run (web, or before its feature lane lands). */
+export type Unsupported = { error: "unsupported"; op: string };
+export const unsupported = (op: string): Unsupported => ({ error: "unsupported", op });
+/** The 2.8 ops (ADR 0083/0084): op → permission. Argument shapes: contracts `action.native-args`. Feature lanes add the real `run` with `defineNative`. */
+export const OPS_2_8: Record<string, string | null> = {
+  "webrtc.call": null, "media.render": null, "media.trim": null, "audio.spatial": null, "video.seek": null,
+};
+/** Call once after the older ops registered (device.ts); keeps NATIVE's order and the permission list stable. A later lane's own `defineNative` runs after this and wins. */
+export function registerOps2_8() {
+  for (const [kind, permission] of Object.entries(OPS_2_8)) if (!natives.get(kind)?.run) defineNative(kind, { permission, run: () => unsupported(kind) });
+}

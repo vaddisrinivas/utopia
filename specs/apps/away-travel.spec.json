@@ -1,0 +1,363 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "away-travel",
+  "name": "Away Game Travel",
+  "icon": "van-passenger",
+  "color": "#7f8c8d",
+  "category": "Fitness",
+  "desc": "Plan rides and times for away games.",
+  "item": "trip",
+  "items": "trips",
+  "fields": [
+   {
+    "key": "place",
+    "label": "Place",
+    "type": "text"
+   },
+   {
+    "key": "depart",
+    "label": "Depart",
+    "type": "date"
+   },
+   {
+    "key": "seats",
+    "label": "Seats",
+    "type": "number"
+   },
+   {
+    "key": "set",
+    "label": "Set",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "place": "Hillside HS",
+    "depart": "2026-12-05",
+    "seats": 9,
+    "set": true
+   },
+   {
+    "id": "s2",
+    "place": "Riverton Gym",
+    "depart": "2026-12-12",
+    "seats": 11,
+    "set": false
+   },
+   {
+    "id": "s3",
+    "place": "Oakdale Rink",
+    "depart": "2026-12-19",
+    "seats": 8,
+    "set": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "depart",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/trips"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🚐 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/place"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Venue is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/trips",
+         "top": true,
+         "item": {
+          "place": {
+           "@path": "/draft/place"
+          },
+          "depart": {
+           "@path": "/draft/depart"
+          },
+          "seats": {
+           "@path": "/draft/seats"
+          },
+          "set": {
+           "@path": "/draft/set"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/trips",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "place": {
+           "@path": "/draft/place"
+          },
+          "depart": {
+           "@path": "/draft/depart"
+          },
+          "seats": {
+           "@path": "/draft/seats"
+          },
+          "set": {
+           "@path": "/draft/set"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/depart"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🚐 ${/draft/place}"
+           }
+          },
+          "body": "Away Game Travel reminder",
+          "at": {
+           "@path": "/draft/depart"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Trip saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🚐 Away Game Travel\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "place"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/depart",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/place"
+        },
+        "at": {
+         "@path": "/draft/depart"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "trips": {
+     "text": "place",
+     "date": "depart"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "056cd8d1764c23d6"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "place": "",
+    "depart": "",
+    "seats": 1,
+    "set": false,
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "depart"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

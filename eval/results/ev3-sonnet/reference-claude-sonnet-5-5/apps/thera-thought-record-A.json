@@ -1,0 +1,672 @@
+{
+ "name": "Thought Record",
+ "description": "A CBT worksheet: note a situation, the automatic thought, and a balanced alternative.",
+ "utopia": {
+  "v": 1,
+  "id": "thought-record",
+  "icon": "head-lightbulb-outline",
+  "color": "#5b8def",
+  "category": "Health",
+  "permissions": [
+   "share"
+  ],
+  "lists": {
+   "records": {
+    "situation": "longtext",
+    "thought": "longtext",
+    "emotion": "text",
+    "before": "number",
+    "evidence": "longtext",
+    "balanced": "longtext",
+    "after": "number"
+   }
+  },
+  "about": {
+   "purpose": "Help a person slow down, examine a hard thought and write a more balanced view.",
+   "assumptions": [
+    "Intensity of the feeling is rated 0-100 before and after.",
+    "Records are private and stay on the device unless shared."
+   ],
+   "doneWhen": "The balanced thought is saved; nothing else is asked of the person.",
+   "nonGoals": [
+    "No streaks, scores or reminders to log more",
+    "Not a replacement for therapy or crisis support"
+   ],
+   "reasons": {
+    "required": "A record needs a situation and a thought to be useful to look back on.",
+    "ratings": "Rating the feeling before and after shows whether the exercise helped."
+   }
+  },
+  "computed": {
+   "/view/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/records"
+     }
+    }
+   },
+   "/view/avgBefore": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "avg",
+      "args": {
+       "list": {
+        "@path": "/records"
+       },
+       "field": "before"
+      }
+     },
+     "digits": 0
+    }
+   },
+   "/view/avgAfter": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "avg",
+      "args": {
+       "list": {
+        "@path": "/records"
+       },
+       "field": "after"
+      }
+     },
+     "digits": 0
+    }
+   },
+   "/view/recent": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@path": "/records"
+     },
+     "by": "at",
+     "desc": true
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "or",
+      "args": {
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/situation"
+          }
+         }
+        },
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/thought"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "toast": "Add a situation and a thought first"
+      }
+     ],
+     "else": [
+      {
+       "add": "/records",
+       "top": true,
+       "item": {
+        "situation": {
+         "@path": "/draft/situation"
+        },
+        "thought": {
+         "@path": "/draft/thought"
+        },
+        "emotion": {
+         "@path": "/draft/emotion"
+        },
+        "before": {
+         "@path": "/draft/before"
+        },
+        "evidence": {
+         "@path": "/draft/evidence"
+        },
+        "balanced": {
+         "@path": "/draft/balanced"
+        },
+        "after": {
+         "@path": "/draft/after"
+        }
+       }
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Record saved"
+      }
+     ]
+    }
+   ],
+   "delete": [
+    {
+     "remove": "/records",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "back": true
+    }
+   ],
+   "open": [
+    {
+     "set": "/ui/open",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "go": "detail"
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "formatString",
+      "args": {
+       "value": "Situation: ${/view/open/situation}\nThought: ${/view/open/thought}\nBalanced: ${/view/open/balanced}"
+      }
+     }
+    }
+   ]
+  },
+  "widget": [
+   {
+    "label": "Records",
+    "value": "/view/count"
+   },
+   {
+    "label": "Avg feeling before",
+    "value": "/view/avgBefore"
+   },
+   {
+    "label": "Avg feeling after",
+    "value": "/view/avgAfter"
+   }
+  ]
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "records": [
+      {
+       "id": "r1",
+       "at": "2026-11-20T18:00:00.000Z",
+       "situation": "My manager didn't reply to my email all day.",
+       "thought": "They think my work is bad.",
+       "emotion": "Anxious",
+       "before": 75,
+       "evidence": "They are usually busy on Thursdays; they praised my last report.",
+       "balanced": "They are probably busy. I can follow up tomorrow if needed.",
+       "after": 35
+      },
+      {
+       "id": "r2",
+       "at": "2026-11-23T20:00:00.000Z",
+       "situation": "A friend cancelled our plans.",
+       "thought": "Nobody wants to spend time with me.",
+       "emotion": "Sad",
+       "before": 60,
+       "evidence": "She said she was ill. We rescheduled for next week.",
+       "balanced": "She is unwell, and it isn't about me.",
+       "after": 25
+      }
+     ],
+     "draft": {
+      "situation": "",
+      "thought": "",
+      "emotion": "",
+      "before": 50,
+      "evidence": "",
+      "balanced": "",
+      "after": 50
+     },
+     "ui": {
+      "open": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "sub",
+       "stats",
+       "new_btn",
+       "list",
+       "empty"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Thought Record"
+     },
+     {
+      "id": "sub",
+      "component": "Text",
+      "variant": "caption",
+      "text": "Situation, thought, then a more balanced view."
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "s1",
+       "s2",
+       "s3"
+      ]
+     },
+     {
+      "id": "s1",
+      "component": "Stat",
+      "label": "Records",
+      "value": {
+       "@path": "/view/count"
+      }
+     },
+     {
+      "id": "s2",
+      "component": "Stat",
+      "label": "Feeling before",
+      "value": {
+       "@path": "/view/avgBefore"
+      }
+     },
+     {
+      "id": "s3",
+      "component": "Stat",
+      "label": "Feeling after",
+      "value": {
+       "@path": "/view/avgAfter"
+      }
+     },
+     {
+      "id": "new_btn",
+      "component": "Button",
+      "variant": "primary",
+      "child": "new_t",
+      "action": {
+       "event": {
+        "name": "go",
+        "context": {
+         "to": "new"
+        }
+       }
+      }
+     },
+     {
+      "id": "new_t",
+      "component": "Text",
+      "text": "New record"
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/recent"
+      },
+      "item": {
+       "view": "row"
+      },
+      "tap": false
+     },
+     {
+      "id": "row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "row_info",
+       "row_open"
+      ]
+     },
+     {
+      "id": "row_info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "row_s",
+       "row_m"
+      ]
+     },
+     {
+      "id": "row_s",
+      "component": "Text",
+      "text": {
+       "@path": "situation"
+      }
+     },
+     {
+      "id": "row_m",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${emotion} · ${before} → ${after}"
+       }
+      }
+     },
+     {
+      "id": "row_open",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "row_open_i",
+      "action": {
+       "event": {
+        "name": "open",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Open record"
+      }
+     },
+     {
+      "id": "row_open_i",
+      "component": "Icon",
+      "name": "search"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/records"
+          }
+         }
+        },
+        "then": "No records yet. Start one when a thought feels heavy.",
+        "else": ""
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "new",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "h1",
+       "situation",
+       "h2",
+       "thought",
+       "emotion",
+       "before",
+       "h3",
+       "evidence",
+       "balanced",
+       "after",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": "## New record"
+     },
+     {
+      "id": "h1",
+      "component": "Text",
+      "variant": "caption",
+      "text": "1. What happened, and what went through your mind?"
+     },
+     {
+      "id": "situation",
+      "component": "TextField",
+      "variant": "longText",
+      "label": "Situation",
+      "value": {
+       "@path": "/draft/situation"
+      }
+     },
+     {
+      "id": "h2",
+      "component": "Text",
+      "variant": "caption",
+      "text": "2. The automatic thought and the feeling"
+     },
+     {
+      "id": "thought",
+      "component": "TextField",
+      "variant": "longText",
+      "label": "Automatic thought",
+      "value": {
+       "@path": "/draft/thought"
+      }
+     },
+     {
+      "id": "emotion",
+      "component": "TextField",
+      "label": "Emotion",
+      "placeholder": "e.g. anxious",
+      "value": {
+       "@path": "/draft/emotion"
+      }
+     },
+     {
+      "id": "before",
+      "component": "Slider",
+      "label": "How strong is it? (0-100)",
+      "min": 0,
+      "max": 100,
+      "steps": 100,
+      "value": {
+       "@path": "/draft/before"
+      }
+     },
+     {
+      "id": "h3",
+      "component": "Text",
+      "variant": "caption",
+      "text": "3. Look at the evidence, then write a balanced thought"
+     },
+     {
+      "id": "evidence",
+      "component": "TextField",
+      "variant": "longText",
+      "label": "Evidence for and against",
+      "value": {
+       "@path": "/draft/evidence"
+      }
+     },
+     {
+      "id": "balanced",
+      "component": "TextField",
+      "variant": "longText",
+      "label": "Balanced alternative",
+      "value": {
+       "@path": "/draft/balanced"
+      }
+     },
+     {
+      "id": "after",
+      "component": "Slider",
+      "label": "How strong is the feeling now? (0-100)",
+      "min": 0,
+      "max": 100,
+      "steps": 100,
+      "value": {
+       "@path": "/draft/after"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "variant": "primary",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save record"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "detail",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "t",
+       "card",
+       "ring",
+       "share",
+       "del",
+       "back"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "text": "## Record"
+     },
+     {
+      "id": "card",
+      "component": "Markdown",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**Situation**\n${/view/open/situation}\n\n**Automatic thought**\n${/view/open/thought}\n\n**Evidence**\n${/view/open/evidence}\n\n**Balanced thought**\n${/view/open/balanced}"
+       }
+      }
+     },
+     {
+      "id": "ring",
+      "component": "Progress",
+      "label": "Feeling after",
+      "value": {
+       "@path": "/view/open/after"
+      },
+      "max": 100
+     },
+     {
+      "id": "share",
+      "component": "Button",
+      "child": "share_t",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      }
+     },
+     {
+      "id": "share_t",
+      "component": "Text",
+      "text": "Share"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "delete",
+        "context": {
+         "id": {
+          "@path": "/ui/open"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": "Delete record"
+     },
+     {
+      "id": "back",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "back_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "back_t",
+      "component": "Text",
+      "text": "Back"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -12,7 +12,7 @@ import { fakeDevice } from "./fakeDevice";
 import "./sandbox";
 afterEach(() => { cleanup(); localStorage.clear(); });
 const load = (id: string) => JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8"));
-const json = load("home-finder"), FAMILY = ["simple", "glance", "ai", "shared"].map((f) => `home-finder-${f}`);
+const json = load("home-finder"), FAMILY = ["ai", "shared"].map((f) => `home-finder-${f}`);
 type G = { ar: { id: string }[]; map: { id: string }[]; dir: { text: string }; geo: { inside: boolean; meters: number }; scene: never };
 const make = (native: Record<string, unknown> = {}, toasts: string[] = []) => {
   const p = parsePackage(json), dev = fakeDevice(p.utopia.permissions, p.utopia.hosts, {}, p.utopia.connectors);
@@ -80,9 +80,24 @@ describe("Home finder", () => {
     expect(JSON.stringify(rt.failures)).toBe("[]");
     expect(d(rt).g.ar.map((n) => n.id)).toEqual(expect.arrayContaining(["find-arrow", "find-beam"]));
     expect(d(rt).g.dir.text).toMatch(/Passport: Study, [\d.]+ m away/);
+    expect(d(rt).g.dir.text).toContain("last seen 2026-12-10");
     await call(rt, "voice");
     expect(d(rt).sel).toBe("k1");
     expect(d(rt).g.dir.text).toMatch(/^Keys: Kitchen/);
+    expect(rt.failures).toEqual([]);
+  });
+  it("an item can be marked lost and found, and 'it is here now' moves its pin to you", async () => {
+    const rt = make();
+    await call(rt, "pick", { id: "k1" });
+    await call(rt, "mark_lost");
+    expect((d(rt).things.find((t) => t.id === "k1") as never as { lost: boolean }).lost).toBe(true);
+    await call(rt, "mark_found");
+    expect((d(rt).things.find((t) => t.id === "k1") as never as { lost: boolean }).lost).toBe(false);
+    await call(rt, "here", { room: "Study", x: 2.8, z: -2 });
+    await call(rt, "moved_here");
+    const k = d(rt).things.find((t) => t.id === "k1")!;
+    expect([k.room, k.x, k.z]).toEqual(["Study", 2.8, -2]);
+    expect(d(rt).g.dir.text).toMatch(/^Keys: Study, 0 m away/);
     expect(rt.failures).toEqual([]);
   });
   it("a tag follows the item: scanning its QR, reading its NFC tag or a photo's text moves the pin to where you are", async () => {

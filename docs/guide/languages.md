@@ -57,3 +57,7 @@ For people building Utopia: write a shell string in English at the place it is s
 ## Add or fix a language
 
 For people building Utopia: a language is two files in `src/shell/strings`, `<code>.ts` (Utopia's own words) and `words/<code>.json` (common app words), and a line in `tables.ts`. A missing string falls back to English. `npx tsx scripts/check-strings.mts` lists what each language lacks and flags a broken `{placeholder}`; the tests fail on a broken one.
+
+## Does making an app work in your language?
+
+For people building Utopia: `eval/langs/prompts.json` holds three tier-1 app requests (houseplants, reading list, runs) said in each of the fifteen languages; each reuses the checklist of its English prompt. `npx tsx scripts/eval-langs.mts --dry-run` runs them through the app-maker with mocked models (no network; `test/eval-langs.test.ts` does the same in CI). A real run, `npx tsx scripts/eval-langs.mts --model gpt-6-luna --provider azure [--lang te,ta]` (keys as in `eval/README.md`), writes `eval/results/langs/<model>/langs.{md,json}`: passed, success and checklist met per language, and a gap list, any language more than 10 points under English. `LANGQA_OUT=<dir>` makes `test/e2e/langqa.spec.ts` keep its screenshots and report in `<dir>`.

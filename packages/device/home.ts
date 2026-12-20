@@ -77,7 +77,7 @@ export const linkProblems = (pkg: UtopiaPackage): Record<string, string> =>
 /** `pic` is what a picture line draws (the `picture` native's arguments); the phone turns it into `image`, a file the widget shows. */
 type Stat = { label: string; value: string; pct?: number; pic?: Draw & { values?: unknown; data?: unknown }; image?: string };
 export type Widget = { app: UtopiaPackage; stats: Stat[] };
-const fmt = (v: unknown, unit = "") => (typeof v === "number" ? `${+v.toFixed(v < 10 ? 1 : 0)}` : String(v ?? "–")) + unit;
+const fmt = (v: unknown, unit = "") => (typeof v === "number" ? `${+v.toFixed(v < 10 ? 1 : 0)}` : String(v ?? "–")) + (/^[\p{L}]/u.test(unit) ? ` ${unit}` : unit); // "6 glasses" but "72%" / "$"
 
 /** No declared widget: the Stat tiles on the app's first screen are its widget. */
 const stats = (app: UtopiaPackage): NonNullable<UtopiaPackage["utopia"]["widget"]> =>

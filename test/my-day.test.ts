@@ -276,3 +276,24 @@ describe("My Day: the morning digest", () => {
     expect(b.calls.some(([k]) => k === "notify")).toBe(false);
   });
 });
+
+describe("My Day: the empty page stays quiet (R95)", () => {
+  const home = () => (JSON.parse(readFileSync("apps/my-day.utopia.json", "utf8")).messages[0].createSurface.components as Row[]);
+  const byId = (id: string) => home().find((c) => c.id === id)!;
+  it("hides a section's heading and action when it has nothing, and the ring when nothing is due", () => {
+    for (const id of ["row37", "lis38", "row52", "lis53", "rin9"]) expect(byId(id).visible, id).toBeDefined();
+  });
+  it("says what the cross-app lists are, never that Habits and Food are missing", () => {
+    expect(JSON.stringify(home())).not.toContain("when they're installed");
+    for (const id of ["lis58", "lis59", "lis60"]) expect(byId(id).empty, id).toEqual(expect.any(String));
+  });
+  it("the quick-add placeholder reads as an example", () => expect(byId("tex15").placeholder).toMatch(/^e\.g\. /));
+  it("the page is two balanced columns on a wide window and one on a phone", () => expect(byId("row73")).toMatchObject({ columns: { compact: 1, expanded: 2 } }));
+  it("Due today counts exactly the tasks the Today list shows", async () => {
+    const a = open(), day = "2026-12-12";
+    a.set("/tasks", [{ id: "a", title: "A", due: day, done: false }, { id: "b", title: "B", due: "2026-12-13", done: false }, { id: "c", title: "C", due: "2026-12-11", done: false }]);
+    expect(a.v<Row[]>("view/today").map((x) => x.id)).toEqual(["a"]);
+    expect(a.v<Row>("view/s").today).toBe(1);
+    expect(a.v<Row>("view/s").overdue).toBe(1);
+  });
+});

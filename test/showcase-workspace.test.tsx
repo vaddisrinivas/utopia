@@ -16,6 +16,9 @@ import { registerTools } from "../packages/ai/toolhost";
 import { PROPERTY_TYPES } from "../packages/blocks/notion";
 import toolList from "../packages/tools/list.json";
 import { compile } from "../scripts/lib/catalog";
+import type { z } from "zod";
+import type { recordRoles } from "../contracts/schemas";
+import { guardRows, rowCan } from "../packages/sync/shared";
 import { fakeDevice } from "./fakeDevice";
 
 registerTools({ apps: () => [], group: () => undefined, run: () => null, info: () => toolList as never }); // like utopia-check: `uses` may name a tool
@@ -75,6 +78,31 @@ describe("one family, one set of data", () => {
     const w = file("workspace");
     expect(Object.keys(w.utopia.data.schema.properties).sort()).toEqual(["events", "ledger", "people", "tasks"]);
     expect(w.utopia.data.uses).toContain("notes/pages");
+  });
+});
+
+describe("shared board: per-record roles (ADR 0088)", () => {
+  // Policy for a shared board: each task's owner owns the row; teammates edit it, only the owner deletes it.
+  const taskRoles = (tasks: { id: string; owner: string }[], app: string): z.infer<typeof recordRoles>[] => tasks.map((t) => ({ app, table: "tasks", row: t.id, owner: t.owner, roles: {}, default: "editor" as const, at: 0 }));
+  const seed = () => file("workspace-shared").messages[0].createSurface.dataModel.tasks as { id: string; owner: string }[];
+  it("each task's owner edits and deletes it; teammates edit but cannot delete", () => {
+    const rules = taskRoles(seed(), "workspace-shared");
+    expect(rules).toHaveLength(seed().length);
+    const k1 = rules.find((r) => r.row === "k1")!;
+    expect(rowCan(k1, "Ana", "delete")).toBe(true);
+    expect(rowCan(k1, "Raj", "edit")).toBe(true);
+    expect(rowCan(k1, "Raj", "delete")).toBe(false);
+  });
+  it("a teammate's delete is put back and kept as a conflict", () => {
+    const rules = taskRoles(seed(), "workspace-shared"), before = { tasks: { k1: { title: "Plan the launch" } } };
+    const r = guardRows(before, { tasks: {} }, rules, "Raj");
+    expect(r.rows.tasks.k1).toEqual(before.tasks.k1);
+    expect(r.conflicts).toHaveLength(1);
+  });
+  it("the shared app shows who is on each task and lets a teammate add one", () => {
+    const j = JSON.stringify(file("workspace-shared"));
+    expect(j).toContain("Add task");
+    expect(j).toContain("Tasks per person");
   });
 });
 

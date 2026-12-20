@@ -1,0 +1,15 @@
+[
+{"id":"repair-jobs","name":"Repair Jobs","icon":"wrench","color":"#5c7cfa","category":"Work","desc":"Clients, their jobs, and where each job stands.",
+ "entities":[
+  {"key":"clients","item":"client","fields":[{"key":"name","label":"Name","type":"text","options":[],"unit":""},{"key":"email","label":"Email","type":"text","options":[],"unit":""}],"required":["name","email"],"unique":["email"],"seed":[["Ada Smith","ada@example.com"],["Bo Chen","bo@example.com"]]},
+  {"key":"jobs","item":"job","fields":[{"key":"title","label":"Job","type":"text","options":[],"unit":""},{"key":"day","label":"Job day","type":"date","options":[],"unit":""},{"key":"due","label":"Due","type":"date","options":[],"unit":""},{"key":"amount","label":"Amount","type":"number","options":[],"unit":"$"}],"required":["title"],"unique":[],"seed":[["Fix sink","2027-01-10","2027-01-12","120"],["Paint hall","2027-01-14","2027-01-20","300"]]}],
+ "relations":[{"from":"jobs","field":"client","to":"clients","onDelete":"block"}],
+ "rules":[{"entity":"jobs","kind":"notBefore","field":"due","other":"day","value":0,"message":"Due can't be before the job day"},{"entity":"jobs","kind":"min","field":"amount","other":"","value":0,"message":"Amount can't be negative"}],
+ "states":[{"entity":"jobs","field":"status","start":"quote","moves":[{"from":"quote","to":"booked","needs":["day"]},{"from":"booked","to":"done","needs":[]},{"from":"done","to":"paid","needs":["amount"]}]}],
+ "schedules":[],"shares":[],"calcs":[],"game":{"kind":"","symbols":[],"cols":0,"rounds":0}},
+{"id":"house-bills","name":"House Bills","icon":"receipt","color":"#2f9e44","category":"Money","desc":"Shared household bills with reminders and a running total.",
+ "entities":[{"key":"bills","item":"bill","fields":[{"key":"name","label":"Bill","type":"text","options":[],"unit":""},{"key":"amount","label":"Amount","type":"number","options":[],"unit":"$"},{"key":"due","label":"Due","type":"date","options":[],"unit":""},{"key":"paid","label":"Paid","type":"bool","options":[],"unit":""}],"required":["name"],"unique":[],"seed":[["Rent","1200","2027-02-01","false"],["Power","80","2027-02-10","true"]]}],
+ "relations":[],"rules":[],"states":[],
+ "schedules":[{"entity":"bills","field":"due","every":"day","at":"08:00","title":"Bills due soon"}],
+ "shares":["bills"],"calcs":[{"key":"total","label":"Total bills","kind":"sum","entity":"bills","field":"amount"}],"game":{"kind":"","symbols":[],"cols":0,"rounds":0}}
+]

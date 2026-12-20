@@ -1,0 +1,84 @@
+{
+ "family": "studio",
+ "id": "multitrack-mixer",
+ "name": "Multitrack Mixer",
+ "icon": "microphone",
+ "color": "#7c5cff",
+ "category": "Fun",
+ "desc": "Tracks with gain, pan, mute and solo.",
+ "item": "track",
+ "items": "tracks",
+ "tip": "Tap a take to edit it.",
+ "fields": [
+  {
+   "key": "title",
+   "label": "Track",
+   "type": "text"
+  },
+  {
+   "key": "gain",
+   "label": "Gain",
+   "type": "number",
+   "min": -24,
+   "max": 12,
+   "unit": "dB",
+   "as": "big"
+  },
+  {
+   "key": "pan",
+   "label": "Pan",
+   "type": "number",
+   "min": -100,
+   "max": 100,
+   "unit": "%"
+  },
+  {
+   "key": "mute",
+   "label": "Mute",
+   "type": "bool"
+  },
+  {
+   "key": "solo",
+   "label": "Solo",
+   "type": "bool"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "title": "Voice",
+   "gain": 0,
+   "pan": 0,
+   "mute": false,
+   "solo": false,
+   "notes": ""
+  },
+  {
+   "title": "Guitar",
+   "gain": -6,
+   "pan": -40,
+   "mute": false,
+   "solo": false,
+   "notes": ""
+  },
+  {
+   "title": "Room tone",
+   "gain": -12,
+   "pan": 40,
+   "mute": true,
+   "solo": false,
+   "notes": ""
+  }
+ ],
+ "with": [
+  "files"
+ ],
+ "replaces": [],
+ "omit": [
+  "dictate"
+ ]
+}

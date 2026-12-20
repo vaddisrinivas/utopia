@@ -32,6 +32,7 @@ describe("boundaries", () => {
     const long: Record<string, number> = { // lines today: lower these as the screens become apps
       "src/app/_layout.tsx": 203, // boot, sidebar, driving lock
       "src/app/design.tsx": 73, "src/app/eval.tsx": 55, "src/app/debug.tsx": 48, // dev-only
+      "src/app/app/[id]/index.tsx": 46, // the app screen: header memo and focus gate so two mounted apps never publish in turns (a lifecycle bridge)
       "src/app/scan.tsx": 42, // the camera frame (a hardware bridge)
     };
     const over = files(["src/app/*.tsx", "src/app/**/*.tsx"]).flatMap((f) => {

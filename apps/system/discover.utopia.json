@@ -15,7 +15,8 @@
       "discover.getPack",
       "discover.file",
       "discover.paste",
-      "discover.scan"
+      "discover.scan",
+      "nav.go"
     ],
     "icon": "compass",
     "data": {
@@ -66,7 +67,8 @@
                 }
               }
             },
-            "search": {"@path": "/q"}
+            "search": {"@path": "/q"},
+            "only": ["name", "description"]
           }
         },
         "/headName": {
@@ -84,85 +86,9 @@
             }
           }
         },
-        "/shelf": {
-          "@call": "if",
-          "args": {
-            "condition": {
-              "@call": "and",
-              "args": {
-                "values": [
-                  {"@call": "isEmpty", "args": {"value": {"@path": "/q"}}},
-                  {"@call": "eq", "args": {"a": {"@call": "first", "args": {"value": {"@path": "/cat"}}}, "b": "All"}}
-                ]
-              }
-            },
-            "then": {
-              "@call": "first",
-              "args": {
-                "value": {
-                  "@call": "pluck",
-                  "args": {
-                    "list": {
-                      "@call": "filter",
-                      "args": {"list": {"@path": "/$sys/discover/cats"}, "where": {"id": {"@call": "first", "args": {"value": {"@path": "/cat"}}}}}
-                    },
-                    "field": "shelf"
-                  }
-                }
-              }
-            },
-            "else": []
-          }
-        },
-        "/packRows": {
-          "@call": "if",
-          "args": {
-            "condition": {
-              "@call": "and",
-              "args": {
-                "values": [
-                  {"@call": "isEmpty", "args": {"value": {"@path": "/q"}}},
-                  {"@call": "eq", "args": {"a": {"@call": "first", "args": {"value": {"@path": "/cat"}}}, "b": "All"}}
-                ]
-              }
-            },
-            "then": {"@path": "/$sys/discover/packs"},
-            "else": []
-          }
-        },
-        "/rows": {
-          "@call": "if",
-          "args": {
-            "condition": {
-              "@call": "and",
-              "args": {
-                "values": [
-                  {"@call": "isEmpty", "args": {"value": {"@path": "/q"}}},
-                  {"@call": "eq", "args": {"a": {"@call": "first", "args": {"value": {"@path": "/cat"}}}, "b": "All"}}
-                ]
-              }
-            },
-            "then": {"@path": "/$sys/discover/rows"},
-            "else": []
-          }
-        },
         "/linkRows": {"@call": "filter", "args": {"list": [{"on": true}], "where": {"on": {"@path": "/linkOn"}}}},
-        "/resultRows": {
-          "@call": "if",
-          "args": {
-            "condition": {
-              "@call": "and",
-              "args": {
-                "values": [
-                  {"@call": "isEmpty", "args": {"value": {"@path": "/q"}}},
-                  {"@call": "eq", "args": {"a": {"@call": "first", "args": {"value": {"@path": "/cat"}}}, "b": "All"}}
-                ]
-              }
-            },
-            "then": [],
-            "else": [{"on": true}]
-          }
-        },
+        "/resultRows": [{"on": true}],
+        "/packsRows": {"@call": "filter", "args": {"list": [{"on": true}], "where": {"on": {"@path": "/packsOn"}}}},
         "/sorted": {
           "@call": "sort",
           "args": {
@@ -243,7 +169,9 @@
       "file": [{"op": "native", "name": "sys.discover.file"}],
       "link": [{"op": "toggle", "path": "/linkOn"}],
       "paste": [{"op": "native", "name": "sys.discover.paste", "args": {"link": {"@path": "/link"}}}],
-      "scan": [{"op": "native", "name": "sys.discover.scan"}]
+      "scan": [{"op": "native", "name": "sys.discover.scan"}],
+      "make": [{"op": "native", "name": "sys.nav.go", "args": {"to": "/create"}}],
+      "packs": [{"op": "toggle", "path": "/packsOn"}]
     }
   },
   "messages": [
@@ -252,12 +180,12 @@
       "createSurface": {
         "surfaceId": "home",
         "catalogId": "https://utopia.dev/catalog/v1",
-        "dataModel": {"q": "", "was": "", "cat": "All", "fam": "", "fit": "", "link": "", "linkOn": false, "sheet": "", "sort": ["score"]},
+        "dataModel": {"q": "", "was": "", "cat": "All", "fam": "", "fit": "", "link": "", "linkOn": false, "packsOn": false, "sheet": "", "sort": ["score"]},
         "components": [
           {
             "id": "root",
             "component": "Page",
-            "children": ["search", "tools", "fileFail", "linkRow", "linkFail", "chips", "packs", "packsFail", "shelf", "rows", "results", "appFail"]
+            "children": ["search", "tools", "packsRow", "fileFail", "linkRow", "linkFail", "filters", "results", "appFail"]
           },
           {
             "id": "search",
@@ -267,23 +195,32 @@
             "action": {"event": {"name": "typed"}},
             "@accessibility": {"label": "Search apps"}
           },
-          {"id": "tools", "component": "List", "direction": "horizontal", "children": ["fileBtn", "linkBtn", "scanBtn", "toolsBtn"]},
-          {"id": "fileBtn", "component": "Button", "child": "fileBtnRow", "action": {"event": {"name": "file"}}},
-          {"id": "fileBtnRow", "component": "Row", "align": "center", "children": ["fileBtnGlyph", "fileText"]},
+          {"id": "tools", "component": "List", "direction": "horizontal", "children": ["makeBtn", "fileBtn", "linkBtn", "scanBtn", "toolsBtn", "packsBtn"]},
+          {"id": "makeBtn", "component": "Button", "child": "makeBtnRow", "action": {"event": {"name": "make"}}},
+          {"id": "makeBtnRow", "component": "Row", "align": "stretch", "children": ["makeBtnGlyph", "makeText"]},
+          {"id": "makeBtnGlyph", "component": "Glyph", "name": "plus-circle-outline", "size": 18, "@accessibility": {"hidden": true}},
+          {"id": "makeText", "component": "Text", "text": "Make an app"},
+          {"id": "packsBtn", "component": "Button", "child": "packsBtnRow", "action": {"event": {"name": "packs"}}},
+          {"id": "packsBtnRow", "component": "Row", "align": "stretch", "children": ["packsBtnGlyph", "packsText"]},
+          {"id": "packsBtnGlyph", "component": "Glyph", "name": "package-variant", "size": 18, "@accessibility": {"hidden": true}},
+          {"id": "packsText", "component": "Text", "text": "Packs"},
+          {"id": "packsRow", "component": "Column", "children": {"componentId": "packsList", "path": "/packsRows"}},
+          {"id": "packsList", "component": "List", "direction": "horizontal", "children": {"componentId": "packBtn", "path": "/$sys/discover/packs/0/list"}},
+          {"id": "packBtn", "component": "Button", "child": "packBtnText", "action": {"event": {"name": "pack", "context": {"id": {"@path": "id"}}}}},
+          {"id": "packBtnText", "component": "Text", "text": {"@path": "name"}},
+          {"id": "filters", "component": "Row", "children": ["chips", "sorts", "fits"]},
+          {"id": "fileBtn", "component": "Button", "child": "fileBtnRow", "@accessibility": {"label": "Open file"}, "action": {"event": {"name": "file"}}},
+          {"id": "fileBtnRow", "component": "Row", "align": "stretch", "children": ["fileBtnGlyph"]},
           {"id": "fileBtnGlyph", "component": "Glyph", "name": "folder-open", "size": 18, "@accessibility": {"hidden": true}},
-          {"id": "fileText", "component": "Text", "text": "Open file"},
-          {"id": "linkBtn", "component": "Button", "child": "linkBtnRow", "action": {"event": {"name": "link"}}},
-          {"id": "linkBtnRow", "component": "Row", "align": "center", "children": ["linkBtnGlyph", "linkText"]},
+          {"id": "linkBtn", "component": "Button", "child": "linkBtnRow", "@accessibility": {"label": "Paste link"}, "action": {"event": {"name": "link"}}},
+          {"id": "linkBtnRow", "component": "Row", "align": "stretch", "children": ["linkBtnGlyph"]},
           {"id": "linkBtnGlyph", "component": "Glyph", "name": "link", "size": 18, "@accessibility": {"hidden": true}},
-          {"id": "linkText", "component": "Text", "text": "Paste link"},
-          {"id": "scanBtn", "component": "Button", "child": "scanBtnRow", "action": {"event": {"name": "scan"}}},
-          {"id": "scanBtnRow", "component": "Row", "align": "center", "children": ["scanBtnGlyph", "scanText"]},
+          {"id": "scanBtn", "component": "Button", "child": "scanBtnRow", "@accessibility": {"label": "Scan"}, "action": {"event": {"name": "scan"}}},
+          {"id": "scanBtnRow", "component": "Row", "align": "stretch", "children": ["scanBtnGlyph"]},
           {"id": "scanBtnGlyph", "component": "Glyph", "name": "qrcode-scan", "size": 18, "@accessibility": {"hidden": true}},
-          {"id": "scanText", "component": "Text", "text": "Scan"},
-          {"id": "toolsBtn", "component": "Button", "child": "toolsBtnRow", "action": {"event": {"name": "seeAll", "context": {"id": "Tools"}}}},
-          {"id": "toolsBtnRow", "component": "Row", "align": "center", "children": ["toolsBtnGlyph", "toolsText"]},
+          {"id": "toolsBtn", "component": "Button", "child": "toolsBtnRow", "@accessibility": {"label": "Tools"}, "action": {"event": {"name": "seeAll", "context": {"id": "Tools"}}}},
+          {"id": "toolsBtnRow", "component": "Row", "align": "stretch", "children": ["toolsBtnGlyph"]},
           {"id": "toolsBtnGlyph", "component": "Glyph", "name": "hammer-wrench", "size": 18, "@accessibility": {"hidden": true}},
-          {"id": "toolsText", "component": "Text", "text": "Tools"},
           {"id": "fileFail", "component": "Column", "children": {"componentId": "banner", "path": "/$sys/discover/fail/file"}},
           {"id": "banner", "component": "Card", "child": "bannerRow"},
           {"id": "bannerRow", "component": "Row", "children": ["bannerIcon", "bannerText"]},
@@ -306,7 +243,8 @@
           {
             "id": "chips",
             "component": "ChoicePicker",
-            "direction": "horizontal",
+            "displayStyle": "menu",
+            "weight": 1,
             "options": {"@path": "/$sys/discover/chips"},
             "value": {"@path": "/cat"},
             "@accessibility": {"label": "Categories"}
@@ -314,39 +252,15 @@
           {
             "id": "fits",
             "component": "ChoicePicker",
-            "direction": "horizontal",
+            "displayStyle": "menu",
+            "weight": 1,
             "options": {"@path": "/$sys/discover/fits"},
             "value": {"@path": "/fit"},
             "@accessibility": {"label": "Devices"}
           },
-          {"id": "packs", "component": "Column", "children": {"componentId": "packSection", "path": "/packRows"}},
-          {"id": "packSection", "component": "Section", "children": ["packList"], "title": "Packs"},
-          {"id": "packList", "component": "List", "direction": "horizontal", "children": {"componentId": "packCard", "path": "list"}, "rows": 1},
-          {
-            "id": "packCard",
-            "component": "Button",
-            "width": 156,
-            "child": "packCardBody",
-            "action": {"event": {"name": "pack", "context": {"id": {"@path": "id"}}}}
-          },
-          {"id": "packCardBody", "component": "Column", "align": "start", "children": ["cardIcon", "cardName", "cardAbout", "packCount"]},
           {"id": "cardIcon", "component": "Avatar", "icon": {"@path": "icon"}, "color": {"@path": "color"}, "size": 40, "@accessibility": {"hidden": true}},
           {"id": "cardName", "component": "Text", "text": {"@path": "name"}},
           {"id": "cardAbout", "component": "Text", "variant": "caption", "maxLines": 2, "text": {"@path": "description"}},
-          {"id": "packCount", "component": "Text", "text": {"@path": "count"}},
-          {"id": "packsFail", "component": "Column", "children": {"componentId": "banner", "path": "/$sys/discover/fail/packs"}},
-          {"id": "shelf", "component": "Column", "children": {"componentId": "shelfSection", "path": "/shelf"}},
-          {"id": "rows", "component": "Column", "children": {"componentId": "rowSection", "path": "/rows"}},
-          {
-            "id": "rowSection",
-            "component": "Section",
-            "children": ["rowList"],
-            "title": {"@path": "title"},
-            "action": {"event": {"name": "seeAll", "context": {"id": {"@path": "id"}}}}
-          },
-          {"id": "rowList", "component": "List", "direction": "horizontal", "children": {"componentId": "appCard", "path": "list"}, "rows": 2},
-          {"id": "shelfSection", "component": "Section", "children": ["shelfList"], "title": "New and updated"},
-          {"id": "shelfList", "component": "List", "direction": "horizontal", "children": {"componentId": "appCard", "path": "list"}, "rows": 1},
           {
             "id": "appCard",
             "component": "Button",
@@ -396,12 +310,13 @@
           },
           {"id": "appFail", "component": "Column", "children": {"componentId": "banner", "path": "/$sys/discover/fail/app"}},
           {"id": "results", "component": "Column", "children": {"componentId": "resultsSection", "path": "/resultRows"}},
-          {"id": "resultsSection", "component": "Section", "title": {"@path": "/heading"}, "children": ["controls", "grid"]},
-          {"id": "controls", "component": "Column", "children": ["sorts", "fits"]},
+          {"id": "resultsSection", "component": "Column", "children": ["resultsHead", "grid"]},
+          {"id": "resultsHead", "component": "Text", "variant": "h3", "text": {"@path": "/heading"}},
           {
             "id": "sorts",
             "component": "ChoicePicker",
-            "direction": "horizontal",
+            "displayStyle": "menu",
+            "weight": 1,
             "options": [{"label": "Popular", "value": "score"}, {"label": "New", "value": "updated"}, {"label": "A–Z", "value": "name"}],
             "value": {"@path": "/sort"},
             "@accessibility": {"label": "Sort by"}
@@ -416,7 +331,7 @@
         "surfaceId": "app",
         "catalogId": "https://utopia.dev/catalog/v1",
         "components": [
-          {"id": "root", "component": "Column", "children": {"componentId": "aboutBody", "path": "/$sys/discover/about"}},
+          {"id": "root", "component": "Page", "children": {"componentId": "aboutBody", "path": "/$sys/discover/about"}},
           {"id": "aboutBody", "component": "Column", "children": ["head", "description", "sections", "bad", "publisher", "buttons"]},
           {"id": "head", "component": "Row", "children": ["icon", "headText"]},
           {"id": "icon", "component": "Avatar", "icon": {"@path": "icon"}, "color": {"@path": "color"}, "size": 56, "@accessibility": {"hidden": true}},
@@ -449,7 +364,7 @@
         "surfaceId": "pack",
         "catalogId": "https://utopia.dev/catalog/v1",
         "components": [
-          {"id": "root", "component": "Column", "children": {"componentId": "packBody", "path": "/$sys/discover/pack"}},
+          {"id": "root", "component": "Page", "children": {"componentId": "packBody", "path": "/$sys/discover/pack"}},
           {
             "id": "packBody",
             "component": "Column",

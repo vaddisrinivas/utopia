@@ -430,3 +430,9 @@ Platform limits checked on 2026-12-07; items marked ? above still need a device 
 - Shortcuts automations (time of day, arrive, NFC, battery level): [Apple, Shortcuts user guide](https://support.apple.com/guide/shortcuts/apdfbdbd7123/)
 - Step counting reported unavailable on iPad: [Apple Developer Forums](https://developer.apple.com/forums/thread/113666)
 - From the code (no web check needed): web barcode polyfill fetches its wasm from a CDN (`zxing-wasm`), the content policy in `scripts/pwa.mjs`, expo-blur's Android default (`none`), expo-audio's background playback default (on).
+
+## Add/edit forms
+
+A screen with surfaceId `add` or `edit` whose root Column holds a `save` Button is drawn as a form (`src/renderer/form.tsx`): one centred column (max 680), sentence-case labels, Save and Cancel in one row (sticky on a phone), a mic on dictate-able long text, markdown long text through the shared RichText editor, and "Remove ..." buttons hidden while there is nothing to remove. No app needs its own layout; `DateTimeInput.quick` controls the Today/Tomorrow/Next week chips.
+
+Platform checks in the form go through `isWeb()` (packages/device/platform), never a new `Platform.OS`.

@@ -2,30 +2,17 @@
 // Common words come from the shipped tables (words/<lang>.json); the rest from "Translate this app", which asks the person's own AI once and keeps the answer on this device.
 import type { AI } from "../../../packages/ai/ai";
 import type { UtopiaPackage } from "../../../packages/runtime/package";
-import { extractJson } from "../../../packages/ai/prompt";
-import { fill, lang, langName } from ".";
+import { extractJson } from "../../../packages/ai/extract";
+import { lang, langName } from ".";
 import { LANGUAGES, type Words } from "./tables";
+import { w, word } from "./word";
+export { w, word }; // the word lookup lives in ./word so the sealed DOM components can import it without this file's AI/package graph (PERF3)
 
 /** Keys whose literal strings people read. Values, ids, paths, icon names and option `value`s are never touched. */
 const SHOWN = new Set(["text", "label", "title", "placeholder", "caption", "description", "toast", "body", "empty", "hint", "subtitle", "message"]);
 /** Starting data of a system app that is words on screen (its rows, their notes, the state lines). */
 const SHOWN_DATA = new Set([...SHOWN, "note", "noteIos", "sub", "rtext", "fstate", "rstate"]);
-/** "# ✅ Edit item:" → ["# ✅ ", "Edit item", ":"]: markdown, emoji and end punctuation stay; the words are looked up. */
-const PARTS = /^([#>*_\s+•-]*(?:[^\p{L}\p{N}\s(¿¡$'"“]+\s+)?)(.*?)([\s…:.!?]*)$/su;
 const cache = (app: string, l = lang()) => `utopia:tr:${l}:${app}`;
-
-/** One string in the current language: this app's AI translations first, then the shipped common words; else as written. */
-export function word(s: string, mine: Words = {}, l = lang()): string {
-  if (mine[s]) return mine[s];
-  const own = LANGUAGES[l as keyof typeof LANGUAGES]?.[2][s]; // the whole string as written, markers and all
-  if (own) return own;
-  const [, pre, core, post] = PARTS.exec(s) ?? [];
-  const w = core && (mine[core] ?? LANGUAGES[l as keyof typeof LANGUAGES]?.[2][core]);
-  return w ? pre + w + post : s;
-}
-
-/** A shell string written in English at the call site (`w("Allow camera")`, `w("Saved to {app}", { app })`): its words-table translation in the current language, else the English itself. */
-export const w = (s: string, vars: Record<string, string | number | undefined> = {}) => fill(word(s), vars);
 
 /** Calls `f` on every shown string of the app's screens, actions, blocks and widget; returns the app with its answers. A system app (`sys`) also has its computed texts, starting data and the words it sets as a state line ("Syncing…") done. */
 function each(pkg: UtopiaPackage, f: (s: string) => string, sys = false): UtopiaPackage {

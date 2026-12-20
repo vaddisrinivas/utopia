@@ -20,7 +20,7 @@ Each contract has a published schema per version in `docs/contracts/<id>/` and g
 
 | Id | Version | Surface | Owner |
 | --- | --- | --- | --- |
-| `app.file` | 2.4.0 | app | packages/spec/src/format.ts |
+| `app.file` | 2.13.0 | app | packages/spec/src/format.ts |
 | `app.pack` | 1.0.0 | app | packages/device/pack.ts |
 | `app.preset` | 1.0.0 | app | packages/runtime/presets.ts |
 | `app.session` | 1.0.0 | app | packages/sync/session.ts |
@@ -57,6 +57,11 @@ Each contract has a published schema per version in `docs/contracts/<id>/` and g
 | `job.envelope` | 1.0.0 | job | packages/runner/pipeline.ts |
 | `auth.token` | 1.0.0 | auth | packages/runtime/perms.ts |
 | `egress.entry` | 1.0.0 | egress | packages/runtime/policy.ts |
+| `action.native-args` | 1.0.0 | action | packages/native/registry.ts |
+| `app.video-bind` | 1.0.0 | app | src/renderer/kit.tsx |
+| `app.ar-physics` | 1.0.0 | app | packages/scene/native.ts |
+| `data.record-roles` | 1.0.0 | data | packages/sync/shared.ts |
+| `action.relay-run` | 1.0.0 | action | packages/runner/flows.ts |
 | `build.eval-scorecard` | 1.0.0 | build | packages/ai/appEval.ts |
 | `build.brand` | 1.0.0 | build | brand.json |
 | `build.app-json` | 1.0.0 | build | app.json |

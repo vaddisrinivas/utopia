@@ -37,3 +37,7 @@ Beginners and AI write at levels 4–5 in a few lines; experts drop to 0–2 onl
 - `build()` in workspaceTemplate.ts is a Dashboard, a List and an EditorPage per list; the three short examples and every Workspace template expand to the same components as before (`test/golden/levels.json`, compared by id).
 - An Automation's time trigger becomes `utopia.schedule`; every trigger also gives a workflow rule (`flowsOf`) with `max` as its budget and `from: "levels"` so it waits for the person's review (ADR 0065).
 - `docs/reference/levels.md` is written by `scripts/levels.mts` (run at merge time by scripts/lane.sh).
+
+Re-record note (GF5): when aliases become apps, the pin drops their `ws/` keys (811 to 740) with no hash changing; re-record with `tsx scripts/levels-golden.mts`.
+
+FIXM10: the pin also holds `app/<id>` for every `specs/apps` spec (the built `apps/<id>.utopia.json`), so aliases folded into real apps stay covered and the floor of 100 holds.

@@ -1,0 +1,319 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "listed",
+  "id": "ar-sports-ai",
+  "name": "AR Sports Coach",
+  "desc": "Ask for three tips from your own scores.",
+  "icon": "creation",
+  "color": "#2563eb",
+  "category": "Fun"
+ },
+ "extras": {
+  "computed": {
+   "/view/cur": {
+    "@call": "find",
+    "args": {
+     "list": {
+      "@path": "/rooms"
+     },
+     "id": {
+      "@path": "/ui/room"
+     }
+    }
+   },
+   "/view/mine": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/me"
+       }
+      }
+     },
+     "then": [],
+     "else": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/throws"
+       },
+       "where": {
+        "room": {
+         "@path": "/ui/room"
+        },
+        "who": {
+         "@path": "/ui/me"
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/rn": {
+    "@call": "add",
+    "args": {
+     "a": {
+      "@call": "count",
+      "args": {
+       "list": {
+        "@path": "/view/mine"
+       }
+      }
+     },
+     "b": 1
+    }
+   },
+   "/view/mytot": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@path": "/view/mine"
+     },
+     "field": "pts"
+    }
+   },
+   "/view/tot": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "groupSum",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/throws"
+         },
+         "where": {
+          "room": {
+           "@path": "/ui/room"
+          }
+         }
+        }
+       },
+       "by": "who",
+       "field": "pts"
+      }
+     },
+     "by": "value",
+     "desc": true
+    }
+   },
+   "/view/all": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "groupSum",
+      "args": {
+       "list": {
+        "@path": "/throws"
+       },
+       "by": "who",
+       "field": "pts"
+      }
+     },
+     "by": "value",
+     "desc": true
+    }
+   },
+   "/view/lead": {
+    "@call": "first",
+    "args": {
+     "value": {
+      "@path": "/view/tot"
+     }
+    }
+   },
+   "/view/best": {
+    "@call": "max",
+    "args": {
+     "list": {
+      "@path": "/view/mine"
+     },
+     "field": "pts"
+    }
+   },
+   "/view/hoopTot": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/throws"
+       },
+       "where": {
+        "sport": "hoop"
+       }
+      }
+     },
+     "by": "who",
+     "field": "pts"
+    }
+   },
+   "/view/bySport": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/throws"
+     },
+     "by": "sport",
+     "field": "pts"
+    }
+   }
+  },
+  "actions": {
+   "coach": [
+    {
+     "ask": {
+      "@call": "formatString",
+      "args": {
+       "value": "My scores in AR sports (hoop, mini putt, darts): ${/view/mytot} points over ${/view/rn} rounds, best ${/view/best}. Give three short tips."
+      }
+     },
+     "into": "/draft/tip"
+    }
+   ]
+  },
+  "lists": {
+   "rooms": {
+    "name": "text"
+   },
+   "throws": {
+    "room": "number",
+    "sport": "choice",
+    "who": "text",
+    "pts": "number",
+    "round": "number"
+   }
+  },
+  "permissions": [
+   "ai"
+  ],
+  "surfaces": [
+   {
+    "version": "1.0",
+    "createSurface": {
+     "surfaceId": "home",
+     "catalogId": "https://utopia.dev/catalog/v1",
+     "components": [
+      {
+       "id": "root",
+       "component": "Column",
+       "children": [
+        "h",
+        "b",
+        "t"
+       ]
+      },
+      {
+       "id": "h",
+       "component": "Text",
+       "text": "# Coach"
+      },
+      {
+       "id": "b_t",
+       "component": "Text",
+       "text": "Tips from my scores"
+      },
+      {
+       "id": "b",
+       "component": "Button",
+       "child": "b_t",
+       "action": {
+        "event": {
+         "name": "coach"
+        }
+       },
+       "variant": "primary"
+      },
+      {
+       "id": "t",
+       "component": "Text",
+       "text": {
+        "@path": "/draft/tip"
+       }
+      }
+     ],
+     "dataModel": {
+      "rooms": [
+       {
+        "id": 1,
+        "name": "Friday hoops"
+       }
+      ],
+      "throws": [
+       {
+        "room": 1,
+        "sport": "hoop",
+        "who": "Ana",
+        "pts": 9,
+        "round": 1
+       },
+       {
+        "room": 1,
+        "sport": "darts",
+        "who": "Ana",
+        "pts": 85,
+        "round": 1
+       },
+       {
+        "room": 1,
+        "sport": "putt",
+        "who": "Bo",
+        "pts": 7,
+        "round": 1
+       },
+       {
+        "room": 1,
+        "sport": "hoop",
+        "who": "Bo",
+        "pts": 12,
+        "round": 1
+       },
+       {
+        "room": 1,
+        "sport": "darts",
+        "who": "Cy",
+        "pts": 60,
+        "round": 1
+       }
+      ],
+      "draft": {
+       "name": "",
+       "id": "",
+       "tip": ""
+      },
+      "ui": {
+       "room": 1,
+       "me": ""
+      },
+      "sc_hoop": 0,
+      "sc_putt": 0,
+      "sc_darts": 0
+     }
+    }
+   }
+  ],
+  "order": [
+   "v",
+   "id",
+   "icon",
+   "color",
+   "category",
+   "permissions",
+   "computed",
+   "lists",
+   "actions"
+  ],
+  "rootOrder": [
+   "name",
+   "description",
+   "messages",
+   "utopia"
+  ]
+ }
+}

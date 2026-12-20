@@ -49,6 +49,7 @@
   "ai",
   "share",
   "glance",
+  "voiceadd",
   "keys"
  ],
  "optIn": [
@@ -64,5 +65,9 @@
   "carousel",
   "money",
   "lookup"
+ ],
+ "suggested": [
+  "location",
+  "notes"
  ]
 }

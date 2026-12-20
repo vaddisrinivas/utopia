@@ -66,3 +66,26 @@ it("the browser's model answers on the device, and is marked small", async () =>
 it("without a built-in model, the device choice says so", async () => {
   await expect(ask(client("", "", DEVICE)!, "hi")).rejects.toThrow(/no built-in AI/);
 });
+
+it("a schema is sent the way each provider takes one: Claude a forced tool, OpenAI and Gemini response_format", async () => {
+  const schema = { type: "object", properties: { a: { type: "string" } } };
+  answer({ stop_reason: "tool_use", content: [{ type: "tool_use", name: "app", input: { a: "x" } }] });
+  expect(await client("sk-ant-x")!.reply([{ role: "user", content: "hi" }], "low", "sys", schema)).toBe('{"a":"x"}');
+  expect(calls[0].body.tools[0]).toMatchObject({ name: "app", input_schema: schema });
+  expect(calls[0].body.tool_choice).toEqual({ type: "tool", name: "app" });
+  expect(calls[0].body.output_config.format).toBeUndefined();
+  answer(openaiReply);
+  for (const key of ["sk-x", "AIzaX"]) await client(key)!.reply([{ role: "user", content: "hi" }], "low", "sys", schema);
+  expect(calls[1].body.response_format.json_schema.schema).toEqual(schema);
+  expect(calls[2].url).toMatch(/generativelanguage/);
+  expect(calls[2].body.response_format.json_schema.schema).toEqual(schema);
+});
+
+it("Claude never gets a temperature (its API rejects it); OpenAI-style servers do", async () => {
+  answer({ stop_reason: "end_turn", content: [{ type: "text", text: "OK" }] });
+  await client("sk-ant-x")!.reply([{ role: "user", content: "hi" }], "low", "sys", undefined, 0.7);
+  expect(calls[0].body.temperature).toBeUndefined();
+  answer(openaiReply);
+  await client("sk-x")!.reply([{ role: "user", content: "hi" }], "low", "sys", undefined, 0.7);
+  expect(calls[1].body.temperature).toBe(0.7);
+});

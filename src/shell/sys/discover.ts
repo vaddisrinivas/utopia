@@ -1,7 +1,6 @@
 import { router } from "expo-router";
 import { Platform } from "react-native";
 import { scheduleText, whileOpen } from "../../../packages/runner/schedule";
-import app from "../../../apps/system/discover.utopia.json";
 import curated from "../../../packages/device/curated.json";
 import { EMOJI_GLYPHS } from "../../renderer/emojiGlyphs";
 import { looksLikeGlyph } from "../../renderer/glyph";
@@ -11,7 +10,7 @@ import { fromAny, library, pickPackage, type Listing } from "../../../packages/d
 import { CATEGORIES, connectorAsks, schedules, type UtopiaPackage } from "../../../packages/runtime/package";
 import type { Pack } from "../../../packages/device/pack";
 import { rev } from "../../../packages/sync/sign";
-import { fits, hereDevices, label as fitLabel, targetsOf, wontWork } from "../../../packages/device/targets";
+import { fits, hereDevices, label as fitLabel, notOnLine, targetsOf, wontWork } from "../../../packages/device/targets";
 import { why } from "../../../packages/runtime/why";
 import { byFamily, familyOf } from "../../../packages/device/families";
 import { take } from "../incoming";
@@ -21,6 +20,8 @@ import { details, fresh, getPack, isGame, links, packs, rank, ruleText, signedBy
 
 import { w as tw, nm } from "../strings/localize";
 import { netFetch } from "../../../packages/net/fetch";
+import { lazyApp } from "./kit";
+const app = lazyApp("discover");
 const fetch = netFetch("shell");
 declare const require: { context(dir: string, deep: boolean, re: RegExp): { keys(): string[]; (k: string): unknown } };
 const BASE = process.env.EXPO_BASE_URL ?? "", web = Platform.OS === "web";
@@ -42,7 +43,7 @@ const sig = () => [...installed()].join();
 export const stale = () => seen !== "" && seen !== sig();
 /** ADR 0027: Discover browses the curated thirty (and the tools, listed apart); a search reaches every app. */
 const CURATED = new Set(curated.ids);
-const browsed = (e: Entry) => CURATED.has(e.p.utopia.id) || e.p.utopia.id.startsWith("tool-");
+const browsed = (e: Entry) => !CURATED.size || CURATED.has(e.p.utopia.id) || e.p.utopia.id.startsWith("tool-"); // an empty curated list browses every app
 const ranked = () => rank([...new Map([...shipped, ...library.repo(), ...added()].map((p) => [p.utopia.id, p])).values()]);
 const find = (id: unknown) => ranked().find((e) => e.p.utopia.id === id)?.p;
 const label = (p: Listing, mine = installed()) => { const have = mine.get(p.utopia.id); return have === undefined ? "Get" : have === rev(p) ? "Open" : "Update"; };
@@ -75,7 +76,7 @@ const sheet = ({ p, file, bad }: NonNullable<typeof about>) => {
   ];
   const linked = lk ? [...(lk.reads.length ? [tw("Reads: {keys}", { keys: lk.reads.join(", ") })] : []), ...(lk.readBy.length ? [tw("Read by: {apps}", { apps: lk.readBy.join(", ") })] : [])] : [];
   const key = (file && signedBy(file)) || signedBy(p) || pub, here = hereDevices(), wont = wontWork(file ?? p, here); // what won't work on this device: said plainly, never a block
-  const fit = [fitLabel(targetsOf(file ?? p)), ...wont];
+  const fit = [fitLabel(targetsOf(file ?? p)), notOnLine(targetsOf(file ?? p)), ...wont].filter(Boolean);
   return {
     icon: u.icon ?? ICON, color: u.color ?? "", name: nm(p), category: u.category ?? "", description: p.description ?? "",
     sections: [...lines("It would like", asks), ...lines("On this device", fit.map((x) => `• ${x}`)), ...lines("Runs on its own", runs.map((x) => `• ${scheduleText(x)}`), whileOpen()), ...(lk ? lines("Links to your apps", linked.length ? linked : [tw("None of your apps.")]) : [])],
@@ -118,7 +119,7 @@ provide("discover", "Every app you can get, the built-in catalog plus your app s
     fits: [{ value: "", label: tw("Any device") }, { value: THERE, label: tw("Works on this device") }],
     families: [{ value: "", label: tw("All families") }, ...byFamily(apps.map((e) => e.p)).map(({ family, apps }) => ({ value: family.id, label: `${tw(family.label)} · ${apps.length}` }))],
     // a chip's count (while searching) follows the search: the runtime counts it, as it filters the list
-    chips: groups.flatMap((id, i) => (id === "Tools" ? [] : [{ value: id, label: { "@call": "if", args: { condition: { "@call": "isEmpty", args: { value: { "@path": "/q" } } }, then: tw(id), else: { "@call": "concat", args: { values: [tw(id), " · ", { "@call": "count", args: { list: { "@call": "if", args: { condition: { "@call": "isEmpty", args: { value: { "@path": "/q" } } }, then: { "@path": `/$sys/discover/cats/${i}/apps` }, else: { "@path": `/$sys/discover/cats/${i}/all` } } }, search: { "@path": "/q" } } }] } } } } }])), // categories only: a count shows while searching, where it says how many matched; Tools are their own place (a button beside Scan)
+    chips: groups.flatMap((id, i) => (id === "Tools" ? [] : [{ value: id, label: { "@call": "if", args: { condition: { "@call": "isEmpty", args: { value: { "@path": "/q" } } }, then: tw(id), else: { "@call": "concat", args: { values: [tw(id), " · ", { "@call": "count", args: { list: { "@call": "if", args: { condition: { "@call": "isEmpty", args: { value: { "@path": "/q" } } }, then: { "@path": `/$sys/discover/cats/${i}/apps` }, else: { "@path": `/$sys/discover/cats/${i}/all` } } }, search: { "@path": "/q" }, only: ["name", "description"] } }] } } } } }])), // categories only: a count shows while searching, where it says how many matched; Tools are their own place (a button beside Scan)
     mine: all.flatMap(({ p }) => (mine.has(p.utopia.id) ? [{ id: p.utopia.id, label: label(p, mine) }] : [])),
     packs: bundles.length ? [{ list: bundles.map((k) => ({ id: k.id, name: tw(k.name), icon: mark(k.icon), description: tw(k.description ?? ""), count: tw("{length} apps", { length: k.apps.length }) })) }] : [],
     about: about ? [sheet(about)] : [], pack: pack ? [packSheet(pack)] : [],

@@ -2,7 +2,8 @@
 import type { Capability } from "./types";
 import cap0 from "./game/manifest";
 import cap1 from "./ar/manifest";
-import cap2 from "./scene3d/manifest";
-import cap3 from "./plot3d/manifest";
-import cap4 from "./thumb3d/manifest";
-export const MANIFESTS: readonly Capability[] = [cap0, cap1, cap2, cap3, cap4];
+import cap2 from "./rtc/manifest";
+import cap3 from "./scene3d/manifest";
+import cap4 from "./plot3d/manifest";
+import cap5 from "./thumb3d/manifest";
+export const MANIFESTS: readonly Capability[] = [cap0, cap1, cap2, cap3, cap4, cap5];

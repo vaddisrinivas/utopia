@@ -138,7 +138,7 @@ newer data kept: 2
     TextField#in_budget label="Budget per month" variant="number" value=0 @checks=[{"condition":{"valid":true},"message":"Enter a number"}]
     ChoicePicker#in_type label="Type" displayStyle="chips" variant="mutuallyExclusive" value=["Need"] options=[{"label":"Need","value":"Need"},{"label":"Want","valu…#39829cfb3c
     TextField#in_goal label="Savings goal (0 for none)" variant="number" value=0 @checks=[{"condition":{"valid":true},"message":"Enter a number"}]
-    DateTimeInput#in_by label="Reach the goal by (optional)" enableDate=true value=""
+    DateTimeInput#in_by label="Reach the goal by (optional)" enableDate=true value="" quick=true
     Text#goal_tip text="A Saving envelope with a goal shows up under Goals; e…#094fe10575 variant="caption"
     TextField#in_notes label="Notes" variant="longText" value=""
     Button#f_dict action=dictate{}

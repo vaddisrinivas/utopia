@@ -60,6 +60,7 @@
             "else": []
           }
         },
+        "/logo": {"@path": "/$sys/sections/logo"},
         "/groupRows": {
           "@call": "if",
           "args": {
@@ -112,7 +113,7 @@
         "catalogId": "https://utopia.dev/catalog/v1",
         "dataModel": {"q": ""},
         "components": [
-          {"id": "root", "component": "Page", "children": ["search", "browse", "level2", "hits", "apps", "none"]},
+          {"id": "root", "component": "Page", "children": ["search", "logoBox", "browse", "level2", "hits", "apps", "none"]},
           {
             "id": "search",
             "component": "TextField",
@@ -124,6 +125,8 @@
           {"id": "browse", "component": "Column", "children": {"componentId": "browseCard", "path": "/groupRows"}},
           {"id": "browseCard", "component": "Card", "child": "groupList"},
           {"id": "groupList", "component": "List", "children": {"componentId": "row", "path": "/groups"}},
+          {"id": "logoBox", "component": "Column", "children": {"componentId": "logoImg", "path": "/logo"}},
+          {"id": "logoImg", "component": "Image", "url": {"@path": "url"}, "fit": "scaleDown", "variant": "mediumFeature", "description": "Utopia"},
           {"id": "level2", "component": "Column", "children": {"componentId": "level2Card", "path": "/itemRows"}},
           {"id": "level2Card", "component": "Card", "child": "itemList"},
           {"id": "itemList", "component": "List", "children": {"componentId": "row", "path": "/items"}},
@@ -144,7 +147,7 @@
             "action": {"event": {"name": "visit", "context": {"to": {"@path": "to"}}}},
             "variant": "borderless"
           },
-          {"id": "rowBody", "component": "Row", "align": "center", "children": ["rowIcon", "rowText", "rowChev"]},
+          {"id": "rowBody", "component": "Row", "align": "stretch", "children": ["rowIcon", "rowText", "rowChev"]},
           {"id": "rowIcon", "component": "Glyph", "name": {"@path": "icon"}, "size": 22, "color": "accent", "@accessibility": {"hidden": true}},
           {"id": "rowText", "component": "Column", "weight": 1, "align": "start", "children": ["rowTitle", "rowSub"]},
           {"id": "rowTitle", "component": "Text", "text": {"@path": "title"}},
@@ -157,7 +160,7 @@
             "action": {"event": {"name": "visit", "context": {"to": {"@call": "formatString", "args": {"value": "/app/${id}/settings"}}}}},
             "variant": "borderless"
           },
-          {"id": "appRowBody", "component": "Row", "align": "center", "children": ["appRowIcon", "appRowText", "appRowChev"]},
+          {"id": "appRowBody", "component": "Row", "align": "stretch", "children": ["appRowIcon", "appRowText", "appRowChev"]},
           {"id": "appRowIcon", "component": "Avatar", "icon": {"@path": "icon"}, "size": 28, "@accessibility": {"hidden": true}},
           {"id": "appRowText", "component": "Column", "weight": 1, "align": "start", "children": ["appRowTitle", "appRowSub"]},
           {"id": "appRowTitle", "component": "Text", "text": {"@path": "name"}},

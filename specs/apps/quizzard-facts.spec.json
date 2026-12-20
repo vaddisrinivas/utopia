@@ -1,0 +1,348 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "studio",
+  "id": "quizzard-facts",
+  "name": "Fun Facts Box",
+  "icon": "lightbulb-outline",
+  "color": "#e0a82f",
+  "category": "Fun",
+  "desc": "Collect odd facts to use in quizzes.",
+  "item": "fact",
+  "items": "facts",
+  "fields": [
+   {
+    "key": "fact",
+    "label": "Fact",
+    "type": "text"
+   },
+   {
+    "key": "topic",
+    "label": "Topic",
+    "type": "text"
+   },
+   {
+    "key": "source",
+    "label": "Source",
+    "type": "text"
+   },
+   {
+    "key": "used",
+    "label": "Used",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "fact": "Octopuses have three hearts",
+    "topic": "Animals",
+    "source": "Museum guide",
+    "used": true
+   },
+   {
+    "id": "s2",
+    "fact": "Honey never spoils",
+    "topic": "Food",
+    "source": "Book",
+    "used": false
+   },
+   {
+    "id": "s3",
+    "fact": "Venus day longer than its year",
+    "topic": "Space",
+    "source": "Podcast",
+    "used": false
+   }
+  ],
+  "omit": [
+   "lock",
+   "ai",
+   "remind",
+   "digest",
+   "bg"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/facts"
+     },
+     "field": "topic"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "source",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/facts"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "topic": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/fact",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/fact"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/fact"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/source"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Source is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/facts",
+         "top": true,
+         "item": {
+          "fact": {
+           "@path": "/draft/fact"
+          },
+          "topic": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/topic"
+            }
+           }
+          },
+          "source": {
+           "@path": "/draft/source"
+          },
+          "used": {
+           "@path": "/draft/used"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/facts",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "fact": {
+           "@path": "/draft/fact"
+          },
+          "topic": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/topic"
+            }
+           }
+          },
+          "source": {
+           "@path": "/draft/source"
+          },
+          "used": {
+           "@path": "/draft/used"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Fact saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "💡 Fun Facts Box\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "source"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate fact"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate fact"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "7e2e8ba1e8b46db3"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf",
+   "add_by_voice",
+   "speak_add"
+  ],
+  "data": {
+   "draft": {
+    "fact": "",
+    "topic": [
+     "Animals"
+    ],
+    "source": "",
+    "used": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "fact"
+    ],
+    "said": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

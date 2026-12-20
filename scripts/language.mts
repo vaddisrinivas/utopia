@@ -10,10 +10,11 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import yaml from "js-yaml";
 import { componentsOf, permissionsOf, screenOf } from "../packages/capabilities/pure";
+import { kitMetas } from "../packages/kit/pure";
 import { loadCapabilities } from "./lib/capabilities.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-type Comp = { group: "utopia" | "kit"; doc: string };
+type Comp = { group: "utopia" | "kit"; doc: string; props?: unknown };
 type Op = { doc: string; data?: boolean; target: Record<string, unknown>; required?: string[]; props?: Record<string, unknown> };
 type OpV2 = { op: string; target: string; rename?: Record<string, string> };
 const own = yaml.load(readFileSync(join(root, "packages/spec/language.yaml"), "utf8")) as { ops: Record<string, Op>; components: Record<string, Comp>; v2: Record<string, OpV2> };
@@ -22,6 +23,7 @@ export const CAPS = await loadCapabilities();
 const merged = () => {
   const es = Object.entries(own.components);
   for (const c of componentsOf(CAPS)) es.splice(c.after && es.some(([k]) => k === c.after) ? es.findIndex(([k]) => k === c.after) + 1 : es.length, 0, [c.name, { group: "kit", doc: c.doc }]);
+  for (const k of kitMetas()) if (!es.some(([n]) => n === k.name)) es.push([k.name, { group: "kit", doc: k.doc, props: k.props }]); // packages/kit/components/<Name>.component.json
   return Object.fromEntries(es);
 };
 export const LANGUAGE = { ops: own.ops, components: merged(), v2: own.v2 };
@@ -58,7 +60,7 @@ export const CAP_RENDERERS: Record<string, ComponentRenderer> = { ${withRenderer
 const genFile = join(root, "packages/spec/src/language.gen.ts");
 if (!process.argv.includes("--check")) for (const [f, t] of [[genFile, gen], [registryFile, registry], [renderersFile, renderers]]) writeFileSync(f, t); // first, so the code that reads them loads
 const { NATIVE } = await import("../packages/runtime/package");
-const { PERMISSIONS } = await import("../packages/spec/src/format");
+const { PERMISSIONS, DEVICES } = await import("../packages/spec/src/format");
 const def = (k: string, o: Op) => ({ type: "object", required: [k, ...(o.required ?? [])], additionalProperties: false, description: o.doc.replace(/`/g, ""), properties: { [k]: JSON.parse(JSON.stringify(o.target).replace('{"$natives":true}', JSON.stringify({ enum: Object.keys(NATIVE) }))), ...(o.props ?? {}) } });
 const ref = (k: string) => `{ "$ref": "#/$defs/op/$defs/${k}" }`;
 const rows = (ks: string[], n: number) => ks.reduce<string[][]>((a, k, i) => (i % n ? a[a.length - 1].push(ref(k)) : a.push([ref(k)]), a), []).map((r) => `        ${r.join(", ")}`).join(",\n");
@@ -71,7 +73,16 @@ const section = `    "dataOps": { "type": "array", "items": { "anyOf": [\n${rows
 `;
 const file = join(root, "packages/spec/utopia-v1.schema.json"), cur = readFileSync(file, "utf8");
 const a = cur.indexOf('    "dataOps":'), b = cur.indexOf('    "connector": {');
-const schema = (cur.slice(0, a) + section + cur.slice(b)).replace(/"permission": \{ "enum": \[[^\]]*\] \}/, `"permission": { "enum": ${JSON.stringify(PERMISSIONS).replace(/,/g, ", ")} }`);
+const devs = JSON.stringify(DEVICES).replace(/,/g, ", "), NOT_ON = `, "notOn": { "type": "object", "description": "Devices the app does not work on, each with the reason (written by the family build, never blocks install).", "propertyNames": { "enum": ${devs} }, "additionalProperties": { "type": "string" } }`;
+// the targets line is the one hand-kept part of this file; its device lists and notOn come from format.ts (FAM2)
+const targets = (t: string) => t.replace(/"(devices|bestOn)": \{ "type": "array", "items": \{ "enum": \[[^\]]*\] \} \}/g, (_, k) => `"${k}": { "type": "array", "items": { "enum": ${devs} } }`).replace(/, "notOn": \{ "type": "object".*?"additionalProperties": \{ "type": "string" \} \}/, "").replace(/ \} \} \},\s*$/, ` }${NOT_ON} } },`);
+// `replaces` (ADR 0093) is added here because a lane may not commit the v1 file itself
+const REPLACES = `        "replaces": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" }, "description": "Ids of older apps this one replaces: on install their data, history, grants, flows and lock move here and the old tile goes (ADR 0093)." },\n`;
+const withReplaces = (t: string) => (t.includes('"replaces":') ? t : t.replace(/^ *"wants": \{/m, (m) => REPLACES + m));
+// `assistant` (ADR 0095) is added here for the same reason
+const ASSISTANT = `        "assistant": { "type": "object", "description": "The app's own AI notes (ADR 0095): `+"`prompt`"+` is added after the assistant's rules while this app is in use; `+"`skills`"+` are guides it can load by name. Off until the person accepts them when installing; they cannot change the file format, permissions or the steps that wait for a tap.", "additionalProperties": false, "properties": { "prompt": { "type": "string", "maxLength": 4000 }, "skills": { "type": "array", "maxItems": 8, "items": { "type": "object", "required": ["name", "body"], "additionalProperties": false, "properties": { "name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 40 }, "description": { "type": "string", "maxLength": 200 }, "body": { "type": "string", "maxLength": 4000 } } } } } },\n`;
+const withAssistant = (t: string) => (t.includes('"assistant":') ? t : t.replace(/^ *"about": \{/m, (m) => ASSISTANT + m));
+const schema = withAssistant(withReplaces(cur.slice(0, a) + section + cur.slice(b))).replace(/^ *"targets": \{ "type": "object".*$/m, targets).replace(/"permission": \{ "enum": \[[^\]]*\] \}/, `"permission": { "enum": ${JSON.stringify(PERMISSIONS).replace(/,/g, ", ")} }`);
 
 const v2 = await (await import("./spec-v2.mjs")).v2Files(root, LANGUAGE, Object.keys(NATIVE), PERMISSIONS); // packages/spec/v2/<name>
 const v2Dir = join(root, "packages/spec/v2");

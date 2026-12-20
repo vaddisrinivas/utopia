@@ -14,6 +14,7 @@ const ALLOWED = new Set([
   "Surface.tsx",
   "Tilt.tsx",
   "TimeGrid.tsx",
+  "pads.tsx",
   "Timeline.tsx",
   "animate.tsx",
   "appKeys.tsx",
@@ -21,6 +22,7 @@ const ALLOWED = new Set([
   "ar.tsx",
   "arNative.tsx",
   "asof.ts",
+  "emptyStats.ts", // one pure check: a stat row of only zero figures shows nothing (R86)
   "basicCatalog.tsx",
   "bigList.tsx",
   "blocks.ts",
@@ -37,6 +39,7 @@ const ALLOWED = new Set([
   "draw.tsx",
   "dtcg.ts",
   "emojiGlyphs.ts",
+  "form.tsx", // the add/edit form layout every generated app shares
   "frame.tsx", // Frame: runs a block of JSON components over a small model of the host data (the database page is one, ADR 0079)
   "game.tsx",
   "glyph.tsx",

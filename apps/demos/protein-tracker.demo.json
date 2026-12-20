@@ -46,25 +46,33 @@
      "id": "s1",
      "food": "Greek yogurt",
      "meal": "Breakfast",
-     "grams": 20
+     "grams": 20,
+     "date": "2026-12-15",
+     "notes": ""
     },
     {
      "id": "s2",
      "food": "Chicken wrap",
      "meal": "Lunch",
-     "grams": 35
+     "grams": 35,
+     "date": "2026-12-16",
+     "notes": ""
     },
     {
      "id": "s3",
      "food": "Protein shake",
      "meal": "Snack",
-     "grams": 25
+     "grams": 25,
+     "date": "2026-12-17",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "food": "Greek yogurt",
      "meal": "Breakfast",
-     "grams": 20
+     "grams": 20,
+     "date": "2026-12-15",
+     "notes": ""
     }
    ]
   },
@@ -76,6 +84,34 @@
    "do": "tap",
    "target": {
     "label": "+ Meal"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Read from Health"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
    }
   },
   {

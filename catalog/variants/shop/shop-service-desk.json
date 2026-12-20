@@ -1,0 +1,84 @@
+{
+ "family": "shop",
+ "id": "shop-service-desk",
+ "name": "Service Desk",
+ "icon": "lifebuoy",
+ "color": "#e76f51",
+ "category": "Work",
+ "desc": "Support tickets, priority and who is on them.",
+ "item": "ticket",
+ "items": "tickets",
+ "tip": "Tick when resolved.",
+ "fields": [
+  {
+   "key": "ticket",
+   "label": "Ticket",
+   "type": "text"
+  },
+  {
+   "key": "priority",
+   "label": "Priority",
+   "type": "choice",
+   "options": [
+    "Low",
+    "Normal",
+    "High",
+    "Urgent"
+   ]
+  },
+  {
+   "key": "details",
+   "label": "Details",
+   "type": "longtext"
+  },
+  {
+   "key": "resolved",
+   "label": "Resolved",
+   "type": "bool"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "until",
+   "label": "Due",
+   "type": "date"
+  }
+ ],
+ "seed": [
+  {
+   "ticket": "Refund not received",
+   "priority": "High",
+   "details": "Order paid twice.",
+   "resolved": false,
+   "date": "2026-12-15",
+   "until": "2026-12-17"
+  },
+  {
+   "ticket": "Change delivery address",
+   "priority": "Normal",
+   "details": "",
+   "resolved": true,
+   "date": "2026-12-16",
+   "until": "2026-12-18"
+  },
+  {
+   "ticket": "Login fails",
+   "priority": "Urgent",
+   "details": "Reset mail missing.",
+   "resolved": false,
+   "date": "2026-12-17",
+   "until": "2026-12-17"
+  }
+ ],
+ "with": [
+  "person",
+  "files",
+  "ics",
+  "attach",
+  "timer"
+ ],
+ "replaces": []
+}

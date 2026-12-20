@@ -2,7 +2,7 @@ import { diffWordsWithSpace } from "diff";
 import { isSealed, toStore, unseal } from "../device/applock";
 import { smallAI } from "../ai/brain";
 import type { Conflict } from "./crdt";
-import { extractJson } from "../ai/prompt";
+import { extractJson } from "../ai/extract";
 import { w } from "../runtime/say";
 
 /**

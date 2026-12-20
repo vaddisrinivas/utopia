@@ -85,7 +85,7 @@ export function useApp(id: string, soloQ?: string, screen?: string) {
       ask: smallAI() ? (p) => {
         const no = checkBudget(id, "ask", tool);
         if (no) throw new Error(`${nm(pkg)} ${no}`);
-        return ask(smallAI(p.length)!, p);
+        return ask(smallAI(p.length)!, p, id);
       } : undefined,
       linked: () => ({ ...ch.linked(), ...(wantsHistory ? { $history: versionsOf(id) } : {}), $share: people(library.sharedBase(id), library.shareOf(id)), ...(perms.includes("flows") ? { $yaml: rulesYaml(), $targets: targets(), $actions: actionTargets(), $watches: watchTargets(), $hook: hookAddress(), $recipes: recipes() } : {}) }) as never,
       native: async (kind, args) => {

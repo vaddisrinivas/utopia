@@ -1,0 +1,1199 @@
+{
+ "name": "Midwife & Scan Log",
+ "description": "Track midwife visits and scans: dates, places, what to ask, and reminders.",
+ "utopia": {
+  "v": 1,
+  "id": "midwife-scan-log",
+  "icon": "calendar-heart",
+  "color": "#7b5ea7",
+  "category": "Health",
+  "permissions": [
+   "share",
+   "notify",
+   "calendar"
+  ],
+  "lists": {
+   "appointments": {
+    "title": "text",
+    "kind": "choice",
+    "start": "date",
+    "location": "text",
+    "notes": "longtext",
+    "done": "bool"
+   }
+  },
+  "types": {
+   "appointments": "event"
+  },
+  "about": {
+   "purpose": "Keep the dates, places and questions for midwife visits and scans in one place, with reminders.",
+   "doneWhen": "Every booked appointment is marked done. Then a short note says nothing is waiting.",
+   "nonGoals": [
+    "Not medical advice.",
+    "Not a record of results.",
+    "Not a way to share data with clinics."
+   ],
+   "assumptions": [
+    "Times are on this phone's clock.",
+    "Each appointment has one type: Midwife, Scan or Other."
+   ],
+   "reasons": {
+    "kind": "Midwife and scan visits are counted separately, so the totals match what is booked.",
+    "notify": "A reminder is set only when the person ticks it, so nothing alerts without a choice."
+   }
+  },
+  "computed": {
+   "/view/now": {
+    "@call": "today",
+    "args": {}
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "pickIn",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/appointments"
+         },
+         "search": {
+          "@path": "/ui/q"
+         }
+        }
+       },
+       "field": "kind",
+       "values": {
+        "@path": "/ui/f"
+       }
+      }
+     },
+     "by": "start",
+     "desc": false
+    }
+   },
+   "/view/s/upcoming": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/appointments"
+     },
+     "where": {
+      "done": false
+     },
+     "above": {
+      "start": {
+       "@path": "/view/now"
+      }
+     }
+    }
+   },
+   "/view/s/scans": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/appointments"
+     },
+     "where": {
+      "kind": "Scan"
+     }
+    }
+   },
+   "/view/s/midwife": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/appointments"
+     },
+     "where": {
+      "kind": "Midwife"
+     }
+    }
+   },
+   "/view/byKind": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/appointments"
+     },
+     "field": "kind"
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/title"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Give the appointment a name"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/appointments",
+         "top": true,
+         "item": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "kind": {
+           "@call": "join",
+           "args": {
+            "list": {
+             "@path": "/draft/kind"
+            },
+            "sep": ""
+           }
+          },
+          "start": {
+           "@path": "/draft/start"
+          },
+          "location": {
+           "@path": "/draft/location"
+          },
+          "notes": {
+           "@path": "/draft/notes"
+          },
+          "done": false
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/appointments",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "kind": {
+           "@call": "join",
+           "args": {
+            "list": {
+             "@path": "/draft/kind"
+            },
+            "sep": ""
+           }
+          },
+          "start": {
+           "@path": "/draft/start"
+          },
+          "location": {
+           "@path": "/draft/location"
+          },
+          "notes": {
+           "@path": "/draft/notes"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/start"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🩺 ${/draft/title}"
+           }
+          },
+          "body": "Appointment reminder",
+          "at": {
+           "@path": "/draft/start"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Appointment saved"
+      }
+     ]
+    }
+   ],
+   "edit": [
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/draft",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/appointments"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "set": "/draft/remind",
+     "to": false
+    },
+    {
+     "script": "return [args.kind];",
+     "args": {
+      "kind": {
+       "@path": "/$event/kind"
+      }
+     },
+     "into": "/draft/kind"
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/appointments",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Appointment deleted"
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "toggle": [
+    {
+     "patch": "/appointments",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "done": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/$event/done"
+        }
+       }
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🩺 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/start"
+      }
+     }
+    },
+    {
+     "toast": "📅 Added to your calendar"
+    }
+   ],
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🩺 Appointments\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "title"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "widget": [
+   {
+    "label": "Upcoming",
+    "value": "/view/s/upcoming"
+   },
+   {
+    "label": "Scans",
+    "value": "/view/s/scans"
+   }
+  ]
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "appointments": [
+      {
+       "id": "a1",
+       "at": "2026-11-20T08:00:00.000Z",
+       "title": "Booking-in visit",
+       "kind": "Midwife",
+       "start": "2026-11-26T10:00",
+       "location": "Riverside Surgery",
+       "notes": "Bring the maternity notes and a list of questions.",
+       "done": true
+      },
+      {
+       "id": "a2",
+       "at": "2026-11-21T08:00:00.000Z",
+       "title": "12-week scan",
+       "kind": "Scan",
+       "start": "2026-12-03T14:30",
+       "location": "Scan suite, Level 2",
+       "notes": "Drink water beforehand if asked.",
+       "done": false
+      },
+      {
+       "id": "a3",
+       "at": "2026-11-22T08:00:00.000Z",
+       "title": "Midwife check-up",
+       "kind": "Midwife",
+       "start": "2026-12-10T09:15",
+       "location": "Riverside Surgery",
+       "notes": "Ask about iron and sleep position.",
+       "done": false
+      }
+     ],
+     "draft": {
+      "title": "",
+      "kind": [
+       "Midwife"
+      ],
+      "start": "",
+      "location": "",
+      "notes": "",
+      "remind": false
+     },
+     "ui": {
+      "q": "",
+      "f": [],
+      "editing": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "tip",
+       "stats",
+       "chart",
+       "filters",
+       "search",
+       "all_done",
+       "list",
+       "empty"
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "title",
+       "share",
+       "add"
+      ]
+     },
+     {
+      "id": "share",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "share_i",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      },
+      "@accessibility": {
+       "label": "Share appointments"
+      }
+     },
+     {
+      "id": "share_i",
+      "component": "Icon",
+      "name": "share"
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Appointments",
+      "weight": 1
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+ Appointment"
+     },
+     {
+      "id": "tip",
+      "component": "Text",
+      "text": "Midwife visits and scans in one place. Tick an appointment when it is done.",
+      "variant": "caption"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_up",
+       "st_scan",
+       "st_mid"
+      ]
+     },
+     {
+      "id": "st_up",
+      "component": "Stat",
+      "label": "Upcoming",
+      "value": {
+       "@path": "/view/s/upcoming"
+      }
+     },
+     {
+      "id": "st_scan",
+      "component": "Stat",
+      "label": "Scans",
+      "value": {
+       "@path": "/view/s/scans"
+      }
+     },
+     {
+      "id": "st_mid",
+      "component": "Stat",
+      "label": "Midwife",
+      "value": {
+       "@path": "/view/s/midwife"
+      }
+     },
+     {
+      "id": "chart",
+      "component": "Chart",
+      "title": "By type",
+      "data": {
+       "@path": "/view/byKind"
+      },
+      "labelKey": "label",
+      "valueKey": "value"
+     },
+     {
+      "id": "filters",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "variant": "multipleSelection",
+      "label": "Show",
+      "value": {
+       "@path": "/ui/f"
+      },
+      "options": [
+       {
+        "label": "Midwife",
+        "value": "Midwife"
+       },
+       {
+        "label": "Scan",
+        "value": "Scan"
+       },
+       {
+        "label": "Other",
+        "value": "Other"
+       }
+      ]
+     },
+     {
+      "id": "search",
+      "component": "TextField",
+      "label": "Search",
+      "placeholder": "Find appointments…",
+      "value": {
+       "@path": "/ui/q"
+      }
+     },
+     {
+      "id": "all_done",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "and",
+         "args": {
+          "values": [
+           {
+            "@call": "not",
+            "args": {
+             "value": {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@path": "/appointments"
+               }
+              }
+             }
+            }
+           },
+           {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "/view/s/upcoming"
+             },
+             "b": 0
+            }
+           }
+          ]
+         }
+        },
+        "then": "All booked appointments are done. Nothing else is waiting.",
+        "else": ""
+       }
+      }
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "view": "r_body"
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "edit",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "kind": {
+            "@path": "kind"
+           }
+          }
+         }
+        },
+        "a11y": "Edit appointment"
+       }
+      ]
+     },
+     {
+      "id": "r_body",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "r_check",
+       "r_info",
+       "r_cal"
+      ]
+     },
+     {
+      "id": "r_check",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "r_check_i",
+      "action": {
+       "event": {
+        "name": "toggle",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "done": {
+          "@path": "done"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Mark done"
+      }
+     },
+     {
+      "id": "r_check_i",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "done"
+        },
+        "then": "✅",
+        "else": "⬜️"
+       }
+      }
+     },
+     {
+      "id": "r_info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "r_title",
+       "r_meta"
+      ]
+     },
+     {
+      "id": "r_title",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${title}**"
+       }
+      }
+     },
+     {
+      "id": "r_meta",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@path": "kind"
+         },
+         " · ",
+         {
+          "@call": "formatDate",
+          "args": {
+           "value": {
+            "@path": "start"
+           },
+           "format": "EEE d MMM · HH:mm"
+          }
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "location"
+             }
+            }
+           },
+           "then": "",
+           "else": {
+            "@call": "concat",
+            "args": {
+             "values": [
+              " · ",
+              {
+               "@path": "location"
+              }
+             ]
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "r_cal",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "r_cal_i",
+      "action": {
+       "event": {
+        "name": "calendar",
+        "context": {
+         "title": {
+          "@path": "title"
+         },
+         "start": {
+          "@path": "start"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Add to calendar"
+      }
+     },
+     {
+      "id": "r_cal_i",
+      "component": "Icon",
+      "name": "calendarToday"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/appointments"
+          }
+         }
+        },
+        "then": "No appointments yet. Tap + Appointment to add your first one.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/list"
+            }
+           }
+          },
+          "then": "No matches.",
+          "else": ""
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_title",
+       "in_kind",
+       "in_start",
+       "in_location",
+       "in_notes",
+       "f_remind",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## New appointment"
+     },
+     {
+      "id": "in_title",
+      "component": "TextField",
+      "label": "Appointment",
+      "variant": "shortText",
+      "placeholder": "e.g. 20-week scan",
+      "value": {
+       "@path": "/draft/title"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/title"
+          }
+         }
+        },
+        "message": "Name is required"
+       }
+      ]
+     },
+     {
+      "id": "in_kind",
+      "component": "ChoicePicker",
+      "label": "Type",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/draft/kind"
+      },
+      "options": [
+       {
+        "label": "Midwife",
+        "value": "Midwife"
+       },
+       {
+        "label": "Scan",
+        "value": "Scan"
+       },
+       {
+        "label": "Other",
+        "value": "Other"
+       }
+      ]
+     },
+     {
+      "id": "in_start",
+      "component": "DateTimeInput",
+      "label": "Date and time",
+      "enableDate": true,
+      "enableTime": true,
+      "value": {
+       "@path": "/draft/start"
+      }
+     },
+     {
+      "id": "in_location",
+      "component": "TextField",
+      "label": "Place",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/location"
+      }
+     },
+     {
+      "id": "in_notes",
+      "component": "TextField",
+      "label": "Notes (questions to ask, what to bring)",
+      "variant": "longText",
+      "value": {
+       "@path": "/draft/notes"
+      }
+     },
+     {
+      "id": "f_remind",
+      "component": "CheckBox",
+      "label": "🔔 Remind me at that time",
+      "value": {
+       "@path": "/draft/remind"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_title",
+       "in_kind",
+       "in_start",
+       "in_location",
+       "in_notes",
+       "f_remind",
+       "save",
+       "del",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Edit appointment"
+     },
+     {
+      "id": "in_title",
+      "component": "TextField",
+      "label": "Appointment",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/title"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/title"
+          }
+         }
+        },
+        "message": "Name is required"
+       }
+      ]
+     },
+     {
+      "id": "in_kind",
+      "component": "ChoicePicker",
+      "label": "Type",
+      "displayStyle": "chips",
+      "variant": "mutuallyExclusive",
+      "value": {
+       "@path": "/draft/kind"
+      },
+      "options": [
+       {
+        "label": "Midwife",
+        "value": "Midwife"
+       },
+       {
+        "label": "Scan",
+        "value": "Scan"
+       },
+       {
+        "label": "Other",
+        "value": "Other"
+       }
+      ]
+     },
+     {
+      "id": "in_start",
+      "component": "DateTimeInput",
+      "label": "Date and time",
+      "enableDate": true,
+      "enableTime": true,
+      "value": {
+       "@path": "/draft/start"
+      }
+     },
+     {
+      "id": "in_location",
+      "component": "TextField",
+      "label": "Place",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/location"
+      }
+     },
+     {
+      "id": "in_notes",
+      "component": "TextField",
+      "label": "Notes",
+      "variant": "longText",
+      "value": {
+       "@path": "/draft/notes"
+      }
+     },
+     {
+      "id": "f_remind",
+      "component": "CheckBox",
+      "label": "🔔 Remind me at that time",
+      "value": {
+       "@path": "/draft/remind"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "remove"
+       }
+      }
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": "Delete appointment"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,285 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "quizzard-bank",
+  "name": "Quizzard",
+  "icon": "brain",
+  "color": "#6b4fc7",
+  "category": "Fun",
+  "desc": "Build a bank of trivia questions with answers.",
+  "item": "question",
+  "items": "questions",
+  "fields": [
+   {
+    "key": "q",
+    "label": "Q",
+    "type": "text"
+   },
+   {
+    "key": "a",
+    "label": "A",
+    "type": "text"
+   },
+   {
+    "key": "cat",
+    "label": "Cat",
+    "type": "text"
+   },
+   {
+    "key": "diff",
+    "label": "Diff",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "q": "Capital of Australia?",
+    "a": "Canberra",
+    "cat": "Geography",
+    "diff": "Medium"
+   },
+   {
+    "id": "s2",
+    "q": "Chemical symbol for gold?",
+    "a": "Au",
+    "cat": "Science",
+    "diff": "Easy"
+   },
+   {
+    "id": "s3",
+    "q": "Who directed Jaws?",
+    "a": "Spielberg",
+    "cat": "Movies",
+    "diff": "Medium"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/questions"
+     },
+     "field": "cat"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "q",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/questions"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "cat": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/q"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Question is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/questions",
+         "top": true,
+         "item": {
+          "q": {
+           "@path": "/draft/q"
+          },
+          "a": {
+           "@path": "/draft/a"
+          },
+          "cat": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/cat"
+            }
+           }
+          },
+          "diff": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/diff"
+            }
+           }
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/questions",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "q": {
+           "@path": "/draft/q"
+          },
+          "a": {
+           "@path": "/draft/a"
+          },
+          "cat": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/cat"
+            }
+           }
+          },
+          "diff": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/diff"
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Question saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🧠 Quizzard\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "q"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "questions": {
+     "text": "q"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "20ec56aa7e8250e2"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "q": "",
+    "a": "",
+    "cat": [
+     "Science"
+    ],
+    "diff": [
+     "Easy"
+    ]
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "q"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

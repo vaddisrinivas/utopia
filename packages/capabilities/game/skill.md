@@ -10,9 +10,10 @@ Recipes: move = every tick `for` player, set `/self/vx` to `mul(/input/steer, 24
 
 ```json
 {
+  "spec": "2",
   "name": "Pebble Pop",
   "description": "Tap the pebbles before they sink.",
-  "utopia": { "v": 1, "id": "pebble-pop", "icon": "🫧", "category": "Games", "actions": { "end": [{ "set": "/last", "to": { "@path": "/$event/score" } }] } },
+  "utopia": { "id": "pebble-pop", "icon": "🫧", "category": "Games", "actions": { "end": [{ "op": "set", "path": "/last", "value": { "@path": "/$event/score" } }] } },
   "messages": [{ "version": "1.0", "createSurface": { "surfaceId": "home", "catalogId": "https://utopia.dev/catalog/v1", "dataModel": { "score": 0, "last": 0 }, "components": [
     { "id": "root", "component": "Column", "children": ["play", "n"] },
     { "id": "play", "component": "Game", "label": "Pebble Pop: tap the pebbles", "width": 240, "score": { "@path": "/score" }, "onEnd": { "event": { "name": "end" } }, "game": {
@@ -30,3 +31,14 @@ Recipes: move = every tick `for` player, set `/self/vx` to `mul(/input/steer, 24
   ] } }]
 }
 ```
+
+#### Card and turn games: a preset, never lists or scripts
+
+A memory, pairs, sequence or Simon-style game is still ONE `Game` component; its `game` is only a preset (the engine deals, flips, matches, counts and ends it; no rules to write). Do not build it from Buttons or Lists and never use a `script` op: this Utopia has no sandbox.
+
+- `{"preset": "pairs", "symbols": ["🍎","🍋","🍇","🍒","🥝","🍑"], "cols": 4, "seed": 3}`: 2 to 12 symbols, each on two cards, shuffled again every game; tap two cards; a match stays, a miss flips back; the score is the moves so far (fewest wins) and the game ends when all pairs are found.
+- `{"preset": "echo", "symbols": ["A","B","C","D"], "rounds": 8}`: 2 to 6 pads light in a growing sequence, tap them back in order; the score is rounds completed; a wrong pad ends the game.
+
+Keep the best in app data: `onEnd` action `{"op":"if","when":<score beats /best>,"then":[{"op":"set","path":"/best","value":{"@path":"/$event/score"}}]}` (pairs: fewer moves is better, so also set when `/best` is 0). - `{"preset": "board", "rows": 3, "cols": 3, "win": 3, "players": "bot", "bot": "greedy", "marks": ["X","O"]}`: tic-tac-toe, noughts and crosses, connect-3/4 lite. rows/cols 2 to 4, `win` = marks in a row (rows, columns, diagonals), `players` "bot" (`bot`: "random" default, or "greedy" = takes a win, else blocks, else random) or "two" (taps alternate); tap a square. Score: 3 = X won, 1 = draw, 0 = bot won (so streak = onEnd adds 1 when score >= 3, else resets to 0; keep it in app data). Never write board rules by hand.
+
+Complete apps: `test/fixtures/presets/memory-pairs.utopia.json`, `sequence-echo.utopia.json` and `tic-tac-toe.utopia.json` (copy the whole file shape, `spec: "2"`, then change names, symbols and colours). Other turn games (guess) with a bot: use the Game component with entities and rules as above, or the `board` game engine.

@@ -1,7 +1,7 @@
 # workspace — Workspace
 
 ## data
-start #6f7a551194 tasks:[4] events:[3] people:[3] ledger:[4] columns:[3] ws:object $me:object view:object
+start #6a1a3e0db7 tasks:[4] events:[3] people:[3] ledger:[4] columns:[3] ws:object $me:object view:object
 computed /view/ws/open = 3
 computed /view/ws/byStage = [{"label":"Doing","value":1},{"label":"Todo","value":2…#f7cfb61854
 computed /view/ws/byCat = [{"label":"Events","value":645},{"label":"Tools","value":90}]
@@ -20,7 +20,9 @@ newer data kept: 2
 ## screen home
   Column#root
     Text#wh text="# Workspace"
-    Row#wsr align="center"
+    Button#wadd variant="primary" action=ws_open{"to":"ws_tasks"}
+      Text#wadd_t text="+ Task"
+    Row#wsr align="center" visible=true
       Stat#ws_a label="Open tasks" value=3
       Stat#ws_b label="Net" value=1665 currency="auto"
       Stat#ws_c label="People" value=3
@@ -30,8 +32,12 @@ newer data kept: 2
           Button#wl_b action=ws_open{"to":"ws_tasks"} variant="borderless" @accessibility={"label":"Tasks"}
             Column#wl_c
               Text#wl_l text="Tasks"
-              Text#wl_n text="Board, owners, due dates" variant="caption"
-        … 4 more rows #c148cb0864
+              Text#wl_n text="Board" variant="caption" visible=false
+              Text#wl_ntasks text="3 open" variant="caption" visible=true
+              Text#wl_ncal text="3 events" variant="caption" visible=false
+              Text#wl_npeople text="3 people" variant="caption" visible=false
+              Text#wl_nmoney text="4 entries" variant="caption" visible=false
+        … 4 more rows #89b6c14b74
     Text#wn_h text="Recent notes, from the Notes app" variant="caption"
     List#wn item={"view":"wn_r"}
       rows /view/ws/notes ×3
@@ -46,13 +52,13 @@ newer data kept: 2
       Button#b_back action=back{} variant="borderless" @accessibility={"label":"Back"}
         Icon#b_back_i name="arrow-left"
       Text#title text="# Tasks" weight=1
-    Board#tb data=[{"due":"2026-12-18","id":"k1","owner":"Ana","points":…#d635fda298 columns=[{"label":"Todo","name":"Todo","value":"Todo"},{"label…#7456f6c682 field="stage" titleKey="title" labels=["priority"] assignee="owner" due="due" open={"event":{"name":"ws_task_edit"}} @accessibility={"label":"Task board: drag a card to another column"}
     Column#ta
       TextField#ta_t label="New task" variant="shortText" value=""
       TextField#ta_o label="Owner" variant="shortText" value=""
       TextField#ta_d label="Due (YYYY-MM-DD)" variant="shortText" value=""
       Button#ta_b action=ws_task_add{} variant="primary"
         Text#ta_b_t text="Add"
+    Board#tb data=[{"due":"2026-12-18","id":"k1","owner":"Ana","points":…#d635fda298 columns=[{"label":"Todo","name":"Todo","value":"Todo"},{"label…#7456f6c682 field="stage" titleKey="title" labels=["priority"] assignee="owner" due="due" open={"event":{"name":"ws_task_edit"}} @accessibility={"label":"Task board: drag a card to another column"}
     List#tr item={"view":"tr_r"}
       rows /tasks ×4
         Row#tr_r align="center"
@@ -279,7 +285,7 @@ ws_toggle_edit button={}
   /ws/edit = true
   headless ok "Done" #ce0cd9ec91
 
-## expressions ×25
+## expressions ×35
 {"@call":"concat","args":{"values":[{"@pat…#db0d37c2eb → "T"
 {"@call":"concat","args":{"values":[{"@pat…#cb4fda6964 → " "
 {"@call":"eq","args":{"a":{"@path":"/$even…#f69b13fc93 → false
@@ -287,6 +293,11 @@ ws_toggle_edit button={}
 {"@call":"eq","args":{"a":{"@path":"/$even…#1d998e1494 → false
 {"@call":"eq","args":{"a":{"@path":"/$even…#d019bf944d → false
 {"@call":"eq","args":{"a":{"@path":"/$even…#3a9cffe1a7 → false
+{"@call":"eq","args":{"a":{"@path":"k"},"b":"cal"}} → false
+{"@call":"eq","args":{"a":{"@path":"k"},"b":"money"}} → false
+{"@call":"eq","args":{"a":{"@path":"k"},"b":"people"}} → false
+{"@call":"eq","args":{"a":{"@path":"k"},"b":"share"}} → false
+{"@call":"eq","args":{"a":{"@path":"k"},"b":"tasks"}} → false
 {"@call":"first","args":{"value":{"@path":"/ws/m/kind"}}} → "Expense"
 {"@call":"first","args":{"value":{"@path":"/ws/span"}}} → "3"
 {"@call":"formatString","args":{"value":"${amount}"}} → ""
@@ -294,6 +305,11 @@ ws_toggle_edit button={}
 {"@call":"formatString","args":{"value":"O…#db127f9cfd → "Open tasks: 3\nNet money: 1665\n\n"
 {"@call":"groupCount","args":{"field":"sta…#6e9bd6057f → [{"label":"Doing","value":1},{"label":"Todo","…#f7cfb61854
 {"@call":"groupSum","args":{"by":"cat","fi…#f7a38d366e → [{"label":"Events","value":645},{"label":"Tools","value":90}]
+{"@call":"gt","args":{"a":{"@path":"/view/ws/open"},"b":0}} → true
+{"@call":"if","args":{"condition":{"@call"…#be28101deb → "3 events"
+{"@call":"if","args":{"condition":{"@call"…#fcc5cdb92a → "4 entries"
+{"@call":"if","args":{"condition":{"@call"…#42b8b06c9c → "3 people"
+{"@call":"if","args":{"condition":{"@call"…#70815d0c1c → "3 open"
 {"@call":"isEmpty","args":{"value":{"@path…#6880be9fe9 → true
 {"@call":"isEmpty","args":{"value":{"@path…#2594e41e5b → true
 {"@call":"length","args":{"value":{"@path":"/people"}}} → 3

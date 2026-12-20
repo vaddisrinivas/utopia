@@ -1,0 +1,272 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "vocab-french",
+  "name": "French Phrases",
+  "icon": "baguette",
+  "color": "#3a86ff",
+  "category": "Study",
+  "desc": "Useful French phrases you want to remember.",
+  "item": "phrase",
+  "items": "phrases",
+  "fields": [
+   {
+    "key": "phrase",
+    "label": "Phrase",
+    "type": "text"
+   },
+   {
+    "key": "english",
+    "label": "English",
+    "type": "text"
+   },
+   {
+    "key": "topic",
+    "label": "Topic",
+    "type": "text"
+   },
+   {
+    "key": "learned",
+    "label": "Learned",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "phrase": "Où est la gare ?",
+    "english": "Where is the station?",
+    "topic": "Travel",
+    "learned": true
+   },
+   {
+    "id": "s2",
+    "phrase": "L'addition, s'il vous plaît",
+    "english": "The bill, please",
+    "topic": "Food",
+    "learned": false
+   },
+   {
+    "id": "s3",
+    "phrase": "Ça me va",
+    "english": "That suits me",
+    "topic": "Social",
+    "learned": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/phrases"
+     },
+     "field": "topic"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "phrase",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/phrases"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "topic": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/phrase"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Phrase is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/phrases",
+         "top": true,
+         "item": {
+          "phrase": {
+           "@path": "/draft/phrase"
+          },
+          "english": {
+           "@path": "/draft/english"
+          },
+          "topic": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/topic"
+            }
+           }
+          },
+          "learned": {
+           "@path": "/draft/learned"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/phrases",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "phrase": {
+           "@path": "/draft/phrase"
+          },
+          "english": {
+           "@path": "/draft/english"
+          },
+          "topic": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/topic"
+            }
+           }
+          },
+          "learned": {
+           "@path": "/draft/learned"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Phrase saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🥖 French Phrases\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "phrase"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "phrases": {
+     "text": "phrase"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "f575c49d8288fd9a"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "phrase": "",
+    "english": "",
+    "topic": [
+     "Travel"
+    ],
+    "learned": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "phrase"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

@@ -52,3 +52,7 @@ Everything above works by voice too: Utopia's own actions are listed with your a
 - Tool search: each request sends only the tools its words find (`rank` in `packages/runtime/search.ts`) plus a few always there (list and read apps, search, edit a list, open, more_tools); the model calls `more_tools` to get others mid-request. A device model gets four at a time.
 - Claude keeps the system prompt and tools cached (`cacheControl` on the system message). The loop stops after 25 steps or 120,000 tokens (`packages/runtime/budget.ts`).
 - The brain: `route()` in `packages/ai/brain.ts`; the device adapter (`packages/ai/deviceModel.ts`) runs the same tool loop on a small model by asking it for JSON: one tool and its args, or a reply. Native models: `aiStatus` / `aiReply` in `modules/utopia-voice` (Foundation Models on iOS, ML Kit's Prompt API on Android).
+
+## No key, no setup
+
+Create works on a fresh phone with nothing typed in. `noSetupPath` (`packages/ai/deviceModel.ts`) picks the path: the phone's own model (no download), else the in-browser model (about 880 MB once, estimate; needs WebGPU), else it says to add a key or a server in Settings. Limits: these are small models, so simple apps work and a large app may need your cloud AI. Nothing is bundled in the install.

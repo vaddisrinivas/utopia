@@ -1,3 +1,4 @@
+// @isolate: reads module-level state other files change when files share a worker (the key ring; natives other tests register; globalThis.location), so it gets its own module graph (vitest.config.mts DIRTY)
 // Signed packages: tampering is caught, and updates must come from the same publisher.
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -30,9 +31,9 @@ describe("signatures", () => {
   });
 });
 
+beforeEach(() => ring.write({})); // every test starts with an empty key ring
 describe("moving to a new key, and a stolen one", () => {
   const recovery = keygen(), thief = keygen();
-  beforeEach(() => ring.write({}));
 
   it("follows a move signed by the recovery key; the new key's apps update pinned ones", () => {
     const old = keygen(), next = keygen();

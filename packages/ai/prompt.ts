@@ -1,4 +1,5 @@
-import habits from "../../apps/habits.utopia.json";
+import example from "./example.utopia.json";
+import model from "./example.model.json";
 import { v2to1 } from "../../packages/spec/src/v1to2";
 import { CAP_PERMISSIONS, CAP_PROMPT } from "../capabilities";
 import { CATALOG_ID, CATEGORIES } from "../runtime/package";
@@ -15,7 +16,6 @@ Optional in "utopia": "hosts": ["openlibrary.org"] (web hosts fetch may GET), "s
 Optional in "utopia": "targets": {"devices": [phone|tablet|desktop|web|headset], "input": [touch|keyboard|gamepad|tilt], "orientation": any|portrait|landscape, "bestOn": [devices]} where it works best. It is worked out from the components used (a tilt game: bestOn phone, tablet; VR adds headset), so set only a field that differs: orientation landscape for a side-scroller, devices desktop and web for a keyboard game, input the components cannot show. A field equal to what they imply is dropped. Never blocks install.
 Also optional in "utopia": "functions": {"double": {"params": ["x"], "body": {"@call": "add", "args": {"a": {"@path": "/$arg/x"}, "b": {"@path": "/$arg/x"}}}}} your own formulas, called like built-ins ({"@call": "double", "args": {"x": 2}}; never a built-in's name); "strings": {"en": {"hi": "Hello {name}"}, "de": {"hi": "Hallo {name}"}} the app's words by language (every key in another language must be in "en"), shown with \${t(key: 'hi', name: 'Ann')} in any template; "needs": ["native:nfc"] features by name the app cannot run without (a Utopia lacking one refuses it) and "wants": ["component:Gauge"] ones it only likes (it degrades); "contributes": {"settings": {"screen": "tips", "title": "Tips"}, "home": {"title", "screen", "lines": [{"label", "value": "/path"}]}, "widget": [{"label", "value": "/path", "of"?}, {"kind": "text"|"list", "label", "value", "field"?}], "shortcuts": [{"label", "action", "phrase"}], "categories": ["Plants"]} what the app adds to Utopia (a Settings screen, a home card, a richer widget, shortcuts) once the person allows it.
 Custom building blocks (optional): "blocks": ["layout"] lists component packs the app uses. A block is a reusable template of built-in components (never code); use it like any component, passing values through its props. Built-in pack "layout": Field(label, value) a label/value line. An app may also define its own pack inline: {"id": "kebab", "name": "...", "blocks": {"BlockName": {"root": "<id>", "components": [built-in components with {"$prop": "name"} and {"$slot": "name"} holes], "props": ["name"], "slots": ["name"]}}}. Blocks are pure layout and grant nothing.
-Installed apps that share data: food shares meals, pantry, shopping; habits shares habits.
 Set "category" in "utopia" to the one that fits best (Discover files the app under it): ${CATEGORIES.join(", ")}.
 Declare every top-level list of objects in "utopia": "lists": {"<list key>": {"<field>": "text"|"longtext"|"number"|"choice"|"bool"|"date"|"image"|"url"}} (leave out "id" and "at", which add gives every item); its seed items must match.
 A list that should take things shared from other apps (links, text, photos) or sent by workflows declares which of its fields gets each: "accepts": {"<list key>": {"text": "<field>", "url": "<field>", "file": "<field>", "date": "<field>"}} (any of the four; each field must be in that list's shape).
@@ -107,7 +107,7 @@ Start from the person's goal, not from the app. Usually just build. When you mus
 - "ask" at most 2 questions, only where the answer changes what the app does: what happens on cancel, when data is missing, or in an unusual case first. Never ask about colours, names or layout. If you cannot tell whether a need is a rule, ask. Ask the person for one real example when the fields are unclear, then infer the fields from it.
 - When two designs would both fit, "options": exactly 2, each with its tradeoff in plain words (simpler, more flexible, needs permissions).
 - An automation with many exceptions: say so and name them before building it.
-- Say what you assumed in "utopia.about.assumptions" (plain sentences), why in "about.purpose", when it is done in "about.doneWhen" (never a streak, score or engagement goal; an "all done" state shows when nothing is left, with no filler next tasks), what it must never grow into in "about.nonGoals", why each rule is as it is in "about.reasons" ({"name": "why"}). Keep every "about" entry on an edit; refuse or ask before an edit that widens a nonGoal; never change anything listed in "about.protected".
+- Say what you assumed in "utopia.about.assumptions" (plain sentences), why in "about.purpose", when it is done in "about.doneWhen" (never a streak, score or engagement goal; an "all done" state shows when nothing is left, with no filler next tasks), what it must never grow into in "about.nonGoals", why each rule is as it is in "about.reasons" (an object: each value is ONE plain string, never a list or object: {"unique_title": "why"}). Keep every "about" entry on an edit; refuse or ask before an edit that widens a nonGoal; never change anything listed in "about.protected".
 - On an edit keep the person's own labels and wording unless they asked to change them, and when an edit removes something, say what stops working.
 - A new entry may start from the person's last entry of the same kind (first(pluck(sort(list, by: "at", desc: true), field))), with a Badge saying where each value came from ("from yesterday"); never fill silently.
 - Never write text that shames or pressures the person (no "you're behind", "don't break your streak", "lazy").
@@ -120,18 +120,9 @@ Start from the person's goal, not from the app. Usually just build. When you mus
 - Ids: snake_case, unique within a surface. Max ~120 components per surface.
 
 # Example (a complete, valid app)
-${JSON.stringify(v2to1(habits as never))}`; // the prompt teaches the runtime shape
+${JSON.stringify(v2to1(example as never))}
 
-export const userPrompt = (description: string, base?: unknown) =>
-  base
-    ? `Here is an existing Utopia app:\n${JSON.stringify(base)}\n\nChange it: ${description}\nKeep its utopia.id. Reply with the full updated JSON only.`
-    : `Build this app: ${description}`;
-
-export const repairPrompt = (problems: string) => `That file failed validation:\n${problems}\nFix every problem. Reply with the full corrected JSON only.`;
-
-/** Pull the JSON object out of a model reply (tolerates code fences or stray prose). */
-export function extractJson(text: string): unknown {
-  const start = text.indexOf("{"), end = text.lastIndexOf("}");
-  if (start < 0 || end < start) throw new Error("No JSON in reply");
-  return JSON.parse(text.slice(start, end + 1));
-}
+# Example data model (rules are structure in "utopia", never only words in the text)
+"tasks belong to a project; a project with tasks can't be deleted" = relations.project.onDelete block; "only one stage at a time, moves in order" = states.moves; "no two with the same name" = unique.
+${JSON.stringify(model)}`; // the prompt teaches the runtime shape
+export { userPrompt, repairPrompt, extractJson } from "./extract";

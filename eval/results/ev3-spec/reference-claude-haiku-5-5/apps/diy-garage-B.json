@@ -1,0 +1,2609 @@
+{
+ "name": "DIY Car Jobs",
+ "description": "Track home car repair and maintenance jobs with parts and difficulty.",
+ "utopia": {
+  "v": 1,
+  "id": "diy-car-jobs",
+  "icon": "car-wrench",
+  "color": "#e25822",
+  "category": "Auto",
+  "permissions": [
+   "share",
+   "microphone",
+   "biometrics",
+   "ai"
+  ],
+  "computed": {
+   "/view/sortBy": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/sort"
+       }
+      }
+     },
+     "then": "title",
+     "else": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@path": "/ui/sort"
+       }
+      }
+     }
+    }
+   },
+   "/view/desc": {
+    "@call": "or",
+    "args": {
+     "values": [
+      {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/view/sortBy"
+        },
+        "b": "partsCost"
+       }
+      }
+     ]
+    }
+   },
+   "/view/list": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/view/sortBy"
+       },
+       "b": "_manual"
+      }
+     },
+     "then": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/view/base"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "difficulty": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     },
+     "else": {
+      "@call": "sort",
+      "args": {
+       "by": {
+        "@path": "/view/sortBy"
+       },
+       "desc": {
+        "@path": "/view/desc"
+       },
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/view/base"
+         },
+         "search": {
+          "@path": "/ui/q"
+         },
+         "where": {
+          "difficulty": {
+           "@path": "/ui/f/0"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/s/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/car jobs"
+     }
+    }
+   },
+   "/view/base": {
+    "@path": "/car jobs"
+   },
+   "/view/s/done": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/car jobs"
+     },
+     "where": {
+      "done": true
+     }
+    }
+   },
+   "/view/s/total": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@path": "/car jobs"
+       },
+       "field": "partsCost"
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/s/avg": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "avg",
+      "args": {
+       "list": {
+        "@path": "/car jobs"
+       },
+       "field": "partsCost"
+      }
+     },
+     "digits": 1
+    }
+   },
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/car jobs"
+     },
+     "by": "difficulty",
+     "field": "partsCost"
+    }
+   },
+   "/view/s/pct": {
+    "@call": "percent",
+    "args": {
+     "value": {
+      "@path": "/view/s/done"
+     },
+     "total": {
+      "@path": "/view/s/count"
+     }
+    }
+   },
+   "/view/steps": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/steps"
+     },
+     "where": {
+      "parent": {
+       "@path": "/ui/editing"
+      }
+     }
+    }
+   },
+   "/view/s/steps_done": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/view/steps"
+     },
+     "where": {
+      "done": true
+     }
+    }
+   },
+   "/view/history": {
+    "@call": "itemHistory",
+    "args": {
+     "list": "car jobs",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    }
+   },
+   "/view/locked": {
+    "@call": "and",
+    "args": {
+     "values": [
+      {
+       "@path": "/settings/lock"
+      },
+      {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/ui/open"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "/view/ai_names": {
+    "@call": "join",
+    "args": {
+     "list": {
+      "@call": "pluck",
+      "args": {
+       "list": {
+        "@path": "/view/list"
+       },
+       "field": "title"
+      }
+     },
+     "sep": ", "
+    }
+   },
+   "/view/md": {
+    "@call": "concat",
+    "args": {
+     "values": [
+      "# DIY Car Jobs\n\n- ",
+      {
+       "@call": "join",
+       "args": {
+        "list": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@path": "/view/list"
+          },
+          "field": "title"
+         }
+        },
+        "sep": "\n- "
+       }
+      }
+     ]
+    }
+   }
+  },
+  "actions": {
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "edit": [
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/draft",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/car jobs"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/title"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Job is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/car jobs",
+         "top": true,
+         "item": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "parts": {
+           "@path": "/draft/parts"
+          },
+          "difficulty": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/difficulty"
+            }
+           }
+          },
+          "partsCost": {
+           "@path": "/draft/partsCost"
+          },
+          "hours": {
+           "@path": "/draft/hours"
+          },
+          "done": {
+           "@path": "/draft/done"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/car jobs",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "parts": {
+           "@path": "/draft/parts"
+          },
+          "difficulty": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/difficulty"
+            }
+           }
+          },
+          "partsCost": {
+           "@path": "/draft/partsCost"
+          },
+          "hours": {
+           "@path": "/draft/hours"
+          },
+          "done": {
+           "@path": "/draft/done"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Car job saved"
+      }
+     ]
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/car jobs",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Car job deleted"
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "delete_row": [
+    {
+     "remove": "/car jobs",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": "Car job deleted"
+    }
+   ],
+   "dup": [
+    {
+     "add": "/car jobs",
+     "top": true,
+     "item": {
+      "title": {
+       "@path": "/$event/title"
+      },
+      "parts": {
+       "@path": "/$event/parts"
+      },
+      "difficulty": {
+       "@path": "/$event/difficulty"
+      },
+      "partsCost": {
+       "@path": "/$event/partsCost"
+      },
+      "hours": {
+       "@path": "/$event/hours"
+      },
+      "done": {
+       "@path": "/$event/done"
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "toast": "Car job copied"
+    }
+   ],
+   "toggle": [
+    {
+     "patch": "/car jobs",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "done": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/$event/v"
+        }
+       }
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "DIY Car Jobs\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "title"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "quick": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/quick"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Type what to add"
+      }
+     ],
+     "else": [
+      {
+       "add": "/car jobs",
+       "top": true,
+       "item": {
+        "@call": "parseText",
+        "args": {
+         "text": {
+          "@path": "/ui/quick"
+         },
+         "fields": [
+          "title"
+         ]
+        }
+       }
+      },
+      {
+       "set": "/ui/quick",
+       "to": ""
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "toast": "Car job added"
+      }
+     ]
+    }
+   ],
+   "step_add": [
+    {
+     "if": {
+      "@call": "or",
+      "args": {
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/stepName"
+          }
+         }
+        },
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/editing"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "toast": "Save the car job first, then add steps"
+      }
+     ],
+     "else": [
+      {
+       "add": "/steps",
+       "item": {
+        "parent": {
+         "@path": "/ui/editing"
+        },
+        "name": {
+         "@path": "/ui/stepName"
+        },
+        "done": false
+       }
+      },
+      {
+       "set": "/ui/stepName",
+       "to": ""
+      }
+     ]
+    }
+   ],
+   "step_del": [
+    {
+     "remove": "/steps",
+     "id": {
+      "@path": "/$event/id"
+     }
+    }
+   ],
+   "step_toggle": [
+    {
+     "patch": "/steps",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "done": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/$event/v"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "row_add": [
+    {
+     "add": "/car jobs",
+     "top": true,
+     "item": {
+      "title": "New car job",
+      "parts": "",
+      "difficulty": "Easy",
+      "partsCost": 0,
+      "hours": 0,
+      "done": false
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "move_up": [
+    {
+     "move": "/car jobs",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "by": -1
+    }
+   ],
+   "move_down": [
+    {
+     "move": "/car jobs",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "by": 1
+    }
+   ],
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/parts",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/parts"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/parts"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "speak": [
+    {
+     "native": "speak",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/$event/text"
+        },
+        ". ",
+        {
+         "@path": "/$event/more"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "unlock": [
+    {
+     "native": "unlock",
+     "into": "/ui/open"
+    }
+   ],
+   "ai_summary": [
+    {
+     "ask": {
+      "@call": "formatString",
+      "args": {
+       "value": "In three short lines summarize my car jobs: ${/view/ai_names}"
+      }
+     },
+     "into": "/ui/ai"
+    }
+   ],
+   "ai_next_do": [
+    {
+     "ask": {
+      "@call": "formatString",
+      "args": {
+       "value": "From these car jobs what should I do next, and why? One short paragraph. ${/view/ai_names}"
+      }
+     },
+     "into": "/ui/ai"
+    }
+   ],
+   "live": [
+    {
+     "native": "invite"
+    }
+   ],
+   "send_file": [
+    {
+     "native": "shareFile",
+     "args": {
+      "name": "diy-car-jobs.md",
+      "text": {
+       "@path": "/view/md"
+      },
+      "mime": "text/markdown"
+     }
+    }
+   ],
+   "print": [
+    {
+     "native": "print",
+     "args": {
+      "title": "DIY Car Jobs",
+      "text": {
+       "@path": "/view/md"
+      }
+     }
+    }
+   ],
+   "pdf": [
+    {
+     "native": "pdf",
+     "args": {
+      "title": "DIY Car Jobs",
+      "text": {
+       "@path": "/view/md"
+      }
+     }
+    }
+   ],
+   "add_by_voice": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/text"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Say what to add"
+      }
+     ],
+     "else": [
+      {
+       "add": "/car jobs",
+       "top": true,
+       "item": {
+        "title": {
+         "@path": "/$event/text"
+        }
+       }
+      },
+      {
+       "native": "haptic"
+      }
+     ]
+    }
+   ],
+   "speak_add": [
+    {
+     "native": "dictate",
+     "into": "/ui/said"
+    },
+    {
+     "call": "add_by_voice",
+     "args": {
+      "text": {
+       "@path": "/ui/said"
+      }
+     }
+    }
+   ]
+  },
+  "lists": {
+   "car jobs": {
+    "title": "text",
+    "parts": "longtext",
+    "difficulty": "choice",
+    "partsCost": "number",
+    "hours": "number",
+    "done": "bool"
+   },
+   "steps": {
+    "parent": "id",
+    "name": "text",
+    "done": "bool"
+   }
+  },
+  "widget": [
+   {
+    "label": "Car jobs",
+    "value": "/view/s/count"
+   },
+   {
+    "label": "Done",
+    "value": "/view/s/done",
+    "of": "/view/s/count"
+   },
+   {
+    "label": "Avg Parts cost",
+    "value": "/view/s/avg",
+    "unit": "$"
+   }
+  ],
+  "contributes": {
+   "widget": [
+    {
+     "kind": "list",
+     "label": "Car jobs",
+     "value": "/view/list",
+     "field": "title",
+     "max": 5
+    },
+    {
+     "label": "Car jobs",
+     "value": "/view/s/count"
+    },
+    {
+     "label": "Done",
+     "value": "/view/s/done",
+     "of": "/view/s/count"
+    },
+    {
+     "label": "Avg Parts cost",
+     "value": "/view/s/avg",
+     "unit": "$"
+    }
+   ],
+   "home": {
+    "title": "DIY Car Jobs",
+    "lines": [
+     {
+      "label": "Car jobs",
+      "value": "/view/s/count"
+     },
+     {
+      "label": "Avg Parts cost",
+      "value": "/view/s/avg"
+     }
+    ]
+   },
+   "shortcuts": [
+    {
+     "label": "New car job",
+     "action": "add_by_voice",
+     "phrase": "add a car job"
+    }
+   ]
+  },
+  "accepts": {
+   "car jobs": {
+    "text": "title"
+   }
+  },
+  "keys": {
+   "n": {
+    "action": "new",
+    "label": "New car job"
+   },
+   "s": {
+    "action": "share",
+    "label": "Share the list"
+   }
+  },
+  "settings": [
+   {
+    "label": "Ask for Face ID or fingerprint",
+    "type": "switch",
+    "path": "/settings/lock",
+    "default": false
+   }
+  ]
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "car jobs": [
+      {
+       "id": "s1",
+       "title": "Replace engine air filter",
+       "parts": "Engine air filter (Fram CA10170)",
+       "difficulty": "Easy",
+       "partsCost": 18,
+       "hours": 0.25,
+       "done": true
+      },
+      {
+       "id": "s2",
+       "title": "Front brake pads and rotors",
+       "parts": "Ceramic pads, 2 rotors, brake grease",
+       "difficulty": "Medium",
+       "partsCost": 146,
+       "hours": 2.5,
+       "done": false
+      },
+      {
+       "id": "s3",
+       "title": "Replace serpentine belt",
+       "parts": "Serpentine belt, tensioner pulley",
+       "difficulty": "Hard",
+       "partsCost": 89,
+       "hours": 3,
+       "done": false
+      }
+     ],
+     "steps": [],
+     "columns": [
+      {
+       "name": "Easy",
+       "label": "Easy",
+       "value": "Easy"
+      },
+      {
+       "name": "Medium",
+       "label": "Medium",
+       "value": "Medium"
+      },
+      {
+       "name": "Hard",
+       "label": "Hard",
+       "value": "Hard"
+      },
+      {
+       "name": "Expert",
+       "label": "Expert",
+       "value": "Expert"
+      }
+     ],
+     "draft": {
+      "title": "",
+      "parts": "",
+      "difficulty": [
+       "Easy"
+      ],
+      "partsCost": 0,
+      "hours": 0,
+      "done": false
+     },
+     "ui": {
+      "q": "",
+      "editing": "",
+      "f": [
+       ""
+      ],
+      "sort": [
+       "title"
+      ],
+      "quick": "",
+      "stepName": "",
+      "heard": "",
+      "open": false,
+      "ai": "",
+      "said": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "lock_row",
+       "stats",
+       "quick_row",
+       "tabs"
+      ]
+     },
+     {
+      "id": "tabs",
+      "component": "Tabs",
+      "tabs": [
+       {
+        "title": "Car jobs",
+        "child": "t_list"
+       },
+       {
+        "title": "Board",
+        "child": "t_board"
+       },
+       {
+        "title": "Table",
+        "child": "t_tbl"
+       },
+       {
+        "title": "Order",
+        "child": "t_arr"
+       },
+       {
+        "title": "Chart",
+        "child": "vega_c"
+       },
+       {
+        "title": "Stats",
+        "child": "t_stats"
+       },
+       {
+        "title": "More",
+        "child": "t_more"
+       }
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "title",
+       "share",
+       "add"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# DIY Car Jobs",
+      "weight": 1
+     },
+     {
+      "id": "share",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "share_i",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      },
+      "@accessibility": {
+       "label": "Share car jobs"
+      }
+     },
+     {
+      "id": "share_i",
+      "component": "Icon",
+      "name": "share-variant-outline"
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "variant": "primary",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      }
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+ Car job"
+     },
+     {
+      "id": "t_list",
+      "component": "Column",
+      "children": [
+       "search",
+       "filters",
+       "sorts",
+       "list",
+       "empty"
+      ],
+      "visible": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/view/locked"
+        }
+       }
+      }
+     },
+     {
+      "id": "search",
+      "component": "TextField",
+      "label": "Search",
+      "placeholder": "Find car jobs…",
+      "value": {
+       "@path": "/ui/q"
+      }
+     },
+     {
+      "id": "filters",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/ui/f"
+      },
+      "options": [
+       {
+        "label": "All",
+        "value": ""
+       },
+       {
+        "label": "Easy",
+        "value": "Easy"
+       },
+       {
+        "label": "Medium",
+        "value": "Medium"
+       },
+       {
+        "label": "Hard",
+        "value": "Hard"
+       },
+       {
+        "label": "Expert",
+        "value": "Expert"
+       }
+      ]
+     },
+     {
+      "id": "sorts",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "label": "Sort by",
+      "value": {
+       "@path": "/ui/sort"
+      },
+      "options": [
+       {
+        "label": "Job",
+        "value": "title"
+       },
+       {
+        "label": "Difficulty",
+        "value": "difficulty"
+       },
+       {
+        "label": "Parts cost",
+        "value": "partsCost"
+       },
+       {
+        "label": "Est. hours",
+        "value": "hours"
+       },
+       {
+        "label": "Manual",
+        "value": "_manual"
+       }
+      ]
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "title": "title",
+       "meta": [
+        "difficulty",
+        "partsCost",
+        "hours"
+       ]
+      },
+      "primary": {
+       "label": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@path": "done"
+         },
+         "then": "Reopen",
+         "else": "Done"
+        }
+       },
+       "action": {
+        "event": {
+         "name": "toggle",
+         "context": {
+          "id": {
+           "@path": "id"
+          },
+          "v": {
+           "@path": "done"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "a11y": "Edit car job",
+        "action": {
+         "event": {
+          "name": "edit",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Duplicate",
+        "action": {
+         "event": {
+          "name": "dup",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "title": {
+            "@path": "title"
+           },
+           "parts": {
+            "@path": "parts"
+           },
+           "difficulty": {
+            "@path": "difficulty"
+           },
+           "partsCost": {
+            "@path": "partsCost"
+           },
+           "hours": {
+            "@path": "hours"
+           },
+           "done": {
+            "@path": "done"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Read aloud",
+        "action": {
+         "event": {
+          "name": "speak",
+          "context": {
+           "text": {
+            "@path": "title"
+           },
+           "more": {
+            "@path": "parts"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Delete",
+        "danger": true,
+        "a11y": "Delete car job",
+        "action": {
+         "event": {
+          "name": "delete_row",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/car jobs"
+          }
+         }
+        },
+        "then": "Nothing here yet. Tap + Car job to add one.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/list"
+            }
+           }
+          },
+          "then": "No matches.",
+          "else": ""
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "tip",
+      "component": "Text",
+      "variant": "caption"
+     },
+     {
+      "id": "quick_row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "quick_f",
+       "quick_go"
+      ]
+     },
+     {
+      "id": "quick_f",
+      "component": "TextField",
+      "label": "Quick add",
+      "placeholder": "e.g. Replace engine air filter tomorrow",
+      "value": {
+       "@path": "/ui/quick"
+      },
+      "weight": 1
+     },
+     {
+      "id": "quick_go",
+      "component": "Button",
+      "child": "quick_go_t",
+      "action": {
+       "event": {
+        "name": "quick"
+       }
+      }
+     },
+     {
+      "id": "quick_go_t",
+      "component": "Text",
+      "text": "Add"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_count",
+       "st_done",
+       "st_avg"
+      ]
+     },
+     {
+      "id": "st_count",
+      "component": "Stat",
+      "label": "Car jobs",
+      "value": {
+       "@path": "/view/s/count"
+      }
+     },
+     {
+      "id": "st_done",
+      "component": "Stat",
+      "label": "Done",
+      "value": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/s/done}/${/view/s/count}"
+       }
+      }
+     },
+     {
+      "id": "st_avg",
+      "component": "Stat",
+      "label": "Avg Parts cost",
+      "value": {
+       "@path": "/view/s/avg"
+      },
+      "caption": "$"
+     },
+     {
+      "id": "t_stats",
+      "component": "Column",
+      "children": [
+       "progress",
+       "chart",
+       "stats_note"
+      ]
+     },
+     {
+      "id": "progress",
+      "component": "Ring",
+      "value": {
+       "@path": "/view/s/done"
+      },
+      "max": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "/view/s/count"
+        },
+        "then": {
+         "@path": "/view/s/count"
+        },
+        "else": 1
+       }
+      },
+      "size": 92,
+      "label": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/s/done} of ${/view/s/count} Done"
+       }
+      }
+     },
+     {
+      "id": "yay",
+      "component": "Confetti",
+      "when": {
+       "@call": "and",
+       "args": {
+        "values": [
+         {
+          "@path": "/view/s/count"
+         },
+         {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@path": "/view/s/done"
+           },
+           "b": {
+            "@path": "/view/s/count"
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "chart",
+      "component": "Plot",
+      "variant": "donut",
+      "title": "By Difficulty",
+      "data": {
+       "@path": "/view/chart"
+      }
+     },
+     {
+      "id": "stats_note",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/s/count} car jobs"
+       }
+      }
+     },
+     {
+      "id": "t_board",
+      "component": "Column",
+      "children": [
+       "board"
+      ]
+     },
+     {
+      "id": "board",
+      "component": "Board",
+      "data": {
+       "@path": "/car jobs"
+      },
+      "columns": {
+       "@path": "/columns"
+      },
+      "field": "difficulty",
+      "titleKey": "title",
+      "open": {
+       "event": {
+        "name": "edit",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Car jobs board: hold a card and drag it to another column"
+      }
+     },
+     {
+      "id": "t_tbl",
+      "component": "Column",
+      "children": [
+       "tbl"
+      ]
+     },
+     {
+      "id": "tbl",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "title": "title",
+       "edit": true,
+       "meta": [
+        {
+         "field": "difficulty",
+         "label": "Difficulty"
+        },
+        {
+         "field": "partsCost",
+         "label": "Parts cost",
+         "editable": "number",
+         "total": "sum"
+        },
+        {
+         "field": "hours",
+         "label": "Est. hours",
+         "editable": "number",
+         "total": "sum"
+        },
+        {
+         "field": "done",
+         "label": "Done",
+         "editable": "check"
+        }
+       ]
+      },
+      "primary": {
+       "label": "Edit",
+       "a11y": "Edit car job",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "grid": {
+       "list": "/car jobs",
+       "add": {
+        "label": "Add car job",
+        "action": {
+         "event": {
+          "name": "row_add"
+         }
+        }
+       },
+       "remove": {
+        "label": "Remove",
+        "action": {
+         "event": {
+          "name": "delete_row",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "t_arr",
+      "component": "Column",
+      "children": [
+       "arr_hint",
+       "arr"
+      ]
+     },
+     {
+      "id": "arr_hint",
+      "component": "Text",
+      "variant": "caption",
+      "text": "Drag a row, or hold it on a touch screen, to put it where you want."
+     },
+     {
+      "id": "arr",
+      "component": "List",
+      "children": {
+       "componentId": "arr_row",
+       "path": "/car jobs"
+      },
+      "drag": true
+     },
+     {
+      "id": "arr_row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "arr_t",
+       "arr_up",
+       "arr_dn"
+      ]
+     },
+     {
+      "id": "arr_t",
+      "component": "Text",
+      "text": "${title}",
+      "weight": 1
+     },
+     {
+      "id": "arr_up",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "arr_up_i",
+      "action": {
+       "event": {
+        "name": "move_up",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Move up"
+      }
+     },
+     {
+      "id": "arr_up_i",
+      "component": "Icon",
+      "name": "arrow-up"
+     },
+     {
+      "id": "arr_dn",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "arr_dn_i",
+      "action": {
+       "event": {
+        "name": "move_down",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Move down"
+      }
+     },
+     {
+      "id": "arr_dn_i",
+      "component": "Icon",
+      "name": "arrow-down"
+     },
+     {
+      "id": "vega_c",
+      "component": "VegaChart",
+      "spec": {
+       "mark": "bar",
+       "encoding": {
+        "x": {
+         "field": "difficulty",
+         "type": "nominal"
+        },
+        "y": {
+         "field": "partsCost",
+         "type": "quantitative",
+         "aggregate": "sum"
+        }
+       }
+      },
+      "data": {
+       "@path": "/car jobs"
+      },
+      "width": 360,
+      "height": 220
+     },
+     {
+      "id": "lock_row",
+      "component": "Row",
+      "visible": {
+       "@path": "/view/locked"
+      },
+      "children": [
+       "lock_btn"
+      ]
+     },
+     {
+      "id": "lock_btn",
+      "component": "Button",
+      "child": "lock_btn_t",
+      "action": {
+       "event": {
+        "name": "unlock"
+       }
+      }
+     },
+     {
+      "id": "lock_btn_t",
+      "component": "Text",
+      "text": "Unlock"
+     },
+     {
+      "id": "ai_row",
+      "component": "Row",
+      "children": [
+       "ai_sum",
+       "ai_next"
+      ]
+     },
+     {
+      "id": "ai_sum",
+      "component": "Button",
+      "child": "ai_sum_t",
+      "action": {
+       "event": {
+        "name": "ai_summary"
+       }
+      }
+     },
+     {
+      "id": "ai_sum_t",
+      "component": "Text",
+      "text": "Summarize"
+     },
+     {
+      "id": "ai_next",
+      "component": "Button",
+      "child": "ai_next_t",
+      "action": {
+       "event": {
+        "name": "ai_next_do"
+       }
+      }
+     },
+     {
+      "id": "ai_next_t",
+      "component": "Text",
+      "text": "What next?"
+     },
+     {
+      "id": "ai_out",
+      "component": "Text",
+      "text": {
+       "@path": "/ui/ai"
+      }
+     },
+     {
+      "id": "share_row",
+      "component": "Row",
+      "children": [
+       "sh_live",
+       "sh_file",
+       "sh_print",
+       "sh_pdf"
+      ]
+     },
+     {
+      "id": "sh_live",
+      "component": "Button",
+      "child": "sh_live_t",
+      "action": {
+       "event": {
+        "name": "live"
+       }
+      }
+     },
+     {
+      "id": "sh_live_t",
+      "component": "Text",
+      "text": "Share live"
+     },
+     {
+      "id": "sh_file",
+      "component": "Button",
+      "child": "sh_file_t",
+      "action": {
+       "event": {
+        "name": "send_file"
+       }
+      }
+     },
+     {
+      "id": "sh_file_t",
+      "component": "Text",
+      "text": "Send file"
+     },
+     {
+      "id": "sh_print",
+      "component": "Button",
+      "child": "sh_print_t",
+      "action": {
+       "event": {
+        "name": "print"
+       }
+      }
+     },
+     {
+      "id": "sh_print_t",
+      "component": "Text",
+      "text": "Print"
+     },
+     {
+      "id": "sh_pdf",
+      "component": "Button",
+      "child": "sh_pdf_t",
+      "action": {
+       "event": {
+        "name": "pdf"
+       }
+      }
+     },
+     {
+      "id": "sh_pdf_t",
+      "component": "Text",
+      "text": "PDF"
+     },
+     {
+      "id": "voice_add",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "voice_add_t",
+      "action": {
+       "event": {
+        "name": "speak_add"
+       }
+      }
+     },
+     {
+      "id": "voice_add_t",
+      "component": "Text",
+      "text": "Add by voice"
+     },
+     {
+      "id": "t_more",
+      "component": "Column",
+      "children": [
+       "ai_row",
+       "ai_out",
+       "share_row",
+       "voice_add"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_title",
+       "in_parts",
+       "f_notes_dict",
+       "in_difficulty",
+       "in_partsCost",
+       "in_hours",
+       "in_done",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## New car job"
+     },
+     {
+      "id": "in_title",
+      "component": "TextField",
+      "label": "Job",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/title"
+      },
+      "placeholder": "e.g. Replace engine air filter",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/title"
+          }
+         }
+        },
+        "message": "Job is required"
+       }
+      ],
+      "suggest": {
+       "@path": "/car jobs"
+      },
+      "suggestKey": "title"
+     },
+     {
+      "id": "in_parts",
+      "component": "TextField",
+      "label": "Parts",
+      "variant": "longText",
+      "value": {
+       "@path": "/draft/parts"
+      }
+     },
+     {
+      "id": "in_difficulty",
+      "component": "ChoicePicker",
+      "label": "Difficulty",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/difficulty"
+      },
+      "options": [
+       {
+        "label": "Easy",
+        "value": "Easy"
+       },
+       {
+        "label": "Medium",
+        "value": "Medium"
+       },
+       {
+        "label": "Hard",
+        "value": "Hard"
+       },
+       {
+        "label": "Expert",
+        "value": "Expert"
+       }
+      ]
+     },
+     {
+      "id": "in_partsCost",
+      "component": "TextField",
+      "label": "Parts cost ($)",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/partsCost"
+      }
+     },
+     {
+      "id": "in_hours",
+      "component": "TextField",
+      "label": "Est. hours (h)",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/hours"
+      }
+     },
+     {
+      "id": "in_done",
+      "component": "CheckBox",
+      "label": "Done",
+      "value": {
+       "@path": "/draft/done"
+      }
+     },
+     {
+      "id": "f_steps_h",
+      "component": "Text",
+      "text": "### Steps"
+     },
+     {
+      "id": "f_steps_p",
+      "component": "Progress",
+      "value": {
+       "@path": "/view/s/steps_done"
+      },
+      "max": {
+       "@call": "length",
+       "args": {
+        "value": {
+         "@path": "/view/steps"
+        }
+       }
+      }
+     },
+     {
+      "id": "f_steps",
+      "component": "List",
+      "children": {
+       "componentId": "s_row",
+       "path": "/view/steps"
+      }
+     },
+     {
+      "id": "s_row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "s_tick",
+       "s_name",
+       "s_del"
+      ]
+     },
+     {
+      "id": "s_tick",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "s_tick_i",
+      "action": {
+       "event": {
+        "name": "step_toggle",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "v": {
+          "@path": "done"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Tick the step"
+      }
+     },
+     {
+      "id": "s_name",
+      "component": "Text",
+      "text": "${name}",
+      "weight": 1
+     },
+     {
+      "id": "s_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "s_del_i",
+      "action": {
+       "event": {
+        "name": "step_del",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Remove step"
+      }
+     },
+     {
+      "id": "s_del_i",
+      "component": "Icon",
+      "name": "close"
+     },
+     {
+      "id": "f_step_row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "f_step_in",
+       "f_step_add"
+      ]
+     },
+     {
+      "id": "f_step_in",
+      "component": "TextField",
+      "label": "Add a step",
+      "value": {
+       "@path": "/ui/stepName"
+      },
+      "weight": 1
+     },
+     {
+      "id": "f_step_add",
+      "component": "Button",
+      "child": "f_step_add_t",
+      "action": {
+       "event": {
+        "name": "step_add"
+       }
+      }
+     },
+     {
+      "id": "f_step_add_t",
+      "component": "Text",
+      "text": "Add"
+     },
+     {
+      "id": "s_tick_i",
+      "component": "Icon",
+      "name": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "done"
+        },
+        "then": "checkbox-marked-outline",
+        "else": "checkbox-blank-outline"
+       }
+      }
+     },
+     {
+      "id": "f_notes_dict",
+      "component": "Button",
+      "child": "f_notes_dict_t",
+      "action": {
+       "event": {
+        "name": "dictate"
+       }
+      }
+     },
+     {
+      "id": "f_notes_dict_t",
+      "component": "Text",
+      "text": "Dictate parts"
+     },
+     {
+      "id": "f_hist_h",
+      "component": "Text",
+      "text": "### History"
+     },
+     {
+      "id": "f_hist",
+      "component": "List",
+      "children": {
+       "componentId": "h_row",
+       "path": "/view/history"
+      }
+     },
+     {
+      "id": "h_row",
+      "component": "Text",
+      "variant": "caption",
+      "text": "${why}"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "variant": "primary",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "variant": "borderless",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "text": "Cancel",
+      "component": "Text"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_title",
+       "in_parts",
+       "f_notes_dict",
+       "in_difficulty",
+       "in_partsCost",
+       "in_hours",
+       "in_done",
+       "f_steps_h",
+       "f_steps_p",
+       "f_steps",
+       "f_step_row",
+       "f_hist_h",
+       "f_hist",
+       "save",
+       "del",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Edit car job"
+     },
+     {
+      "id": "in_title",
+      "component": "TextField",
+      "label": "Job",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/title"
+      },
+      "placeholder": "e.g. Replace engine air filter",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/title"
+          }
+         }
+        },
+        "message": "Job is required"
+       }
+      ],
+      "suggest": {
+       "@path": "/car jobs"
+      },
+      "suggestKey": "title"
+     },
+     {
+      "id": "in_parts",
+      "component": "TextField",
+      "label": "Parts",
+      "variant": "longText",
+      "value": {
+       "@path": "/draft/parts"
+      }
+     },
+     {
+      "id": "in_difficulty",
+      "component": "ChoicePicker",
+      "label": "Difficulty",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/difficulty"
+      },
+      "options": [
+       {
+        "label": "Easy",
+        "value": "Easy"
+       },
+       {
+        "label": "Medium",
+        "value": "Medium"
+       },
+       {
+        "label": "Hard",
+        "value": "Hard"
+       },
+       {
+        "label": "Expert",
+        "value": "Expert"
+       }
+      ]
+     },
+     {
+      "id": "in_partsCost",
+      "component": "TextField",
+      "label": "Parts cost ($)",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/partsCost"
+      }
+     },
+     {
+      "id": "in_hours",
+      "component": "TextField",
+      "label": "Est. hours (h)",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/hours"
+      }
+     },
+     {
+      "id": "in_done",
+      "component": "CheckBox",
+      "label": "Done",
+      "value": {
+       "@path": "/draft/done"
+      }
+     },
+     {
+      "id": "f_steps_h",
+      "component": "Text",
+      "text": "### Steps"
+     },
+     {
+      "id": "f_steps_p",
+      "component": "Progress",
+      "value": {
+       "@path": "/view/s/steps_done"
+      },
+      "max": {
+       "@call": "length",
+       "args": {
+        "value": {
+         "@path": "/view/steps"
+        }
+       }
+      }
+     },
+     {
+      "id": "f_steps",
+      "component": "List",
+      "children": {
+       "componentId": "s_row",
+       "path": "/view/steps"
+      }
+     },
+     {
+      "id": "s_row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "s_tick",
+       "s_name",
+       "s_del"
+      ]
+     },
+     {
+      "id": "s_tick",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "s_tick_i",
+      "action": {
+       "event": {
+        "name": "step_toggle",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "v": {
+          "@path": "done"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Tick the step"
+      }
+     },
+     {
+      "id": "s_name",
+      "component": "Text",
+      "text": "${name}",
+      "weight": 1
+     },
+     {
+      "id": "s_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "s_del_i",
+      "action": {
+       "event": {
+        "name": "step_del",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Remove step"
+      }
+     },
+     {
+      "id": "s_del_i",
+      "component": "Icon",
+      "name": "close"
+     },
+     {
+      "id": "f_step_row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "f_step_in",
+       "f_step_add"
+      ]
+     },
+     {
+      "id": "f_step_in",
+      "component": "TextField",
+      "label": "Add a step",
+      "value": {
+       "@path": "/ui/stepName"
+      },
+      "weight": 1
+     },
+     {
+      "id": "f_step_add",
+      "component": "Button",
+      "child": "f_step_add_t",
+      "action": {
+       "event": {
+        "name": "step_add"
+       }
+      }
+     },
+     {
+      "id": "f_step_add_t",
+      "component": "Text",
+      "text": "Add"
+     },
+     {
+      "id": "s_tick_i",
+      "component": "Icon",
+      "name": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "done"
+        },
+        "then": "checkbox-marked-outline",
+        "else": "checkbox-blank-outline"
+       }
+      }
+     },
+     {
+      "id": "f_notes_dict",
+      "component": "Button",
+      "child": "f_notes_dict_t",
+      "action": {
+       "event": {
+        "name": "dictate"
+       }
+      }
+     },
+     {
+      "id": "f_notes_dict_t",
+      "component": "Text",
+      "text": "Dictate parts"
+     },
+     {
+      "id": "f_hist_h",
+      "component": "Text",
+      "text": "### History"
+     },
+     {
+      "id": "f_hist",
+      "component": "List",
+      "children": {
+       "componentId": "h_row",
+       "path": "/view/history"
+      }
+     },
+     {
+      "id": "h_row",
+      "component": "Text",
+      "variant": "caption",
+      "text": "${why}"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "variant": "primary",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "remove"
+       }
+      }
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": "Delete car job"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "variant": "borderless",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "text": "Cancel",
+      "component": "Text"
+     }
+    ]
+   }
+  }
+ ]
+}

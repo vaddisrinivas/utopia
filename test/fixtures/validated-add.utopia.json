@@ -1,0 +1,321 @@
+{
+ "name": "Movies",
+ "description": "Movies to watch, who recommended them, and star ratings.",
+ "utopia": {
+  "v": 1,
+  "id": "movies",
+  "icon": "🎬",
+  "category": "Fun",
+  "lists": {
+   "movies": {
+    "title": "text",
+    "recommended_by": "text",
+    "rating": "number",
+    "watched": "bool"
+   }
+  },
+  "computed": {
+   "/total": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/movies"
+     }
+    }
+   },
+   "/watched_count": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/movies"
+     },
+     "where": {
+      "watched": true
+     }
+    }
+   }
+  },
+  "actions": {
+   "add": [
+    {
+     "if": {
+      "@call": "numeric",
+      "args": {
+       "value": {
+        "@path": "/draft_rating"
+       },
+       "min": 1,
+       "max": 5
+      }
+     },
+     "then": [
+      {
+       "add": "/movies",
+       "item": {
+        "title": {
+         "@path": "/draft_title"
+        },
+        "recommended_by": {
+         "@path": "/draft_recommended_by"
+        },
+        "rating": {
+         "@call": "add",
+         "args": {
+          "a": {
+           "@path": "/draft_rating"
+          },
+          "b": 0
+         }
+        },
+        "watched": false
+       }
+      },
+      {
+       "set": "/draft_title",
+       "to": ""
+      },
+      {
+       "set": "/draft_recommended_by",
+       "to": ""
+      },
+      {
+       "reset": "/draft_rating"
+      },
+      {
+       "toast": "Movie added"
+      }
+     ],
+     "else": [
+      {
+       "toast": "Rating must be 1 to 5"
+      }
+     ]
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/movies",
+     "id": {
+      "@path": "/$event/id"
+     }
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "draft_title": "",
+     "draft_recommended_by": "",
+     "draft_rating": "",
+     "movies": []
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "stats",
+       "input_section",
+       "add_button",
+       "list"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Movies to Watch"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "weight": 1,
+      "children": [
+       "stat_total",
+       "stat_watched"
+      ]
+     },
+     {
+      "id": "stat_total",
+      "component": "Stat",
+      "label": "Total",
+      "value": {
+       "@path": "/total"
+      }
+     },
+     {
+      "id": "stat_watched",
+      "component": "Stat",
+      "label": "Watched",
+      "value": {
+       "@path": "/watched_count"
+      }
+     },
+     {
+      "id": "input_section",
+      "component": "Column",
+      "children": [
+       "field_title",
+       "field_recommended_by",
+       "field_rating"
+      ]
+     },
+     {
+      "id": "field_title",
+      "component": "TextField",
+      "label": "Movie title",
+      "value": {
+       "@path": "/draft_title"
+      }
+     },
+     {
+      "id": "field_recommended_by",
+      "component": "TextField",
+      "label": "Recommended by",
+      "value": {
+       "@path": "/draft_recommended_by"
+      }
+     },
+     {
+      "id": "field_rating",
+      "component": "TextField",
+      "label": "Rating (1 to 5)",
+      "variant": "number",
+      "value": {
+       "@path": "/draft_rating"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "numeric",
+         "args": {
+          "value": {
+           "@path": "/draft_rating"
+          },
+          "min": 1,
+          "max": 5
+         }
+        },
+        "message": "Rating must be 1 to 5"
+       }
+      ]
+     },
+     {
+      "id": "add_button",
+      "component": "Button",
+      "variant": "primary",
+      "child": "add_button_text",
+      "action": {
+       "event": {
+        "name": "add"
+       }
+      }
+     },
+     {
+      "id": "add_button_text",
+      "component": "Text",
+      "text": "Add movie"
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "componentId": "row",
+       "path": "/movies"
+      }
+     },
+     {
+      "id": "row",
+      "component": "Column",
+      "children": [
+       "row_header",
+       "row_actions"
+      ]
+     },
+     {
+      "id": "row_header",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "row_watched",
+       "row_title"
+      ]
+     },
+     {
+      "id": "row_watched",
+      "component": "CheckBox",
+      "label": "Watched",
+      "value": {
+       "@path": "watched"
+      }
+     },
+     {
+      "id": "row_title",
+      "component": "Text",
+      "text": {
+       "@path": "title"
+      },
+      "weight": 1
+     },
+     {
+      "id": "row_actions",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "row_recommended",
+       "row_rating",
+       "row_delete"
+      ]
+     },
+     {
+      "id": "row_recommended",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "From ${recommended_by}"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "row_rating",
+      "component": "Slider",
+      "label": "Rating",
+      "min": 1,
+      "max": 5,
+      "value": {
+       "@path": "rating"
+      }
+     },
+     {
+      "id": "row_delete",
+      "component": "Button",
+      "variant": "danger",
+      "child": "row_delete_text",
+      "action": {
+       "event": {
+        "name": "remove",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "row_delete_text",
+      "component": "Text",
+      "text": "Remove"
+     }
+    ]
+   }
+  }
+ ]
+}

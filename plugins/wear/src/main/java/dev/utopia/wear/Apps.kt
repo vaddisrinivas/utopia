@@ -6,13 +6,16 @@ import android.os.Handler
 import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.wear.compose.material.scrollAway
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -120,6 +123,10 @@ object Watch {
   }
 }
 
+/** An app's icon buttons arrive named (`skip-next`, `delete`): drawn as a glyph, never as the raw name. Anything else is the label. */
+private val glyphs = mapOf("skip-next" to "\u23ED", "delete" to "\uD83D\uDDD1", "share" to "\u21AA", "edit" to "\u270E", "add" to "+", "close" to "\u2715", "pause" to "\u23F8", "play" to "\u25B6", "check" to "\u2713")
+private fun glyph(label: String) = glyphs[label] ?: label
+
 /** One thing the watch draws (`t`: col/row `kids`; text; button; check; list `rows`; num; fallback) as flat items a scrolling column can show. */
 private fun flat(n: JSONObject, out: MutableList<JSONObject> = ArrayList()): List<JSONObject> {
   fun kids(a: JSONArray?) { for (i in 0 until (a?.length() ?: 0)) flat(a!!.getJSONObject(i), out) }
@@ -147,7 +154,8 @@ class Apps : ComponentActivity() {
   override fun onCreate(state: Bundle?) {
     super.onCreate(state)
     Watch.changed = { Mailbox.flush(this) }
-    setContent { MaterialTheme { Column(Modifier.fillMaxWidth()) { Body() } } }
+    Ambient.attach(this)
+    setContent { Ambient.Frame { Column(Modifier.fillMaxWidth()) { Body() } } }
     intent.getStringExtra("open")?.let { open(it); if (debuggable) smoke() } // the emulator and tests open an app straight
   }
 
@@ -186,27 +194,31 @@ class Apps : ComponentActivity() {
   @androidx.compose.runtime.Composable
   private fun Body() {
     val s = screen
-    ScalingLazyColumn(modifier = Modifier.fillMaxWidth()) {
+    val list = androidx.wear.compose.material.rememberScalingLazyListState()
+    androidx.wear.compose.material.Scaffold(timeText = { androidx.wear.compose.material.TimeText(modifier = Modifier.scrollAway(list)) }, positionIndicator = { androidx.wear.compose.material.PositionIndicator(scalingLazyListState = list) }) {
+    ScalingLazyColumn(modifier = Modifier.fillMaxWidth().rotary(list), state = list) {
       if (s == null || info == null) {
         item { Text(if (Watch.error.isEmpty()) "Apps" else Watch.error, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
         items(apps.size) { i -> Chip(onClick = { open(apps[i]) }, label = { Text(apps[i].replace('-', ' ').replaceFirstChar { it.uppercase() }) }, colors = ChipDefaults.secondaryChipColors(), modifier = Modifier.fillMaxWidth()) }
       } else {
-        item { Chip(onClick = { if (s.optBoolean("canBack")) { Watch.call(this@Apps, "back"); screen = Watch.screen(this@Apps); tick++ } else { Watch.openId = null; info = null; screen = null } }, label = { Text("‹ ${info?.optString("name")}") }, colors = ChipDefaults.chipColors(backgroundColor = Color(0xFF262C3A)), modifier = Modifier.fillMaxWidth()) }
+        item { Text("\u2039 ${info?.optString("name")}", fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = MaterialTheme.colors.primary, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { if (s.optBoolean("canBack")) { Watch.call(this@Apps, "back"); screen = Watch.screen(this@Apps); tick++ } else { Watch.openId = null; info = null; screen = null } }.padding(top = 12.dp)) }
         val rows = flat(s.getJSONObject("tree"))
         items(rows.size) { i -> Item(rows[i]) }
         Watch.call(this@Apps, "status", Watch.openId ?: "").takeIf { it.isNotEmpty() }?.let { st -> item { Text(st, fontSize = 12.sp, color = Color(0xFFFFB454), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) } } // data waiting to reach the phone: never silent
         if (s.optString("said").isNotEmpty()) item { Text(s.optString("said"), fontSize = 12.sp, color = Color(0xFFA0A8B8), textAlign = TextAlign.Center) }
       }
     }
+    }
   }
 
   @androidx.compose.runtime.Composable
   private fun Item(n: JSONObject) {
     val tap = Modifier.fillMaxWidth()
+    val small = Modifier.fillMaxWidth().heightIn(min = 48.dp) // a touch target is 48dp at least, however small the label
     when (n.optString("t")) {
-      "text" -> Text(n.optString("text"), fontWeight = if (n.optString("style") == "title") FontWeight.Bold else FontWeight.Normal, fontSize = if (n.optString("style") == "caption") 12.sp else 14.sp, textAlign = TextAlign.Center, modifier = tap.padding(vertical = 2.dp))
-      "button" -> Chip(onClick = { act(n.optInt("ev")) }, label = { Text(n.optString("label"), fontSize = if (n.optBoolean("small")) 12.sp else 14.sp) }, colors = if (n.optBoolean("small")) ChipDefaults.secondaryChipColors() else ChipDefaults.primaryChipColors(), modifier = tap)
-      "check" -> Chip(onClick = { if (n.has("ev")) act(n.optInt("ev")) else { Watch.call(this, "write", n.optString("w"), (!n.optBoolean("on")).toString()); screen = Watch.screen(this); tick++ } }, label = { Text(n.optString("label")) }, colors = ChipDefaults.secondaryChipColors(), modifier = tap)
+      "text" -> Text(n.optString("text").replace("**", ""), fontWeight = if (n.optString("style") == "title") FontWeight.Bold else FontWeight.Normal, fontSize = if (n.optString("style") == "caption") 12.sp else 14.sp, textAlign = TextAlign.Center, modifier = tap.padding(vertical = 2.dp))
+      "button" -> Chip(onClick = { act(n.optInt("ev")) }, label = { Text(glyph(n.optString("label")), fontSize = if (n.optBoolean("small")) 14.sp else 16.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }, colors = if (n.optBoolean("small")) ChipDefaults.secondaryChipColors() else ChipDefaults.primaryChipColors(), modifier = small)
+      "check" -> Chip(onClick = { if (n.has("ev")) act(n.optInt("ev")) else { Watch.call(this, "write", n.optString("w"), (!n.optBoolean("on")).toString()); screen = Watch.screen(this); tick++ } }, label = { Text(n.optString("label").ifBlank { if (n.optBoolean("on")) "\u2713" else "\u25CB" }, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }, colors = ChipDefaults.secondaryChipColors(), modifier = small)
       "num" -> Text("${n.optString("label")} ${n.optString("value")}".trim(), textAlign = TextAlign.Center, modifier = tap.padding(vertical = 2.dp))
       "image" -> if (n.optString("alt").isNotEmpty()) Text(n.optString("alt"), fontSize = 12.sp, textAlign = TextAlign.Center, modifier = tap)
       "divider" -> androidx.compose.foundation.layout.Spacer(Modifier.padding(2.dp))

@@ -4,10 +4,11 @@ import { library } from "../../../packages/device/device";
 import { csvLists, parseImport, withItems } from "../../../packages/blocks/csv";
 import { toImport, SOURCES, type Import, type ImportRow, type Source } from "../../../packages/import";
 import { pickBytes, pickText } from "../../../packages/native/files";
-import app from "../../../apps/system/import.utopia.json";
 import { ops, provide, system } from "../capabilities";
 
 import { w } from "../strings/localize";
+import { lazyApp } from "./kit";
+const app = lazyApp("import");
 const SHOWN = 4;
 /** One import in progress: where from, its rows, then the app and list it lands in and the preview. Parsers are pure; only this reads a file or writes data. */
 let s: { src?: Source; rows?: ImportRow[]; file?: string; app?: string; list?: string; imp?: Import; err?: string; sure?: boolean } = {};

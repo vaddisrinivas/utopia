@@ -10,9 +10,7 @@
   "doc:src/utopia/contributes.ts",
   "doc:docs/guide/share-into.md",
   "doc:docs/guide/action-links.md",
-  "function:view",
-  "native:dictate",
-  "permission:microphone"
+  "function:view"
  ],
  "contributes": {
   "widget": [
@@ -74,50 +72,6 @@
      }
     ]
    }
-  ],
-  "speak_add": [
-   {
-    "native": "dictate",
-    "into": "/ui/said"
-   },
-   {
-    "call": "add_by_voice",
-    "args": {
-     "text": {
-      "@path": "/ui/said"
-     }
-    }
-   }
   ]
- },
- "perms": [
-  "microphone"
- ],
- "ui": {
-  "said": ""
- },
- "components": [
-  {
-   "id": "voice_add",
-   "component": "Button",
-   "variant": "borderless",
-   "child": "voice_add_t",
-   "action": {
-    "event": {
-     "name": "speak_add"
-    }
-   }
-  },
-  {
-   "id": "voice_add_t",
-   "component": "Text",
-   "text": "Add by voice"
-  }
- ],
- "top": [
-  {
-   "id": "voice_add",
-   "order": 75
-  }
- ]
+ }
 }

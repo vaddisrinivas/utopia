@@ -1,0 +1,1673 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "turns",
+  "id": "party-caption-battle",
+  "name": "Caption Battle",
+  "desc": "A party game for three or more: everyone writes a secret caption for the same prompt, everyone votes, then the captions are revealed. Pass one device around, or share the session.",
+  "icon": "message-text-outline",
+  "color": "#db2777",
+  "category": "Fun"
+ },
+ "extras": {
+  "computed": {
+   "/view/cur": {
+    "@call": "find",
+    "args": {
+     "list": {
+      "@path": "/sessions"
+     },
+     "id": {
+      "@path": "/ui/sid"
+     }
+    }
+   },
+   "/view/live": {
+    "@call": "sessionState",
+    "args": {
+     "session": {
+      "@path": "/view/cur"
+     },
+     "moves": {
+      "@path": "/moves"
+     }
+    }
+   },
+   "/view/s": {
+    "@call": "sessionState",
+    "args": {
+     "session": {
+      "@path": "/view/cur"
+     },
+     "moves": {
+      "@path": "/moves"
+     },
+     "upTo": {
+      "@path": "/ui/at"
+     }
+    }
+   },
+   "/view/past": {
+    "@call": "not",
+    "args": {
+     "value": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/at"
+       }
+      }
+     }
+    }
+   },
+   "/view/mine": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/moves"
+     },
+     "where": {
+      "sid": {
+       "@path": "/ui/sid"
+      }
+     }
+    }
+   },
+   "/view/nrej": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/view/s/rejected"
+     }
+    }
+   },
+   "/view/prompt": {
+    "@call": "find",
+    "args": {
+     "list": {
+      "@path": "/prompts"
+     },
+     "id": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "",
+        {
+         "@call": "sessionRoll",
+         "args": {
+          "seed": {
+           "@path": "/view/cur/seed"
+          },
+          "label": {
+           "@call": "concat",
+           "args": {
+            "values": [
+             "p",
+             {
+              "@path": "/view/s/round"
+             }
+            ]
+           }
+          },
+          "sides": {
+           "@call": "length",
+           "args": {
+            "value": {
+             "@path": "/prompts"
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   },
+   "/view/ballot": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/view/s/phase"
+       },
+       "b": "vote"
+      }
+     },
+     "then": {
+      "@call": "sessionShuffle",
+      "args": {
+       "seed": {
+        "@path": "/view/cur/seed"
+       },
+       "label": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          "v",
+          {
+           "@path": "/view/s/round"
+          }
+         ]
+        }
+       },
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/view/s/accepted"
+         },
+         "where": {
+          "type": "caption",
+          "round": {
+           "@path": "/view/s/round"
+          }
+         }
+        }
+       }
+      }
+     },
+     "else": []
+    }
+   },
+   "/view/shown": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "or",
+      "args": {
+       "values": [
+        {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/view/s/phase"
+          },
+          "b": "reveal"
+         }
+        },
+        {
+         "@path": "/view/s/done"
+        }
+       ]
+      }
+     },
+     "then": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/view/s/accepted"
+       },
+       "where": {
+        "type": "caption",
+        "round": {
+         "@path": "/view/s/round"
+        }
+       }
+      }
+     },
+     "else": []
+    }
+   },
+   "/view/tally": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/view/s/accepted"
+       },
+       "where": {
+        "type": "vote",
+        "round": {
+         "@path": "/view/s/round"
+        }
+       }
+      }
+     },
+     "field": "data"
+    }
+   },
+   "/view/score": {
+    "@call": "sort",
+    "args": {
+     "by": "value",
+     "desc": true,
+     "list": {
+      "@call": "groupCount",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/view/s/accepted"
+         },
+         "where": {
+          "type": "vote"
+         }
+        }
+       },
+       "field": "data"
+      }
+     }
+    }
+   },
+   "/view/writing": {
+    "@call": "eq",
+    "args": {
+     "a": {
+      "@path": "/view/s/phase"
+     },
+     "b": "write"
+    }
+   }
+  },
+  "actions": {
+   "start": [
+    {
+     "set": "/draft/seed",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "",
+        {
+         "@call": "random",
+         "args": {
+          "min": 100000,
+          "max": 999999999
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "set": "/draft/id",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "g",
+        {
+         "@path": "/draft/seed"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "add": "/sessions",
+     "item": {
+      "id": {
+       "@path": "/draft/id"
+      },
+      "name": {
+       "@path": "/draft/name"
+      },
+      "seed": {
+       "@path": "/draft/seed"
+      },
+      "players": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/players"
+            }
+           }
+          }
+         }
+        },
+        "then": {
+         "@path": "/draft/players"
+        },
+        "else": "Ann, Ben, Cy"
+       }
+      }
+     },
+     "submit": true
+    },
+    {
+     "set": "/ui/sid",
+     "to": {
+      "@path": "/draft/id"
+     }
+    },
+    {
+     "set": "/ui/at",
+     "to": ""
+    },
+    {
+     "set": "/ui/meSel",
+     "to": []
+    },
+    {
+     "set": "/draft/name",
+     "to": ""
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "go": "play"
+    }
+   ],
+   "open": [
+    {
+     "set": "/ui/sid",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/ui/at",
+     "to": ""
+    },
+    {
+     "set": "/ui/meSel",
+     "to": []
+    },
+    {
+     "go": "play"
+    }
+   ],
+   "close": [
+    {
+     "set": "/ui/sid",
+     "to": ""
+    },
+    {
+     "set": "/ui/at",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "view": [
+    {
+     "set": "/ui/at",
+     "to": {
+      "@path": "/$event/n"
+     }
+    }
+   ],
+   "now": [
+    {
+     "set": "/ui/at",
+     "to": ""
+    }
+   ],
+   "branch": [
+    {
+     "set": "/draft/id",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "b",
+        {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "",
+           {
+            "@call": "random",
+            "args": {
+             "min": 100000,
+             "max": 999999999
+            }
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "add": "/sessions",
+     "item": {
+      "id": {
+       "@path": "/draft/id"
+      },
+      "name": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/cur/name} (branch from step ${/view/s/step})"
+       }
+      },
+      "seed": {
+       "@path": "/view/cur/seed"
+      },
+      "players": {
+       "@path": "/view/cur/players"
+      }
+     }
+    },
+    {
+     "each": {
+      "@call": "sessionBranch",
+      "args": {
+       "state": {
+        "@path": "/view/s"
+       },
+       "to": {
+        "@path": "/draft/id"
+       }
+      }
+     },
+     "do": [
+      {
+       "add": "/moves",
+       "item": {
+        "@path": "/$event/item"
+       }
+      }
+     ]
+    },
+    {
+     "set": "/ui/sid",
+     "to": {
+      "@path": "/draft/id"
+     }
+    },
+    {
+     "set": "/ui/at",
+     "to": ""
+    },
+    {
+     "toast": "Branched: the first session is untouched"
+    }
+   ],
+   "exportAll": [
+    {
+     "native": "shareFile",
+     "args": {
+      "name": "party-caption-battle-all.jsonl",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@call": "join",
+          "args": {
+           "list": {
+            "@path": "/sessions"
+           },
+           "sep": "\n"
+          }
+         },
+         "\n",
+         {
+          "@call": "join",
+          "args": {
+           "list": {
+            "@path": "/moves"
+           },
+           "sep": "\n"
+          }
+         }
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "exportOne": [
+    {
+     "native": "shareFile",
+     "args": {
+      "name": "party-caption-battle-session.jsonl",
+      "text": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@call": "join",
+          "args": {
+           "list": [
+            {
+             "@path": "/view/cur"
+            }
+           ],
+           "sep": ""
+          }
+         },
+         "\n",
+         {
+          "@call": "join",
+          "args": {
+           "list": {
+            "@path": "/view/mine"
+           },
+           "sep": "\n"
+          }
+         }
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "caption": [
+    {
+     "if": {
+      "@path": "/view/past"
+     },
+     "then": [
+      {
+       "toast": "You are looking back: tap “Back to now” first (or branch from this step)"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/view/writing"
+          },
+          {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/draft/cap"
+              }
+             }
+            }
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "add": "/moves",
+         "item": {
+          "@call": "sessionMove",
+          "args": {
+           "state": {
+            "@path": "/view/live"
+           },
+           "by": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "not",
+              "args": {
+               "value": {
+                "@call": "isEmpty",
+                "args": {
+                 "value": {
+                  "@path": "/ui/meSel"
+                 }
+                }
+               }
+              }
+             },
+             "then": {
+              "@call": "first",
+              "args": {
+               "value": {
+                "@path": "/ui/meSel"
+               }
+              }
+             },
+             "else": {
+              "@path": "/view/live/players/0"
+             }
+            }
+           },
+           "type": "caption",
+           "data": {
+            "@path": "/draft/cap"
+           }
+          }
+         }
+        },
+        {
+         "set": "/draft/cap",
+         "to": ""
+        },
+        {
+         "native": "haptic"
+        }
+       ],
+       "else": [
+        {
+         "toast": "Write a caption in the writing phase"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "vote": [
+    {
+     "if": {
+      "@path": "/view/past"
+     },
+     "then": [
+      {
+       "toast": "You are looking back: tap “Back to now” first (or branch from this step)"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "neq",
+        "args": {
+         "a": {
+          "@path": "/$event/for"
+         },
+         "b": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "not",
+            "args": {
+             "value": {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@path": "/ui/meSel"
+               }
+              }
+             }
+            }
+           },
+           "then": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@path": "/ui/meSel"
+             }
+            }
+           },
+           "else": {
+            "@path": "/view/live/players/0"
+           }
+          }
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/moves",
+         "item": {
+          "@call": "sessionMove",
+          "args": {
+           "state": {
+            "@path": "/view/live"
+           },
+           "by": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "not",
+              "args": {
+               "value": {
+                "@call": "isEmpty",
+                "args": {
+                 "value": {
+                  "@path": "/ui/meSel"
+                 }
+                }
+               }
+              }
+             },
+             "then": {
+              "@call": "first",
+              "args": {
+               "value": {
+                "@path": "/ui/meSel"
+               }
+              }
+             },
+             "else": {
+              "@path": "/view/live/players/0"
+             }
+            }
+           },
+           "type": "vote",
+           "data": {
+            "@path": "/$event/for"
+           }
+          }
+         }
+        },
+        {
+         "native": "haptic"
+        }
+       ],
+       "else": [
+        {
+         "toast": "Not for yourself"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "next": [
+    {
+     "if": {
+      "@path": "/view/past"
+     },
+     "then": [
+      {
+       "toast": "You are looking back: tap “Back to now” first (or branch from this step)"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/view/live/phase"
+         },
+         "b": "reveal"
+        }
+       },
+       "then": [
+        {
+         "add": "/moves",
+         "item": {
+          "@call": "sessionMove",
+          "args": {
+           "state": {
+            "@path": "/view/live"
+           },
+           "by": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "not",
+              "args": {
+               "value": {
+                "@call": "isEmpty",
+                "args": {
+                 "value": {
+                  "@path": "/ui/meSel"
+                 }
+                }
+               }
+              }
+             },
+             "then": {
+              "@call": "first",
+              "args": {
+               "value": {
+                "@path": "/ui/meSel"
+               }
+              }
+             },
+             "else": {
+              "@path": "/view/live/players/0"
+             }
+            }
+           },
+           "type": "reveal",
+           "data": ""
+          }
+         }
+        },
+        {
+         "native": "haptic"
+        }
+       ],
+       "else": [
+        {
+         "toast": "Everyone votes first"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "savePrompt": [
+    {
+     "add": "/prompts",
+     "item": {
+      "text": {
+       "@path": "/draft/pr"
+      }
+     }
+    },
+    {
+     "set": "/draft/pr",
+     "to": ""
+    }
+   ],
+   "delPrompt": [
+    {
+     "remove": "/prompts",
+     "id": {
+      "@path": "/$event/id"
+     }
+    }
+   ]
+  },
+  "lists": {
+   "sessions": {
+    "name": "text",
+    "seed": "id",
+    "players": "text"
+   },
+   "moves": {
+    "sid": "id",
+    "n": "number",
+    "by": "text",
+    "type": "text",
+    "data": "longtext"
+   },
+   "prompts": {
+    "text": "text"
+   }
+  },
+  "top": {
+   "session": {
+    "rounds": 5,
+    "players": {
+     "min": 3,
+     "max": 12
+    },
+    "phases": [
+     {
+      "id": "write",
+      "turns": "all",
+      "label": "Write a caption"
+     },
+     {
+      "id": "vote",
+      "turns": "all",
+      "label": "Vote"
+     },
+     {
+      "id": "reveal",
+      "turns": "one",
+      "label": "Reveal"
+     }
+    ]
+   }
+  },
+  "permissions": [
+   "share"
+  ],
+  "surfaces": [
+   {
+    "version": "1.0",
+    "createSurface": {
+     "surfaceId": "home",
+     "catalogId": "https://utopia.dev/catalog/v1",
+     "dataModel": {
+      "sessions": [],
+      "moves": [],
+      "prompts": [
+       {
+        "id": "1",
+        "text": "Caption this: a cat in a boardroom, looking at the budget."
+       },
+       {
+        "id": "2",
+        "text": "Caption this: the moment the spaghetti hits the ceiling."
+       },
+       {
+        "id": "3",
+        "text": "Caption this: a tiny dragon at the dentist."
+       },
+       {
+        "id": "4",
+        "text": "Caption this: grandma's first day on a skateboard."
+       },
+       {
+        "id": "5",
+        "text": "Caption this: the last biscuit, and four people."
+       },
+       {
+        "id": "6",
+        "text": "Caption this: a pigeon who has seen things."
+       },
+       {
+        "id": "7",
+        "text": "Caption this: monday morning, personified."
+       },
+       {
+        "id": "8",
+        "text": "Caption this: a robot learning to dance."
+       }
+      ],
+      "draft": {
+       "name": "",
+       "players": "",
+       "seed": "",
+       "id": "",
+       "code": "",
+       "photo": "",
+       "hit": null,
+       "cap": "",
+       "pr": "",
+       "sc": {},
+       "ch": {},
+       "cl": {
+        "points": 1
+       }
+      },
+      "ui": {
+       "sid": "",
+       "at": "",
+       "meSel": []
+      },
+      "view": {}
+     },
+     "components": [
+      {
+       "id": "root",
+       "component": "Column",
+       "children": [
+        "head",
+        "tip",
+        "list",
+        "empty",
+        "new",
+        "n_name",
+        "n_players",
+        "n_start",
+        "export",
+        "clues_edit"
+       ]
+      },
+      {
+       "id": "head",
+       "component": "Text",
+       "text": "# Caption Battle"
+      },
+      {
+       "id": "tip",
+       "component": "Text",
+       "text": "Pick who you are, write your caption, then pass the device on. Captions stay hidden until the reveal.",
+       "variant": "caption"
+      },
+      {
+       "id": "list",
+       "component": "List",
+       "children": {
+        "path": "/sessions"
+       },
+       "item": {
+        "view": "srow_b"
+       },
+       "primary": {
+        "label": "Open",
+        "action": {
+         "event": {
+          "name": "open",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "srow_b",
+       "component": "Row",
+       "align": "center",
+       "children": [
+        "srow_i"
+       ]
+      },
+      {
+       "id": "srow_i",
+       "component": "Column",
+       "weight": 1,
+       "children": [
+        "srow_n",
+        "srow_p"
+       ]
+      },
+      {
+       "id": "srow_n",
+       "component": "Text",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "**${name}**"
+        }
+       }
+      },
+      {
+       "id": "srow_p",
+       "component": "Text",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "${players}"
+        }
+       },
+       "variant": "caption"
+      },
+      {
+       "id": "empty",
+       "component": "Text",
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/sessions"
+           }
+          }
+         },
+         "then": "No games yet — start one below.",
+         "else": "Every session is kept. Open one to carry on, or look back at any step."
+        }
+       },
+       "variant": "caption"
+      },
+      {
+       "id": "new",
+       "component": "Text",
+       "text": "## Start a new one"
+      },
+      {
+       "id": "n_name",
+       "component": "TextField",
+       "label": "Name this game",
+       "value": {
+        "@path": "/draft/name"
+       },
+       "placeholder": "e.g. Game night",
+       "@checks": [
+        {
+         "condition": {
+          "@call": "required",
+          "args": {
+           "value": {
+            "@path": "/draft/name"
+           }
+          }
+         },
+         "message": "Give it a name"
+        }
+       ]
+      },
+      {
+       "id": "n_players",
+       "component": "TextField",
+       "label": "Who is playing (names, comma between)",
+       "value": {
+        "@path": "/draft/players"
+       },
+       "placeholder": "Ann, Ben"
+      },
+      {
+       "id": "n_start",
+       "component": "Button",
+       "child": "n_start_t",
+       "action": {
+        "event": {
+         "name": "start"
+        }
+       },
+       "variant": "primary"
+      },
+      {
+       "id": "n_start_t",
+       "component": "Text",
+       "text": "Start"
+      },
+      {
+       "id": "export",
+       "component": "Button",
+       "child": "export_t",
+       "action": {
+        "event": {
+         "name": "exportAll"
+        }
+       },
+       "variant": "borderless"
+      },
+      {
+       "id": "export_t",
+       "component": "Text",
+       "text": "Export everything (JSON lines)"
+      },
+      {
+       "id": "clues_edit",
+       "component": "Button",
+       "child": "clues_edit_t",
+       "action": {
+        "event": {
+         "name": "go",
+         "context": {
+          "to": "author"
+         }
+        }
+       },
+       "variant": "borderless"
+      },
+      {
+       "id": "clues_edit_t",
+       "component": "Text",
+       "text": "Write the prompts"
+      }
+     ]
+    }
+   },
+   {
+    "version": "1.0",
+    "createSurface": {
+     "surfaceId": "play",
+     "catalogId": "https://utopia.dev/catalog/v1",
+     "components": [
+      {
+       "id": "root",
+       "component": "Column",
+       "children": [
+        "bar",
+        "who",
+        "past",
+        "p_h",
+        "p_prompt",
+        "p_me",
+        "p_cap",
+        "p_send",
+        "p_ballot",
+        "p_res",
+        "p_next",
+        "p_tally",
+        "p_score",
+        "h_h",
+        "hist",
+        "rej",
+        "tools"
+       ]
+      },
+      {
+       "id": "who",
+       "component": "Text",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "Round ${/view/s/round} of ${/view/s/rounds} · ${/view/s/label} · waiting for ${/view/s/waiting}"
+        }
+       },
+       "variant": "caption"
+      },
+      {
+       "id": "p_h",
+       "component": "Text",
+       "text": "## Caption this"
+      },
+      {
+       "id": "p_prompt",
+       "component": "Text",
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@path": "/view/s/done"
+         },
+         "then": "That was the last round.",
+         "else": {
+          "@path": "/view/prompt/text"
+         }
+        }
+       }
+      },
+      {
+       "id": "p_me",
+       "component": "ChoicePicker",
+       "label": "I am (pass the device to the next player between turns)",
+       "displayStyle": "chips",
+       "value": {
+        "@path": "/ui/meSel"
+       },
+       "options": {
+        "@path": "/view/s/players"
+       }
+      },
+      {
+       "id": "p_cap",
+       "component": "TextField",
+       "label": "Your caption (secret until the reveal)",
+       "value": {
+        "@path": "/draft/cap"
+       }
+      },
+      {
+       "id": "p_send",
+       "component": "Button",
+       "child": "p_send_t",
+       "action": {
+        "event": {
+         "name": "caption"
+        }
+       },
+       "variant": "primary"
+      },
+      {
+       "id": "p_send_t",
+       "component": "Text",
+       "text": "Submit caption"
+      },
+      {
+       "id": "p_ballot",
+       "component": "List",
+       "children": {
+        "path": "/view/ballot"
+       },
+       "item": {
+        "title": "data"
+       },
+       "primary": {
+        "label": "Vote",
+        "action": {
+         "event": {
+          "name": "vote",
+          "context": {
+           "for": {
+            "@path": "by"
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "p_res",
+       "component": "List",
+       "children": {
+        "componentId": "res",
+        "path": "/view/shown"
+       }
+      },
+      {
+       "id": "res",
+       "component": "Text",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "**${by}:** ${data}"
+        }
+       }
+      },
+      {
+       "id": "p_next",
+       "component": "Button",
+       "child": "p_next_t",
+       "action": {
+        "event": {
+         "name": "next"
+        }
+       },
+       "variant": "primary"
+      },
+      {
+       "id": "p_next_t",
+       "component": "Text",
+       "text": "Next round"
+      },
+      {
+       "id": "p_tally",
+       "component": "Chart",
+       "variant": "columns",
+       "title": "Votes this round",
+       "data": {
+        "@path": "/view/tally"
+       }
+      },
+      {
+       "id": "p_score",
+       "component": "Chart",
+       "variant": "columns",
+       "title": "Votes in all rounds",
+       "data": {
+        "@path": "/view/score"
+       }
+      },
+      {
+       "id": "bar",
+       "component": "Row",
+       "align": "center",
+       "children": [
+        "back",
+        "title"
+       ]
+      },
+      {
+       "id": "back",
+       "component": "Button",
+       "child": "back_t",
+       "action": {
+        "event": {
+         "name": "close"
+        }
+       },
+       "variant": "borderless"
+      },
+      {
+       "id": "back_t",
+       "component": "Text",
+       "text": "‹ All"
+      },
+      {
+       "id": "title",
+       "component": "Text",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "## ${/view/cur/name}"
+        }
+       },
+       "weight": 1
+      },
+      {
+       "id": "past",
+       "component": "Row",
+       "align": "center",
+       "children": [
+        "past_t",
+        "past_b"
+       ]
+      },
+      {
+       "id": "past_t",
+       "component": "Text",
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@path": "/view/past"
+         },
+         "then": {
+          "@call": "formatString",
+          "args": {
+           "value": "Looking at step ${/ui/at} of ${/view/live/step}"
+          }
+         },
+         "else": ""
+        }
+       },
+       "variant": "caption",
+       "weight": 1
+      },
+      {
+       "id": "past_b",
+       "component": "Button",
+       "child": "past_b_t",
+       "action": {
+        "event": {
+         "name": "now"
+        }
+       },
+       "variant": "borderless"
+      },
+      {
+       "id": "past_b_t",
+       "component": "Text",
+       "text": "Back to now"
+      },
+      {
+       "id": "h_h",
+       "component": "Text",
+       "text": "## History — every step is kept"
+      },
+      {
+       "id": "hist",
+       "component": "List",
+       "children": {
+        "path": "/view/s/accepted"
+       },
+       "item": {
+        "view": "hrow"
+       },
+       "actions": [
+        {
+         "label": "View",
+         "action": {
+          "event": {
+           "name": "view",
+           "context": {
+            "n": {
+             "@path": "n"
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "hrow",
+       "component": "Row",
+       "align": "center",
+       "children": [
+        "hrow_t"
+       ]
+      },
+      {
+       "id": "hrow_t",
+       "component": "Text",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "${n}. ${by} found ${type}"
+        }
+       },
+       "variant": "caption",
+       "weight": 1
+      },
+      {
+       "id": "rej",
+       "component": "Text",
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "not",
+          "args": {
+           "value": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/view/s/rejected"
+             }
+            }
+           }
+          }
+         },
+         "then": {
+          "@call": "formatString",
+          "args": {
+           "value": "${/view/nrej} move(s) did not fit (out of turn, or after the end) and are kept, not applied."
+          }
+         },
+         "else": ""
+        }
+       },
+       "variant": "caption"
+      },
+      {
+       "id": "tools",
+       "component": "Row",
+       "align": "center",
+       "children": [
+        "branch",
+        "share"
+       ]
+      },
+      {
+       "id": "branch",
+       "component": "Button",
+       "child": "branch_t",
+       "action": {
+        "event": {
+         "name": "branch"
+        }
+       },
+       "variant": "borderless"
+      },
+      {
+       "id": "branch_t",
+       "component": "Text",
+       "text": "Branch from this step"
+      },
+      {
+       "id": "share",
+       "component": "Button",
+       "child": "share_t",
+       "action": {
+        "event": {
+         "name": "exportOne"
+        }
+       },
+       "variant": "borderless"
+      },
+      {
+       "id": "share_t",
+       "component": "Text",
+       "text": "Export this session"
+      }
+     ]
+    }
+   },
+   {
+    "version": "1.0",
+    "createSurface": {
+     "surfaceId": "author",
+     "catalogId": "https://utopia.dev/catalog/v1",
+     "components": [
+      {
+       "id": "root",
+       "component": "Column",
+       "children": [
+        "a_back",
+        "a_h",
+        "a_tip",
+        "pl",
+        "pr_text",
+        "pr_save"
+       ]
+      },
+      {
+       "id": "a_back",
+       "component": "Button",
+       "child": "a_back_t",
+       "action": {
+        "event": {
+         "name": "back"
+        }
+       },
+       "variant": "borderless"
+      },
+      {
+       "id": "a_back_t",
+       "component": "Text",
+       "text": "‹ Back"
+      },
+      {
+       "id": "a_h",
+       "component": "Text",
+       "text": "## Write the prompts"
+      },
+      {
+       "id": "a_tip",
+       "component": "Text",
+       "text": "Each round draws one prompt from the seed, so a replay shows the same prompt. A prompt can come up twice in one game.",
+       "variant": "caption"
+      },
+      {
+       "id": "pl",
+       "component": "List",
+       "children": {
+        "path": "/prompts"
+       },
+       "item": {
+        "title": "text"
+       },
+       "actions": [
+        {
+         "label": "Remove",
+         "action": {
+          "event": {
+           "name": "delPrompt",
+           "context": {
+            "id": {
+             "@path": "id"
+            }
+           }
+          }
+         },
+         "danger": true
+        }
+       ]
+      },
+      {
+       "id": "pr_text",
+       "component": "TextField",
+       "label": "New prompt",
+       "value": {
+        "@path": "/draft/pr"
+       }
+      },
+      {
+       "id": "pr_save",
+       "component": "Button",
+       "child": "pr_save_t",
+       "action": {
+        "event": {
+         "name": "savePrompt"
+        }
+       },
+       "variant": "primary"
+      },
+      {
+       "id": "pr_save_t",
+       "component": "Text",
+       "text": "Add prompt"
+      }
+     ]
+    }
+   }
+  ],
+  "order": [
+   "v",
+   "id",
+   "icon",
+   "color",
+   "category",
+   "permissions",
+   "session",
+   "computed",
+   "lists",
+   "actions"
+  ],
+  "rootOrder": [
+   "name",
+   "description",
+   "utopia",
+   "messages"
+  ]
+ }
+}

@@ -4,10 +4,10 @@ import { myRelay } from "../../../packages/runtime/connectors";
 import { library } from "../../../packages/device/device";
 import { type Format, isPublished, link, setFormat, stateOf } from "../../../packages/sync/publish";
 import { typeOfList } from "../../../packages/blocks/types";
-import app from "../../../apps/system/publish.utopia.json";
 import { ops, provide, system } from "../capabilities";
 import { w } from "../strings/localize";
-import { tile } from "./kit";
+import { tile, lazyApp } from "./kit";
+const app = lazyApp("publish");
 
 const formats = (): { f: Format; label: string }[] => [{ f: "page", label: w("Web page") }, { f: "rss", label: w("RSS feed") }, { f: "ics", label: w("Calendar (ICS)") }, { f: "json", label: w("JSON") }];
 /** The lists of an app you can publish: its shared keys, plus any top-level list in its data. */

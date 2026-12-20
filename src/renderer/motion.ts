@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { AccessibilityInfo, Platform } from "react-native";
+import { AccessibilityInfo, Animated, Easing, Platform } from "react-native";
 import { REDUCE_MOTION_KEY, pickReduceMotion, theme } from "./theme";
+import { isWeb } from "../../packages/device/platform";
 
 // The Settings choice (Accessibility, U5): "on"/"off" override the OS, "system" (default) follows it. Read sync, like the other tokens; a change reloads the app.
 const savedChoice = (): string | null => {
@@ -24,3 +25,14 @@ export function useReduceMotion(): boolean {
   }, []);
   return theme.eink || choice === "on" ? true : choice === "off" ? false : on;
 }
+
+/** An arrival style on the motion tokens (transform and opacity only): fades in while rising `distance` px (or, `scale`, growing from .98); replayed when `key` changes (`on` false: fades back out; `n`: list position, staggered); at once with reduced motion. Screens, sheets and toasts use it. */
+export const useIn = (key?: unknown, how: "translateY" | "scale" = "translateY", on = true, n = 0) => {
+  const still = useReduceMotion(), [v] = useState(() => new Animated.Value(1)), m = theme.motion;
+  useEffect(() => {
+    if (on) v.setValue(+still);
+    if (still) v.setValue(+on);
+    else Animated.timing(v, { toValue: +on, delay: on ? Math.min(n, 8) * m.stagger : 0, duration: m.base, easing: Easing.bezier(...(m.curve.match(/-?\d*\.?\d+/g)!.map(Number) as [number, number, number, number])), useNativeDriver: !isWeb() }).start();
+  }, [v, still, key, on, n, m]);
+  return { opacity: v, transform: [{ [how]: v.interpolate({ inputRange: [0, 1], outputRange: how === "scale" ? [0.98, 1] : [m.distance, 0] }) }] } as object;
+};

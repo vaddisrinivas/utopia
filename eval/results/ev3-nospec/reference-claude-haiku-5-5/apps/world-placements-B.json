@@ -1,0 +1,846 @@
+{
+ "name": "Where Is It",
+ "description": "Objects you placed in real rooms, with the spot you put them in, so you can find them again.",
+ "utopia": {
+  "v": 1,
+  "id": "where-is-it",
+  "icon": "sofa-outline",
+  "color": "#2b8a3e",
+  "category": "Home",
+  "permissions": [
+   "share"
+  ],
+  "lists": {
+   "items": {
+    "name": "text",
+    "room": "text",
+    "spot": "text",
+    "value": "number",
+    "note": "longtext",
+    "placed": "date"
+   }
+  },
+  "accepts": {
+   "items": {
+    "text": "name"
+   }
+  },
+  "about": {
+   "purpose": "Remember where you put things in your home so you can find them again.",
+   "assumptions": [
+    "Each item has one room and one spot, typed in freely.",
+    "Value is optional; zero means it is not counted.",
+    "Placed date is the day the item was added, not moved."
+   ],
+   "doneWhen": "Every item you care about has a room and a spot. With nothing listed, the screen only shows a short prompt.",
+   "nonGoals": [
+    "Not an insurance claim or valuation tool.",
+    "Does not track who borrowed an item or when it leaves home."
+   ],
+   "reasons": {
+    "spot": "Free text, because people describe places in their own words.",
+    "value": "Optional, so you can see roughly what is worth insuring."
+   }
+  },
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/items"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     },
+     "by": "name",
+     "desc": false
+    }
+   },
+   "/view/byRoom": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/items"
+     },
+     "field": "room"
+    }
+   },
+   "/view/s/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/items"
+     }
+    }
+   },
+   "/view/s/rooms": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/view/byRoom"
+     }
+    }
+   },
+   "/view/s/value": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@path": "/items"
+     },
+     "field": "value"
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Name the thing first"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/items",
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "room": {
+           "@path": "/draft/room"
+          },
+          "spot": {
+           "@path": "/draft/spot"
+          },
+          "value": {
+           "@path": "/draft/value"
+          },
+          "note": {
+           "@path": "/draft/note"
+          },
+          "placed": {
+           "@call": "today",
+           "args": {}
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/items",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "room": {
+           "@path": "/draft/room"
+          },
+          "spot": {
+           "@path": "/draft/spot"
+          },
+          "value": {
+           "@path": "/draft/value"
+          },
+          "note": {
+           "@path": "/draft/note"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Saved"
+      }
+     ]
+    }
+   ],
+   "edit": [
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/draft",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/items"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/items",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Removed"
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "📦 Where things are\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "widget": [
+   {
+    "label": "Items",
+    "value": "/view/s/count"
+   },
+   {
+    "label": "Rooms",
+    "value": "/view/s/rooms"
+   }
+  ]
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "items": [
+      {
+       "id": "i1",
+       "name": "Cast iron pan",
+       "room": "Kitchen",
+       "spot": "Bottom cupboard, left",
+       "value": 45,
+       "note": "",
+       "placed": "2026-11-02"
+      },
+      {
+       "id": "i2",
+       "name": "Passport",
+       "room": "Office",
+       "spot": "Blue folder in drawer 2",
+       "value": 0,
+       "note": "Renew by 2027",
+       "placed": "2026-10-15"
+      },
+      {
+       "id": "i3",
+       "name": "Winter boots",
+       "room": "Hall",
+       "spot": "Under the bench",
+       "value": 80,
+       "note": "",
+       "placed": "2026-11-20"
+      }
+     ],
+     "draft": {
+      "name": "",
+      "room": "",
+      "spot": "",
+      "value": 0,
+      "note": ""
+     },
+     "ui": {
+      "q": "",
+      "editing": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "tip",
+       "stats",
+       "chart",
+       "search",
+       "list",
+       "empty"
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "title",
+       "share",
+       "add"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Where Is It",
+      "weight": 1
+     },
+     {
+      "id": "share",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "share_i",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      },
+      "@accessibility": {
+       "label": "Share list"
+      }
+     },
+     {
+      "id": "share_i",
+      "component": "Icon",
+      "name": "share"
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+ Item"
+     },
+     {
+      "id": "tip",
+      "component": "Text",
+      "text": "Write down where you put things when you put them away.",
+      "variant": "caption"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_count",
+       "st_rooms",
+       "st_value"
+      ]
+     },
+     {
+      "id": "st_count",
+      "component": "Stat",
+      "label": "Items",
+      "value": {
+       "@path": "/view/s/count"
+      }
+     },
+     {
+      "id": "st_rooms",
+      "component": "Stat",
+      "label": "Rooms",
+      "value": {
+       "@path": "/view/s/rooms"
+      }
+     },
+     {
+      "id": "st_value",
+      "component": "Stat",
+      "label": "Value",
+      "value": {
+       "@path": "/view/s/value"
+      },
+      "currency": "auto"
+     },
+     {
+      "id": "chart",
+      "component": "Chart",
+      "title": "Items per room",
+      "data": {
+       "@path": "/view/byRoom"
+      },
+      "labelKey": "label",
+      "valueKey": "value"
+     },
+     {
+      "id": "search",
+      "component": "TextField",
+      "label": "Search",
+      "placeholder": "Find an item or spot…",
+      "value": {
+       "@path": "/ui/q"
+      }
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "view": "r_body"
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "edit",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        },
+        "a11y": "Edit item"
+       }
+      ],
+      "tap": false
+     },
+     {
+      "id": "r_body",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "r_icon",
+       "r_info"
+      ]
+     },
+     {
+      "id": "r_icon",
+      "component": "Glyph",
+      "name": "cube-outline"
+     },
+     {
+      "id": "r_info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "r_name",
+       "r_meta"
+      ]
+     },
+     {
+      "id": "r_name",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${name}**"
+       }
+      }
+     },
+     {
+      "id": "r_meta",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${room} · ${spot}"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/items"
+          }
+         }
+        },
+        "then": "Nothing placed yet. Add the first thing you put away.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/list"
+            }
+           }
+          },
+          "then": "No matches.",
+          "else": ""
+         }
+        }
+       }
+      },
+      "variant": "caption"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_name",
+       "in_room",
+       "in_spot",
+       "in_value",
+       "in_note",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## New item"
+     },
+     {
+      "id": "in_name",
+      "component": "TextField",
+      "label": "Item",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/name"
+      },
+      "placeholder": "e.g. Cast iron pan",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/name"
+          }
+         }
+        },
+        "message": "Item is required"
+       }
+      ]
+     },
+     {
+      "id": "in_room",
+      "component": "TextField",
+      "label": "Room",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/room"
+      },
+      "placeholder": "e.g. Kitchen"
+     },
+     {
+      "id": "in_spot",
+      "component": "TextField",
+      "label": "Where in the room",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/spot"
+      },
+      "placeholder": "e.g. Top shelf, behind the flour"
+     },
+     {
+      "id": "in_value",
+      "component": "TextField",
+      "label": "Value (optional)",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/value"
+      }
+     },
+     {
+      "id": "in_note",
+      "component": "TextField",
+      "label": "Note",
+      "variant": "longText",
+      "value": {
+       "@path": "/draft/note"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_name",
+       "in_room",
+       "in_spot",
+       "in_value",
+       "in_note",
+       "save",
+       "del",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Edit item"
+     },
+     {
+      "id": "in_name",
+      "component": "TextField",
+      "label": "Item",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/name"
+      },
+      "placeholder": "e.g. Cast iron pan",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/name"
+          }
+         }
+        },
+        "message": "Item is required"
+       }
+      ]
+     },
+     {
+      "id": "in_room",
+      "component": "TextField",
+      "label": "Room",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/room"
+      },
+      "placeholder": "e.g. Kitchen"
+     },
+     {
+      "id": "in_spot",
+      "component": "TextField",
+      "label": "Where in the room",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/spot"
+      },
+      "placeholder": "e.g. Top shelf, behind the flour"
+     },
+     {
+      "id": "in_value",
+      "component": "TextField",
+      "label": "Value (optional)",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/value"
+      }
+     },
+     {
+      "id": "in_note",
+      "component": "TextField",
+      "label": "Note",
+      "variant": "longText",
+      "value": {
+       "@path": "/draft/note"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "remove"
+       }
+      }
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": "Delete item"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  }
+ ]
+}

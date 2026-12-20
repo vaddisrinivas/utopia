@@ -63,3 +63,5 @@ To add an accent: add one hex to `ACCENTS` and one label per language (`appearan
 
 `src/shell/settings/appearance.tsx` writes the keys above and calls `reloadAppAsync`. Pure helpers `pick`,
 `pickAccent`, `pickDensity`, `pickFont` each map a saved string (or junk) to a safe value and are unit-tested.
+
+- Default look (Calm glass) is tuned light: flat quiet background, flat icon tiles (no gradient, gloss, ring or glow), hairline cards without blur, medium (500) labels, 10/14/20 radii, 200 ms base motion (DES1). Tune it in `look.glass`; only data changes.

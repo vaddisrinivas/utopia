@@ -53,14 +53,15 @@ class Media : ComponentActivity() {
   }
 }
 
-/** A timer whose minutes the rotary bezel sets (the Stepper takes rotary input itself); Start sets it and closes. */
+/** A timer whose minutes the rotary bezel sets (RotaryStepper, one minute a click); Start sets it and closes. */
 class TimerSet : ComponentActivity() {
   override fun onCreate(state: Bundle?) {
     super.onCreate(state)
+    Ambient.attach(this)
     setContent {
-      MaterialTheme {
+      Ambient.Frame {
         var minutes by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(5f) }
-        androidx.wear.compose.material.Stepper(value = minutes, onValueChange = { minutes = it }, valueRange = 1f..180f, steps = 178, increaseIcon = { Text("+") }, decreaseIcon = { Text("−") }) {
+        RotaryStepper(minutes, 1f, 180f, 1f, { minutes = it }) {
           Column(horizontalAlignment = Alignment.CenterHorizontally) {
             val go = { Ops.timer(this@TimerSet, minutes.toInt()); finish() }
             Text("${minutes.toInt()} min", style = MaterialTheme.typography.display3, modifier = Modifier.clickable { go() })

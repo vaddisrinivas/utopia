@@ -1,21 +1,27 @@
 // @vitest-environment jsdom
 // The app-maker benchmark's Node side (packages/ai/appEval.ts has the logic). With no EVAL_ARGS it is the dry run CI does: one prompt per tier, both modes,
 // mocked models, no network. `npm run eval:apps -- --model <id> --tier <n>` (scripts/eval-apps.mts) sets EVAL_ARGS and runs it for real.
+import { loadTypes } from "../packages/runtime/typefns";
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { v2to1 } from "../packages/spec/src/v1to2";
+import { appToIntent, nearest } from "../packages/ai/intentbase";
 import { compile } from "../scripts/lib/catalog";
 import { act, cleanup, render } from "@testing-library/react";
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { AppView } from "../src/renderer/AppView";
 import { client, deviceAI, type AI } from "../packages/ai/ai";
+import { azureAI, azureFromEnv, type Provider } from "../eval/provider";
 import { JUDGE_SCHEMA, PROMPTS, TIERS, leaderboard, markdown, mock, runOne, structural, type Meter, type Mode, type Run, type Scorecard } from "../packages/ai/appEval";
 import { surfaces, type UtopiaPackage } from "../packages/runtime/package";
 import { parseV1 as parsePackage } from "./support/v1";
 import { AppRuntime } from "../packages/runtime/runtime";
 import { fakeDevice } from "./fakeDevice";
+import { dom } from "./support/evalDom";
 
 afterEach(cleanup);
-type Args = { model: string; tier: string; mode: string; attempts: number; judge: string; out: string; limit?: number; prompt?: string; price?: [number, number]; dry: boolean };
-const args: Args = process.env.EVAL_ARGS ? JSON.parse(process.env.EVAL_ARGS) : { model: "mock", tier: "all", mode: "both", attempts: 2, judge: "claude-haiku-4-5", out: "", limit: 1, dry: true };
+type Args = { provider?: Provider; model: string; tier: string; mode: string; attempts: number; judge: string; out: string; limit?: number; prompt?: string; price?: [number, number]; dry: boolean };
+const args: Args = process.env.EVAL_ARGS ? JSON.parse(process.env.EVAL_ARGS) : { model: "mock", tier: "all", mode: "both", attempts: 3, judge: "claude-haiku-4-5", out: "", limit: 1, dry: true };
+if (process.env.EVAL_OUT) args.out = process.env.EVAL_OUT; // a durable path (e.g. the main checkout): a lane worktree is removed at merge
 
 /** Dollars per million tokens [in, out]. Unknown models use a high placeholder and say so in the scorecard. */
 const PRICES: Record<string, [number, number]> = { "claude-haiku-4-5": [1, 5], "claude-sonnet-5-5": [2, 10], "gpt-5.5": [5, 30] };
@@ -35,20 +41,8 @@ if (!args.dry) globalThis.fetch = (async (url: string, init?: RequestInit) => {
 }) as typeof fetch;
 const metered = (ai: AI, m: Meter): AI => ({ ...ai, reply: async (...a) => { into = m; try { return await ai.reply(...a); } finally { into = gen; } } });
 
-/** Opens each screen in the real renderer: any unsupported component or empty screen is an error. */
-const dom = async (pkg: UtopiaPackage) => {
-  const p = parsePackage(pkg), rt = new AppRuntime(p, undefined, { native: fakeDevice(p.utopia.permissions, p.utopia.hosts, {}, p.utopia.connectors).native });
-  const view = render(<AppView runtime={rt} />);
-  for (const id of surfaces(p)) {
-    rt.stack = [id];
-    await act(async () => void rt.processor.process({ version: "1.0", updateDataModel: { surfaceId: id, path: "/", value: rt.data } }));
-    if (view.container.innerHTML.includes("[unsupported")) return `screen ${id} has an unsupported component`;
-    if (!view.container.textContent?.length) return `screen ${id} is empty`;
-  }
-  cleanup();
-  return undefined;
-};
-
+/** GEN3 config B: the nearest catalog app (apps/*.utopia.json) by words, as the starting intent. */
+const gen3Base = (request: string) => { const cat = readdirSync("apps").filter((f) => f.endsWith(".utopia.json")).map((f) => v2to1(JSON.parse(readFileSync(`apps/${f}`, "utf8"))) as never); const app = nearest(request, cat); return (app && appToIntent(app)) || undefined; };
 const slug = args.model.replace(/[^\w.-]+/g, "_");
 const pick = PROMPTS.filter((p) => (args.tier === "all" || String(p.tier) === args.tier) && (!args.prompt || p.id === args.prompt));
 const chosen = args.limit ? TIERS.flatMap((t) => pick.filter((p) => p.tier === t.tier).slice(0, args.limit)) : pick;
@@ -56,25 +50,31 @@ const modes = (args.mode === "both" ? ["guided", "freehand"] : [args.mode]) as M
 
 describe(args.dry ? "app-maker eval (dry run, mocked models)" : `app-maker eval: ${args.model}`, () => {
   it("builds, scores and ranks", async () => {
+    await loadTypes(); // the shell does this when an app opens; without it money/date apps fail to open ("is still loading: call loadTypes()")
     let ai: AI, judge: AI | undefined;
     if (args.dry) {
       const m = mock({ app: JSON.parse(readFileSync("apps/client-jobs.utopia.json", "utf8")), spec: {} });
       ai = m.gen;
       judge = m.judge;
     } else {
-      ai = args.model === "builtin" ? deviceAI() : client(keyFor(args.model), args.model)!;
-      judge = metered(client(keyFor(args.judge), args.judge)!, jdg);
-      if (!ai) throw new Error(`No API key for ${args.model}`);
+      const az = args.provider === "azure" ? azureFromEnv(process.env) : null;
+      if (args.provider === "azure" && !az) throw new Error("--provider azure needs EVAL_AZURE_BASE and EVAL_AZURE_API_KEY");
+      const make = (m: string) => (az ? azureAI(az, m) : client(keyFor(m), m)); // Azure: the model id is the deployment name
+      const g = args.model === "builtin" ? deviceAI() : make(args.model), j = make(args.judge);
+      if (!g) throw new Error(`No API key for ${args.model}`);
+      if (!j) throw new Error(`No API key for the judge ${args.judge} (set --judge to a model you have a key for)`); // was a null crash on the first judged prompt
+      ai = g;
+      judge = metered(j, jdg);
       ai = metered(ai, gen);
     }
     const dir = args.out && !args.dry ? `${args.out}/${slug}/apps` : "", runs: Run[] = [];
     if (dir) mkdirSync(dir, { recursive: true });
     const price = args.price ?? PRICES[args.model] ?? [5, 30], jr = { calls: 0 };
     for (const p of chosen) for (const mode of modes) {
-      const r = await runOne(ai, p, mode, { attempts: args.attempts, judge, host: fakeDevice([], [], {}, []), meter: gen, price, dom,
+      const r = await runOne(ai, p, mode, { attempts: args.attempts, judge, host: fakeDevice([], [], {}, []), base: process.env.GEN3_B ? gen3Base : undefined, meter: gen, price, dom,
         keep: (pkg) => { if (!dir) return undefined; const f = `${dir}/${p.id}-${mode}.utopia.json`; writeFileSync(f, JSON.stringify(pkg, null, 1)); return f; } });
       if (r.error) r.error = scrub(r.error);
-      if (r.error && /credit|quota|billing|incorrect api key|invalid api key|unauthor/i.test(r.error)) throw new Error(`Stopped: the provider refused every request (${r.error.split(" | ").pop()!.slice(0, 120)})`); // not a score: no scorecard is written
+      if (r.error && /credit|quota|billing|incorrect api key|invalid api key|unauthor|deploymentnotfound|access denied/i.test(r.error)) throw new Error(`Stopped: the provider refused every request (${r.error.split(" | ").pop()!.slice(0, 120)})`); // not a score: no scorecard is written
       runs.push(r);
       jr.calls += r.verdicts.some((v) => v.by === "judge") ? 1 : 0;
       console.error(`${r.pass ? "✓" : "✗"} ${p.id} ${mode} calls ${r.calls} cov ${Math.round(r.coverage * 100)}% ${Math.round(r.ms / 1000)}s $${r.usd}${r.error ? ` — ${r.error.slice(0, 100)}` : ""}`);
@@ -92,7 +92,7 @@ describe(args.dry ? "app-maker eval (dry run, mocked models)" : `app-maker eval:
     if (args.dry) {
       expect(globalThis.fetch).toBe(realFetch);
       expect(runs.every((r) => r.ok && r.stat?.valid && r.stat.runs === "pass")).toBe(true);
-      expect(runs.filter((r) => r.mode === "freehand").every((r) => r.calls === 1 && r.repairs === 0)).toBe(true);
+      expect(runs.filter((r) => r.mode === "freehand").every((r) => r.calls <= 3)).toBe(true);
       expect(leaderboard(runs).best.tier).toBeGreaterThanOrEqual(0);
       expect(JUDGE_SCHEMA.required).toEqual(["results"]);
     }

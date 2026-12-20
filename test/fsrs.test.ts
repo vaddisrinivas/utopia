@@ -37,4 +37,11 @@ describe("spaced repetition (FSRS)", () => {
     expect(U.fsrs.run({ card: {}, rating: "easy" }, {} as never)).toMatchObject({ reps: 1 });
     expect(Object.keys(U.fsrsNext.run({ card: {} }, {} as never) as object)).toHaveLength(4);
   });
+
+  it("a blank row (draft zeros) is a new card, not an invalid memory state", () => {
+    const blank = { due: "", state: "", reps: 0, stability: 0, difficulty: 0, lapses: 0 };
+    expect(fsrs(blank, "good", t0)).toMatchObject({ reps: 1, state: 1 });
+    expect(Object.keys(fsrsNext(blank, t0))).toHaveLength(4);
+    expect(() => fsrsNext({ reps: 1, stability: 1, difficulty: 0, state: 2 }, t0)).not.toThrow();
+  });
 });

@@ -1,0 +1,276 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "bean-shelf",
+  "name": "Bean Shelf",
+  "icon": "seed-outline",
+  "color": "#6f4e37",
+  "category": "Food",
+  "desc": "Coffee beans bought with roast and rating.",
+  "item": "bean",
+  "items": "beans",
+  "fields": [
+   {
+    "key": "name",
+    "label": "Name",
+    "type": "text"
+   },
+   {
+    "key": "roast",
+    "label": "Roast",
+    "type": "text"
+   },
+   {
+    "key": "origin",
+    "label": "Origin",
+    "type": "text"
+   },
+   {
+    "key": "rating",
+    "label": "Rating",
+    "type": "number"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "name": "Morning blend",
+    "roast": "Medium",
+    "origin": "Colombia",
+    "rating": 4
+   },
+   {
+    "id": "s2",
+    "name": "Single origin",
+    "roast": "Light",
+    "origin": "Ethiopia",
+    "rating": 5
+   },
+   {
+    "id": "s3",
+    "name": "Espresso roast",
+    "roast": "Dark",
+    "origin": "Brazil",
+    "rating": 3
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/beans"
+     },
+     "by": "roast",
+     "field": "rating"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "name",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/beans"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "roast": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Bean is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/beans",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "roast": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/roast"
+            }
+           }
+          },
+          "origin": {
+           "@path": "/draft/origin"
+          },
+          "rating": {
+           "@path": "/draft/rating"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/beans",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "roast": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/roast"
+            }
+           }
+          },
+          "origin": {
+           "@path": "/draft/origin"
+          },
+          "rating": {
+           "@path": "/draft/rating"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Bean saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🫘 Bean Shelf\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "beans": {
+     "text": "name"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "37cc3401b85559d9"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "name": "",
+    "roast": [
+     "Light"
+    ],
+    "origin": "",
+    "rating": 0
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "name"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

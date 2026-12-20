@@ -7,23 +7,6 @@
   "function:shuffle",
   "function:random"
  ],
- "computed": {
-  "/view/shuffled": {
-   "@call": "shuffle",
-   "args": {
-    "list": {
-     "@path": "/view/list"
-    }
-   }
-  },
-  "/view/roll": {
-   "@call": "random",
-   "args": {
-    "min": 1,
-    "max": 6
-   }
-  }
- },
  "components": [
   {
    "id": "pick_row",

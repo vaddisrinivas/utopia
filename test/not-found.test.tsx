@@ -20,3 +20,9 @@ it("says what happened, that nothing is lost, and goes Home on a tap", async () 
   await rt.onAction({ action: { name: "home", context: {} } } as never);
   expect(router.replace).toHaveBeenCalledWith("/");
 });
+
+it("create gate note and privacy switch bind real paths", async () => {
+  const { readFileSync } = await import("node:fs");
+  expect(readFileSync("apps/system/create.utopia.json", "utf8")).not.toMatch(/"text": \{"path": "note"\}/);
+  expect(readFileSync("apps/system/privacy.utopia.json", "utf8")).toMatch(/"metricsSw"[^\n]*"@path": "metricsOn"/);
+});

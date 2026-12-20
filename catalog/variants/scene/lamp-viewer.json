@@ -1,0 +1,53 @@
+{
+ "family": "scene",
+ "id": "lamp-viewer",
+ "name": "Desk Lamp",
+ "icon": "lamp",
+ "color": "#f59e0b",
+ "category": "3D & AR",
+ "desc": "Look around a small 3D scene of your desk things.",
+ "item": "piece",
+ "items": "pieces",
+ "fields": [
+  {
+   "key": "name",
+   "label": "Piece",
+   "type": "text"
+  },
+  {
+   "key": "height",
+   "label": "Height",
+   "type": "number",
+   "unit": "cm",
+   "min": 1,
+   "max": 100
+  },
+  {
+   "key": "kind",
+   "label": "Shape",
+   "type": "choice",
+   "options": [
+    "Round",
+    "Box",
+    "Tube"
+   ]
+  }
+ ],
+ "seed": [
+  {
+   "name": "Shade",
+   "height": 30,
+   "kind": "Tube"
+  },
+  {
+   "name": "Base",
+   "height": 8,
+   "kind": "Round"
+  },
+  {
+   "name": "Arm",
+   "height": 60,
+   "kind": "Box"
+  }
+ ]
+}

@@ -1,0 +1,330 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "cat-care",
+  "name": "Cat Care",
+  "icon": "cat",
+  "color": "#d946ef",
+  "category": "Family",
+  "desc": "Litter, brushing and play daily routine.",
+  "item": "task",
+  "items": "tasks",
+  "fields": [
+   {
+    "key": "task",
+    "label": "Task",
+    "type": "text"
+   },
+   {
+    "key": "cat",
+    "label": "Cat",
+    "type": "text"
+   },
+   {
+    "key": "freq",
+    "label": "Freq",
+    "type": "number"
+   },
+   {
+    "key": "done",
+    "label": "Done",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "task": "Scoop litter",
+    "cat": "Both",
+    "freq": 1,
+    "done": true
+   },
+   {
+    "id": "s2",
+    "task": "Brush coat",
+    "cat": "Mittens",
+    "freq": 3,
+    "done": false
+   },
+   {
+    "id": "s3",
+    "task": "Replace litter",
+    "cat": "Both",
+    "freq": 7,
+    "done": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/tasks"
+     },
+     "by": "cat",
+     "field": "freq"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "task",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/tasks"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "cat": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/task"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Task is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/tasks",
+         "top": true,
+         "item": {
+          "task": {
+           "@path": "/draft/task"
+          },
+          "cat": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/cat"
+            }
+           }
+          },
+          "freq": {
+           "@path": "/draft/freq"
+          },
+          "done": {
+           "@path": "/draft/done"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/tasks",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "task": {
+           "@path": "/draft/task"
+          },
+          "cat": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/cat"
+            }
+           }
+          },
+          "freq": {
+           "@path": "/draft/freq"
+          },
+          "done": {
+           "@path": "/draft/done"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Task saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🐈 Cat Care\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "task"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "tasks": {
+     "text": "task"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "34c86b08d8e45fd5"
+   }
+  },
+  "permissions": [
+   "camera"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "task": "",
+    "cat": [
+     "Mittens"
+    ],
+    "freq": 1,
+    "done": false,
+    "photo": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "task"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

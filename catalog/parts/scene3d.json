@@ -1,0 +1,38 @@
+{
+ "id": "scene3d",
+ "summary": "A 3D view of the list: one shape per entry (size from the number field), drag to orbit.",
+ "provides": [
+  "component:Scene3D"
+ ],
+ "components": [
+  {
+   "id": "scene",
+   "component": "Scene3D",
+   "width": 320,
+   "height": 280,
+   "autoRotate": true,
+   "environment": "studio",
+   "label": "{{app}}: a 3D view of your {{items}}",
+   "camera": {
+    "kind": "orbit",
+    "position": [
+     2.2,
+     1.8,
+     2.6
+    ],
+    "target": [
+     0,
+     0.4,
+     0
+    ]
+   },
+   "nodes": "{{sceneNodes}}"
+  }
+ ],
+ "top": [
+  {
+   "id": "scene",
+   "order": 5
+  }
+ ]
+}

@@ -1,0 +1,359 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "free-throws",
+  "name": "Free Throws",
+  "icon": "basketball",
+  "color": "#fb8c00",
+  "category": "Fitness",
+  "desc": "Count made free throws per session.",
+  "item": "session",
+  "items": "sessions",
+  "fields": [
+   {
+    "key": "note",
+    "label": "Note",
+    "type": "text"
+   },
+   {
+    "key": "spot",
+    "label": "Spot",
+    "type": "text"
+   },
+   {
+    "key": "made",
+    "label": "Made",
+    "type": "number",
+    "unit": "makes"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "note": "Warm-up round",
+    "spot": "Line",
+    "made": 18
+   },
+   {
+    "id": "s2",
+    "note": "Pressure set",
+    "spot": "Line",
+    "made": 14
+   },
+   {
+    "id": "s3",
+    "note": "Three-point practice",
+    "spot": "Three",
+    "made": 9
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/sessions"
+     },
+     "by": "spot",
+     "field": "made"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "note",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/sessions"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "spot": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "bump": [
+    {
+     "patch": "/sessions",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "made": {
+       "@call": "add",
+       "args": {
+        "a": {
+         "@path": "/$event/v"
+        },
+        "b": 1
+       }
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/note"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Session is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/sessions",
+         "top": true,
+         "item": {
+          "note": {
+           "@path": "/draft/note"
+          },
+          "spot": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/spot"
+            }
+           }
+          },
+          "made": {
+           "@path": "/draft/made"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/sessions",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "note": {
+           "@path": "/draft/note"
+          },
+          "spot": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/spot"
+            }
+           }
+          },
+          "made": {
+           "@path": "/draft/made"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Session saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🏀 Free Throws\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "note"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "home": [
+    {
+     "id": "r_body",
+     "component": "Row",
+     "align": "center",
+     "children": [
+      "r_info"
+     ]
+    },
+    {
+     "id": "r_info",
+     "component": "Column",
+     "weight": 1,
+     "children": [
+      "r_title",
+      "r_meta"
+     ]
+    },
+    {
+     "id": "r_title",
+     "component": "Text",
+     "text": {
+      "@call": "formatString",
+      "args": {
+       "value": "**${note}**"
+      }
+     }
+    },
+    {
+     "id": "r_meta",
+     "component": "Text",
+     "text": {
+      "@call": "formatString",
+      "args": {
+       "value": "${spot} · ${made} makes"
+      }
+     },
+     "variant": "caption"
+    }
+   ]
+  },
+  "props": {
+   "home": {
+    "list": {
+     "item": {
+      "view": "r_body"
+     },
+     "primary": {
+      "label": "+1",
+      "action": {
+       "event": {
+        "name": "bump",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "v": {
+          "@path": "made"
+         }
+        }
+       }
+      }
+     },
+     "actions": [
+      {
+       "label": "Edit",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       },
+       "a11y": "Edit session"
+      }
+     ]
+    }
+   }
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "0ee5d416316787ea"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "note": "",
+    "spot": [
+     "Line"
+    ],
+    "made": 0
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "note"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

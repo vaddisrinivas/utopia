@@ -1,17 +1,18 @@
 // The phone's home-screen widget on Android (expo-widgets + Jetpack Compose/Glance via @expo/ui).
 // It draws the SAME props as iOS (widgetSnapshot + light/dark colours, see widget.ios.tsx); the app writes
 // them to the shared store with updateSnapshot and the widget only draws them, so no app code runs there.
-import { Button, Column, Image, LinearProgressIndicator, Row, Spacer, Text } from "@expo/ui/jetpack-compose";
+import { Button, Checkbox, Column, Image, LazyColumn, LinearProgressIndicator, Row, Spacer, Text } from "@expo/ui/jetpack-compose";
 import { background, cornerRadius, fillMaxSize, fillMaxWidth, height, padding, weight } from "@expo/ui/jetpack-compose/modifiers";
 import { addUserInteractionListener, createWidget, type WidgetEnvironment } from "expo-widgets";
-import { AppState, Linking } from "react-native";
+import { Appearance, AppState, Linking } from "react-native";
 import { library } from "../device/device";
 import { withPictures } from "./widgetPics";
 import { onHome, widgetSnapshot, type WidgetSnapshot } from "../device/home";
 import { palettes, theme } from "../../src/renderer/theme";
 import { link } from "../../src/brand";
 import { requireOptionalNativeModule } from "expo";
-import { NAME, startActions, type ActionProps, type Tap } from "../../src/shell/actionWidget";
+import { widgetsSnapshot, type WidgetsSnapshot } from "../device/widgetNodes";
+import { NAME, quickKey, startActions, type ActionProps, type Tap } from "../../src/shell/actionWidget";
 
 /** The shell's colours, text sizes and radius: the widget can't read theme.ts, so they ride in its props (iOS passes `look` the same way). */
 const look = Object.fromEntries((["light", "dark"] as const).map((k) => [k, { bg: palettes[k].bg, text: palettes[k].text, muted: palettes[k].muted }])) as Record<"light" | "dark", { bg: string; text: string; muted: string }>;
@@ -32,18 +33,18 @@ const Pinned = (p: Props, env: WidgetEnvironment) => {
         <Text color={dim} style={{ fontSize: sz.sm }}>Pin an app in Utopia to see its numbers here.</Text>
       </Column>
     );
-  // Each app is a Button so a tap fires a widget interaction; its parent Column carries key={id} so the
-  // interaction target encodes the app id (see appUrlForTarget and expo-widgets' target decorator).
+  // Each app is a Button filling its card, so a tap anywhere on it (blank space too) fires a widget interaction; the parent Column carries key={id}
+  // so the interaction target encodes the app id (see appUrlForTarget and expo-widgets' target decorator).
   const card = (a: App, rows = 2) => (
-    <Column key={a.id} modifiers={[weight(1)]}>
-      <Button colors={{ containerColor: c.bg, contentColor: fg }} contentPadding={{ start: 0, top: 0, end: 0, bottom: 0 }} modifiers={[fillMaxWidth(), cornerRadius(p.style.round)]}>
-        <Column modifiers={[fillMaxWidth(), padding(10, 10, 10, 10)]}>
+    <Column key={a.id} modifiers={[weight(1), fillMaxSize()]}>
+      <Button colors={{ containerColor: c.bg, contentColor: fg }} contentPadding={{ start: 0, top: 0, end: 0, bottom: 0 }} modifiers={[fillMaxSize(), cornerRadius(p.style.round)]}>
+        <Column modifiers={[fillMaxSize(), padding(10, 10, 10, 10)]}>
           <Text color={a.color} maxLines={1} style={{ fontSize: sz.sm, fontWeight: "600" }}>{`${a.icon} ${a.name}`.trim()}</Text>
           {a.stats.slice(0, rows).map((s, i) => (
             <Column key={`s${i}`}>
-              {s.image ? <Image source={{ uri: s.image }} contentScale="fit" modifiers={[fillMaxWidth(), height(rows > 2 ? 90 : 60)]} /> : <Text color={fg} maxLines={1} style={{ fontSize: sz.xl, fontWeight: "bold" }}>{s.value}</Text>}
+              {s.image ? <Image source={{ uri: s.image }} contentScale="fit" modifiers={[fillMaxWidth(), height(rows > 2 ? 90 : 60)]} /> : <Text color={fg} maxLines={1} style={{ fontSize: s.value.length > 5 ? sz.lg : sz.xl, fontWeight: "bold" }}>{s.value}</Text>}
               <Text color={dim} maxLines={1} style={{ fontSize: sz.xs }}>{s.label}</Text>
-              {typeof s.pct === "number" ? <LinearProgressIndicator progress={s.pct} color={a.color} modifiers={[fillMaxWidth()]} /> : null}
+              {typeof s.pct === "number" ? <LinearProgressIndicator progress={s.pct} color={a.color} modifiers={[fillMaxWidth(), height(6), cornerRadius(3)]} /> : null}
             </Column>
           ))}
         </Column>
@@ -52,7 +53,7 @@ const Pinned = (p: Props, env: WidgetEnvironment) => {
   );
   const pair = (two: App[], k: string) => (
     <Row key={k} horizontalArrangement={{ spacedBy: 10 }} modifiers={[fillMaxWidth()]}>
-      {two.map(card)}
+      {two.map((a) => card(a))}
       {two.length === 1 ? <Spacer modifiers={[weight(1)]} /> : null}
     </Row>
   );
@@ -91,6 +92,36 @@ const Actions = (p: ActProps, env: WidgetEnvironment) => {
   );
 };
 const actions = createWidget<ActProps>(NAME, Actions, { items: [], tapped: [], said: "", look, style });
+// The "Utopia" widget (WID1): the page's widgets as nodes in a scrolling list (LazyColumn), buttons that run the app's op (the tap is kept in the props like the Actions widget),
+// check rows as Checkbox. Android has no per-instance configuration and no Material You colours in expo-widgets 58 (environment has only colorScheme): the first widget fills it, the rest scroll.
+type UProps = WidgetsSnapshot & { look: typeof look; style: typeof style; tapped: Tap[]; armed: string; said: string };
+const Utopia = (p: UProps, env: WidgetEnvironment) => {
+  "widget";
+  const c = p.look[env.colorScheme === "dark" ? "dark" : "light"], sz = p.style.size, shell = [fillMaxSize(), background(c.bg), padding(10, 10, 10, 10)];
+  if (!(p.widgets ?? []).length) return <Column modifiers={shell}><Text color={c.muted} style={{ fontSize: sz.sm }}>Add widgets to Home in Utopia.</Text></Column>;
+  const press = (k: string, confirm?: boolean) => (() => (confirm && p.armed !== k ? { armed: k, said: "Tap again" } : { armed: "", tapped: [...(p.tapped ?? []).slice(-19), { k, at: Date.now() }], said: "…" })) as () => void;
+  return (
+    <LazyColumn modifiers={shell} verticalArrangement={{ spacedBy: 6 }}>
+      {p.widgets.map((w) => (
+        <Column key={w.key} modifiers={[fillMaxWidth()]}>
+          <Text color={c.muted} maxLines={1} style={{ fontSize: sz.xs, fontWeight: "600" }}>{w.title}</Text>
+          {w.nodes.map((x, i) => x.t === "stat" ? <Text key={i} color={c.text} maxLines={1} style={{ fontSize: sz.lg, fontWeight: "700" }}>{x.value}</Text>
+            : x.t === "ring" ? <LinearProgressIndicator key={i} progress={x.pct / 100} />
+            : x.t === "list" ? <Column key={i}>{x.items.map((it, j) => <Row key={j}><Checkbox value={false} onCheckedChange={() => undefined} /><Text color={c.text} maxLines={1} style={{ fontSize: sz.sm }}>{it}</Text></Row>)}</Column>
+            : x.t === "chart" ? <Text key={i} color={c.muted} maxLines={1} style={{ fontSize: sz.xs }}>{x.points.join(" · ")}</Text>
+            : <Text key={i} color={c.text} maxLines={2} style={{ fontSize: sz.sm }}>{x.text}</Text>)}
+          {w.buttons.map((b) => <Button key={b.k} onClick={press(b.k, b.confirm) as () => void} colors={{ containerColor: c.muted, contentColor: c.bg }} modifiers={[fillMaxWidth(), cornerRadius(w.look?.radius ?? p.style.round)]}><Text color={c.bg} maxLines={1} style={{ fontSize: sz.sm, fontWeight: "600" }}>{p.armed === b.k ? "Tap again" : b.label}</Text></Button>)}
+          {w.aiLeft === undefined ? null : <Text color={c.muted} maxLines={1} style={{ fontSize: sz.xs }}>{`AI: ${w.aiLeft} left today`}</Text>}
+        </Column>
+      ))}
+    </LazyColumn>
+  );
+};
+const utopia = createWidget<UProps>("Utopia", Utopia, { v: 1, at: 0, widgets: [], look, style, tapped: [], armed: "", said: "" });
+const tapsOnUtopia = async (): Promise<Tap[]> => (JSON.parse(native?.widgetProps("Utopia") ?? "{}") as { tapped?: Tap[] }).tapped ?? [];
+let lastW = "";
+const pushWidgets = () => { const s = widgetsSnapshot(8, quickKey), key = JSON.stringify(s.widgets); if (key !== lastW) { lastW = key; void utopia.updateSnapshot({ ...s, look, style, tapped: [], armed: "", said: "" }); } };
+
 /** The taps expo-widgets kept in the props (its SharedPreferences), read by modules/utopia-voice: they outlive a sleeping Utopia. */
 const native = requireOptionalNativeModule<{ widgetProps(name: string): string | null }>("UtopiaVoice");
 const tapsOnAndroid = async (): Promise<Tap[]> => (JSON.parse(native?.widgetProps(NAME) ?? "{}") as Partial<ActionProps>).tapped ?? [];
@@ -117,8 +148,12 @@ export function startWidget() {
   const offSave = library.onSave(() => void (library.pinned().length && soon()));
   const offHome = onHome(soon);
   const away = AppState.addEventListener("change", (s) => void (s === "background" && push()));
+  // the widget is drawn with the colour scheme of the moment it is updated, so a system light/dark switch needs one more update
+  const scheme = Appearance.addChangeListener(() => ((last = ""), soon()));
   const tap = addUserInteractionListener((e) => void (e.source === "UtopiaPinned" && Linking.openURL(appUrlForTarget(e.target, snap.apps))));
-  push();
+  push(); pushWidgets();
   const offActions = startActions((a) => actions.updateSnapshot({ ...a, look, style }), tapsOnAndroid);
-  return () => (offSave(), offHome(), away.remove(), tap.remove(), offActions(), clearTimeout(timer));
+  const offUtopia = startActions(() => ((lastW = ""), pushWidgets()), tapsOnUtopia, "Utopia");
+  const offSaves = library.onSave(() => setTimeout(pushWidgets, 1500));
+  return () => (offSaves(), offUtopia(), offSave(), offHome(), away.remove(), scheme.remove(), tap.remove(), offActions(), clearTimeout(timer));
 }

@@ -21,3 +21,7 @@ A **contract** is any format another program, device or release depends on. Ther
 5. `npm run contracts:check` (CI, blocking). It fails if the schema changed without a version, if a minor version removes or narrows anything, if a golden stops validating, or if a retired major has no migration and test.
 
 Settings › Diagnostics lists every contract version this build reads and writes, and Copy diagnostics includes them.
+
+## 2.8 additions (ADR 0083)
+
+New contracts, all 1.0.0 and additive: `action.native-args` (webrtc.call, media.render, media.trim, audio.spatial, video.seek, haptic, speak), `app.video-bind`, `app.ar-physics`, `data.record-roles`, `action.relay-run`. Each has goldens under `contracts/goldens/<id>/1.0.0/`; the lanes that build the ops validate against them.

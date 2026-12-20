@@ -1,0 +1,392 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "jobapp-offer-compare",
+  "name": "Offer Compare",
+  "icon": "scale-balance",
+  "color": "#16a34a",
+  "category": "Work",
+  "desc": "Compare job offers on pay and perks.",
+  "item": "offer",
+  "items": "offers",
+  "fields": [
+   {
+    "key": "company",
+    "label": "Company",
+    "type": "text"
+   },
+   {
+    "key": "salary",
+    "label": "Salary",
+    "type": "number",
+    "unit": "$"
+   },
+   {
+    "key": "remote",
+    "label": "Remote",
+    "type": "text"
+   },
+   {
+    "key": "deadline",
+    "label": "Deadline",
+    "type": "date"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "company": "Nova",
+    "salary": 90000,
+    "remote": "Hybrid",
+    "deadline": "2026-12-12"
+   },
+   {
+    "id": "s2",
+    "company": "Acme",
+    "salary": 98000,
+    "remote": "Onsite",
+    "deadline": "2026-12-15"
+   },
+   {
+    "id": "s3",
+    "company": "Orbit",
+    "salary": 85000,
+    "remote": "Remote",
+    "deadline": "2026-12-10"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/offers"
+     },
+     "by": "remote",
+     "field": "salary"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "deadline",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/offers"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "remote": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "⚖️ ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/company"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Company is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/offers",
+         "top": true,
+         "item": {
+          "company": {
+           "@path": "/draft/company"
+          },
+          "salary": {
+           "@path": "/draft/salary"
+          },
+          "remote": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/remote"
+            }
+           }
+          },
+          "deadline": {
+           "@path": "/draft/deadline"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/offers",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "company": {
+           "@path": "/draft/company"
+          },
+          "salary": {
+           "@path": "/draft/salary"
+          },
+          "remote": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/remote"
+            }
+           }
+          },
+          "deadline": {
+           "@path": "/draft/deadline"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/deadline"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "⚖️ ${/draft/company}"
+           }
+          },
+          "body": "Offer Compare reminder",
+          "at": {
+           "@path": "/draft/deadline"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Offer saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "⚖️ Offer Compare\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "company"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/deadline",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/company"
+        },
+        "at": {
+         "@path": "/draft/deadline"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "offers": {
+     "text": "company",
+     "date": "deadline"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "eae6caf8a17f83f2"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "company": "",
+    "salary": 0,
+    "remote": [
+     "Onsite"
+    ],
+    "deadline": "",
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "deadline"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

@@ -1,0 +1,266 @@
+[
+ {
+  "rival": "Notion",
+  "source": "https://www.notion.com/product",
+  "features": [
+   {
+    "feature": "Web clipper",
+    "need": "fetch-pages"
+   },
+   {
+    "feature": "Database views",
+    "need": ""
+   },
+   {
+    "feature": "Offline mode",
+    "need": ""
+   }
+  ]
+ },
+ {
+  "rival": "Obsidian",
+  "source": "https://obsidian.md/",
+  "features": [
+   {
+    "feature": "Graph view",
+    "need": "graph-layout"
+   },
+   {
+    "feature": "Web clipper",
+    "need": "fetch-pages"
+   },
+   {
+    "feature": "PDF viewer",
+    "need": "doc-viewer"
+   }
+  ]
+ },
+ {
+  "rival": "Evernote",
+  "source": "https://evernote.com/features",
+  "features": [
+   {
+    "feature": "Scan documents",
+    "need": "scan"
+   },
+   {
+    "feature": "Web clipper",
+    "need": "fetch-pages"
+   },
+   {
+    "feature": "Audio notes",
+    "need": "audio-transcribe"
+   }
+  ]
+ },
+ {
+  "rival": "Google Keep",
+  "source": "https://keep.google.com/",
+  "features": [
+   {
+    "feature": "Image text extraction",
+    "need": "vision-ask"
+   },
+   {
+    "feature": "Location reminders",
+    "need": "location-track"
+   }
+  ]
+ },
+ {
+  "rival": "Otter",
+  "source": "https://otter.ai/",
+  "features": [
+   {
+    "feature": "Meeting transcription",
+    "need": "audio-transcribe"
+   }
+  ]
+ },
+ {
+  "rival": "Google Maps",
+  "source": "https://www.google.com/maps",
+  "features": [
+   {
+    "feature": "Offline maps",
+    "need": "map-offline"
+   },
+   {
+    "feature": "Map layers",
+    "need": "map-layers"
+   },
+   {
+    "feature": "Route recording",
+    "need": "location-track"
+   }
+  ]
+ },
+ {
+  "rival": "Strava",
+  "source": "https://www.strava.com/features",
+  "features": [
+   {
+    "feature": "Record a route",
+    "need": "location-track"
+   },
+   {
+    "feature": "Watch sensors",
+    "need": "watch-sensors"
+   },
+   {
+    "feature": "Health sync",
+    "need": "health-more"
+   }
+  ]
+ },
+ {
+  "rival": "Apple Health",
+  "source": "https://www.apple.com/ios/health/",
+  "features": [
+   {
+    "feature": "More health data types",
+    "need": "health-more"
+   },
+   {
+    "feature": "Live Activities",
+    "need": "live-activity"
+   }
+  ]
+ },
+ {
+  "rival": "Google Lens",
+  "source": "https://lens.google/",
+  "features": [
+   {
+    "feature": "Identify a picture",
+    "need": "vision-ask"
+   }
+  ]
+ },
+ {
+  "rival": "Apple Wallet",
+  "source": "https://www.apple.com/wallet/",
+  "features": [
+   {
+    "feature": "Passes",
+    "need": "wallet-pass"
+   },
+   {
+    "feature": "NFC tags",
+    "need": "nfc-write"
+   }
+  ]
+ },
+ {
+  "rival": "Clock (iOS)",
+  "source": "https://support.apple.com/guide/iphone/set-an-alarm-iph8ab5d4a8d/ios",
+  "features": [
+   {
+    "feature": "Alarm that keeps ringing",
+    "need": "persistent-alarm"
+   }
+  ]
+ },
+ {
+  "rival": "Contacts (Google)",
+  "source": "https://contacts.google.com/",
+  "features": [
+   {
+    "feature": "Bulk edit contacts",
+    "need": "contacts-bulk"
+   }
+  ]
+ },
+ {
+  "rival": "Pocket",
+  "source": "https://getpocket.com/",
+  "features": [
+   {
+    "feature": "Save readable article",
+    "need": "fetch-pages"
+   }
+  ]
+ },
+ {
+  "rival": "Feedly",
+  "source": "https://feedly.com/",
+  "features": [
+   {
+    "feature": "RSS reader",
+    "need": "fetch-pages"
+   }
+  ]
+ },
+ {
+  "rival": "Adobe Acrobat",
+  "source": "https://www.adobe.com/acrobat.html",
+  "features": [
+   {
+    "feature": "View documents",
+    "need": "doc-viewer"
+   }
+  ]
+ },
+ {
+  "rival": "Airtable",
+  "source": "https://www.airtable.com/platform",
+  "features": [
+   {
+    "feature": "Templates / data packs",
+    "need": "data-packs"
+   },
+   {
+    "feature": "Relations graph",
+    "need": "graph-layout"
+   }
+  ]
+ },
+ {
+  "rival": "Uber",
+  "source": "https://www.uber.com/",
+  "features": [
+   {
+    "feature": "Live trip on lock screen",
+    "need": "live-activity"
+   }
+  ]
+ },
+ {
+  "rival": "Garmin Connect",
+  "source": "https://connect.garmin.com/",
+  "features": [
+   {
+    "feature": "Watch sensors",
+    "need": "watch-sensors"
+   },
+   {
+    "feature": "Route recording",
+    "need": "location-track"
+   }
+  ]
+ },
+ {
+  "rival": "Be My Eyes",
+  "source": "https://www.bemyeyes.com/",
+  "features": [
+   {
+    "feature": "Describe a picture",
+    "need": "vision-ask"
+   }
+  ]
+ },
+ {
+  "rival": "Cronometer",
+  "source": "https://cronometer.com/",
+  "features": [
+   {
+    "feature": "Scan food label",
+    "need": "scan"
+   },
+   {
+    "feature": "Health data",
+    "need": "health-more"
+   }
+  ]
+ }
+]

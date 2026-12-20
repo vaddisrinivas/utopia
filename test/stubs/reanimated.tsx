@@ -7,3 +7,5 @@ export default Animated;
 export const useSharedValue = <T,>(value: T) => ({ value, get: () => value, set: (_v: T) => undefined });
 export const useAnimatedStyle = () => ({});
 export const withSpring = <T,>(value: T) => value;
+
+export const Easing = { bezier: () => (t: number) => t };

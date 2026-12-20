@@ -1,0 +1,431 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "agents",
+  "id": "project-risk-register",
+  "name": "Risk Register",
+  "icon": "alert-outline",
+  "color": "#f59e0b",
+  "category": "Work",
+  "desc": "Log project risks with impact and mitigation.",
+  "item": "risk",
+  "items": "risks",
+  "fields": [
+   {
+    "key": "risk",
+    "label": "Risk",
+    "type": "text"
+   },
+   {
+    "key": "impact",
+    "label": "Impact",
+    "type": "text"
+   },
+   {
+    "key": "mitigation",
+    "label": "Mitigation",
+    "type": "text"
+   },
+   {
+    "key": "review",
+    "label": "Review",
+    "type": "date"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "risk": "Vendor delay",
+    "impact": "high",
+    "mitigation": "Backup vendor",
+    "review": "2026-12-09"
+   },
+   {
+    "id": "s2",
+    "risk": "Scope creep",
+    "impact": "medium",
+    "mitigation": "Change log",
+    "review": "2026-12-12"
+   },
+   {
+    "id": "s3",
+    "risk": "Key person out",
+    "impact": "low",
+    "mitigation": "Cross train",
+    "review": "2026-12-15"
+   }
+  ],
+  "omit": [
+   "bg",
+   "lock"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/risks"
+     },
+     "field": "impact"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "review",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/risks"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "impact": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/mitigation",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/mitigation"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/mitigation"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/risk"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Risk is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/risks",
+         "top": true,
+         "item": {
+          "risk": {
+           "@path": "/draft/risk"
+          },
+          "impact": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/impact"
+            }
+           }
+          },
+          "mitigation": {
+           "@path": "/draft/mitigation"
+          },
+          "review": {
+           "@path": "/draft/review"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/risks",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "risk": {
+           "@path": "/draft/risk"
+          },
+          "impact": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/impact"
+            }
+           }
+          },
+          "mitigation": {
+           "@path": "/draft/mitigation"
+          },
+          "review": {
+           "@path": "/draft/review"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/review"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "⚠️ ${/draft/risk}"
+           }
+          },
+          "body": "Risk Register reminder",
+          "at": {
+           "@path": "/draft/review"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Risk saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "⚠️ Risk Register\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "risk"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "⚠️ ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/review",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate mitigation"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate mitigation"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "8e74682f6430e2b0"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf",
+   "add_by_voice",
+   "speak_add",
+   "after_save"
+  ],
+  "data": {
+   "draft": {
+    "risk": "",
+    "impact": [
+     "low"
+    ],
+    "mitigation": "",
+    "review": "",
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "review"
+    ],
+    "added": "",
+    "said": "",
+    "heard": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

@@ -1,0 +1,3 @@
+{"lists":{"projects":{"name":"text","status":"choice"},"tasks":{"title":"text","project":"id","done":"bool"}},
+ "model":{"projects":{"unique":[{"fields":["name"]}],"states":{"field":"status","start":"planned","moves":{"planned":{"active":[]},"active":{"done":[],"planned":[]},"done":{}}}},
+  "tasks":{"relations":{"project":{"to":"projects","kind":"one-to-many","onDelete":"block"}}}}}

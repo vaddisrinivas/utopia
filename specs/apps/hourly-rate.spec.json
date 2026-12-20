@@ -1,0 +1,1038 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "agents",
+  "id": "hourly-rate",
+  "name": "Rate Planner",
+  "icon": "brain",
+  "color": "#e56b6f",
+  "category": "Work",
+  "desc": "Plan sustainable freelance rates from income goals, costs, taxes, time off, and buffer.",
+  "item": "scenario",
+  "items": "scenarios",
+  "fields": [
+   {
+    "key": "name",
+    "label": "Name",
+    "type": "text"
+   },
+   {
+    "key": "targetIncome",
+    "label": "TargetIncome",
+    "type": "number"
+   },
+   {
+    "key": "expenses",
+    "label": "Expenses",
+    "type": "number"
+   },
+   {
+    "key": "taxPercent",
+    "label": "TaxPercent",
+    "type": "number"
+   },
+   {
+    "key": "billableHoursWeek",
+    "label": "BillableHoursWeek",
+    "type": "number"
+   },
+   {
+    "key": "vacationWeeks",
+    "label": "VacationWeeks",
+    "type": "number"
+   },
+   {
+    "key": "bufferPercent",
+    "label": "BufferPercent",
+    "type": "number"
+   },
+   {
+    "key": "reviewDate",
+    "label": "ReviewDate",
+    "type": "date"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "text"
+   },
+   {
+    "key": "annualHours",
+    "label": "AnnualHours",
+    "type": "number"
+   },
+   {
+    "key": "annualNeed",
+    "label": "AnnualNeed",
+    "type": "number"
+   },
+   {
+    "key": "rate",
+    "label": "Rate",
+    "type": "number"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "name": "Solo consultant baseline",
+    "targetIncome": 95000,
+    "expenses": 18000,
+    "taxPercent": 28,
+    "billableHoursWeek": 28,
+    "vacationWeeks": 5,
+    "bufferPercent": 10,
+    "reviewDate": "2026-12-18",
+    "notes": "Current mix of advisory and implementation work.",
+    "annualHours": 1316,
+    "annualNeed": 172639,
+    "rate": 131
+   },
+   {
+    "id": "s2",
+    "name": "Lean retainer plan",
+    "targetIncome": 80000,
+    "expenses": 12000,
+    "taxPercent": 25,
+    "billableHoursWeek": 30,
+    "vacationWeeks": 4,
+    "bufferPercent": 8,
+    "reviewDate": "2027-01-10",
+    "notes": "Lower expenses, steadier monthly retainers.",
+    "annualHours": 1440,
+    "annualNeed": 132480,
+    "rate": 92
+   },
+   {
+    "id": "s3",
+    "name": "Specialist studio target",
+    "targetIncome": 125000,
+    "expenses": 32000,
+    "taxPercent": 32,
+    "billableHoursWeek": 24,
+    "vacationWeeks": 6,
+    "bufferPercent": 15,
+    "reviewDate": "2026-12-05",
+    "notes": "Premium strategy work with more non-billable sales time.",
+    "annualHours": 1104,
+    "annualNeed": 265441,
+    "rate": 240
+   },
+   {
+    "id": "s4",
+    "name": "Part-time transition",
+    "targetIncome": 65000,
+    "expenses": 9000,
+    "taxPercent": 24,
+    "billableHoursWeek": 18,
+    "vacationWeeks": 5,
+    "bufferPercent": 12,
+    "reviewDate": "2026-12-28",
+    "notes": "Side business while keeping a part-time role.",
+    "annualHours": 846,
+    "annualNeed": 109053,
+    "rate": 129
+   }
+  ],
+  "omit": [
+   "core",
+   "remind",
+   "digest",
+   "bg",
+   "lock",
+   "share",
+   "voiceadd"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/overdue": {
+    "@call": "sort",
+    "args": {
+     "by": "reviewDate",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/scenarios"
+       },
+       "below": {
+        "reviewDate": {
+         "@call": "today",
+         "args": {}
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/dueSoon": {
+    "@call": "sort",
+    "args": {
+     "by": "reviewDate",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/scenarios"
+       },
+       "below": {
+        "reviewDate": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "days": 14
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/s/visible": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/view/list"
+     }
+    }
+   },
+   "/view/s/avgRate": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "avg",
+      "args": {
+       "list": {
+        "@path": "/scenarios"
+       },
+       "field": "rate"
+      }
+     },
+     "digits": 0
+    }
+   },
+   "/view/s/maxRate": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "max",
+      "args": {
+       "list": {
+        "@path": "/scenarios"
+       },
+       "field": "rate"
+      }
+     },
+     "digits": 0
+    }
+   },
+   "/view/s/totalTarget": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@path": "/scenarios"
+     },
+     "field": "targetIncome"
+    }
+   },
+   "/view/s/totalExpenses": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@path": "/scenarios"
+     },
+     "field": "expenses"
+    }
+   },
+   "/view/s/overdueCount": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/view/overdue"
+     }
+    }
+   },
+   "/view/s/dueSoonCount": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/view/dueSoon"
+     }
+    }
+   },
+   "/draft_calc/numbersOk": {
+    "@call": "and",
+    "args": {
+     "values": [
+      {
+       "@call": "numeric",
+       "args": {
+        "value": {
+         "@path": "/draft/targetIncome"
+        },
+        "min": 1000,
+        "max": 1000000
+       }
+      },
+      {
+       "@call": "numeric",
+       "args": {
+        "value": {
+         "@path": "/draft/expenses"
+        },
+        "min": 0,
+        "max": 500000
+       }
+      },
+      {
+       "@call": "numeric",
+       "args": {
+        "value": {
+         "@path": "/draft/taxPercent"
+        },
+        "min": 0,
+        "max": 90
+       }
+      },
+      {
+       "@call": "numeric",
+       "args": {
+        "value": {
+         "@path": "/draft/billableHoursWeek"
+        },
+        "min": 1,
+        "max": 80
+       }
+      },
+      {
+       "@call": "numeric",
+       "args": {
+        "value": {
+         "@path": "/draft/vacationWeeks"
+        },
+        "min": 0,
+        "max": 30
+       }
+      },
+      {
+       "@call": "numeric",
+       "args": {
+        "value": {
+         "@path": "/draft/bufferPercent"
+        },
+        "min": 0,
+        "max": 100
+       }
+      }
+     ]
+    }
+   },
+   "/draft_calc/saveOk": {
+    "@call": "and",
+    "args": {
+     "values": [
+      {
+       "@call": "required",
+       "args": {
+        "value": {
+         "@path": "/draft/name"
+        }
+       }
+      },
+      {
+       "@path": "/draft_calc/numbersOk"
+      }
+     ]
+    }
+   },
+   "/draft_calc/workingWeeks": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@path": "/draft_calc/numbersOk"
+     },
+     "then": {
+      "@call": "sub",
+      "args": {
+       "a": 52,
+       "b": {
+        "@path": "/draft/vacationWeeks"
+       }
+      }
+     },
+     "else": 0
+    }
+   },
+   "/draft_calc/annualHours": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@path": "/draft_calc/numbersOk"
+     },
+     "then": {
+      "@call": "round",
+      "args": {
+       "value": {
+        "@call": "mul",
+        "args": {
+         "a": {
+          "@path": "/draft/billableHoursWeek"
+         },
+         "b": {
+          "@path": "/draft_calc/workingWeeks"
+         }
+        }
+       },
+       "digits": 0
+      }
+     },
+     "else": 0
+    }
+   },
+   "/draft_calc/preTaxNeed": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@path": "/draft_calc/numbersOk"
+     },
+     "then": {
+      "@call": "add",
+      "args": {
+       "a": {
+        "@path": "/draft/targetIncome"
+       },
+       "b": {
+        "@path": "/draft/expenses"
+       }
+      }
+     },
+     "else": 0
+    }
+   },
+   "/draft_calc/taxKeep": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@path": "/draft_calc/numbersOk"
+     },
+     "then": {
+      "@call": "sub",
+      "args": {
+       "a": 1,
+       "b": {
+        "@call": "div",
+        "args": {
+         "a": {
+          "@path": "/draft/taxPercent"
+         },
+         "b": 100
+        }
+       }
+      }
+     },
+     "else": 1
+    }
+   },
+   "/draft_calc/annualNeed": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@path": "/draft_calc/numbersOk"
+     },
+     "then": {
+      "@call": "round",
+      "args": {
+       "value": {
+        "@call": "mul",
+        "args": {
+         "a": {
+          "@call": "div",
+          "args": {
+           "a": {
+            "@path": "/draft_calc/preTaxNeed"
+           },
+           "b": {
+            "@path": "/draft_calc/taxKeep"
+           }
+          }
+         },
+         "b": {
+          "@call": "add",
+          "args": {
+           "a": 1,
+           "b": {
+            "@call": "div",
+            "args": {
+             "a": {
+              "@path": "/draft/bufferPercent"
+             },
+             "b": 100
+            }
+           }
+          }
+         }
+        }
+       },
+       "digits": 0
+      }
+     },
+     "else": 0
+    }
+   },
+   "/draft_calc/rate": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft_calc/numbersOk"
+        },
+        {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@path": "/draft_calc/annualHours"
+          },
+          "b": 0
+         }
+        }
+       ]
+      }
+     },
+     "then": {
+      "@call": "round",
+      "args": {
+       "value": {
+        "@call": "div",
+        "args": {
+         "a": {
+          "@path": "/draft_calc/annualNeed"
+         },
+         "b": {
+          "@path": "/draft_calc/annualHours"
+         }
+        }
+       },
+       "digits": 0
+      }
+     },
+     "else": 0
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "rate",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/scenarios"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "delete_card": [
+    {
+     "remove": "/scenarios",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": "Scenario deleted"
+    }
+   ],
+   "remove_current": [
+    {
+     "remove": "/scenarios",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Scenario deleted"
+    }
+   ],
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "set": "/draft/reviewDate",
+     "to": {
+      "@call": "addDays",
+      "args": {
+       "date": {
+        "@call": "today",
+        "args": {}
+       },
+       "days": 30
+      }
+     }
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@path": "/draft_calc/saveOk"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Add a name and complete every number field"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/scenarios",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "targetIncome": {
+           "@path": "/draft/targetIncome"
+          },
+          "expenses": {
+           "@path": "/draft/expenses"
+          },
+          "taxPercent": {
+           "@path": "/draft/taxPercent"
+          },
+          "billableHoursWeek": {
+           "@path": "/draft/billableHoursWeek"
+          },
+          "vacationWeeks": {
+           "@path": "/draft/vacationWeeks"
+          },
+          "bufferPercent": {
+           "@path": "/draft/bufferPercent"
+          },
+          "reviewDate": {
+           "@path": "/draft/reviewDate"
+          },
+          "notes": {
+           "@path": "/draft/notes"
+          },
+          "annualHours": {
+           "@path": "/draft_calc/annualHours"
+          },
+          "annualNeed": {
+           "@path": "/draft_calc/annualNeed"
+          },
+          "rate": {
+           "@path": "/draft_calc/rate"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/scenarios",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "targetIncome": {
+           "@path": "/draft/targetIncome"
+          },
+          "expenses": {
+           "@path": "/draft/expenses"
+          },
+          "taxPercent": {
+           "@path": "/draft/taxPercent"
+          },
+          "billableHoursWeek": {
+           "@path": "/draft/billableHoursWeek"
+          },
+          "vacationWeeks": {
+           "@path": "/draft/vacationWeeks"
+          },
+          "bufferPercent": {
+           "@path": "/draft/bufferPercent"
+          },
+          "reviewDate": {
+           "@path": "/draft/reviewDate"
+          },
+          "notes": {
+           "@path": "/draft/notes"
+          },
+          "annualHours": {
+           "@path": "/draft_calc/annualHours"
+          },
+          "annualNeed": {
+           "@path": "/draft_calc/annualNeed"
+          },
+          "rate": {
+           "@path": "/draft_calc/rate"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Scenario saved"
+      }
+     ]
+    }
+   ]
+  },
+  "buttons": {
+   "home": [
+    {
+     "id": "r_body",
+     "component": "Column",
+     "children": [
+      "r_head",
+      "r_goal",
+      "r_costs",
+      "r_hours",
+      "r_revenue",
+      "r_review",
+      "r_notes"
+     ]
+    },
+    {
+     "id": "r_head",
+     "component": "Row",
+     "align": "center",
+     "children": [
+      "r_title",
+      "r_rate"
+     ]
+    },
+    {
+     "id": "r_title",
+     "component": "Text",
+     "weight": 1,
+     "text": {
+      "@call": "formatString",
+      "args": {
+       "value": "**${name}**"
+      }
+     }
+    },
+    {
+     "id": "r_rate",
+     "component": "Text",
+     "text": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@call": "formatCurrency",
+         "args": {
+          "value": {
+           "@path": "rate"
+          },
+          "currency": "USD"
+         }
+        },
+        "/hr"
+       ]
+      }
+     }
+    },
+    {
+     "id": "r_goal",
+     "component": "Text",
+     "variant": "caption",
+     "text": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "Take-home goal: ",
+        {
+         "@call": "formatCurrency",
+         "args": {
+          "value": {
+           "@path": "targetIncome"
+          },
+          "currency": "USD"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "r_costs",
+     "component": "Text",
+     "variant": "caption",
+     "text": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "Costs: ",
+        {
+         "@call": "formatCurrency",
+         "args": {
+          "value": {
+           "@path": "expenses"
+          },
+          "currency": "USD"
+         }
+        },
+        " • Tax: ",
+        {
+         "@path": "taxPercent"
+        },
+        "% • Buffer: ",
+        {
+         "@path": "bufferPercent"
+        },
+        "%"
+       ]
+      }
+     }
+    },
+    {
+     "id": "r_hours",
+     "component": "Text",
+     "variant": "caption",
+     "text": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "Billable time: ",
+        {
+         "@path": "billableHoursWeek"
+        },
+        " hrs/week × ",
+        {
+         "@call": "sub",
+         "args": {
+          "a": 52,
+          "b": {
+           "@path": "vacationWeeks"
+          }
+         }
+        },
+        " weeks = ",
+        {
+         "@path": "annualHours"
+        },
+        " hrs/year"
+       ]
+      }
+     }
+    },
+    {
+     "id": "r_revenue",
+     "component": "Text",
+     "variant": "caption",
+     "text": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "Revenue needed: ",
+        {
+         "@call": "formatCurrency",
+         "args": {
+          "value": {
+           "@path": "annualNeed"
+          },
+          "currency": "USD"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "r_review",
+     "component": "Text",
+     "variant": "caption",
+     "text": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "lt",
+        "args": {
+         "a": {
+          "@call": "daysBetween",
+          "args": {
+           "from": {
+            "@call": "today",
+            "args": {}
+           },
+           "to": {
+            "@path": "reviewDate"
+           }
+          }
+         },
+         "b": 0
+        }
+       },
+       "then": "Review overdue",
+       "else": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          "Review in ",
+          {
+           "@call": "daysBetween",
+           "args": {
+            "from": {
+             "@call": "today",
+             "args": {}
+            },
+            "to": {
+             "@path": "reviewDate"
+            }
+           }
+          },
+          " days"
+         ]
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "r_notes",
+     "component": "Text",
+     "variant": "caption",
+     "text": {
+      "@path": "notes"
+     }
+    }
+   ]
+  },
+  "props": {
+   "home": {
+    "list": {
+     "item": {
+      "view": "r_body"
+     },
+     "actions": [
+      {
+       "label": "Edit",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      {
+       "label": "Delete",
+       "action": {
+        "event": {
+         "name": "delete_card",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "edit": {
+    "del": {
+     "action": {
+      "event": {
+       "name": "remove_current"
+      }
+     }
+    }
+   }
+  },
+  "shortcuts": [],
+  "dropActions": [
+   "remove",
+   "delete_row",
+   "dup",
+   "share",
+   "quick",
+   "add_by_voice"
+  ],
+  "dropPermissions": [
+   "share"
+  ],
+  "data": {
+   "draft_calc": {},
+   "draft": {
+    "name": "",
+    "targetIncome": "",
+    "expenses": "",
+    "taxPercent": "",
+    "billableHoursWeek": "",
+    "vacationWeeks": "",
+    "bufferPercent": "",
+    "reviewDate": "2027-01-05",
+    "notes": "",
+    "annualHours": 0,
+    "annualNeed": 0,
+    "rate": 0
+   }
+  }
+ }
+}

@@ -1,6 +1,6 @@
 package dev.utopia.wear
 
-import android.app.Activity
+import androidx.activity.ComponentActivity
 import android.content.Intent
 import android.graphics.Typeface
 import android.os.Bundle
@@ -17,14 +17,17 @@ import org.json.JSONObject
  * The glance list: today's items (tap to check one off), a row per pinned app that opens its glance (Glance.kt), a timer (rotary), an alarm, a workout,
  * the now-playing remote, heart rate, the relay mailbox for a watch on its own network, and Speak: "add milk to groceries" adds, anything else asks Utopia's assistant. Plain views on a round-safe column; the phone does the work.
  */
-class Today : Activity() {
+class Today : ComponentActivity() {
   private lateinit var list: LinearLayout
+  private lateinit var scroll: ScrollView
 
   override fun onCreate(state: Bundle?) {
     super.onCreate(state)
-    val pad = (resources.displayMetrics.widthPixels * 0.15).toInt() // a round screen's corners
+    val pad = (resources.displayMetrics.widthPixels * Rules.pad(Shape.round(this))).toInt() // a round screen's corners; a square one keeps almost the whole width
     list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, pad / 2, pad, pad) }
-    setContentView(ScrollView(this).apply { isVerticalScrollBarEnabled = false; addView(list); requestFocus() })
+    scroll = ScrollView(this).apply { isVerticalScrollBarEnabled = false; addView(list); requestFocus() } // focused: the rotary bezel scrolls it
+    setContentView(scroll)
+    Ambient.attach(this) { draw() }
     if (intent.getBooleanExtra("speak", false)) speak()
   }
 
@@ -78,6 +81,10 @@ class Today : Activity() {
     list.addView(button("🎵 Now playing") { startActivity(Intent(this, Media::class.java)) })
     list.addView(button(if (Mailbox.pairing(this) != null) "🌐 Own network: on" else "🌐 Use without phone") { own() })
     list.addView(button(if (Pad.bpm > 0) "❤ ${Pad.bpm} bpm" else "❤ Heart rate") { pulse() })
+    scroll.setBackgroundColor(if (Ambient.on) 0xFF000000.toInt() else 0)
+    list.translationX = 0f; list.translationY = 0f
+    list.setLayerType(android.view.View.LAYER_TYPE_NONE, null)
+    if (Ambient.on) { Ambient.tint(list); Rules.shift(Ambient.minute).let { (x, y) -> list.translationX = x.toFloat(); list.translationY = y.toFloat() } }
   }
 
   /** Heart rate outside a live game: asks for the sensor permission once, then Pad measures and the button shows the reading; nothing leaves the watch. */
@@ -90,7 +97,7 @@ class Today : Activity() {
     list.postDelayed({ draw() }, 4000)
   }
 
-  override fun onRequestPermissionsResult(code: Int, perms: Array<out String>, results: IntArray) {
+  override fun onRequestPermissionsResult(code: Int, perms: Array<String>, results: IntArray) {
     super.onRequestPermissionsResult(code, perms, results)
     if (code == 2 && results.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED) pulse()
   }

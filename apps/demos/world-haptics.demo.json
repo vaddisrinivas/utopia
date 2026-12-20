@@ -1,0 +1,131 @@
+{
+ "version": 1,
+ "title": "World Haptics tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "World Haptics: Haptic patterns you can feel."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a pattern: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/patterns",
+   "value": [
+    {
+     "id": "s1",
+     "pattern": "Door knock",
+     "strength": 6,
+     "kind": "thud",
+     "notes": ""
+    },
+    {
+     "id": "s2",
+     "pattern": "Metronome",
+     "strength": 3,
+     "kind": "tick",
+     "notes": ""
+    },
+    {
+     "id": "s3",
+     "pattern": "Engine",
+     "strength": 8,
+     "kind": "rumble",
+     "notes": ""
+    },
+    {
+     "id": "demo-new",
+     "pattern": "Door knock",
+     "strength": 6,
+     "kind": "thud",
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Pattern"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Share live"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Send file"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Set strength 1 to 10."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

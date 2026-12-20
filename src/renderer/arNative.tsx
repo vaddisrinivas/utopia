@@ -8,7 +8,7 @@ import { hashOf } from "../../packages/native/sceneExport";
 import { arSaveWorld, NativeAr, type ArFile, type ArImage, type ArStatus } from "../../packages/native/arNative";
 import { pick } from "../../packages/device/platform";
 import type { Scene } from "../../packages/blocks/scene3d";
-import { arScene } from "../../packages/scene/native";
+import { arScene, type ArPhysicsOpts } from "../../packages/scene/native";
 import type { SceneDoc } from "../../packages/scene";
 import { w } from "../shell/strings/localize";
 import { netFetch } from "../../packages/net/fetch";
@@ -17,7 +17,7 @@ const fetch = netFetch("shell");
 const c = theme.color;
 
 /** The `scene` string the native view reads: sounds, physics bodies and `persist` of the scene document (empty lists when an app has none). */
-export const arSceneJson = (doc?: SceneDoc) => JSON.stringify(arScene(doc ?? { version: 1, mode: "ar", entities: [] }));
+export const arSceneJson = (doc?: SceneDoc, physics?: ArPhysicsOpts) => JSON.stringify(arScene(doc ?? { version: 1, mode: "ar", entities: [] }, {}, physics));
 const SAY: Record<ArStatus["state"], string> = { scanning: "Move your phone slowly to find a surface", ready: "Tap a surface to place it", placed: "Drag to move, twist to turn, pinch to resize", tracking: "Point at the picture", error: "AR stopped" };
 const save = (name: string, bytes: Uint8Array) => device.saveCache(name, bytes);
 

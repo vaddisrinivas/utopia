@@ -1,0 +1,31 @@
+{
+ "$schema": "./devices.schema.json",
+ "classes": {
+  "phone": { "how": "supported", "input": ["touch"], "minTarget": 44, "layout": "one column, tabs" },
+  "tablet": { "how": "supported", "input": ["touch", "keyboard", "pointer"], "minTarget": 44, "layout": "master-detail, two panes" },
+  "desktop": { "how": "supported", "input": ["keyboard", "pointer"], "minTarget": 32, "layout": "master-detail, table rows, shortcuts" },
+  "watch": { "how": "derive", "needs": ["glance"], "input": ["touch", "crown"], "minTarget": 48, "layout": "single column, one primary action per screen, one glanceable stat", "maxItems": 8, "widgetKinds": ["list", "stat", "ring"], "surface": "glance" },
+  "tv": { "how": "derive", "needs": [], "input": ["remote"], "minTarget": 48, "layout": "focusable grid, 10-ft type, a visible focus ring, no hover", "maxItems": 12, "surface": "screen" },
+  "car": { "how": "derive", "needs": ["glance"], "input": ["voice", "touch"], "minTarget": 76, "layout": "read-only glance, voice-able actions only, no typing", "maxItems": 6, "widgetKinds": ["list", "stat", "ring"], "surface": "glance" }
+ },
+ "families": {
+  "game": {
+   "watch": { "how": "override", "surface": "controller", "note": "buttons, tap and crown as a controller (packages/device/watch.ts), no glance" },
+   "tv": { "how": "override", "surface": "screen", "note": "the game screen with a remote's arrows and OK; no glance part needed" },
+   "car": { "how": "unsupported", "reason": "games wait until the car is parked (ADR 0035, docs/guide/cars.md)" }
+  },
+  "ar": {
+   "watch": { "how": "unsupported", "reason": "needs a camera and a 3D view" },
+   "tv": { "how": "unsupported", "reason": "needs a camera and device motion; a TV has neither" },
+   "car": { "how": "unsupported", "reason": "an AR view would distract a driver (ADR 0035)" }
+  },
+  "scene": {
+   "watch": { "how": "unsupported", "reason": "a 3D scene does not fit a watch face" },
+   "tv": { "how": "override", "surface": "screen", "note": "the scene viewer full screen, orbit with the arrows" },
+   "car": { "how": "unsupported", "reason": "a 3D scene would distract a driver (ADR 0035)" }
+  },
+  "studio": { "car": { "how": "unsupported", "reason": "recording and trimming need hands and eyes; audio playback already comes from the media tab" } },
+  "rooms": { "car": { "how": "unsupported", "reason": "live video is never shown to a driver (ADR 0035)" } },
+  "shop": { "car": { "how": "unsupported", "reason": "checkout needs typing and a card; not for a driver" } }
+ }
+}

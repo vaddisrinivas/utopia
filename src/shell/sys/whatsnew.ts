@@ -1,8 +1,8 @@
 // What's new: shown once on Home after an update (a card, then Settings › What's new), never to a brand-new person (they get the welcome).
 import { ops, provide, system } from "../capabilities";
-import app from "../../../apps/system/whatsnew.utopia.json";
 import { w } from "../strings/localize";
-import { one } from "./kit";
+import { one, lazyApp } from "./kit";
+const app = lazyApp("whatsnew");
 
 const KEY = "utopia:whatsnew", INTRO = "utopia:intro", RELEASE = "2.7";
 const store = () => globalThis.localStorage as Storage | undefined;

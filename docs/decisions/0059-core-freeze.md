@@ -41,3 +41,6 @@ A frozen core is a small, reviewable thing: the renderer and the protocol are th
 - A fix to the renderer needs a short ADR (or a link to an Accepted one): the cost is the point.
 - Navigation is a system app: the sidebar and the tab bar are drawn by the renderer from `apps/system/nav.utopia.json`; which one shows by window class is declared there. `src/shell/NavSlot.tsx` only supplies the safe area and reads that declaration.
 - Accepted by the owner on 2026-12-14.
+
+- 2.8 (ADR 0083): code baseline reset to 90753 in `scripts/size-budget.json`; legacy-path removal needs an ADR in 2.9.
+- Enforcement (ADR 0090): core access only through `docs/decisions/core-allow.yaml`, owner-only; the `src` ceiling only ratchets down; no lane id is exempt.

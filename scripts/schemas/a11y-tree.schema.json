@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "a11y-tree.v1",
+  "description": "Rendered element tree of one screen (scripts/lib/a11y-tree.ts). Same shape from `npm run snap` and the crawler.",
+  "type": "object",
+  "required": ["v", "route", "viewport", "root"],
+  "additionalProperties": false,
+  "properties": {
+    "v": { "const": 1 },
+    "route": { "type": "string" },
+    "viewport": { "type": "object", "required": ["w", "h"], "additionalProperties": false, "properties": { "w": { "type": "integer" }, "h": { "type": "integer" } } },
+    "root": { "$ref": "#/$defs/node" }
+  },
+  "$defs": {
+    "node": {
+      "type": "object",
+      "required": ["role", "name", "text", "bounds", "focusable"],
+      "additionalProperties": false,
+      "properties": {
+        "role": { "type": "string" },
+        "name": { "type": "string", "description": "accessible name: aria-label, aria-labelledby, label[for], text, placeholder, title, img alt" },
+        "text": { "type": "string", "description": "own text nodes only" },
+        "bounds": { "type": "array", "items": { "type": "integer" }, "minItems": 4, "maxItems": 4, "description": "x, y, width, height in CSS px, rounded" },
+        "focusable": { "type": "boolean" },
+        "disabled": { "type": "boolean" },
+        "checked": { "enum": [true, false, "mixed"] },
+        "expanded": { "type": "boolean" },
+        "children": { "type": "array", "items": { "$ref": "#/$defs/node" } }
+      }
+    }
+  }
+}

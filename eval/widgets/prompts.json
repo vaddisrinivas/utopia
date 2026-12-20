@@ -1,0 +1,12 @@
+[
+ {"id": "wid-001", "prompt": "a water tracker with a +1 button", "kind": "counter", "apps": ["water"], "button": true},
+ {"id": "wid-002", "prompt": "my top 3 tasks, tap to tick one off", "kind": "tasks", "apps": ["tasks"], "button": true},
+ {"id": "wid-003", "prompt": "trip countdown with my budget left from Money", "kind": "countdown", "apps": ["travel", "money"], "button": false},
+ {"id": "wid-004", "prompt": "a ring showing steps toward 10000", "kind": "ring", "apps": ["steps"], "button": false},
+ {"id": "wid-005", "prompt": "weekly spending as a chart", "kind": "chart", "apps": ["money"], "button": false},
+ {"id": "wid-006", "prompt": "days until my flight, and a button to open check-in", "kind": "countdown", "apps": ["travel"], "button": true},
+ {"id": "wid-007", "prompt": "habit streak counter with a log button", "kind": "counter", "apps": ["habits"], "button": true},
+ {"id": "wid-008", "prompt": "next 3 bills and my balance, one widget", "kind": "tasks", "apps": ["money"], "button": false},
+ {"id": "wid-009", "prompt": "caffeine today, +1 cup, warn on a second tap at 4 cups", "kind": "counter", "apps": ["caffeine"], "button": true},
+ {"id": "wid-010", "prompt": "pomodoro sessions filling toward 6", "kind": "ring", "apps": ["focus"], "button": true}
+]

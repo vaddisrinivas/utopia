@@ -50,11 +50,11 @@ describe("the templates use what N3 built", () => {
     const block = yesterday(), kids = (JSON.parse(JSON.stringify(note(a, id).children)) as Block[]);
     kids[0] = block;
     await a.rt.run([{ patch: "/pages", id, with: { children: kids } } as never], {});
-    await a.act("db_daily");
+    await a.act("add_recurring_rows");
     const r = dbs(a, id)[0].child_database.database.rows;
     expect(r.map((x) => [cell(x, "Streak"), cell(x, "Done today")])).toEqual([[0, false], [0, false]]); // 2000: days missed, so both end at 0
     const again = JSON.stringify(a.v("pages"));
-    await a.act("db_daily");
+    await a.act("add_recurring_rows");
     expect(JSON.stringify(a.v("pages"))).toBe(again);
   });
 

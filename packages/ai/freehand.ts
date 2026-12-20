@@ -1,3 +1,4 @@
+import providers from "./providers.json";
 // The lean assistant (Settings → AI → "One tool", off by default), after Freehand (github.com/microsoft/freehand): a short
 // prompt, one `run` tool that runs a JavaScript snippet in the tools' sandboxed interpreter over a small Utopia API, the
 // model's own notes and forgetting, and a meter after every run. It discovers apps with apps()/help() instead of reading
@@ -41,7 +42,7 @@ Every call may return a promise: await it.`;
 /** What the meter shows: per turn in Chat, and to the model after each run. */
 export type Meter = { input: number; cached: number; output: number; cost?: number; ms: number };
 /** $ per million tokens [input, cached input, output]: the ones the eval uses; others show no cost. */
-const PRICES: [RegExp, number, number, number][] = [[/opus-5-5/, 4, 0.2, 20], [/sonnet-5-5/, 2, 0.1, 10], [/haiku-5-5/, 0.1, 0.01, 0.5]];
+const PRICES: [RegExp, number, number, number][] = providers.prices.map((p) => [new RegExp(p.match), p.input, p.cached, p.output]);
 type Usage = { inputTokens?: number; outputTokens?: number; inputTokenDetails?: { cacheReadTokens?: number } };
 const priced = (m: Omit<Meter, "cost">, model: string): Meter => { const p = PRICES.find(([r]) => r.test(model)); return { ...m, ...(p && { cost: ((m.input - m.cached) * p[1] + m.cached * p[2] + m.output * p[3]) / 1e6 }) }; };
 export const meter = (u: Usage, model: string, ms: number) => priced({ input: u.inputTokens ?? 0, cached: u.inputTokenDetails?.cacheReadTokens ?? 0, output: u.outputTokens ?? 0, ms }, model);

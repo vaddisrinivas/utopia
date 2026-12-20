@@ -1,9 +1,9 @@
-// `DocPage` (ADR 0079): one document of a list as a page: a big editable title, an optional icon and cover, property rows under it (they show only once they hold something; "Add a property" lists
+// `DocPage` (ADR 0079; docs/maintainer/notes-editor.md): one document of a list as a page: a big editable title, an optional icon and cover, property rows under it (they show only once they hold something; "Add a property" lists
 // the rest), then the RichEditor on the row's blocks. The document is one row of a list in the data (`list`, the row whose `id` is `id`): its blocks are the row's `children`, its other fields
 // (`fields`: tags, folder, colour, favourite…) are its properties. A row saved before it had blocks (only `body` Markdown, a `photo`, rows in `checks`) turns into blocks the first time it opens
 // (packages/blocks/noteMd.ts); `body` keeps mirroring the blocks as Markdown for search, widgets and links.
 import { createElement, useEffect, useRef, useState } from "react";
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from "react-native";
 import type { Block } from "../../packages/blocks/notion";
 import { newId } from "../../packages/runtime/id";
 import { blocksToMd, noteBlocks } from "../../packages/blocks/noteMd";
@@ -11,15 +11,25 @@ import { theme } from "./theme";
 import { DatabasePage } from "./frame";
 import { BlockEditor } from "./lazyEditor";
 import type { ComponentRenderer, NodeApi } from "./Surface";
+import covers from "../../packages/blocks/covers.json";
 import { w as tw } from "../shell/strings/localize";
 
-const c = theme.paper, WEB = typeof document !== "undefined";
+const c = { ...theme.color, bg: "transparent" }, WEB = typeof document !== "undefined";
 type Row = Record<string, unknown> & { id: string; title?: string; icon?: string; tags?: string[]; folder?: string; color?: string; pinned?: boolean; children?: Block[]; body?: string; photo?: string; blocks?: string };
 const ICONS = ["📝", "💡", "📌", "✅", "📚", "🗓️", "🛒", "🍝", "✈️", "💼", "🏋️", "🎁"];
 const COLORS = c.series.slice(0, 6); // cover colours come from the palette
-const PROPS = [{ key: "tags", label: "Tags" }, { key: "folder", label: "Folder" }, { key: "color", label: "Colour" }, { key: "pinned", label: "Favourite" }] as const;
+const PROPS = [{ key: "tags", label: "Tags" }, { key: "folder", label: "Folder" }, { key: "pinned", label: "Favourite" }] as const;
 type PropKey = (typeof PROPS)[number]["key"];
 const filled = (r: Row, k: PropKey) => (k === "tags" ? (r.tags ?? []).length > 0 : k === "pinned" ? r.pinned === true : !!r[k]);
+
+/** A cover is one CSS string in `color`: a plain colour, a gradient from covers.json, or `url(data:…)` from an uploaded file. */
+const coverStyle = (v: string) => (/^(#|rgb|hsl)/i.test(v) ? { backgroundColor: v } : WEB ? { backgroundImage: v, backgroundSize: "cover", backgroundPosition: "center" } : { backgroundColor: v.match(/#[0-9a-f]{6}/i)?.[0] ?? c.raised }) as object;
+/** An uploaded image, scaled to at most 1400px wide (JPEG) so the note stays small. */
+const pickCover = (done: (css: string) => void) => {
+  const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*";
+  inp.onchange = () => { const f = inp.files?.[0]; if (!f) return; const img = new Image(); img.onload = () => { const k = Math.min(1, 1400 / img.width), cv = document.createElement("canvas"); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k); cv.getContext("2d")?.drawImage(img, 0, 0, cv.width, cv.height); done(`url(${cv.toDataURL("image/jpeg", 0.8)})`); URL.revokeObjectURL(img.src); }; img.src = URL.createObjectURL(f); };
+  inp.click();
+};
 
 const Chip = ({ text, off }: { text: string; off?: () => void }) => (
   <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: theme.space(2), borderRadius: theme.round.sm, backgroundColor: c.raised, minHeight: 24 }}>
@@ -35,8 +45,26 @@ const Small = ({ label, on, children }: { label: string; on: () => void; childre
 
 function Page({ node, list, at, row, def }: { node: NodeApi; list: string; at: number; row: Row; def: Record<string, unknown> }) {
   const path = (k: string) => ({ "@path": `${list}/${at}/${k}` }), put = (k: string, v: unknown) => node.write(path(k), v);
-  const [hover, setHover] = useState(false), [showIcons, setShowIcons] = useState(false), [open, setOpen] = useState<PropKey | null>(null), [adding, setAdding] = useState(false), [tag, setTag] = useState("");
+  const narrow = useWindowDimensions().width < 600, EDGE = narrow ? 4 : theme.space(3) + 40; // one left edge for icon, title, properties and body (the editor has its own 40px padding, 4px on phones: page.css)
+  const [hover, setHover] = useState(false), [pickCovers, setPickCovers] = useState(false), [showIcons, setShowIcons] = useState(false), [open, setOpen] = useState<PropKey | null>(null), [adding, setAdding] = useState(false), [tag, setTag] = useState("");
   const checks = (node.resolve({ "@path": "/checks" }) as { id?: string; page?: string; text?: string; done?: boolean }[] | undefined) ?? [];
+  useEffect(() => { if (!pickCovers || !WEB) return; (document.activeElement as HTMLElement | null)?.blur(); /* the editor iframe would keep the keys */ const k = (e: KeyboardEvent) => e.key === "Escape" && setPickCovers(false); document.addEventListener("keydown", k); return () => document.removeEventListener("keydown", k); }, [pickCovers]);
+  const sheet = ( // a panel under "Edit cover" (full width on phones); outside click, Esc and Done close it
+    <View role="dialog" aria-label={tw("Cover")} style={[{ zIndex: 31, backgroundColor: theme.color.bg, borderRadius: theme.round.md, padding: theme.space(3), gap: theme.space(2), borderWidth: 1, borderColor: theme.color.border }, { position: "absolute", top: "100%", marginTop: 4, ...(narrow ? { left: 0, right: 0 } : { right: theme.space(2), width: 360 }) }] as object}>
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: theme.space(2) }}>
+                  {covers.covers.map((k) => <Pressable key={k.id} role="menuitem" aria-label={tw(k.label)} aria-checked={row.color === k.css} onPress={() => put("color", k.css)} style={[{ width: 76, height: 48, borderRadius: theme.round.sm, borderWidth: row.color === k.css ? 2 : 0, borderColor: c.text }, coverStyle(k.css)]} />)}
+                </View>
+                <View style={{ flexDirection: "row", gap: theme.space(2) }}>
+                  {COLORS.map((k) => <Pressable key={k} role="menuitem" aria-label={k} onPress={() => put("color", k)} style={{ width: 28, height: 28, borderRadius: theme.round.lg, backgroundColor: k, borderWidth: row.color === k ? 2 : 0, borderColor: c.text }} />)}
+                </View>
+                <View style={{ flexDirection: "row", gap: theme.space(3) }}>
+                  {WEB ? <Small label={tw("Upload")} on={() => pickCover((css) => put("color", css))} /> : null}
+                  <Small label={tw("Remove cover")} on={() => { put("color", ""); setPickCovers(false); }} />
+                  <View style={{ flex: 1 }} />
+                  <Small label={tw("Done")} on={() => setPickCovers(false)} />
+                </View>
+              </View>
+  );
   const migrated = Array.isArray(row.children);
   useEffect(() => { // a note from before blocks: its text, photo and checklist become blocks, once
     if (migrated) return;
@@ -52,7 +80,7 @@ function Page({ node, list, at, row, def }: { node: NodeApi; list: string; at: n
     if (Array.isArray(v) && (b as { "@path"?: string })?.["@path"] === `${list}/${at}/children`) { node.write(path("updated"), new Date().toISOString().slice(0, 19)); node.write(path("body"), v.length < 3000 ? blocksToMd(v as Block[]) : row.body ?? ""); }
   } };
   const pages = (node.resolve({ "@path": list }) as Row[] | undefined ?? []).map((r) => ({ id: r.id, title: r.title ?? "" }));
-  const dbOnly = Array.isArray(row.children) && row.children.length === 1 && row.children[0].type === "child_database", wide = dbOnly ? undefined : 860, see = hover || adding || !WEB, shown = PROPS.filter((p) => filled(row, p.key) || open === p.key), hidden = PROPS.filter((p) => !shown.includes(p));
+  const dbOnly = Array.isArray(row.children) && row.children.length === 1 && row.children[0].type === "child_database", wide = dbOnly ? undefined : 860, see = hover || adding || pickCovers || !WEB, Shell: React.ElementType = dbOnly ? View : ScrollView, shown = PROPS.filter((p) => filled(row, p.key) || open === p.key), hidden = PROPS.filter((p) => !shown.includes(p));
   const openPage = def.onOpenPage ? (id: string) => { const i = (node.resolve({ "@path": list }) as Row[]).findIndex((r) => r.id === id); if (i >= 0) node.dispatch(def.onOpenPage, { path: { "@path": list }, index: i }); } : undefined;
   const title = useRef<React.ComponentRef<typeof TextInput>>(null), foci = useRef<(((at: "start" | "end") => void) | null)[]>([]), [tall, setTall] = useState<Record<number, number>>({});
   const kids = row.children ?? [], segs: { n: number; from: number; to: number; db?: number }[] = [];
@@ -60,15 +88,20 @@ function Page({ node, list, at, row, def }: { node: NodeApi; list: string; at: n
   const dbView = (i: number) => createElement(DatabasePage, { def: { id: `db-${i}`, component: "DatabasePage", database: { path: `${list}/${at}/children/${i}/child_database/database` }, views: { "@path": `${list}/${at}/children/${i}/child_database/views` }, inline: true } as never, node });
   return (
     <View style={{ flex: 1, backgroundColor: c.bg, overflow: "hidden" }} aria-label={tw("Page")} {...(WEB ? ({ onMouseEnter: () => setHover(true), onMouseLeave: () => setHover(false) } as object) : {})}>
-      {row.color ? <View style={{ height: 56, backgroundColor: row.color }} aria-hidden /> : null}
-      <View style={{ width: "100%", maxWidth: wide, alignSelf: "center", flex: 1 }}>
-      <View style={{ paddingHorizontal: theme.space(6), paddingTop: theme.space(6), gap: theme.space(1) }}>
+      <Shell {...(dbOnly ? { style: { flex: 1 } } : { style: { flex: 1 }, contentContainerStyle: { flexGrow: 1 }, keyboardShouldPersistTaps: "handled" })}>
+      {row.color ? (
+        <View style={[{ height: narrow ? 120 : 200, width: "100%", justifyContent: "flex-end", alignItems: "flex-end", padding: theme.space(2), zIndex: 5 }, coverStyle(row.color)]} aria-label={tw("Cover")}>
+          <Pressable role="button" aria-label={tw("Edit cover")} aria-expanded={pickCovers} onPress={() => setPickCovers(!pickCovers)} style={{ minHeight: 28, paddingHorizontal: theme.space(2), justifyContent: "center", borderRadius: theme.round.sm, backgroundColor: theme.color.surface, opacity: see || narrow ? 1 : 0 }}><Text style={{ color: c.text, fontSize: theme.size.sm }}>{tw("Edit cover")}</Text></Pressable>
+          {pickCovers ? <><Pressable aria-label={tw("Close")} onPress={() => setPickCovers(false)} style={{ position: "absolute", top: -3000, left: -3000, right: -3000, bottom: -3000, zIndex: 30 }} />{sheet}</> : null}
+        </View>) : null}
+      {row.icon ? <View pointerEvents="box-none" style={{ width: "100%", maxWidth: wide, alignSelf: "center", zIndex: pickCovers && narrow ? 0 : 6, marginTop: row.color ? -38 : theme.space(6) }}><Pressable role="button" aria-label={tw("Icon")} onPress={() => setShowIcons(!showIcons)} style={{ alignSelf: "flex-start", marginLeft: EDGE }}><Text style={{ fontSize: theme.space(16), lineHeight: theme.space(19), textAlign: "left" }}>{row.icon}</Text></Pressable></View> : null}
+      <View style={{ width: "100%", maxWidth: wide, alignSelf: "center", flex: dbOnly ? 1 : undefined }}>
+      <View style={{ paddingHorizontal: EDGE, paddingTop: row.icon ? 0 : theme.space(6), gap: theme.space(1) }}>
         <View style={{ flexDirection: "row", gap: theme.space(1), minHeight: 28, opacity: see || !row.title ? 1 : 0 }}>
           {!row.icon ? <Small label={tw("Add icon")} on={() => setShowIcons(!showIcons)} /> : null}
-          {!row.color ? <Small label={tw("Add cover")} on={() => put("color", COLORS[0])} /> : null}
+          {!row.color ? <Small label={tw("Add cover")} on={() => { put("color", covers.covers[0].css); setPickCovers(true); }} /> : null}
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", gap: theme.space(2) }}>
-          {row.icon ? <Pressable role="button" aria-label={tw("Icon")} onPress={() => setShowIcons(!showIcons)}><Text style={{ fontSize: theme.size.xl }}>{row.icon}</Text></Pressable> : null}
           <TextInput ref={title} aria-label={tw("Title")} value={row.title ?? ""} placeholder={tw("Untitled")} placeholderTextColor={c.muted} onChangeText={(t) => { put("title", t); put("updated", new Date().toISOString().slice(0, 19)); }}
             style={{ flex: 1, color: c.text, fontFamily: theme.paperFont, fontSize: theme.font.h1, fontWeight: "700", paddingVertical: theme.space(1), ...(WEB ? { outlineStyle: "none" } : {}) } as object} />
         </View>
@@ -85,7 +118,6 @@ function Page({ node, list, at, row, def }: { node: NodeApi; list: string; at: n
               <TextInput aria-label={tw("Add tag")} value={tag} onChangeText={setTag} placeholder={tw("Add tag")} placeholderTextColor={c.muted} onSubmitEditing={() => { const t = tag.trim(); if (t && !(row.tags ?? []).includes(t)) { put("tags", [...(row.tags ?? []), t]); const set = (node.resolve({ "@path": "/tagset" }) as { name?: string }[] | undefined) ?? []; if (!set.some((x) => x.name === t)) node.write({ "@path": "/tagset" }, [...set, { id: newId(), name: t, key: t }]); } setTag(""); }} style={{ color: c.text, minWidth: 80, ...(WEB ? { outlineStyle: "none" } : {}) } as object} />
             </> : null}
             {p.key === "folder" ? <TextInput aria-label={tw("Folder")} value={row.folder ?? ""} onChangeText={(t) => put("folder", t)} placeholder={tw("Folder")} placeholderTextColor={c.muted} style={{ flex: 1, color: c.text, ...(WEB ? { outlineStyle: "none" } : {}) } as object} /> : null}
-            {p.key === "color" ? <>{COLORS.map((k) => <Pressable key={k} role="radio" aria-checked={row.color === k} aria-label={k} onPress={() => put("color", k)} style={{ width: 22, height: 22, borderRadius: theme.round.lg, backgroundColor: k, borderWidth: row.color === k ? 2 : 0, borderColor: c.text }} />)}<Small label={tw("Remove")} on={() => { put("color", ""); setOpen(null); }} /></> : null}
             {p.key === "pinned" ? <Pressable role="checkbox" aria-checked={!!row.pinned} aria-label={tw("Favourite")} onPress={() => put("pinned", !row.pinned)} style={{ minHeight: 28, justifyContent: "center" }}><Text style={{ color: c.text }}>{row.pinned ? "★" : "☆"}</Text></Pressable> : null}
           </View>))}
         {hidden.length ? (
@@ -95,16 +127,17 @@ function Page({ node, list, at, row, def }: { node: NodeApi; list: string; at: n
           </View>) : null}
       </View>
       {migrated && !dbOnly ? ( // the page is chunks of text (each its own editor) with a database view between them where the blocks hold one
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingHorizontal: theme.space(3) }} keyboardShouldPersistTaps="handled">
+        <View style={{ paddingHorizontal: narrow ? 0 : theme.space(3) }}>
           {segs.map((g, k) => g.db === undefined ? (
-            <View key={`t${g.n}`} style={{ minHeight: segs.length === 1 ? 360 : 80, flex: segs.length === 1 ? 1 : undefined, height: segs.length === 1 ? undefined : Math.max(80, tall[g.n] ?? 0) }}>
+            <View key={`t${g.n}`} style={{ height: Math.max(segs.length === 1 ? 160 : 80, tall[g.n] ?? 0) }}>
               <BlockEditor key={`${row.id}:${g.n}`} value={kids.slice(g.from, g.to)} onChange={(b) => spy.write(path("children"), [...kids.slice(0, g.from), ...b, ...kids.slice(g.to)])} pages={pages} readOnly={false} label={tw("Page content")} onOpen={openPage}
                 onEdge={(dir) => foci.current[g.n + (dir === "next" ? 1 : -1)]?.(dir === "next" ? "start" : "end")} onHeight={(h) => setTall((t) => (t[g.n] === h ? t : { ...t, [g.n]: h }))} focus={{ get current() { return foci.current[g.n] ?? null; }, set current(f) { foci.current[g.n] = f; } }} />
             </View>) : (
             <View key={kids[g.db].id} style={{ height: 420 }}>{dbView(g.db)}</View>))}
-        </ScrollView>) : null}
+        </View>) : null}
       {dbOnly ? <View style={{ flex: 1 }}>{dbView(0)}</View> : null}
       </View>
+      </Shell>
     </View>
   );
 }

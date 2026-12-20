@@ -1,0 +1,254 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "woodworking-builds",
+  "name": "Woodworking Builds",
+  "icon": "tree-outline",
+  "color": "#8b5e34",
+  "category": "Hobbies",
+  "desc": "Wood projects with stage and cost.",
+  "item": "build",
+  "items": "builds",
+  "fields": [
+   {
+    "key": "build",
+    "label": "Build",
+    "type": "text"
+   },
+   {
+    "key": "stage",
+    "label": "Stage",
+    "type": "text"
+   },
+   {
+    "key": "cost",
+    "label": "Cost",
+    "type": "number",
+    "unit": "$"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "build": "Bookshelf",
+    "stage": "Assembly",
+    "cost": 85
+   },
+   {
+    "id": "s2",
+    "build": "Cutting board",
+    "stage": "Done",
+    "cost": 30
+   },
+   {
+    "id": "s3",
+    "build": "Workbench",
+    "stage": "Cutting",
+    "cost": 220
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/builds"
+     },
+     "by": "stage",
+     "field": "cost"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "build",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/builds"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "stage": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/build"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Build is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/builds",
+         "top": true,
+         "item": {
+          "build": {
+           "@path": "/draft/build"
+          },
+          "stage": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/stage"
+            }
+           }
+          },
+          "cost": {
+           "@path": "/draft/cost"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/builds",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "build": {
+           "@path": "/draft/build"
+          },
+          "stage": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/stage"
+            }
+           }
+          },
+          "cost": {
+           "@path": "/draft/cost"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Build saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🪵 Woodworking Builds\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "build"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "1b09e22678f02dc2"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "build": "",
+    "stage": [
+     "Design"
+    ],
+    "cost": 0
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "build"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

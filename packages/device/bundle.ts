@@ -1,6 +1,6 @@
 // What a fork ships with (brand.json "bundle", docs/guide/fork.md): applied once, at first run, then it's the user's to change.
 import { BRAND } from "../../src/brand";
-import { STARTERS } from "./starters";
+import { STARTER_IDS } from "./startersLoad";
 import slim from "../../packages/profiles/slim.json";
 
 const b = BRAND.bundle ?? {};
@@ -17,4 +17,4 @@ export const hiddenRoute = (path: string) => !/^\/(settings|docs)?(\/|$)/.test(p
 export const defaultRelay = () => b.relay ?? "";
 
 /** The starter apps a first run installs: the brand's list, else Utopia's own. */
-export const starterIds = () => b.starters ?? STARTERS.map((p) => p.utopia.id);
+export const starterIds = () => b.starters ?? STARTER_IDS;

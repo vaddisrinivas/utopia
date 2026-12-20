@@ -1,0 +1,41 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Family device behaviour (FAM1, ADR 0089)",
+ "description": "Defaults per device class and the few overrides a family declares. A family with no entry works everywhere on the defaults; a pair is `unsupported` only with a reason.",
+ "type": "object",
+ "required": ["classes", "families"],
+ "additionalProperties": false,
+ "properties": {
+  "$schema": { "type": "string" },
+  "classes": {
+   "type": "object",
+   "propertyNames": { "enum": ["phone", "tablet", "desktop", "watch", "tv", "car"] },
+   "minProperties": 6,
+   "additionalProperties": {
+    "type": "object", "required": ["how", "input", "minTarget", "layout"], "additionalProperties": false,
+    "properties": {
+     "how": { "enum": ["supported", "derive"] },
+     "needs": { "type": "array", "items": { "type": "string" }, "description": "parts of the family template the derived surface is cut from" },
+     "input": { "type": "array", "items": { "enum": ["touch", "keyboard", "pointer", "crown", "remote", "voice"] } },
+     "minTarget": { "type": "number", "minimum": 24 },
+     "layout": { "type": "string" },
+     "maxItems": { "type": "integer", "minimum": 1 },
+     "widgetKinds": { "type": "array", "items": { "type": "string" } },
+     "surface": { "enum": ["glance", "screen"] }
+    }
+   }
+  },
+  "families": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object", "propertyNames": { "enum": ["phone", "tablet", "desktop", "watch", "tv", "car"] },
+    "additionalProperties": {
+     "oneOf": [
+      { "type": "object", "required": ["how", "reason"], "additionalProperties": false, "properties": { "how": { "const": "unsupported" }, "reason": { "type": "string", "minLength": 8 } } },
+      { "type": "object", "required": ["how", "surface"], "additionalProperties": false, "properties": { "how": { "const": "override" }, "surface": { "enum": ["glance", "screen", "controller"] }, "note": { "type": "string" }, "maxItems": { "type": "integer", "minimum": 1 } } }
+     ]
+    }
+   }
+  }
+ }
+}

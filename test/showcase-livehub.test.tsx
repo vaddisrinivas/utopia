@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// SC7 acceptance (ADR 0073, 0077): Live Hub is a showcase app in six files. What a person can do when it is done:
+// SC7 acceptance (ADR 0073, 0077): Live Hub is a showcase app in five files (APPFIX1 folded the simple file into live-hub). What a person can do when it is done:
 // every file is a valid app; every button on every screen works; chat (reply, reactions, voice note), a call, the watch party and the car's read-aloud and voice reply run on the app's own lists;
 // the lists that carry the chat are shared; the demo tracks play over the real screens.
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
@@ -16,7 +16,7 @@ import { compile } from "../scripts/lib/catalog";
 import { fakeDevice } from "./fakeDevice";
 
 afterEach(() => { cleanup(); localStorage.clear(); });
-const IDS = ["live-hub", ...["simple", "pro", "ai", "glance", "shared"].map((f) => `live-hub-${f}`)];
+const IDS = ["live-hub", ...["pro", "ai", "shared"].map((f) => `live-hub-${f}`)];
 const file = (id: string) => JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8"));
 const demo = (id: string) => JSON.parse(readFileSync(`apps/demos/${id}.demo.json`, "utf8")) as DemoTrack;
 const pkg = (id: string) => parsePackage(file(id));
@@ -48,7 +48,7 @@ async function walk(id: string) {
   return pressed;
 }
 
-describe("six files", () => {
+describe("five files", () => {
   it("each is a valid app, with nothing the linter calls unknown", () => {
     for (const id of IDS) {
       expect(check(file(id)), id).toEqual([]);
@@ -80,6 +80,26 @@ describe("chat", () => {
     await t.call("voice_toggle"); // starts: the device answers with the file only on the second call
     await t.call("voice_toggle");
     expect(t.data().messages.at(-1)).toMatchObject({ kind: "voice", media: "file:///docs/note.m4a" });
+  });
+  it("unsend leaves a tombstone: the text and media go, the row stays", async () => {
+    const t = make("live-hub");
+    t.rt.write("/ui/draft", "Oops wrong room");
+    await t.call("send");
+    const id = t.data().messages.find((m) => m.text === "Oops wrong room")!.id, n = t.data().messages.length;
+    await t.call("unsend", { id });
+    expect(t.data().messages.length).toBe(n);
+    expect(t.data().messages.find((m) => m.id === id)).toMatchObject({ kind: "deleted", text: "Message unsent", media: "" });
+    expect(t.rt.failures).toEqual([]);
+  });
+  it("edit replaces the text of a sent message with the draft", async () => {
+    const t = make("live-hub");
+    t.rt.write("/ui/draft", "Tpyo");
+    await t.call("send");
+    const id = t.data().messages.find((m) => m.text === "Tpyo")!.id;
+    t.rt.write("/ui/draft", "Typo");
+    await t.call("edit_msg", { id });
+    expect(t.data().messages.find((m) => m.id === id)!.text).toBe("Typo");
+    expect(t.data().ui.draft).toBe("");
   });
   it("attaching a file posts it as media", async () => {
     const t = make("live-hub");

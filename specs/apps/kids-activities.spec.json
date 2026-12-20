@@ -1,0 +1,286 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "kids-activities",
+  "name": "Kids Activities",
+  "icon": "soccer",
+  "color": "#22c55e",
+  "category": "Family",
+  "desc": "Weekly clubs, lessons and matches in one list.",
+  "item": "activity",
+  "items": "activities",
+  "fields": [
+   {
+    "key": "name",
+    "label": "Name",
+    "type": "text"
+   },
+   {
+    "key": "kid",
+    "label": "Kid",
+    "type": "text"
+   },
+   {
+    "key": "day",
+    "label": "Day",
+    "type": "text"
+   },
+   {
+    "key": "paid",
+    "label": "Paid",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "name": "Football",
+    "kid": "Sam",
+    "day": "Sat",
+    "paid": true
+   },
+   {
+    "id": "s2",
+    "name": "Swimming",
+    "kid": "Ava",
+    "day": "Tue",
+    "paid": false
+   },
+   {
+    "id": "s3",
+    "name": "Piano",
+    "kid": "Ava",
+    "day": "Thu",
+    "paid": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/activities"
+     },
+     "field": "kid"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "name",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/activities"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "kid": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Activity is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/activities",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "kid": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/kid"
+            }
+           }
+          },
+          "day": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/day"
+            }
+           }
+          },
+          "paid": {
+           "@path": "/draft/paid"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/activities",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "kid": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/kid"
+            }
+           }
+          },
+          "day": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/day"
+            }
+           }
+          },
+          "paid": {
+           "@path": "/draft/paid"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Activity saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "⚽ Kids Activities\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "activities": {
+     "text": "name"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "628233fd8d2dcb4f"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "name": "",
+    "kid": [
+     "Sam"
+    ],
+    "day": [
+     "Mon"
+    ],
+    "paid": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "name"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

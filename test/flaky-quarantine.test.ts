@@ -1,8 +1,7 @@
 // The flaky-test quarantine (test/quarantine.json, test/setup/quarantine.ts) stays small, explained and temporary.
-import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { quarantineFor } from "./setup/quarantineRule";
 
 const { files } = JSON.parse(readFileSync("test/quarantine.json", "utf8")) as { files: { file: string; reason: string; since: string; until: string; retry: number }[] };
 
@@ -17,15 +16,14 @@ describe("quarantine", () => {
     expect(Date.parse(f.until) - Date.parse(f.since), "at most 90 days").toBeLessThanOrEqual(90 * 864e5);
     expect(Date.now(), `the quarantine of ${f.file} expired on ${f.until}: fix the flake, or renew it with a new reason`).toBeLessThan(Date.parse(f.until));
   });
-  it("a listed file is retried and an unlisted one is not (a flaky probe, run on its own)", () => {
-    const run = (list: object[]) => {
-      const dir = mkdtempSync(`${tmpdir()}/quarantine-`), file = `${dir}/q.json`;
-      writeFileSync(file, JSON.stringify({ files: list }));
-      return spawnSync("npx", ["vitest", "run", "test/quarantine-probe.test.ts"], { env: { ...process.env, PROBE: "1", UTOPIA_QUARANTINE: file }, encoding: "utf8" }).status;
-    };
-    const soon = new Date(Date.now() + 864e5).toISOString().slice(0, 10), past = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
-    expect(run([{ file: "test/quarantine-probe.test.ts", retry: 1, until: soon }])).toBe(0);
-    expect(run([])).not.toBe(0);
-    expect(run([{ file: "test/quarantine-probe.test.ts", retry: 1, until: past }]), "an expired entry is not retried, and fails loudly").not.toBe(0);
-  }, 180_000);
+  it("a listed file is retried and an unlisted one is not; an expired entry is not honoured", () => {
+    const day = 864e5, now = Date.parse("2026-12-19"), at = (d: number) => new Date(now + d * day).toISOString().slice(0, 10);
+    const e = { file: "test/x.test.ts", retry: 1, until: at(1) };
+    expect(quarantineFor([e], "/repo/test/x.test.ts", now)).toEqual({ entry: e });
+    expect(quarantineFor([], "/repo/test/x.test.ts", now)).toBeNull();
+    expect(quarantineFor([e], "/repo/test/y.test.ts", now)).toBeNull();
+    const old = { ...e, until: at(-1) };
+    expect(quarantineFor([old], "/repo/test/x.test.ts", now)).toEqual({ expired: old });
+    expect(quarantineFor([{ ...e, until: undefined }], "/repo/test/x.test.ts", now)).toEqual({ entry: { ...e, until: undefined } });
+  });
 });

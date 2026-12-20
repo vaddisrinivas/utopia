@@ -31,3 +31,7 @@ One model replaces five, so access is explainable in one screen and one test. It
 - Built after v2.6.0, as packages + JSON system apps (the core stays frozen, [ADR 0059](0059-core-freeze.md)); a migration script moves today's device ring, shares, guest passes, rooms and runners into Personal or the workspace they belong to, with no data loss.
 - The contracts gain a workspace and grant schema; sync gains a membership log per workspace.
 - Settings is regrouped once more, under the 3-level rule.
+
+## Settings screen (R97)
+- Create runs on Enter or Create only; names are unique (a taken name gets " 2"); the owner and only person of a workspace can Delete it (confirm; its apps go back to Personal, data is never moved or deleted); others Leave. Personal cannot be renamed or deleted. Stored workspace records are unchanged.
+- The shared toast clears the home indicator via the native safe-area inset (web: none; `isWeb()`).

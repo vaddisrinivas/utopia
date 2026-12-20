@@ -1,0 +1,71 @@
+{
+ "version": 1,
+ "title": "Care Circle tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Care Circle: one list for the person you look after."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "caption",
+   "text": "Check-ins, medication doses and the visit rota sit together."
+  },
+  {
+   "do": "set",
+   "path": "/care items",
+   "value": [
+    {
+     "id": "s1",
+     "person": "Grandma",
+     "task": "Morning call",
+     "type": "Check-in",
+     "who": "Asha",
+     "due": "2026-12-18",
+     "done": false,
+     "notes": ""
+    },
+    {
+     "id": "s2",
+     "person": "Grandma",
+     "task": "Blood pressure tablet",
+     "type": "Medication",
+     "who": "Grandma",
+     "due": "2026-12-18",
+     "done": true,
+     "notes": "With breakfast"
+    },
+    {
+     "id": "s3",
+     "person": "Grandma",
+     "task": "Weekend visit and shopping",
+     "type": "Rota",
+     "who": "Ravi",
+     "due": "2026-12-20",
+     "done": false,
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "caption",
+   "text": "The person cared for sees their own list first and can ask for a change without the circle."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

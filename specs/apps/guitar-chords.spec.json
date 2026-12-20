@@ -1,0 +1,159 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "guitar-chords",
+  "name": "Guitar Chords",
+  "icon": "guitar-electric",
+  "color": "#bc6c25",
+  "category": "Hobbies",
+  "desc": "Chords and songs to master.",
+  "item": "chord",
+  "items": "chords",
+  "fields": [
+   {
+    "key": "chord",
+    "label": "Chord",
+    "type": "text"
+   },
+   {
+    "key": "song",
+    "label": "Song",
+    "type": "text"
+   },
+   {
+    "key": "clean",
+    "label": "Clean",
+    "type": "number"
+   },
+   {
+    "key": "smooth",
+    "label": "Smooth",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "chord": "F barre",
+    "song": "Hotel California",
+    "clean": 2,
+    "smooth": false
+   },
+   {
+    "id": "s2",
+    "chord": "Em7",
+    "song": "Wonderwall",
+    "clean": 4,
+    "smooth": true
+   },
+   {
+    "id": "s3",
+    "chord": "Bm",
+    "song": "Hallelujah",
+    "clean": 3,
+    "smooth": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "chord",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/chords"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🎸 Guitar Chords\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "chord"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "chords": {
+     "text": "chord"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "366fb1c837902403"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "chord": "",
+    "song": "",
+    "clean": 1,
+    "smooth": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "chord"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

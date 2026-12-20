@@ -1,0 +1,390 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "squadsheet-lineup",
+  "name": "Match Lineup",
+  "icon": "clipboard",
+  "color": "#c24b3a",
+  "category": "Fitness",
+  "desc": "Pick a starting lineup for each match.",
+  "item": "slot",
+  "items": "slots",
+  "fields": [
+   {
+    "key": "pos",
+    "label": "Pos",
+    "type": "text"
+   },
+   {
+    "key": "player",
+    "label": "Player",
+    "type": "text"
+   },
+   {
+    "key": "role",
+    "label": "Role",
+    "type": "text"
+   },
+   {
+    "key": "match",
+    "label": "Match",
+    "type": "date"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "pos": "GK",
+    "player": "Dev Rao",
+    "role": "Starter",
+    "match": "2026-12-12"
+   },
+   {
+    "id": "s2",
+    "pos": "ST",
+    "player": "Sam Cole",
+    "role": "Starter",
+    "match": "2026-12-12"
+   },
+   {
+    "id": "s3",
+    "pos": "CM",
+    "player": "Jo Park",
+    "role": "Sub",
+    "match": "2026-12-12"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/slots"
+     },
+     "field": "role"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "match",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/slots"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "role": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "📋 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/pos"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Position is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/slots",
+         "top": true,
+         "item": {
+          "pos": {
+           "@path": "/draft/pos"
+          },
+          "player": {
+           "@path": "/draft/player"
+          },
+          "role": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/role"
+            }
+           }
+          },
+          "match": {
+           "@path": "/draft/match"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/slots",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "pos": {
+           "@path": "/draft/pos"
+          },
+          "player": {
+           "@path": "/draft/player"
+          },
+          "role": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/role"
+            }
+           }
+          },
+          "match": {
+           "@path": "/draft/match"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/match"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "📋 ${/draft/pos}"
+           }
+          },
+          "body": "Match Lineup reminder",
+          "at": {
+           "@path": "/draft/match"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Slot saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "📋 Match Lineup\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "pos"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/match",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/pos"
+        },
+        "at": {
+         "@path": "/draft/match"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "slots": {
+     "text": "pos",
+     "date": "match"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "c5aebd83143cc06f"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "pos": "",
+    "player": "",
+    "role": [
+     "Starter"
+    ],
+    "match": "",
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "match"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

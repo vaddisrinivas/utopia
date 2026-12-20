@@ -1,6 +1,8 @@
 // No-key AI on the web: WebLLM runs a small model in the browser on WebGPU. The engine is behind an interface so tests use a fake;
 // the real one is loaded on first use from "@mlc-ai/web-llm" (not a dependency yet: until it is added, loading says so plainly).
 export const WEBLLM_MODEL = "Llama-3.2-1B-Instruct-q4f16_1-MLC";
+/** Approximate one-time download of that model (estimate from the MLC model card, not measured here). */
+export const WEBLLM_SIZE_MB = 880;
 type M = { role: string; content: string };
 export interface WebLLMEngine { chat: { completions: { create(o: { messages: M[]; response_format?: object }): Promise<{ choices: { message: { content: string | null } }[] }> } } }
 export type WebLLMLoader = (model: string, progress?: (fraction: number, text: string) => void) => Promise<WebLLMEngine>;

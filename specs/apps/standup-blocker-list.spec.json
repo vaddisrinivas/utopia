@@ -1,0 +1,364 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "standup-blocker-list",
+  "name": "Blocker List",
+  "icon": "wall",
+  "color": "#ef4444",
+  "category": "Work",
+  "desc": "Track blockers until resolved.",
+  "item": "blocker",
+  "items": "blockers",
+  "fields": [
+   {
+    "key": "blocker",
+    "label": "Blocker",
+    "type": "text"
+   },
+   {
+    "key": "owner",
+    "label": "Owner",
+    "type": "text"
+   },
+   {
+    "key": "since",
+    "label": "Since",
+    "type": "date"
+   },
+   {
+    "key": "resolved",
+    "label": "Resolved",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "blocker": "Staging down",
+    "owner": "Raj",
+    "since": "2026-12-05",
+    "resolved": false
+   },
+   {
+    "id": "s2",
+    "blocker": "Waiting design",
+    "owner": "Mei",
+    "since": "2026-12-06",
+    "resolved": false
+   },
+   {
+    "id": "s3",
+    "blocker": "Key access",
+    "owner": "Ana",
+    "since": "2026-12-02",
+    "resolved": true
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "since",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/blockers"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🧱 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/blocker"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Blocker is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/blockers",
+         "top": true,
+         "item": {
+          "blocker": {
+           "@path": "/draft/blocker"
+          },
+          "owner": {
+           "@path": "/draft/owner"
+          },
+          "since": {
+           "@path": "/draft/since"
+          },
+          "resolved": {
+           "@path": "/draft/resolved"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/blockers",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "blocker": {
+           "@path": "/draft/blocker"
+          },
+          "owner": {
+           "@path": "/draft/owner"
+          },
+          "since": {
+           "@path": "/draft/since"
+          },
+          "resolved": {
+           "@path": "/draft/resolved"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/since"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🧱 ${/draft/blocker}"
+           }
+          },
+          "body": "Blocker List reminder",
+          "at": {
+           "@path": "/draft/since"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Blocker saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🧱 Blocker List\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "blocker"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/since",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/blocker"
+        },
+        "at": {
+         "@path": "/draft/since"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "blockers": {
+     "text": "blocker",
+     "date": "since"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "4ceb02cfd59a95b3"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "blocker": "",
+    "owner": "",
+    "since": "",
+    "resolved": false,
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "since"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

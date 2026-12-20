@@ -10,23 +10,24 @@ import { optionValue, setOption, choices } from "../../../packages/runtime/appse
 import { allowApp, appPrivacy, appsFor, connCalls, forgetCalls, myRelay } from "../../../packages/runtime/connectors";
 import { csvLists, csvName, exportCsv } from "../../../packages/blocks/csv";
 import { library } from "../../../packages/device/device";
+import { acceptAssistant, assistantAccepted, ownLayer, setOwnLayer } from "../../../packages/ai/layers";
 import { failuresOf, unhealthy } from "../../../packages/device/log";
 import { callable, linksOn, setLinks } from "../../../packages/runtime/runlink";
 import { links, nameOf, perms, switchable, usedThisWeek } from "../../../packages/runtime/perms";
 import { optionsOf, schedules } from "../../../packages/runtime/package";
-import app from "../../../apps/system/appsettings.utopia.json";
 import { asked, publisher } from "../Consent";
 import { ops, provide, system } from "../capabilities";
 import { lang, t } from "../strings";
 import { forget, localize, nm, translateApp, translations, w } from "../strings/localize";
 import { tell } from "../undo";
-import { one, tile } from "./kit";
+import { one, tile, lazyApp } from "./kit";
 import { STATE } from "./sync";
 import "./collection";
 import "./ways";
 import { enabled, setEnabled, type Signal } from "../../../packages/obs";
 import "./people";
 import "./shared";
+const app = lazyApp("appsettings");
 
 const OBS = { logs: "Keep logs for this app", crashes: "Keep crash reports for this app", traces: "Keep timings for this app" };
 const time = (at: number) => new Date(at).toLocaleString();
@@ -53,11 +54,13 @@ provide("appsettings", "The route's app (`?id`) as one settings page: its own op
         ...one(ask.length, sw("grant", "", granted ? w("Allowed to use everything it asks for") : w("Not allowed yet"), granted, ask.map((l) => `• ${l}`).join("\n") + (granted ? "" : `\n${w("It asks when you open it.")}`))),
         ...switchable(u.permissions ?? []).map((p) => sw("perm", p, w("{name} can use {p2}", { name, p2: nameOf(p) }), !perms.isDenied(id, p), week[p] ? w("Used {n} times this week", { n: week[p] }) : "")),
         ...(u.uses ?? []).map((x) => { const [src, key] = x.split("/"); return sw("read", x, w("Reads {app} › {key}", { app: nm(library.get(src), src), key }), !links.isOff(id, x), w("another app's data")); }),
+        ...one(u.assistant ? 1 : 0, sw("notes", "", w("{name} can add its own AI notes and skills", { name }), assistantAccepted(id), w("Fenced as data; it cannot change permissions or skip a tap"))),
         sw("flows", "", w("Workflows can use {name}", { name }), library.flows(id), w("Rules in Workflows may read its new items and add items to it")),
         ...one(callable([pkg]).length, sw("links", "", w("Links can run {name}'s actions", { name }), linksOn(id), w("A link may run its actions without opening it"))),
         ...(["logs", "crashes", "traces"] as const).map((k) => sw("obs", k, w(OBS[k]), enabled(id).includes(k), w("Kept on this device only; one tap shares a stripped report"))),
         ...accounts.map((key) => sw("acct", key, w("{name} can use {key}", { name, key }), appsFor(key).includes(id), w("An outside account it called this week"))),
       ],
+      assistant: [{ prompt: ownLayer(id).prompt ?? "", skills: (ownLayer(id).skills ?? []).map((k) => ({ text: `${k.name}: ${k.description}`, name: k.name })) }],
       readers: readers.map((a) => ({ to: `/app/${a.utopia.id}/settings`, title: w("{name} may read this app's data", { name: nm(a) }), sub: w("Change it in {name}'s settings", { name: nm(a) }) })),
       calls: calls.map((x) => ({ title: `${x.account} · ${x.op}`, sub: `${x.ok ? "ok" : "failed"} · ${time(x.at)}` })),
       clearCalls: one(calls.length, {}),
@@ -78,7 +81,7 @@ const idOf = (p?: Record<string, string>) => p?.id ?? "";
 ops("appsettings", {
   toggle: ["Switch one thing for the route's app: what is grant, perm, read, flows, links or acct (an outside account), `key` says which", "what:string key?:string on:boolean", (a, p) => {
     const id = idOf(p), key = String(a.key ?? ""), on = !!a.on;
-    ({ grant: () => (on ? library.grant(id) : library.revoke(id)), perm: () => perms.allow(id, key, on), read: () => links.set(id, key, on), flows: () => library.setFlows(id, on), links: () => setLinks(id, on), acct: () => allowApp(key, id, on), obs: () => setEnabled(id, key as Signal, on) } as Record<string, () => unknown>)[String(a.what)]?.();
+    ({ grant: () => (on ? library.grant(id) : library.revoke(id)), perm: () => perms.allow(id, key, on), read: () => links.set(id, key, on), flows: () => library.setFlows(id, on), notes: () => acceptAssistant(id, on), links: () => setLinks(id, on), acct: () => allowApp(key, id, on), obs: () => setEnabled(id, key as Signal, on) } as Record<string, () => unknown>)[String(a.what)]?.();
   }],
   option: ["Set one of the app's own options (a switch, a choice or a typed value)", "path:string v:any", (a, p) => {
     const id = idOf(p), mine = localize(library.get(id)!), f = optionsOf(mine).find((x) => x.path === a.path);
@@ -87,6 +90,14 @@ ops("appsettings", {
     tell();
     if (f.run) void runHeadless(id, f.run).then((r) => r.ok || toast(r.text));
   }],
+  notes: ["Save the route's app's own notes for the assistant (its utopia.assistant prompt, up to 4000 characters; empty removes it)", "prompt?:string", (a, p) => { const id = idOf(p); setOwnLayer(id, { ...ownLayer(id), prompt: String(a.prompt ?? "") }); tell(); }],
+  skillAdd: ["Add or replace one skill in the route's app's own AI notes: a kebab-case name, a one-line description and the guide text", "name:string description?:string body:string", (a, p) => {
+    const id = idOf(p), name = String(a.name ?? "").trim();
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(name)) throw new Error(w("A skill name is lower-case words joined by dashes."));
+    setOwnLayer(id, { ...ownLayer(id), skills: [...(ownLayer(id).skills ?? []).filter((k) => k.name !== name), { name, description: String(a.description ?? ""), body: String(a.body ?? "") }] });
+    tell();
+  }],
+  skillDrop: ["Remove one skill from the route's app's own AI notes by name", "name:string", (a, p) => { const id = idOf(p); setOwnLayer(id, { ...ownLayer(id), skills: (ownLayer(id).skills ?? []).filter((k) => k.name !== a.name) }); tell(); }],
   clearCalls: ["Clear the route's app's call log", "", (_a, p) => (forgetCalls(idOf(p)), tell())],
   unlock: ["Unlock the route's app, which is locked", "", async (_a, p) => { if (!(await unlock(idOf(p), library.get(idOf(p))?.name ?? ""))) throw new Error(w("It didn't open: try again.")); }],
   translate: ["Translate the route's app into Utopia's language with your AI", "", async (_a, p) => {

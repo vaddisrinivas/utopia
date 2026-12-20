@@ -12,6 +12,7 @@ The runner is a small program for a computer that stays on, such as a Raspberry 
 On a timer, it does what a phone does in the background:
 
 - Runs app schedules that have come due.
+- Lists every pass (time, ok or the error) under `utopia:runner:runs` in its data file, newest last, 200 kept, so you can see what ran while no device was awake.
 - Checks workflow rules that watch a connector.
 - Collects webhook posts your relay has queued for you.
 - Sends a push to your phone when a rule fires.

@@ -1,0 +1,646 @@
+{
+ "name": "Seed Stash",
+ "description": "Know which seeds you own and when they expire.",
+ "utopia": {
+  "v": 1,
+  "id": "seed-stash",
+  "icon": "sprout-outline",
+  "color": "#5a9a3c",
+  "category": "Hobbies",
+  "permissions": [
+   "notify"
+  ],
+  "lists": {
+   "seeds": {
+    "name": "text",
+    "kind": "text",
+    "quantity": "number",
+    "expires": "date",
+    "notes": "longtext"
+   }
+  },
+  "computed": {
+   "/view/today": {
+    "@call": "today",
+    "args": {}
+   },
+   "/view/soonDate": {
+    "@call": "addDays",
+    "args": {
+     "date": {
+      "@call": "today",
+      "args": {}
+     },
+     "days": 60
+    }
+   },
+   "/view/sorted": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/seeds"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     },
+     "by": "expires"
+    }
+   },
+   "/view/total": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/seeds"
+     }
+    }
+   },
+   "/view/expired": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/seeds"
+     },
+     "below": {
+      "expires": {
+       "@call": "today",
+       "args": {}
+      }
+     }
+    }
+   },
+   "/view/soon": {
+    "@call": "sub",
+    "args": {
+     "a": {
+      "@call": "count",
+      "args": {
+       "list": {
+        "@path": "/seeds"
+       },
+       "below": {
+        "expires": {
+         "@path": "/view/soonDate"
+        }
+       }
+      }
+     },
+     "b": {
+      "@path": "/view/expired"
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Name the seeds first"
+      }
+     ],
+     "else": [
+      {
+       "add": "/seeds",
+       "top": true,
+       "item": {
+        "name": {
+         "@path": "/draft/name"
+        },
+        "kind": {
+         "@path": "/draft/kind"
+        },
+        "quantity": {
+         "@path": "/draft/quantity"
+        },
+        "expires": {
+         "@path": "/draft/expires"
+        },
+        "notes": {
+         "@path": "/draft/notes"
+        }
+       }
+      },
+      {
+       "if": {
+        "@path": "/draft/expires"
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": "Seeds expiring",
+          "body": {
+           "@call": "formatString",
+           "args": {
+            "value": "${/draft/name} expire today. Sow them or save them."
+           }
+          },
+          "at": {
+           "@path": "/draft/expires"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Seeds added"
+      }
+     ]
+    }
+   ],
+   "delete": [
+    {
+     "remove": "/seeds",
+     "id": {
+      "@path": "/$event/id"
+     }
+    }
+   ]
+  },
+  "widget": [
+   {
+    "label": "Packets",
+    "value": "/view/total"
+   },
+   {
+    "label": "Expiring soon",
+    "value": "/view/soon"
+   },
+   {
+    "label": "Expired",
+    "value": "/view/expired"
+   }
+  ],
+  "about": {
+   "purpose": "Keep track of which seeds you own and when they stop being good.",
+   "doneWhen": "You know what to sow before it expires.",
+   "nonGoals": [
+    "Garden planning",
+    "Shopping or selling"
+   ],
+   "assumptions": [
+    "Expiry is a date printed on the packet; soon means within 60 days."
+   ],
+   "reasons": {
+    "soon": "Sixty days gives time to sow before they expire."
+   }
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "seeds": [
+      {
+       "id": "s1",
+       "at": "2026-01-10T08:00:00.000Z",
+       "name": "Cherry tomato",
+       "kind": "Vegetable",
+       "quantity": 40,
+       "expires": "2025-12-31",
+       "notes": "Sungold"
+      },
+      {
+       "id": "s2",
+       "at": "2026-01-11T08:00:00.000Z",
+       "name": "Basil",
+       "kind": "Herb",
+       "quantity": 120,
+       "expires": "2027-03-01",
+       "notes": ""
+      },
+      {
+       "id": "s3",
+       "at": "2026-01-12T08:00:00.000Z",
+       "name": "Sunflower",
+       "kind": "Flower",
+       "quantity": 25,
+       "expires": "2028-05-15",
+       "notes": "Tall variety"
+      },
+      {
+       "id": "s4",
+       "at": "2026-01-13T08:00:00.000Z",
+       "name": "Carrot",
+       "kind": "Vegetable",
+       "quantity": 200,
+       "expires": "2026-06-30",
+       "notes": ""
+      }
+     ],
+     "draft": {
+      "name": "",
+      "kind": "",
+      "quantity": 1,
+      "expires": "",
+      "notes": ""
+     },
+     "ui": {
+      "q": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "stats",
+       "search",
+       "list",
+       "empty"
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "title",
+       "add"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Seed Stash",
+      "weight": 1
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "variant": "primary",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "go",
+        "context": {
+         "to": "add"
+        }
+       }
+      }
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+ Seeds"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "s_total",
+       "s_soon",
+       "s_exp"
+      ]
+     },
+     {
+      "id": "s_total",
+      "component": "Stat",
+      "label": "Packets",
+      "value": {
+       "@path": "/view/total"
+      }
+     },
+     {
+      "id": "s_soon",
+      "component": "Stat",
+      "label": "Expiring soon",
+      "value": {
+       "@path": "/view/soon"
+      }
+     },
+     {
+      "id": "s_exp",
+      "component": "Stat",
+      "label": "Expired",
+      "value": {
+       "@path": "/view/expired"
+      }
+     },
+     {
+      "id": "search",
+      "component": "TextField",
+      "label": "Search",
+      "placeholder": "Find seeds…",
+      "value": {
+       "@path": "/ui/q"
+      }
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/sorted"
+      },
+      "item": {
+       "view": "row"
+      },
+      "tap": false
+     },
+     {
+      "id": "row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "info",
+       "badge",
+       "del"
+      ]
+     },
+     {
+      "id": "info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "r_name",
+       "r_meta"
+      ]
+     },
+     {
+      "id": "r_name",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${name}**"
+       }
+      }
+     },
+     {
+      "id": "r_meta",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${kind} · ${quantity} seeds · expires ${expires}"
+       }
+      }
+     },
+     {
+      "id": "badge",
+      "component": "Badge",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "lt",
+         "args": {
+          "a": {
+           "@path": "expires"
+          },
+          "b": {
+           "@path": "/view/today"
+          }
+         }
+        },
+        "then": "Expired",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "lt",
+           "args": {
+            "a": {
+             "@path": "expires"
+            },
+            "b": {
+             "@path": "/view/soonDate"
+            }
+           }
+          },
+          "then": "Soon",
+          "else": "Good"
+         }
+        }
+       }
+      },
+      "tone": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "lt",
+         "args": {
+          "a": {
+           "@path": "expires"
+          },
+          "b": {
+           "@path": "/view/today"
+          }
+         }
+        },
+        "then": "bad",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "lt",
+           "args": {
+            "a": {
+             "@path": "expires"
+            },
+            "b": {
+             "@path": "/view/soonDate"
+            }
+           }
+          },
+          "then": "warn",
+          "else": "good"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "del_i",
+      "action": {
+       "event": {
+        "name": "delete",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Delete seeds"
+      }
+     },
+     {
+      "id": "del_i",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/seeds"
+          }
+         }
+        },
+        "then": "No seeds yet. Tap + Seeds to add a packet.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/sorted"
+            }
+           }
+          },
+          "then": "No matches.",
+          "else": ""
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "name",
+       "kind",
+       "qty",
+       "exp",
+       "notes",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Add seeds"
+     },
+     {
+      "id": "name",
+      "component": "TextField",
+      "label": "Name",
+      "placeholder": "e.g. Cherry tomato",
+      "value": {
+       "@path": "/draft/name"
+      }
+     },
+     {
+      "id": "kind",
+      "component": "TextField",
+      "label": "Kind",
+      "placeholder": "Vegetable, herb, flower…",
+      "value": {
+       "@path": "/draft/kind"
+      }
+     },
+     {
+      "id": "qty",
+      "component": "TextField",
+      "variant": "number",
+      "label": "Approx. seeds",
+      "value": {
+       "@path": "/draft/quantity"
+      }
+     },
+     {
+      "id": "exp",
+      "component": "DateTimeInput",
+      "label": "Expires",
+      "enableDate": true,
+      "enableTime": false,
+      "value": {
+       "@path": "/draft/expires"
+      }
+     },
+     {
+      "id": "notes",
+      "component": "TextField",
+      "variant": "longText",
+      "label": "Notes",
+      "value": {
+       "@path": "/draft/notes"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "variant": "primary",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  }
+ ]
+}

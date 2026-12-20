@@ -33,53 +33,41 @@
    "apps/food-glance.utopia.json",
    "apps/food-pro.utopia.json",
    "apps/food-shared.utopia.json",
-   "apps/food-simple.utopia.json",
    "apps/food.utopia.json"
   ],
   "party-game": [
    "apps/party-game-ai.utopia.json",
-   "apps/party-game-glance.utopia.json",
    "apps/party-game-pro.utopia.json",
    "apps/party-game-shared.utopia.json",
-   "apps/party-game-simple.utopia.json",
    "apps/party-game.utopia.json"
   ],
   "home-finder": [
    "apps/home-finder-ai.utopia.json",
-   "apps/home-finder-glance.utopia.json",
    "apps/home-finder-shared.utopia.json",
-   "apps/home-finder-simple.utopia.json",
    "apps/home-finder.utopia.json"
   ],
   "ar-sports": [
    "apps/ar-sports-ai.utopia.json",
-   "apps/ar-sports-glance.utopia.json",
    "apps/ar-sports-pro.utopia.json",
    "apps/ar-sports-shared.utopia.json",
-   "apps/ar-sports-simple.utopia.json",
    "apps/ar-sports.utopia.json"
   ],
   "media-studio": [
    "apps/media-studio-ai.utopia.json",
    "apps/media-studio-glance.utopia.json",
    "apps/media-studio-shared.utopia.json",
-   "apps/media-studio-simple.utopia.json",
    "apps/media-studio.utopia.json"
   ],
   "automations": [
    "apps/automations-ai.utopia.json",
-   "apps/automations-glance.utopia.json",
    "apps/automations-pro.utopia.json",
    "apps/automations-shared.utopia.json",
-   "apps/automations-simple.utopia.json",
    "apps/automations.utopia.json"
   ],
   "live-hub": [
    "apps/live-hub-ai.utopia.json",
-   "apps/live-hub-glance.utopia.json",
    "apps/live-hub-pro.utopia.json",
    "apps/live-hub-shared.utopia.json",
-   "apps/live-hub-simple.utopia.json",
    "apps/live-hub.utopia.json"
   ],
   "echo-game": [
@@ -88,10 +76,10 @@
  },
  "totals": {
   "features": 11,
-  "subfeatures": 182,
-  "settings": 251,
-  "items": 862,
-  "uncovered": 732
+  "subfeatures": 184,
+  "settings": 264,
+  "items": 897,
+  "uncovered": 767
  },
  "rows": [
   {
@@ -100,6 +88,27 @@
    "kind": "capability",
    "id": "accessibility",
    "about": "Rows of choices for text size, target size, contrast, e-ink and motion, the chosen one marked",
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "accessibility",
+   "leaf": "large",
+   "kind": "capability-op",
+   "id": "accessibility.large",
+   "about": "Switch on large text and large touch targets in one tap;",
+   "params": [],
    "devices": {
     "phoneIos": "native",
     "phoneAndroid": "native",
@@ -474,6 +483,29 @@
   {
    "feature": "Capabilities",
    "sub": "ai",
+   "leaf": "notes",
+   "kind": "capability-op",
+   "id": "ai.notes",
+   "about": "Save your own notes for the assistant (added after its built-in rules, up to 4000 characters)",
+   "params": [
+    "prompt"
+   ],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "missing",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "ai",
    "leaf": "save",
    "kind": "capability-op",
    "id": "ai.save",
@@ -482,6 +514,54 @@
     "key",
     "url",
     "model"
+   ],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "missing",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "ai",
+   "leaf": "skillAdd",
+   "kind": "capability-op",
+   "id": "ai.skillAdd",
+   "about": "Add one of your own skills for the assistant:",
+   "params": [
+    "name",
+    "description",
+    "body"
+   ],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "missing",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "ai",
+   "leaf": "skillDrop",
+   "kind": "capability-op",
+   "id": "ai.skillDrop",
+   "about": "Remove one of your own skills by name",
+   "params": [
+    "name"
    ],
    "devices": {
     "phoneIos": "native",
@@ -933,6 +1013,29 @@
   {
    "feature": "Capabilities",
    "sub": "appsettings",
+   "leaf": "notes",
+   "kind": "capability-op",
+   "id": "appsettings.notes",
+   "about": "Save the route's app's own notes for the assistant (its utopia.assistant prompt, up to 4000 characters;",
+   "params": [
+    "prompt"
+   ],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "appsettings",
    "leaf": "option",
    "kind": "capability-op",
    "id": "appsettings.option",
@@ -962,6 +1065,54 @@
    "id": "appsettings.original",
    "about": "Show the route's app in its original language again",
    "params": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "appsettings",
+   "leaf": "skillAdd",
+   "kind": "capability-op",
+   "id": "appsettings.skillAdd",
+   "about": "Add or replace one skill in the route's app's own AI notes:",
+   "params": [
+    "name",
+    "description",
+    "body"
+   ],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "appsettings",
+   "leaf": "skillDrop",
+   "kind": "capability-op",
+   "id": "appsettings.skillDrop",
+   "about": "Remove one skill from the route's app's own AI notes by name",
+   "params": [
+    "name"
+   ],
    "devices": {
     "phoneIos": "native",
     "phoneAndroid": "native",
@@ -2420,6 +2571,74 @@
    "kind": "capability-op",
    "id": "create.clear",
    "about": "Forget the last check (the reply was edited)",
+   "params": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "create",
+   "leaf": "confirmDone",
+   "kind": "capability-op",
+   "id": "create.confirmDone",
+   "about": "On the confirm screen:",
+   "params": [
+    "ok"
+   ],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "create",
+   "leaf": "confirmEdit",
+   "kind": "capability-op",
+   "id": "create.confirmEdit",
+   "about": "On the confirm screen:",
+   "params": [
+    "kind",
+    "arg"
+   ],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "create",
+   "leaf": "device",
+   "kind": "capability-op",
+   "id": "create.device",
+   "about": "Use this device's own AI (no key, no server);",
    "params": [],
    "devices": {
     "phoneIos": "native",
@@ -6432,6 +6651,27 @@
   {
    "feature": "Capabilities",
    "sub": "privacy",
+   "leaf": "clearMetrics",
+   "kind": "capability-op",
+   "id": "privacy.clearMetrics",
+   "about": "Delete the usage counts",
+   "params": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "privacy",
    "leaf": "copyAudit",
    "kind": "capability-op",
    "id": "privacy.copyAudit",
@@ -6457,6 +6697,27 @@
    "kind": "capability-op",
    "id": "privacy.copyEgress",
    "about": "Copy the log of calls to outside accounts as CSV",
+   "params": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "privacy",
+   "leaf": "copyMetrics",
+   "kind": "capability-op",
+   "id": "privacy.copyMetrics",
+   "about": "Copy the usage counts as a file text to send yourself;",
    "params": [],
    "devices": {
     "phoneIos": "native",
@@ -6541,6 +6802,27 @@
    "kind": "capability-op",
    "id": "privacy.forgetAll",
    "about": "Clear every app's call log",
+   "params": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "privacy",
+   "leaf": "metricsToggle",
+   "kind": "capability-op",
+   "id": "privacy.metricsToggle",
+   "about": "Turn usage counts on or off (off by default;",
    "params": [],
    "devices": {
     "phoneIos": "native",
@@ -6846,6 +7128,125 @@
   },
   {
    "feature": "Capabilities",
+   "sub": "requests",
+   "kind": "capability",
+   "id": "requests",
+   "about": "Requests people made on what you shared:",
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "missing",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "requests",
+   "leaf": "accept",
+   "kind": "capability-op",
+   "id": "requests.accept",
+   "about": "Apply a request to the record, unless it changed since (then the request stays open as a conflict)",
+   "params": [
+    "id"
+   ],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "missing",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "requests",
+   "leaf": "ask",
+   "kind": "capability-op",
+   "id": "requests.ask",
+   "about": "A recipient asks the creator to change a shared record (id app record from base change note?);",
+   "params": [
+    "id",
+    "app",
+    "record",
+    "from",
+    "base",
+    "change",
+    "note"
+   ],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "missing",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "requests",
+   "leaf": "decline",
+   "kind": "capability-op",
+   "id": "requests.decline",
+   "about": "Decline a request; it stays in the list",
+   "params": [
+    "id"
+   ],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "missing",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "requests",
+   "leaf": "review",
+   "kind": "capability-op",
+   "id": "requests.review",
+   "about": "Creator accepts or declines a request against the current record;",
+   "params": [
+    "request",
+    "current",
+    "accept"
+   ],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "missing",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Capabilities",
    "sub": "run",
    "kind": "capability",
    "id": "run",
@@ -6991,7 +7392,7 @@
    "leaf": "set",
    "kind": "capability-op",
    "id": "settings.set",
-   "about": "Change a look, accessibility or language pref (mode accent density font pack look scale contrast motion target eink lang digits);",
+   "about": "Change a look, accessibility or language pref (mode accent density font pack look scale contrast motion speed style target eink lang digits);",
    "params": [
     "what",
     "v"
@@ -8103,7 +8504,7 @@
    "leaf": "ask",
    "kind": "capability-op",
    "id": "widgetnew.ask",
-   "about": "Ask the assistant for a widget and preview what it wrote (checked before it is shown)",
+   "about": "Describe a widget in one sentence (the assistant fills a small spec, checked before it is shown), or paste a shared widget's JSON",
    "params": [
     "prompt"
    ],
@@ -8193,6 +8594,29 @@
   {
    "feature": "Capabilities",
    "sub": "widgetnew",
+   "leaf": "size",
+   "kind": "capability-op",
+   "id": "widgetnew.size",
+   "about": "Pick the size the preview shows",
+   "params": [
+    "size"
+   ],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "missing",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "widgetnew",
    "leaf": "way",
    "kind": "capability-op",
    "id": "widgetnew.way",
@@ -8219,6 +8643,29 @@
    "kind": "capability",
    "id": "workspace",
    "about": "",
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "missing",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "workspace",
+   "leaf": "ask",
+   "kind": "capability-op",
+   "id": "workspace.ask",
+   "about": "Open or close the Delete confirm for the open workspace",
+   "params": [
+    "on"
+   ],
    "devices": {
     "phoneIos": "native",
     "phoneAndroid": "native",
@@ -8265,6 +8712,29 @@
    "id": "workspace.current",
    "about": "The open workspace: id and name (Personal is id \"personal\")",
    "params": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "missing",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "workspace",
+   "leaf": "delete",
+   "kind": "capability-op",
+   "id": "workspace.delete",
+   "about": "Delete a workspace (not Personal):",
+   "params": [
+    "id"
+   ],
    "devices": {
     "phoneIos": "native",
     "phoneAndroid": "native",
@@ -9534,6 +10004,46 @@
   {
    "feature": "Components",
    "sub": "kit",
+   "leaf": "Waveform",
+   "kind": "component",
+   "id": "Waveform",
+   "about": "",
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "missing",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Components",
+   "sub": "kit",
+   "leaf": "Pad",
+   "kind": "component",
+   "id": "Pad",
+   "about": "",
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "missing",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Components",
+   "sub": "kit",
    "leaf": "Sketch",
    "kind": "component",
    "id": "Sketch",
@@ -9784,7 +10294,6 @@
     "ar-sports",
     "media-studio",
     "automations",
-    "live-hub",
     "echo-game"
    ]
   },
@@ -9810,11 +10319,8 @@
     "workspace",
     "fitness",
     "food",
-    "party-game",
-    "ar-sports",
     "media-studio",
     "automations",
-    "live-hub",
     "echo-game"
    ]
   },
@@ -10942,6 +11448,26 @@
     "automations",
     "live-hub"
    ]
+  },
+  {
+   "feature": "Native ops",
+   "sub": "core",
+   "leaf": "agent",
+   "kind": "native-op",
+   "id": "agent",
+   "about": "",
+   "devices": {
+    "phoneIos": "missing",
+    "phoneAndroid": "missing",
+    "tablet": "missing",
+    "mac": "missing",
+    "windows": "missing",
+    "web": "missing",
+    "watch": "missing",
+    "androidTv": "missing",
+    "car": "missing"
+   },
+   "usedBy": []
   },
   {
    "feature": "Native ops",
@@ -14166,6 +14692,69 @@
   {
    "feature": "Settings",
    "sub": "you / Workspaces",
+   "leaf": "ask",
+   "kind": "setting",
+   "id": "workspaces.ask",
+   "about": "",
+   "values": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "native",
+    "web": "native",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "n/a"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Settings",
+   "sub": "you / Workspaces",
+   "leaf": "keep",
+   "kind": "setting",
+   "id": "workspaces.keep",
+   "about": "",
+   "values": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "native",
+    "web": "native",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "n/a"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Settings",
+   "sub": "you / Workspaces",
+   "leaf": "delete",
+   "kind": "setting",
+   "id": "workspaces.delete",
+   "about": "",
+   "values": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "native",
+    "web": "native",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "n/a"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Settings",
+   "sub": "you / Workspaces",
    "leaf": "leave",
    "kind": "setting",
    "id": "workspaces.leave",
@@ -15977,6 +16566,69 @@
   {
    "feature": "Settings",
    "sub": "assistant / AI",
+   "leaf": "notes",
+   "kind": "setting",
+   "id": "ai.notes",
+   "about": "",
+   "values": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "native",
+    "web": "native",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "n/a"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Settings",
+   "sub": "assistant / AI",
+   "leaf": "skillAdd",
+   "kind": "setting",
+   "id": "ai.skillAdd",
+   "about": "",
+   "values": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "native",
+    "web": "native",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "n/a"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Settings",
+   "sub": "assistant / AI",
+   "leaf": "skillDrop",
+   "kind": "setting",
+   "id": "ai.skillDrop",
+   "about": "",
+   "values": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "native",
+    "web": "native",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "n/a"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Settings",
+   "sub": "assistant / AI",
    "leaf": "undo",
    "kind": "setting",
    "id": "ai.undo",
@@ -16927,6 +17579,27 @@
   {
    "feature": "Settings",
    "sub": "access / Accessibility",
+   "leaf": "large",
+   "kind": "setting",
+   "id": "accessibility.large",
+   "about": "",
+   "values": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "native",
+    "web": "native",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "n/a"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Settings",
+   "sub": "access / Accessibility",
    "leaf": "set.scale",
    "kind": "setting",
    "id": "accessibility.set.scale",
@@ -17257,9 +17930,133 @@
   {
    "feature": "Settings",
    "sub": "privacy / Privacy",
+   "leaf": "metricsToggle",
+   "kind": "setting",
+   "id": "privacy.metricsToggle",
+   "about": "",
+   "values": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "native",
+    "web": "native",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "n/a"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Settings",
+   "sub": "privacy / Privacy",
+   "leaf": "copyMetrics",
+   "kind": "setting",
+   "id": "privacy.copyMetrics",
+   "about": "",
+   "values": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "native",
+    "web": "native",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "n/a"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Settings",
+   "sub": "privacy / Privacy",
+   "leaf": "clearMetrics",
+   "kind": "setting",
+   "id": "privacy.clearMetrics",
+   "about": "",
+   "values": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "native",
+    "web": "native",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "n/a"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Settings",
+   "sub": "privacy / Privacy",
    "leaf": "more",
    "kind": "setting",
    "id": "privacy.more",
+   "about": "",
+   "values": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "native",
+    "web": "native",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "n/a"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Settings",
+   "sub": "privacy / Requests",
+   "kind": "settings-section",
+   "id": "requests",
+   "about": "Changes people you share with asked you to make",
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "native",
+    "web": "native",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "n/a"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Settings",
+   "sub": "privacy / Requests",
+   "leaf": "accept",
+   "kind": "setting",
+   "id": "requests.accept",
+   "about": "",
+   "values": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "native",
+    "web": "native",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "n/a"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Settings",
+   "sub": "privacy / Requests",
+   "leaf": "decline",
+   "kind": "setting",
+   "id": "requests.decline",
    "about": "",
    "values": [],
    "devices": {
@@ -18038,6 +18835,26 @@
    "leaf": "utopia:accent",
    "kind": "setting",
    "id": "utopia:accent",
+   "about": "saved on this device, and synced",
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": []
+  },
+  {
+   "feature": "Settings",
+   "sub": "config keys",
+   "leaf": "utopia:alias",
+   "kind": "setting",
+   "id": "utopia:alias",
    "about": "saved on this device, and synced",
    "devices": {
     "phoneIos": "native",

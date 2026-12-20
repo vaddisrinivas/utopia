@@ -151,7 +151,7 @@ describe("the long-press menu (the appframe system app, open)", () => {
 
   it("lists the app's rows; Pin keeps today's pins; Archive hides it from the home", async () => {
     await menu();
-    expect(screen.getAllByRole("button").map((b) => b.textContent).filter((l) => l && l !== "Close")).toEqual(["Share link", "Share on WhatsApp", "QR code", "Share file", "QR code with my data", "Settings", "Pin", "Archive", "Show me", "Icon", "Remove"]);
+    expect(screen.getAllByRole("button").map((b) => b.textContent).filter((l) => l && l !== "Close" && l !== "✕")).toEqual(["Share link", "Share on WhatsApp", "QR code", "Share file", "QR code with my data", "Settings", "Pin", "Archive", "Show me", "Icon", "Remove"]);
     press("Pin");
     expect(library.pinned()).toEqual(["notes"]);
     cleanup();

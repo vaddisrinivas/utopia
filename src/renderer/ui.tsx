@@ -1,15 +1,14 @@
-import { createContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useEffect, useState, type ReactNode } from "react";
 /** Whether the wide-screen sidebar is showing (set by app/_layout): screens then leave out what it already offers. */
 export const SideNav = createContext(false);
-import { useReduceMotion } from "./motion";
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
-import QRCode from "react-native-qrcode-svg";
-import { qrFrames } from "../../packages/blocks/qr";
+import { useIn, useReduceMotion } from "./motion";
+import { Animated, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
 import { glyph, looksLikeGlyph } from "./glyph";
 import { palettes, readable, appColor, theme } from "./theme";
 import { IconTile, Panel } from "./panel";
 import { lh } from "../shell/strings";
 import { isTV } from "../../packages/device/tv";
+import { isWeb } from "../../packages/device/platform";
 
 import { w } from "../shell/strings/localize";
 /**
@@ -98,15 +97,6 @@ export const held = (f?: () => void) => (f ? {
   onKeyDown: (e: Key) => void ((e.nativeEvent.key === "ContextMenu" || (e.nativeEvent.shiftKey && e.nativeEvent.key === "F10")) && (e.preventDefault(), f())),
 } : {});
 
-/** An app on a home grid: its icon (the children) with its name under it. `onLongPress` opens its menu (see `held`). */
-const Tile = ({ label, width, onPress, onLongPress, dim, accessibilityLabel, children }: { label: string; width: number; onPress: () => void; onLongPress?: () => void; dim?: boolean; accessibilityLabel?: string; children: ReactNode }) => (
-  <Pressable onPress={onPress} {...held(onLongPress)} accessibilityLabel={accessibilityLabel ?? label} style={{ width, alignItems: "center", gap: s(1), paddingVertical: s(2) }}>
-    {children}
-    {/* two lines, so a longer word in another language is never cut */}
-    <Text numberOfLines={2} style={{ color: dim ? c.muted : c.text, fontFamily: f, fontSize: t.xs, lineHeight: lh(15), textAlign: "center", maxWidth: width - s(1) }}>{label}</Text>
-  </Pressable>
-);
-
 /** A raised group of controls. */
 export const Card = ({ children, style, variant = "card" }: { children: ReactNode; style?: StyleProp<ViewStyle>; variant?: "card" | "raised" }) => (
   <Panel variant={variant} radius={r.lg} style={[{ padding: s(4), gap: s(3) }, style]}>{children}</Panel>
@@ -159,12 +149,13 @@ export const Section = ({ title, bare, children }: { title?: string; bare?: bool
 
 /** A layer over the dimmed screen; tapping outside or Back closes it. `panel` sets the content on a card. */
 export const Sheet = ({ open, onClose, panel, children }: { open: boolean; onClose: () => void; panel?: boolean; children: ReactNode }) => open ? <SheetBody open={open} onClose={onClose} panel={panel}>{children}</SheetBody> : null; // unmounted at once: a fading-out Modal keeps its focus trap (and takes focus back) for ~250 ms, eating what's typed next
+/** Opening: fade and scale .98 to 1 on the motion tokens (transform and opacity only). */
 const SheetBody = ({ open, onClose, panel, children }: { open: boolean; onClose: () => void; panel?: boolean; children: ReactNode }) => (
-  <Modal transparent visible={open} animationType={useReduceMotion() ? "none" : "fade"} onRequestClose={onClose}>
-    <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: s(6) }}>
+  <Modal transparent visible animationType="none" onRequestClose={onClose}>
+    <Animated.View style={[{ flex: 1, alignItems: "center", justifyContent: "center", padding: s(6) }, useIn(open, "scale")]}>
       <Pressable role="button" onPress={onClose} tabIndex={isTV() ? -1 : undefined} accessibilityLabel={w("Close")} style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim }]} />{/* a remote closes with Back, and the scrim would swallow its focus */}
       {panel ? <Card variant="raised" style={{ width: "100%", maxWidth: 420 }}>{children}</Card> : children}
-    </View>
+    </Animated.View>
   </Modal>
 );
 
@@ -226,14 +217,14 @@ export function Menu({ open, onClose, items, title }: { open: boolean; onClose: 
   );
 }
 
-/** The same question outside a menu: `ask({ title, note, yes, onYes })` opens it. */
-function useAsk(): [ReactNode, (a: Ask & { onYes: () => void }) => void] {
-  const [a, setA] = useState<(Ask & { onYes: () => void }) | null>(null);
-  return [<Sheet key="ask" open={!!a} onClose={() => setA(null)} panel>{a ? <Asking ask={a} onNo={() => setA(null)} onYes={() => (setA(null), a.onYes())} /> : null}</Sheet>, setA];
-}
-
-/** Nothing to show (yet): an optional icon and title, a note, and maybe a way forward. */
-export const Empty = ({ icon, title, note, children }: { icon?: string; title?: string; note?: string; children?: ReactNode }) => (
+/** Nothing to show (yet): an optional icon and title, a note, and maybe a way forward. `compact` (a list inside a page): one muted line with a small icon, never a block. */
+export const Empty = ({ icon, title, note, children, compact }: { icon?: string; title?: string; note?: string; children?: ReactNode; compact?: boolean }) => compact ? (
+  <View style={{ flexDirection: "row", alignItems: "center", gap: s(2), paddingVertical: s(1) }}>
+    {icon ? glyph(icon, 16, c.muted) : null}
+    {note ? <Text style={{ flex: 1, color: c.muted, fontFamily: f, fontSize: t.sm, lineHeight: lh(18) }}>{note}</Text> : null}
+    {children}
+  </View>
+) : (
   <View style={{ alignItems: "center", gap: s(3), paddingVertical: s(8), paddingHorizontal: s(4), alignSelf: "center", maxWidth: 420 }}>
     {icon ? <View style={{ width: 72, height: 72, borderRadius: r.pill, backgroundColor: c.raised, alignItems: "center", justifyContent: "center" }}>{glyph(icon, 36, c.muted)}</View> : null}
     {title ? <H>{title}</H> : null}
@@ -258,27 +249,31 @@ export const UNDO_MS = 8000;
 /** Says something is done, from any screen: one note at a time at the bottom, gone after a moment. `undo` adds an Undo button and keeps it up for UNDO_MS. */
 export const toast = (msg: string, undo?: () => void) => ((said = msg ? { msg, undo } : null), hosts.forEach((f) => f(said)));
 
+// Native: the safe-area hook, loaded only there (tests and web don't bundle its native module); web: none needed (0).
+const useInset = (): number => (isWeb() ? 0 : (require("react-native-safe-area-context") as typeof import("react-native-safe-area-context")).useSafeAreaInsets().bottom);
 /** Where toasts show: once, over every screen, in the root layout. */
 export function Toasts() {
-  const [now, setNow] = useState(said);
+  const [now, setNow] = useState(said), inset = useInset(); // above the home indicator; the old s(24) clears the tab bar
   useEffect(() => (hosts.add(setNow), () => void hosts.delete(setNow)), []);
   useEffect(() => {
     if (!now) return;
     const t = setTimeout(() => said === now && toast(""), now.undo ? UNDO_MS : 2600);
     return () => clearTimeout(t);
   }, [now]);
+  const rise = useIn(now);
   if (!now) return null;
+  const cur = now;
   return (
-    <View pointerEvents="box-none" style={{ position: "absolute", bottom: s(24), left: s(4), right: s(4), alignItems: "center" }}>
-      <View role="alert" pointerEvents={now.undo ? "auto" : "none"} style={{ flexDirection: "row", alignItems: "center", gap: s(4), maxWidth: 520, backgroundColor: c.text, borderRadius: r.pill, paddingVertical: s(3), paddingLeft: s(5), paddingRight: s(now.undo ? 3 : 5) }}>
-        <Text style={{ flexShrink: 1, color: c.bg, fontFamily: f, fontSize: t.md, fontWeight: "600" }}>{now.msg}</Text>
-        {now.undo ? (
-          <Pressable role="button" accessibilityLabel={w("Undo")} hitSlop={s(2)} onPress={() => (toast(""), now.undo?.())} style={({ pressed }) => ({ paddingHorizontal: s(2), opacity: pressed ? 0.7 : 1 })}>
+    <Animated.View pointerEvents="box-none" style={[{ position: "absolute", bottom: s(24) + inset, left: s(4), right: s(4), alignItems: "center" }, rise]}>
+      <View role="alert" pointerEvents={cur.undo ? "auto" : "none"} style={{ flexDirection: "row", alignItems: "center", gap: s(4), maxWidth: 520, backgroundColor: c.text, borderRadius: r.pill, paddingVertical: s(3), paddingLeft: s(5), paddingRight: s(cur.undo ? 3 : 5) }}>
+        <Text style={{ flexShrink: 1, color: c.bg, fontFamily: f, fontSize: t.md, fontWeight: "600" }}>{cur.msg}</Text>
+        {cur.undo ? (
+          <Pressable role="button" accessibilityLabel={w("Undo")} hitSlop={s(2)} onPress={() => (toast(""), cur.undo?.())} style={({ pressed }) => ({ paddingHorizontal: s(2), opacity: pressed ? 0.7 : 1 })}>
             <Text style={{ color: palettes[theme.mode === "dark" ? "light" : "dark"].accent, fontFamily: f, fontSize: t.md, fontWeight: "800" }}>{w("Undo")}</Text>
           </Pressable>
         ) : null}
       </View>
-    </View>
+    </Animated.View>
   );
 }
 
@@ -288,23 +283,3 @@ export const useToast = (): [ReactNode, (m: string) => void] => [null, toast];
 export const page = { padding: s(5), gap: s(4), maxWidth: 760, width: "100%", alignSelf: "center" } as const;
 /** An app's page: the same, but a desktop's width is used (up to 1200) instead of a phone-sized column. */
 export const wide = { ...page, maxWidth: 1200 } as const;
-
-/** Shows any text as QR: one code, or a loop of codes the Utopia scanner stitches back together. */
-const QRSheet = ({ text, title, onClose }: { text: string; title: string; onClose: () => void }) => {
-  const frames = useMemo(() => (text ? qrFrames(text) : []), [text]), [i, setI] = useState(0);
-  useEffect(() => {
-    setI(0);
-    if (frames.length < 2) return;
-    const t = setInterval(() => setI((x) => (x + 1) % frames.length), 300);
-    return () => clearInterval(t);
-  }, [frames]);
-  return (
-    <Sheet open={!!text} onClose={onClose}>
-      <Pressable onPress={onClose} style={{ alignItems: "center", gap: s(4) }}>
-        <Text style={{ color: c.white, fontFamily: f, fontSize: t.lg, fontWeight: "700" }}>{title}</Text>
-        <View style={{ backgroundColor: c.white, padding: s(4), borderRadius: r.lg }}>{frames[i] ? <QRCode value={frames[i]} size={270} ecl="L" /> : null}</View>
-        <Text style={{ color: c.white, opacity: 0.8, fontFamily: f, fontSize: t.md, textAlign: "center" }}>{frames.length > 1 ? w("{length} codes in a loop: scan with Utopia (Discover › Scan) and hold steady.", { length: frames.length }) : w("Scan with Utopia or any camera.")} {w("Tap to close.")}</Text>
-      </Pressable>
-    </Sheet>
-  );
-};

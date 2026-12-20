@@ -1,0 +1,10 @@
+{
+  "note": "App files inside the web ENTRY JS (PERF1, PERF3). Owner: only 2-3 may stay; this list only shrinks. PERF3: system apps are their own chunks; left: Home, its layout, Navigation, the bootstrap packages (Utopia) and Habits (the AI prompt's example).",
+  "names": [
+    "Habits",
+    "Home",
+    "Home screen",
+    "Navigation",
+    "Utopia"
+  ]
+}

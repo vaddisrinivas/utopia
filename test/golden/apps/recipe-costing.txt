@@ -1,15 +1,29 @@
 # recipe-costing — Recipe Costing
 
 ## data
-start #c3913c1e28 recipes:[3] draft:object ui:object view:object $me:object
-computed /view/list = [{"cost":0.9,"id":"s2","menu":"Bakes","name":"Cinnamon…#b2b5e527a7
+start #d35c1870b2 recipes:[3] columns:[4] draft:object ui:object view:object settings:object $me:object
+computed /view/sortBy = "date"
+computed /view/desc = true
+computed /view/list = [{"cost":1.6,"date":"2026-12-17","id":"s3","menu":"Sea…#d414181905
 computed /view/s/count = 3
+computed /view/base = [{"cost":1.1,"date":"2026-12-15","id":"s1","menu":"Dri…#c9dca9f404
 computed /view/s/total = 3.6
 computed /view/s/avg = 1.2
+computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/s/week = 3
 computed /view/chart = [{"label":"Drinks","value":1.1},{"label":"Bakes","valu…#360ed3d4f4
+computed /view/s/dow = "sat"
+computed /view/factor = 1
+computed /view/s/scaled = 3.6
+computed /view/s/gap = 0
+computed /view/day = [{"cost":1.1,"date":"2026-12-15","id":"s1","menu":"Dri…#c9dca9f404
+computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
+computed /view/locked = false
+computed /view/ai_names = "Gingerbread latte, Cinnamon bun, Flat white"
+computed /view/md = "# Recipe Costing\n\n- Gingerbread latte\n- Cinnamon bun\n- Flat white"
 reload same; reopen same
 without /recipes: filled
-migrate 0→1: /$golden = 25; /$version = 1
+migrate 0→1: /$golden = 42; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -17,103 +31,372 @@ newer data kept: 2
     Row#head align="center"
       Text#title text="# Recipe Costing" weight=1
       Button#share variant="borderless" action=share{} @accessibility={"label":"Share recipes"}
-        Icon#share_i name="share"
-      Button#add action=new{} variant="primary"
+        Icon#share_i name="share-variant-outline"
+      Button#add variant="primary" action=new{}
         Text#add_t text="+ Recipe"
-    Text#tip text="Price at 3x ingredient cost." variant="caption"
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    Text#tip variant="caption" text="Price at 3x ingredient cost."
     Row#stats
       Stat#st_count label="Recipes" value=3
       Stat#st_total label="Total Cost per serving" value=3.6 caption="$"
-      Stat#st_avg label="Avg Cost per serving" value=1.2 caption="$"
-    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Drinks","value":…#7601e4783f
-    TextField#search label="Search" placeholder="Find recipes…" value=""
-    List#list item={"view":"r_body"}
-      rows /view/list ×3
-        Row#r_body align="center"
-          Image#r_photo variant="avatar" url=∅ description="Cinnamon bun"
-          Column#r_info weight=1
-            Text#r_title text="**Cinnamon bun**"
-            Text#r_meta text="0.9 $ · Bakes" variant="caption"
-        … 2 more rows #8a369a9ae0
-      action "Edit" action=edit{"id":"s2"}
-    Text#empty text="" variant="caption"
-    Chart#chart title="Cost per serving by Menu section" data=[{"label":"Drinks","value":1.1},{"label":"Bakes","valu…#360ed3d4f4
+      Stat#st_week label="This week" value=3 caption="$"
+    ChoicePicker#scale_pick displayStyle="chips" label="Scale" value=["1"] options=[{"label":"x1","value":"1"},{"label":"x2","value":"2"}…#d2771a1236
+    Text#scale_out variant="caption" text="3.6 $ at the chosen scale"
+    Carousel#car data=[{"cost":1.6,"date":"2026-12-17","id":"s3","menu":"Sea…#d414181905 titleKey="name" captionKey="menu" action=edit{}
+    Row#quick_row align="center"
+      TextField#quick_f label="Quick add" placeholder="e.g. Flat white tomorrow" value="" weight=1
+      Button#quick_go action=quick{}
+        Text#quick_go_t text="Add"
+    Tabs#tabs tabs=["Recipes","Board","Calendar","Table","Order","Chart","Stats","More"]
+      tab 0:
+        Column#t_list visible=true
+          TextField#search label="Search" placeholder="Find recipes…" value=""
+          ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Drinks","value":…#7601e4783f
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["date"] options=[{"label":"Recipe","value":"name"},{"label":"Cost per …#48ea2ca153
+          List#list item={"meta":["cost","menu","date"],"title":"name"}
+            rows /view/list ×3
+              item title=["Gingerbread latte"] meta=[1.6,"Seasonal","2026-12-17"]
+              … 2 more rows #4c0b7467fc
+            primary "Edit" action=edit{"id":"s3"}
+            action "Duplicate" action=dup{"cost":1.6,"date":"2026-12-17","id":"s3","men…#ee98f62178
+            action "Read aloud" action=speak{"more":"Syrup, milk, espresso","text":"Gingerbread latte"}
+            action "Delete" action=delete_row{"id":"s3"}
+          Text#empty variant="caption" text=""
+      tab 1:
+        Column#t_board
+          Board#board data=[{"cost":1.1,"date":"2026-12-15","id":"s1","menu":"Dri…#c9dca9f404 columns=[{"label":"Drinks","name":"Drinks","value":"Drinks"},{…#86d212256a field="menu" titleKey="name" due="date" open={"event":{"context":{},"name":"edit"}} @accessibility={"label":"Recipes board: hold a card and drag it to another column"}
+      tab 2:
+        Column#t_cal
+          Calendar#cal data=[{"cost":1.1,"date":"2026-12-15","id":"s1","menu":"Dri…#c9dca9f404 dateKey="date" value=""
+          Text#day_hint variant="caption" text="Pick a day to see its recipes."
+          List#day item={"meta":["cost","menu","date"],"title":"name"}
+            rows /view/day ×3
+              item title=["Flat white"] meta=[1.1,"Drinks","2026-12-15"]
+              … 2 more rows #4defa53075
+            primary "Edit" action=edit{"id":"s1"}
+      tab 3:
+        Column#t_tbl
+          List#tbl item={"edit":true,"meta":[{"editable":"number","field":"cos…#de9b09e62e grid={"add":{"action":{"event":{"name":"row_add"}},"label":…#c0171db578
+            rows /view/list ×3
+              item title=["Gingerbread latte"] edit=[null] meta=[1.6,"Seasonal","2026-12-17"]
+              … 2 more rows #5bb600903a
+            primary "Edit" action=edit{"id":"s3"}
+      tab 4:
+        Column#t_arr
+          Text#arr_hint variant="caption" text="Drag a row, or hold it on a touch screen, to put it where you want."
+          List#arr drag=true
+            rows /recipes ×3
+              Row#arr_row align="center"
+                Text#arr_t text="${name}" weight=1
+                Button#arr_up variant="borderless" action=move_up{"id":"s1"} @accessibility={"label":"Move up"}
+                  Icon#arr_up_i name="arrow-up"
+                Button#arr_dn variant="borderless" action=move_down{"id":"s1"} @accessibility={"label":"Move down"}
+                  Icon#arr_dn_i name="arrow-down"
+              … 2 more rows #42f69bf8f7
+      tab 5:
+        VegaChart#vega_c spec={"encoding":{"x":{"field":"date","type":"temporal"},"y…#f1e5cbb99d data=[{"cost":1.1,"date":"2026-12-15","id":"s1","menu":"Dri…#c9dca9f404 width=360 height=220
+      tab 6:
+        Column#t_stats
+          Plot#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+          Plot#chart variant="donut" title="By Menu section" data=[{"label":"Drinks","value":1.1},{"label":"Bakes","valu…#360ed3d4f4
+          Heatmap#heat title="Recipes by day" data=[{"cost":1.1,"date":"2026-12-15","id":"s1","menu":"Dri…#c9dca9f404 dateKey="date" weeks=12
+          Text#stats_note variant="caption" text="3 recipes"
+      tab 7:
+        Column#t_more
+          Row#ai_row
+            Button#ai_sum action=ai_summary{}
+              Text#ai_sum_t text="Summarize"
+            Button#ai_next action=ai_next_do{}
+              Text#ai_next_t text="What next?"
+          Text#ai_out text=""
+          Row#share_row
+            Button#sh_live action=live{}
+              Text#sh_live_t text="Share live"
+            Button#sh_file action=send_file{}
+              Text#sh_file_t text="Send file"
+            Button#sh_print action=print{}
+              Text#sh_print_t text="Print"
+            Button#sh_pdf action=pdf{}
+              Text#sh_pdf_t text="PDF"
+          Row#pick_row align="center"
+            Button#pick_go action=pick_one{}
+              Text#pick_go_t text="Pick one for me"
+            Text#pick_out text="" weight=1
+          Button#voice_add variant="borderless" action=speak_add{}
+            Text#voice_add_t text="Add by voice"
+          Button#aw_on action=awake_on{}
+            Text#aw_on_t text="Keep screen on"
 
 ## screen add
   Column#root
     Text#title text="## New recipe"
-    Image#f_photo variant="mediumFeature" url="" description="Photo"
-    Button#f_shot action=photo{}
-      Text#f_shot_t text="📷 Photo"
-    TextField#in_name label="Recipe" variant="shortText" value="" placeholder="e.g. Flat white" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bba7df73f0
+    TextField#in_name label="Recipe" variant="shortText" value="" placeholder="e.g. Flat white" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bba7df73f0 suggest=[{"cost":1.1,"date":"2026-12-15","id":"s1","menu":"Dri…#c9dca9f404 suggestKey="name"
     TextField#in_cost label="Cost per serving ($)" variant="number" value=0
     ChoicePicker#in_menu label="Menu section" displayStyle="chips" value=["Drinks"] options=[{"label":"Drinks","value":"Drinks"},{"label":"Bakes",…#725faec8a2
     TextField#in_notes label="Ingredients" variant="longText" value=""
-    Button#f_dict action=dictate{}
-      Text#f_dict_t text="🎙 Dictate ingredients"
-    Button#save action=save{} variant="primary"
+    Button#f_notes_dict action=dictate{}
+      Text#f_notes_dict_t text="Dictate ingredients"
+    DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="Photo"
+    Button#f_ocr action=ocr{}
+      Text#f_ocr_t text="Read the words in the photo"
+    Text#f_code variant="caption" text=""
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="Scan barcode or QR"
+    Button#f_rec action=record{}
+      Text#f_rec_t text="Record or stop a voice note"
+    AudioPlayer#f_play url="" visible=false
+    Button#f_loop action=loop_note{}
+      Text#f_loop_t text="Loop the note for 10 minutes"
+    CheckBox#f_remind label="Remind me on the Date" value=false
+    Button#save variant="primary" action=save{}
       Text#save_t text="Save"
-    Button#cancel action=cancel{} variant="borderless"
+    Button#cancel variant="borderless" action=cancel{}
       Text#cancel_t text="Cancel"
 
 ## screen edit
   Column#root
     Text#title text="## Edit recipe"
-    Image#f_photo variant="mediumFeature" url="" description="Photo"
-    Button#f_shot action=photo{}
-      Text#f_shot_t text="📷 Photo"
-    TextField#in_name label="Recipe" variant="shortText" value="" placeholder="e.g. Flat white" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bba7df73f0
+    TextField#in_name label="Recipe" variant="shortText" value="" placeholder="e.g. Flat white" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bba7df73f0 suggest=[{"cost":1.1,"date":"2026-12-15","id":"s1","menu":"Dri…#c9dca9f404 suggestKey="name"
     TextField#in_cost label="Cost per serving ($)" variant="number" value=0
     ChoicePicker#in_menu label="Menu section" displayStyle="chips" value=["Drinks"] options=[{"label":"Drinks","value":"Drinks"},{"label":"Bakes",…#725faec8a2
     TextField#in_notes label="Ingredients" variant="longText" value=""
-    Button#f_dict action=dictate{}
-      Text#f_dict_t text="🎙 Dictate ingredients"
-    Button#save action=save{} variant="primary"
+    Button#f_notes_dict action=dictate{}
+      Text#f_notes_dict_t text="Dictate ingredients"
+    DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="Photo"
+    Button#f_ocr action=ocr{}
+      Text#f_ocr_t text="Read the words in the photo"
+    Text#f_code variant="caption" text=""
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="Scan barcode or QR"
+    Button#f_rec action=record{}
+      Text#f_rec_t text="Record or stop a voice note"
+    AudioPlayer#f_play url="" visible=false
+    Button#f_loop action=loop_note{}
+      Text#f_loop_t text="Loop the note for 10 minutes"
+    CheckBox#f_remind label="Remind me on the Date" value=false
+    Svg#f_bar svg="" width=220 height=70
+    QR#f_qr value="" size=120 visible=false
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="Add to calendar"
+    Text#f_hist_h text="### History"
+    List#f_hist
+      rows /view/history ×1
+        Text#h_row variant="caption" text="${why}"
+    Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#del action=remove{}
       Text#del_t text="Delete recipe"
-    Button#cancel action=cancel{} variant="borderless"
+    Button#cancel variant="borderless" action=cancel{}
       Text#cancel_t text="Cancel"
 
 ## actions
+add_by_voice args={} toast=["Say what to add"]
+  headless ok "Done" #5f6328fb87
+after_save args={}
+  headless ok "Done" #67e19d7b69
+ai_next_do button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+ai_summary button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+awake_on button={} toast=["The screen stays on"] native=[["awake",null]]
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"Recipe Costing: "}]]
+  /ui/added = "added"
 cancel button={}
   headless ok "Done" #67e19d7b69
+delete_row button={"id":"s3"} toast=["Recipe deleted"]
+  /recipes = [{"cost":1.1,"date":"2026-12-15","id":"s1","menu":"Dri…#6b00732997
+  /view/ai_names = "Cinnamon bun, Flat white"
+  /view/base = [{"cost":1.1,"date":"2026-12-15","id":"s1","menu":"Dri…#6b00732997
+  /view/chart = [{"label":"Drinks","value":1.1},{"label":"Bakes","value":0.9}]
+  /view/day = [{"cost":1.1,"date":"2026-12-15","id":"s1","menu":"Dri…#6b00732997
+  /view/list = [{"cost":0.9,"date":"2026-12-16","id":"s2","menu":"Bak…#6e1bd04f25
+  /view/md = "# Recipe Costing\n\n- Cinnamon bun\n- Flat white"
+  /view/s/avg = 1
+  /view/s/count = 2
+  /view/s/scaled = 2
+  /view/s/total = 2
+  /view/s/week = 2
+  headless ok "Recipe deleted" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/notes = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
-edit button={"id":"s2"} →edit
-  /draft/cost = 0.9
-  /draft/id = "s2"
-  /draft/menu = "Bakes"
-  /draft/name = "Cinnamon bun"
-  /draft/notes = "Flour, butter, cinnamon, sugar"
-  /draft/photo = ∅
-  /ui/editing = "s2"
+dup button={"cost":1.6,"date":"2026-12-17","id":"s3","menu":"Seasonal","n…#ee98f62178 toast=["Recipe copied"] native=[["haptic",null]]
+  /recipes = [{"at":"2026-03-14T15:09:26.000Z","cost":1.6,"date":"2…#0a8b979d2f
+  /view/ai_names = "Gingerbread latte, Gingerbread latte, Cinnamon bun, Flat white"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","cost":1.6,"date":"2…#0a8b979d2f
+  /view/chart/0/label = "Seasonal"
+  /view/chart/0/value = 3.2
+  /view/chart/1/label = "Drinks"
+  /view/chart/1/value = 1.1
+  /view/chart/2/label = "Bakes"
+  /view/chart/2/value = 0.9
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","cost":1.6,"date":"2…#0a8b979d2f
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","cost":1.6,"date":"2…#7490f7b836
+  /view/md = "# Recipe Costing\n\n- Gingerbread latte\n- Gingerbrea…#833b0cebf6
+  /view/s/avg = 1.3
+  /view/s/count = 4
+  /view/s/scaled = 5.2
+  /view/s/total = 5.2
+  /view/s/week = 4
+  headless ok "Recipe copied" #0d475141e9
+edit button={} →edit
+  /draft = ∅
+  /ui/editing = ∅
   headless ok "Done" #e12a2c567e
-new button={} →add
+live button={} native=[["invite",null]]
+loop_note button={} toast=["Record a note first"]
+  headless ok "Record a note first" #67e19d7b69
+move_down button={"id":"s1"}
+  /recipes/0/cost = 0.9
+  /recipes/0/date = "2026-12-16"
+  /recipes/0/id = "s2"
+  /recipes/0/menu = "Bakes"
+  /recipes/0/name = "Cinnamon bun"
+  /recipes/0/notes = "Flour, butter, cinnamon, sugar"
+  /recipes/1/cost = 1.1
+  /recipes/1/date = "2026-12-15"
+  /recipes/1/id = "s1"
+  /recipes/1/menu = "Drinks"
+  /recipes/1/name = "Flat white"
+  /recipes/1/notes = "18g coffee, 180ml milk"
+  /view/base/0/cost = 0.9
+  /view/base/0/date = "2026-12-16"
+  /view/base/0/id = "s2"
+  /view/base/0/menu = "Bakes"
+  /view/base/0/name = "Cinnamon bun"
+  /view/base/0/notes = "Flour, butter, cinnamon, sugar"
+  /view/base/1/cost = 1.1
+  /view/base/1/date = "2026-12-15"
+  /view/base/1/id = "s1"
+  /view/base/1/menu = "Drinks"
+  /view/base/1/name = "Flat white"
+  /view/base/1/notes = "18g coffee, 180ml milk"
+  /view/chart/0/label = "Bakes"
+  /view/chart/0/value = 0.9
+  /view/chart/1/label = "Drinks"
+  /view/chart/1/value = 1.1
+  /view/day/0/cost = 0.9
+  /view/day/0/date = "2026-12-16"
+  /view/day/0/id = "s2"
+  /view/day/0/menu = "Bakes"
+  /view/day/0/name = "Cinnamon bun"
+  /view/day/0/notes = "Flour, butter, cinnamon, sugar"
+  /view/day/1/cost = 1.1
+  /view/day/1/date = "2026-12-15"
+  /view/day/1/id = "s1"
+  /view/day/1/menu = "Drinks"
+  /view/day/1/name = "Flat white"
+  /view/day/1/notes = "18g coffee, 180ml milk"
   headless ok "Done" #67e19d7b69
+move_up button={"id":"s1"}
+  headless ok "Done" #67e19d7b69
+new button={} →add
+  /draft/date = "2026-03-14"
+  headless ok "Done" #3c3fdf06c4
+ocr button={} toast=["Take a photo first"]
+  headless ok "Take a photo first" #67e19d7b69
+pdf button={} native=[["pdf",{"text":"# Recipe Costing\n\n- Gingerbread latte\n- Cinnamon bun\n- Flat white","title":"Recipe Costing"}]]
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+pick_one button={}
+  /ui/picked_one = ∅
+  headless ok "Done" #9641844354
+print button={} native=[["print",{"text":"# Recipe Costing\n\n- Gingerbread latte\n- Cinnamon bun\n- Flat white","title":"Recipe Costing"}]]
+quick button={} toast=["Type what to add"]
+  headless ok "Type what to add" #67e19d7b69
+record button={} native=[["record",null]]
+  /draft/audio = "file:///docs/note.m4a"
 remove button={} toast=["Recipe deleted"]
   headless ok "Recipe deleted" #67e19d7b69
+row_add args={} native=[["haptic",null]]
+  /recipes = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#3924c84216
+  /view/ai_names = "Gingerbread latte, Cinnamon bun, Flat white, New recipe"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#3924c84216
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#3924c84216
+  /view/list = [{"cost":1.6,"date":"2026-12-17","id":"s3","menu":"Sea…#020579058a
+  /view/md = "# Recipe Costing\n\n- Gingerbread latte\n- Cinnamon b…#39970d8b3c
+  /view/s/avg = 0.9
+  /view/s/count = 4
+  headless ok "Done" #b564ecf3c4
 save button={} toast=["Recipe is required"]
   headless ok "Recipe is required" #67e19d7b69
-share button={} native=[["share","🍰 Recipe Costing\n• Cinnamon bun\n• Flat white\n• Gingerbread latte"]]
+scan button={} native=[["scan",null],["haptic",null]]
+  /draft/code = "https://utopia.dev"
+send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"recipe-costing.md","text":"# Recipe Costing\n\n- Gingerbread latte\n- Cinnamon bun\n- Flat white"}]]
+share button={} native=[["share","Recipe Costing\n• Gingerbread latte\n• Cinnamon bun\n• Flat white"]]
+speak button={"more":"Syrup, milk, espresso","text":"Gingerbread latte"} native=[["speak","Gingerbread latte. Syrup, milk, espresso"]]
+  headless ok "Done" #67e19d7b69
+speak_add button={} native=[["dictate",null],["haptic",null]]
+  /recipes = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#736049bf75
+  /ui/said = "two lattes and a croissant"
+  /view/ai_names = "two lattes and a croissant, Gingerbread latte, Cinnam…#9605750cc9
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#736049bf75
+  /view/chart = [{"label":"—","value":0},{"label":"Drinks","value":1.1…#ed07a869f2
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#736049bf75
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#5487b100b2
+  /view/md = "# Recipe Costing\n\n- two lattes and a croissant\n- G…#77c5f9a5a1
+  /view/s/count = 4
+unlock button={} native=[["unlock",null]]
+  /ui/open = true
 
-## expressions ×16
-{"@call":"concat","args":{"values":["🍰 Rec…#cee060fe68 → "🍰 Recipe Costing\n• Cinnamon bun\n• Flat whit…#fb42749d89
+## expressions ×50
+{"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"and","args":{"values":[{"@path":…#32b4fb3199 → false
+{"@call":"barcode","args":{"kind":"code128…#18cb11080e → ""
+{"@call":"concat","args":{"values":["# Rec…#2dffdc78f6 → "# Recipe Costing\n\n- Gingerbread latte\n- Ci…#de9c61a511
+{"@call":"concat","args":{"values":["Recip…#451914d465 → "Recipe Costing\n• Gingerbread latte\n• Cinnam…#1d6e8550c9
+{"@call":"concat","args":{"values":[{"@pat…#f8b696ea60 → ". "
 {"@call":"concat","args":{"values":[{"@pat…#e548dea64d → ""
+{"@call":"concat","args":{"values":[{"@pat…#af63060d5c → ""
+{"@call":"count","args":{"above":{"date":{…#a3a8a13ece → 3
+{"@call":"daily","args":{"date":"date","da…#9cad38230f → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"div","args":{"a":{"@call":"add",…#156872c8e0 → 1
+{"@call":"filter","args":{"list":{"@path":…#a5478f1c7d → [{"cost":1.1,"date":"2026-12-15","id":"s1","me…#c9dca9f404
 {"@call":"find","args":{"id":{"@path":"/$e…#a666f9f0cd → null
+{"@call":"first","args":{"value":{"@call":…#adf9884364 → null
 {"@call":"first","args":{"value":{"@path":"/draft/menu"}}} → "Drinks"
-{"@call":"formatString","args":{"value":"$…#182574e32d → " $ · "
-{"@call":"formatString","args":{"value":"${name}"}} → ""
-{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"$…#ddd89ffa48 → ""
+{"@call":"formatString","args":{"value":"$…#3036a7fd12 → "3 recipes"
+{"@call":"formatString","args":{"value":"$…#641e472149 → "3.6 $ at the chosen scale"
+{"@call":"formatString","args":{"value":"F…#54332e366c → "From these recipes what should I do next, and…#4d8c924cc9
+{"@call":"formatString","args":{"value":"I…#a7b39804d4 → "In three short lines summarize my recipes: Gi…#9a77b1718b
+{"@call":"formatString","args":{"value":"R…#fd4db519c3 → "Recipe Costing: "
+{"@call":"formatString","args":{"value":"R…#c98fc4b270 → "Recipe Costing: "
+{"@call":"formatString","args":{"value":"r…#f4db33ada0 → "recipe-costing-"
 {"@call":"groupSum","args":{"by":"menu","f…#905d09a3f4 → [{"label":"Drinks","value":1.1},{"label":"Bake…#360ed3d4f4
-{"@call":"if","args":{"condition":{"@call"…#71255dcee1 → ""
+{"@call":"if","args":{"condition":{"@call"…#8423aed473 → [{"cost":1.6,"date":"2026-12-17","id":"s3","me…#d414181905
+{"@call":"if","args":{"condition":{"@call"…#3185c82b49 → ""
+{"@call":"if","args":{"condition":{"@call"…#ad3860cadb → ""
+{"@call":"if","args":{"condition":{"@call"…#c9233344cb → "Pick a day to see its recipes."
+{"@call":"if","args":{"condition":{"@call"…#0ff43930da → "date"
+{"@call":"isEmpty","args":{"value":{"@path…#45072f97dd → true
+{"@call":"isEmpty","args":{"value":{"@path…#947853a090 → true
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#825e55d84c → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/quick"}}} → true
+{"@call":"itemHistory","args":{"id":{"@pat…#2e1129c293 → [{"at":"","changed":[],"item":null,"why":"now"}]
+{"@call":"join","args":{"list":{"@call":"p…#6776606a8d → "Gingerbread latte, Cinnamon bun, Flat white"
 {"@call":"length","args":{"value":{"@path":"/recipes"}}} → 3
+{"@call":"mul","args":{"a":{"@path":"/view…#e1f081a576 → 3.6
+{"@call":"not","args":{"value":{"@call":"i…#8e6076e114 → false
+{"@call":"not","args":{"value":{"@call":"i…#a1517a6fb3 → false
+{"@call":"not","args":{"value":{"@path":"/view/locked"}}} → true
+{"@call":"or","args":{"values":[{"@call":"…#913ef8871b → true
+{"@call":"parseText","args":{"fields":["na…#1d6069b877 → {}
 {"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#5de0381c15 → 1.2
 {"@call":"round","args":{"digits":2,"value…#1118fefb72 → 3.6
-{"@call":"sort","args":{"by":"name","desc"…#09bff70bd0 → [{"cost":0.9,"id":"s2","menu":"Bakes","name":"…#b2b5e527a7
+{"@call":"sub","args":{"a":{"@path":"/view…#6b63d3c7c7 → 0
+{"@call":"today","args":{}} → "2026-03-14"
+{"@call":"weekday","args":{"date":{"@call"…#f647fee0d2 → "sat"

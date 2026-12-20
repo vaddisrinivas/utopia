@@ -1,0 +1,401 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "homestretch-tests",
+  "name": "Test Countdown",
+  "icon": "test-tube",
+  "color": "#c24b3a",
+  "category": "Study",
+  "desc": "Upcoming tests and how prepared you feel.",
+  "item": "test",
+  "items": "tests",
+  "fields": [
+   {
+    "key": "test",
+    "label": "Test",
+    "type": "text"
+   },
+   {
+    "key": "day",
+    "label": "Day",
+    "type": "date"
+   },
+   {
+    "key": "subject",
+    "label": "Subject",
+    "type": "text"
+   },
+   {
+    "key": "prep",
+    "label": "Prep",
+    "type": "number"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "test": "Unit 4 quiz",
+    "day": "2026-12-10",
+    "subject": "Maths",
+    "prep": 6
+   },
+   {
+    "id": "s2",
+    "test": "Vocab test",
+    "day": "2026-12-09",
+    "subject": "English",
+    "prep": 8
+   },
+   {
+    "id": "s3",
+    "test": "Midterm",
+    "day": "2026-12-15",
+    "subject": "Science",
+    "prep": 3
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/tests"
+     },
+     "by": "subject",
+     "field": "prep"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "day",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/tests"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "subject": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/trend": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/tests"
+     },
+     "date": "day",
+     "days": 14
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🧪 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/test"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Test is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/tests",
+         "top": true,
+         "item": {
+          "test": {
+           "@path": "/draft/test"
+          },
+          "day": {
+           "@path": "/draft/day"
+          },
+          "subject": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/subject"
+            }
+           }
+          },
+          "prep": {
+           "@path": "/draft/prep"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/tests",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "test": {
+           "@path": "/draft/test"
+          },
+          "day": {
+           "@path": "/draft/day"
+          },
+          "subject": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/subject"
+            }
+           }
+          },
+          "prep": {
+           "@path": "/draft/prep"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/day"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🧪 ${/draft/test}"
+           }
+          },
+          "body": "Test Countdown reminder",
+          "at": {
+           "@path": "/draft/day"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Test saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🧪 Test Countdown\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "test"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/day",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/test"
+        },
+        "at": {
+         "@path": "/draft/day"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "tests": {
+     "text": "test",
+     "date": "day"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "1d158a79c8a26dcd"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "test": "",
+    "day": "",
+    "subject": [
+     "Maths"
+    ],
+    "prep": 0,
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "day"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

@@ -14,7 +14,7 @@ import { w } from "../shell/strings/localize";
 import { listen } from "../shell/undo";
 import { SideTabs, TabBar, type useChrome } from "./chrome";
 import { Ink } from "./look";
-import { useWindowClass, type WindowClass } from "./layout";
+import { Content, useShellClass, useWindowClass, type WindowClass } from "./layout";
 import { glyph } from "./glyph";
 import { Panel } from "./panel";
 import { SysApp } from "./sysApp";
@@ -33,27 +33,28 @@ const ORDER: WindowClass[] = ["compact", "medium", "expanded"];
 const LAYOUT = layoutOf() as { side: { from: WindowClass } | null; bottom: { to: WindowClass } | null }; // the device class's bootstrap says (ADR 0076)
 const at = (c: WindowClass) => ORDER.indexOf(c);
 /** Whether the sidebar shows for this route in this window (the Stack's home button and pages ask too). */
-export const useRail = (path: string) => { const cls = useWindowClass(); return allowed(path).side && !!LAYOUT.side && at(cls) >= at(LAYOUT.side.from); };
+export const useRail = (path: string) => { const cls = useShellClass(); return allowed(path).side && !!LAYOUT.side && at(cls) >= at(LAYOUT.side.from); };
 /** Whether the bottom tab bar shows: a tab root then needs no Home button of its own. */
-export const useTabs = (path: string) => { const cls = useWindowClass(); return allowed(path).bottom && !!LAYOUT.bottom && at(cls) <= at(LAYOUT.bottom.to); };
+export const useTabs = (path: string) => { const cls = useShellClass(); return allowed(path).bottom && !!LAYOUT.bottom && at(cls) <= at(LAYOUT.bottom.to); };
 
 /** The screens in `children`, with the sidebar beside them or the tab bar under them, by window class (what they hold is the `navbar` system app). */
+const RAIL = 232;
 export function NavSlot({ path, children }: { path: string; children: ReactNode }) {
   const top = useSafeAreaInsets(), [n, redraw] = useReducer((k: number) => k + 1, 0), held = useSyncExternalStore(onHeld, heldApp);
   useEffect(() => listen(redraw), []); // the sidebar lists apps: a remove or an Undo changes them
   useEffect(() => onHome(redraw), []); // and puts pinned ones first
   useEffect(() => onSolo(redraw), []);
-  const side = useRail(path), bottom = useTabs(path), c = theme.color, s = theme.space, look = theme.look, tabRadius = look.nav.tab.radius === "pill" ? theme.round.pill : theme.round[look.nav.tab.radius as "sm"];
+  const side = useRail(path), win = useWindowDimensions().width, bottom = useTabs(path), c = theme.color, s = theme.space, look = theme.look, tabRadius = look.nav.tab.radius === "pill" ? theme.round.pill : theme.round[look.nav.tab.radius as "sm"];
   return (
     <SideNav.Provider value={side}>
       <View style={{ flex: 1, flexDirection: "row" }}>
         {side && (
-          <Panel role="navigation" variant="glass" radius={look.nav.inset ? theme.round[look.nav.radius] : 0} style={[{ width: 232, paddingTop: top.top + s(3), paddingHorizontal: s(2), paddingBottom: s(2) }, look.nav.inset ? { margin: look.nav.inset, marginTop: top.top + look.nav.inset, marginBottom: look.nav.inset } : { borderWidth: 0, borderRightWidth: 1, backgroundColor: c.bg }]}>
+          <Panel role="navigation" variant="glass" radius={look.nav.inset ? theme.round[look.nav.radius] : 0} style={[{ width: RAIL, overflow: "hidden", paddingTop: top.top + s(3), paddingHorizontal: s(2), paddingBottom: s(2) }, look.nav.inset ? { margin: look.nav.inset, marginTop: top.top + look.nav.inset, marginBottom: look.nav.inset } : { borderWidth: 0, borderRightWidth: 1, backgroundColor: c.bg }]}>
             <SysApp id="navbar" params={{ part: "side", path }} refresh={n} />
             {!!held.id && <SysApp key={held.n} id="appframe" params={{ id: held.id, part: "menu", open: "1" }} />}
           </Panel>
         )}
-        <View style={{ flex: 1 }}>{children}</View>
+        <Content.Provider value={side ? win - RAIL : null}><View style={{ flex: 1 }}>{children}</View></Content.Provider>
       </View>
       {bottom && (
         <Panel role="tablist" variant="glass" radius={look.nav.tab.inset ? tabRadius : 0} style={[{ minHeight: look.nav.tab.height + top.bottom, paddingBottom: top.bottom }, look.nav.tab.inset ? { marginHorizontal: look.nav.tab.inset, marginBottom: look.nav.tab.inset + top.bottom, paddingBottom: 0, minHeight: look.nav.tab.height, backgroundColor: c[look.nav.tab.fill as "bg"] } : { borderWidth: 0, borderTopWidth: 1, backgroundColor: c.bg }]}>

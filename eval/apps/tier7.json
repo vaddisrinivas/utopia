@@ -1,0 +1,1902 @@
+{
+ "tier": 7,
+ "name": "New families, new games and everyday apps (EVAL2)",
+ "prompts": [
+  {
+   "id": "t7-farm-herd",
+   "prompt": "Track my livestock herd: each animal with ear tag number, species, birth date and weight, vaccination dates, and remind me when a vaccination is due.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "tag",
+     "what": "an ear tag number",
+     "kind": "field",
+     "arg": "tag|ear|number|id"
+    },
+    {
+     "id": "species",
+     "what": "a species",
+     "kind": "field",
+     "arg": "species|breed|type"
+    },
+    {
+     "id": "vacc",
+     "what": "a vaccination date",
+     "kind": "field",
+     "arg": "vacc"
+    },
+    {
+     "id": "notify",
+     "what": "a reminder or notify",
+     "kind": "notify"
+    },
+    {
+     "id": "add",
+     "what": "a way to add an animal",
+     "kind": "action",
+     "arg": "add|save|new|log|record"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-farm-fields",
+   "prompt": "Fields and crops: each field with its acreage, the crop planted, and planting and harvest dates. A field with a crop still growing can't be deleted until it is harvested.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 2 list(s) of records",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "rel",
+     "what": "a relation between two lists",
+     "kind": "relation"
+    },
+    {
+     "id": "block",
+     "what": "a related record can't be removed while others depend on it",
+     "kind": "relation_rule",
+     "arg": "block"
+    },
+    {
+     "id": "acre",
+     "what": "field acreage",
+     "kind": "field",
+     "arg": "acre|area|size|hectare"
+    },
+    {
+     "id": "harvest",
+     "what": "a harvest date",
+     "kind": "field",
+     "arg": "harvest"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-farm-yield",
+   "prompt": "Harvest log: crop, quantity in kilos, price per kilo, and the income per crop with total revenue for the season.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "qty",
+     "what": "a quantity",
+     "kind": "field",
+     "arg": "qty|quantity|kilo|kg|weight"
+    },
+    {
+     "id": "price",
+     "what": "a price per kilo",
+     "kind": "field",
+     "arg": "price|rate"
+    },
+    {
+     "id": "money",
+     "what": "amounts handled as money",
+     "kind": "money"
+    },
+    {
+     "id": "calc",
+     "what": "a computed total or count",
+     "kind": "computed"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-farm-feed",
+   "prompt": "Feed and supplies store for the farm: feed types with bags in stock and a reorder level, warn me when one is low, and log each delivery.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 2 list(s) of records",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "stock",
+     "what": "bags in stock",
+     "kind": "field",
+     "arg": "stock|bags|qty|quantity"
+    },
+    {
+     "id": "reorder",
+     "what": "a reorder level",
+     "kind": "field",
+     "arg": "reorder|level|min"
+    },
+    {
+     "id": "low",
+     "what": "a low-stock warning",
+     "kind": "text",
+     "arg": "low|reorder|warn"
+    },
+    {
+     "id": "add",
+     "what": "a way to log a delivery",
+     "kind": "action",
+     "arg": "add|deliver|receive|log"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-gen-people",
+   "prompt": "Family tree: each relative with name, birth and death years, birthplace, and which relatives are their parents.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "name",
+     "what": "a name",
+     "kind": "field",
+     "arg": "name"
+    },
+    {
+     "id": "birth",
+     "what": "a birth year or date",
+     "kind": "field",
+     "arg": "birth|born"
+    },
+    {
+     "id": "rel",
+     "what": "a relation between two lists",
+     "kind": "relation"
+    },
+    {
+     "id": "screens",
+     "what": "at least 2 screens",
+     "kind": "screens",
+     "arg": 2
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-gen-sources",
+   "prompt": "Genealogy sources: every fact I record about a relative links to a source (certificate, census, photo) with a note on how reliable it is. A source that facts rely on can't be deleted.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 2 list(s) of records",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "rel",
+     "what": "a relation between two lists",
+     "kind": "relation"
+    },
+    {
+     "id": "block",
+     "what": "a related record can't be removed while others depend on it",
+     "kind": "relation_rule",
+     "arg": "block"
+    },
+    {
+     "id": "reliab",
+     "what": "a reliability note",
+     "kind": "field",
+     "arg": "reliab|confidence|note|trust"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-gen-reunion",
+   "prompt": "Family reunion planner: relatives invited from each branch of the family, RSVP status, who is bringing which dish, shared with cousins who can add their own details.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 2 list(s) of records",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "share",
+     "what": "shares data",
+     "kind": "shares"
+    },
+    {
+     "id": "rsvp",
+     "what": "an RSVP status",
+     "kind": "field",
+     "arg": "rsvp|status|coming|attend"
+    },
+    {
+     "id": "dish",
+     "what": "a dish",
+     "kind": "field",
+     "arg": "dish|bring|food"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-gen-stories",
+   "prompt": "Family stories: stories told by older relatives with the date, who told it, which people are in it, and a reminder each month to record one more.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 2 list(s) of records",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "teller",
+     "what": "who told it",
+     "kind": "field",
+     "arg": "teller|told|by|narrator|relative"
+    },
+    {
+     "id": "rel",
+     "what": "a relation between two lists",
+     "kind": "relation"
+    },
+    {
+     "id": "notify",
+     "what": "a reminder or notify",
+     "kind": "notify"
+    },
+    {
+     "id": "sched",
+     "what": "a scheduled job",
+     "kind": "schedule"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-game-pairs",
+   "prompt": "An original memory game: flip cards on a grid to find matching pairs, count the moves, keep the fewest moves as my best, and shuffle a new board every game.",
+   "features": [
+    {
+     "id": "game",
+     "what": "a Game",
+     "kind": "component",
+     "arg": "^Game$"
+    },
+    {
+     "id": "best",
+     "what": "a best score",
+     "kind": "text",
+     "arg": "best"
+    },
+    {
+     "id": "pairs",
+     "what": "pairs or matching",
+     "kind": "text",
+     "arg": "pair|match"
+    },
+    {
+     "id": "moves",
+     "what": "a move counter",
+     "kind": "text",
+     "arg": "move"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, working controls, an original design",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-game-echo",
+   "prompt": "An original sequence game: four coloured pads light up in a growing pattern, I tap them back in order, one mistake ends the run, and it keeps my longest streak.",
+   "features": [
+    {
+     "id": "game",
+     "what": "a Game",
+     "kind": "component",
+     "arg": "^Game$"
+    },
+    {
+     "id": "best",
+     "what": "a best streak",
+     "kind": "text",
+     "arg": "best|streak|longest"
+    },
+    {
+     "id": "seq",
+     "what": "a growing sequence",
+     "kind": "text",
+     "arg": "sequence|pattern|round|level"
+    },
+    {
+     "id": "pads",
+     "what": "four pads",
+     "kind": "text",
+     "arg": "pad|colou?r|button"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, working controls, an original design",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-sleep",
+   "prompt": "Log how many hours I slept each night and how rested I felt, with a weekly average.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "hours",
+     "what": "hours slept",
+     "kind": "field",
+     "arg": "hours|sleep|slept|duration"
+    },
+    {
+     "id": "rested",
+     "what": "a rested rating",
+     "kind": "field",
+     "arg": "rest|feel|quality|mood|score"
+    },
+    {
+     "id": "calc",
+     "what": "a computed total or count",
+     "kind": "computed"
+    },
+    {
+     "id": "add",
+     "what": "a way to add a night",
+     "kind": "action",
+     "arg": "add|save|new|log|record"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-coffee",
+   "prompt": "Count my cups of coffee each day with a daily limit I can change.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "count",
+     "what": "a cup count",
+     "kind": "field",
+     "arg": "cups|count|coffee"
+    },
+    {
+     "id": "limit",
+     "what": "a daily limit",
+     "kind": "field",
+     "arg": "limit|goal|max"
+    },
+    {
+     "id": "add",
+     "what": "a way to add a cup",
+     "kind": "action",
+     "arg": "add|save|new|log|record"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-gifts",
+   "prompt": "Gift ideas for each person: the idea, a price, and whether I have bought it yet.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "person",
+     "what": "the person",
+     "kind": "field",
+     "arg": "person|for|who|name"
+    },
+    {
+     "id": "price",
+     "what": "a price",
+     "kind": "field",
+     "arg": "price|cost|budget"
+    },
+    {
+     "id": "bought",
+     "what": "a bought flag",
+     "kind": "field",
+     "arg": "bought|got|done|purchased"
+    },
+    {
+     "id": "add",
+     "what": "a way to add an idea",
+     "kind": "action",
+     "arg": "add|save|new|log|record"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-movies",
+   "prompt": "Movies to watch, who recommended each, and a star rating once I have seen it.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "title",
+     "what": "a title",
+     "kind": "field",
+     "arg": "title|movie|name"
+    },
+    {
+     "id": "rec",
+     "what": "who recommended it",
+     "kind": "field",
+     "arg": "recommend|from|by|source"
+    },
+    {
+     "id": "rating",
+     "what": "a rating",
+     "kind": "field",
+     "arg": "rating|stars|score"
+    },
+    {
+     "id": "add",
+     "what": "a way to add a movie",
+     "kind": "action",
+     "arg": "add|save|new|log|record"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-mileage",
+   "prompt": "Log my car trips for taxes: date, miles, purpose, and the total miles for the year.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "miles",
+     "what": "miles",
+     "kind": "field",
+     "arg": "miles|distance|km"
+    },
+    {
+     "id": "purpose",
+     "what": "a purpose",
+     "kind": "field",
+     "arg": "purpose|reason|note"
+    },
+    {
+     "id": "calc",
+     "what": "a computed total or count",
+     "kind": "computed"
+    },
+    {
+     "id": "add",
+     "what": "a way to log a trip",
+     "kind": "action",
+     "arg": "add|save|new|log|record"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-wine",
+   "prompt": "Wine cellar: bottles with vintage, region, how many are left, and my tasting rating.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "vintage",
+     "what": "a vintage",
+     "kind": "field",
+     "arg": "vintage|year"
+    },
+    {
+     "id": "left",
+     "what": "bottles left",
+     "kind": "field",
+     "arg": "left|qty|count|bottles"
+    },
+    {
+     "id": "rating",
+     "what": "a rating",
+     "kind": "field",
+     "arg": "rating|score|stars"
+    },
+    {
+     "id": "add",
+     "what": "a way to add a bottle",
+     "kind": "action",
+     "arg": "add|save|new|log|record"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-allowance",
+   "prompt": "Kids' allowance: money earned and spent for each child, with the balance for each.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 2 list(s) of records",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "money",
+     "what": "amounts handled as money",
+     "kind": "money"
+    },
+    {
+     "id": "balance",
+     "what": "a balance",
+     "kind": "text",
+     "arg": "balance"
+    },
+    {
+     "id": "rel",
+     "what": "a relation between two lists",
+     "kind": "relation"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-moods",
+   "prompt": "A daily mood journal with a 1 to 5 score and a short note.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "score",
+     "what": "a mood score",
+     "kind": "field",
+     "arg": "mood|score|rating"
+    },
+    {
+     "id": "note",
+     "what": "a note",
+     "kind": "field",
+     "arg": "note|text|journal"
+    },
+    {
+     "id": "add",
+     "what": "a way to add an entry",
+     "kind": "action",
+     "arg": "add|save|new|log|record"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-subs",
+   "prompt": "Subscriptions with price and billing day, the monthly total, and a reminder 3 days before each renews.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "price",
+     "what": "a price",
+     "kind": "field",
+     "arg": "price|cost|amount"
+    },
+    {
+     "id": "day",
+     "what": "a billing day",
+     "kind": "field",
+     "arg": "day|bill|renew|date"
+    },
+    {
+     "id": "money",
+     "what": "amounts handled as money",
+     "kind": "money"
+    },
+    {
+     "id": "notify",
+     "what": "a reminder or notify",
+     "kind": "notify"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-petvet",
+   "prompt": "Pet health: my pets, vet visits, vaccines, and when the next vaccine is due with a reminder.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 2 list(s) of records",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "rel",
+     "what": "a relation between two lists",
+     "kind": "relation"
+    },
+    {
+     "id": "due",
+     "what": "a next-due date",
+     "kind": "field",
+     "arg": "next|due|vaccin"
+    },
+    {
+     "id": "notify",
+     "what": "a reminder or notify",
+     "kind": "notify"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-classes",
+   "prompt": "Gym class booking: classes with a capacity, members book a spot, a class can't be booked over capacity, and cancelling frees the spot.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 2 list(s) of records",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "rel",
+     "what": "a relation between two lists",
+     "kind": "relation"
+    },
+    {
+     "id": "cap",
+     "what": "a capacity",
+     "kind": "field",
+     "arg": "capacity|spots|limit|seats"
+    },
+    {
+     "id": "rule",
+     "what": "a rule check (unique, required or a limit)",
+     "kind": "rule"
+    },
+    {
+     "id": "add",
+     "what": "a way to book",
+     "kind": "action",
+     "arg": "book|reserve|join|add"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-rentals",
+   "prompt": "Equipment rental: items, customers, and rentals with due dates. An item can only be rented to one customer at a time, and overdue rentals are flagged.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 3 list(s) of records",
+     "kind": "lists",
+     "arg": 3
+    },
+    {
+     "id": "rel",
+     "what": "a relation between two lists",
+     "kind": "relation"
+    },
+    {
+     "id": "rule",
+     "what": "a rule check (unique, required or a limit)",
+     "kind": "rule"
+    },
+    {
+     "id": "due",
+     "what": "a due date",
+     "kind": "field",
+     "arg": "due|return"
+    },
+    {
+     "id": "overdue",
+     "what": "an overdue flag",
+     "kind": "text",
+     "arg": "overdue|late"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-tutor",
+   "prompt": "Tutoring sessions: students, sessions with date, hours and hourly rate, and the total owed per student.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 2 list(s) of records",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "rel",
+     "what": "a relation between two lists",
+     "kind": "relation"
+    },
+    {
+     "id": "hours",
+     "what": "hours",
+     "kind": "field",
+     "arg": "hours|duration"
+    },
+    {
+     "id": "money",
+     "what": "amounts handled as money",
+     "kind": "money"
+    },
+    {
+     "id": "calc",
+     "what": "a computed total or count",
+     "kind": "computed"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-volunteers",
+   "prompt": "Volunteer shifts: volunteers and shifts with a required headcount; a volunteer can't take two shifts at the same time.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 2 list(s) of records",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "rel",
+     "what": "a relation between two lists",
+     "kind": "relation"
+    },
+    {
+     "id": "rule",
+     "what": "a rule check (unique, required or a limit)",
+     "kind": "rule"
+    },
+    {
+     "id": "need",
+     "what": "a required headcount",
+     "kind": "field",
+     "arg": "need|headcount|required|count|slots"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-warranty",
+   "prompt": "Warranties: products with purchase date, warranty end date and a receipt photo, with a reminder 30 days before each ends.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "end",
+     "what": "a warranty end date",
+     "kind": "field",
+     "arg": "end|expire|until|warranty"
+    },
+    {
+     "id": "photo",
+     "what": "a receipt photo",
+     "kind": "field",
+     "arg": "photo|receipt|image"
+    },
+    {
+     "id": "notify",
+     "what": "a reminder or notify",
+     "kind": "notify"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-envelopes",
+   "prompt": "Envelope budget: categories with monthly limits, my expenses, the amount remaining in each category, and a warning when one goes over.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 2 list(s) of records",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "rel",
+     "what": "a relation between two lists",
+     "kind": "relation"
+    },
+    {
+     "id": "money",
+     "what": "amounts handled as money",
+     "kind": "money"
+    },
+    {
+     "id": "over",
+     "what": "an over-limit warning",
+     "kind": "text",
+     "arg": "over|exceed|remaining|left"
+    },
+    {
+     "id": "calc",
+     "what": "a computed total or count",
+     "kind": "computed"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-hiring",
+   "prompt": "Hiring tracker: candidates move from applied to interview to offer to hired. An offer can't be made until an interview is logged. Show counts per stage.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "state",
+     "what": "a state process with allowed moves",
+     "kind": "state"
+    },
+    {
+     "id": "need",
+     "what": "a move that requires a field",
+     "kind": "state_need"
+    },
+    {
+     "id": "calc",
+     "what": "a computed total or count",
+     "kind": "computed"
+    },
+    {
+     "id": "name",
+     "what": "a candidate name",
+     "kind": "field",
+     "arg": "name|candidate"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-tickets",
+   "prompt": "Support tickets: open, waiting, resolved. A ticket needs an assignee before it can be set to waiting, and notify me when one has been open for 2 days.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "state",
+     "what": "a state process with allowed moves",
+     "kind": "state"
+    },
+    {
+     "id": "need",
+     "what": "a move that requires a field",
+     "kind": "state_need"
+    },
+    {
+     "id": "notify",
+     "what": "a reminder or notify",
+     "kind": "notify"
+    },
+    {
+     "id": "assignee",
+     "what": "an assignee",
+     "kind": "field",
+     "arg": "assign|owner"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-repairs",
+   "prompt": "Repair requests from tenants: submitted, scheduled, done. The landlord approves scheduling and each tenant sees only their own requests.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "state",
+     "what": "a state process with allowed moves",
+     "kind": "state"
+    },
+    {
+     "id": "share",
+     "what": "shares data",
+     "kind": "shares"
+    },
+    {
+     "id": "tenant",
+     "what": "a tenant",
+     "kind": "field",
+     "arg": "tenant|unit|flat"
+    },
+    {
+     "id": "screens",
+     "what": "at least 2 screens",
+     "kind": "screens",
+     "arg": 2
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-mealplan",
+   "prompt": "Weekly meal plan: the meal for each day, a grocery list built from it, and ticking off what I bought.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 2 list(s) of records",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "day",
+     "what": "a day",
+     "kind": "field",
+     "arg": "day|date"
+    },
+    {
+     "id": "bought",
+     "what": "a bought tick",
+     "kind": "field",
+     "arg": "bought|done|checked|got"
+    },
+    {
+     "id": "screens",
+     "what": "at least 2 screens",
+     "kind": "screens",
+     "arg": 2
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-fasting",
+   "prompt": "Intermittent fasting: start and end time of each fast, hours fasted, a streak of days, and a daily reminder to eat.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "start",
+     "what": "a start time",
+     "kind": "field",
+     "arg": "start|from"
+    },
+    {
+     "id": "calc",
+     "what": "a computed total or count",
+     "kind": "computed"
+    },
+    {
+     "id": "notify",
+     "what": "a reminder or notify",
+     "kind": "notify"
+    },
+    {
+     "id": "streak",
+     "what": "a streak",
+     "kind": "text",
+     "arg": "streak"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-focus",
+   "prompt": "Focus timer: 25 minute sessions with a task name, the number of sessions done each day, and a streak.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "task",
+     "what": "a task name",
+     "kind": "field",
+     "arg": "task|name|title"
+    },
+    {
+     "id": "timer",
+     "what": "a timer or minutes",
+     "kind": "text",
+     "arg": "timer|minute|25|countdown"
+    },
+    {
+     "id": "streak",
+     "what": "a streak or daily count",
+     "kind": "text",
+     "arg": "streak|today|count"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-carpool",
+   "prompt": "School carpool schedule shared with other parents: who drives which day, swaps need the other parent to accept, and a reminder the evening before.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 2 list(s) of records",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "share",
+     "what": "shares data",
+     "kind": "shares"
+    },
+    {
+     "id": "state",
+     "what": "a state process with allowed moves",
+     "kind": "state"
+    },
+    {
+     "id": "notify",
+     "what": "a reminder or notify",
+     "kind": "notify"
+    },
+    {
+     "id": "sched",
+     "what": "a scheduled job",
+     "kind": "schedule"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-boxes",
+   "prompt": "Moving boxes: box number, room, contents, a fragile flag, search by what is inside, and a checklist of boxes unpacked.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "room",
+     "what": "a room",
+     "kind": "field",
+     "arg": "room"
+    },
+    {
+     "id": "contents",
+     "what": "contents",
+     "kind": "field",
+     "arg": "content|items|inside"
+    },
+    {
+     "id": "fragile",
+     "what": "a fragile flag",
+     "kind": "field",
+     "arg": "fragile"
+    },
+    {
+     "id": "search",
+     "what": "search",
+     "kind": "text",
+     "arg": "search|find|filter"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-rsvp",
+   "prompt": "Birthday party RSVP: guests with yes, no or maybe, dietary needs, and the head count. Share a link so guests can add only themselves.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "share",
+     "what": "shares data",
+     "kind": "shares"
+    },
+    {
+     "id": "rsvp",
+     "what": "an RSVP answer",
+     "kind": "field",
+     "arg": "rsvp|status|answer|coming"
+    },
+    {
+     "id": "diet",
+     "what": "dietary needs",
+     "kind": "field",
+     "arg": "diet|allerg"
+    },
+    {
+     "id": "calc",
+     "what": "a computed total or count",
+     "kind": "computed"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-fuel",
+   "prompt": "Fuel log: litres, price, odometer, and consumption per 100 km. The odometer can't go backwards.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "litres",
+     "what": "litres",
+     "kind": "field",
+     "arg": "litre|liter|volume|fuel"
+    },
+    {
+     "id": "odo",
+     "what": "an odometer",
+     "kind": "field",
+     "arg": "odo|mileage|km"
+    },
+    {
+     "id": "rule",
+     "what": "a rule check (unique, required or a limit)",
+     "kind": "rule"
+    },
+    {
+     "id": "calc",
+     "what": "a computed total or count",
+     "kind": "computed"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-habits",
+   "prompt": "Habits with daily streaks, a weekly goal for each, and a reminder at 8pm.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "goal",
+     "what": "a weekly goal",
+     "kind": "field",
+     "arg": "goal|target|week"
+    },
+    {
+     "id": "streak",
+     "what": "a streak",
+     "kind": "text",
+     "arg": "streak"
+    },
+    {
+     "id": "notify",
+     "what": "a reminder or notify",
+     "kind": "notify"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-caremom",
+   "prompt": "Caring for my mother: medicines with times, visits by me and my sisters, and notes. Shared with my sisters, with a reminder for each dose.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 2 list(s) of records",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "share",
+     "what": "shares data",
+     "kind": "shares"
+    },
+    {
+     "id": "notify",
+     "what": "a reminder or notify",
+     "kind": "notify"
+    },
+    {
+     "id": "time",
+     "what": "dose times",
+     "kind": "field",
+     "arg": "time|dose|when"
+    },
+    {
+     "id": "sched",
+     "what": "a scheduled job",
+     "kind": "schedule"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-kanban",
+   "prompt": "A kanban for my side project: backlog, doing, done, with at most 3 cards allowed in doing.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "state",
+     "what": "a state process with allowed moves",
+     "kind": "state"
+    },
+    {
+     "id": "rule",
+     "what": "a rule check (unique, required or a limit)",
+     "kind": "rule"
+    },
+    {
+     "id": "board",
+     "what": "a board or columns",
+     "kind": "component",
+     "arg": "Board|Column|Kanban|List"
+    },
+    {
+     "id": "title",
+     "what": "a card title",
+     "kind": "field",
+     "arg": "title|name|task"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-timesheet",
+   "prompt": "Freelance time tracker: projects with an hourly rate, entries with hours, the billable total per project, and marking entries as invoiced.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 2 list(s) of records",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "rel",
+     "what": "a relation between two lists",
+     "kind": "relation"
+    },
+    {
+     "id": "money",
+     "what": "amounts handled as money",
+     "kind": "money"
+    },
+    {
+     "id": "calc",
+     "what": "a computed total or count",
+     "kind": "computed"
+    },
+    {
+     "id": "invoiced",
+     "what": "an invoiced flag",
+     "kind": "field",
+     "arg": "invoice|billed"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-rent",
+   "prompt": "Rent tracker for 3 flats: tenants, monthly rent due, payments received, who is late, and a reminder on the 1st of each month.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 2 list(s) of records",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "rel",
+     "what": "a relation between two lists",
+     "kind": "relation"
+    },
+    {
+     "id": "money",
+     "what": "amounts handled as money",
+     "kind": "money"
+    },
+    {
+     "id": "sched",
+     "what": "a scheduled job",
+     "kind": "schedule"
+    },
+    {
+     "id": "late",
+     "what": "a late indicator",
+     "kind": "text",
+     "arg": "late|overdue|unpaid"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-flash",
+   "prompt": "Flashcards in decks: mark each card known or not, review only the unknown ones, and show the count per deck.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 2 list(s) of records",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "rel",
+     "what": "a relation between two lists",
+     "kind": "relation"
+    },
+    {
+     "id": "known",
+     "what": "a known flag",
+     "kind": "field",
+     "arg": "known|learned|knew|got"
+    },
+    {
+     "id": "calc",
+     "what": "a computed total or count",
+     "kind": "computed"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-vocab",
+   "prompt": "Vocabulary trainer: words with translations, a score for each word that goes up when I get it right, and review the weakest words first.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "word",
+     "what": "a word",
+     "kind": "field",
+     "arg": "word|term"
+    },
+    {
+     "id": "trans",
+     "what": "a translation",
+     "kind": "field",
+     "arg": "translat|meaning"
+    },
+    {
+     "id": "score",
+     "what": "a score",
+     "kind": "field",
+     "arg": "score|level|strength"
+    },
+    {
+     "id": "add",
+     "what": "a way to mark right",
+     "kind": "action",
+     "arg": "right|correct|know|review|mark"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-practice",
+   "prompt": "Music practice log: pieces, minutes practised each day, a weekly goal, and a note on tempo.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "minutes",
+     "what": "minutes",
+     "kind": "field",
+     "arg": "minute|duration|time"
+    },
+    {
+     "id": "goal",
+     "what": "a weekly goal",
+     "kind": "field",
+     "arg": "goal|target"
+    },
+    {
+     "id": "tempo",
+     "what": "a tempo note",
+     "kind": "field",
+     "arg": "tempo|bpm|note"
+    },
+    {
+     "id": "calc",
+     "what": "a computed total or count",
+     "kind": "computed"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-wardrobe",
+   "prompt": "Wardrobe: clothes with category, colour and last worn date, and outfits made from several of them.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 2 list(s) of records",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "rel",
+     "what": "a relation between two lists",
+     "kind": "relation"
+    },
+    {
+     "id": "cat",
+     "what": "a category",
+     "kind": "field",
+     "arg": "categor|type"
+    },
+    {
+     "id": "colour",
+     "what": "a colour",
+     "kind": "field",
+     "arg": "colou?r"
+    },
+    {
+     "id": "worn",
+     "what": "a last worn date",
+     "kind": "field",
+     "arg": "worn|last"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-expenses",
+   "prompt": "Expense reports: receipts with amount and category, moving from submitted to approved to reimbursed. A manager approves, and each report shows its total.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 2 list(s) of records",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "state",
+     "what": "a state process with allowed moves",
+     "kind": "state"
+    },
+    {
+     "id": "money",
+     "what": "amounts handled as money",
+     "kind": "money"
+    },
+    {
+     "id": "share",
+     "what": "shares data",
+     "kind": "shares"
+    },
+    {
+     "id": "rel",
+     "what": "a relation between two lists",
+     "kind": "relation"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-poll",
+   "prompt": "A group decision poll: options, one vote per friend, result totals, shared with the group.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 2 list(s) of records",
+     "kind": "lists",
+     "arg": 2
+    },
+    {
+     "id": "share",
+     "what": "shares data",
+     "kind": "shares"
+    },
+    {
+     "id": "rule",
+     "what": "a rule check (unique, required or a limit)",
+     "kind": "rule"
+    },
+    {
+     "id": "rel",
+     "what": "a relation between two lists",
+     "kind": "relation"
+    },
+    {
+     "id": "calc",
+     "what": "a computed total or count",
+     "kind": "computed"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-baby",
+   "prompt": "Baby log: feeds, diapers and sleep with times, today's totals, shared with my partner.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "share",
+     "what": "shares data",
+     "kind": "shares"
+    },
+    {
+     "id": "time",
+     "what": "a time",
+     "kind": "field",
+     "arg": "time|when|at"
+    },
+    {
+     "id": "calc",
+     "what": "a computed total or count",
+     "kind": "computed"
+    },
+    {
+     "id": "kind",
+     "what": "an entry kind",
+     "kind": "field",
+     "arg": "kind|type|feed|diaper|sleep"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-tickets-gig",
+   "prompt": "Concert tickets: events with date, venue, price and seat, a countdown to the next one, and a calendar view.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "venue",
+     "what": "a venue",
+     "kind": "field",
+     "arg": "venue|place"
+    },
+    {
+     "id": "price",
+     "what": "a price",
+     "kind": "field",
+     "arg": "price|cost"
+    },
+    {
+     "id": "cal",
+     "what": "a calendar",
+     "kind": "component",
+     "arg": "Calendar|TimeGrid"
+    },
+    {
+     "id": "countdown",
+     "what": "a countdown",
+     "kind": "text",
+     "arg": "countdown|days|until"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "t7-hikes",
+   "prompt": "Hiking log: trails with distance, elevation and date, photos, a map of where I went, and my total distance.",
+   "features": [
+    {
+     "id": "lists",
+     "what": "at least 1 list(s) of records",
+     "kind": "lists",
+     "arg": 1
+    },
+    {
+     "id": "dist",
+     "what": "a distance",
+     "kind": "field",
+     "arg": "distance|km|miles"
+    },
+    {
+     "id": "elev",
+     "what": "an elevation",
+     "kind": "field",
+     "arg": "elevation|climb|ascent"
+    },
+    {
+     "id": "map",
+     "what": "a map",
+     "kind": "component",
+     "arg": "Map"
+    },
+    {
+     "id": "calc",
+     "what": "a computed total or count",
+     "kind": "computed"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, fields, screens and sample rows",
+     "kind": "judge"
+    }
+   ]
+  }
+ ]
+}

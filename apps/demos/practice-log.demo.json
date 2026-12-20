@@ -47,28 +47,32 @@
      "focus": "Scales",
      "instrument": "Piano",
      "minutes": 20,
-     "date": "2026-11-02"
+     "date": "2026-11-02",
+     "notes": ""
     },
     {
      "id": "s2",
      "focus": "Barre chords",
      "instrument": "Guitar",
      "minutes": 30,
-     "date": "2026-11-03"
+     "date": "2026-11-03",
+     "notes": ""
     },
     {
      "id": "s3",
      "focus": "Rudiments",
      "instrument": "Drums",
      "minutes": 25,
-     "date": "2026-11-04"
+     "date": "2026-11-04",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "focus": "Scales",
      "instrument": "Piano",
      "minutes": 20,
-     "date": "2026-11-02"
+     "date": "2026-11-02",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +84,34 @@
    "do": "tap",
    "target": {
     "label": "+ Session"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Summarize"
    }
   },
   {

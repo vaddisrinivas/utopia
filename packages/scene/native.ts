@@ -10,10 +10,12 @@ const label = (doc: SceneDoc, id?: string) => { const k = doc.anchors?.find((a) 
 
 export type ArSceneAudio = { id: string; anchor?: string; uri: string; position: Vec3; spatial: boolean; loop: boolean; volume: number; refDistance: number; maxDistance: number; rolloff: number };
 export type ArSceneBody = { id: string; anchor?: string; body: "static" | "dynamic" | "kinematic"; shape: "box" | "sphere" | "mesh"; mass: number; restitution: number; friction: number; position: Vec3; size: Vec3 };
-export type ArScene = { audio: ArSceneAudio[]; bodies: ArSceneBody[]; persist?: { key: string; scope: "device" | "workspace" } };
+/** app.ar-physics (ADR 0086): `gravity` (m/s2) of the bodies; `poses` the last kept position of a body by id, which replaces the authored one. */
+export type ArPhysicsOpts = { gravity?: Vec3; poses?: Record<string, Vec3> };
+export type ArScene = { audio: ArSceneAudio[]; bodies: ArSceneBody[]; gravity?: Vec3; persist?: { key: string; scope: "device" | "workspace" } };
 
 /** The native viewers' view of a scene: sound sources (audio entities whose asset has a uri), physics bodies (when `environment.physics` is on) and `persist`. */
-export function arScene(doc: SceneDoc, anchorPoses: Poses = {}): ArScene {
+export function arScene(doc: SceneDoc, anchorPoses: Poses = {}, physics: ArPhysicsOpts = {}): ArScene {
   const world = worldPoses(doc, anchorPoses), assets = new Map((doc.assets ?? []).map((a) => [a.id, a]));
   const local = (id: string) => { const e = doc.entities.find((x) => x.id === id)!, a = root(doc, e); return { anchor: label(doc, a), pose: relative(world[id], a ? world[a] : IDENTITY) }; };
   const audio = doc.entities.flatMap((e): ArSceneAudio[] => {
@@ -26,7 +28,7 @@ export function arScene(doc: SceneDoc, anchorPoses: Poses = {}): ArScene {
     const c = e.components?.physics;
     if (!c) return [];
     const { anchor, pose } = local(e.id), sphere = (c.shape ?? (e.shape === "sphere" ? "sphere" : "box")) === "sphere";
-    return [{ id: e.id, anchor, body: c.body, shape: c.shape ?? (sphere ? "sphere" : "box"), mass: c.body === "dynamic" ? c.mass ?? 1 : 0, restitution: c.restitution ?? 0.3, friction: c.friction ?? 0.5, position: pose.position, size: e.shape === "plane" ? [pose.scale[0], 0, pose.scale[2]] : pose.scale }];
+    return [{ id: e.id, anchor, body: c.body, shape: c.shape ?? (sphere ? "sphere" : "box"), mass: c.body === "dynamic" ? c.mass ?? 1 : 0, restitution: c.restitution ?? 0.3, friction: c.friction ?? 0.5, position: physics.poses?.[e.id] ?? pose.position, size: e.shape === "plane" ? [pose.scale[0], 0, pose.scale[2]] : pose.scale }];
   }) : [];
-  return { audio, bodies, ...(doc.persist?.key ? { persist: { key: doc.persist.key, scope: doc.persist.scope ?? "device" } } : {}) };
+  return { audio, bodies, ...(bodies.length ? { gravity: physics.gravity ?? [0, -9.81, 0] as Vec3 } : {}), ...(doc.persist?.key ? { persist: { key: doc.persist.key, scope: doc.persist.scope ?? "device" } } : {}) };
 }

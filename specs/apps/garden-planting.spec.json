@@ -1,0 +1,438 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "garden-planting",
+  "name": "Planting Plan",
+  "icon": "sprout-outline",
+  "color": "#4d7c0f",
+  "category": "Home",
+  "desc": "Plan what to sow, plant and transplant.",
+  "item": "crop",
+  "items": "crops",
+  "fields": [
+   {
+    "key": "crop",
+    "label": "Crop",
+    "type": "text"
+   },
+   {
+    "key": "stage",
+    "label": "Stage",
+    "type": "text"
+   },
+   {
+    "key": "when",
+    "label": "When",
+    "type": "date"
+   },
+   {
+    "key": "done",
+    "label": "Done",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "crop": "Garlic",
+    "stage": "Sow",
+    "when": "2026-11-12",
+    "done": true
+   },
+   {
+    "id": "s2",
+    "crop": "Broad beans",
+    "stage": "Sow",
+    "when": "2026-11-20",
+    "done": false
+   },
+   {
+    "id": "s3",
+    "crop": "Rhubarb",
+    "stage": "Transplant",
+    "when": "2026-12-05",
+    "done": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/crops"
+     },
+     "field": "stage"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "when",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/crops"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "stage": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🌱 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/crop"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Crop is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/crops",
+         "top": true,
+         "item": {
+          "crop": {
+           "@path": "/draft/crop"
+          },
+          "stage": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/stage"
+            }
+           }
+          },
+          "when": {
+           "@path": "/draft/when"
+          },
+          "done": {
+           "@path": "/draft/done"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/crops",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "crop": {
+           "@path": "/draft/crop"
+          },
+          "stage": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/stage"
+            }
+           }
+          },
+          "when": {
+           "@path": "/draft/when"
+          },
+          "done": {
+           "@path": "/draft/done"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/when"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🌱 ${/draft/crop}"
+           }
+          },
+          "body": "Planting Plan reminder",
+          "at": {
+           "@path": "/draft/when"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Crop saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🌱 Planting Plan\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "crop"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/when",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/crop"
+        },
+        "at": {
+         "@path": "/draft/when"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "crops": {
+     "text": "crop",
+     "date": "when"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "d5455c08b04a39a8"
+   }
+  },
+  "permissions": [
+   "camera",
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "crop": "",
+    "stage": [
+     "Sow"
+    ],
+    "when": "",
+    "done": false,
+    "photo": "",
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "when"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

@@ -1,8 +1,10 @@
-import { REDUCE_MOTION, TEXT_SCALES } from "../../renderer/theme";
-import { provide, system } from "../capabilities";
+import { REDUCE_MOTION, TARGET_SIZE_KEY, TEXT_SCALES, TEXT_SCALE_KEY, type TextScale } from "../../renderer/theme";
+import { ops, provide, system } from "../capabilities";
+import { choose, lazyApp } from "./kit";
 import { t, type StringKey } from "../strings";
-import app from "../../../apps/system/accessibility.utopia.json";
+import { w } from "../strings/localize";
 import { pick } from "./shared";
+const app = lazyApp("accessibility");
 
 /** Settings › Accessibility: text size, target size, high contrast, e-ink and reduce motion (changed by `settings.set`). */
 provide("accessibility", "Rows of choices for text size, target size, contrast, e-ink and motion, the chosen one marked", () => ({
@@ -11,5 +13,16 @@ provide("accessibility", "Rows of choices for text size, target size, contrast, 
   target: pick("target", ["default", "48", "56"], (k) => (k === "default" ? t("accessibility.scale.default") : k)),
   eink: pick("eink", ["off", "on"], (k) => t(`accessibility.contrast.${k}` as StringKey)),
   motion: pick("motion", REDUCE_MOTION, (k) => t(`accessibility.motion.${k}` as StringKey)),
+  speed: pick("speed", ["slower", "normal", "faster"], (k) => ({ slower: w("Slower"), normal: w("Normal"), faster: w("Faster") })[k] ?? k),
+  style: pick("style", ["gentle", "snappy"], (k) => ({ gentle: w("Gentle"), snappy: w("Snappy") })[k] ?? k),
 }));
+/** The one-tap large-controls preset (for a recipient who needs bigger text and touch targets): text one step under the largest, 56-point targets. */
+export type LargeControls = { scale: TextScale; target: "56" };
+export const LARGE_CONTROLS: LargeControls = { scale: "larger", target: "56" };
+ops("accessibility", {
+  large: ["Switch on large text and large touch targets in one tap; it saves and reloads Utopia", "", () => {
+    globalThis.localStorage.setItem(TEXT_SCALE_KEY, LARGE_CONTROLS.scale); // the second pref reloads, so the first is written straight
+    return choose(TARGET_SIZE_KEY, LARGE_CONTROLS.target, globalThis.localStorage.getItem(TARGET_SIZE_KEY), "Accessibility changed");
+  }],
+});
 export const accessibility = system("accessibility", app);

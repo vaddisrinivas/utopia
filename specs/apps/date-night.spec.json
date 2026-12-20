@@ -1,0 +1,274 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "date-night",
+  "name": "Date Night",
+  "icon": "glass-wine",
+  "color": "#be185d",
+  "category": "Social",
+  "desc": "Ideas for time together, kids not included.",
+  "item": "idea",
+  "items": "ideas",
+  "fields": [
+   {
+    "key": "idea",
+    "label": "Idea",
+    "type": "text"
+   },
+   {
+    "key": "kind",
+    "label": "Kind",
+    "type": "text"
+   },
+   {
+    "key": "cost",
+    "label": "Cost",
+    "type": "number",
+    "unit": "$"
+   },
+   {
+    "key": "done",
+    "label": "Done",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "idea": "New ramen place",
+    "kind": "Food",
+    "cost": 45,
+    "done": false
+   },
+   {
+    "id": "s2",
+    "idea": "Comedy night",
+    "kind": "Show",
+    "cost": 60,
+    "done": false
+   },
+   {
+    "id": "s3",
+    "idea": "Stargazing",
+    "kind": "Outdoors",
+    "cost": 0,
+    "done": true
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/ideas"
+     },
+     "by": "kind",
+     "field": "cost"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "idea",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/ideas"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "kind": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/idea"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Idea is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/ideas",
+         "top": true,
+         "item": {
+          "idea": {
+           "@path": "/draft/idea"
+          },
+          "kind": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/kind"
+            }
+           }
+          },
+          "cost": {
+           "@path": "/draft/cost"
+          },
+          "done": {
+           "@path": "/draft/done"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/ideas",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "idea": {
+           "@path": "/draft/idea"
+          },
+          "kind": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/kind"
+            }
+           }
+          },
+          "cost": {
+           "@path": "/draft/cost"
+          },
+          "done": {
+           "@path": "/draft/done"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Idea saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🍷 Date Night\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "idea"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "ideas": {
+     "text": "idea"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "04ef050a8713f7e4"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "idea": "",
+    "kind": [
+     "Food"
+    ],
+    "cost": 0,
+    "done": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "idea"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

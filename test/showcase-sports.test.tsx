@@ -16,7 +16,7 @@ import { fakeDevice } from "./fakeDevice";
 registerTools({ apps: () => [], group: () => undefined, run: () => null, info: () => toolList as never });
 afterEach(() => { cleanup(); localStorage.clear(); });
 
-const IDS = ["ar-sports", ...["simple", "pro", "ai", "glance", "shared"].map((f) => `ar-sports-${f}`)];
+const IDS = ["ar-sports", ...["pro", "ai", "shared"].map((f) => `ar-sports-${f}`)];
 const file = (id: string) => JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8"));
 const pkg = (id: string) => parsePackage(file(id));
 const keys = (rt: AppRuntime) => rt.data as never as Record<string, any>;
@@ -43,7 +43,7 @@ describe("six files", () => {
         pressed++; if (rt.current !== s) rt.stack = [s];
       }
     }
-    if (id !== "ar-sports-simple") expect(pressed).toBeGreaterThan(0); // the simple app is one game: nothing to press
+    expect(pressed).toBeGreaterThan(0);
     expect(toasts.filter((t) => /Unknown|Bad path|is not available|needs a|No handler/.test(t)), `${id}: no runtime errors`).toEqual([]);
     expect(rt.errors, `${id}: no A2UI errors`).toEqual([]);
     expect(rt.failures, `${id}: no op or computed failures`).toEqual([]);

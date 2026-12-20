@@ -1,11 +1,11 @@
 import { router } from "expo-router";
 import { Asset } from "expo-asset";
 import { Linking } from "react-native";
-import app from "../../../apps/system/docs.utopia.json";
 import { ops, provide, system } from "../capabilities";
 import { docHref, resolveLink, searchDocs } from "../docs/links";
 import { w } from "../strings/localize";
-import { one } from "./kit";
+import { one, lazyApp } from "./kit";
+const app = lazyApp("docs");
 
 type Content = typeof import("../../../packages/docs/content.gen");
 // The pages and screenshots are one chunk of their own, fetched the first time Help opens (and cached with the rest for offline use).

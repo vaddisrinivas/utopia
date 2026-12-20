@@ -1,0 +1,10 @@
+{
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
+  "spec": "2",
+  "name": "Menu",
+  "description": "ChoicePicker displayStyle menu: a compact dropdown for a long option list.",
+  "utopia": {"id": "choice-menu-golden"},
+  "messages": [{"version": "1.0", "createSurface": {"surfaceId": "main", "catalogId": "https://utopia.dev/catalog/v1", "dataModel": {"pick": ["a"]}, "components": [
+    {"id": "root", "component": "ChoicePicker", "label": "When", "displayStyle": "menu", "variant": "mutuallyExclusive", "value": {"@path": "/pick"}, "options": [{"label": "A", "value": "a"}, {"label": "B", "value": "b"}]}
+  ]}}]
+}

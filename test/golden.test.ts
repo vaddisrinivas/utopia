@@ -1,6 +1,7 @@
 // The behaviour gate: every catalog app's screens, actions, data round trip and expressions against its golden in test/golden/apps.
 // A core rewrite step must keep it green. Changed an app, or the core, on purpose?   npm run golden:update
 // One app: APPS=notes npx vitest run test/golden.test.ts · a slice: GOLDEN_SHARD=1/4 · each app twice in one process: GOLDEN_TWICE=1
+import { loadTypes } from "../packages/runtime/typefns";
 import { catalogApps, catalogV2 } from "../scripts/lib/catalog";
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
@@ -35,7 +36,7 @@ const apps = picked.filter((p) => exact.has(p.utopia.id)), rest = picked.filter(
 const counts = { screens: 0, nodes: 0, actions: 0, headless: 0, expressions: 0 };
 
 let unpin: () => void;
-beforeAll(() => void (unpin = pinned()));
+beforeAll(async () => { unpin = pinned(); await loadTypes(); }); // money, date, phone and unit libraries are in before the first migration computes a view
 afterAll(() => {
   unpin();
   console.log(`golden: ${apps.length} exact + ${rest.length} by invariants, ${counts.screens} screens (${counts.nodes} nodes), ${counts.actions} actions (${counts.headless} headless), ${counts.expressions} expressions`);

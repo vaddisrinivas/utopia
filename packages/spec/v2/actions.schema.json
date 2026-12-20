@@ -422,6 +422,7 @@
                 "serialRead",
                 "serialClose",
                 "background",
+                "agent",
                 "arStart"
               ]
             },

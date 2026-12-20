@@ -2,11 +2,11 @@ import { router } from "expo-router";
 import { Platform } from "react-native";
 import { library, readPackage } from "../../../packages/device/device";
 import { drop, dropTargets, isAppFile, type Shared } from "../../../packages/device/home";
-import app from "../../../apps/system/share.utopia.json";
 import { ops, provide, system } from "../capabilities";
 import { take } from "../incoming";
 import { w } from "../strings/localize";
-import { tile } from "./kit";
+import { tile, lazyApp } from "./kit";
+const app = lazyApp("share");
 
 let bad = ""; // why a shared app file could not be opened
 const shared = (p: Record<string, string> = {}): Shared => ({ text: p.text || undefined, url: p.url || undefined, file: p.file || undefined, name: p.name || undefined });

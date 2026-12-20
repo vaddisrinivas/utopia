@@ -86,7 +86,23 @@ Most useful to [contributors](../contributor/index.md) and [maintainers](../main
 | [0078](0078-levels.md) | Levels: every UI piece and action at several heights, each YAML shorthand for the one below | Accepted | 2026-12-15 |
 | [0079](0079-core-primitives-only.md) | The renderer holds primitives only; Notes/Notion and other app features live in JSON | Accepted | 2026-12-15 |
 | [0080](0080-knip-unexport-undone.md) | The knip unexport of two core types (cc1121e3) was undone in 08071e74; no net change to core in v2.7.0 | Accepted | 2026-12-15 |
+| [0081](0081-no-store-distribution.md) | Distribution without store accounts (signed APK, Obtainium/F-Droid, PWA on iPhone, unsigned ipa) | Accepted | 2026-12-17 |
+| [0083](0083-contracts-for-2-8-natives-and-roles.md) | Contracts for the 2.8 natives, per-record roles and relay-run automations | Accepted | 2026-12-17 |
+| [0084](0084-native-op-registry-2-8.md) | Native-op registry entries for the 2.8 ops | Accepted | 2026-12-17 |
+| [0085](0085-video-state-binding.md) | Video bound to app state | Accepted | 2026-12-17 |
+| [0086](0086-ar-physics-gravity-and-kept-poses.md) | AR physics: gravity and kept body poses in the native scene string | Accepted | 2026-12-17 |
+| [0087](0087-game-haptics-speak.md) | Game haptics and speech cues | Accepted | 2026-12-17 |
+| [0088](0088-per-record-roles-on-merge.md) | Per-record roles enforced on merge | Accepted | 2026-12-17 |
+| [0089](0089-spec-is-the-source-of-every-app.md) | Spec is the source of every app | Accepted | 2026-12-17 |
+| [0090](0090-core-ratchet.md) | Core ratchet: core access is granted in one owner-only file, and the core can only shrink | Accepted | 2026-12-17 |
+| [0091](0091-extension-points.md) | Extension points outside core | Accepted | 2026-12-17 |
+| [0092](0092-blocknote-editor.md) | The Notes editor is BlockNote | Accepted | 2026-12-18 |
+| [0093](0093-app-replaces-alias.md) | An app can replace older apps by id (fold duplicates without losing data) | Accepted | 2026-12-18 |
+| [0094](0094-freeze-honours-core-allow.md) | After v2.7.0 a core change is allowed iff an owner core-allow entry covers it | Accepted | 2026-12-19 |
+| [0095](0095-editable-ai-layers.md) | The AI gets append-only prompt and skill layers: the person's (config) and the app's (utopia.assistant, off until accepted) | Accepted | 2026-12-19 |
 
 ## Writing a new one
 
 Copy any record. Number it next, keep the five headings (Context, Decision, Why, Alternatives considered, Consequences), add a row above, and link it from the pages it affects. The older design notes in [docs/design](../contributor/index.md#read-next) stay as the long form behind several of these, for example [Everywhere](../design/everywhere.md), [Mac app](../design/mac.md), [MCP](../design/mcp.md) and [core in 2,000 lines](../design/core-2k.md).
+
+- R88 (ADR 0085): phone tile labels keep the system font; the look mono label family applies on web only.

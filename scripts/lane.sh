@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 # Lanes for a release plan: one worktree per lane, cut from local master, merged back as one squashed commit.
 #   scripts/lane.sh new <ID>      worktree .claude/worktrees/<ID> on branch lane/<ID>, node_modules cloned (APFS; LANE_SYMLINK=1 symlinks)
-#   scripts/lane.sh check <ID>    run inside the lane before reporting done: forbidden files, words JSON, markers, tsc, related tests
+#   scripts/lane.sh check <ID>    run inside the lane before reporting done: first merges current master into the lane (conflict: merge aborted, exit 1, files listed),
+#                                 then forbidden files, words JSON, markers, report sections + docs change, tsc, brand, related tests.
+#                                 Quiet: each step prints one line (ok/FAIL <step>); failures add the log tail. Full output: ~/.cache/utopia-lane-logs/<ID>/<step>.log
+#   scripts/lane.sh report <ID>   prefill docs/roadmap/reports/<ID>.md (main checkout): Files (diff --stat + commits) and Checks (last check result) are rewritten,
+#                                 Contract, Tests, Extra, Docs, Not verified, Handoff are added only when missing; worker-written text is never overwritten
 #   scripts/lane.sh merge <ID> "<title>"   in the main checkout: checks, squash onto master, regenerate generated files, remove worktree
 #   scripts/lane.sh port <ID>     the lane's own e2e port (E2E_URL=http://localhost:<port>)
 set -euo pipefail
@@ -17,7 +21,8 @@ changed() { git -C "$1" diff --name-only master...HEAD; git -C "$1" diff --name-
 
 forbidden() { # $1 = tree
   local bad=""; [[ $id == CA* ]] || bad=$(changed "$1" | sort -u | grep -E "$CONTRACT" || true)  # CA is the train's one contract-amendment lane (owner-approved plan); core stays R-only
-  [[ $id == R* || $id == S1 || $id == N2 || $id == P1 || $id == A1 ]] || bad+=$(changed "$1" | sort -u | grep -E "$CORE" || true)  # S1 moves shell UI into the renderer (ADR 0076, owner); N2 makes Notes a Notion page in the renderer (ADR 0073, owner 2026-12-15); P1 lazy-loads the editor, A1 core accessibility fixes (owner 2026-12-15)
+  # core only through an open owner entry in docs/decisions/core-allow.yaml (ADR 0090), read from master; net lines vs the merge-base must stay within its maxNet
+  if changed "$1" | grep -qE "$CORE|^bootstrap/"; then bad+=$(cd "$1" && npx tsx scripts/core-allow.mts lane "$id" "$1" 2>&1 || true); fi
   [[ -z $bad ]] || { echo "lane $id may not change:"; echo "$bad"; return 1; }
 }
 words_ok() { # every words file parses, no conflict markers anywhere changed
@@ -28,7 +33,44 @@ words_ok() { # every words file parses, no conflict markers anywhere changed
   done; return 0
 }
 
+report_ok() { # the lane's report (read from the MAIN checkout) has every section, and code changes carry a docs change
+  local rep="$root/docs/roadmap/reports/$id.md" s miss=""
+  [[ -f $rep ]] || { echo "missing report $rep"; return 1; }
+  for s in Contract Tests Extra Docs Checks; do grep -qiE "^#{1,6} *$s" "$rep" || miss+="$s "; done
+  [[ -z $miss ]] || { echo "report $rep lacks sections: $miss"; return 1; }
+  local ch; ch=$(changed "$1" | sort -u | grep -vE "$GEN" || true)  # a variable, not a pipe into grep -q: under pipefail the early exit SIGPIPEs git; generated files don't count as code
+  if grep -qE '^(src|packages|scripts)/' <<<"$ch" && ! grep -qE '^(docs/.*\.md|README[^/]*|.*/README\.md)$' <<<"$ch"; then echo "lane $id changed src/packages/scripts but no docs/README .md"; return 1; fi
+}
+
+LOGS="$HOME/.cache/utopia-lane-logs/$id"
+q() { # q <step> <cmd...>: quiet step, full output to $LOGS/<step>.log, one line on stdout
+  local n=$1 log; shift; mkdir -p "$LOGS"; log="$LOGS/$n.log"
+  if "$@" >"$log" 2>&1; then echo "ok $n"; else tail -n 15 "$log"; echo "FAIL $n (log $log)"; return 1; fi
+}
+merge_master() { # bring master into the lane so the lane needs no second round; abort on conflict
+  git -C "$1" merge-base --is-ancestor master HEAD 2>/dev/null && return 0
+  git -C "$1" merge -q --no-edit master >/dev/null 2>&1 && { echo "ok merged master"; return 0; }
+  local files; files=$(git -C "$1" diff --name-only --diff-filter=U)
+  git -C "$1" merge --abort 2>/dev/null || true
+  echo "FAIL merge master: conflicts (merge aborted), resolve in the lane:"; echo "$files"; return 1
+}
+section() { # section <Name> <body>: ensure "## Name" exists in $rep; replace=1 rewrites its body
+  local name=$1 body=$2
+  if ! grep -qiE "^#{1,6} *$name" "$rep"; then printf '\n## %s\n%s\n' "$name" "$body" >> "$rep"
+  elif [[ -n ${replace:-} ]]; then
+    B="$body" awk -v n="$name" '/^#+ /{skip=0} tolower($0) ~ "^#+ *" tolower(n) {print "## " n; print ENVIRON["B"]; skip=1; next} !skip{print}' "$rep" > "$rep.tmp" && mv "$rep.tmp" "$rep"
+  fi
+}
+
 case $cmd in
+  report)
+    rep="$root/docs/roadmap/reports/$id.md"; mkdir -p "$(dirname "$rep")"; [[ -f $rep ]] || echo "# $id report" > "$rep"
+    base=$(git -C "$wt" merge-base master HEAD)
+    last=$(cat "$LOGS/result" 2>/dev/null || echo "check not run")
+    replace=1 section Files "$(git -C "$wt" diff --stat "$base"..HEAD | tail -n 40; git -C "$wt" log --format='- %h %s' "$base"..HEAD)"
+    replace=1 section Checks "- $last"
+    for s in Contract Tests Extra Docs "Not verified" Handoff; do section "$s" "- "; done
+    echo "report $id: $rep" ;;
   new)
     git -C "$root" worktree add -b "$br" "$wt" master
     git -C "$wt" merge-base --is-ancestor "$(git -C "$root" rev-parse master)" HEAD
@@ -36,13 +78,14 @@ case $cmd in
     echo "lane $id at $wt (port $(port))" ;;
   port) port ;;
   check)
-    cd "$wt"; forbidden "$wt"; words_ok "$wt"
+    cd "$wt"; mkdir -p "$LOGS"; echo "FAIL $(git rev-parse --short HEAD) $(date +%H:%M)" > "$LOGS/result"
+    merge_master "$wt"; forbidden "$wt"; words_ok "$wt"; report_ok "$wt"
     gen=$(changed "$wt" | sort -u | grep -E "$GEN" || true)
     [[ -z $gen ]] || echo "note: generated/dependency files changed (dropped at merge, regenerated): $gen"
     L="$root/scripts/lane-lock.sh"  # one of 3 machine-wide slots
     export LANE_CHECK=1  # tests that only assert a generated file is current (capabilities.json, language.gen, golden catalog) skip: the merge regenerates them
-    $L npx tsgo --noEmit  # TypeScript native preview: ~4s vs tsc ~53s; same result on this repo
-    npm run -s brand:check  # the release gate's brand check, ~1s: app identity only from brand.json (every showcase generator once hard-coded the schema URL)
+    q typecheck $L npx tsgo --noEmit  # TypeScript native preview: ~4s vs tsc ~53s; same result on this repo
+    q brand npm run -s brand:check  # the release gate's brand check, ~1s: app identity only from brand.json (every showcase generator once hard-coded the schema URL)
     # Tests: the lane's own test files + tests that import a changed module directly (not transitive: that pulled ~2,800 tests per lane and 30-min lock queues). The merge's pregate runs the wider set.
     src=$(changed "$wt" | sort -u | grep -E '\.(ts|tsx|mts|js|mjs)$' | grep -vE "$GEN|^test/" || true)
     tests=$(changed "$wt" | sort -u | grep -E '^test/.*\.test\.(ts|tsx|mts|js)$' || true)
@@ -52,9 +95,17 @@ case $cmd in
     changed "$wt" | grep -qE '^(apps/|packages/forge/|src/renderer/|src/a2ui/)' && tests+=$'\n'test/golden.test.ts$'\n'test/apps.test.tsx
     [[ -L "$wt/node_modules" ]] && tests=$(echo "$tests" | grep -vE "custom-build" || true)  # Metro does not resolve through a symlinked node_modules; the merge runs it
     tests=$(echo "$tests" | grep -vE "test/docs\.test\.ts" || true)  # the merge regenerates docs (docs-ref) and the batch verify runs this test
-    [[ -z $tests ]] || $L npx vitest run --maxWorkers=4 --passWithNoTests $tests
+    tests+=$'\n'$(grep -vE '^(#|$)' "$wt/scripts/always-tests.txt")  # fixed whole-repo invariants (strings, platform, budgets), whatever changed
+    tests=$(echo "$tests" | grep -v '^$' | sort -u)
+    [[ -z $tests ]] || q tests $L npx vitest run --maxWorkers=4 --passWithNoTests $tests
+    # Generators in --check mode (what the gate's vitest asserts); all run, failures list the command to fix. Read-only except docs-ref/features/first-class, whose outputs are generated files dropped at merge.
+    gf=()
+    for c in "npx tsx scripts/to-templates.mts --check" "npx tsx scripts/docs-ref.mts --check" "npx tsx scripts/features.mts --check" "npx tsx scripts/first-class.mts --check" "npx tsx scripts/spec-docs.mts --check" "npx tsx scripts/gen-words.mts --check" "npm run -s contracts:check" "npm run -s size:code" "npx tsx scripts/families.mts --check"; do
+      q "gen-$(echo "${c#npx tsx scripts/}" | tr -c 'a-z0-9\n' '-')" bash -c "$c" || { echo "  fix: $c  (drop --check to regenerate)"; gf+=("$c"); }
+    done
+    [[ ${#gf[@]} -eq 0 ]] || { echo "check $id: ${#gf[@]} generator check(s) failed"; exit 1; }
     mkdir -p "$HOME/.cache/utopia-lane-pass"; git -C "$wt" rev-parse HEAD > "$HOME/.cache/utopia-lane-pass/$id"  # merge skips a re-check of the same commit
-    echo "check $id: ok" ;;
+    echo "ok $(git rev-parse --short HEAD) $(date +%H:%M)" > "$LOGS/result"; echo "check $id: ok" ;;
   verify)  # after a batch of merges (every 10): the release gate's steps, with the tools overlay and the FULL test suite, not only tests touched since <rev> (3.7k vs the gate's 16.6k: no overlay, no test/tools-*)
     cd "$root"; L="$root/scripts/lane-lock.sh"; . scripts/gate-steps.sh
     # `verify <rev> --list` prints the steps and runs nothing. VERIFY_E2E=1 forces the web build + browser checks (they fail if the ports are busy), =0 skips them.
@@ -98,16 +149,28 @@ case $cmd in
     [[ -z $left$hidden || -n ${ALLOW_LEFT:-} ]] || { echo "lane $id has work outside its commits (commit it, or ALLOW_LEFT=1):"; echo "$left"; echo "$hidden"; exit 1; }
     git diff --stat master..."$br" | tail -1
     adr=$(git log --format=%B master.."$br" | grep -oE 'ADRs? [0-9]{4}' | sort -u | tr '\n' ' ' || true)
-    git merge --squash "$br"
-    { git diff --cached --name-only | grep -E "$GEN" || true; } | xargs -r git restore --staged --worktree --source=HEAD --
-    npx tsx scripts/levels.mts >/dev/null || true  # docs/reference/levels.md (ADR 0078), before docs-ref bundles docs
-    npx tsx scripts/docs-ref.mts >/dev/null && npx tsx scripts/skills.mts >/dev/null && npm run -s contracts:update >/dev/null || true
-    for g in first-class features; do [[ -f scripts/$g.mts ]] && { npx tsx scripts/$g.mts >/dev/null || true; }; done  # docs/reference/{first-class,features}.*
-    npx tsx scripts/language.mts >/dev/null || true  # language.gen, registry/renderers gen, schema, spec v2 files
-    UPDATE_CAPABILITIES=1 "$root/scripts/lane-lock.sh" npx vitest run test/capabilities.test.ts >/dev/null 2>&1 || true
-    git diff --name-only HEAD | grep -qE '^(apps/|packages/(forge|runtime|spec)/|src/renderer/|src/a2ui/)' && { "$root/scripts/lane-lock.sh" npx vitest run test/golden.test.ts -t catalog -u >/dev/null 2>&1 || true; }
-    git add -A src/shell/docs packages/docs packages/ai/skills.gen.ts .claude/skills docs/reference contracts/index.json packages/spec packages/capabilities/registry.gen.ts src/renderer/capabilities.gen.ts test/golden/catalog.txt 2>/dev/null || true
-    git commit -q -m "$id: $title${adr:+ ($adr)}" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+    # Squash and regenerate in a temporary worktree cut from master: a conflict or a regen error never touches the main checkout.
+    M="$root/.claude/worktrees/_merge-$id"; MB="merge/$id"; ML="$LOGS/merge-regen.log"; mkdir -p "$LOGS"; : > "$ML"
+    drop() { git -C "$root" worktree remove --force "$M" >/dev/null 2>&1 || true; git -C "$root" branch -D "$MB" >/dev/null 2>&1 || true; }
+    trap drop EXIT; drop; git worktree add -q -b "$MB" "$M" master; cp -c -R "$root/node_modules" "$M/node_modules"
+    git -C "$M" merge --squash "$br" >"$ML" 2>&1 || { echo "merge $id: squash conflicts (main checkout untouched):"; git -C "$M" diff --name-only --diff-filter=U; drop; exit 1; }
+    regen() { (cd "$M" && "$@") >>"$ML" 2>&1 || { tail -n 20 "$ML"; echo "merge $id aborted: '$*' failed (log $ML); main checkout untouched"; drop; exit 1; }; }
+    { git -C "$M" diff --cached --name-only | grep -E "$GEN" || true; } | xargs -r git -C "$M" restore --staged --worktree --source=HEAD --
+    regen npx tsx scripts/language.mts  # first: a lane cannot commit language.gen, and docs-ref reads its component lists
+    regen npx tsx scripts/levels.mts  # docs/reference/levels.md (ADR 0078), before docs-ref bundles docs
+    regen npx tsx scripts/docs-ref.mts; regen npx tsx scripts/skills.mts; regen npm run -s contracts:update
+    regen npx tsx scripts/custom.mts --write-schema
+    regen npx vitest run test/golden.test.ts -u  # per-app goldens (test/golden/apps) too: lanes can't commit them
+    for g in first-class features; do [[ -f $M/scripts/$g.mts ]] && regen npx tsx scripts/$g.mts; done  # docs/reference/{first-class,features}.*
+    regen npx tsx scripts/language.mts  # language.gen, registry/renderers gen, schema, spec v2 files
+    UPDATE_CAPABILITIES=1 regen "$root/scripts/lane-lock.sh" npx vitest run test/capabilities.test.ts
+    git -C "$M" diff --name-only HEAD | grep -qE '^(apps/|packages/(forge|runtime|spec)/|src/renderer/|src/a2ui/)' && regen "$root/scripts/lane-lock.sh" npx vitest run test/golden.test.ts -t catalog -u
+    git -C "$M" add -A src/shell/docs packages/docs packages/ai/skills.gen.ts .claude/skills docs/reference docs/contracts packages/runtime/contracts.gen.ts profiles/profile.schema.json test/golden contracts/index.json packages/spec packages/capabilities/registry.gen.ts src/renderer/capabilities.gen.ts test/golden/catalog.txt 2>/dev/null || true
+    # integration BEFORE the commit, on the regenerated tree: stale generated files, size:code, guard tests (and MERGE_BUNDLE=1: bundle budget); first error aborts, main checkout untouched
+    (cd "$M" && bash scripts/merge-integrate.sh) >>"$ML" 2>&1 || { grep -E "^integrate" "$ML" | tail -n 12; echo "merge $id aborted: integrate failed (log $ML); main checkout untouched"; drop; exit 1; }
+    UTOPIA_LANE_MERGE=1 git -C "$M" commit -q -m "$id: $title${adr:+ ($adr)}" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+    git merge --ff-only -q "$MB" || { echo "merge $id: master moved, fast-forward refused; rerun"; drop; exit 1; }
+    drop
     git worktree remove --force "$wt"; git branch -D "$br" >/dev/null  # safe: checked above that nothing uncommitted is left
     echo "merged $id → $(git rev-parse --short HEAD)"
     c=$(( $(cat "$B/count" 2>/dev/null || echo 0) + 1 )); echo $c > "$B/count"

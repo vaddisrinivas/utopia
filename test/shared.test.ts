@@ -6,7 +6,7 @@ import { ed25519 } from "@noble/curves/ed25519.js";
 import { bytesToHex, hexToBytes } from "@noble/curves/utils.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { can, type Members } from "../packages/sync/session";
-import { Closed, joinShare, newShare, people, rotate, shareText, slice, syncShare, within, type Share, type Slice } from "../packages/sync/shared";
+import { Closed, joinShare, newShare, people, rotate, sendRequest, shareText, slice, syncShare, within, type Share, type Slice } from "../packages/sync/shared";
 import { moveCard } from "../packages/blocks/board";
 import { seal, space } from "../packages/sync/sync";
 
@@ -106,6 +106,23 @@ describe("through the relay", () => {
     expect(stored).not.toMatch(/Milk|Eggs|Rice|groceries|private/);
   });
 
+  it("per-record roles are enforced on the pushing round: a refused delete is put back and kept as a conflict (K14)", async () => {
+    const [owner, guest] = await shared("editor");
+    const rules = [{ app: "groceries", table: "items", row: "1", owner: owner.c.me, roles: {}, default: "viewer" as const, at: 0 }];
+    guest.mine = { ...guest.mine, data: { groceries: { items: [{ id: "3", t: "Rice" }] } }, rules }; // guest drops Milk (row 1, not theirs) and adds Rice
+    const r = await syncShare(guest.c, guest.base, guest.mine);
+    expect(r.data?.groceries).toEqual({ items: expect.arrayContaining([{ id: "1", t: "Milk" }, { id: "3", t: "Rice" }]) });
+    expect(r.conflicts?.filter((c) => c.path === "items/1")).toHaveLength(1);
+  });
+  it("a viewer's request reaches the creator over the share's own relay, once (WR6)", async () => {
+    const [owner, viewer] = await shared("viewer");
+    const req = { id: "r1", app: "groceries", record: "1", from: viewer.c.me, at: 1, base: { t: "Milk" }, change: { t: "Oat milk" }, status: "open" };
+    await sendRequest(viewer.c, req);
+    await sendRequest(viewer.c, req); // a retry is the same request
+    const got = (await round(owner)).requests;
+    expect(Object.keys(got ?? {})).toEqual(["r1"]);
+    expect(got!.r1).toMatchObject({ change: { t: "Oat milk" }, from: viewer.c.me });
+  });
   it("names travel with the ask and the signed roster; a board move and a reassignment from two people both land", async () => {
     const owner = person({ ...newShare(relay, "groceries"), name: "Ana" }, []);
     owner.mine.data!.groceries = { items: [{ id: "1", t: "Milk", stage: "Todo", owner: "", done: "" }, { id: "2", t: "Eggs", stage: "Todo", owner: "" }] };

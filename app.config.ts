@@ -1,6 +1,8 @@
 // app.json holds everything but who the app is; brand.json says that (src/brand.ts, docs/guide/fork.md). Expo calls this with app.json's config.
 import type { ConfigContext, ExpoConfig } from "expo/config";
 import { readFileSync } from "node:fs";
+// @ts-expect-error -- Node runs this file directly, so the import names the .ts file
+import { OPS_2_8 } from "./packages/native/registry.ts";
 // @ts-expect-error -- Node runs this file directly, so the import names the .ts file (as the scripts do)
 import { brandErrors, type Brand } from "./src/brandErrors.ts";
 
@@ -26,6 +28,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     extra: {
       ...config.extra,
       googleClientId: b.google,
+      nativeOps: Object.keys(OPS_2_8), // the 2.8 native ops (ADR 0084)
       ...(b.pushProjectId && { eas: { ...(config.extra?.eas as object), projectId: b.pushProjectId } }),
     },
   };

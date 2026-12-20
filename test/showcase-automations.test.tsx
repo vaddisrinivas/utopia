@@ -18,7 +18,7 @@ import { fakeDevice } from "./fakeDevice";
 registerTools({ apps: () => [], group: () => undefined, run: () => null, info: () => toolList as never }); // like utopia-check: `uses` may name a tool
 afterEach(() => { cleanup(); localStorage.clear(); });
 
-const IDS = ["automations", ...["simple", "pro", "ai", "glance", "shared"].map((f) => `automations-${f}`)];
+const IDS = ["automations", ...["pro", "ai", "shared"].map((f) => `automations-${f}`)];
 const file = (id: string) => JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8"));
 const demo = (id: string) => JSON.parse(readFileSync(`apps/demos/${id}.demo.json`, "utf8")) as DemoTrack;
 const pkg = (id: string) => parsePackage(file(id));
@@ -88,6 +88,15 @@ describe("Automations, what a person can do", () => {
     expect(data(rt).rules[0]).toMatchObject({ name: "Gym time", enabled: false });
     await act1(rt, "switch_rule", { id: data(rt).rules[0].id, name: "Gym time", perms: "x", enabled: false });
     expect(data(rt).rules[0].enabled).toBe(true);
+  });
+  it("flagship: Duplicate copies a rule off with its condition; Clear history empties the log; New rule has Only if", async () => {
+    const { rt } = make(), r = data(rt).rules[2] as never as Record<string, unknown>;
+    await act1(rt, "duplicate_rule", { name: r.name, when: r.when, detail: r.detail, cond: "after 6pm", then: r.then, perms: r.perms });
+    expect(data(rt).rules[0]).toMatchObject({ name: `${r.name} (copy)`, enabled: false, runs: 0, cond: "after 6pm" });
+    await act1(rt, "clear_history");
+    expect(data(rt).history).toEqual([]);
+    expect(JSON.stringify(file("automations").messages[2])).toContain("/ui/draft/cond");
+    expect(Object.keys(file("automations-pro").utopia.actions)).toEqual(expect.arrayContaining(["duplicate_rule", "clear_history"]));
   });
   it("5. it uses triggers, a schedule, events, a connector, keys and notifications, and it has a demo", () => {
     const u = file("automations").utopia;

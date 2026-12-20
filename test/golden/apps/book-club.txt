@@ -1,15 +1,29 @@
 # book-club — Book Club
 
 ## data
-start #a31938ca3a picks:[3] draft:object ui:object view:object $me:object
+start #2978bdefb6 picks:[3] steps:[0] draft:object ui:object view:object settings:object $me:object
+computed /view/sortBy = "meeting"
+computed /view/desc = true
 computed /view/list = [{"book":"Klara and the Sun","id":"s3","meeting":"2027…#d28c8f53be
 computed /view/s/count = 3
+computed /view/base = [{"book":"The Remains of the Day","id":"s1","meeting":…#f7e0e49932
 computed /view/s/done = 1
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
 computed /view/s/week = 3
+computed /view/s/pct = 33
+computed /view/s/dow = "sat"
+computed /view/back = []
+computed /view/words = 0
+computed /view/steps = []
+computed /view/s/steps_done = 0
+computed /view/day = [{"book":"The Remains of the Day","id":"s1","meeting":…#f7e0e49932
+computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
+computed /view/locked = false
+computed /view/ai_names = "Klara and the Sun, Station Eleven, The Remains of the Day"
+computed /view/md = "# Book Club\n\n- Klara and the Sun\n- Station Eleven\…#57dd27d5d6
 reload same; reopen same
 without /picks: filled
-migrate 0→1: /$golden = 23; /$version = 1
+migrate 0→1: /$golden = 38; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -17,142 +31,354 @@ newer data kept: 2
     Row#head align="center"
       Text#title text="# Book Club" weight=1
       Button#share variant="borderless" action=share{} @accessibility={"label":"Share picks"}
-        Icon#share_i name="share"
-      Button#add action=new{} variant="primary"
+        Icon#share_i name="share-variant-outline"
+      Button#add variant="primary" action=new{}
         Text#add_t text="+ Pick"
-    Text#tip text="Add discussion questions." variant="caption"
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    Text#tip variant="caption" text="Add discussion questions."
     Row#stats
       Stat#st_count label="Picks" value=3
       Stat#st_done label="I've read it" value="1/3"
       Stat#st_week label="This week" value=3
-    Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
-    Progress#progress value=1 max=3 label="1 of 3 i've read it"
-    TextField#search label="Search" placeholder="Find picks…" value=""
-    List#list item={"view":"r_body"} tap=false
-      rows /view/list ×3
-        Row#r_body align="center"
-          Button#r_check @accessibility={"label":"Not done"} action=toggle{"id":"s3","v":false}
-            Text#r_check_t text="  "
-          Image#r_photo variant="avatar" url=∅ description="Klara and the Sun"
-          Column#r_info weight=1
-            Text#r_title text="**Klara and the Sun**"
-            Text#r_meta text="Jan 13" variant="caption"
-        … 2 more rows #c7f9a725ef
-      action "Edit" action=edit{"id":"s3"}
-    Text#empty text="" variant="caption"
+    Carousel#car data=[{"book":"Klara and the Sun","id":"s3","meeting":"2027…#d28c8f53be titleKey="book" captionKey="meeting" action=edit{}
+    Tabs#tabs tabs=["Picks","Calendar","Table","Order","Stats","More"]
+      tab 0:
+        Column#t_list visible=true
+          TextField#search label="Search" placeholder="Find picks…" value=""
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["meeting"] options=[{"label":"Book","value":"book"},{"label":"Meeting","v…#5fd6a72bf3
+          List#list item={"meta":["meeting"],"title":"book"}
+            rows /view/list ×3
+              item title=["Klara and the Sun"] meta=["2027-01-13"]
+              … 2 more rows #e98a48b3f3
+            primary "Done" action=toggle{"id":"s3","v":false}
+            action "Edit" action=edit{"id":"s3"}
+            action "Duplicate" action=dup{"book":"Klara and the Sun","id":"s3","meeting…#ed315ec64f
+            action "Read aloud" action=speak{"more":"","text":"Klara and the Sun"}
+            action "Delete" action=delete_row{"id":"s3"}
+          Text#empty variant="caption" text=""
+      tab 1:
+        Column#t_cal
+          Calendar#cal data=[{"book":"The Remains of the Day","id":"s1","meeting":…#f7e0e49932 dateKey="meeting" value=""
+          Text#day_hint variant="caption" text="Pick a day to see its picks."
+          List#day item={"meta":["meeting"],"title":"book"}
+            rows /view/day ×3
+              item title=["The Remains of the Day"] meta=["2026-11-18"]
+              … 2 more rows #c5d47d391d
+            primary "Edit" action=edit{"id":"s1"}
+      tab 2:
+        Column#t_tbl
+          List#tbl item={"edit":true,"meta":[{"field":"meeting","label":"Meeti…#af44cb3baf grid={"add":{"action":{"event":{"name":"row_add"}},"label":…#d5fe339ab9
+            rows /view/list ×3
+              item title=["Klara and the Sun"] edit=[null] meta=["2027-01-13",false]
+              … 2 more rows #e79bfd82eb
+            primary "Edit" action=edit{"id":"s3"}
+      tab 3:
+        Column#t_arr
+          Text#arr_hint variant="caption" text="Drag a row, or hold it on a touch screen, to put it where you want."
+          List#arr drag=true
+            rows /picks ×3
+              Row#arr_row align="center"
+                Text#arr_t text="${book}" weight=1
+                Button#arr_up variant="borderless" action=move_up{"id":"s1"} @accessibility={"label":"Move up"}
+                  Icon#arr_up_i name="arrow-up"
+                Button#arr_dn variant="borderless" action=move_down{"id":"s1"} @accessibility={"label":"Move down"}
+                  Icon#arr_dn_i name="arrow-down"
+              … 2 more rows #61c581133b
+      tab 4:
+        Column#t_stats
+          Ring#progress value=1 max=3 size=92 label="1 of 3 I've read it"
+          Plot#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+          Heatmap#heat title="Picks by day" data=[{"book":"The Remains of the Day","id":"s1","meeting":…#f7e0e49932 dateKey="meeting" weeks=12
+          Text#stats_note variant="caption" text="3 picks"
+      tab 5:
+        Column#t_more
+          Row#ai_row
+            Button#ai_sum action=ai_summary{}
+              Text#ai_sum_t text="Summarize"
+            Button#ai_next action=ai_next_do{}
+              Text#ai_next_t text="What next?"
+          Text#ai_out text=""
+          Row#share_row
+            Button#sh_live action=live{}
+              Text#sh_live_t text="Share live"
+            Button#sh_file action=send_file{}
+              Text#sh_file_t text="Send file"
+            Button#sh_print action=print{}
+              Text#sh_print_t text="Print"
+            Button#sh_pdf action=pdf{}
+              Text#sh_pdf_t text="PDF"
+          Row#pick_row align="center"
+            Button#pick_go action=pick_one{}
+              Text#pick_go_t text="Pick one for me"
+            Text#pick_out text="" weight=1
+          Button#voice_add variant="borderless" action=speak_add{}
+            Text#voice_add_t text="Add by voice"
 
 ## screen add
   Column#root
     Text#title text="## New pick"
-    Image#f_photo variant="mediumFeature" url="" description="Photo"
-    Button#f_shot action=photo{}
-      Text#f_shot_t text="📷 Photo"
-    Text#f_code text="" variant="caption"
-    Button#f_scan action=scan{}
-      Text#f_scan_t text="🔳 Scan barcode / QR"
-    TextField#in_book label="Book" variant="shortText" value="" placeholder="e.g. The Remains of the Day" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ba3620348c
-    DateTimeInput#in_meeting label="Meeting" enableDate=true value=""
-    TextField#in_questions label="Questions" variant="longText" value=""
-    Button#f_dict action=dictate{}
-      Text#f_dict_t text="🎙 Dictate questions"
+    TextField#in_book label="Book" variant="shortText" value="" placeholder="e.g. The Remains of the Day" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ba3620348c suggest=[{"book":"The Remains of the Day","id":"s1","meeting":…#f7e0e49932 suggestKey="book"
+    DateTimeInput#in_meeting label="Meeting" enableDate=true quick=false value=""
+    RichText#in_questions label="questions" variant="longText" value="" placeholder="Write here" mode="edit"
+    Button#f_notes_dict action=dictate{}
+      Text#f_notes_dict_t text="Dictate questions"
     CheckBox#in_read label="I've read it" value=false
-    CheckBox#f_remind label="🔔 Remind me on the meeting" value=false
-    Button#save action=save{} variant="primary"
+    Sketch#f_sketch label="Sketch" value=""
+    Button#f_rec action=record{}
+      Text#f_rec_t text="Record or stop a voice note"
+    AudioPlayer#f_play url="" visible=false
+    Button#f_loop action=loop_note{}
+      Text#f_loop_t text="Loop the note for 10 minutes"
+    Text#f_file_t variant="caption" text="No file attached"
+    Media#f_file url="" title="Attachment" height=160 visible=false
+    Button#f_file_pick action=pick_attach{}
+      Text#f_file_pick_t text="Attach a file"
+    CheckBox#f_remind label="Remind me on the Meeting" value=false
+    Button#save variant="primary" action=save{}
       Text#save_t text="Save"
-    Button#cancel action=cancel{} variant="borderless"
+    Button#cancel variant="borderless" action=cancel{}
       Text#cancel_t text="Cancel"
 
 ## screen edit
   Column#root
     Text#title text="## Edit pick"
-    Image#f_photo variant="mediumFeature" url="" description="Photo"
-    Button#f_shot action=photo{}
-      Text#f_shot_t text="📷 Photo"
-    Text#f_code text="" variant="caption"
-    Button#f_scan action=scan{}
-      Text#f_scan_t text="🔳 Scan barcode / QR"
-    Button#f_look action=look{"code":""}
-      Text#f_look_t text="🔎 Look up code"
-    TextField#in_book label="Book" variant="shortText" value="" placeholder="e.g. The Remains of the Day" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ba3620348c
-    DateTimeInput#in_meeting label="Meeting" enableDate=true value=""
-    TextField#in_questions label="Questions" variant="longText" value=""
-    Button#f_dict action=dictate{}
-      Text#f_dict_t text="🎙 Dictate questions"
+    TextField#in_book label="Book" variant="shortText" value="" placeholder="e.g. The Remains of the Day" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ba3620348c suggest=[{"book":"The Remains of the Day","id":"s1","meeting":…#f7e0e49932 suggestKey="book"
+    DateTimeInput#in_meeting label="Meeting" enableDate=true quick=false value=""
+    RichText#in_questions label="questions" variant="longText" value="" placeholder="Write here" mode="edit"
+    Button#f_notes_dict action=dictate{}
+      Text#f_notes_dict_t text="Dictate questions"
     CheckBox#in_read label="I've read it" value=false
-    CheckBox#f_remind label="🔔 Remind me on the meeting" value=false
+    Sketch#f_sketch label="Sketch" value=""
+    Button#f_rec action=record{}
+      Text#f_rec_t text="Record or stop a voice note"
+    AudioPlayer#f_play url="" visible=false
+    Button#f_loop action=loop_note{}
+      Text#f_loop_t text="Loop the note for 10 minutes"
+    Text#f_file_t variant="caption" text="No file attached"
+    Media#f_file url="" title="Attachment" height=160 visible=false
+    Button#f_file_pick action=pick_attach{}
+      Text#f_file_pick_t text="Attach a file"
+    CheckBox#f_remind label="Remind me on the Meeting" value=false
+    Text#f_words variant="caption" text="0 characters"
+    Text#f_back_h text="### Linked from"
+    List#f_back
+      rows /view/back ×0
+    Text#f_steps_h text="### Steps"
+    Progress#f_steps_p value=0 max=0
+    List#f_steps
+      rows /view/steps ×0
+    Row#f_step_row align="center"
+      TextField#f_step_in label="Add a step" value="" weight=1
+      Button#f_step_add action=step_add{}
+        Text#f_step_add_t text="Add"
     Button#f_cal action=calendar{"at":"","title":""}
-      Text#f_cal_t text="📅 Add to calendar"
-    Button#save action=save{} variant="primary"
+      Text#f_cal_t text="Add to calendar"
+    Text#f_hist_h text="### History"
+    List#f_hist
+      rows /view/history ×1
+        Text#h_row variant="caption" text="${why}"
+    Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#del action=remove{}
       Text#del_t text="Delete pick"
-    Button#cancel action=cancel{} variant="borderless"
+    Button#cancel variant="borderless" action=cancel{}
       Text#cancel_t text="Cancel"
 
 ## actions
-calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🫖 "}]]
+add_by_voice args={} toast=["Say what to add"]
+  headless ok "Done" #62aa71b55f
+after_save args={}
+  headless ok "Done" #67e19d7b69
+ai_next_do button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+ai_summary button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"Book Club: "}]]
   /ui/added = "added"
 cancel button={}
   headless ok "Done" #67e19d7b69
+delete_row button={"id":"s3"} toast=["Pick deleted"]
+  /picks = [{"book":"The Remains of the Day","id":"s1","meeting":…#0c5f6f9806
+  /view/ai_names = "Station Eleven, The Remains of the Day"
+  /view/base = [{"book":"The Remains of the Day","id":"s1","meeting":…#0c5f6f9806
+  /view/day = [{"book":"The Remains of the Day","id":"s1","meeting":…#0c5f6f9806
+  /view/list = [{"book":"Station Eleven","id":"s2","meeting":"2026-12…#ccc0d7d665
+  /view/md = "# Book Club\n\n- Station Eleven\n- The Remains of the Day"
+  /view/s/count = 2
+  /view/s/pct = 50
+  /view/s/week = 2
+  headless ok "Pick deleted" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/questions = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
-edit button={"id":"s3"} →edit
-  /draft/book = "Klara and the Sun"
-  /draft/code = ∅
-  /draft/id = "s3"
-  /draft/meeting = "2027-01-13"
-  /draft/photo = ∅
-  /draft/remind = ∅
-  /ui/editing = "s3"
+  /view/words = 26
+dup button={"book":"Klara and the Sun","id":"s3","meeting":"2027-01-13","…#ed315ec64f toast=["Pick copied"] native=[["haptic",null]]
+  /picks = [{"at":"2026-03-14T15:09:26.000Z","book":"Klara and th…#6aae760f3d
+  /view/ai_names = "Klara and the Sun, Klara and the Sun, Station Eleven,…#670232f44a
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","book":"Klara and th…#6aae760f3d
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","book":"Klara and th…#6aae760f3d
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","book":"Klara and th…#895b3c6bee
+  /view/md = "# Book Club\n\n- Klara and the Sun\n- Klara and the S…#4beaacb4a7
+  /view/s/count = 4
+  /view/s/pct = 25
+  /view/s/week = 4
+  headless ok "Pick copied" #a891ed4303
+edit button={} →edit
+  /draft = ∅
+  /ui/editing = ∅
   headless ok "Done" #e12a2c567e
-look button={"code":""} toast=["Scan a code first"]
+live button={} native=[["invite",null]]
+loop_note button={} toast=["Record a note first"]
+  headless ok "Record a note first" #67e19d7b69
+move_down button={"id":"s1"}
+  /picks/0/book = "Station Eleven"
+  /picks/0/id = "s2"
+  /picks/0/meeting = "2026-12-16"
+  /picks/0/questions = "Role of art?"
+  /picks/0/read = false
+  /picks/1/book = "The Remains of the Day"
+  /picks/1/id = "s1"
+  /picks/1/meeting = "2026-11-18"
+  /picks/1/questions = "Dignity vs regret?"
+  /picks/1/read = true
+  /view/base/0/book = "Station Eleven"
+  /view/base/0/id = "s2"
+  /view/base/0/meeting = "2026-12-16"
+  /view/base/0/questions = "Role of art?"
+  /view/base/0/read = false
+  /view/base/1/book = "The Remains of the Day"
+  /view/base/1/id = "s1"
+  /view/base/1/meeting = "2026-11-18"
+  /view/base/1/questions = "Dignity vs regret?"
+  /view/base/1/read = true
+  /view/day/0/book = "Station Eleven"
+  /view/day/0/id = "s2"
+  /view/day/0/meeting = "2026-12-16"
+  /view/day/0/questions = "Role of art?"
+  /view/day/0/read = false
+  /view/day/1/book = "The Remains of the Day"
+  /view/day/1/id = "s1"
+  /view/day/1/meeting = "2026-11-18"
+  /view/day/1/questions = "Dignity vs regret?"
+  /view/day/1/read = true
+  headless ok "Done" #67e19d7b69
+move_up button={"id":"s1"}
+  headless ok "Done" #67e19d7b69
 new button={} →add
   /draft/meeting = "2026-03-14"
   headless ok "Done" #6b85b325d9
-photo button={} native=[["pickImage",{"camera":true}]]
-  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+pdf button={} native=[["pdf",{"text":"# Book Club\n\n- Klara and the Sun\n- Station Eleven\n- The Remains of the Day","title":"Book Club"}]]
+pick_attach button={} native=[["pickFile",null]]
+  /draft/file = "file:///docs/a.pdf"
+  /ui/picked/name = "a.pdf"
+  /ui/picked/size = 1200
+  /ui/picked/uri = "file:///docs/a.pdf"
+pick_one button={}
+  /ui/picked_one = ∅
+  headless ok "Done" #9641844354
+print button={} native=[["print",{"text":"# Book Club\n\n- Klara and the Sun\n- Station Eleven\n- The Remains of the Day","title":"Book Club"}]]
+record button={} native=[["record",null]]
+  /draft/audio = "file:///docs/note.m4a"
 remove button={} toast=["Pick deleted"]
   headless ok "Pick deleted" #67e19d7b69
+row_add args={} native=[["haptic",null]]
+  /picks = [{"at":"2026-03-14T15:09:26.000Z","audio":"","book":"N…#77c48fee7d
+  /view/ai_names = "Klara and the Sun, Station Eleven, The Remains of the Day, New pick"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","audio":"","book":"N…#77c48fee7d
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","audio":"","book":"N…#77c48fee7d
+  /view/list = [{"book":"Klara and the Sun","id":"s3","meeting":"2027…#3693bd4941
+  /view/md = "# Book Club\n\n- Klara and the Sun\n- Station Eleven\…#ed49caeb65
+  /view/s/count = 4
+  /view/s/pct = 25
+  headless ok "Done" #8bc7a6c749
 save button={} toast=["Book is required"]
   headless ok "Book is required" #67e19d7b69
-scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://openlibrary.org/isbn/https://utopia.dev.json"}]]
-  /draft/code = "https://utopia.dev"
-share button={} native=[["share","🫖 Book Club\n• Klara and the Sun\n• Station Eleven\n• The Remains of the Day"]]
+send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"book-club.md","text":"# Book Club\n\n- Klara and the Sun\n- Station Eleven\n- The Remains of the Day"}]]
+share button={} native=[["share","Book Club\n• Klara and the Sun\n• Station Eleven\n• The Remains of the Day"]]
+speak button={"more":"","text":"Klara and the Sun"} native=[["speak","Klara and the Sun. "]]
+  headless ok "Done" #67e19d7b69
+speak_add button={} native=[["dictate",null],["haptic",null]]
+  /picks = [{"at":"2026-03-14T15:09:26.000Z","book":"two lattes a…#b924009b17
+  /ui/said = "two lattes and a croissant"
+  /view/ai_names = "two lattes and a croissant, Klara and the Sun, Statio…#8d82b097a6
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","book":"two lattes a…#b924009b17
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","book":"two lattes a…#b924009b17
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","book":"two lattes a…#e6935c6eb3
+  /view/md = "# Book Club\n\n- two lattes and a croissant\n- Klara …#50afd22899
+  /view/s/count = 4
+  /view/s/pct = 25
+step_add button={} toast=["Save the pick first, then add steps"]
+  headless ok "Save the pick first, then add steps" #67e19d7b69
+step_del args={}
+  headless ok "Done" #67e19d7b69
+step_toggle args={}
+  headless ok "Done" #67e19d7b69
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /picks/2/read = true
+  /view/base/2/read = true
+  /view/day/2/read = true
   /view/list/0/read = true
   /view/s/done = 2
+  /view/s/pct = 67
   headless ok "Done" #67e19d7b69
+unlock button={} native=[["unlock",null]]
+  /ui/open = true
 
-## expressions ×30
-{"@call":"and","args":{"values":[{"@call":…#a72dbb02d8 → false
+## expressions ×53
 {"@call":"and","args":{"values":[{"@path":…#fb96ccbcfa → false
-{"@call":"concat","args":{"values":["🫖 Boo…#2c90258aa7 → "🫖 Book Club\n• Klara and the Sun\n• Station E…#94aefd863e
+{"@call":"and","args":{"values":[{"@path":…#32b4fb3199 → false
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["# Boo…#72b7ae48c8 → "# Book Club\n\n- Klara and the Sun\n- Station…#57dd27d5d6
+{"@call":"concat","args":{"values":["Book …#dfe9101216 → "Book Club\n• Klara and the Sun\n• Station Ele…#d0393f8e02
+{"@call":"concat","args":{"values":[{"@pat…#f8b696ea60 → ". "
 {"@call":"concat","args":{"values":[{"@pat…#1b970a11d6 → ""
 {"@call":"count","args":{"above":{"meeting…#550e47204c → 3
 {"@call":"count","args":{"list":{"@path":"…#ae6a414ab8 → 1
+{"@call":"count","args":{"list":{"@path":"…#016903894a → 0
 {"@call":"daily","args":{"date":"meeting",…#d0daddd6cc → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"filter","args":{"list":{"@path":…#5a710d2986 → [{"book":"The Remains of the Day","id":"s1","m…#f7e0e49932
+{"@call":"filter","args":{"list":{"@path":…#f7a61b3e72 → []
 {"@call":"find","args":{"id":{"@path":"/$e…#df194d892f → null
-{"@call":"formatString","args":{"value":"$…#4624cdc53b → "1 of 3 i've read it"
+{"@call":"first","args":{"value":{"@call":…#f9e9164592 → null
+{"@call":"formatString","args":{"value":"$…#ddd89ffa48 → ""
+{"@call":"formatString","args":{"value":"$…#69ed9e5c5b → "3 picks"
+{"@call":"formatString","args":{"value":"$…#8ad35452ef → "1 of 3 I've read it"
 {"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
-{"@call":"formatString","args":{"value":"${book}"}} → ""
-{"@call":"formatString","args":{"value":"$…#2fb92662ab → ""
-{"@call":"formatString","args":{"value":"**${book}**"}} → "****"
-{"@call":"formatString","args":{"value":"F…#d67d270101 → "Found "
-{"@call":"formatString","args":{"value":"h…#02b6d2a1e1 → "https://openlibrary.org/isbn/.json"
-{"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
-{"@call":"formatString","args":{"value":"🫖…#8d9c9a1bd0 → "🫖 "
-{"@call":"formatString","args":{"value":"🫖 ${/draft/book}"}} → "🫖 "
-{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
-{"@call":"if","args":{"condition":{"@call"…#23a3fe7c32 → ""
-{"@call":"if","args":{"condition":{"@path"…#701e602a7a → "  "
-{"@call":"if","args":{"condition":{"@path"…#a7360405d2 → "Not done"
-{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"formatString","args":{"value":"$…#2aea8ca61e → "0 characters"
+{"@call":"formatString","args":{"value":"B…#521fcce692 → "Book Club: "
+{"@call":"formatString","args":{"value":"B…#84296ca8f1 → "Book Club: "
+{"@call":"formatString","args":{"value":"F…#82f493eec3 → "From these picks what should I do next, and w…#f951dc0183
+{"@call":"formatString","args":{"value":"I…#d5b7cb3bcd → "In three short lines summarize my picks: Klar…#107a3c5e78
+{"@call":"formatString","args":{"value":"b…#e1de7ae072 → "book-club-"
+{"@call":"if","args":{"condition":{"@call"…#57dae3bcb2 → [{"book":"Klara and the Sun","id":"s3","meetin…#d28c8f53be
+{"@call":"if","args":{"condition":{"@call"…#d4e9a73e05 → "No file attached"
+{"@call":"if","args":{"condition":{"@call"…#9d039c4c7b → ""
+{"@call":"if","args":{"condition":{"@call"…#21278d3326 → "Pick a day to see its picks."
+{"@call":"if","args":{"condition":{"@call"…#3899dedc49 → "meeting"
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#5871f1826c → "checkbox-blank-outline"
+{"@call":"if","args":{"condition":{"@path"…#9cdfe967dd → "Done"
+{"@call":"isEmpty","args":{"value":{"@path…#45072f97dd → true
+{"@call":"isEmpty","args":{"value":{"@path…#947853a090 → true
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/book"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"itemHistory","args":{"id":{"@pat…#51241205fe → [{"at":"","changed":[],"item":null,"why":"now"}]
+{"@call":"join","args":{"list":{"@call":"p…#f92774b342 → "Klara and the Sun, Station Eleven, The Remains of the Day"
 {"@call":"length","args":{"value":{"@path":"/picks"}}} → 3
+{"@call":"length","args":{"value":{"@path":"/view/steps"}}} → 0
+{"@call":"linksTo","args":{"except":{"@pat…#965c0794c5 → []
+{"@call":"not","args":{"value":{"@call":"i…#8e6076e114 → false
+{"@call":"not","args":{"value":{"@call":"i…#ac354da97c → false
 {"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"not","args":{"value":{"@path":"/view/locked"}}} → true
+{"@call":"or","args":{"values":[{"@call":"…#41978ea49e → true
+{"@call":"or","args":{"values":[{"@call":"…#be72f74a1d → true
+{"@call":"percent","args":{"total":{"@path…#671b6e6d6b → 33
 {"@call":"required","args":{"value":{"@pat…#dc70463ade → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
-{"@call":"sort","args":{"by":"meeting","de…#6856a42446 → [{"book":"Klara and the Sun","id":"s3","meetin…#d28c8f53be
+{"@call":"textLen","args":{"value":{"@path…#1b0f091b22 → 0
 {"@call":"today","args":{}} → "2026-03-14"
+{"@call":"weekday","args":{"date":{"@call"…#f647fee0d2 → "sat"

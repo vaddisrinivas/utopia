@@ -11,7 +11,7 @@ Back to the [contributor guide](index.md).
 | `src/shell/` | Shell components and logic: chat, folders, settings catalog, system apps (`sys`), the docs viewer (`docs/`) | |
 | `packages/spec/` | `@utopia/spec` workspace: JSON Schema, format constants (`src/format.ts`), types, the `utopia-check` CLI | [ADR 0008](../decisions/0008-npm-workspaces.md) |
 | `packages/tools/` | `@utopia/tools` workspace: 1,115 offline tools as glue over libraries; `list.json`, `register.ts`, the host for phones, web and Mac | Loaded on demand; [ADR 0017](../decisions/0017-tools-on-demand-own-branch.md) |
-| `packages/native/` | The native op table (`registry.ts`, `defineNative`), device features, widgets, players, secrets, share | Per-platform `.web`/`.native` splits |
+| `packages/native/` | The native op table (`registry.ts`, `defineNative`; 2.8 ops via `registerOps2_8`, typed `unsupported` until a lane adds a run), device features, widgets, players, secrets, share | Per-platform `.web`/`.native` splits |
 | `packages/runner/` | The always-on runner and the MCP server, driving the same device code as a phone in the background | [Runner guide](../guide/runner.md) |
 | `packages/connectors/` | Connector catalogue (ids, auth shapes) | Reference is generated from it |
 | `packages/import/` | Importers: Notion, Todoist, Keep, Apple Notes, CSV | |
@@ -28,3 +28,10 @@ Back to the [contributor guide](index.md).
 | `test/` | Vitest tests, goldens and screenshot baselines | [Testing](testing.md) |
 | `docs/` | These docs | [Map](../index.md) |
 | `brand.json`, `app.json`, `app.config.ts` | Brand and Expo config | Forks edit these ([fork guide](../guide/fork.md)) |
+
+## Device wiring (WR3)
+- `packages/device/mediaNative.ts` registers `media.trim` (WAV, no codec) and `media.render` (typed `unsupported` until an engine exists) on load.
+- `packages/device/tally.ts` emits `app.open`, `record.save`, `create.done` counters; counted only after the person opts in (privacy guide).
+- Sharing with a blank relay uses `DEFAULT_RELAY` (`people.start` relay is optional).
+
+Wear screens (`plugins/wear`): lists use Scaffold with TimeText (scrolls away in the app list), a position indicator and, on glances, a vignette. A tile's tap target must be an exported activity, or the tile host drops the tap silently (`AppGlance` is exported for that reason). Icon-named buttons from app JSON are drawn as glyphs (`glyph` in `Apps.kt`).

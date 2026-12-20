@@ -1,3 +1,4 @@
+import presets from "./mcp-presets.json";
 import { Platform } from "react-native";
 import { accounts, allowApp, appsFor, baseOk, callConnector, cred, mcpOAuth, mcpOps, mcpTools, myRelay, myServers, relayFor, relayOn, serverId, setCred, setRelayOn, setServer, type Connector, type Cred, type Use } from "../../../packages/runtime/connectors";
 import { installConnector } from "../../../packages/connectors/plugin";
@@ -5,12 +6,12 @@ import { library } from "../../../packages/device/device";
 import { forgetGoogle, googleAccess, googleClientId } from "../../../packages/sync/drive";
 import { redirectUri, signIn } from "../../../packages/runtime/oauth";
 import { command } from "../commands";
-import app from "../../../apps/system/connections.utopia.json";
 import { ops, provide, system } from "../capabilities";
 import type { Args } from "./kit";
 
 import { w } from "../strings/localize";
-import { fail } from "./kit";
+import { fail, lazyApp } from "./kit";
+const app = lazyApp("connections");
 type Account = Use & { by: string[] };
 let list: Account[] | null = null, open = ""; // every account there is to connect (null: loading); the one opened
 let adding = false, editing = "", preset = ""; // the MCP server form: adding one, or editing yours with this key; the preset tapped
@@ -29,12 +30,7 @@ const close = () => void ((adding = false), (editing = ""), (preset = ""));
 
 // One-tap starts for "Add MCP server": an address to fill in and where to find it. No keys here: you paste yours when you connect.
 type Preset = { name: string; base: string; auth: "none" | "bearer" | "header"; headers?: string; direct?: true; help: string };
-const PRESETS: Preset[] = [
-  { name: "Composio", base: "https://backend.composio.dev/v3/mcp/<server-id>?user_id=<you>", auth: "none", help: "Composio › MCP: make a server with the apps you want, then copy its address here. The address is your key: keep it private." },
-  { name: "Pipedream", base: "https://mcp.pipedream.com/<your-server>", auth: "none", help: "mcp.pipedream.com: pick an app, connect your account there, then copy its server address here. If it asks you to sign in, Connect opens that." },
-  { name: "Nango", base: "https://api.nango.dev/mcp", auth: "bearer", headers: "connection-id: <connection id>\nprovider-config-key: <integration id>", help: "Your Nango secret key is the token. Fill in the connection and integration ids from Nango › Connections." },
-  { name: "MCP on my tailnet", base: "https://<machine>.<tailnet>.ts.net/mcp", auth: "bearer", direct: true, help: "Run “tailscale serve” on the machine with your MCP server for an https *.ts.net address. Only your devices on the tailnet reach it. On the web the server must allow this site (CORS), or turn on “Send through my relay” if your relay is on the tailnet too." },
-];
+const PRESETS = presets as Preset[]; // mcp-presets.json
 /** The form's fields, as the app holds them at /srv. */
 const fields = (d?: Partial<Connector> & { header?: string }) => ({ name: d?.name ?? "", base: d?.base ?? "", auth: d?.auth?.type ?? "none", header: d?.auth?.name ?? "", headers: Object.entries(d?.headers ?? {}).map(([k, v]) => `${k}: ${v}`).join("\n") });
 

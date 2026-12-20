@@ -1,0 +1,1383 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "listed",
+  "id": "agents-studio",
+  "name": "Agents Studio",
+  "desc": "Define your own agents: goal, what each may touch, how often it runs.",
+  "icon": "robot-outline",
+  "color": "#5c6bc0",
+  "category": "Work"
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "name",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/agents"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "every": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/s/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/agents"
+     }
+    }
+   },
+   "/view/s/total": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@path": "/agents"
+       },
+       "field": "calls"
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/s/avg": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "avg",
+      "args": {
+       "list": {
+        "@path": "/agents"
+       },
+       "field": "calls"
+      }
+     },
+     "digits": 1
+    }
+   },
+   "/view/s/done": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/agents"
+     },
+     "where": {
+      "on": true
+     }
+    }
+   },
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/agents"
+     },
+     "by": "every",
+     "field": "calls"
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Agent is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/agents",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "goal": {
+           "@path": "/draft/goal"
+          },
+          "grants": {
+           "@path": "/draft/grants"
+          },
+          "every": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/every"
+            }
+           }
+          },
+          "calls": {
+           "@path": "/draft/calls"
+          },
+          "on": {
+           "@path": "/draft/on"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/agents",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "goal": {
+           "@path": "/draft/goal"
+          },
+          "grants": {
+           "@path": "/draft/grants"
+          },
+          "every": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/every"
+            }
+           }
+          },
+          "calls": {
+           "@path": "/draft/calls"
+          },
+          "on": {
+           "@path": "/draft/on"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "native": "background",
+       "args": {
+        "run": "tick",
+        "every": "hour"
+       }
+      },
+      {
+       "toast": "Agent saved"
+      }
+     ]
+    }
+   ],
+   "edit": [
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/draft",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/agents"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/agents",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Agent deleted"
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "Agents Studio\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/goal",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/goal"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/goal"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ],
+   "toggle": [
+    {
+     "patch": "/agents",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "on": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/$event/v"
+        }
+       }
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "run": [
+    {
+     "native": "agent",
+     "args": {
+      "do": "run",
+      "agent": {
+       "name": {
+        "@path": "/$event/name"
+       },
+       "grants": {
+        "@path": "/$event/grants"
+       },
+       "calls": {
+        "@path": "/$event/calls"
+       },
+       "on": {
+        "@path": "/$event/on"
+       },
+       "every": {
+        "@path": "/$event/every"
+       }
+      }
+     },
+     "into": "/ui/last"
+    },
+    {
+     "native": "agent",
+     "args": {
+      "do": "history"
+     },
+     "into": "/runs"
+    },
+    {
+     "toast": {
+      "@path": "/ui/last/text"
+     }
+    }
+   ],
+   "tick": [
+    {
+     "native": "agent",
+     "args": {
+      "do": "tick",
+      "agents": {
+       "@path": "/agents"
+      }
+     }
+    },
+    {
+     "native": "agent",
+     "args": {
+      "do": "history"
+     },
+     "into": "/runs"
+    }
+   ],
+   "refresh": [
+    {
+     "native": "agent",
+     "args": {
+      "do": "history"
+     },
+     "into": "/runs"
+    }
+   ]
+  },
+  "lists": {
+   "agents": {
+    "name": "text",
+    "goal": "longtext",
+    "grants": "text",
+    "every": "choice",
+    "calls": "number",
+    "on": "bool"
+   },
+   "runs": {
+    "agent": "text",
+    "at": "number",
+    "ok": "bool",
+    "text": "text",
+    "error": "text",
+    "key": "text",
+    "source": "text"
+   }
+  },
+  "top": {
+   "shares": [
+    "agents",
+    "runs"
+   ],
+   "widget": [
+    {
+     "label": "Agents",
+     "value": "/view/s/count"
+    },
+    {
+     "label": "On",
+     "value": "/view/s/done",
+     "of": "/view/s/count"
+    },
+    {
+     "label": "Avg Calls a day",
+     "value": "/view/s/avg",
+     "unit": "calls"
+    }
+   ],
+   "accepts": {
+    "agents": {
+     "text": "name"
+    }
+   }
+  },
+  "permissions": [
+   "share",
+   "microphone",
+   "background"
+  ],
+  "surfaces": [
+   {
+    "version": "1.0",
+    "createSurface": {
+     "surfaceId": "home",
+     "catalogId": "https://utopia.dev/catalog/v1",
+     "dataModel": {
+      "agents": [
+       {
+        "id": "s1",
+        "name": "Weekly digest",
+        "goal": "Summarise my notes every Sunday",
+        "grants": "notes.summarize",
+        "every": "Weekly",
+        "calls": 5,
+        "on": true
+       },
+       {
+        "id": "s2",
+        "name": "Habit nudge",
+        "goal": "Remind me of unfinished habits",
+        "grants": "habits.check",
+        "every": "Daily",
+        "calls": 3,
+        "on": true
+       },
+       {
+        "id": "s3",
+        "name": "Bill watcher",
+        "goal": "Flag bills due this week",
+        "grants": "money.remind_due",
+        "every": "Daily",
+        "calls": 2,
+        "on": false
+       }
+      ],
+      "draft": {
+       "name": "",
+       "goal": "",
+       "grants": "",
+       "every": [
+        "Hourly"
+       ],
+       "calls": 0,
+       "on": false
+      },
+      "ui": {
+       "q": "",
+       "f": [
+        ""
+       ],
+       "editing": "",
+       "heard": "",
+       "added": "",
+       "found": {},
+       "last": {
+        "text": ""
+       }
+      },
+      "view": {},
+      "runs": []
+     },
+     "components": [
+      {
+       "id": "root",
+       "component": "Column",
+       "children": [
+        "head",
+        "tip",
+        "stats",
+        "progress",
+        "filters",
+        "search",
+        "list",
+        "empty",
+        "chart",
+        "runs_h",
+        "refresh",
+        "runs_list"
+       ]
+      },
+      {
+       "id": "head",
+       "component": "Row",
+       "align": "center",
+       "children": [
+        "title",
+        "share",
+        "add"
+       ]
+      },
+      {
+       "id": "share",
+       "component": "Button",
+       "variant": "borderless",
+       "child": "share_i",
+       "action": {
+        "event": {
+         "name": "share"
+        }
+       },
+       "@accessibility": {
+        "label": "Share agents"
+       }
+      },
+      {
+       "id": "share_i",
+       "component": "Icon",
+       "name": "share"
+      },
+      {
+       "id": "title",
+       "component": "Text",
+       "text": "# Agents Studio",
+       "weight": 1
+      },
+      {
+       "id": "add",
+       "component": "Button",
+       "child": "add_t",
+       "action": {
+        "event": {
+         "name": "new"
+        }
+       },
+       "variant": "primary"
+      },
+      {
+       "id": "add_t",
+       "component": "Text",
+       "text": "+ Agent"
+      },
+      {
+       "id": "tip",
+       "component": "Text",
+       "text": "Pause an agent here; approvals land in the Inbox.",
+       "variant": "caption"
+      },
+      {
+       "id": "stats",
+       "component": "Row",
+       "children": [
+        "st_count",
+        "st_done",
+        "st_avg"
+       ]
+      },
+      {
+       "id": "st_count",
+       "component": "Stat",
+       "label": "Agents",
+       "value": {
+        "@path": "/view/s/count"
+       }
+      },
+      {
+       "id": "st_done",
+       "component": "Stat",
+       "label": "On",
+       "value": {
+        "@call": "formatString",
+        "args": {
+         "value": "${/view/s/done}/${/view/s/count}"
+        }
+       }
+      },
+      {
+       "id": "st_avg",
+       "component": "Stat",
+       "label": "Avg Calls a day",
+       "value": {
+        "@path": "/view/s/avg"
+       },
+       "caption": "calls"
+      },
+      {
+       "id": "progress",
+       "component": "Progress",
+       "value": {
+        "@path": "/view/s/done"
+       },
+       "max": {
+        "@path": "/view/s/count"
+       },
+       "label": {
+        "@call": "formatString",
+        "args": {
+         "value": "${/view/s/done} of ${/view/s/count} on"
+        }
+       }
+      },
+      {
+       "id": "filters",
+       "component": "ChoicePicker",
+       "displayStyle": "chips",
+       "value": {
+        "@path": "/ui/f"
+       },
+       "options": [
+        {
+         "label": "All",
+         "value": ""
+        },
+        {
+         "label": "Hourly",
+         "value": "Hourly"
+        },
+        {
+         "label": "Daily",
+         "value": "Daily"
+        },
+        {
+         "label": "Weekly",
+         "value": "Weekly"
+        },
+        {
+         "label": "Monthly",
+         "value": "Monthly"
+        }
+       ]
+      },
+      {
+       "id": "search",
+       "component": "TextField",
+       "label": "Search",
+       "placeholder": "Find agents…",
+       "value": {
+        "@path": "/ui/q"
+       }
+      },
+      {
+       "id": "list",
+       "component": "List",
+       "children": {
+        "componentId": "row",
+        "path": "/view/list"
+       }
+      },
+      {
+       "id": "row",
+       "component": "Card",
+       "child": "r_body"
+      },
+      {
+       "id": "r_body",
+       "component": "Row",
+       "align": "center",
+       "children": [
+        "r_check",
+        "r_info",
+        "r_run",
+        "r_edit"
+       ]
+      },
+      {
+       "id": "r_check",
+       "component": "Button",
+       "child": "r_check_t",
+       "action": {
+        "event": {
+         "name": "toggle",
+         "context": {
+          "id": {
+           "@path": "id"
+          },
+          "v": {
+           "@path": "on"
+          }
+         }
+        }
+       },
+       "@accessibility": {
+        "label": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "on"
+          },
+          "then": "Done",
+          "else": "Not done"
+         }
+        }
+       }
+      },
+      {
+       "id": "r_check_t",
+       "component": "Text",
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@path": "on"
+         },
+         "then": "✓",
+         "else": "  "
+        }
+       }
+      },
+      {
+       "id": "r_info",
+       "component": "Column",
+       "weight": 1,
+       "children": [
+        "r_title",
+        "r_meta"
+       ]
+      },
+      {
+       "id": "r_title",
+       "component": "Text",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "**${name}**"
+        }
+       }
+      },
+      {
+       "id": "r_meta",
+       "component": "Text",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "${grants} · ${every} · ${calls} calls"
+        }
+       },
+       "variant": "caption"
+      },
+      {
+       "id": "r_edit",
+       "component": "Button",
+       "variant": "borderless",
+       "child": "r_edit_t",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       },
+       "@accessibility": {
+        "label": "Edit agent"
+       }
+      },
+      {
+       "id": "r_edit_t",
+       "component": "Text",
+       "text": "Edit"
+      },
+      {
+       "id": "r_run",
+       "component": "Button",
+       "variant": "borderless",
+       "child": "r_run_t",
+       "action": {
+        "event": {
+         "name": "run",
+         "context": {
+          "id": {
+           "@path": "id"
+          },
+          "name": {
+           "@path": "name"
+          },
+          "calls": {
+           "@path": "calls"
+          },
+          "grants": {
+           "@path": "grants"
+          },
+          "on": {
+           "@path": "on"
+          },
+          "every": {
+           "@path": "every"
+          }
+         }
+        }
+       },
+       "@accessibility": {
+        "label": "Run agent now"
+       }
+      },
+      {
+       "id": "r_run_t",
+       "component": "Text",
+       "text": "Run"
+      },
+      {
+       "id": "runs_h",
+       "component": "Text",
+       "text": "## Run history",
+       "visible": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@call": "length",
+          "args": {
+           "value": {
+            "@path": "/runs"
+           }
+          }
+         },
+         "b": 0
+        }
+       }
+      },
+      {
+       "id": "runs_list",
+       "component": "List",
+       "children": {
+        "componentId": "run_row",
+        "path": "/runs"
+       },
+       "visible": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@call": "length",
+          "args": {
+           "value": {
+            "@path": "/runs"
+           }
+          }
+         },
+         "b": 0
+        }
+       }
+      },
+      {
+       "id": "run_row",
+       "component": "Text",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "${agent} · ${text}"
+        }
+       },
+       "variant": "caption"
+      },
+      {
+       "id": "chart",
+       "component": "Chart",
+       "title": "Calls a day by Runs",
+       "data": {
+        "@path": "/view/chart"
+       },
+       "visible": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@call": "length",
+          "args": {
+           "value": {
+            "@path": "/agents"
+           }
+          }
+         },
+         "b": 0
+        }
+       }
+      },
+      {
+       "id": "empty",
+       "component": "Text",
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/agents"
+           }
+          }
+         },
+         "then": "Nothing here yet — tap “+ Agent” to add one.",
+         "else": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/view/list"
+             }
+            }
+           },
+           "then": "No matches.",
+           "else": ""
+          }
+         }
+        }
+       },
+       "variant": "caption"
+      },
+      {
+       "id": "refresh",
+       "component": "Button",
+       "variant": "borderless",
+       "child": "refresh_t",
+       "action": {
+        "event": {
+         "name": "refresh"
+        }
+       },
+       "visible": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@call": "length",
+          "args": {
+           "value": {
+            "@path": "/runs"
+           }
+          }
+         },
+         "b": 0
+        }
+       }
+      },
+      {
+       "id": "refresh_t",
+       "component": "Text",
+       "text": "Refresh history"
+      }
+     ]
+    }
+   },
+   {
+    "version": "1.0",
+    "createSurface": {
+     "surfaceId": "add",
+     "catalogId": "https://utopia.dev/catalog/v1",
+     "components": [
+      {
+       "id": "root",
+       "component": "Column",
+       "children": [
+        "title",
+        "in_name",
+        "in_goal",
+        "f_dict",
+        "in_grants",
+        "in_every",
+        "in_calls",
+        "in_on",
+        "save",
+        "cancel"
+       ]
+      },
+      {
+       "id": "f_dict",
+       "component": "Button",
+       "child": "f_dict_t",
+       "action": {
+        "event": {
+         "name": "dictate"
+        }
+       }
+      },
+      {
+       "id": "f_dict_t",
+       "component": "Text",
+       "text": "Dictate goal"
+      },
+      {
+       "id": "title",
+       "component": "Text",
+       "text": "## New agent"
+      },
+      {
+       "id": "in_name",
+       "component": "TextField",
+       "label": "Agent",
+       "variant": "shortText",
+       "value": {
+        "@path": "/draft/name"
+       },
+       "placeholder": "e.g. Weekly digest",
+       "@checks": [
+        {
+         "condition": {
+          "@call": "required",
+          "args": {
+           "value": {
+            "@path": "/draft/name"
+           }
+          }
+         },
+         "message": "Agent is required"
+        }
+       ]
+      },
+      {
+       "id": "in_goal",
+       "component": "TextField",
+       "label": "Goal",
+       "variant": "longText",
+       "value": {
+        "@path": "/draft/goal"
+       }
+      },
+      {
+       "id": "in_grants",
+       "component": "TextField",
+       "label": "May do",
+       "variant": "shortText",
+       "value": {
+        "@path": "/draft/grants"
+       },
+       "placeholder": "e.g. notes.*"
+      },
+      {
+       "id": "in_every",
+       "component": "ChoicePicker",
+       "label": "Runs",
+       "displayStyle": "chips",
+       "value": {
+        "@path": "/draft/every"
+       },
+       "options": [
+        {
+         "label": "Hourly",
+         "value": "Hourly"
+        },
+        {
+         "label": "Daily",
+         "value": "Daily"
+        },
+        {
+         "label": "Weekly",
+         "value": "Weekly"
+        },
+        {
+         "label": "Monthly",
+         "value": "Monthly"
+        }
+       ]
+      },
+      {
+       "id": "in_calls",
+       "component": "Slider",
+       "label": "Calls a day (calls)",
+       "min": 0,
+       "max": 100,
+       "steps": 100,
+       "value": {
+        "@path": "/draft/calls"
+       }
+      },
+      {
+       "id": "in_on",
+       "component": "CheckBox",
+       "label": "On",
+       "value": {
+        "@path": "/draft/on"
+       }
+      },
+      {
+       "id": "save",
+       "component": "Button",
+       "child": "save_t",
+       "action": {
+        "event": {
+         "name": "save"
+        }
+       },
+       "variant": "primary"
+      },
+      {
+       "id": "save_t",
+       "component": "Text",
+       "text": "Save"
+      },
+      {
+       "id": "cancel",
+       "component": "Button",
+       "child": "cancel_t",
+       "action": {
+        "event": {
+         "name": "cancel"
+        }
+       },
+       "variant": "borderless"
+      },
+      {
+       "id": "cancel_t",
+       "component": "Text",
+       "text": "Cancel"
+      }
+     ]
+    }
+   },
+   {
+    "version": "1.0",
+    "createSurface": {
+     "surfaceId": "edit",
+     "catalogId": "https://utopia.dev/catalog/v1",
+     "components": [
+      {
+       "id": "root",
+       "component": "Column",
+       "children": [
+        "title",
+        "in_name",
+        "in_goal",
+        "f_dict",
+        "in_grants",
+        "in_every",
+        "in_calls",
+        "in_on",
+        "save",
+        "del",
+        "cancel"
+       ]
+      },
+      {
+       "id": "f_dict",
+       "component": "Button",
+       "child": "f_dict_t",
+       "action": {
+        "event": {
+         "name": "dictate"
+        }
+       }
+      },
+      {
+       "id": "f_dict_t",
+       "component": "Text",
+       "text": "Dictate goal"
+      },
+      {
+       "id": "title",
+       "component": "Text",
+       "text": "## Edit agent"
+      },
+      {
+       "id": "in_name",
+       "component": "TextField",
+       "label": "Agent",
+       "variant": "shortText",
+       "value": {
+        "@path": "/draft/name"
+       },
+       "placeholder": "e.g. Weekly digest",
+       "@checks": [
+        {
+         "condition": {
+          "@call": "required",
+          "args": {
+           "value": {
+            "@path": "/draft/name"
+           }
+          }
+         },
+         "message": "Agent is required"
+        }
+       ]
+      },
+      {
+       "id": "in_goal",
+       "component": "TextField",
+       "label": "Goal",
+       "variant": "longText",
+       "value": {
+        "@path": "/draft/goal"
+       }
+      },
+      {
+       "id": "in_grants",
+       "component": "TextField",
+       "label": "May do",
+       "variant": "shortText",
+       "value": {
+        "@path": "/draft/grants"
+       },
+       "placeholder": "e.g. notes.*"
+      },
+      {
+       "id": "in_every",
+       "component": "ChoicePicker",
+       "label": "Runs",
+       "displayStyle": "chips",
+       "value": {
+        "@path": "/draft/every"
+       },
+       "options": [
+        {
+         "label": "Hourly",
+         "value": "Hourly"
+        },
+        {
+         "label": "Daily",
+         "value": "Daily"
+        },
+        {
+         "label": "Weekly",
+         "value": "Weekly"
+        },
+        {
+         "label": "Monthly",
+         "value": "Monthly"
+        }
+       ]
+      },
+      {
+       "id": "in_calls",
+       "component": "Slider",
+       "label": "Calls a day (calls)",
+       "min": 0,
+       "max": 100,
+       "steps": 100,
+       "value": {
+        "@path": "/draft/calls"
+       }
+      },
+      {
+       "id": "in_on",
+       "component": "CheckBox",
+       "label": "On",
+       "value": {
+        "@path": "/draft/on"
+       }
+      },
+      {
+       "id": "save",
+       "component": "Button",
+       "child": "save_t",
+       "action": {
+        "event": {
+         "name": "save"
+        }
+       },
+       "variant": "primary"
+      },
+      {
+       "id": "save_t",
+       "component": "Text",
+       "text": "Save"
+      },
+      {
+       "id": "del",
+       "component": "Button",
+       "child": "del_t",
+       "action": {
+        "event": {
+         "name": "remove"
+        }
+       }
+      },
+      {
+       "id": "del_t",
+       "component": "Text",
+       "text": "Delete agent"
+      },
+      {
+       "id": "cancel",
+       "component": "Button",
+       "child": "cancel_t",
+       "action": {
+        "event": {
+         "name": "cancel"
+        }
+       },
+       "variant": "borderless"
+      },
+      {
+       "id": "cancel_t",
+       "component": "Text",
+       "text": "Cancel"
+      }
+     ]
+    }
+   }
+  ],
+  "order": [
+   "v",
+   "id",
+   "icon",
+   "color",
+   "category",
+   "permissions",
+   "computed",
+   "lists",
+   "shares",
+   "actions",
+   "widget",
+   "accepts"
+  ],
+  "rootOrder": [
+   "name",
+   "description",
+   "utopia",
+   "messages"
+  ],
+  "known": [
+   "action tick: no button triggers it"
+  ]
+ }
+}

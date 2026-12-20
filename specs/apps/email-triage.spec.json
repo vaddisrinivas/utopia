@@ -1,0 +1,389 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "email-triage",
+  "name": "Email Triage",
+  "icon": "inbox-arrow-down-outline",
+  "color": "#3f88c5",
+  "category": "Work",
+  "desc": "Park emails that need real work and clear them by priority.",
+  "item": "email",
+  "items": "emails",
+  "fields": [
+   {
+    "key": "subject",
+    "label": "Subject",
+    "type": "text"
+   },
+   {
+    "key": "priority",
+    "label": "Priority",
+    "type": "text"
+   },
+   {
+    "key": "due",
+    "label": "Due",
+    "type": "date"
+   },
+   {
+    "key": "replied",
+    "label": "Replied",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "subject": "Contract questions",
+    "priority": "High",
+    "due": "2026-12-07",
+    "replied": false
+   },
+   {
+    "id": "s2",
+    "subject": "Invoice query",
+    "priority": "Medium",
+    "due": "2026-12-09",
+    "replied": false
+   },
+   {
+    "id": "s3",
+    "subject": "Newsletter collab",
+    "priority": "Low",
+    "due": "2026-12-15",
+    "replied": true
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/emails"
+     },
+     "field": "priority"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "due",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/emails"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "priority": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "📥 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/subject"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Subject is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/emails",
+         "top": true,
+         "item": {
+          "subject": {
+           "@path": "/draft/subject"
+          },
+          "priority": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/priority"
+            }
+           }
+          },
+          "due": {
+           "@path": "/draft/due"
+          },
+          "replied": {
+           "@path": "/draft/replied"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/emails",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "subject": {
+           "@path": "/draft/subject"
+          },
+          "priority": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/priority"
+            }
+           }
+          },
+          "due": {
+           "@path": "/draft/due"
+          },
+          "replied": {
+           "@path": "/draft/replied"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/due"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "📥 ${/draft/subject}"
+           }
+          },
+          "body": "Email Triage reminder",
+          "at": {
+           "@path": "/draft/due"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Email saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "📥 Email Triage\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "subject"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/due",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/subject"
+        },
+        "at": {
+         "@path": "/draft/due"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "emails": {
+     "text": "subject",
+     "date": "due"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "ef99c79e2ae89c26"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "subject": "",
+    "priority": [
+     "High"
+    ],
+    "due": "",
+    "replied": false,
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "due"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,12 @@
+{
+  "lineLimit": 500,
+  "fileLines": { "src/renderer/basicCatalog.tsx": 780 },
+  "ceilings": {
+    "shellImportsRenderer": { "max": 51, "why": "src/renderer imports from src/shell (strings, undo, sys); direction is core -> shell, target 0 via injected host services (CORE2 step 8)." },
+    "shellImportsApp": { "max": 83, "why": "src/app imports from src/shell; same inverted direction, target 0 (CORE2 step 8)." },
+    "platformOS": { "max": 23, "why": "Raw Platform.OS lines in core; target 0 via packages/device/platform.ts pick/isWeb adapters. isWeb() swaps do not count as a fix." },
+    "styleNumbers": { "max": 211, "why": "Literal padding/margin/gap/fontSize/size numbers in renderer+app outside theme.ts; belong in theme tokens (space, size, page)." },
+    "hexColours": { "max": 0, "why": "No hex colours in core outside theme.ts; colours come from theme tokens." },
+    "domAccessRenderer": { "max": 19, "why": "document/window/navigator/localStorage lines in the renderer outside *.web.* files; move behind host adapters." }
+  }
+}

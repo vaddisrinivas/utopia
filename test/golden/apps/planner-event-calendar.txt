@@ -209,7 +209,7 @@ newer data kept: 2
         DateTimeInput#dat3 label="Date" value="" enableDate=true
         DateTimeInput#dat4 label="Starts at (leave empty for all day)" value="" enableDate=false enableTime=true
         TextField#tex5 label="Length (minutes)" value=60 variant="number"
-        DateTimeInput#dat6 label="Last day, for an all-day event over several days" value="" enableDate=true
+        DateTimeInput#dat6 label="Last day, for an all-day event over several days" value="" enableDate=true quick=true
         Text#tex7 text="Free that day (tap to use)" variant="caption"
         List#lis10 direction="horizontal"
           rows /view/free ×1

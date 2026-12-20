@@ -57,7 +57,7 @@ From `apps/tip-and-split.utopia.json`, an action: set a value, then buzz:
 
 An action is **callable from outside** (action links, workflows' *run*, Shortcuts, Android app actions, MCP) when none of its ops needs the screen. Its arguments are the `/$event/<name>` fields it reads, typed by the list field each lands in (text when that can't be told). The registry lists what can run; each caller keeps its own consent switch. Code: `packages/runtime/registry.ts` (`actions()`, `findAction()`, `validate()`) over `callable()` in `packages/runtime/runlink.ts`.
 
-Natives that need the screen, so an action using one is not callable: `pickImage`, `pickVideo`, `pickContact`, `pickFile`, `scan`, `dictate`, `record`, `unlock`, `nfc`, `smsCode`, `share`, `shareFile`, `pdf`, `print`, `clipboard`, `paste`, `addEvent`, `openUrl`, `navigate`, `settings`, `call`, `sms`, `email`, `awake`, `brightness`, `invite`, `bleScan`, `serialOpen`, `arStart`.
+Natives that need the screen, so an action using one is not callable: `pickImage`, `pickVideo`, `pickContact`, `pickFile`, `scan`, `dictate`, `record`, `unlock`, `nfc`, `smsCode`, `share`, `shareFile`, `pdf`, `print`, `clipboard`, `paste`, `addEvent`, `openUrl`, `navigate`, `settings`, `call`, `sms`, `email`, `awake`, `brightness`, `invite`, `bleScan`, `serialOpen`, `arStart`, `rtcJoin`.
 
 ## Callable actions in the starter apps
 
@@ -124,10 +124,12 @@ Natives that need the screen, so an action using one is not callable: `pickImage
 | Notes (`notes`) | `quote_shuffle` | — |
 | Notes (`notes`) | `new_sub` | `parent` |
 | Notes (`notes`) | `more` | — |
+| Notes (`notes`) | `noop_open_att` | — |
+| Notes (`notes`) | `noop_open_lnk` | — |
 | Notes (`notes`) | `db_press` | `block`, `button` |
 | Notes (`notes`) | `link_tick` | `note`, `block`, `row` |
 | Notes (`notes`) | `db_remind` | — |
-| Notes (`notes`) | `db_daily` | — |
+| Notes (`notes`) | `add_recurring_rows` | — |
 | Notes (`notes`) | `sync_paste` | `source` |
 | Money (`money`) | `new` | — |
 | Money (`money`) | `quick` | `cat`, `name` |
@@ -291,6 +293,7 @@ Natives that need the screen, so an action using one is not callable: `pickImage
 | Food (`food`) | `fx_photo` | — |
 | Food (`food`) | `fx_photo_est` | — |
 | Food (`food`) | `fx_hub` | — |
+| Food (`food`) | `log_more` | — |
 | My Day (`my-day`) | `new` | `due` |
 | My Day (`my-day`) | `new_at` | — |
 | My Day (`my-day`) | `edit` | `id` |

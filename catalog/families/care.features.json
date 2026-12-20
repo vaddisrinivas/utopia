@@ -1,0 +1,377 @@
+{
+  "family": "care",
+  "label": "Care circles and caregiving",
+  "scope": "Shared care for a person: medication, visits, logs, handover, reminders and the circle of helpers.",
+  "studied": [
+    "med-caregiver-doses",
+    "self-care-menu",
+    "cat-care"
+  ],
+  "rivals": [
+    {
+      "name": "CaringBridge",
+      "note": "updates and visitor coordination"
+    },
+    {
+      "name": "Lotsa Helping Hands",
+      "note": "care calendar, tasks, community"
+    },
+    {
+      "name": "Carely",
+      "note": "shared tasks and notes for caregivers"
+    },
+    {
+      "name": "Medisafe",
+      "note": "dose reminders, missed-dose alerts to family"
+    },
+    {
+      "name": "Cozi",
+      "note": "shared family calendar and lists"
+    }
+  ],
+  "features": [
+    {
+      "n": 1,
+      "area": "views",
+      "name": "Circle home: who is cared for, who helps",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "component:Card"
+      ]
+    },
+    {
+      "n": 2,
+      "area": "views",
+      "name": "Person page: needs, contacts, notes",
+      "status": "have",
+      "uses": [
+        "component:Card",
+        "component:Markdown"
+      ]
+    },
+    {
+      "n": 3,
+      "area": "views",
+      "name": "Shared care calendar by person",
+      "status": "have",
+      "uses": [
+        "component:Calendar"
+      ]
+    },
+    {
+      "n": 4,
+      "area": "views",
+      "name": "Today view: what is due now",
+      "status": "config",
+      "uses": [
+        "component:List",
+        "function:count"
+      ]
+    },
+    {
+      "n": 5,
+      "area": "views",
+      "name": "Handover note between shifts",
+      "status": "have",
+      "uses": [
+        "component:Markdown"
+      ]
+    },
+    {
+      "n": 6,
+      "area": "views",
+      "name": "Care team member list with roles",
+      "status": "have",
+      "uses": [
+        "component:List"
+      ]
+    },
+    {
+      "n": 7,
+      "area": "fields",
+      "name": "Dependent profile: age, allergies, conditions",
+      "status": "have",
+      "uses": [
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 8,
+      "area": "fields",
+      "name": "Emergency contacts with one-tap call",
+      "status": "config",
+      "uses": [
+        "component:Button"
+      ]
+    },
+    {
+      "n": 9,
+      "area": "fields",
+      "name": "Medication list with dose and schedule",
+      "status": "have",
+      "uses": [
+        "component:List"
+      ]
+    },
+    {
+      "n": 10,
+      "area": "fields",
+      "name": "Doctor and appointment details",
+      "status": "config",
+      "uses": [
+        "component:Calendar"
+      ]
+    },
+    {
+      "n": 11,
+      "area": "fields",
+      "name": "Insurance and ID numbers kept private",
+      "status": "config",
+      "uses": [
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 12,
+      "area": "capture",
+      "name": "Quick log: meal, mood, bathroom, walk",
+      "status": "have",
+      "uses": [
+        "component:Button"
+      ]
+    },
+    {
+      "n": 13,
+      "area": "capture",
+      "name": "Photo attached to a log entry",
+      "status": "have",
+      "uses": [
+        "component:Image"
+      ]
+    },
+    {
+      "n": 14,
+      "area": "capture",
+      "name": "Voice note on a visit",
+      "status": "gap",
+      "gap": "audio-transcribe"
+    },
+    {
+      "n": 15,
+      "area": "capture",
+      "name": "Scan a prescription label",
+      "status": "gap",
+      "gap": "vision-ask"
+    },
+    {
+      "n": 16,
+      "area": "reminders",
+      "name": "Dose reminder at a set time",
+      "status": "have",
+      "uses": [
+        "trigger:time"
+      ]
+    },
+    {
+      "n": 17,
+      "area": "reminders",
+      "name": "Reminder that keeps ringing until acknowledged",
+      "status": "gap",
+      "gap": "persistent-alarm"
+    },
+    {
+      "n": 18,
+      "area": "reminders",
+      "name": "Missed dose alert to the circle",
+      "status": "config",
+      "uses": [
+        "trigger:time"
+      ]
+    },
+    {
+      "n": 19,
+      "area": "reminders",
+      "name": "Refill reminder from pill count",
+      "status": "config",
+      "uses": [
+        "function:count"
+      ]
+    },
+    {
+      "n": 20,
+      "area": "recurrence",
+      "name": "Recurring shifts and visits",
+      "status": "config",
+      "uses": [
+        "component:Calendar"
+      ]
+    },
+    {
+      "n": 21,
+      "area": "sharing",
+      "name": "Invite a family member or paid carer",
+      "status": "have",
+      "uses": [
+        "step:native"
+      ]
+    },
+    {
+      "n": 22,
+      "area": "sharing",
+      "name": "Per-person view rights (read, log, admin)",
+      "status": "config",
+      "uses": [
+        "component:ChoicePicker"
+      ]
+    },
+    {
+      "n": 23,
+      "area": "sharing",
+      "name": "Share a summary with a doctor",
+      "status": "config",
+      "uses": [
+        "component:Markdown"
+      ]
+    },
+    {
+      "n": 24,
+      "area": "sharing",
+      "name": "Bulk import contacts into the circle",
+      "status": "gap",
+      "gap": "contacts-bulk"
+    },
+    {
+      "n": 25,
+      "area": "history",
+      "name": "Timeline of everything logged for a person",
+      "status": "have",
+      "uses": [
+        "component:List"
+      ]
+    },
+    {
+      "n": 26,
+      "area": "history",
+      "name": "Who changed what, and when",
+      "status": "config",
+      "uses": [
+        "component:List"
+      ]
+    },
+    {
+      "n": 27,
+      "area": "stats",
+      "name": "Mood and sleep trend chart",
+      "status": "config",
+      "uses": [
+        "component:Chart"
+      ]
+    },
+    {
+      "n": 28,
+      "area": "stats",
+      "name": "Adherence rate per medication",
+      "status": "config",
+      "uses": [
+        "component:Ring",
+        "function:count"
+      ]
+    },
+    {
+      "n": 29,
+      "area": "stats",
+      "name": "Vitals chart (blood pressure, weight)",
+      "status": "config",
+      "uses": [
+        "component:Chart"
+      ]
+    },
+    {
+      "n": 30,
+      "area": "stats",
+      "name": "Heart rate and fall detection from a watch",
+      "status": "gap",
+      "gap": "watch-sensors"
+    },
+    {
+      "n": 31,
+      "area": "glance",
+      "name": "Home-screen widget: next dose or visit",
+      "status": "config",
+      "uses": [
+        "component:Stat"
+      ]
+    },
+    {
+      "n": 32,
+      "area": "glance",
+      "name": "Live status on the lock screen during a visit",
+      "status": "gap",
+      "gap": "live-activity"
+    },
+    {
+      "n": 33,
+      "area": "devices",
+      "name": "Works on phone, tablet and watch",
+      "status": "config",
+      "uses": [
+        "component:GridLayout"
+      ]
+    },
+    {
+      "n": 34,
+      "area": "offline",
+      "name": "Logs kept offline and merged later",
+      "status": "have",
+      "uses": [
+        "step:append"
+      ]
+    },
+    {
+      "n": 35,
+      "area": "privacy",
+      "name": "Health data stays on the device and circle",
+      "status": "have",
+      "uses": [
+        "component:Badge"
+      ]
+    },
+    {
+      "n": 36,
+      "area": "privacy",
+      "name": "Lock the app behind device auth",
+      "status": "config",
+      "uses": [
+        "component:Badge"
+      ]
+    },
+    {
+      "n": 37,
+      "area": "ai",
+      "name": "Summarize the week for the family",
+      "status": "config",
+      "uses": [
+        "component:Markdown"
+      ]
+    },
+    {
+      "n": 38,
+      "area": "io",
+      "name": "Export a care report",
+      "status": "config",
+      "uses": [
+        "step:native"
+      ]
+    },
+    {
+      "n": 39,
+      "area": "templates",
+      "name": "Start from a care template (elder, child, pet)",
+      "status": "have",
+      "uses": [
+        "doc:catalog/families/README.md"
+      ]
+    }
+  ]
+}

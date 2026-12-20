@@ -1,0 +1,130 @@
+{
+ "version": 1,
+ "title": "Field Survey tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Field Survey: Fill survey forms offline with a place and a photo; they sync back later."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a response: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/responses",
+   "value": [
+    {
+     "id": "s1",
+     "name": "Rao household",
+     "when": "2026-12-14",
+     "kind": "Home",
+     "count": 4,
+     "done": true,
+     "notes": ""
+    },
+    {
+     "id": "s2",
+     "name": "Corner shop",
+     "when": "2026-12-15",
+     "kind": "Shop",
+     "count": 2,
+     "done": false,
+     "notes": ""
+    },
+    {
+     "id": "demo-new",
+     "name": "Rao household",
+     "when": "2026-12-14",
+     "kind": "Home",
+     "count": 4,
+     "done": true,
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Response"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Works offline; syncs when you are back online."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

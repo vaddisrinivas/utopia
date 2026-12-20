@@ -1,0 +1,354 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "chorechamps-rewards",
+  "name": "Reward Shop",
+  "icon": "gift-outline",
+  "color": "#c4467a",
+  "category": "Family",
+  "desc": "Rewards kids can buy with stars.",
+  "item": "reward",
+  "items": "rewards",
+  "fields": [
+   {
+    "key": "reward",
+    "label": "Reward",
+    "type": "text"
+   },
+   {
+    "key": "cost",
+    "label": "Cost",
+    "type": "number"
+   },
+   {
+    "key": "kid",
+    "label": "Kid",
+    "type": "text"
+   },
+   {
+    "key": "claimed",
+    "label": "Claimed",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "reward": "Movie night pick",
+    "cost": 10,
+    "kid": "Leo",
+    "claimed": false
+   },
+   {
+    "id": "s2",
+    "reward": "Extra screen time",
+    "cost": 5,
+    "kid": "Mia",
+    "claimed": true
+   },
+   {
+    "id": "s3",
+    "reward": "Ice cream trip",
+    "cost": 15,
+    "kid": "Mia",
+    "claimed": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "reward",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/rewards"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "here": [
+    {
+     "native": "location",
+     "into": "/draft/place"
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "map": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/lat"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "No place saved for this one"
+      }
+     ],
+     "else": [
+      {
+       "native": "openUrl",
+       "args": {
+        "@call": "formatString",
+        "args": {
+         "value": "https://maps.google.com/?q=${/$event/lat},${/$event/lng}"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/reward"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Reward is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/rewards",
+         "top": true,
+         "item": {
+          "reward": {
+           "@path": "/draft/reward"
+          },
+          "cost": {
+           "@path": "/draft/cost"
+          },
+          "kid": {
+           "@path": "/draft/kid"
+          },
+          "claimed": {
+           "@path": "/draft/claimed"
+          },
+          "place": {
+           "@path": "/draft/place"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/rewards",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "reward": {
+           "@path": "/draft/reward"
+          },
+          "cost": {
+           "@path": "/draft/cost"
+          },
+          "kid": {
+           "@path": "/draft/kid"
+          },
+          "claimed": {
+           "@path": "/draft/claimed"
+          },
+          "place": {
+           "@path": "/draft/place"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Reward saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🎁 Reward Shop\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "reward"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_here",
+     "component": "Button",
+     "child": "f_here_t",
+     "action": {
+      "event": {
+       "name": "here"
+      }
+     }
+    },
+    {
+     "id": "f_here_t",
+     "component": "Text",
+     "text": "📍 Use my location"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_here",
+     "component": "Button",
+     "child": "f_here_t",
+     "action": {
+      "event": {
+       "name": "here"
+      }
+     }
+    },
+    {
+     "id": "f_map",
+     "component": "Button",
+     "child": "f_map_t",
+     "action": {
+      "event": {
+       "name": "map",
+       "context": {
+        "lat": {
+         "@path": "/draft/place/lat"
+        },
+        "lng": {
+         "@path": "/draft/place/lng"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_here_t",
+     "component": "Text",
+     "text": "📍 Use my location"
+    },
+    {
+     "id": "f_map_t",
+     "component": "Text",
+     "text": "🗺 Open in maps"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "rewards": {
+     "text": "reward"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "f5c8471142acff80"
+   }
+  },
+  "permissions": [
+   "location",
+   "web"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "reward": "",
+    "cost": 1,
+    "kid": "",
+    "claimed": false,
+    "place": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "reward"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

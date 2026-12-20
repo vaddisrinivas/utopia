@@ -1,0 +1,276 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "learning-budget",
+  "name": "Learning Budget",
+  "icon": "school-outline",
+  "color": "#118ab2",
+  "category": "Money",
+  "desc": "Courses and books you plan to buy with your training budget.",
+  "item": "course",
+  "items": "courses",
+  "fields": [
+   {
+    "key": "title",
+    "label": "Title",
+    "type": "text"
+   },
+   {
+    "key": "cost",
+    "label": "Cost",
+    "type": "number",
+    "unit": "$"
+   },
+   {
+    "key": "topic",
+    "label": "Topic",
+    "type": "text"
+   },
+   {
+    "key": "finished",
+    "label": "Finished",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "title": "SQL for analysts",
+    "cost": 120,
+    "topic": "Tech",
+    "finished": false
+   },
+   {
+    "id": "s2",
+    "title": "Negotiation workshop",
+    "cost": 250,
+    "topic": "Business",
+    "finished": false
+   },
+   {
+    "id": "s3",
+    "title": "Typography basics",
+    "cost": 45,
+    "topic": "Design",
+    "finished": true
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/courses"
+     },
+     "by": "topic",
+     "field": "cost"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "title",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/courses"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "topic": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/title"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Course / book is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/courses",
+         "top": true,
+         "item": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "cost": {
+           "@path": "/draft/cost"
+          },
+          "topic": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/topic"
+            }
+           }
+          },
+          "finished": {
+           "@path": "/draft/finished"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/courses",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "title": {
+           "@path": "/draft/title"
+          },
+          "cost": {
+           "@path": "/draft/cost"
+          },
+          "topic": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/topic"
+            }
+           }
+          },
+          "finished": {
+           "@path": "/draft/finished"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Course saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🎓 Learning Budget\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "title"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "courses": {
+     "text": "title"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "15bd9fea68baa2f3"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "title": "",
+    "cost": 0,
+    "topic": [
+     "Tech"
+    ],
+    "finished": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "title"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

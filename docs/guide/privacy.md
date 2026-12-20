@@ -64,11 +64,23 @@ Nothing else makes a network request on your behalf. This table is checked again
 | Shared spaces | Encrypted shared changes | The relay of the space | Settings → Sharing: leave the space |
 | App sources and installs | The request for a list or app file (no data of yours) | The source or link you added | Settings → Sources: remove it |
 | Publishing | The app file you publish, signed | The place you publish to | Don't publish |
+| Usage counts | Nothing. They stay here unless you copy the text and send it | You decide, by hand | Settings → Privacy: switch off, delete |
 | Crash reports | A crash report you choose to send | The address in the report sheet | Settings → Diagnostics: don't send |
 
 ### The list of hosts
 
 **Settings → Privacy → Hosts this device reached, by day** shows every outside host this device contacted in the last seven days, with a count (and how many were blocked). Every request from the shell, apps, flows, sync and the assistant goes through one gate that checks your administrator's and build's host lists first, then writes one line: the time, who asked, the host, the method, bytes out and in, and whether it was allowed. It never records the path, the query or what was sent. The log keeps the last 2000 requests, stays on this device and is never synced. **Clear this list and all call logs** empties it.
+
+## Usage counts (off by default)
+
+You can let Utopia count how often features are used, to see whether they get used. It is **off** until you switch it on (**Settings → Privacy**, the usage counts switch), there is no account and no server, and Utopia never sends them.
+
+- It keeps only a name for the feature (such as `app.opened`) and a count per day. Never an app's data, ids, text, names or what you typed.
+- The counts stay on this device. To share them, **Copy usage counts** and send the text yourself.
+- **Delete usage counts** empties them. Switching off stops counting at once.
+- A damaged counts store is read as empty and off.
+
+For the people who read the files: `npx tsx scripts/metrics-report.mts file.json ...` prints, per file, active days and whether the person came back the next day (d1) and a week or more after the first day (d7).
 
 ## Other places to look
 
@@ -109,3 +121,5 @@ Where it goes is set by whoever made this build, in `brand.json` (see [Fork](for
 
 - Publishing a list to the web isn't shown on this dashboard yet. Find it under **Settings → Data → Your data & workflows → Publish a list…**.
 - Only calls made through Utopia's connectors are logged. Anything an app opens in your browser isn't.
+
+Usage counts are a switch: it shows whether counting is on (off by default).

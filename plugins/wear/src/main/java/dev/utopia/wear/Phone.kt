@@ -35,7 +35,7 @@ object Phone {
     file(ctx).writeText(json)
     flush(ctx)
     TileService.getUpdater(ctx).requestUpdate(TodayTile::class.java)
-    ComplicationDataSourceUpdateRequester.create(ctx, ComponentName(ctx, TodayCount::class.java)).requestUpdateAll()
+    for (c in listOf(TodayCount::class.java, WaterComplication::class.java, TasksComplication::class.java)) ComplicationDataSourceUpdateRequester.create(ctx, ComponentName(ctx, c)).requestUpdateAll()
     Handler(Looper.getMainLooper()).post { shown?.invoke() }
   }
 

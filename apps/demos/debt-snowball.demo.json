@@ -47,28 +47,36 @@
      "lender": "Store card",
      "balance": 320,
      "rate": "High",
-     "cleared": false
+     "cleared": false,
+     "date": "2026-12-15",
+     "notes": ""
     },
     {
      "id": "s2",
      "lender": "Car loan",
      "balance": 6400,
      "rate": "Medium",
-     "cleared": false
+     "cleared": false,
+     "date": "2026-12-16",
+     "notes": ""
     },
     {
      "id": "s3",
      "lender": "Friend loan",
      "balance": 150,
      "rate": "Low",
-     "cleared": true
+     "cleared": true,
+     "date": "2026-12-17",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "lender": "Store card",
      "balance": 320,
      "rate": "High",
-     "cleared": false
+     "cleared": false,
+     "date": "2026-12-15",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +88,34 @@
    "do": "tap",
    "target": {
     "label": "+ Debt"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add the new lines"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
    }
   },
   {

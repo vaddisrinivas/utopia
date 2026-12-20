@@ -26,10 +26,10 @@ const field = (r: unknown, f: unknown) => (typeof f === "string" && f && r && ty
 const less = (a: unknown, b: unknown) => (typeof a === "number" ? a < Number(b) : String(a) < String(b));
 const bound = (r: Row, o: unknown, below: boolean) =>
   !o || typeof o !== "object" || Object.entries(o as Row).every(([k, v]) => v == null || (r[k] != null && (below ? less(r[k], v) : less(v, r[k]))));
-const matches = (r: Row, where: unknown, search: unknown, below?: unknown, above?: unknown) =>
+const matches = (r: Row, where: unknown, search: unknown, below?: unknown, above?: unknown, only?: unknown) =>
   bound(r, below, true) && bound(r, above, false) &&
   (!where || typeof where !== "object" || Object.entries(where as Row).every(([k, v]) => v === undefined || v === "" || r[k] === v)) &&
-  (!search || JSON.stringify(Object.values(r)).toLowerCase().includes(String(search).toLowerCase()));
+  (!search || JSON.stringify(Array.isArray(only) ? only.map((k) => r[String(k)]) : Object.values(r)).toLowerCase().includes(String(search).toLowerCase()));
 const day = (v: unknown) => new Date(typeof v === "string" || typeof v === "number" ? v : Date.now());
 
 const localDay = (ms: number) => new Date(ms - new Date(ms).getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
@@ -126,7 +126,7 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
     const w = (ctx?.data as { $t?: Record<string, string> } | undefined)?.$t?.[String(key)];
     return typeof w === "string" ? w.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m)) : String(key);
   }),
-  count: f("number", ({ list: l, where, search, below, above }) => list(l).filter((r) => matches(r, where, search, below, above)).length),
+  count: f("number", ({ list: l, where, search, below, above, only }) => list(l).filter((r) => matches(r, where, search, below, above, only)).length),
   // The numbers only: an unset, unknown, n/a or blank value is skipped, not counted as 0 (so avg is over the answered rows, and min is never a missing 0).
   sum: f("number", ({ list: l, field: k }) => numbers(list(l), k).reduce((s, n) => s + n, 0)),
   avg: f("number", ({ list: l, field: k }) => { const n = numbers(list(l), k); return n.length ? n.reduce((s, x) => s + x, 0) / n.length : 0; }),
@@ -138,7 +138,7 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
   isSet: f("boolean", ({ value }) => isSet(value)),
   /** "unset", "unknown" or "n/a" for a value that isn't an answer, else "answered". */
   missing: f("string", ({ value }) => missing(value) ?? "answered"),
-  filter: f("any", ({ list: l, where, search, below, above }) => list(l).filter((r) => matches(r, where, search, below, above))),
+  filter: f("any", ({ list: l, where, search, below, above, only }) => list(l).filter((r) => matches(r, where, search, below, above, only))),
   exclude: f("any", ({ list: l, where }) => list(l).filter((r) => !matches(r, where, undefined))), // the rows filter(where) leaves out: an item with no such field stays (archived: true hides only archived ones)
   /** `locale` (a tag like "sv", or "auto" for the person's own) sorts text in that language's order, "item 2" before "item 10" with `numeric`; without it, plain code order as before. */
   sort: f("any", ({ list: l, by, desc, locale, numeric }, ctx) => {

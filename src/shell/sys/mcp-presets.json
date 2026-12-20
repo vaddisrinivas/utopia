@@ -1,0 +1,6 @@
+[
+  {"name":"Composio","base":"https://backend.composio.dev/v3/mcp/<server-id>?user_id=<you>","auth":"none","help":"Composio › MCP: make a server with the apps you want, then copy its address here. The address is your key: keep it private."},
+  {"name":"Pipedream","base":"https://mcp.pipedream.com/<your-server>","auth":"none","help":"mcp.pipedream.com: pick an app, connect your account there, then copy its server address here. If it asks you to sign in, Connect opens that."},
+  {"name":"Nango","base":"https://api.nango.dev/mcp","auth":"bearer","headers":"connection-id: <connection id>\nprovider-config-key: <integration id>","help":"Your Nango secret key is the token. Fill in the connection and integration ids from Nango › Connections."},
+  {"name":"MCP on my tailnet","base":"https://<machine>.<tailnet>.ts.net/mcp","auth":"bearer","direct":true,"help":"Run “tailscale serve” on the machine with your MCP server for an https *.ts.net address. Only your devices on the tailnet reach it. On the web the server must allow this site (CORS), or turn on “Send through my relay” if your relay is on the tailnet too."}
+]

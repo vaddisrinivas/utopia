@@ -2,11 +2,11 @@ import { router } from "expo-router";
 import { Platform } from "react-native";
 import { passkeyOn, setPasskeyOn, webPasskeySupported } from "../../../packages/native/webPasskey";
 import { hasCode, lockedApp, lockTo, showAll } from "../../../packages/device/lock";
-import app from "../../../apps/system/lock.utopia.json";
-import { apps } from "./kit";
+import { apps, lazyApp } from "./kit";
 import { ops, provide, system } from "../capabilities";
 import { reset } from "./nav";
 import { w } from "../strings/localize";
+const app = lazyApp("lock");
 
 const hello = { ok: null as boolean | null }; // the web's Touch ID / Windows Hello check: null where there's none
 

@@ -62,6 +62,15 @@ describe("offline web app", () => {
     expect(await (await b.get(`${ORIGIN}/catalog/apps/notes.json`))!.text()).toBe("{}");
     await expect(b.get(`${ORIGIN}/catalog/apps/never.json`)).rejects.toThrow();
   });
+  it("the catalog is network first: an index cached before a push never beats the new one (an older index beside a newer app file read as \"App not found\"), and is the offline copy", async () => {
+    const b = browser(["catalog/index.json"]); // the install caches the index as it was
+    await b.install();
+    b.net.set(`${ORIGIN}/catalog/index.json`, "pushed"); // the catalog was pushed since
+    expect(await (await b.get(`${ORIGIN}/catalog/index.json`))!.text()).toBe("pushed");
+    await new Promise((r) => setTimeout(r, 0));
+    b.go(false);
+    expect(await (await b.get(`${ORIGIN}/catalog/index.json`))!.text()).toBe("pushed");
+  });
   it("a return visit gets the page from the device at once; the network's copy is kept for the next one (ADR 0063)", async () => {
     const b = browser(["a.js"]);
     await b.install();

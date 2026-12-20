@@ -1,0 +1,123 @@
+{
+ "version": 1,
+ "title": "Solar System tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Solar System: The planets as spheres you can orbit."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a planet: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/planets",
+   "value": [
+    {
+     "id": "s1",
+     "name": "Earth",
+     "size": 12742,
+     "moons": 1
+    },
+    {
+     "id": "s2",
+     "name": "Jupiter",
+     "size": 139820,
+     "moons": 95
+    },
+    {
+     "id": "s3",
+     "name": "Mars",
+     "size": 6779,
+     "moons": 2
+    },
+    {
+     "id": "demo-new",
+     "name": "Earth",
+     "size": 12742,
+     "moons": 1
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Planet"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Share live"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

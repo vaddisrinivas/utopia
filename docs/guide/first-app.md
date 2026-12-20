@@ -79,3 +79,16 @@ Run `npm run web`, then **Discover → Open an app** and paste the file's text (
 - **Reach out.** Add a permission (`notify`, `camera`, …) and the native op that needs it. Install shows each one.
 - **Work with other apps.** `shares` offers a list; `reads` takes one from another app. See [App file](../reference/app-file.md#sharing-data-between-apps).
 - **Look things up.** Every component, op and native op is in the [reference](../reference/index.md), with a small real example.
+
+## How fast is "first app"?
+
+The goal is under 60 seconds from install to the first saved row. Time a run with the three marks (ms since install):
+
+```
+npx tsx scripts/first-app-timer.mts '{"installed":4000,"askOrCreate":9000,"firstRow":30000}'
+```
+
+It prints each step, the slowest one, and exits non-zero over budget.
+
+## Create with no key or server
+On the Create screen with no AI set, a "Use this device's AI" button appears when the device has its own model (phone model, or WebGPU in a browser: about 880 MB downloaded once). One tap sets the server to `device`; "Add a key" and "Use any chatbot" stay as the fallback. Marks `gate`, `chosen`, `draft`, `installed` (ms since the gate) are kept in `pathMarks` (packages/ai/deviceModel.ts).

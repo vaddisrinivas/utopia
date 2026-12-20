@@ -4,7 +4,7 @@
 import { z } from "zod";
 
 export const CONFIG_KEY = "utopia:config";
-export const ConfigDoc = z.looseObject({ $version: z.number().int().min(0), debug: z.boolean(), lang: z.string().optional(), digits: z.string().optional(), calendar: z.string().optional(), look: z.string().optional() });
+export const ConfigDoc = z.looseObject({ $version: z.number().int().min(0), debug: z.boolean(), lang: z.string().optional(), digits: z.string().optional(), calendar: z.string().optional(), look: z.string().optional(), ai: z.looseObject({ prompt: z.string().max(4000).optional(), skills: z.array(z.object({ name: z.string().regex(/^[a-z0-9][a-z0-9-]*$/).max(40), description: z.string().max(200).default(""), body: z.string().max(4000) })).max(8).optional() }).optional() });
 /** The document's JSON Schema (for the AI, MCP and the settings page). */
 export const configSchema = () => z.toJSONSchema(ConfigDoc) as Record<string, unknown>;
 export type Config = z.infer<typeof ConfigDoc>;

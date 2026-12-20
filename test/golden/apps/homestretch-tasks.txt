@@ -107,7 +107,7 @@ newer data kept: 2
     TextField#in_task label="Assignment" value="" variant="shortText" placeholder="e.g. Fractions worksheet" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#daebd795f5
     TextField#in_who label="Assigned to" variant="shortText" value=∅ placeholder="Anyone, or a name from the people you share with"
     ChoicePicker#in_subject displayStyle="chips" value=["Maths"] options=[{"label":"Maths","value":"Maths"},{"label":"English",…#06b364bc22 label="Subject"
-    DateTimeInput#in_due label="Due" value="" enableDate=true
+    DateTimeInput#in_due label="Due" value="" enableDate=true quick=true
     DateTimeInput#in_time label="Due time (for the reminder)" value="" enableDate=false enableTime=true
     ChoicePicker#in_priority displayStyle="chips" value=["Medium"] options=[{"label":"High","value":"High"},{"label":"Medium","va…#1e1783c8a1 label="Priority"
     TextField#in_tags label="Tags" value="" variant="shortText" placeholder="e.g. #group #library"
@@ -128,7 +128,7 @@ newer data kept: 2
     TextField#in_task label="Assignment" value="" variant="shortText" placeholder="e.g. Fractions worksheet" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#daebd795f5
     TextField#in_who label="Assigned to" variant="shortText" value=∅ placeholder="Anyone, or a name from the people you share with"
     ChoicePicker#in_subject displayStyle="chips" value=["Maths"] options=[{"label":"Maths","value":"Maths"},{"label":"English",…#06b364bc22 label="Subject"
-    DateTimeInput#in_due label="Due" value="" enableDate=true
+    DateTimeInput#in_due label="Due" value="" enableDate=true quick=true
     DateTimeInput#in_time label="Due time (for the reminder)" value="" enableDate=false enableTime=true
     ChoicePicker#in_priority displayStyle="chips" value=["Medium"] options=[{"label":"High","value":"High"},{"label":"Medium","va…#1e1783c8a1 label="Priority"
     TextField#in_tags label="Tags" value="" variant="shortText" placeholder="e.g. #group #library"

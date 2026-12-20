@@ -1,0 +1,1 @@
+{"native":"webrtc.call","args":{"room":"abc","peers":["p1","p2"],"video":true,"audio":true}}

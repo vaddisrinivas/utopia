@@ -1,0 +1,290 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "fit-7min-plan",
+  "name": "Seven Minute Plan",
+  "icon": "timer-outline",
+  "color": "#10b981",
+  "category": "Fitness",
+  "desc": "Quick circuit of short exercises to tick off.",
+  "item": "move",
+  "items": "moves",
+  "fields": [
+   {
+    "key": "name",
+    "label": "Name",
+    "type": "text"
+   },
+   {
+    "key": "secs",
+    "label": "Secs",
+    "type": "number"
+   },
+   {
+    "key": "area",
+    "label": "Area",
+    "type": "text"
+   },
+   {
+    "key": "done",
+    "label": "Done",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "name": "Jumping jacks",
+    "secs": 30,
+    "area": "Full body",
+    "done": true
+   },
+   {
+    "id": "s2",
+    "name": "Wall sit",
+    "secs": 30,
+    "area": "Legs",
+    "done": true
+   },
+   {
+    "id": "s3",
+    "name": "Push-ups",
+    "secs": 30,
+    "area": "Arms",
+    "done": false
+   },
+   {
+    "id": "s4",
+    "name": "Crunches",
+    "secs": 30,
+    "area": "Core",
+    "done": false
+   },
+   {
+    "id": "s5",
+    "name": "Plank",
+    "secs": 30,
+    "area": "Core",
+    "done": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/moves"
+     },
+     "by": "area",
+     "field": "secs"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "name",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/moves"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "area": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Move is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/moves",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "secs": {
+           "@path": "/draft/secs"
+          },
+          "area": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/area"
+            }
+           }
+          },
+          "done": {
+           "@path": "/draft/done"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/moves",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "secs": {
+           "@path": "/draft/secs"
+          },
+          "area": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/area"
+            }
+           }
+          },
+          "done": {
+           "@path": "/draft/done"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Move saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "⏱️ Seven Minute Plan\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "moves": {
+     "text": "name"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "9955580f2b3c3284"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "name": "",
+    "secs": 10,
+    "area": [
+     "Legs"
+    ],
+    "done": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "name"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

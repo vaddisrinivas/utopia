@@ -68,6 +68,27 @@ describe("DateTimeInput on Android", () => {
   const answer = (d: Date) => act(() => (picked.props!.onChange as (e: unknown, d: Date) => void)({ type: "set" }, d));
   const when = (p: MessageProcessor) => p.getSurface("s")!.data.when;
 
+  it("shows Today/Tomorrow/Next week chips only with quick", async () => {
+    Platform.OS = "android";
+    await mount(dt({ enableTime: false, quick: true }), { when: "" });
+    expect(screen.queryByText("Tomorrow")).not.toBeNull();
+    cleanup();
+    await mount(dt({ enableTime: false, quick: false }), { when: "" });
+    expect(screen.queryByText("Tomorrow")).toBeNull();
+  });
+
+  it("chips are off unless `quick` is set, whatever the label says", async () => {
+    Platform.OS = "android";
+    await mount(dt({ label: "Date", enableTime: false }), { when: "" });
+    expect(screen.queryByText("Tomorrow")).toBeNull();
+    cleanup();
+    await mount(dt({ label: "Date", enableTime: false, quick: true }), { when: "" });
+    expect(screen.queryByText("Tomorrow")).not.toBeNull();
+    cleanup();
+    await mount(dt({ label: "Due date", enableTime: false }), { when: "" });
+    expect(screen.queryByText("Tomorrow")).toBeNull();
+  });
+
   it("asks for the date, then the time, and writes both", async () => {
     Platform.OS = "android";
     const processor = await mount(dt(), { when: "" });

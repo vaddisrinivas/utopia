@@ -47,28 +47,32 @@
      "note": "Before coffee",
      "date": "2026-11-03",
      "sys": 122,
-     "time": "Morning"
+     "time": "Morning",
+     "notes": ""
     },
     {
      "id": "s2",
      "note": "After walk",
      "date": "2026-11-04",
      "sys": 118,
-     "time": "Afternoon"
+     "time": "Afternoon",
+     "notes": ""
     },
     {
      "id": "s3",
      "note": "Stressful day",
      "date": "2026-11-06",
      "sys": 135,
-     "time": "Evening"
+     "time": "Evening",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "note": "Before coffee",
      "date": "2026-11-03",
      "sys": 122,
-     "time": "Morning"
+     "time": "Morning",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +84,34 @@
    "do": "tap",
    "target": {
     "label": "+ Reading"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Read from Health"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
    }
   },
   {

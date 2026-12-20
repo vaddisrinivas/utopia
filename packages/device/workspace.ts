@@ -21,9 +21,18 @@ export function open(id: string) {
   if (!known(id)) throw new Error("No such workspace");
   ls().setItem(CUR, id);
 }
+/** A name no other workspace (or Personal) has: a taken one gets " 2", " 3"… */
+export const unique = (n: string, self = ""): string => {
+  if (!n) return n;
+  const taken = new Set(others().filter((x) => x.id !== self).map((x) => x.name?.trim().toLowerCase()));
+  taken.add("personal");
+  let k = n, i = 1;
+  while (taken.has(k.toLowerCase())) k = `${n} ${++i}`;
+  return k;
+};
 /** Make a workspace (named, owned by this device's person) and open it. Returns its id. */
 export function create(name: string): string {
-  const n = name.trim();
+  const n = unique(name.trim());
   if (!n) throw new Error("Give the workspace a name");
   const id = newId();
   workspaces.set({ id, owner: ls().getItem("utopia:deviceId") ?? "me", groups: {}, people: {}, devices: {}, name: n, apps: [] });
@@ -31,7 +40,7 @@ export function create(name: string): string {
   return id;
 }
 export function rename(id: string, name: string) {
-  const ws = workspaces.get(id), n = name.trim();
+  const ws = workspaces.get(id), n = unique(name.trim(), id);
   if (!ws) throw new Error("Personal keeps its name");
   if (!n) throw new Error("Give the workspace a name");
   workspaces.set({ ...ws, name: n });

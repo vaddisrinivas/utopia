@@ -7,7 +7,8 @@
 // repeat? ("day"|"week"|"month"|"year", the old field), rule? (RRULE text, wins over repeat), except? [dates skipped],
 // moved? {date: {date, time, mins, title}}, tz? (IANA zone its date/time are in; "" = wherever you are), place, notes, link,
 // uid?, updated? (ISO), src? ("google"|"caldav"|"device"|"ics"), gid? (the remote's id), organizer?, guests? [{email, name, status}]}.
-import ICAL from "ical.js";
+import type RealICAL from "ical.js";
+import { ICAL } from "./ical";
 import { RRule, Weekday, type Options } from "rrule";
 
 import { locale } from "../runtime/say";
@@ -246,14 +247,14 @@ function when(t: unknown, tzid: unknown, tzHere: string): When {
   if (t.zone?.tzid === "UTC") return { ...wall(Date.UTC(t.year, t.month - 1, t.day, t.hour, t.minute), tzHere), tz: tzHere };
   return { date, time: `${pad(t.hour)}:${pad(t.minute)}`, tz: str(tzid) };
 }
-const whenOf = (p: ICAL.Property | null, tzHere: string) => when(p?.getFirstValue(), p?.getParameter("tzid"), tzHere);
+const whenOf = (p: RealICAL.Property | null, tzHere: string) => when(p?.getFirstValue(), p?.getParameter("tzid"), tzHere);
 const mailto = (v: unknown) => str(v).replace(/^mailto:/i, "");
 const PART: Record<string, string> = { ACCEPTED: "yes", DECLINED: "no", TENTATIVE: "maybe", "NEEDS-ACTION": "" };
 const PART_BACK: Record<string, string> = { yes: "ACCEPTED", no: "DECLINED", maybe: "TENTATIVE", "": "NEEDS-ACTION" };
 
 /** The events in .ics text. A moved or cancelled single showing (RECURRENCE-ID) folds into its series; `method` (REQUEST, REPLY, CANCEL) rides on each. */
 export function readIcs(text: unknown, tzHere = hereZone()): Row[] {
-  let cals: ICAL.Component[];
+  let cals: RealICAL.Component[];
   try { const j = ICAL.parse(str(text)); cals = ((Array.isArray(j[0]) ? j : [j]) as unknown[]).filter((c) => Array.isArray(c) && typeof c[0] === "string").map((c) => new ICAL.Component(c as never)); } catch { return []; }
   const out: Row[] = [], extra: Row[] = [];
   for (const cal of cals) {
@@ -276,7 +277,7 @@ export function readIcs(text: unknown, tzHere = hereZone()): Row[] {
       const org = v.getFirstProperty("organizer");
       if (org) { ev.organizer = mailto(org.getFirstValue()); if (org.getParameter("cn")) ev.organizerName = str(org.getParameter("cn")); }
       for (const g of v.getAllProperties("attendee")) ev.guests = [...((ev.guests as Row[]) ?? []), { email: mailto(g.getFirstValue()), name: str(g.getParameter("cn")), status: PART[str(g.getParameter("partstat")).toUpperCase()] ?? "" }];
-      const leads = v.getAllSubcomponents("valarm").map((a) => a.getFirstPropertyValue("trigger")).filter((t): t is ICAL.Duration => t instanceof ICAL.Duration).map((t) => -t.toSeconds()).filter((x) => x >= 0);
+      const leads = v.getAllSubcomponents("valarm").map((a) => a.getFirstPropertyValue("trigger")).filter((t): t is RealICAL.Duration => t instanceof ICAL.Duration).map((t) => -t.toSeconds()).filter((x) => x >= 0);
       if (leads.length) ev.lead = String(leads[0]);
       if (leads.length > 1) ev.lead2 = String(leads[1]);
       if (method) ev.method = method;
@@ -294,7 +295,7 @@ export function readIcs(text: unknown, tzHere = hereZone()): Row[] {
 }
 
 /** A DATE, a DATE-TIME in `tz` (none: floating), or with tz "UTC" an instant. */
-const at = (date: string, time: string, tz: string): [ICAL.Time, string] => {
+const at = (date: string, time: string, tz: string): [RealICAL.Time, string] => {
   const [y, m, d] = ymd(dn(date));
   if (!time) return [ICAL.Time.fromData({ year: y, month: m, day: d, isDate: true }), ""];
   if (tz === "UTC") return [ICAL.Time.fromJSDate(new Date(instant(date, time, "UTC")), true), ""];

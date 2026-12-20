@@ -1,7 +1,7 @@
 // First run of a fork's build (brand.json "bundle", docs/guide/fork.md): its starters, AI server, and one-app or kiosk mode.
 import { router } from "expo-router";
 import { BRAND } from "../../src/brand";
-import { catalog, STARTERS } from "./bundled";
+import { catalog, loadStarters } from "./bundled";
 import { library, readPackage, type Listing } from "./device";
 import { lockTo } from "./lock";
 import type { UtopiaPackage } from "../runtime/package";
@@ -15,7 +15,7 @@ export async function firstRun() {
   if (b.ai?.model && !library.model()) globalThis.localStorage.setItem("utopia:model", b.ai.model);
   if (!b.starters && !b.solo && !b.lock) return;
   const want = new Set([...(b.starters ?? []), ...(b.solo ? [b.solo] : []), ...(b.lock ? [b.lock] : [])]);
-  const shipped = new Map(STARTERS.map((p) => [p.utopia.id, p]));
+  const shipped = new Map((await loadStarters()).map((p) => [p.utopia.id, p]));
   const list = [...want].some((id) => !shipped.has(id)) ? await catalog() : [];
   for (const id of want) {
     if (library.get(id)) continue;

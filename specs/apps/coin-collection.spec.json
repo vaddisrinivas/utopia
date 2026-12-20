@@ -1,0 +1,423 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "coin-collection",
+  "name": "Coin Collection",
+  "icon": "circle-multiple-outline",
+  "color": "#b08d57",
+  "category": "Hobbies",
+  "desc": "Coins with year, mint and grade.",
+  "item": "coin",
+  "items": "coins",
+  "fields": [
+   {
+    "key": "coin",
+    "label": "Coin",
+    "type": "text"
+   },
+   {
+    "key": "year",
+    "label": "Year",
+    "type": "number"
+   },
+   {
+    "key": "grade",
+    "label": "Grade",
+    "type": "text"
+   },
+   {
+    "key": "slabbed",
+    "label": "Slabbed",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "coin": "Morgan dollar",
+    "year": 1881,
+    "grade": "XF",
+    "slabbed": true
+   },
+   {
+    "id": "s2",
+    "coin": "Wheat penny",
+    "year": 1944,
+    "grade": "Fine",
+    "slabbed": false
+   },
+   {
+    "id": "s3",
+    "coin": "Silver Eagle",
+    "year": 2015,
+    "grade": "UNC",
+    "slabbed": true
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/coins"
+     },
+     "by": "grade",
+     "field": "year"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "coin",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/coins"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "grade": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "scan": [
+    {
+     "native": "scan",
+     "into": "/draft/code"
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "look": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/code"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Scan a code first"
+      }
+     ],
+     "else": [
+      {
+       "native": "openUrl",
+       "args": {
+        "@call": "formatString",
+        "args": {
+         "value": "https://www.google.com/search?q=${/$event/code}"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/coin"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Coin is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/coins",
+         "top": true,
+         "item": {
+          "coin": {
+           "@path": "/draft/coin"
+          },
+          "year": {
+           "@path": "/draft/year"
+          },
+          "grade": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/grade"
+            }
+           }
+          },
+          "slabbed": {
+           "@path": "/draft/slabbed"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "code": {
+           "@path": "/draft/code"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/coins",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "coin": {
+           "@path": "/draft/coin"
+          },
+          "year": {
+           "@path": "/draft/year"
+          },
+          "grade": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/grade"
+            }
+           }
+          },
+          "slabbed": {
+           "@path": "/draft/slabbed"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "code": {
+           "@path": "/draft/code"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Coin saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🪙 Coin Collection\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "coin"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_scan",
+     "component": "Button",
+     "child": "f_scan_t",
+     "action": {
+      "event": {
+       "name": "scan"
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_scan_t",
+     "component": "Text",
+     "text": "🔳 Scan barcode / QR"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_scan",
+     "component": "Button",
+     "child": "f_scan_t",
+     "action": {
+      "event": {
+       "name": "scan"
+      }
+     }
+    },
+    {
+     "id": "f_look",
+     "component": "Button",
+     "child": "f_look_t",
+     "action": {
+      "event": {
+       "name": "look",
+       "context": {
+        "code": {
+         "@path": "/draft/code"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_scan_t",
+     "component": "Text",
+     "text": "🔳 Scan barcode / QR"
+    },
+    {
+     "id": "f_look_t",
+     "component": "Text",
+     "text": "🔎 Look up code"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "coins": {
+     "text": "coin"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "ac4d40ef7e2c35b5"
+   }
+  },
+  "permissions": [
+   "camera",
+   "web"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "coin": "",
+    "year": 1700,
+    "grade": [
+     "Poor"
+    ],
+    "slabbed": false,
+    "photo": "",
+    "code": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "coin"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

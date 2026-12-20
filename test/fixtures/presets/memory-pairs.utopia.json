@@ -1,0 +1,133 @@
+{
+ "spec": "2",
+ "name": "Fruit Pairs",
+ "description": "Flip cards, find the matching pairs in the fewest moves.",
+ "utopia": {
+  "id": "fruit-pairs",
+  "icon": "\ud83c\udf4e",
+  "category": "Games",
+  "actions": {
+   "end": [
+    {
+     "op": "if",
+     "when": {
+      "@call": "or",
+      "args": {
+       "values": [
+        {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/best"
+          },
+          "b": 0
+         }
+        },
+        {
+         "@call": "lt",
+         "args": {
+          "a": {
+           "@path": "/$event/score"
+          },
+          "b": {
+           "@path": "/best"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "op": "set",
+       "path": "/best",
+       "value": {
+        "@path": "/$event/score"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "score": 0,
+     "best": 0
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "play",
+       "stats"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# \ud83c\udf4e Fruit Pairs"
+     },
+     {
+      "id": "play",
+      "component": "Game",
+      "label": "Fruit Pairs: flip two cards to find a match",
+      "width": 240,
+      "score": {
+       "@path": "/score"
+      },
+      "onEnd": {
+       "event": {
+        "name": "end"
+       }
+      },
+      "game": {
+       "preset": "pairs",
+       "symbols": [
+        "\ud83c\udf4e",
+        "\ud83c\udf4b",
+        "\ud83c\udf47",
+        "\ud83c\udf52",
+        "\ud83e\udd5d",
+        "\ud83c\udf51"
+       ],
+       "cols": 4,
+       "seed": 3
+      }
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "s1",
+       "s2"
+      ]
+     },
+     {
+      "id": "s1",
+      "component": "Stat",
+      "label": "Moves",
+      "value": {
+       "@path": "/score"
+      }
+     },
+     {
+      "id": "s2",
+      "component": "Stat",
+      "label": "Best (fewest moves)",
+      "value": {
+       "@path": "/best"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

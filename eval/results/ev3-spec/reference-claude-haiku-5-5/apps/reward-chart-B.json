@@ -1,0 +1,1025 @@
+{
+ "name": "Stars",
+ "description": "Stars for good habits and chores: tick a chore to earn its stars, set a family goal, and start fresh each morning.",
+ "utopia": {
+  "v": 1,
+  "id": "stars",
+  "icon": "star-circle-outline",
+  "color": "#f59f00",
+  "category": "Family",
+  "permissions": [
+   "share"
+  ],
+  "lists": {
+   "chores": {
+    "name": "text",
+    "stars": "number",
+    "who": "text",
+    "done": "bool"
+   }
+  },
+  "about": {
+   "purpose": "Make good habits and chores visible and rewarding, with stars that add up toward a shared goal.",
+   "assumptions": [
+    "Each chore is worth a fixed number of stars, set when it is added.",
+    "Ticking a chore adds its stars to the total; unticking it takes them back.",
+    "The day resets at midnight: ticks clear, but earned stars stay."
+   ],
+   "doneWhen": "All of today's chores are ticked, and the screen says so once with no extra tasks.",
+   "nonGoals": [
+    "Not a pay or punishment system: stars never fall on their own and missed chores are never shamed.",
+    "Not a streak or score contest between people."
+   ],
+   "reasons": {
+    "new_day": "Ticks clear each morning so every day starts fresh.",
+    "goal": "One shared goal gives the stars something to add up to.",
+    "stars": "Stars are kept as a running total so effort is visible over time."
+   },
+   "protected": [
+    "chores"
+   ]
+  },
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/chores"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     },
+     "by": "name",
+     "desc": false
+    }
+   },
+   "/view/s/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/chores"
+     }
+    }
+   },
+   "/view/s/done": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/chores"
+     },
+     "where": {
+      "done": true
+     }
+    }
+   },
+   "/view/s/todayStars": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/chores"
+       },
+       "where": {
+        "done": true
+       }
+      }
+     },
+     "field": "stars"
+    }
+   },
+   "/view/s/possible": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@path": "/chores"
+     },
+     "field": "stars"
+    }
+   },
+   "/view/byWho": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/chores"
+     },
+     "by": "who",
+     "field": "stars"
+    }
+   },
+   "/view/allDone": {
+    "@call": "and",
+    "args": {
+     "values": [
+      {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@path": "/view/s/count"
+        },
+        "b": 0
+       }
+      },
+      {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/view/s/done"
+        },
+        "b": {
+         "@path": "/view/s/count"
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  "schedule": [
+   {
+    "run": "new_day",
+    "every": "day",
+    "at": "00:00"
+   }
+  ],
+  "actions": {
+   "check": [
+    {
+     "if": {
+      "@path": "/$event/done"
+     },
+     "then": [
+      {
+       "patch": "/chores",
+       "id": {
+        "@path": "/$event/id"
+       },
+       "with": {
+        "done": false
+       }
+      },
+      {
+       "inc": "/earned",
+       "by": {
+        "@call": "sub",
+        "args": {
+         "a": 0,
+         "b": {
+          "@path": "/$event/stars"
+         }
+        }
+       }
+      },
+      {
+       "native": "haptic"
+      }
+     ],
+     "else": [
+      {
+       "patch": "/chores",
+       "id": {
+        "@path": "/$event/id"
+       },
+       "with": {
+        "done": true
+       }
+      },
+      {
+       "inc": "/earned",
+       "by": {
+        "@path": "/$event/stars"
+       }
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "toast": {
+        "@call": "formatString",
+        "args": {
+         "value": "+${/$event/stars} ⭐"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "new_day": [
+    {
+     "each": {
+      "@path": "/chores"
+     },
+     "do": [
+      {
+       "patch": "/chores",
+       "id": {
+        "@path": "/$event/item/id"
+       },
+       "with": {
+        "done": false
+       }
+      }
+     ]
+    },
+    {
+     "toast": "New day. Ticks are cleared; your stars are kept."
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Name the chore first"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/chores",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "stars": {
+           "@path": "/draft/stars"
+          },
+          "who": {
+           "@path": "/draft/who"
+          },
+          "done": false
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/chores",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "stars": {
+           "@path": "/draft/stars"
+          },
+          "who": {
+           "@path": "/draft/who"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Saved"
+      }
+     ]
+    }
+   ],
+   "edit": [
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/draft",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/chores"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/chores",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Chore removed"
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "⭐ ",
+        {
+         "@path": "/earned"
+        },
+        " stars so far. Today: ",
+        {
+         "@path": "/view/s/done"
+        },
+        " of ",
+        {
+         "@path": "/view/s/count"
+        },
+        " chores done."
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "widget": [
+   {
+    "label": "Stars",
+    "value": "/earned"
+   },
+   {
+    "label": "Done today",
+    "value": "/view/s/done",
+    "of": "/view/s/count"
+   }
+  ]
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "earned": 12,
+     "goal": {
+      "name": "Movie night",
+      "at": 50
+     },
+     "chores": [
+      {
+       "id": "c1",
+       "name": "Make bed",
+       "stars": 1,
+       "who": "Mia",
+       "done": true
+      },
+      {
+       "id": "c2",
+       "name": "Tidy desk",
+       "stars": 2,
+       "who": "Leo",
+       "done": false
+      },
+      {
+       "id": "c3",
+       "name": "Read 15 minutes",
+       "stars": 3,
+       "who": "Mia",
+       "done": false
+      }
+     ],
+     "draft": {
+      "name": "",
+      "stars": 1,
+      "who": ""
+     },
+     "ui": {
+      "q": "",
+      "editing": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "tip",
+       "stats",
+       "goal",
+       "search",
+       "list",
+       "empty",
+       "all_done",
+       "actions",
+       "chart",
+       "yay"
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "title",
+       "share",
+       "add"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Stars",
+      "weight": 1
+     },
+     {
+      "id": "share",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "share_i",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      },
+      "@accessibility": {
+       "label": "Share stars"
+      }
+     },
+     {
+      "id": "share_i",
+      "component": "Icon",
+      "name": "share"
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+ Chore"
+     },
+     {
+      "id": "tip",
+      "component": "Text",
+      "text": "Tick a chore to earn its stars. Days start fresh each morning.",
+      "variant": "caption"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_earned",
+       "st_today",
+       "st_possible"
+      ]
+     },
+     {
+      "id": "st_earned",
+      "component": "Stat",
+      "label": "Stars",
+      "value": {
+       "@path": "/earned"
+      }
+     },
+     {
+      "id": "st_today",
+      "component": "Stat",
+      "label": "Today",
+      "value": {
+       "@path": "/view/s/todayStars"
+      }
+     },
+     {
+      "id": "st_possible",
+      "component": "Stat",
+      "label": "Possible today",
+      "value": {
+       "@path": "/view/s/possible"
+      }
+     },
+     {
+      "id": "goal",
+      "component": "Progress",
+      "label": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/earned} of ${/goal/at} stars for ${/goal/name}"
+       }
+      },
+      "value": {
+       "@path": "/earned"
+      },
+      "max": {
+       "@path": "/goal/at"
+      }
+     },
+     {
+      "id": "search",
+      "component": "TextField",
+      "label": "Search",
+      "placeholder": "Find chores…",
+      "value": {
+       "@path": "/ui/q"
+      }
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "view": "r_body"
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "edit",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        },
+        "a11y": "Edit chore"
+       }
+      ],
+      "tap": false
+     },
+     {
+      "id": "r_body",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "r_check",
+       "r_info"
+      ]
+     },
+     {
+      "id": "r_check",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "r_check_t",
+      "action": {
+       "event": {
+        "name": "check",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "done": {
+          "@path": "done"
+         },
+         "stars": {
+          "@path": "stars"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@path": "done"
+         },
+         "then": "Untick chore",
+         "else": "Tick chore"
+        }
+       }
+      }
+     },
+     {
+      "id": "r_check_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "done"
+        },
+        "then": "✅",
+        "else": "⬜️"
+       }
+      }
+     },
+     {
+      "id": "r_info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "r_name",
+       "r_meta"
+      ]
+     },
+     {
+      "id": "r_name",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${name}**"
+       }
+      }
+     },
+     {
+      "id": "r_meta",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "⭐ ${stars} · ${who}"
+       }
+      }
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/chores"
+          }
+         }
+        },
+        "then": "No chores yet. Tap “+ Chore” to add one.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/list"
+            }
+           }
+          },
+          "then": "No matches.",
+          "else": ""
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "all_done",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "/view/allDone"
+        },
+        "then": "All of today's chores are ticked. Nicely done.",
+        "else": ""
+       }
+      }
+     },
+     {
+      "id": "actions",
+      "component": "Row",
+      "justify": "spaceBetween",
+      "children": [
+       "new_btn"
+      ]
+     },
+     {
+      "id": "new_btn",
+      "component": "Button",
+      "child": "new_label",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      }
+     },
+     {
+      "id": "new_label",
+      "component": "Text",
+      "text": "New chore"
+     },
+     {
+      "id": "chart",
+      "component": "Plot",
+      "variant": "bar",
+      "title": "Stars by person",
+      "data": {
+       "@path": "/view/byWho"
+      },
+      "labelKey": "label",
+      "valueKey": "value"
+     },
+     {
+      "id": "yay",
+      "component": "Confetti",
+      "when": {
+       "@path": "/view/allDone"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_name",
+       "in_who",
+       "in_stars",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## New chore"
+     },
+     {
+      "id": "in_name",
+      "component": "TextField",
+      "label": "Chore or habit",
+      "variant": "shortText",
+      "placeholder": "e.g. Make bed",
+      "value": {
+       "@path": "/draft/name"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/name"
+          }
+         }
+        },
+        "message": "Name is required"
+       }
+      ]
+     },
+     {
+      "id": "in_who",
+      "component": "TextField",
+      "label": "Who (optional)",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/who"
+      }
+     },
+     {
+      "id": "in_stars",
+      "component": "Slider",
+      "label": "Stars for each tick",
+      "min": 1,
+      "max": 10,
+      "steps": 9,
+      "value": {
+       "@path": "/draft/stars"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_name",
+       "in_who",
+       "in_stars",
+       "save",
+       "del",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Edit chore"
+     },
+     {
+      "id": "in_name",
+      "component": "TextField",
+      "label": "Chore or habit",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/name"
+      },
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/name"
+          }
+         }
+        },
+        "message": "Name is required"
+       }
+      ]
+     },
+     {
+      "id": "in_who",
+      "component": "TextField",
+      "label": "Who (optional)",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/who"
+      }
+     },
+     {
+      "id": "in_stars",
+      "component": "Slider",
+      "label": "Stars for each tick",
+      "min": 1,
+      "max": 10,
+      "steps": 9,
+      "value": {
+       "@path": "/draft/stars"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "remove"
+       }
+      }
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": "Delete chore"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  }
+ ]
+}

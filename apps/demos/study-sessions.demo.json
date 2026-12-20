@@ -47,28 +47,32 @@
      "topic": "Linear algebra ch.3",
      "subject": "Math",
      "minutes": 90,
-     "date": "2026-11-03"
+     "date": "2026-11-03",
+     "notes": ""
     },
     {
      "id": "s2",
      "topic": "Rust ownership",
      "subject": "Coding",
      "minutes": 60,
-     "date": "2026-11-04"
+     "date": "2026-11-04",
+     "notes": ""
     },
     {
      "id": "s3",
      "topic": "Kanji drill",
      "subject": "Language",
      "minutes": 30,
-     "date": "2026-11-05"
+     "date": "2026-11-05",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "topic": "Linear algebra ch.3",
      "subject": "Math",
      "minutes": 90,
-     "date": "2026-11-03"
+     "date": "2026-11-03",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +84,34 @@
    "do": "tap",
    "target": {
     "label": "+ Session"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Summarize"
    }
   },
   {

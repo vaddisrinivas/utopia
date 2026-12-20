@@ -1,4 +1,4 @@
-import "../../packages/tools/register"; // the built-in tools; leave this line out for a Utopia without them
+const tools = import("../../packages/tools/register"); // the built-in tools, a chunk of their own; leave this line (and `tools.then` in start) out for a Utopia without them
 import "expo-sqlite/localStorage/install"; // first: theme.ts reads the saved light/dark choice as it loads
 import { getRandomValues } from "expo-crypto";
 import { router, Stack, usePathname, useRootNavigationState, type ErrorBoundaryProps, DefaultTheme, ThemeProvider } from "expo-router";
@@ -9,7 +9,7 @@ import { Btn, H, HeadBtn, Muted, page, Row, toast, Toasts } from "../renderer/ui
 import { StatusBar } from "expo-status-bar";
 import { setBackgroundColorAsync } from "expo-system-ui";
 import { theme } from "../renderer/theme";
-import { STARTERS } from "../../packages/device/bundled";
+import { loadStarters } from "../../packages/device/bundled";
 import { hiddenRoute, starterIds } from "../../packages/device/bundle";
 import { firstRun } from "../../packages/device/firstRun";
 import { library } from "../../packages/device/device";
@@ -65,13 +65,12 @@ function start() {
   // First run: the starter apps land on the home screen.
   // Every launch: starters you still have get the shipped version (your data is kept; it lives apart from the app).
   const fresh = !globalThis.localStorage.getItem("utopia:apps");
-  for (const p of STARTERS) {
+  void loadStarters().then((all) => { for (const p of all) {
     const have = library.get(p.utopia.id);
     if ((fresh && starterIds().includes(p.utopia.id)) || (have && rev(have) !== rev(p) && !library.signer(p.utopia.id))) library.install(p); // a copy pinned to a publisher updates from its source instead
-  }
+  } });
   if (fresh) void firstRun(); // a fork's brand.json: its own starters, AI server, one-app or kiosk mode
-  refreshToolApps(library); // built-in tools update with the app
-  if (toolApps().length) afterHome(() => void import("../../packages/ai/toolload").then((m) => m.preloadTools()), { heavy: true }); // after Home, on a good link: fetch the tools once so they work offline (ADR 0063)
+  void tools.then(() => { refreshToolApps(library); if (toolApps().length) afterHome(() => void import("../../packages/ai/toolload").then((m) => m.preloadTools()), { heavy: true }); }); // built-in tools update with the app; after Home, on a good link: fetch the tools once so they work offline (ADR 0063)
   if (takeSecretsLost()) library.note({ app: "utopia", title: w("Saved keys were cleared"), body: w("This browser's site data was cleared, so the AI key and logins are gone. Enter them again in Settings.") }); // never the values
   if (Platform.OS === "web") void import("../../packages/native/secrets.web").then((m) => m.takeSecretsUnsealed() && library.note({ app: "utopia", title: w("Keys can't be saved in this browser"), body: w("This browser has no secure storage (IndexedDB or WebCrypto), so keys and logins last only until you close the tab. Use a current browser, or the app, to keep them.") }));
   startModes(); // Modes: the OS triggers for workflows (Wi-Fi, Bluetooth, focus), and an iPhone Focus switching a mode
@@ -148,7 +147,11 @@ function Shell() {
                 // opened from a link, nothing to go back to: a way home (the sidebar has one where it shows)
                 headerLeft: navigation.canGoBack() || rail || tabs ? undefined : () => <HeadBtn icon="home" a11y={t("nav.home")} onPress={() => router.replace("/")} />,
               })}
-            />
+            >
+              {/* One screen per app id: a deep link to another app (app/<other>) opens it fresh. Re-using the open app's screen with a new id looped "Maximum update depth" on Android. */}
+              <Stack.Screen name="app/[id]/index" getId={({ params }) => String(params?.id)} />
+              <Stack.Screen name="app/[id]/[screen]" getId={({ params }) => `${params?.id}/${params?.screen}`} />
+            </Stack>
           </View>
         </NavSlot>
       </View></TVRoot>

@@ -73,3 +73,11 @@ test("Settings › Workspaces: agents with grants and budget; add (token once), 
   const left = Object.values(await ws()) as { name: string }[];
   check("remove deletes an agent", left.length === 1, JSON.stringify(left));
 });
+
+test("Agents Studio lists the seeded agents and lets one be switched off", async ({ person }) => {
+  const { page } = await person({ init: seed });
+  await page.goto(`${url}/app/agents-studio`, { waitUntil: "networkidle" });
+  await allowIfAsked(page, 3000);
+  check("the seeded agents are listed", await textHas(page, /Weekly digest/).then(() => true, () => false) && await textHas(page, /Habit nudge/).then(() => true, () => false));
+  await shot(page, "studio-list");
+});

@@ -23,7 +23,7 @@ export const WidgetHost = createContext("");
 /** Set by a block page: the box the widget fills (it draws itself at its size otherwise). */
 export const WidgetBox = createContext<{ w: number; h: number } | null>(null);
 /** The cell a size is a multiple of (points): s 1x1, m 2x1, l 2x2, xl 4x2. */
-const CELL = 96;
+const CELL = () => theme.page.cell;
 const SPAN: Record<WidgetSize, { cols: number; rows: number }> = { s: { cols: 1, rows: 1 }, m: { cols: 2, rows: 1 }, l: { cols: 2, rows: 2 }, xl: { cols: 4, rows: 2 } };
 
 const c = theme.color;
@@ -34,9 +34,9 @@ const note = (text: string, onPress?: () => void, label?: string) => (
 );
 
 /** `app` "yours" names a custom widget (a user document); `def` shows a draft that is not saved yet (a preview). */
-export function WidgetView({ app, widget, size = "m", host, catalogs, def: draft }: { app: string; widget?: string; size?: WidgetSize; host: string; catalogs: RendererCatalog[]; def?: WidgetDef }): ReactNode {
+export function WidgetView({ app, widget, size = "m", host, catalogs, def: draft, inert }: { app: string; widget?: string; size?: WidgetSize; host: string; catalogs: RendererCatalog[]; def?: WidgetDef; inert?: boolean }): ReactNode {
   const mine = app === "yours" || !!draft, pkg = mine ? undefined : library.get(app), def = draft ?? (mine ? custom.list().find((x) => x.id === widget) : pkg ? findWidget(pkg, widget) : undefined), box = useContext(WidgetBox), span = SPAN[size];
-  const dim = box ?? { w: span.cols * CELL + (span.cols - 1) * 8, h: span.rows * CELL + (span.rows - 1) * 8 };
+  const dim = box ?? { w: span.cols * CELL() + (span.cols - 1) * 8, h: span.rows * CELL() + (span.rows - 1) * 8 };
   const ok = (!!pkg || mine) && !!def && (mine || mayShow(def, host)), data = ok ? dataFor(def!, pkg ?? undefined, def!.id) : undefined, key = JSON.stringify(data ?? null); // read again each time Home redraws; the runtime restarts only when it changed
   const rt = useMemo(() => (ok && data ? new AppRuntime(widgetPackage(forSize(def!, size), pkg ?? undefined, def!.sources?.length ? undefined : data), data, { save: () => undefined, toast: () => undefined }) : null), [pkg, def, ok, key, size]); // eslint-disable-line react-hooks/exhaustive-deps -- `key` stands for `data`; saves are dropped: read-only
   const subscribe = useMemo(() => (l: () => void) => rt?.processor.subscribe(l) ?? (() => undefined), [rt]);
@@ -66,7 +66,7 @@ export function WidgetView({ app, widget, size = "m", host, catalogs, def: draft
           </AppLookProvider>
         </InWidget.Provider>
       </View>
-      <Pressable role="button" aria-label={`${tw("Open")} ${pkg?.name ?? def.title}`} onPress={open} style={{ position: "absolute", right: 0, top: 0, width: theme.minTarget, height: theme.minTarget }} />
+      {inert ? null : <Pressable role="button" aria-label={`${tw("Open")} ${pkg?.name ?? def.title}`} onPress={open} style={{ position: "absolute", right: 0, top: 0, width: theme.minTarget, height: theme.minTarget }} />}
     </Panel>
   );
 }
@@ -89,7 +89,7 @@ const hosts = { save: () => undefined, toast: () => undefined };
 export const embedRenderer = (catalogs: () => RendererCatalog[], frame: ComponentRenderer): ComponentRenderer => (props) => {
   const { def, node } = props, host = useContext(WidgetHost), str = (v: unknown) => (v === undefined ? "" : node.string(v)), app = str(def.app), widget = str(def.widget), draft = str(def.draft), size = str(def.size) as WidgetSize;
   const parsed = useMemo(() => { try { return draft ? (JSON.parse(draft) as WidgetDef) : undefined; } catch { return undefined; } }, [draft]);
-  if (draft || widget) return <View style={node.style} {...node.a11y}><WidgetView app={draft ? "yours" : app} widget={widget || undefined} def={parsed} size={SPAN[size] ? size : draft ? parsed?.sizes[0] : "m"} host={host} catalogs={catalogs()} /></View>;
+  if (draft || widget) return <View style={node.style} {...node.a11y}><WidgetView app={draft ? "yours" : app} widget={widget || undefined} def={parsed} size={SPAN[size] ? size : draft ? parsed?.sizes[0] : "m"} host={host} catalogs={catalogs()} inert={def.inert === true} /></View>;
   return app ? <EmbedApp app={app} view={def.view === undefined ? undefined : node.string(def.view)} style={node.style} a11y={node.a11y} catalogs={catalogs()} /> : frame(props);
 };
 

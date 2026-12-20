@@ -1,0 +1,1049 @@
+{
+ "name": "Language Practice Log",
+ "description": "Log conversation practice with language partners: who, what language, how long, and what to work on next.",
+ "utopia": {
+  "v": 1,
+  "id": "language-practice-log",
+  "icon": "translate",
+  "color": "#4c6ef5",
+  "category": "Study",
+  "permissions": [
+   "share",
+   "notify",
+   "calendar"
+  ],
+  "lists": {
+   "sessions": {
+    "partner": "text",
+    "language": "text",
+    "day": "date",
+    "mins": "number",
+    "topic": "text",
+    "notes": "longtext"
+   }
+  },
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/sessions"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     },
+     "by": "day",
+     "desc": true
+    }
+   },
+   "/view/s/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/sessions"
+     }
+    }
+   },
+   "/view/s/total": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@path": "/sessions"
+     },
+     "field": "mins"
+    }
+   },
+   "/view/s/week": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/sessions"
+       },
+       "above": {
+        "day": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "days": -7
+         }
+        }
+       }
+      }
+     },
+     "field": "mins"
+    }
+   },
+   "/view/bylang": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/sessions"
+     },
+     "by": "language",
+     "field": "mins"
+    }
+   },
+   "/view/partners": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/sessions"
+     },
+     "field": "partner"
+    }
+   }
+  },
+  "widget": [
+   {
+    "label": "Minutes this week",
+    "value": "/view/s/week"
+   },
+   {
+    "label": "Sessions",
+    "value": "/view/s/count"
+   }
+  ],
+  "about": {
+   "purpose": "Keep a simple record of conversation practice with language partners, so progress is visible over time.",
+   "doneWhen": "Each session is logged once, and an empty state shows when there are no sessions to review.",
+   "nonGoals": [
+    "Streaks, scores or goals that pressure the person",
+    "Grading or correcting the person's language",
+    "Sharing data with partners without the person choosing to"
+   ],
+   "assumptions": [
+    "One partner per session",
+    "Language is typed as free text",
+    "Dates are days, not exact times"
+   ],
+   "reasons": {
+    "partner": "A session needs someone to practise with, so it is required.",
+    "remind": "A reminder is only set for a future date, so it never fires for a past session."
+   },
+   "protected": []
+  },
+  "actions": {
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/draft/day",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/partner"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Partner is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/sessions",
+         "top": true,
+         "item": {
+          "partner": {
+           "@path": "/draft/partner"
+          },
+          "language": {
+           "@path": "/draft/language"
+          },
+          "day": {
+           "@path": "/draft/day"
+          },
+          "mins": {
+           "@path": "/draft/mins"
+          },
+          "topic": {
+           "@path": "/draft/topic"
+          },
+          "notes": {
+           "@path": "/draft/notes"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/sessions",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "partner": {
+           "@path": "/draft/partner"
+          },
+          "language": {
+           "@path": "/draft/language"
+          },
+          "day": {
+           "@path": "/draft/day"
+          },
+          "mins": {
+           "@path": "/draft/mins"
+          },
+          "topic": {
+           "@path": "/draft/topic"
+          },
+          "notes": {
+           "@path": "/draft/notes"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/day"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🗣 Practice with ${/draft/partner}"
+           }
+          },
+          "body": "Language practice reminder",
+          "at": {
+           "@path": "/draft/day"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Session saved"
+      }
+     ]
+    }
+   ],
+   "edit": [
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/draft",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/sessions"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/sessions",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Session deleted"
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🗣 Language practice\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "partner"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🗣 Practice with ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      },
+      "minutes": {
+       "@path": "/$event/minutes"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "sessions": [
+      {
+       "id": "s1",
+       "partner": "Ana",
+       "language": "Spanish",
+       "day": "2026-12-02",
+       "mins": 25,
+       "topic": "Ordering food",
+       "notes": "Practise the subjunctive"
+      },
+      {
+       "id": "s2",
+       "partner": "Yuki",
+       "language": "Japanese",
+       "day": "2026-12-04",
+       "mins": 30,
+       "topic": "Weekend plans",
+       "notes": ""
+      },
+      {
+       "id": "s3",
+       "partner": "Ana",
+       "language": "Spanish",
+       "day": "2026-12-06",
+       "mins": 20,
+       "topic": "Travel",
+       "notes": "Ask about her trip"
+      }
+     ],
+     "draft": {
+      "partner": "",
+      "language": "",
+      "day": "",
+      "mins": 0,
+      "topic": "",
+      "notes": "",
+      "remind": false
+     },
+     "ui": {
+      "q": "",
+      "editing": "",
+      "added": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "tip",
+       "stats",
+       "chart",
+       "heat",
+       "plot",
+       "search",
+       "list",
+       "empty"
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "title",
+       "share",
+       "add"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Language Practice Log",
+      "weight": 1
+     },
+     {
+      "id": "share",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "share_i",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      },
+      "@accessibility": {
+       "label": "Share sessions"
+      }
+     },
+     {
+      "id": "share_i",
+      "component": "Icon",
+      "name": "share"
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+ Session"
+     },
+     {
+      "id": "tip",
+      "component": "Text",
+      "text": "Log each conversation after you finish, while it is fresh.",
+      "variant": "caption"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_count",
+       "st_total",
+       "st_week"
+      ]
+     },
+     {
+      "id": "st_count",
+      "component": "Stat",
+      "label": "Sessions",
+      "value": {
+       "@path": "/view/s/count"
+      }
+     },
+     {
+      "id": "st_total",
+      "component": "Stat",
+      "label": "Total minutes",
+      "value": {
+       "@path": "/view/s/total"
+      },
+      "caption": "min"
+     },
+     {
+      "id": "st_week",
+      "component": "Stat",
+      "label": "Last 7 days",
+      "value": {
+       "@path": "/view/s/week"
+      },
+      "caption": "min"
+     },
+     {
+      "id": "chart",
+      "component": "Chart",
+      "title": "Minutes by language",
+      "data": {
+       "@path": "/view/bylang"
+      }
+     },
+     {
+      "id": "heat",
+      "component": "Heatmap",
+      "title": "Sessions by day",
+      "data": {
+       "@path": "/sessions"
+      },
+      "dateKey": "day",
+      "weeks": 12
+     },
+     {
+      "id": "plot",
+      "component": "Plot",
+      "variant": "bar",
+      "title": "Sessions per partner",
+      "data": {
+       "@path": "/view/partners"
+      }
+     },
+     {
+      "id": "search",
+      "component": "TextField",
+      "label": "Search",
+      "placeholder": "Find a partner, language or topic…",
+      "value": {
+       "@path": "/ui/q"
+      }
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "view": "r_body"
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "edit",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        },
+        "a11y": "Edit session"
+       }
+      ]
+     },
+     {
+      "id": "r_body",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "r_info",
+       "r_tag"
+      ]
+     },
+     {
+      "id": "r_info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "r_title",
+       "r_meta"
+      ]
+     },
+     {
+      "id": "r_title",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${partner}** · ${language}"
+       }
+      }
+     },
+     {
+      "id": "r_meta",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${mins} min · ${topic}"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "r_tag",
+      "component": "Badge",
+      "text": {
+       "@path": "day"
+      },
+      "tone": "muted"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/sessions"
+          }
+         }
+        },
+        "then": "No sessions yet. Tap “+ Session” after your next conversation.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/list"
+            }
+           }
+          },
+          "then": "No matches.",
+          "else": ""
+         }
+        }
+       }
+      },
+      "variant": "caption"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_partner",
+       "in_language",
+       "in_day",
+       "in_mins",
+       "in_topic",
+       "in_notes",
+       "f_remind",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## New session"
+     },
+     {
+      "id": "in_partner",
+      "component": "TextField",
+      "label": "Partner",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/partner"
+      },
+      "placeholder": "e.g. Ana",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/partner"
+          }
+         }
+        },
+        "message": "Partner is required"
+       }
+      ]
+     },
+     {
+      "id": "in_language",
+      "component": "TextField",
+      "label": "Language",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/language"
+      },
+      "placeholder": "e.g. Spanish"
+     },
+     {
+      "id": "in_day",
+      "component": "DateTimeInput",
+      "label": "Date",
+      "enableDate": true,
+      "value": {
+       "@path": "/draft/day"
+      }
+     },
+     {
+      "id": "in_mins",
+      "component": "TextField",
+      "label": "Minutes",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/mins"
+      }
+     },
+     {
+      "id": "in_topic",
+      "component": "TextField",
+      "label": "Topic",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/topic"
+      },
+      "placeholder": "e.g. Ordering food"
+     },
+     {
+      "id": "in_notes",
+      "component": "TextField",
+      "label": "Notes (new words, things to work on)",
+      "variant": "longText",
+      "value": {
+       "@path": "/draft/notes"
+      }
+     },
+     {
+      "id": "f_remind",
+      "component": "CheckBox",
+      "label": "🔔 Remind me on the date",
+      "value": {
+       "@path": "/draft/remind"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_partner",
+       "in_language",
+       "in_day",
+       "in_mins",
+       "in_topic",
+       "in_notes",
+       "f_remind",
+       "save",
+       "add_cal",
+       "del",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Edit session"
+     },
+     {
+      "id": "in_partner",
+      "component": "TextField",
+      "label": "Partner",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/partner"
+      },
+      "placeholder": "e.g. Ana",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/partner"
+          }
+         }
+        },
+        "message": "Partner is required"
+       }
+      ]
+     },
+     {
+      "id": "in_language",
+      "component": "TextField",
+      "label": "Language",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/language"
+      },
+      "placeholder": "e.g. Spanish"
+     },
+     {
+      "id": "in_day",
+      "component": "DateTimeInput",
+      "label": "Date",
+      "enableDate": true,
+      "value": {
+       "@path": "/draft/day"
+      }
+     },
+     {
+      "id": "in_mins",
+      "component": "TextField",
+      "label": "Minutes",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/mins"
+      }
+     },
+     {
+      "id": "in_topic",
+      "component": "TextField",
+      "label": "Topic",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/topic"
+      },
+      "placeholder": "e.g. Ordering food"
+     },
+     {
+      "id": "in_notes",
+      "component": "TextField",
+      "label": "Notes (new words, things to work on)",
+      "variant": "longText",
+      "value": {
+       "@path": "/draft/notes"
+      }
+     },
+     {
+      "id": "f_remind",
+      "component": "CheckBox",
+      "label": "🔔 Remind me on the date",
+      "value": {
+       "@path": "/draft/remind"
+      }
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      },
+      "variant": "primary"
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "add_cal",
+      "component": "Button",
+      "child": "add_cal_t",
+      "action": {
+       "event": {
+        "name": "calendar",
+        "context": {
+         "title": {
+          "@path": "/draft/partner"
+         },
+         "at": {
+          "@path": "/draft/day"
+         },
+         "minutes": {
+          "@path": "/draft/mins"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "add_cal_t",
+      "component": "Text",
+      "text": "📅 Add to calendar"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "remove"
+       }
+      }
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": "Delete session"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      },
+      "variant": "borderless"
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  }
+ ]
+}

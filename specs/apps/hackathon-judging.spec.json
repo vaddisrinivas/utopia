@@ -1,0 +1,224 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "hackathon-judging",
+  "name": "Judging Scores",
+  "icon": "gavel",
+  "color": "#b8527a",
+  "category": "Work",
+  "desc": "Score hackathon projects from judges.",
+  "item": "score",
+  "items": "scores",
+  "fields": [
+   {
+    "key": "project",
+    "label": "Project",
+    "type": "text"
+   },
+   {
+    "key": "judge",
+    "label": "Judge",
+    "type": "text"
+   },
+   {
+    "key": "score",
+    "label": "Score",
+    "type": "number"
+   },
+   {
+    "key": "comments",
+    "label": "Comments",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "project": "Recipe scanner",
+    "judge": "Dr. Lee",
+    "score": 8,
+    "comments": "Great demo"
+   },
+   {
+    "id": "s2",
+    "project": "Bus tracker",
+    "judge": "Dr. Lee",
+    "score": 7,
+    "comments": "Needs polish"
+   },
+   {
+    "id": "s3",
+    "project": "Study buddy",
+    "judge": "Ms. Ortiz",
+    "score": 9,
+    "comments": "Very useful"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "project",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/scores"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/comments",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/comments"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/comments"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🧑‍⚖️ Judging Scores\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "project"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate comments"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate comments"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "9e542235e7d011f4"
+   }
+  },
+  "permissions": [
+   "microphone"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "project"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

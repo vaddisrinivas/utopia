@@ -23,3 +23,10 @@ describe("the scene string the native AR view gets", () => {
   });
   it("is still valid, empty JSON without one", () => expect(JSON.parse(arSceneJson())).toEqual({ audio: [], bodies: [] }));
 });
+
+describe("AR physics gravity and kept poses (ADR 0086)", () => {
+  it("adds gravity when bodies exist, default earth", () => expect(JSON.parse(arSceneJson(doc)).gravity).toEqual([0, -9.81, 0]));
+  it("uses the given gravity", () => expect(JSON.parse(arSceneJson(doc, { gravity: [0, -1.6, 0] })).gravity).toEqual([0, -1.6, 0]));
+  it("restores a kept pose over the authored one", () => expect(JSON.parse(arSceneJson(doc, { poses: { pin: [1, 2, 3] } })).bodies[0].position).toEqual([1, 2, 3]));
+  it("has no gravity without bodies", () => expect(JSON.parse(arSceneJson()).gravity).toBeUndefined());
+});

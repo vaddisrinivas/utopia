@@ -15,17 +15,17 @@ Check: `npx tsx scripts/first-class.mts --check`. `test/first-class.test.ts` fai
 
 | Platform | native | web | fallback | missing | n/a |
 | --- | --- | --- | --- | --- | --- |
-| android | 211 | 0 | 0 | 3 | 3 |
-| ios | 208 | 0 | 0 | 2 | 7 |
-| ipados | 202 | 0 | 0 | 2 | 13 |
-| web | 0 | 202 | 0 | 5 | 10 |
-| mac | 58 | 137 | 0 | 4 | 18 |
-| windows | 23 | 168 | 0 | 6 | 20 |
-| linux | 24 | 167 | 0 | 4 | 22 |
-| tv | 81 | 2 | 84 | 1 | 49 |
-| watch | 18 | 1 | 1 | 94 | 103 |
-| car | 2 | 0 | 5 | 162 | 48 |
-| headset | 35 | 139 | 0 | 2 | 41 |
+| android | 215 | 0 | 0 | 4 | 3 |
+| ios | 212 | 0 | 0 | 3 | 7 |
+| ipados | 206 | 0 | 0 | 3 | 13 |
+| web | 0 | 206 | 0 | 6 | 10 |
+| mac | 58 | 141 | 0 | 5 | 18 |
+| windows | 23 | 172 | 0 | 7 | 20 |
+| linux | 24 | 171 | 0 | 5 | 22 |
+| tv | 84 | 2 | 85 | 2 | 49 |
+| watch | 18 | 1 | 1 | 99 | 103 |
+| car | 2 | 0 | 5 | 167 | 48 |
+| headset | 35 | 143 | 0 | 3 | 41 |
 
 ## Gaps by bridge (fewest bridges that fill the most cells, least code first on a tie)
 
@@ -114,6 +114,8 @@ targets/watch already uses it. Fills: `surface assistant` (mac, watchos).
 | `Badge` | shell | N | N | N | W | W | W | W | N | **M** | **M** | W |
 | `Ring` | shell | N | N | N | W | W | W | W | N | N | F | W |
 | `RichText` | shell | N | N | N | W | W | W | W | N | **M** | **M** | W |
+| `Waveform` | shell | N | N | N | W | W | W | W | N | **M** | **M** | W |
+| `Pad` | shell | N | N | N | W | W | W | W | N | **M** | **M** | W |
 | `Sketch` | shell | N | N | N | W | W | W | W | N | · | **M** | W |
 | `Svg` | shell | N | N | N | W | W | W | W | N | **M** | **M** | W |
 | `Skia` | shell | N | N | N | W | W | W | W | N | · | **M** | W |
@@ -131,6 +133,7 @@ targets/watch already uses it. Fills: `surface assistant` (mac, watchos).
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `block:game` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `block:ar` | ar | N | N | N | W | · | · | · | · | · | · | N |
+| `block:rtc` | shell | N | N | N | W | W | W | W | N | **M** | **M** | W |
 | `block:scene3d` | shell | N | N | N | W | W | W | W | N | **M** | **M** | W |
 | `block:plot3d` | shell | N | N | N | W | W | W | W | N | **M** | **M** | W |
 | `block:thumb3d` | shell | N | N | N | W | W | W | W | N | **M** | **M** | W |
@@ -205,6 +208,7 @@ targets/watch already uses it. Fills: `surface assistant` (mac, watchos).
 | `serialRead` | serial | N | · | · | W | N | N | N | · | · | · | · |
 | `serialClose` | serial | N | · | · | W | N | N | N | · | · | · | · |
 | `background` | background | N | N | N | W | N | N | N | N | **M** | **M** | N |
+| `agent` | core | **M** | **M** | **M** | **M** | **M** | **M** | **M** | **M** | **M** | **M** | **M** |
 | `arStart` | ar | N | N | N | W | · | · | · | · | · | · | N |
 
 ## Shell capability families (packages/spec/v2/capabilities.json)
@@ -267,6 +271,7 @@ targets/watch already uses it. Fills: `surface assistant` (mac, watchos).
 | `publish` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
 | `quick` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `removed` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
+| `requests` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `run` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `scan` | camera | N | N | N | W | N | W | W | · | · | · | · |
 | `sections` | shell | N | N | N | W | W | W | W | F | · | **M** | W |

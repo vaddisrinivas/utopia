@@ -1,0 +1,273 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "benchwarmer-trades",
+  "name": "Trade Ideas",
+  "icon": "sync",
+  "color": "#7d4fa8",
+  "category": "Fun",
+  "desc": "Draft and track trade offers.",
+  "item": "trade",
+  "items": "trades",
+  "fields": [
+   {
+    "key": "give",
+    "label": "Give",
+    "type": "text"
+   },
+   {
+    "key": "get",
+    "label": "Get",
+    "type": "text"
+   },
+   {
+    "key": "partner",
+    "label": "Partner",
+    "type": "text"
+   },
+   {
+    "key": "status",
+    "label": "Status",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "give": "Dom Hale",
+    "get": "Eli Cross",
+    "partner": "Ravi",
+    "status": "Offered"
+   },
+   {
+    "id": "s2",
+    "give": "Ray Kim",
+    "get": "Al Soto",
+    "partner": "Meg",
+    "status": "Idea"
+   },
+   {
+    "id": "s3",
+    "give": "Tim Voss",
+    "get": "Pat Lee",
+    "partner": "Zoe",
+    "status": "Declined"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/trades"
+     },
+     "field": "status"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "give",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/trades"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "status": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/give"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "I give is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/trades",
+         "top": true,
+         "item": {
+          "give": {
+           "@path": "/draft/give"
+          },
+          "get": {
+           "@path": "/draft/get"
+          },
+          "partner": {
+           "@path": "/draft/partner"
+          },
+          "status": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/status"
+            }
+           }
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/trades",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "give": {
+           "@path": "/draft/give"
+          },
+          "get": {
+           "@path": "/draft/get"
+          },
+          "partner": {
+           "@path": "/draft/partner"
+          },
+          "status": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/status"
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Trade saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🔄 Trade Ideas\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "give"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "trades": {
+     "text": "give"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "236f82340258dab0"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "give": "",
+    "get": "",
+    "partner": "",
+    "status": [
+     "Idea"
+    ]
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "give"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

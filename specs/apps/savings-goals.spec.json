@@ -1,0 +1,374 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "savings-goals",
+  "name": "Savings Goals",
+  "icon": "pig-variant-outline",
+  "color": "#e9769b",
+  "category": "Money",
+  "desc": "Name what you are saving for and track the pot.",
+  "item": "goal",
+  "items": "goals",
+  "fields": [
+   {
+    "key": "goal",
+    "label": "Goal",
+    "type": "text"
+   },
+   {
+    "key": "saved",
+    "label": "Saved",
+    "type": "number",
+    "unit": "$"
+   },
+   {
+    "key": "target",
+    "label": "Target",
+    "type": "date"
+   },
+   {
+    "key": "reached",
+    "label": "Reached",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "goal": "Japan trip",
+    "saved": 1800,
+    "target": "2027-03-01",
+    "reached": false
+   },
+   {
+    "id": "s2",
+    "goal": "New laptop",
+    "saved": 1200,
+    "target": "2026-12-20",
+    "reached": false
+   },
+   {
+    "id": "s3",
+    "goal": "Winter coat",
+    "saved": 180,
+    "target": "2026-11-30",
+    "reached": true
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "target",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/goals"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   },
+   "/view/trend": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/goals"
+     },
+     "date": "target",
+     "days": 14
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🐷 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/goal"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Goal is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/goals",
+         "top": true,
+         "item": {
+          "goal": {
+           "@path": "/draft/goal"
+          },
+          "saved": {
+           "@path": "/draft/saved"
+          },
+          "target": {
+           "@path": "/draft/target"
+          },
+          "reached": {
+           "@path": "/draft/reached"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/goals",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "goal": {
+           "@path": "/draft/goal"
+          },
+          "saved": {
+           "@path": "/draft/saved"
+          },
+          "target": {
+           "@path": "/draft/target"
+          },
+          "reached": {
+           "@path": "/draft/reached"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/target"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🐷 ${/draft/goal}"
+           }
+          },
+          "body": "Savings Goals reminder",
+          "at": {
+           "@path": "/draft/target"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Goal saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🐷 Savings Goals\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "goal"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/target",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/goal"
+        },
+        "at": {
+         "@path": "/draft/target"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "goals": {
+     "text": "goal",
+     "date": "target"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "ffbec3e171965189"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "goal": "",
+    "saved": 0,
+    "target": "",
+    "reached": false,
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "target"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

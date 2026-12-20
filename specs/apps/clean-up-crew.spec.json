@@ -1,0 +1,153 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "clean-up-crew",
+  "name": "Cleanup Crews",
+  "icon": "broom",
+  "color": "#3fb0a0",
+  "category": "Social",
+  "desc": "Plan park or beach cleanup crews and zones.",
+  "item": "crew",
+  "items": "crews",
+  "fields": [
+   {
+    "key": "zone",
+    "label": "Zone",
+    "type": "text"
+   },
+   {
+    "key": "lead",
+    "label": "Lead",
+    "type": "text"
+   },
+   {
+    "key": "bags",
+    "label": "Bags",
+    "type": "number"
+   },
+   {
+    "key": "done",
+    "label": "Done",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "zone": "North beach",
+    "lead": "Rina",
+    "bags": 12,
+    "done": true
+   },
+   {
+    "id": "s2",
+    "zone": "Boat ramp",
+    "lead": "Sal",
+    "bags": 0,
+    "done": false
+   },
+   {
+    "id": "s3",
+    "zone": "Dunes",
+    "lead": "Tess",
+    "bags": 5,
+    "done": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "zone",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/crews"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🧹 Cleanup Crews\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "zone"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "crews": {
+     "text": "zone"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "a21f0dff4dd2cc23"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "zone"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

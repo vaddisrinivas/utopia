@@ -1,0 +1,79 @@
+{
+ "id": "agents-studio",
+ "name": "Agents Studio",
+ "icon": "\ud83e\udd16",
+ "color": "#5c6bc0",
+ "category": "Work",
+ "desc": "Define your own agents: goal, what each may touch, how often it runs.",
+ "item": "agent",
+ "items": "agents",
+ "tip": "Pause an agent here; approvals land in the Inbox.",
+ "kind": "checklist",
+ "fields": [
+  {
+   "key": "name",
+   "label": "Agent",
+   "type": "text"
+  },
+  {
+   "key": "goal",
+   "label": "Goal",
+   "type": "longtext"
+  },
+  {
+   "key": "grants",
+   "label": "May do",
+   "type": "text"
+  },
+  {
+   "key": "every",
+   "label": "Runs",
+   "type": "choice",
+   "options": [
+    "Hourly",
+    "Daily",
+    "Weekly",
+    "Monthly"
+   ]
+  },
+  {
+   "key": "calls",
+   "label": "Calls a day",
+   "type": "number",
+   "min": 0,
+   "max": 100,
+   "unit": "calls"
+  },
+  {
+   "key": "on",
+   "label": "On",
+   "type": "bool"
+  }
+ ],
+ "seed": [
+  {
+   "name": "Weekly digest",
+   "goal": "Summarise my notes every Sunday",
+   "grants":"notes.summarize",
+   "every": "Weekly",
+   "calls": 5,
+   "on": true
+  },
+  {
+   "name": "Habit nudge",
+   "goal": "Remind me of unfinished habits",
+   "grants":"habits.check",
+   "every": "Daily",
+   "calls": 3,
+   "on": true
+  },
+  {
+   "name": "Bill watcher",
+   "goal": "Flag bills due this week",
+   "grants":"money.remind_due",
+   "every": "Daily",
+   "calls": 2,
+   "on": false
+  }
+ ]
+}

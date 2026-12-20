@@ -55,7 +55,7 @@
             "action": {"event": {"name": "more"}},
             "@accessibility": {"label": {"@path": "/$sys/t/settings.more"}}
           },
-          {"id": "moreRow", "component": "Row", "align": "center", "children": ["moreGlyph", "moreText"]},
+          {"id": "moreRow", "component": "Row", "align": "stretch", "children": ["moreGlyph", "moreText"]},
           {
             "id": "moreGlyph",
             "component": "Glyph",
@@ -96,7 +96,7 @@
             "child": "pickText",
             "action": {"event": {"name": "pick", "context": {"id": {"@path": "id"}}}}
           },
-          {"id": "pickText", "component": "Row", "align": "center", "children": ["pickMark", "pickName"]},
+          {"id": "pickText", "component": "Row", "align": "stretch", "children": ["pickMark", "pickName"]},
           {"id": "pickMark", "component": "Avatar", "icon": {"@path": "icon"}, "size": 28, "@accessibility": {"hidden": true}},
           {"id": "pickName", "component": "Text", "text": {"@path": "name"}},
           {

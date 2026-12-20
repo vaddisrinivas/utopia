@@ -2,6 +2,7 @@ package dev.utopia.wear
 
 import android.app.PendingIntent
 import android.content.Intent
+import android.graphics.drawable.Icon
 import androidx.concurrent.futures.ResolvableFuture
 import androidx.wear.protolayout.ActionBuilders
 import androidx.wear.protolayout.ColorBuilders.argb
@@ -19,6 +20,9 @@ import androidx.wear.watchface.complications.data.ComplicationType
 import androidx.wear.watchface.complications.data.PlainComplicationText
 import androidx.wear.watchface.complications.data.RangedValueComplicationData
 import androidx.wear.watchface.complications.data.ShortTextComplicationData
+import androidx.wear.watchface.complications.data.SmallImage
+import androidx.wear.watchface.complications.data.SmallImageComplicationData
+import androidx.wear.watchface.complications.data.SmallImageType
 import androidx.wear.watchface.complications.datasource.ComplicationDataSourceService
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import com.google.common.util.concurrent.ListenableFuture
@@ -56,23 +60,52 @@ class TodayTile : TileService() {
     done(ResourceBuilders.Resources.Builder().setVersion("1").build())
 }
 
-/** The complication: the glance's one number as a ranged value (a ring) when it has a progress, else as short text; tap opens the list. */
-class TodayCount : ComplicationDataSourceService() {
-  private fun tap() = PendingIntent.getActivity(this, 0, Intent(this, Today::class.java), PendingIntent.FLAG_IMMUTABLE)
+/**
+ * The complications (ComplicationDataSourceService): SHORT_TEXT (the number and its label), RANGED_VALUE (when there is a progress) and SMALL_IMAGE (the
+ * Utopia icon), pushed by Phone.keep when a glance arrives (UPDATE_PERIOD_SECONDS 0). Three providers with their own picker names (res/values/strings.xml):
+ * "Utopia today" (the glance's one number), "Utopia water" (glasses against the goal; a tap opens the water app) and "Utopia tasks" (what is left; a tap opens the list).
+ */
+abstract class AppComplication : ComplicationDataSourceService() {
+  /** The glance's number for this provider: value, label, 0..1 progress or null. */
+  abstract fun now(g: org.json.JSONObject): Triple<String, String, Double?>
+  /** Where a tap goes: an app's glance, or the list. */
+  protected open fun target(): Intent = Intent(this, Today::class.java)
+  private fun tap() = PendingIntent.getActivity(this, 0, target(), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
   private fun plain(s: String) = PlainComplicationText.Builder(s).build()
 
-  private fun data(type: ComplicationType, value: String, label: String, pct: Double?): ComplicationData? = when {
-    type == ComplicationType.RANGED_VALUE && pct != null -> RangedValueComplicationData.Builder(pct.toFloat() * 100f, 0f, 100f, plain("$value $label in Utopia")).setText(plain(value)).setTitle(plain(label)).setTapAction(tap()).build()
-    type == ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(plain(value), plain("$value $label in Utopia")).setTitle(plain(label)).setTapAction(tap()).build()
-    else -> null
+  private fun data(type: ComplicationType, v: Triple<String, String, Double?>): ComplicationData? {
+    val (value, label, pct) = v
+    val desc = plain("$value $label in Utopia")
+    return when {
+      type == ComplicationType.RANGED_VALUE && pct != null -> RangedValueComplicationData.Builder(pct.toFloat() * 100f, 0f, 100f, desc).setText(plain(value)).setTitle(plain(label)).setTapAction(tap()).build()
+      type == ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(plain(value), desc).setTitle(plain(label)).setTapAction(tap()).build()
+      type == ComplicationType.SMALL_IMAGE -> SmallImageComplicationData.Builder(SmallImage.Builder(Icon.createWithResource(this, R.mipmap.ic_launcher), SmallImageType.ICON).build(), desc).setTapAction(tap()).build()
+      else -> null
+    }
   }
 
   override fun onComplicationRequest(request: ComplicationRequest, listener: ComplicationRequestListener) {
-    val g = Phone.glance(this)
-    val s = Phone.stat(g)
-    val n = Phone.items(g).size.toString()
-    listener.onComplicationData(data(request.complicationType, s.optString("value", n), s.optString("label", "today"), if (s.has("pct")) s.optDouble("pct") else null))
+    listener.onComplicationData(data(request.complicationType, now(Phone.glance(this))))
   }
 
-  override fun getPreviewData(type: ComplicationType) = data(type, "3", "today", 0.5)
+  override fun getPreviewData(type: ComplicationType) = data(type, preview())
+  protected open fun preview(): Triple<String, String, Double?> = Triple("3", "today", 0.5)
+}
+
+class TodayCount : AppComplication() {
+  override fun now(g: org.json.JSONObject): Triple<String, String, Double?> {
+    val s = Phone.stat(g)
+    return Triple(s.optString("value", Phone.items(g).size.toString()), s.optString("label", "today"), if (s.has("pct")) s.optDouble("pct") else null)
+  }
+}
+
+class WaterComplication : AppComplication() {
+  override fun now(g: org.json.JSONObject) = Face.water(g)
+  override fun target() = Intent(this, AppGlance::class.java).putExtra("app", "water")
+  override fun preview(): Triple<String, String, Double?> = Triple("3", "glasses", 0.5)
+}
+
+class TasksComplication : AppComplication() {
+  override fun now(g: org.json.JSONObject) = Face.tasks(g)
+  override fun preview(): Triple<String, String, Double?> = Triple("4", "tasks", null)
 }

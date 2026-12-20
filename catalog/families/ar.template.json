@@ -1,0 +1,16 @@
+{
+ "family": "ar",
+ "label": "AR placement of your items",
+ "vars": {
+  "fileFormat": "markdown",
+  "fileExt": "md"
+ },
+ "parts": [
+  "core",
+  "quick",
+  "stats",
+  "arplace",
+  "history",
+  "share"
+ ]
+}

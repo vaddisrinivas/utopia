@@ -1,0 +1,562 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "listed",
+  "id": "fitness-glance",
+  "name": "Fitness Glance",
+  "desc": "Today's volume and streak at a glance, on the home screen and the watch; one tap adds a set.",
+  "icon": "watch-variant",
+  "color": "#e11d48",
+  "category": "Fitness"
+ },
+ "extras": {
+  "computed": {
+   "/view/today": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/lifts"
+     },
+     "where": {
+      "date": {
+       "@call": "today",
+       "args": {}
+      }
+     }
+    }
+   },
+   "/view/vol": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/lifts"
+       },
+       "where": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        }
+       }
+      }
+     },
+     "field": "vol"
+    }
+   },
+   "/view/days": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/sessions"
+     }
+    }
+   }
+  },
+  "actions": {
+   "set": [
+    {
+     "add": "/lifts",
+     "top": true,
+     "item": {
+      "name": {
+       "@path": "/draft/name"
+      },
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "kg": {
+       "@path": "/draft/kg"
+      },
+      "reps": {
+       "@path": "/draft/reps"
+      },
+      "sets": 1,
+      "muscle": "",
+      "rpe": {
+       "@path": "/draft/rpe"
+      },
+      "warm": {
+       "@path": "/draft/warm"
+      },
+      "e1rm": {
+       "@call": "round",
+       "args": {
+        "value": {
+         "@call": "mul",
+         "args": {
+          "a": {
+           "@path": "/draft/kg"
+          },
+          "b": {
+           "@call": "add",
+           "args": {
+            "a": 1,
+            "b": {
+             "@call": "div",
+             "args": {
+              "a": {
+               "@path": "/draft/reps"
+              },
+              "b": 30
+             }
+            }
+           }
+          }
+         }
+        },
+        "digits": 1
+       }
+      },
+      "vol": {
+       "@call": "mul",
+       "args": {
+        "a": {
+         "@path": "/draft/kg"
+        },
+        "b": {
+         "@path": "/draft/reps"
+        }
+       }
+      }
+     }
+    },
+    {
+     "toast": "Set added"
+    }
+   ]
+  },
+  "lists": {
+   "lifts": {
+    "name": "text",
+    "date": "date",
+    "kg": "number",
+    "reps": "number",
+    "sets": "number",
+    "muscle": "choice",
+    "rpe": "number",
+    "e1rm": "number",
+    "vol": "number",
+    "warm": "bool"
+   },
+   "sessions": {
+    "name": "text",
+    "date": "date",
+    "mins": "number",
+    "kind": "choice",
+    "rounds": "number",
+    "rpe": "number",
+    "score": "number",
+    "note": "longtext",
+    "kcal": "number",
+    "hr": "number",
+    "done": "bool"
+   }
+  },
+  "top": {
+   "widget": [
+    {
+     "label": "Sets today",
+     "value": "/view/today"
+    },
+    {
+     "label": "Volume kg",
+     "value": "/view/vol",
+     "of": "/goal"
+    },
+    {
+     "label": "Workouts",
+     "value": "/view/days"
+    }
+   ]
+  },
+  "surfaces": [
+   {
+    "version": "1.0",
+    "createSurface": {
+     "surfaceId": "home",
+     "catalogId": "https://utopia.dev/catalog/v1",
+     "components": [
+      {
+       "id": "root",
+       "component": "Column",
+       "children": [
+        "g_h",
+        "g_r",
+        "g_p",
+        "g_s",
+        "g_d",
+        "g_set",
+        "g_l"
+       ]
+      },
+      {
+       "id": "g_h",
+       "component": "Text",
+       "text": "# Today"
+      },
+      {
+       "id": "g_r",
+       "component": "Ring",
+       "value": {
+        "@path": "/view/vol"
+       },
+       "max": {
+        "@path": "/goal"
+       },
+       "label": "kg",
+       "size": 120
+      },
+      {
+       "id": "g_p",
+       "component": "Progress",
+       "value": {
+        "@path": "/view/vol"
+       },
+       "max": {
+        "@path": "/goal"
+       }
+      },
+      {
+       "id": "g_s",
+       "component": "Text",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "${/view/today} sets · ${/view/days} workouts"
+        }
+       },
+       "variant": "caption"
+      },
+      {
+       "id": "g_d",
+       "component": "Divider"
+      },
+      {
+       "id": "g_set_t",
+       "component": "Text",
+       "text": "+ Set"
+      },
+      {
+       "id": "g_set",
+       "component": "Button",
+       "child": "g_set_t",
+       "action": {
+        "event": {
+         "name": "set"
+        }
+       },
+       "variant": "primary"
+      },
+      {
+       "id": "g_l",
+       "component": "List",
+       "children": {
+        "path": "/lifts"
+       },
+       "item": {
+        "view": "g_row"
+       },
+       "weight": 1
+      },
+      {
+       "id": "g_row",
+       "component": "Row",
+       "children": [
+        "g_rn",
+        "g_rk"
+       ],
+       "align": "center"
+      },
+      {
+       "id": "g_rn",
+       "component": "Text",
+       "text": {
+        "@path": "name"
+       },
+       "weight": 1,
+       "maxLines": 1
+      },
+      {
+       "id": "g_rk",
+       "component": "Text",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "${kg}×${reps}"
+        }
+       }
+      }
+     ],
+     "dataModel": {
+      "lifts": [
+       {
+        "id": "l1",
+        "name": "Bench press",
+        "date": "2026-11-23",
+        "kg": 37.5,
+        "reps": 5,
+        "sets": 1,
+        "muscle": "Chest",
+        "rpe": 5,
+        "e1rm": 43.8,
+        "vol": 187.5,
+        "warm": true
+       },
+       {
+        "id": "l2",
+        "name": "Bench press",
+        "date": "2026-11-23",
+        "kg": 52.5,
+        "reps": 3,
+        "sets": 1,
+        "muscle": "Chest",
+        "rpe": 5,
+        "e1rm": 57.8,
+        "vol": 157.5,
+        "warm": true
+       },
+       {
+        "id": "l3",
+        "name": "Bench press",
+        "date": "2026-11-23",
+        "kg": 75,
+        "reps": 5,
+        "sets": 1,
+        "muscle": "Chest",
+        "rpe": 7,
+        "e1rm": 87.5,
+        "vol": 375,
+        "warm": false
+       },
+       {
+        "id": "l4",
+        "name": "Bench press",
+        "date": "2026-11-23",
+        "kg": 75,
+        "reps": 5,
+        "sets": 1,
+        "muscle": "Chest",
+        "rpe": 7.5,
+        "e1rm": 87.5,
+        "vol": 375,
+        "warm": false
+       },
+       {
+        "id": "l5",
+        "name": "Bench press",
+        "date": "2026-11-23",
+        "kg": 75,
+        "reps": 5,
+        "sets": 1,
+        "muscle": "Chest",
+        "rpe": 8,
+        "e1rm": 87.5,
+        "vol": 375,
+        "warm": false
+       },
+       {
+        "id": "l6",
+        "name": "Overhead press",
+        "date": "2026-11-23",
+        "kg": 45,
+        "reps": 5,
+        "sets": 1,
+        "muscle": "Shoulders",
+        "rpe": 7.5,
+        "e1rm": 52.5,
+        "vol": 225,
+        "warm": false
+       },
+       {
+        "id": "l7",
+        "name": "Overhead press",
+        "date": "2026-11-23",
+        "kg": 45,
+        "reps": 5,
+        "sets": 1,
+        "muscle": "Shoulders",
+        "rpe": 8,
+        "e1rm": 52.5,
+        "vol": 225,
+        "warm": false
+       },
+       {
+        "id": "l8",
+        "name": "Overhead press",
+        "date": "2026-11-23",
+        "kg": 45,
+        "reps": 5,
+        "sets": 1,
+        "muscle": "Shoulders",
+        "rpe": 8.5,
+        "e1rm": 52.5,
+        "vol": 225,
+        "warm": false
+       },
+       {
+        "id": "l9",
+        "name": "Incline dumbbell press",
+        "date": "2026-11-23",
+        "kg": 22,
+        "reps": 10,
+        "sets": 1,
+        "muscle": "Chest",
+        "rpe": 8,
+        "e1rm": 29.3,
+        "vol": 220,
+        "warm": false
+       },
+       {
+        "id": "l10",
+        "name": "Incline dumbbell press",
+        "date": "2026-11-23",
+        "kg": 22,
+        "reps": 10,
+        "sets": 1,
+        "muscle": "Chest",
+        "rpe": 8.5,
+        "e1rm": 29.3,
+        "vol": 220,
+        "warm": false
+       }
+      ],
+      "sessions": [
+       {
+        "id": "s1",
+        "name": "Push",
+        "date": "2026-11-23",
+        "mins": 58,
+        "kind": "Lifting",
+        "rounds": 15,
+        "rpe": 8,
+        "score": 3585
+       },
+       {
+        "id": "s2",
+        "name": "Pull",
+        "date": "2026-11-25",
+        "mins": 62,
+        "kind": "Lifting",
+        "rounds": 13,
+        "rpe": 8,
+        "score": 5188
+       },
+       {
+        "id": "s3",
+        "name": "Legs",
+        "date": "2026-11-27",
+        "mins": 66,
+        "kind": "Lifting",
+        "rounds": 15,
+        "rpe": 8,
+        "score": 10583
+       },
+       {
+        "id": "s4",
+        "name": "Push",
+        "date": "2026-11-30",
+        "mins": 55,
+        "kind": "Lifting",
+        "rounds": 15,
+        "rpe": 8,
+        "score": 3855
+       },
+       {
+        "id": "s5",
+        "name": "Pull",
+        "date": "2026-12-02",
+        "mins": 60,
+        "kind": "Lifting",
+        "rounds": 13,
+        "rpe": 8.1,
+        "score": 5475
+       },
+       {
+        "id": "s6",
+        "name": "Legs",
+        "date": "2026-12-04",
+        "mins": 70,
+        "kind": "Lifting",
+        "rounds": 15,
+        "rpe": 8,
+        "score": 11100
+       },
+       {
+        "id": "s7",
+        "name": "Push",
+        "date": "2026-12-07",
+        "mins": 57,
+        "kind": "Lifting",
+        "rounds": 15,
+        "rpe": 8,
+        "score": 4125
+       },
+       {
+        "id": "s8",
+        "name": "Pull",
+        "date": "2026-12-09",
+        "mins": 61,
+        "kind": "Lifting",
+        "rounds": 13,
+        "rpe": 7.9,
+        "score": 5763
+       },
+       {
+        "id": "s9",
+        "name": "Legs",
+        "date": "2026-12-11",
+        "mins": 68,
+        "kind": "Lifting",
+        "rounds": 15,
+        "rpe": 8,
+        "score": 11618
+       },
+       {
+        "id": "hs1",
+        "name": "Tabata Classic",
+        "date": "2026-11-23",
+        "mins": 8,
+        "kind": "HIIT",
+        "rounds": 8,
+        "rpe": 8,
+        "score": 160
+       }
+      ],
+      "goal": 4000,
+      "draft": {
+       "name": "Bench press",
+       "kg": 60,
+       "reps": 5,
+       "rpe": 7,
+       "warm": false
+      },
+      "ui": {
+       "routine": "Push"
+      }
+     }
+    }
+   }
+  ],
+  "order": [
+   "v",
+   "id",
+   "icon",
+   "color",
+   "category",
+   "permissions",
+   "computed",
+   "lists",
+   "actions",
+   "widget"
+  ],
+  "rootOrder": [
+   "name",
+   "description",
+   "messages",
+   "utopia"
+  ]
+ }
+}

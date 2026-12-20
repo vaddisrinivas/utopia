@@ -2,7 +2,7 @@
 // T2 (ADR 0073): the record apps are Workspace templates. Every template is a valid app that renders every screen and survives every button;
 // every old record app id resolves through the alias map to a template and options that keep its lists, fields and rows; a sample opens with the old data visible.
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
-import { execFileSync } from "node:child_process";
+import { runScript } from "./helpers/inProcess";
 import { readFileSync, readdirSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { AppView } from "../src/renderer/AppView";
@@ -52,8 +52,9 @@ async function walk(pkg: ReturnType<typeof parsePackage>, press = 12, seed?: Rec
 }
 
 describe("the script", () => {
-  it("makes exactly the files on disk (re-run: npx tsx scripts/to-templates.mts)", () => {
-    expect(execFileSync("npx", ["tsx", "scripts/to-templates.mts", "--check"], { encoding: "utf8" })).toContain("current");
+  it("makes exactly the files on disk (re-run: npx tsx scripts/to-templates.mts)", async () => {
+    const r = await runScript("scripts/to-templates.mts", ["--check"]);
+    expect(r.out).toContain("current");
   }, 60_000);
 });
 

@@ -1,0 +1,424 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "scalebook-repertoire",
+  "name": "Repertoire List",
+  "icon": "music-clef-treble",
+  "color": "#9c3d6b",
+  "category": "Hobbies",
+  "desc": "Track pieces you are learning, polishing or can perform.",
+  "item": "piece",
+  "items": "pieces",
+  "fields": [
+   {
+    "key": "piece",
+    "label": "Piece",
+    "type": "text"
+   },
+   {
+    "key": "composer",
+    "label": "Composer",
+    "type": "text"
+   },
+   {
+    "key": "stage",
+    "label": "Stage",
+    "type": "text"
+   },
+   {
+    "key": "bpm",
+    "label": "Bpm",
+    "type": "number"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "piece": "Clair de Lune",
+    "composer": "Debussy",
+    "stage": "Polishing",
+    "bpm": 66
+   },
+   {
+    "id": "s2",
+    "piece": "Minuet in G",
+    "composer": "Bach",
+    "stage": "Performance-ready",
+    "bpm": 100
+   },
+   {
+    "id": "s3",
+    "piece": "Gymnopedie 1",
+    "composer": "Satie",
+    "stage": "Learning",
+    "bpm": 72
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/pieces"
+     },
+     "by": "stage",
+     "field": "bpm"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "piece",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/pieces"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "stage": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "scan": [
+    {
+     "native": "scan",
+     "into": "/draft/code"
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "look": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/code"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Scan a code first"
+      }
+     ],
+     "else": [
+      {
+       "native": "openUrl",
+       "args": {
+        "@call": "formatString",
+        "args": {
+         "value": "https://www.google.com/search?q=${/$event/code}"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/piece"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Piece is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/pieces",
+         "top": true,
+         "item": {
+          "piece": {
+           "@path": "/draft/piece"
+          },
+          "composer": {
+           "@path": "/draft/composer"
+          },
+          "stage": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/stage"
+            }
+           }
+          },
+          "bpm": {
+           "@path": "/draft/bpm"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "code": {
+           "@path": "/draft/code"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/pieces",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "piece": {
+           "@path": "/draft/piece"
+          },
+          "composer": {
+           "@path": "/draft/composer"
+          },
+          "stage": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/stage"
+            }
+           }
+          },
+          "bpm": {
+           "@path": "/draft/bpm"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          },
+          "code": {
+           "@path": "/draft/code"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Piece saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🎼 Repertoire List\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "piece"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_scan",
+     "component": "Button",
+     "child": "f_scan_t",
+     "action": {
+      "event": {
+       "name": "scan"
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_scan_t",
+     "component": "Text",
+     "text": "🔳 Scan barcode / QR"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_scan",
+     "component": "Button",
+     "child": "f_scan_t",
+     "action": {
+      "event": {
+       "name": "scan"
+      }
+     }
+    },
+    {
+     "id": "f_look",
+     "component": "Button",
+     "child": "f_look_t",
+     "action": {
+      "event": {
+       "name": "look",
+       "context": {
+        "code": {
+         "@path": "/draft/code"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_scan_t",
+     "component": "Text",
+     "text": "🔳 Scan barcode / QR"
+    },
+    {
+     "id": "f_look_t",
+     "component": "Text",
+     "text": "🔎 Look up code"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "pieces": {
+     "text": "piece"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "155eba5a94499c0f"
+   }
+  },
+  "permissions": [
+   "camera",
+   "web"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "piece": "",
+    "composer": "",
+    "stage": [
+     "Learning"
+    ],
+    "bpm": 30,
+    "photo": "",
+    "code": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "piece"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

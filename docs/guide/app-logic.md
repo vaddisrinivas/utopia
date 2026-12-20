@@ -48,3 +48,7 @@ Ready-made formulas that reshape a list, so no app needs code for them:
 Utopia also carries a few pages of its own that an app can show with `{"component": "Embed", "asset": "blocks"}` (the visual workflow editor in the Workflows app). They load only when shown, so the app file stays small, and they use the same four calls.
 
 A web page from a host (`url`) stays display-only: it never gets the app's data.
+
+## Custom logic on iPhone and Android
+
+App scripts run in a sandbox with only the functions the app was granted. On the web they run in a Worker. On iPhone and Android they run on the built-in quickjs-ng engine, with the same limits (memory, stack, time) and the same permission check, so a script behaves the same on every device. If the engine is missing from a build, the script fails with "utopia-sandbox native module not installed" instead of running unchecked.

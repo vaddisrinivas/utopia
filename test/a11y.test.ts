@@ -52,13 +52,16 @@ describe("minimum Utopia level", () => {
 });
 
 describe("apps/ accessibility counts", () => {
-  it("measures", () => {
+  it("counts are consistent across the catalog (the numbers: npx vitest run test/a11y.test.ts, A11Y line)", () => {
     const hit = { button: 0, image: 0 }, total = { button: 0, image: 0 };
     for (const app of catalogApps()) {
       const w = a11y(app);
       const b = w.filter((x) => x.startsWith("icon button")).length, i = w.length - b;
       hit.button += b > 0 ? 1 : 0; hit.image += i > 0 ? 1 : 0; total.button += b; total.image += i;
     }
-    console.log("A11Y", JSON.stringify({ apps: hit, warnings: total }));
+    expect(total.button + total.image, "every warning is an icon-button or an image one").toBe(Object.values(total).reduce((a, b) => a + b, 0));
+    expect(hit.button).toBeLessThanOrEqual(total.button);
+    expect(hit.image).toBeLessThanOrEqual(total.image);
+    if (process.env.A11Y_REPORT) console.log("A11Y", JSON.stringify({ apps: hit, warnings: total }));
   });
 });

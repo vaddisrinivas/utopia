@@ -10,6 +10,7 @@ fields:
   permissions: What the app may use on the device. See [Native ops and permissions](native.md).
   actions: Event name → list of ops the app runs. See [Actions](actions.md).
   about: 'What the app is for, so edits stay on purpose: `purpose`, `doneWhen`, `nonGoals`, `assumptions`, `reasons` (why each part exists) and `protected` (names an edit may not remove: "list.field", "action:x", "screen:id", "computed:/path").'
+  assistant: 'The app''s own AI notes: `prompt` and up to 8 `skills` (name, description, body), added after the assistant''s rules while the app is in use. Off until the person allows them at install; they cannot change the format, permissions or the steps that wait for a tap.'
   hosts: Web hosts `fetch`, `Embed`, `Lottie` and `Media` may reach (https only).
   connectors: 'Outside services it calls with the `connector` native: one of your MCP servers by key (`mcp-<name>`) or its own connector. See [Connectors](connectors.md).'
   blocks: 'Component packs it uses: a built-in pack id (`layout`) or its own pack inline.'
@@ -28,12 +29,13 @@ fields:
   model: 'Each list''s kind (ordered, set or bag), relations to other lists, delete rules, unique fields, required fields, cross-field checks and process states, enforced when the app runs. See [Data model](../guide/data-model.md).'
   types: List → shared data type it speaks. See [Shared data types](types.md).
   needs: 'What the app cannot run without: an old-style format level (a whole number; this build: ${LEVEL}) or a list of feature names such as `component:Gauge` or `native:nfc`. A Utopia that lacks one refuses the app with one message naming it. List the names with `npx tsx scripts/format.mts --capabilities`.'
+  replaces: 'Ids of older apps this one replaces. On install their data, history, grants, flows and lock move here, the old file stays in History, and links to the old id open this app. Never adds a permission.'
   wants: 'Feature names the app would like but works without. A missing component draws a small "needs a newer Utopia" note in its place; a missing native fails with its message; the rest of the app runs.'
   strings: 'The app''s own words by language: `{ "en": { "hi": "Hello {name}" }, "de": { "hi": "Hallo {name}" } }`. Show one with `${t(key: ''hi'', name: ''Ann'')}` (or the `t` function). The device''s language is used, English where it has no word, the key itself where English has none. Every key in another language must exist in `en`.'
   accepts: List → which field takes each thing shared in or sent by a workflow (${ROLES}).
   dataVersion: Whole number that goes up when saved data must be reshaped.
   migrations: Version → data-only ops that turn the version before's data into it.
-  targets: 'Where the app works best: `devices` (phone, tablet, desktop, web, headset), `input` (touch, keyboard, gamepad, tilt), `orientation` (any, portrait, landscape) and `bestOn`. Left out, it is worked out from the building blocks the app uses; what is set here wins. Discover shows "Best on phone" or "Works everywhere"; install and open say what won''t work on this device. It never blocks install.'
+  targets: 'Where the app works best: `devices` (phone, tablet, desktop, web, headset, watch, tv, car), `input` (touch, keyboard, gamepad, tilt), `orientation` (any, portrait, landscape) and `bestOn`. Left out, it is worked out from the building blocks the app uses; what is set here wins. Discover shows "Best on phone" or "Works everywhere"; install and open say what won''t work on this device. `notOn` names devices it does not work on, with the reason (the family build writes it). Discover says "Not available on watch and car". It never blocks install.'
   session: 'Resumable sessions (turn-taking games, stories, quests): `phases` of `{id, turns}` (`each` player in turn, `all` players once in any order, `one` move by anyone), `rounds`, `players: {min, max}`. The app keeps `sessions` and `moves` lists; moves are only added, and `sessionState` folds them into the state. See Sessions.'
   keys: 'Keys for the app''s own actions (web and Mac): a combination (`mod+n`, `/`, `shift+ArrowDown`, `Enter`; `mod` is Command on a Mac and Control elsewhere) → an action name, or `{action, label}`. Listed in the ⋯ menu as "Keyboard shortcuts" and when `?` is pressed. A plain key never fires while a field is being typed in; the shell''s keys (`mod+k`, `mod+,`, `mod+1` to `mod+9`, `Escape`) and the browser''s are refused by `utopia-check`.'
   schedule: 'Actions that run on their own: `run`, `every` (${EVERY}), `at` (HH:MM), `days`.'
@@ -52,10 +54,16 @@ components:
   Button: "Runs an action when tapped. `variant`: `primary`, `borderless`, or `danger` (red, for Remove and the like); it can be bound, e.g. primary when chosen."
   TextField: 'Text input; variants shortText, longText, number, obscured, email, phone, url, code. `suggest` (a bound list of strings, or of rows with `suggestKey`; `suggestMax`, default 6) offers matching values as you type, a combobox with a listbox: arrows move, Enter or a tap takes one, Escape closes; with rows it offers the values the app has already used. `quickAdd` (a path) makes Enter write the typed line as fields to that path first ("milk tomorrow 5pm #shop !high" gives title, due, time, tags, priority; `quickFields` limits it to the names the list has), then `onSubmit` runs.'
   CheckBox: "Yes/no input. `variant: \"switch\"` draws a switch; with an `action` it runs that instead of writing `value`."
-  ChoicePicker: "Pick one or several options, as chips or checkboxes; `direction: \"horizontal\"` puts the chips on one line that swipes on a phone and wraps where there is room. Sort and filter bars are ChoicePickers bound to data: `options` `[{label, value}]`, `value` a path; a computed value then reads it (`sort` with `by` the picked key, `filter` with `where`)."
+  ChoicePicker: "Pick one or several options, as chips or checkboxes; `displayStyle: \"menu\"` is one compact dropdown row for a long list (the pick shows on it, the options open under it); `direction: \"horizontal\"` puts the chips on one line that swipes on a phone and wraps where there is room. Sort and filter bars are ChoicePickers bound to data: `options` `[{label, value}]`, `value` a path; a computed value then reads it (`sort` with `by` the picked key, `filter` with `where`)."
   Slider: A number between min and max.
-  DateTimeInput: Date and/or time.
+  DateTimeInput: Date and/or time. Quick chips (Today, Tomorrow, Next week) show only when `quick` is true.
 natives:
+  webrtc.call: "Start or end a live audio/video call in a room with up to 3 peers (`room`, `peers`, `video`, `audio`, `ice`, `end`); a device without the feature answers a typed `unsupported` error."
+  media.render: "Convert a media file to mp4, m4a, wav or webm (`src`, `to`, optional `width`, `height`, `kbps`, `into`); `unsupported` where the device cannot."
+  media.trim: "Cut a media file between two times in seconds (`src`, `from`, `to`, optional `into`); `unsupported` where the device cannot."
+  audio.spatial: "Play a sound placed in space (`source`, `pan` -1 to 1, `position` x/y/z, `gain`, `refDistance`); `unsupported` where the device cannot."
+  video.seek: "Jump a video player to a time in seconds (`player`, `to`); `unsupported` where the device cannot."
+  agent: "Runs an agent on the app's behalf: one call with a goal, the tools it may use (an allow-list), a budget and approvals; the run is kept in the runner ledger."
   share: Share text with another app.
   haptic: A short vibration.
   clipboard: Copy text.
@@ -144,6 +152,7 @@ permissions:
   serial: Talk to a USB serial device (Chrome and Edge).
   background: Run its own actions every hour, day, week or month in the background.
   ar: Use the camera for augmented reality (ARScene), through WebXR, AR Quick Look or Scene Viewer.
+  rtc: Live voice and video calls and data channels between devices (WebRTC).
 triggers:
   added:
     - An item is added to a list (`on`). The default.

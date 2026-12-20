@@ -1,13 +1,19 @@
 # nutri-food-diary — Food Diary
 
 ## data
-start #cb94d5776f meals:[4] draft:object ui:object view:object $me:object
+start #2c25a7456b meals:[4] draft:object ui:object view:object $me:object
+computed /view/sortBy = "date"
+computed /view/desc = true
 computed /view/list = [{"date":"2026-12-01","id":"s1","kcal":320,"meal":"Bre…#e19aeba0f9
 computed /view/s/count = 4
+computed /view/base = [{"date":"2026-12-01","id":"s1","kcal":320,"meal":"Bre…#e19aeba0f9
 computed /view/s/total = 1690
 computed /view/s/avg = 422.5
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
 computed /view/s/week = 1690
+computed /view/s/dow = "sat"
+computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
+computed /view/md = "# Food Diary\n\n- Oats and berries\n- Chicken wrap\n-…#92df5afeb0
 computed /view/chart = [{"label":"Breakfast","value":320},{"label":"Lunch","v…#9a8a675a3a
 reload same; reopen same
 without /meals: filled
@@ -19,72 +25,110 @@ newer data kept: 2
     Row#head align="center"
       Text#title text="# Food Diary" weight=1
       Button#share variant="borderless" action=share{} @accessibility={"label":"Share meals"}
-        Icon#share_i name="share"
-      Button#add action=new{} variant="primary"
+        Icon#share_i name="share-variant-outline"
+      Button#add variant="primary" action=new{}
         Text#add_t text="+ Meal"
-    Text#tip text="Log before you forget." variant="caption"
     Row#stats
       Stat#st_count label="Meals" value=4
-      Stat#st_total label="Total Calories" value=1690 caption="kcal"
-      Stat#st_week label="This week" value=1690 caption="kcal"
-    Chart#trend variant="columns" title="Calories · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
-    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Breakfast","valu…#15c65d6e8d
-    TextField#search label="Search" placeholder="Find meals…" value=""
-    List#list item={"view":"r_body"}
-      rows /view/list ×4
-        Row#r_body align="center"
-          Image#r_photo variant="avatar" url=∅ description="Oats and berries"
-          Column#r_info weight=1
-            Text#r_title text="**Oats and berries**"
-            Text#r_meta text="Dec 1 · 320 kcal · Breakfast" variant="caption"
-          Badge#r_tag text="Breakfast" tone="accent"
-        … 3 more rows #4f00a48701
-      action "Edit" action=edit{"id":"s1"}
-    Text#empty text="" variant="caption"
-    Plot#chart variant="donut" title="Calories by Meal" data=[{"label":"Breakfast","value":320},{"label":"Lunch","v…#9a8a675a3a
-    Heatmap#heat title="Meals by day" data=[{"date":"2026-12-01","id":"s1","kcal":320,"meal":"Bre…#e19aeba0f9 dateKey="date" weeks=12
+      Stat#st_total label="Total Kcal" value=1690
+      Stat#st_week label="This week" value=1690
+    Row#quick_row align="center"
+      TextField#quick_f label="Quick add" placeholder="e.g. Oats and berries tomorrow" value="" weight=1
+      Button#quick_go action=quick{}
+        Text#quick_go_t text="Add"
+    Tabs#tabs tabs=["Meals","Stats","More"]
+      tab 0:
+        Column#t_list
+          TextField#search label="Search" placeholder="Find meals…" value=""
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["date"] options=[{"label":"Name","value":"name"},{"label":"Date","valu…#646f3daf24
+          List#list item={"meta":["date","kcal","meal"],"sub":"meal","title":"name"}
+            rows /view/list ×4
+              item title=["Oats and berries"] sub=["Breakfast"] meta=["2026-12-01",320,"Breakfast"]
+              … 3 more rows #af3b1449eb
+            primary "Edit" action=edit{"id":"s1"}
+            action "Duplicate" action=dup{"date":"2026-12-01","id":"s1","kcal":320,"mea…#29da1e7ca8
+            action "Delete" action=delete_row{"id":"s1"}
+          Text#empty variant="caption" text=""
+      tab 1:
+        Column#t_stats
+          Plot#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+          Heatmap#heat title="Meals by day" data=[{"date":"2026-12-01","id":"s1","kcal":320,"meal":"Bre…#e19aeba0f9 dateKey="date" weeks=12
+          Text#stats_note variant="caption" text="4 meals"
+      tab 2:
+        Column#t_more
+          Row#share_row
+            Button#sh_live action=live{}
+              Text#sh_live_t text="Share live"
+            Button#sh_file action=send_file{}
+              Text#sh_file_t text="Send file"
+            Button#sh_print action=print{}
+              Text#sh_print_t text="Print"
+            Button#sh_pdf action=pdf{}
+              Text#sh_pdf_t text="PDF"
 
 ## screen add
   Column#root
     Text#title text="## New meal"
-    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Oats and berries" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
+    DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
+    TextField#in_kcal label="Kcal" variant="number" value=0
+    TextField#in_meal label="Meal" variant="shortText" value=["Breakfast"] placeholder="e.g. Breakfast"
+    Button#save variant="primary" action=save{}
+      Text#save_t text="Save"
+    Button#cancel variant="borderless" action=cancel{}
+      Text#cancel_t text="Cancel"
     Button#f_shot action=photo{}
       Text#f_shot_t text="📷 Photo"
-    TextField#in_name label="Food" variant="shortText" value="" placeholder="e.g. Oats and berries" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8ece0c69c8
-    DateTimeInput#in_date label="Date" enableDate=true value=""
-    TextField#in_kcal label="Calories (kcal)" variant="number" value=0
-    ChoicePicker#in_meal label="Meal" displayStyle="chips" value=["Breakfast"] options=[{"label":"Breakfast","value":"Breakfast"},{"label":"L…#a8d18b8500
-    CheckBox#f_remind label="🔔 Remind me on the date" value=false
-    Button#save action=save{} variant="primary"
-      Text#save_t text="Save"
-    Button#cancel action=cancel{} variant="borderless"
-      Text#cancel_t text="Cancel"
 
 ## screen edit
   Column#root
     Text#title text="## Edit meal"
-    Image#f_photo variant="mediumFeature" url="" description="Photo"
-    Button#f_shot action=photo{}
-      Text#f_shot_t text="📷 Photo"
-    TextField#in_name label="Food" variant="shortText" value="" placeholder="e.g. Oats and berries" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8ece0c69c8
-    DateTimeInput#in_date label="Date" enableDate=true value=""
-    TextField#in_kcal label="Calories (kcal)" variant="number" value=0
-    ChoicePicker#in_meal label="Meal" displayStyle="chips" value=["Breakfast"] options=[{"label":"Breakfast","value":"Breakfast"},{"label":"L…#a8d18b8500
-    CheckBox#f_remind label="🔔 Remind me on the date" value=false
-    Button#f_cal action=calendar{"at":"","title":""}
-      Text#f_cal_t text="📅 Add to calendar"
-    Button#save action=save{} variant="primary"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Oats and berries" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
+    DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
+    TextField#in_kcal label="Kcal" variant="number" value=0
+    TextField#in_meal label="Meal" variant="shortText" value=["Breakfast"] placeholder="e.g. Breakfast"
+    Text#f_hist_h text="### History"
+    List#f_hist
+      rows /view/history ×1
+        Text#h_row variant="caption" text="${why}"
+    Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#del action=remove{}
       Text#del_t text="Delete meal"
-    Button#cancel action=cancel{} variant="borderless"
+    Button#cancel variant="borderless" action=cancel{}
       Text#cancel_t text="Cancel"
+    Button#f_cal action=calendar{"at":"","title":""}
+      Text#f_cal_t text="📅 Add to calendar"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
 
 ## actions
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🍽️ "}]]
   /ui/added = "added"
 cancel button={}
   headless ok "Done" #67e19d7b69
+delete_row button={"id":"s1"} toast=["Meal deleted"]
+  /meals = [{"date":"2026-12-01","id":"s2","kcal":520,"meal":"Lun…#0cad8da1c0
+  /view/base = [{"date":"2026-12-01","id":"s2","kcal":520,"meal":"Lun…#0cad8da1c0
+  /view/chart = [{"label":"Lunch","value":520},{"label":"Dinner","valu…#0d4673e46a
+  /view/list = [{"date":"2026-12-01","id":"s2","kcal":520,"meal":"Lun…#0cad8da1c0
+  /view/md = "# Food Diary\n\n- Chicken wrap\n- Salmon and rice\n- Apple and nuts"
+  /view/s/avg = 456.7
+  /view/s/count = 3
+  /view/s/total = 1370
+  /view/s/week = 1370
+  headless ok "Meal deleted" #67e19d7b69
+dup button={"date":"2026-12-01","id":"s1","kcal":320,"meal":"Breakfast","…#29da1e7ca8 toast=["Meal copied"] native=[["haptic",null]]
+  /meals = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-01",…#55aed714a7
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-01",…#55aed714a7
+  /view/chart/0/value = 640
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-01",…#55aed714a7
+  /view/md = "# Food Diary\n\n- Oats and berries\n- Oats and berrie…#8c0dfc0108
+  /view/s/avg = 402
+  /view/s/count = 5
+  /view/s/total = 2010
+  /view/s/week = 2010
+  headless ok "Meal copied" #239eac2822
 edit button={"id":"s1"} →edit
   /draft/date = "2026-12-01"
   /draft/id = "s1"
@@ -94,37 +138,49 @@ edit button={"id":"s1"} →edit
   /draft/photo = ∅
   /draft/remind = ∅
   /ui/editing = "s1"
+  /view/history/0/item = {"date":"2026-12-01","id":"s1","kcal":320,"meal":"Brea…#29da1e7ca8
   headless ok "Done" #e12a2c567e
+live button={} native=[["invite",null]]
 new button={} →add
   /draft/date = "2026-03-14"
   headless ok "Done" #3c3fdf06c4
+pdf button={} native=[["pdf",{"text":"# Food Diary\n\n- Oats and berries\n- Chicken wrap\n- Salmon and rice\n- Apple and nuts","title":"Food Diary"}]]
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+print button={} native=[["print",{"text":"# Food Diary\n\n- Oats and berries\n- Chicken wrap\n- Salmon and rice\n- Apple and nuts","title":"Food Diary"}]]
+quick button={} toast=["Type what to add"]
+  headless ok "Type what to add" #67e19d7b69
 remove button={} toast=["Meal deleted"]
   headless ok "Meal deleted" #67e19d7b69
 save button={} toast=["Food is required"]
   headless ok "Food is required" #67e19d7b69
+send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"nutri-food-diary.md","text":"# Food Diary\n\n- Oats and berries\n- Chicken wrap\n- Salmon and ri…#ecd41ea8e2
 share button={} native=[["share","🍽️ Food Diary\n• Oats and berries\n• Chicken wrap\n• Salmon and rice\n• Apple and nuts"]]
 
-## expressions ×21
+## expressions ×26
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"concat","args":{"values":["# Foo…#9eca504248 → "# Food Diary\n\n- Oats and berries\n- Chicken…#92df5afeb0
 {"@call":"concat","args":{"values":["🍽️ Fo…#2e1d593771 → "🍽️ Food Diary\n• Oats and berries\n• Chicken …#22f6f5c3d7
 {"@call":"daily","args":{"date":"date","da…#184d991cd0 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
 {"@call":"find","args":{"id":{"@path":"/$e…#7b08e3e450 → null
 {"@call":"first","args":{"value":{"@path":"/draft/meal"}}} → "Breakfast"
-{"@call":"formatString","args":{"value":"$…#a94a52f9e4 → " ·  kcal · "
-{"@call":"formatString","args":{"value":"${name}"}} → ""
-{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"$…#dccfa09aae → "4 meals"
 {"@call":"formatString","args":{"value":"🍽…#bef7beadcb → "🍽️ "
 {"@call":"formatString","args":{"value":"🍽…#3f260534fe → "🍽️ "
 {"@call":"groupSum","args":{"by":"meal","f…#2a204a5103 → [{"label":"Breakfast","value":320},{"label":"L…#9a8a675a3a
-{"@call":"if","args":{"condition":{"@call"…#b8b6a6bb80 → ""
+{"@call":"if","args":{"condition":{"@call"…#ec664c3e95 → ""
+{"@call":"if","args":{"condition":{"@call"…#0ff43930da → "date"
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/quick"}}} → true
+{"@call":"itemHistory","args":{"id":{"@pat…#6524db118e → [{"at":"","changed":[],"item":null,"why":"now"}]
 {"@call":"length","args":{"value":{"@path":"/meals"}}} → 4
+{"@call":"or","args":{"values":[{"@call":"…#8802837a7b → true
+{"@call":"parseText","args":{"fields":["na…#1d6069b877 → {}
 {"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#150cef013b → 422.5
 {"@call":"round","args":{"digits":2,"value…#4087d3d645 → 1690
 {"@call":"round","args":{"digits":2,"value…#d4f6d724a6 → 1690
 {"@call":"sort","args":{"by":"date","desc"…#9b7dc266c4 → [{"date":"2026-12-01","id":"s1","kcal":320,"me…#e19aeba0f9
 {"@call":"today","args":{}} → "2026-03-14"
+{"@call":"weekday","args":{"date":{"@call"…#f647fee0d2 → "sat"

@@ -120,7 +120,7 @@ newer data kept: 2
     ChoicePicker#f_tag label="Tag" displayStyle="chips" value=["Conference"] options=[{"label":"Conference","value":"Conference"},{"label":…#61b3aff5cf
     DateTimeInput#f_met label="Met on" enableDate=true value=""
     TextField#f_note label="Note" variant="longText" value="" placeholder="Where you met, what to follow up on"
-    DateTimeInput#f_follow label="Follow up on" enableDate=true value=""
+    DateTimeInput#f_follow label="Follow up on" enableDate=true value="" quick=true
     ChoicePicker#f_every label="Then keep in touch" displayStyle="chips" value=["0"] options=[{"label":"No cadence","value":"0"},{"label":"2 weeks"…#e06b2f71ef
     CheckBox#f_remind label="🔔 Remind me on the follow-up day" value=false
     Button#save action=save{} variant="primary"

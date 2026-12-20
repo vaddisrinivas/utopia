@@ -6,10 +6,10 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Switch as RNSwitch,
-  Text as RNText,
+  Switch as RNSwitch, Text as RNText,
   TextInput,
   View,
+  useWindowDimensions,
   type HostInstance,
   type ImageStyle,
   type StyleProp,
@@ -34,9 +34,12 @@ import { useSuggest } from "./suggest";
 import { quickAdd } from "../../packages/import/quickadd";
 import { warmQuick } from "../../packages/device/quickadd";
 import { Reorder } from "./reorder";
-import { Hoist, PublishHead, PublishTabs, type Act } from "./chrome";
+import { emptyFigure } from "./emptyStats";
+import { Hoist, PublishHead, PublishMenu, PublishTabs, type Act } from "./chrome";
 import { Ink, Lead, TileGrid, hasIcon, plain, spaced, tidy, useAccent, useAppName } from "./look";
 import { theme } from "./theme";
+import { FormLabel, InForm } from "./form";
+import { layoutFor } from "../../packages/kit/registry";
 import { Blur, Panel, panelStyle } from "./panel";
 import { lh, track } from "../shell/strings";
 
@@ -80,6 +83,7 @@ function Errors({ node, show = true }: { node: NodeApi; show?: boolean }) {
 const isRequired = (def: Record<string, unknown>) => Array.isArray(def["@checks"]) && def["@checks"].some((c) => (c as { condition?: { "@call"?: string } })?.condition?.["@call"] === "required");
 
 function Label({ text }: { text: string }) {
+  if (useContext(InForm)) return <FormLabel text={text} />;
   return text ? <RNText style={lab()}>{text}</RNText> : null;
 }
 
@@ -134,61 +138,6 @@ const Icon: ComponentRenderer = ({ def, node }) => {
 const Media = (height: number): ComponentRenderer => (p) => <KIT.Media {...p} def={{ height, ...p.def }} />;
 
 type Def = NonNullable<ReturnType<NodeApi["def"]>>;
-const PANELS = new Set(["Plot", "Chart", "Heatmap", "Calendar", "Card", "Board", "Map"]);
-const isPanel = (d?: Def) => !!d && (PANELS.has(d.component) || (d.component === "List" && d.direction !== "horizontal"));
-const isHeading = (d?: Def) => d?.component === "Text" && typeof d.text === "string" && /^#{2,3}\s/.test(d.text);
-const isTiles = (d: Def | undefined, node: NodeApi) => d?.component === "Row" && Array.isArray(d.children) && d.children.length > 0 && d.children.every((id) => node.kind(id) === "Stat");
-/**
- * A wide screen's top level, arranged: tiles that sit in several rows join one grid, and sections (a heading, its note and its list or chart)
- * that follow each other sit side by side, two across. Nothing is reordered, and a phone keeps its single column. Null: leave it as it is.
- */
-function arranged(node: NodeApi, ids: unknown[]): ReactNode[] | null {
-  const groups: { kind: "tiles" | "section" | "flow"; ids: unknown[] }[] = [];
-  for (let i = 0; i < ids.length; i++) {
-    const d = node.def(ids[i]);
-    if (isTiles(d, node)) {
-      const last = groups[groups.length - 1], more = d!.children as unknown[];
-      if (last?.kind === "tiles") last.ids.push(...more); else groups.push({ kind: "tiles", ids: [...more] });
-    } else if (isHeading(d) || isPanel(d)) {
-      let j = i;
-      if (isHeading(d)) {
-        while (j + 1 < ids.length && node.def(ids[j + 1])?.component === "Text" && !isHeading(node.def(ids[j + 1]))) j++;
-        if (!isPanel(node.def(ids[j + 1]))) { groups.push({ kind: "flow", ids: ids.slice(i, j + 1) }); i = j; continue; }
-        j++;
-      }
-      groups.push({ kind: "section", ids: ids.slice(i, j + 1) }); i = j;
-    } else groups.push({ kind: "flow", ids: [ids[i]] });
-  }
-  if (!groups.some((g) => g.kind === "tiles" && g.ids.length > 1) && !groups.some((g, k) => g.kind === "section" && groups[k + 1]?.kind === "section")) return null;
-  const out: ReactNode[] = [];
-  for (let k = 0; k < groups.length; k++) {
-    const g = groups[k];
-    if (g.kind === "tiles") out.push(<TileGrid key={k} kids={node.children(g.ids)} />);
-    else if (g.kind === "section") {
-      let e = k;
-      while (groups[e + 1]?.kind === "section") e++;
-      const cells = groups.slice(k, e + 1).map((x) => node.children(x.ids));
-      out.push(e > k ? <Masonry key={k} cells={cells} /> : <View key={k} style={s.cell0}>{cells[0]}</View>);
-      k = e;
-    } else out.push(...node.children(g.ids));
-  }
-  return out;
-}
-
-/** Sections in two columns: each goes under the shorter column (as measured), so a tall one beside a short one leaves no hole. Order is kept down each column. */
-function Masonry({ cells }: { cells: ReactNode[][] }) {
-  const [hs, setHs] = useState<number[]>([]), tops = [0, 0], col = cells.map((_, i) => { const c = tops[0] <= tops[1] ? 0 : 1; tops[c] += (hs[i] ?? 240) + 1; return c; });
-  return (
-    <View style={s.cells}>
-      {[0, 1].map((c) => (
-        <View key={c} style={s.cell}>
-          {cells.map((x, i) => col[i] === c ? <View key={i} style={{ gap: theme.space(3) }} onLayout={(e) => { const h = Math.round(e.nativeEvent.layout.height); setHs((p) => (p[i] === h ? p : Object.assign([...p], { [i]: h }))); }}>{x}</View> : null)}
-        </View>
-      ))}
-    </View>
-  );
-}
-
 /** The ids of a component's children when they are listed, not templated. */
 const childIds = (children: unknown): unknown[] => (Array.isArray(children) ? children : []);
 
@@ -215,33 +164,39 @@ const headRow = (node: NodeApi, ids: unknown[], app: string): { primary?: Act; e
 /** Where a navigation button goes: the screen named in its action's context (`to`); empty for a button that does something else. */
 const navTo = (node: NodeApi, id: unknown): string => node.string((node.def(id)?.action as { event?: { context?: { to?: unknown } } } | undefined)?.event?.context?.to);
 
+/** A strip that scrolls sideways says so: its right edge fades into the page (web; a phone shows the cut itself). */
+const EdgeFade = () => isWeb() ? <View pointerEvents="none" style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: 28, backgroundImage: `linear-gradient(to right, transparent, ${c.bg})` } as object} /> : null;
+
+const def_empty = (node: NodeApi, id: unknown): boolean => emptyFigure(node.string(node.def(id)?.value));
+
 const flex = (direction: "row" | "column"): ComponentRenderer =>
   function Flex({ def, node }) {
     const linky = useContext(LinkButton), cls = useWindowClass(), kids = node.children(def.children), hoist = useContext(Hoist), app = useAppName();
     const head = direction === "row" && hoist && Array.isArray(def.children) ? headRow(node, def.children, app) : null;
     if (head) return <PublishHead primary={head.primary} extra={head.extra} />; // the route draws it in the header bar
-    const ids = childIds(def.children), tiles = direction === "row" && ids.length > 1 && ids.every((id) => node.kind(id) === "Stat"); // a row of tiles is a grid: 2 across on a phone, up to 4 on a desktop
+    const ids = childIds(def.children);
+    const ext = layoutFor(direction === "row" ? "Row" : "Column", node, ids); if (ext) return <ext.render node={node} ids={ids} />; // a layout from packages/kit (the add/edit form)
+    const tiles = direction === "row" && ids.length > 1 && ids.every((id) => node.kind(id) === "Stat"); // a row of tiles is a grid: 2 across on a phone, up to 4 on a desktop
     const pair = direction === "column" && ids.length > 1 && ids.length < 4 && ids.every((id) => node.kind(id) === "Text") && ids.slice(1).every((id) => node.def(id)?.variant === "caption"); // a title with its notes under it is one block: close, not a column's usual gap
     const dir = direction === "row" && stacked(cls, def.stackBelow) ? "column" : direction, cols = direction === "row" ? columnsFor(cls, def.columns) : 0; // responsive hints (U040)
     const chips = direction === "row" && ids.length > 2 && ids.every((id) => node.kind(id) === "Button") && ["spaceBetween", "spaceAround", "spaceEvenly"].includes(String(def.justify)); // buttons of a set sit together from the left, not spread across the screen
     const buttons = direction === "row" && ids.length > 1 && ids.every((id) => node.kind(id) === "Button" && node.def(id)?.variant !== "borderless"); // buttons that are buttons (Sync now, Check, Copy) wrap onto a second line: none is cut at the screen edge
     if (!kids.length && typeof def.children === "object" && !Array.isArray(def.children)) return null; // an empty list's placeholder takes no gap
+    if (tiles && ids.every((id) => def_empty(node, id))) return null; // every tile reads zero: tiles of zeros look broken, the empty state speaks instead
     if (tiles) return <TileGrid kids={kids} style={node.style} a11y={node.a11y} />;
-    const top = direction === "column" && cls === "expanded" && node.componentId === "root" && Array.isArray(def.children) ? arranged(node, def.children) : null; // a wide screen's sections side by side
     const box = (
       <View
         style={[
           dir === "row" ? s.row : s.column,
-          top && { gap: theme.space(6) },
           pair && { gap: theme.space(0.5) },
           def.shape === "pill" && s.pill, // `shape: "pill"`: a rounded, outlined box (a search field's look)
-          (cols > 0 || chips || buttons) && dir === "row" && s.wrap,
+          (cols > 0 || chips || buttons) && dir === "row" && [s.wrap, cols > 0 && { width: "100%", alignSelf: "stretch" }],
           { justifyContent: chips ? "flex-start" : JUSTIFY[String(def.justify)] ?? "flex-start", alignItems: ALIGN[String(def.align)] ?? (dir === "row" ? "center" : "stretch") },
           node.style,
         ]}
         {...node.a11y}
       >
-        {top ?? (cols > 0 && dir === "row" ? kids.map((k, i) => <View key={i} style={{ flexBasis: `${100 / cols - 2}%`, flexGrow: 1, minWidth: 0 }}>{k}</View>) : kids)}
+        {(cols > 0 && dir === "row" ? kids.map((k, i) => <View key={i} style={{ flexBasis: `${100 / cols - 2}%`, flexGrow: 1, minWidth: 0 }}>{k}</View>) : kids)}
       </View>
     );
     const stack = <InColumn.Provider value={dir === "column"}>{box}</InColumn.Provider>;
@@ -257,13 +212,13 @@ const List: ComponentRenderer = ({ def, node }) => {
   const cls = useWindowClass(), hoist = useContext(Hoist), horizontal = def.direction === "horizontal", page = useContext(VirtualPage), rows = page && !horizontal ? node.rows(def.children) : null;
   const align = { alignItems: ALIGN[String(def.align)] ?? (horizontal ? "center" : "stretch") };
   const listed = def.item ? node.resolve({ "@path": (def.children as { path?: string } | undefined)?.path ?? "" }) : undefined, none = def.empty !== undefined && !(rows ? rows.length : def.item ? Array.isArray(listed) && listed.length : node.children(def.children).length); // T023: an empty list says why, naming the filters in force (`scope`)
-  if (none) return <View style={node.style} role="status" {...node.a11y}><Empty icon="inbox-outline" note={node.string(def.empty)}>{node.string(def.scope) ? <RNText style={[s.caption, { textAlign: "center" }]}>{node.string(def.scope)}</RNText> : null}</Empty></View>; // one empty state everywhere (ui.tsx Empty): an icon, one sentence
+  if (none) return <View style={node.style} role="status" {...node.a11y}><Empty compact icon={node.string(def.emptyIcon) || undefined} note={node.string(def.empty)}>{node.string(def.scope) ? <RNText style={s.caption}>{node.string(def.scope)}</RNText> : null}</Empty></View>; // one empty state everywhere (ui.tsx Empty): one muted line, the section's own small icon (`emptyIcon`) or none
   // A row of buttons is a tab or nav row: on a narrow screen it wraps to a second line, so every tab shows (a row of cards still scrolls sideways)
   const ids: unknown[] = Array.isArray(def.children) ? def.children : [(def.children as { componentId?: unknown } | undefined)?.componentId];
   if (!horizontal && def.item) return <Collection def={def as unknown as CollectionDef} node={node} />; // ADR 0040: one way to show things you own or act on
   if (!horizontal && def.drag) return <Reorder def={def} node={node} />; // drag-reorder (renderer/reorder.tsx)
   if (!horizontal && (def.select !== undefined || def.keys === true)) return <Picked def={def} node={node} />;
-  if (horizontal && ids.length > 1 && ids.every((id) => node.kind(id) === "Stat")) return <TileGrid kids={node.children(def.children)} style={node.style} a11y={node.a11y} />; // tiles in a row are a grid: none is cut off at the edge
+  if (horizontal && ids.length > 1 && ids.every((id) => node.kind(id) === "Stat")) return ids.every((id) => def_empty(node, id)) ? null : <TileGrid kids={node.children(def.children)} style={node.style} a11y={node.a11y} />; // tiles in a row are a grid: none is cut off at the edge
   if (horizontal && ids.length && ids.every((id) => node.kind(id) === "Button" && node.def(id)?.width !== undefined)) // a row of cards (buttons with a width): a shelf on a phone, a grid elsewhere
     return <Cards kids={node.children(def.children)} card={Number(node.def(ids[0])?.width)} rows={node.number(def.rows)} shelf={cls === "compact"} style={node.style} a11y={node.a11y} />;
   if (horizontal && ids.length && ids.every((id) => node.kind(id) === "Button" && node.def(id)?.width === undefined)) { // a row of buttons is a tab bar: one segmented control, scrolling on a phone, the screen you are on filled
@@ -271,7 +226,7 @@ const List: ComponentRenderer = ({ def, node }) => {
     if (places && places.every((p) => p.label)) return <PublishTabs tabs={places} />;
     if (!ids.every((id) => node.def(id)?.variant === "borderless" && node.kind(node.def(id)?.child) !== "Glyph")) return <View style={[node.style, s.row, s.wrap, { gap: theme.space(2) }]} {...node.a11y}>{node.children(def.children)}</View>; // buttons that are buttons (Open file, Paste link) or swatches wrap as they are: a bordered strip round bordered chips is a border in a border, and a scroller cuts the last one at the edge
     const bar = <NavRow.Provider value><View style={s.navBar}>{node.children(def.children)}</View></NavRow.Provider>;
-    return cls === "compact" ? <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[node.style, { flexGrow: 0 }]} {...node.a11y}>{bar}</ScrollView> : <View style={[node.style, { alignItems: "flex-start" }]} {...node.a11y}>{bar}</View>;
+    return cls === "compact" ? <View style={[node.style, { flexGrow: 0 }]}><ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} {...node.a11y}>{bar}</ScrollView><EdgeFade /></View> : <View style={[node.style, { alignItems: "flex-start" }]} {...node.a11y}>{bar}</View>;
   }
   if (horizontal && !node.children(def.children).length) return null; // an empty strip (the faces of nobody) takes no room
   const pill = ids.length === 1 && node.kind(ids[0]) === "Row" && (node.def(ids[0])?.children as unknown[] | undefined)?.every?.((k) => node.kind(k) === "Column"); // a choice made of one button per option (Small, Default, Large): it wraps like chips, so the last is never cut at the edge
@@ -427,7 +382,7 @@ const Tabs: ComponentRenderer = ({ def, node }) => {
   return (
     <View style={[side ? s.row : s.column, node.style]} {...node.a11y}>
       {side ? <View style={s.sideTabs} role="tablist">{items}</View>
-        : cls === "compact" && tabs.length > 3 ? <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[s.tabBar, { flexGrow: 0 }]} contentContainerStyle={s.row} role="tablist">{items}</ScrollView>
+        : cls === "compact" && tabs.length > 3 ? <View><ScrollView horizontal showsHorizontalScrollIndicator={false} style={[s.tabBar, { flexGrow: 0 }]} contentContainerStyle={s.row} role="tablist">{items}</ScrollView><EdgeFade /></View>
         : <View style={[s.tabBar, s.wrap]} role="tablist">{items}</View>}
       <View style={side ? { flex: 1 } : undefined}>{current ? node.child(current.child) : null}</View>
     </View>
@@ -436,7 +391,7 @@ const Tabs: ComponentRenderer = ({ def, node }) => {
 
 /** A dialog over the page. `trigger` opens it; or `open` (bound to a yes/no) shows it while true, and `onClose` (an action) runs when it is closed. */
 const Modal: ComponentRenderer = ({ def, node }) => {
-  const [here, setHere] = useState(false), still = useReduceMotion(), bound = def.open !== undefined, open = bound ? node.resolve(def.open) === true : here;
+  const [here, setHere] = useState(false), still = useReduceMotion(), tall = useWindowDimensions().height, bound = def.open !== undefined, open = bound ? node.resolve(def.open) === true : here;
   const setOpen = (v: boolean) => void (bound ? v || node.dispatch(def.onClose) : setHere(v));
   useEffect(() => { // a side panel closes on Escape
     if (!def.side || !open || !web) return;
@@ -444,20 +399,23 @@ const Modal: ComponentRenderer = ({ def, node }) => {
     document.addEventListener("keydown", h, true); // capture: a text field inside does not swallow it
     return () => document.removeEventListener("keydown", h, true);
   });
+  const lift = useContext(Hoist) && def.trigger !== undefined && !def.side && ["Icon", "Glyph"].includes(String(node.kind(node.def(def.trigger)?.child))) ? actOf(node, def.trigger) : null; // an icon-only "…" trigger on an app page moves into the shell's ⋯ menu
   if (def.side) return open ? <View role="dialog" style={[{ position: "absolute", top: 0, right: 0, bottom: 0, zIndex: 20, padding: theme.space(3), backgroundColor: theme.paper.surface, borderLeftWidth: 1, borderLeftColor: theme.paper.border }, node.bool(def.wide) ? { left: 0 } : { width: 440 }]} {...node.a11y}>{node.child(def.content)}</View> : null; // `side`: a panel over the right of the page (a peek), `wide` fills it
   return (
     <View style={node.style} {...node.a11y}>
-      {def.trigger !== undefined && <ModalTrigger.Provider value={() => setOpen(true)}>
+      {lift && <PublishMenu act={{ ...lift, run: () => setOpen(true) }} />}
+      {def.trigger !== undefined && !lift && <ModalTrigger.Provider value={() => setOpen(true)}>
         <Pressable onPress={() => setOpen(true)}>{node.child(def.trigger)}</Pressable>
       </ModalTrigger.Provider>}
       <RNModal visible={open} transparent animationType={still ? "none" : "fade"} onRequestClose={() => setOpen(false)}>
         <View style={s.backdrop}>
-          <View style={[s.card, s.modal]}>
-            {/* over the page, not scrolled by it: its lists render every row */}
-            <VirtualPage.Provider value={null}>{node.child(def.content)}</VirtualPage.Provider>
-            <Pressable style={[s.button, s.buttonBorderless]} onPress={() => setOpen(false)} role="button">
-              <RNText style={s.buttonTextBorderless}>{tw("Close")}</RNText>
-            </Pressable>
+          <Pressable role="button" aria-label={tw("Close")} onPress={() => setOpen(false)} style={StyleSheet.absoluteFill} />{/* tap outside closes */}
+          <View style={[s.card, s.modal, { maxHeight: tall * 0.86 }]}>
+            <Pressable style={s.modalX} onPress={() => setOpen(false)} role="button" aria-label={tw("Close")}><RNText style={{ color: c.muted, fontSize: theme.size.lg }} aria-hidden>✕</RNText></Pressable>
+            {/* over the page, scrolling inside the sheet when taller than the screen: its lists render every row */}
+            <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={{ gap: theme.space(3), paddingRight: theme.space(1) }} keyboardShouldPersistTaps="handled">
+              <VirtualPage.Provider value={null}>{node.child(def.content)}</VirtualPage.Provider>
+            </ScrollView>
           </View>
         </View>
       </RNModal>
@@ -471,7 +429,7 @@ const Button: ComponentRenderer = ({ def, node }) => {
   const nav = useContext(NavRow) && node.string(def.variant) === "borderless", listed = useContext(InColumn) && node.string(def.variant) === "borderless" && !nav;
   const to = nav ? node.string((def.action as { event?: { context?: { to?: unknown } } } | undefined)?.event?.context?.to) : "", here = nav && !!to && to === node.surfaceId; // this tab is the screen shown
   const variant = node.string(def.variant) || "default", composite = ["Row", "Column"].includes(node.kind(def.child) ?? "") && def.width === undefined; // may be bound, e.g. primary when chosen
-  const { accent, accentText } = useAccent(), still = useReduceMotion(), cell = useContext(Cell), ink = useContext(Ink);
+  const { accent, accentText } = useAccent(), cls = useWindowClass(), still = useReduceMotion(), cell = useContext(Cell), ink = useContext(Ink), fit = useFieldStyle();
   return (
     <Pressable
       role="button"
@@ -486,12 +444,14 @@ const Button: ComponentRenderer = ({ def, node }) => {
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
         s.button,
         web && s.glide,
-        variant === "primary" ? { backgroundColor: accent } : variant === "borderless" ? (nav ? [s.navChip, here && { backgroundColor: accent }] : s.buttonBorderless) : variant === "danger" ? s.buttonDanger : s.buttonDefault,
+        variant === "primary" ? { backgroundColor: accent } : variant === "borderless" ? (nav ? [s.navChip, cls === "compact" && { paddingHorizontal: theme.space(2) }, here && { backgroundColor: accent }] : s.buttonBorderless) : variant === "danger" ? s.buttonDanger : s.buttonDefault,
         listed && { alignItems: "flex-start", paddingHorizontal: 0 },
+        composite && variant === "borderless" && !listed && { paddingHorizontal: theme.space(0.5) }, // a tab (icon over a label) gives its label the cell: "Home" never breaks inside the word
         composite && { alignItems: "stretch", alignSelf: "stretch" }, // a button that holds a row or a column (a list row, a card) fills its line: a trailing chevron sits at the end
         hovered && !disabled && !pressed && { opacity: 0.9 },
         pressed && { opacity: 0.8, ...(!still && { transform: [{ scale: 0.97 }] }) }, // a press you can feel; none with reduced motion
         disabled && { opacity: 0.4 },
+        variant === "primary" && !cell && fit, // a full-width primary button stops where the inputs do
         node.style,
         cell && { width: "100%", flexGrow: 1 },
       ]}
@@ -525,6 +485,7 @@ const words = (x: string) => x.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((v)
 const asks = (label: string, place: string) => !!label && !!place && words(label).some((v) => words(place).some((p) => p.startsWith(v.slice(0, 4)) || v.startsWith(p.slice(0, 4))));
 const SEARCH = () => new RegExp(`^(${["search", "find", "filter", tw("Search"), tw("Find")].map((x) => x.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, "")).filter(Boolean).join("|")})\\b`, "iu");
 const TextField: ComponentRenderer = ({ def, node }) => {
+  const fit = useFieldStyle();
   const variant = String(def.variant ?? "shortText"), labelText = node.string(def.label), place = node.string(def.placeholder);
   const search = variant === "shortText" && def.multiline !== true && (SEARCH().test(labelText.trim()) || SEARCH().test(place.trim())), quiet = search || asks(labelText, place); // a search box is a pill with its icon; no label over it
   const value = node.string(def.value);
@@ -543,13 +504,13 @@ const TextField: ComponentRenderer = ({ def, node }) => {
     return () => el?.removeEventListener("paste", on);
   }, [def.pasteTo]);
   return (
-    <View style={[s.field, node.style]}>
+    <View style={[s.field, !search && fit, node.style]}>
       {quiet ? null : <Label text={labelText} />}
       <View style={[s.row, { alignItems: "stretch" }]}>
       {search ? <View pointerEvents="none" style={{ position: "absolute", left: theme.space(3.5), top: 0, bottom: 0, justifyContent: "center", zIndex: 1 }}>{glyph("magnify", 18, c.muted)}</View> : null}
       <TextInput
         ref={box as never}
-        value={value}
+        value={variant === "number" && node.resolve(def.value) === 0 && place ? "" : value} // a stored 0 reads as the placeholder (0.00), not as typed
         onChange={(e) => { composingNow.current = composing(e); }} // before onChangeText: an IME candidate is provisional
         onChangeText={(t) => (setTouched(true), node.write(def.value, variant === "pin" ? t.replace(/\D/g, "") : t), def.action && gate.change(composingNow.current, () => node.dispatch(def.action, undefined, { value: t })))} // action: after each change, once a composed word is done; `$event.value` is the new text
         onBlur={() => (setTouched(true), gate.flush(), sg.blur())}
@@ -612,15 +573,15 @@ const CheckBox: ComponentRenderer = ({ def, node }) => {
 };
 
 const ChoicePicker: ComponentRenderer = ({ def, node }) => {
-  const [filter, setFilter] = useState(""), { accent, accentText } = useAccent();
-  const multiple = def.variant === "multipleSelection";
+  const [filter, setFilter] = useState(""), [open, setOpen] = useState(false), { accent, accentText } = useAccent();
+  const multiple = def.variant === "multipleSelection", menu = def.displayStyle === "menu"; // menu: one row showing the pick; the options open under it (long lists)
   const raw = node.resolve(def.value);
   const selected = Array.isArray(raw) ? raw.map(String) : typeof raw === "string" ? [raw] : [];
   const bound = node.resolve(def.options); // options may also come from data: {"@path": "/somewhere"} → [{label, value}]
   const options = (Array.isArray(def.options) ? def.options : Array.isArray(bound) ? bound : []) as { label?: unknown; value?: unknown }[];
   const visible = options.filter((o) => !filter || node.string(o.label).toLowerCase().includes(filter.toLowerCase()));
   const toggle = (v: string) =>
-    node.write(def.value, multiple ? (selected.includes(v) ? selected.filter((x) => x !== v) : [...selected, v]) : [v]);
+    (node.write(def.value, multiple ? (selected.includes(v) ? selected.filter((x) => x !== v) : [...selected, v]) : [v]), !multiple && setOpen(false));
   const chips = visible.map((o) => {
     const v = String(o.value);
     const on = selected.includes(v);
@@ -636,13 +597,17 @@ const ChoicePicker: ComponentRenderer = ({ def, node }) => {
       {def.filterable === true ? (
         <TextInput value={filter} onChangeText={setFilter} placeholder={tw("Filter…")} placeholderTextColor={c.muted} style={s.input} />
       ) : null}
-      <View style={[s.row, s.wrap]}>{chips}</View>{/* every choice shows, wrapping: nothing scrolls sideways (owner's rule) */}
+      {menu ? <Pressable role="button" aria-expanded={open} onPress={() => setOpen(!open)} style={[s.input, s.row, { justifyContent: "space-between", minHeight: theme.minTarget }]}><RNText style={body()}>{options.filter((o) => selected.includes(String(o.value))).map((o) => node.string(o.label)).join(", ") || tw("Choose…")}</RNText><RNText style={body()}>{open ? "▴" : "▾"}</RNText></Pressable> : null}
+      {!menu || open ? <View style={[s.row, s.wrap]}>{chips.length ? chips : <RNText style={s.caption}>{tw("None")}</RNText>}</View> : null}{/* every choice shows, wrapping: nothing scrolls sideways (owner's rule) */}
       <Errors node={node} />
     </View>
   );
 };
 
+/** A form field stops at the theme's input width on a wide screen (a stretched text box is hard to read across). */
+const useFieldStyle = () => (useWindowDimensions().width >= 1024 && !useContext(InForm) ? { maxWidth: theme.page.input } : null);
 const Slider: ComponentRenderer = ({ def, node }) => {
+  const fit = useFieldStyle(), thick = node.string(def.size) === "large";
   const { accent, accentText } = useAccent(), min = typeof def.min === "number" ? def.min : 0;
   const max = typeof def.max === "number" ? def.max : 100;
   const value = Math.min(max, Math.max(min, node.number(def.value) ?? min));
@@ -652,7 +617,7 @@ const Slider: ComponentRenderer = ({ def, node }) => {
     const stars = /rat|star|score|quality|enjoy|mood/i.test(label) && min <= 1 && max <= 5;
     const picks = Array.from({ length: steps + 1 }, (_, i) => min + i).filter((n) => !stars || n > 0);
     return (
-      <View style={[s.field, node.style]} role="radiogroup" {...node.a11y}>
+      <View style={[s.field, fit, node.style]} role="radiogroup" {...node.a11y}>
         <Label text={label} />
         <View style={[s.row, s.wrap]}>
           {picks.map((n) => {
@@ -669,12 +634,12 @@ const Slider: ComponentRenderer = ({ def, node }) => {
     );
   }
   return (
-    <View style={[s.field, node.style]}>
+    <View style={[s.field, fit, node.style]}>
       <View style={[s.row, { justifyContent: "space-between" }]}>
         <Label text={node.string(def.label)} />
         <RNText style={s.caption}>{value}</RNText>
       </View>
-      <RNSlider minimumValue={min} maximumValue={max} step={steps ? (max - min) / steps : 0} value={value} accessibilityLabel={label} {...node.a11y}
+      <RNSlider style={thick ? { height: theme.minTarget * 1.5, transform: [{ scaleY: 1.4 }] } : undefined} minimumValue={min} maximumValue={max} step={steps ? (max - min) / steps : 0} value={value} accessibilityLabel={label} {...node.a11y}
         onValueChange={(v: number) => node.write(def.value, Math.round(v * 1000) / 1000)} minimumTrackTintColor={accent} maximumTrackTintColor={c.border} thumbTintColor={c.text} />
       <Errors node={node} />
     </View>
@@ -686,6 +651,7 @@ const Picker = Platform.OS === "web" ? null : (require("@react-native-community/
 const ymd = (d: Date) => d.toLocaleDateString("en-CA");
 const hm = (d: Date) => d.toTimeString().slice(0, 5);
 const DateTimeInput: ComponentRenderer = ({ def, node }) => {
+  const fit = useFieldStyle();
   const { accent, accentText } = useAccent(), date = def.enableDate !== false, time = def.enableTime === true;
   const type = date && time ? "datetime-local" : time ? "time" : "date";
   const v = node.string(def.value);
@@ -696,12 +662,15 @@ const DateTimeInput: ComponentRenderer = ({ def, node }) => {
   const put = (x: Date) => node.write(def.value, type === "date" ? ymd(x) : type === "time" ? hm(x) : `${ymd(x)}T${hm(x)}`);
   const pretty = !ok ? tw("Pick…") : [date && d.toLocaleDateString(locale(), { weekday: "short", month: "short", day: "numeric", ...(d.getFullYear() !== new Date().getFullYear() && { year: "numeric" }) }), time && d.toLocaleTimeString(locale(), { hour: "numeric", minute: "2-digit" })].filter(Boolean).join(" · ");
   const label = node.string(def.label);
-  const quick: [string, number][] = date ? [[tw("Today"), 0], [tw("Tomorrow"), 1], [tw("Next week"), 7]] : [];
+  const quick: [string, number][] = date && def.quick ? [[tw("Today"), 0], [tw("Tomorrow"), 1], [tw("Next week"), 7]] : [];
   return (
-    <View style={[s.field, node.style]}>
+    <View style={[s.field, fit, node.style]}>
       <Label text={label} />
       {Platform.OS === "web" ? (
-        createElement("input", { type, value: v, "aria-label": label || type, onChange: (e: { target: { value: string } }) => node.write(def.value, e.target.value), style: { color: c.text, background: c.raised, border: `1px solid ${c.border}`, borderRadius: theme.radius - 4, padding: "10px 12px", fontSize: theme.font.body, colorScheme: theme.mode, fontFamily: "inherit" } })
+        <View>{/* the field reads as the app's own (formatted date, themed); the browser's picker opens from an invisible input over it */}
+          <View style={s.input} pointerEvents="none"><RNText style={[body(), !ok && { color: c.muted }]}>{pretty}</RNText></View>
+          {createElement("input", { type, value: v, "aria-label": label || type, onClick: (e: { currentTarget: { showPicker?: () => void } }) => { try { e.currentTarget.showPicker?.(); } catch { /* not user-activated */ } }, onChange: (e: { target: { value: string } }) => node.write(def.value, e.target.value), style: { position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0, cursor: "pointer", colorScheme: theme.mode } })}
+        </View>
       ) : (
         <Pressable role="button" aria-label={label} onPress={() => setOpen(!open)} style={s.input} {...node.a11y}>
           <RNText style={[body(), !ok && { color: c.muted }]}>{pretty}</RNText>
@@ -772,7 +741,7 @@ export const basicRendererCatalog: RendererCatalog = {
 
 /** Text styles read at each draw: Indian scripts need more line height and no letter-spacing (theme.ts lh, track), and a language switch has no reload. */
 const body = () => ({ color: c.text, fontSize: theme.font.body, lineHeight: lh(22) });
-const lab = () => ({ color: c.muted, fontSize: theme.font.caption, fontWeight: theme.look.type.weight.label, fontFamily: theme.look.type.label, textTransform: "uppercase" as const, letterSpacing: track(Math.max(0.6, theme.look.type.track("label", theme.font.caption))) });
+const lab = () => ({ color: c.muted, fontSize: theme.font.caption, fontWeight: theme.look.type.weight.label, fontFamily: theme.look.type.label, textTransform: "none" as const, letterSpacing: track(0) });
 const s = StyleSheet.create({
   caption: { color: c.muted, fontSize: theme.font.caption },
   bold: { fontWeight: theme.look.type.weight.strong },
@@ -783,9 +752,6 @@ const s = StyleSheet.create({
   wrap: { flexWrap: "wrap" },
   panel: { backgroundColor: c.surface, borderColor: c.border, borderWidth: 1, borderRadius: theme.radius, overflow: "hidden" },
   line: { paddingVertical: theme.space(3), paddingHorizontal: theme.space(4) },
-  cells: { flexDirection: "row", flexWrap: "wrap", gap: theme.space(6), alignItems: "flex-start" },
-  cell: { flexGrow: 1, flexShrink: 1, flexBasis: "45%", minWidth: 320, gap: theme.space(6) },
-  cell0: { gap: theme.space(3) },
   image: { borderRadius: theme.radius, backgroundColor: c.raised },
   pill: { backgroundColor: c.surface, borderColor: c.border, borderWidth: 1, borderRadius: theme.round.pill, paddingHorizontal: theme.space(3) },
   card: { ...panelStyle("card"), padding: theme.space(4) },
@@ -795,10 +761,11 @@ const s = StyleSheet.create({
   tab: { paddingVertical: theme.space(2), paddingHorizontal: theme.space(3), minHeight: theme.minTarget, justifyContent: "center" },
   sideTabs: { width: theme.nav.rail - theme.space(8), gap: theme.space(1), paddingRight: theme.space(3) },
   backdrop: { flex: 1, backgroundColor: c.scrim, alignItems: "center", justifyContent: "center", padding: theme.space(6) },
-  modal: { minWidth: 280, maxWidth: 560, gap: theme.space(3) },
+  modal: { minWidth: 280, width: "100%", maxWidth: 560, gap: theme.space(3), overflow: "hidden" },
+  modalX: { position: "absolute", top: theme.space(2), right: theme.space(2), zIndex: 2, minWidth: theme.minTarget, minHeight: theme.minTarget, alignItems: "center", justifyContent: "center" },
   button: { minWidth: theme.minTarget, borderRadius: theme.radius, paddingVertical: theme.space(2.5), paddingHorizontal: theme.space(4), minHeight: theme.minTarget, alignItems: "center", justifyContent: "center" },
   buttonDefault: { backgroundColor: c.raised, borderColor: c.border, borderWidth: 1 },
-  glide: { transitionProperty: "opacity, transform", transitionDuration: "120ms" } as ViewStyle,
+  glide: { transitionProperty: "opacity, transform", transitionDuration: `${theme.motion.fast}ms`, transitionTimingFunction: theme.motion.curve } as ViewStyle,
   buttonBorderless: { backgroundColor: "transparent" },
   navBar: { flexDirection: "row", alignItems: "center", gap: theme.space(0.5), padding: theme.space(1), backgroundColor: c.raised, borderColor: c.border, borderWidth: 1, borderRadius: theme.round.pill, alignSelf: "flex-start" },
   navChip: { backgroundColor: "transparent", borderRadius: theme.round.pill, paddingHorizontal: theme.space(3.5), paddingVertical: theme.space(1), minHeight: Math.max(36, theme.minTarget - 8) },

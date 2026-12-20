@@ -1,0 +1,16 @@
+{
+ "family": "game",
+ "label": "Simple game with scores",
+ "vars": {
+  "fileFormat": "markdown",
+  "fileExt": "md"
+ },
+ "parts": [
+  "core",
+  "quick",
+  "stats",
+  "game",
+  "history",
+  "share"
+ ]
+}

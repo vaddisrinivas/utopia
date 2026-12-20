@@ -1,0 +1,346 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "agents",
+  "id": "house-meeting",
+  "name": "House Meeting",
+  "icon": "account-voice",
+  "color": "#7c3aed",
+  "category": "Home",
+  "desc": "Agenda and decisions for housemate meetings.",
+  "item": "topic",
+  "items": "topics",
+  "fields": [
+   {
+    "key": "topic",
+    "label": "Topic",
+    "type": "text"
+   },
+   {
+    "key": "owner",
+    "label": "Owner",
+    "type": "text"
+   },
+   {
+    "key": "decision",
+    "label": "Decision",
+    "type": "text"
+   },
+   {
+    "key": "resolved",
+    "label": "Resolved",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "topic": "Quiet hours",
+    "owner": "Kim",
+    "decision": "Weeknights after 22:00",
+    "resolved": true
+   },
+   {
+    "id": "s2",
+    "topic": "New sofa",
+    "owner": "Jo",
+    "decision": "",
+    "resolved": false
+   },
+   {
+    "id": "s3",
+    "topic": "Heating budget",
+    "owner": "Alex",
+    "decision": "Review in January",
+    "resolved": false
+   }
+  ],
+  "omit": [
+   "remind",
+   "digest",
+   "bg",
+   "lock"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/topics"
+     },
+     "field": "owner"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "topic",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/topics"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "owner": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/decision",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/decision"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/decision"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/topic"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Topic is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/topics",
+         "top": true,
+         "item": {
+          "topic": {
+           "@path": "/draft/topic"
+          },
+          "owner": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/owner"
+            }
+           }
+          },
+          "decision": {
+           "@path": "/draft/decision"
+          },
+          "resolved": {
+           "@path": "/draft/resolved"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/topics",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "topic": {
+           "@path": "/draft/topic"
+          },
+          "owner": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/owner"
+            }
+           }
+          },
+          "decision": {
+           "@path": "/draft/decision"
+          },
+          "resolved": {
+           "@path": "/draft/resolved"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Topic saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🗣️ House Meeting\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "topic"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate decision"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate decision"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "7c1b09361806c212"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf",
+   "add_by_voice",
+   "speak_add"
+  ],
+  "data": {
+   "draft": {
+    "topic": "",
+    "owner": [
+     "Alex"
+    ],
+    "decision": "",
+    "resolved": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "topic"
+    ],
+    "said": "",
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

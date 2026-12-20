@@ -101,7 +101,7 @@ newer data kept: 2
       Column#log_col
         Text#log_t text="### Log a touch"
         ChoicePicker#log_kind displayStyle="chips" value=["Call"] options=[{"label":"Call","value":"Call"},{"label":"Meeting","v…#e09a69c2d7
-        DateTimeInput#log_date label="When (empty: today)" enableDate=true value=""
+        DateTimeInput#log_date label="When (empty: today)" enableDate=true value="" quick=true
         TextField#log_note label="What happened" variant="longText" value=""
         Button#log_dict action=dictate_log{} variant="borderless"
           Text#log_dict_t text="🎙 Dictate"
@@ -144,7 +144,7 @@ newer data kept: 2
     TextField#in_email label="Email" variant="shortText" value="" @checks=[{"condition":true,"message":"That email doesn't look right"}]
     ChoicePicker#in_group label="Group" displayStyle="chips" value=["Client"] options=[{"label":"Client","value":"Client"},{"label":"Lead","…#55b8baf552
     DateTimeInput#in_last label="Last in touch" enableDate=true value=""
-    DateTimeInput#in_next label="Follow up on" enableDate=true value=""
+    DateTimeInput#in_next label="Follow up on" enableDate=true value="" quick=true
     ChoicePicker#in_every label="Keep in touch" displayStyle="chips" value=["0"] options=[{"label":"No cadence","value":"0"},{"label":"2 weeks"…#e06b2f71ef
     TextField#in_note label="Notes" variant="longText" value=""
     Button#f_dict action=dictate{}
@@ -170,7 +170,7 @@ newer data kept: 2
     TextField#in_email label="Email" variant="shortText" value="" @checks=[{"condition":true,"message":"That email doesn't look right"}]
     ChoicePicker#in_group label="Group" displayStyle="chips" value=["Client"] options=[{"label":"Client","value":"Client"},{"label":"Lead","…#55b8baf552
     DateTimeInput#in_last label="Last in touch" enableDate=true value=""
-    DateTimeInput#in_next label="Follow up on" enableDate=true value=""
+    DateTimeInput#in_next label="Follow up on" enableDate=true value="" quick=true
     ChoicePicker#in_every label="Keep in touch" displayStyle="chips" value=["0"] options=[{"label":"No cadence","value":"0"},{"label":"2 weeks"…#e06b2f71ef
     TextField#in_note label="Notes" variant="longText" value=""
     Button#f_dict action=dictate{}

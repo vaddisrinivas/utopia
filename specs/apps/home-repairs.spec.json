@@ -1,0 +1,326 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "scene",
+  "id": "home-repairs",
+  "name": "Repair Queue",
+  "icon": "wrench",
+  "color": "#6c757d",
+  "category": "Home",
+  "desc": "Keep a running list of fixes around the house.",
+  "item": "repair",
+  "items": "repairs",
+  "fields": [
+   {
+    "key": "issue",
+    "label": "Issue",
+    "type": "text"
+   },
+   {
+    "key": "room",
+    "label": "Room",
+    "type": "text"
+   },
+   {
+    "key": "urgency",
+    "label": "Urgency",
+    "type": "number"
+   },
+   {
+    "key": "fixed",
+    "label": "Fixed",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "issue": "Dripping tap",
+    "room": "Bathroom",
+    "urgency": 3,
+    "fixed": false
+   },
+   {
+    "id": "s2",
+    "issue": "Loose door handle",
+    "room": "Bedroom",
+    "urgency": 2,
+    "fixed": false
+   },
+   {
+    "id": "s3",
+    "issue": "Gutter leak",
+    "room": "Outside",
+    "urgency": 4,
+    "fixed": false
+   }
+  ],
+  "omit": []
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/repairs"
+     },
+     "by": "room",
+     "field": "urgency"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "issue",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/repairs"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "room": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/issue"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Issue is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/repairs",
+         "top": true,
+         "item": {
+          "issue": {
+           "@path": "/draft/issue"
+          },
+          "room": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/room"
+            }
+           }
+          },
+          "urgency": {
+           "@path": "/draft/urgency"
+          },
+          "fixed": {
+           "@path": "/draft/fixed"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/repairs",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "issue": {
+           "@path": "/draft/issue"
+          },
+          "room": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/room"
+            }
+           }
+          },
+          "urgency": {
+           "@path": "/draft/urgency"
+          },
+          "fixed": {
+           "@path": "/draft/fixed"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Repair saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🔧 Repair Queue\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "issue"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "repairs": {
+     "text": "issue"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "e1763111d680c99c"
+   }
+  },
+  "permissions": [
+   "camera"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "issue": "",
+    "room": [
+     "Kitchen"
+    ],
+    "urgency": 1,
+    "fixed": false,
+    "photo": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "issue"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

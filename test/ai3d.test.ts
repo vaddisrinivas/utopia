@@ -98,7 +98,7 @@ describe("the fix-it loop returns check()'s exact messages", () => {
   const breakers: Record<string, [string, (p: Obj) => void]> = {
     Scene3D: ["lamp-viewer", (p) => { components(p).find((c) => c.component === "Scene3D")!.nodes[1].kind = "cone"; }],
     Game: ["basket-bounce", (p) => { components(p).find((c) => c.component === "Game")!.game.rules[2].tags = ["basket", "pear"]; }],
-    ARScene: ["sofa-ar", (p) => { p.utopia.permissions = []; }],
+    ARScene: ["sofa-ar", (p) => { p.utopia.actions = { ...p.utopia.actions, bad: [{ frobnicate: "/x" }] }; }], // a missing permission is repaired by autofix (packages/ai/autofix.ts), so the break is an unknown op
     Plot3D: ["spend-bars", (p) => { components(p).find((c) => c.component === "Plot3D")!.kind = "donut"; }],
   };
   for (const [name, [id, bad]] of Object.entries(breakers)) {

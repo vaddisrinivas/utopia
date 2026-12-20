@@ -1,0 +1,123 @@
+{
+ "version": 1,
+ "title": "Desk Lamp tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Desk Lamp: Look around a small 3D scene of your desk things."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a piece: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/pieces",
+   "value": [
+    {
+     "id": "s1",
+     "name": "Shade",
+     "height": 30,
+     "kind": "Tube"
+    },
+    {
+     "id": "s2",
+     "name": "Base",
+     "height": 8,
+     "kind": "Round"
+    },
+    {
+     "id": "s3",
+     "name": "Arm",
+     "height": 60,
+     "kind": "Box"
+    },
+    {
+     "id": "demo-new",
+     "name": "Shade",
+     "height": 30,
+     "kind": "Tube"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Piece"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Share live"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

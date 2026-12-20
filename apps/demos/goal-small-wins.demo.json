@@ -47,28 +47,44 @@
      "win": "Wrote 500 words",
      "date": "2026-12-01",
      "points": 3,
-     "goal": "Book"
+     "goal": "Book",
+     "until": "2026-12-03",
+     "done": false,
+     "repeat": "Never",
+     "notes": ""
     },
     {
      "id": "s2",
      "win": "Ran 5k",
      "date": "2026-12-02",
      "points": 5,
-     "goal": "Fitness"
+     "goal": "Fitness",
+     "until": "2026-12-05",
+     "done": false,
+     "repeat": "Never",
+     "notes": ""
     },
     {
      "id": "s3",
      "win": "Saved $50",
      "date": "2026-12-03",
      "points": 2,
-     "goal": "Money"
+     "goal": "Money",
+     "until": "2026-12-07",
+     "done": false,
+     "repeat": "Never",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "win": "Wrote 500 words",
      "date": "2026-12-01",
      "points": 3,
-     "goal": "Book"
+     "goal": "Book",
+     "until": "2026-12-03",
+     "done": false,
+     "repeat": "Never",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +96,34 @@
    "do": "tap",
    "target": {
     "label": "+ Win"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Pull from my calendar"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
    }
   },
   {

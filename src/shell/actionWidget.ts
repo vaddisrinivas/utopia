@@ -4,15 +4,15 @@
 import { router } from "expo-router";
 import { AppState } from "react-native";
 import { addUserInteractionListener } from "expo-widgets";
-import { onQuick, runTapped, withApps } from "../../packages/device/quick";
+import { onQuick, quick, runTapped, withApps } from "../../packages/device/quick";
 import { tell } from "../../packages/native/reminders";
 
 export type Tap = { k: string; at: number };
 export type ActionProps = { items: { key: string; label: string }[]; tapped: Tap[]; said: string };
-export const NAME = "UtopiaActions";
+export const NAME = "UtopiaActions"; export const quickKey = (label: string) => quick().find((q) => q.label === label)?.key; // the Quick actions key a saved widget button was added under (joinQuick), so a tap uses the one tap path
 
 /** `draw` writes props (plus the platform's look); `read` gets the taps the widget kept. Returns what stops it. */
-export function startActions(draw: (p: ActionProps) => void, read: () => Promise<Tap[]>) {
+export function startActions(draw: (p: ActionProps) => void, read: () => Promise<Tap[]>, source = NAME) {
   let said = "", busy = Promise.resolve();
   const items = () => withApps().map((q) => ({ key: q.key, label: q.label }));
   const push = () => draw({ items: items(), tapped: [], said });
@@ -28,7 +28,7 @@ export function startActions(draw: (p: ActionProps) => void, read: () => Promise
     if (ran) push();
   }).catch(() => undefined));
   const offQuick = onQuick(push);
-  const tap = addUserInteractionListener((e) => void (e.source === NAME && drain()));
+  const tap = addUserInteractionListener((e) => void (e.source === source && drain()));
   const awake = AppState.addEventListener("change", (s) => void (s === "active" && drain()));
   push();
   void drain();

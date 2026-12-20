@@ -47,28 +47,44 @@
      "name": "Doorway chest opener",
      "area": "Shoulders",
      "sec": 30,
-     "done": true
+     "done": true,
+     "date": "2026-12-15",
+     "until": "2026-12-17",
+     "repeat": "Never",
+     "notes": ""
     },
     {
      "id": "s2",
      "name": "Pigeon pose",
      "area": "Hips",
      "sec": 45,
-     "done": false
+     "done": false,
+     "date": "2026-12-16",
+     "until": "2026-12-19",
+     "repeat": "Never",
+     "notes": ""
     },
     {
      "id": "s3",
      "name": "Hamstring fold",
      "area": "Legs",
      "sec": 40,
-     "done": false
+     "done": false,
+     "date": "2026-12-17",
+     "until": "2026-12-21",
+     "repeat": "Never",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "name": "Doorway chest opener",
      "area": "Shoulders",
      "sec": 30,
-     "done": true
+     "done": true,
+     "date": "2026-12-15",
+     "until": "2026-12-17",
+     "repeat": "Never",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +96,34 @@
    "do": "tap",
    "target": {
     "label": "+ Stretch"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Pull from my calendar"
    }
   },
   {

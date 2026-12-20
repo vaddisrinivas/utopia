@@ -107,7 +107,7 @@ newer data kept: 2
         Card#remind_card
           Column#rm_col
             Text#rm_h text="### Review reminder"
-            DateTimeInput#rm_when label="When" enableDate=true enableTime=true value=""
+            DateTimeInput#rm_when label="When" enableDate=true enableTime=true value="" quick=true
             Button#rm_btn action=remind{}
               Text#rm_btn_t text="Remind me"
     tab 3:

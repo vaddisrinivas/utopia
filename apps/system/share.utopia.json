@@ -53,7 +53,7 @@
             "@accessibility": {"label": {"@path": "label"}},
             "action": {"event": {"name": "save", "context": {"app": {"@path": "app"}, "key": {"@path": "key"}}}}
           },
-          {"id": "line", "component": "Row", "align": "center", "children": ["tile", "body", "add"]},
+          {"id": "line", "component": "Row", "align": "stretch", "children": ["tile", "body", "add"]},
           {
             "id": "tile",
             "component": "Avatar",

@@ -1,0 +1,34 @@
+{
+ "family": "rooms",
+ "label": "rooms",
+ "vars": {},
+ "parts": [
+  "core",
+  "quick",
+  "badge",
+  "stats",
+  "person",
+  "guests",
+  "links",
+  "carousel",
+  "board",
+  "table",
+  "timeline",
+  "calendar",
+  "remind",
+  "repeat",
+  "digest",
+  "dictate",
+  "history",
+  "lock",
+  "ai",
+  "share",
+  "glance",
+  "voiceadd",
+  "keys"
+ ],
+ "optIn": [
+  "carousel"
+ ],
+ "notes": "Live call, shared board and video bind on the platform (call_start/call_answer natives, rtc permission, Video component, R81); the template wires the room list, who joins, schedule and notes."
+}

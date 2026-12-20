@@ -123,3 +123,10 @@ test("a built-in tool's code is fetched only when it first runs", async ({ perso
   await narrow.waitForFunction(() => /Words\D*3/i.test(document.body.textContent ?? ""), null, { timeout: 15000 }).catch(() => undefined);
   check("a tool runs, its code fetched only then", /Words\D*3/i.test(await body(narrow)) && (await narrow.evaluate(() => performance.getEntriesByType("resource").length)) > before);
 });
+
+test("wide: a fresh profile's sidebar lists the starter apps without a reload", async ({ person }) => {
+  const p = (await person({ viewport: { width: 1440, height: 900 } })).page;
+  await p.goto(`${url}/settings`, { waitUntil: "networkidle" });
+  await p.getByLabel("Habits", { exact: true }).first().waitFor({ timeout: 8000 }).catch(() => {});
+  check("wide fresh: sidebar lists Habits and Food", (await Promise.all(["Habits", "Food"].map((n) => labelled(p, n)))).every(Boolean));
+});

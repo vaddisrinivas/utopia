@@ -1,0 +1,346 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "agents",
+  "id": "science-experiments",
+  "name": "Home Experiments",
+  "icon": "flask-outline",
+  "color": "#06d6a0",
+  "category": "Study",
+  "desc": "Safe science experiments to try.",
+  "item": "experiment",
+  "items": "experiments",
+  "fields": [
+   {
+    "key": "experiment",
+    "label": "Experiment",
+    "type": "text"
+   },
+   {
+    "key": "hypothesis",
+    "label": "Hypothesis",
+    "type": "text"
+   },
+   {
+    "key": "field",
+    "label": "Field",
+    "type": "text"
+   },
+   {
+    "key": "done",
+    "label": "Done",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "experiment": "Baking soda volcano",
+    "hypothesis": "Gas pressure shows reaction",
+    "field": "Chem",
+    "done": true
+   },
+   {
+    "id": "s2",
+    "experiment": "Pendulum period",
+    "hypothesis": "Length changes period",
+    "field": "Physics",
+    "done": false
+   },
+   {
+    "id": "s3",
+    "experiment": "Seed germination",
+    "hypothesis": "Light matters little",
+    "field": "Bio",
+    "done": false
+   }
+  ],
+  "omit": [
+   "remind",
+   "digest",
+   "bg",
+   "lock"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/experiments"
+     },
+     "field": "field"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "experiment",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/experiments"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "field": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/hypothesis",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/hypothesis"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/hypothesis"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/experiment"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Experiment is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/experiments",
+         "top": true,
+         "item": {
+          "experiment": {
+           "@path": "/draft/experiment"
+          },
+          "hypothesis": {
+           "@path": "/draft/hypothesis"
+          },
+          "field": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/field"
+            }
+           }
+          },
+          "done": {
+           "@path": "/draft/done"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/experiments",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "experiment": {
+           "@path": "/draft/experiment"
+          },
+          "hypothesis": {
+           "@path": "/draft/hypothesis"
+          },
+          "field": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/field"
+            }
+           }
+          },
+          "done": {
+           "@path": "/draft/done"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Experiment saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "⚗️ Home Experiments\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "experiment"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate hypothesis"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate hypothesis"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "dad5a9e4512074da"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf",
+   "add_by_voice",
+   "speak_add"
+  ],
+  "data": {
+   "draft": {
+    "experiment": "",
+    "hypothesis": "",
+    "field": [
+     "Chem"
+    ],
+    "done": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "experiment"
+    ],
+    "said": "",
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

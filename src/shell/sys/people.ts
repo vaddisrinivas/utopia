@@ -31,7 +31,7 @@ provide("people", "The route's app share state: a list of 0 or 1 `alone` (not sh
 const id = (p?: Record<string, string>) => p?.id ?? "";
 const done = (said: string) => (tell(), toast(said));
 ops("people", {
-  start: ["Start sharing the route's app on a relay", "relay:string name?:string", async (a, p) => { await library.share(id(p), String(a.relay), String(a.name ?? "")); done(w("{name} is shared", { name: nm(library.get(id(p))) })); }],
+  start: ["Start sharing the route's app on a relay", "relay?:string name?:string", async (a, p) => { await library.share(id(p), String(a.relay), String(a.name ?? "")); done(w("{name} is shared", { name: nm(library.get(id(p))) })); }],
   sync: ["Sync the shared app now", "", async (_a, p) => { await library.syncShared(id(p)); done(w("Synced")); }],
   copy: ["Copy the share link: only send it to people you share with", "", async (_a, p) => { await Clipboard.setStringAsync(shareText(library.shareOf(id(p))!)); toast(w("Link copied: only send it to people you share with")); }],
   admit: ["Let a device in, or change its role (editor or viewer)", "m:string role:string", async (a, p) => { await library.admit(id(p), String(a.m), a.role === "viewer" ? "viewer" : "editor"); done(w("Role changed")); }],

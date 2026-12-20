@@ -1,0 +1,27 @@
+{
+ "family": "world",
+ "label": "world",
+ "parts": [
+  "core",
+  "quick",
+  "stats",
+  "photo",
+  "place",
+  "sketch",
+  "voice",
+  "table",
+  "history",
+  "share",
+  "glance",
+  "voiceadd",
+  "keys",
+  "feel"
+ ],
+ "optIn": [
+  "photo",
+  "place",
+  "sketch",
+  "voice",
+  "feel"
+ ]
+}

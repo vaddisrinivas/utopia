@@ -4,8 +4,9 @@ import { library } from "../../packages/device/device";
 import { linkProblems } from "../../packages/device/home";
 import { connectorAsks, type UtopiaPackage, type extraAsks } from "../../packages/runtime/package";
 import { fingerprint, rev } from "../../packages/sync/sign";
-import { STARTERS } from "../../packages/device/bundled";
+import { startersNow } from "../../packages/device/bundled";
 import { why } from "../../packages/runtime/why";
+import { notesLine } from "../../packages/ai/layers";
 import { nm, w } from "./strings/localize";
 
 type More = ReturnType<typeof extraAsks>;
@@ -22,6 +23,7 @@ export const asked = (pkg: UtopiaPackage, more?: More | null): string[] => {
     ...u.connectors.map((c) => w("Use your {c} account (you connect it in Settings → Connections)", { c })),
     ...u.uses.map((x) => useLabel(x, linkProblems(pkg)[x])),
     ...askLines(u),
+    ...(more || !m.assistant ? [] : [w(notesLine(m.assistant))]),
   ];
 };
 const NOUN: Record<string, string> = { camera: "camera", microphone: "microphone", files: "files", location: "location", contacts: "contacts", calendar: "calendar", notify: "notifications", health: "health data" };
@@ -38,6 +40,6 @@ export const summary = (pkg: UtopiaPackage, more?: More | null): string[] => {
 };
 /** Who made the copy on this device, in one line: signed by a publisher, shipped with Utopia, or not reviewed. */
 export const publisher = (pkg: UtopiaPackage) => {
-  const id = pkg.utopia.id, signer = library.signer(id), shipped = STARTERS.some((p) => p.utopia.id === id && rev(p) === rev(pkg));
+  const id = pkg.utopia.id, signer = library.signer(id), shipped = startersNow().some((p) => p.utopia.id === id && rev(p) === rev(pkg));
   return { ok: !!signer || shipped, text: signer ? w("Signed by publisher {p1}", { p1: fingerprint(signer) }) : shipped ? w("Comes with Utopia.") : w("Not signed: only open apps you trust.") };
 };

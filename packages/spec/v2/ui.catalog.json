@@ -56,6 +56,8 @@
       "Badge": "A small pill with a tone and icon.",
       "Ring": "A progress ring.",
       "RichText": "A Markdown text field with a formatting toolbar (bold, italic, headings, checklist, lists, quote, code, link, [[note link]]); `mode: view` reads it with tickable boxes and tappable [[links]] (link, linkAction, changeAction, imageAction).",
+      "Waveform": "Bars from `peaks` (a bound list of 0..1 numbers) with a selected range: `start` and `end` (bound numbers, 0..`max`, default 1) move by dragging or tapping (the nearer end follows). `onChange` runs after a write.",
+      "Pad": "A square pad: drag the dot to set `x` and `y` (bound numbers, `min`..`max`, default -1..1; `yMin` and `yMax` if y has its own range; y grows up). `size` sets the side (default 220). `onChange` runs after a write.",
       "Sketch": "Draw with a finger, pen or mouse; kept as text in `value`, with colours, undo and clear (`readOnly` shows it).",
       "Svg": "SVG markup with `{{name}}` filled from `values` (bound); scripts, event handlers and links outside the app's `hosts` are removed. Size with `width`, `height`.",
       "Skia": "Drawing as data with Skia: `draw` is a list of commands (`rect`, `circle`, `oval`, `line`, `path`, `text`, `image`, `group` with a `transform`, `shader` with SkSL `src` and `uniforms`), fills may be gradients; `onTap` and `onDrag` actions get `x` and `y`. Focusable, so TV arrow keys reach it. The web loads Skia's wasm on first use.",

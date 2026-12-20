@@ -42,6 +42,7 @@
   "ai",
   "share",
   "glance",
+  "voiceadd",
   "keys"
  ],
  "optIn": [
@@ -56,5 +57,16 @@
   "pick",
   "money",
   "bank"
+ ],
+ "required": [
+  {
+   "key": "amount",
+   "label": "Amount",
+   "type": "number"
+  }
+ ],
+ "suggested": [
+  "date",
+  "category"
  ]
 }

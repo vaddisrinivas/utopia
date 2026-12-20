@@ -25,6 +25,8 @@ const PEOPLE = [
   { id: "p3", name: "Cy", status: "away", device: "iPad", battery: 35, phone: "", seen: "2026-12-14" },
 ];
 const ROOMS = [{ id: "g1", name: "Family", kind: "group", unread: 2 }, { id: "g2", name: "Trip crew", kind: "group", unread: 0 }, { id: "d1", name: "Ana", kind: "direct", unread: 1 }];
+// Contract: one chat message row. kind "deleted" is the tombstone left by unsend (no delete op exists; the row stays so sync converges).
+export type Msg = { id: string; room: string; from: string; text: string; replyTo: string; kind: "text" | "voice" | "media" | "video" | "deleted"; media: string; up: number; heart: number; at: string };
 const m = (id: string, room: string, from: string, t: string, at: string, o: J = {}) => ({ id, room, from, text: t, replyTo: "", kind: "text", media: "", up: 0, heart: 0, at, ...o });
 const MESSAGES = [
   m("m1", "g1", "Ana", "Dinner at 7? I booked the corner table.", T(9, 5), { up: 2 }),
@@ -58,10 +60,10 @@ const msgRow = (): J[] => flat(
   text("m_hd", F("concat", { values: [P("from"), " · ", F("formatDate", { value: P("at"), format: "HH:mm" })] }), { variant: "caption" }), text("m_q", fsx("↩ ${replyTo}"), { variant: "caption", visible: has("replyTo") }),
   text("m_t", P("text"), { visible: has("text") }),
   [{ id: "m_au", component: "AudioPlayer", url: P("media"), visible: kindIs("voice") }, { id: "m_vi", component: "Video", url: P("media"), visible: kindIs("video") }, { id: "m_me", component: "Media", url: P("media"), visible: kindIs("media") }],
-  row("m_rx", ["m_up", "m_hr", "m_rp", "m_pl", "m_sh"]),
+  row("m_rx", ["m_up", "m_hr", "m_rp", "m_pl", "m_sh", "m_un", "m_ed"]),
   btn("m_up", fsx("👍 ${up}"), "react_up", {}, { id: P("id"), n: P("up") }), btn("m_hr", fsx("❤ ${heart}"), "react_heart", {}, { id: P("id"), n: P("heart") }),
   btn("m_rp", "Reply", "reply_to", {}, { text: P("text") }), btn("m_pl", "Play", "play_voice", { visible: kindIs("voice") }, { uri: P("media") }),
-  btn("m_sh", "Share", "share_media", {}, { uri: P("media") }),
+  btn("m_sh", "Share", "share_media", {}, { uri: P("media") }), btn("m_ed", "Edit to draft", "edit_msg", { visible: F("eq", { a: P("from"), b: P("/ui/me") }) }, { id: P("id") }), btn("m_un", "Unsend", "unsend", { visible: F("eq", { a: P("from"), b: P("/ui/me") }) }, { id: P("id") }),
 );
 const chatScreen = (): J => surface("chat", ["head", "rep", "ml", "cmp", "tools"],
   row("head", ["b_back", "ttl", "b_vo", "b_vi"]), iconBtn("b_back", "arrow-left", "back", "Back"), text("ttl", fsx("# ${/view/room/name}"), { weight: 1 }),
@@ -103,6 +105,8 @@ const actions = (): Record<string, J[]> => ({
   open_room: [{ op: "add", path: "/ui/room", value: ev("id") }, { op: "merge", path: "/rooms", id: ev("id"), with: { unread: 0 } }, { op: "native", name: "badge", args: P("/view/unread") }, { op: "go", screen: "chat" }],
   send: [...ME, { op: "if", when: has("/ui/draft"), then: [post("text", P("/ui/draft")), ...afterPost, { op: "native", name: "notify", args: { title: "Message sent", body: P("/ui/draft") } }] }],
   reply_to: [{ op: "add", path: "/ui/reply", value: ev("text") }],
+  edit_msg: [{ op: "if", when: has("/ui/draft"), then: [{ op: "merge", path: "/messages", id: ev("id"), with: { text: P("/ui/draft") } }, { op: "add", path: "/ui/draft", value: "" }] }],
+  unsend: [{ op: "merge", path: "/messages", id: ev("id"), with: { kind: "deleted", text: "Message unsent", media: "", up: 0, heart: 0 } }],
   react_up: [{ op: "merge", path: "/messages", id: ev("id"), with: { up: F("add", { a: ev("n"), b: 1 }) } }],
   react_heart: [{ op: "merge", path: "/messages", id: ev("id"), with: { heart: F("add", { a: ev("n"), b: 1 }) } }],
   dictate_draft: [{ op: "native", name: "dictate", into: "/ui/heard" }, { op: "if", when: has("/ui/heard"), then: [{ op: "add", path: "/ui/draft", value: P("/ui/heard") }] }],
@@ -161,31 +165,17 @@ const hub = (): J => {
 
 export function liveHubFamily(base: J): Record<string, J> {
   const out: Record<string, J> = {}, keep = ["people", "rooms", "messages"];
-  out["live-hub-simple"] = member(base, {
-    id: "live-hub-simple", name: "Live Hub Simple", description: "One chat, one big Send button.", icon: "message-text-outline", category: "Social", lists: keep, grants: [], shares: ["messages"],
-    ui: { ui: { me: "", room: "g1", draft: "", reply: "", sent: 0 } }, computed: { "/view/msgs": computed()["/view/msgs"] },
-    surfaces: [surface("home", ["h", "ml", "c_f", "c_send"], text("h", "# Family"), list("ml", "/view/msgs", "m_row", { weight: 1 }), row("m_row", ["m_f", "m_t"]), text("m_f", P("from"), { variant: "caption" }), text("m_t", P("text"), { weight: 1 }),
-      field("c_f", "Message", "/ui/draft", "shortText", { action: { event: { name: "send" } } }), btn("c_send", "Send", "send", { variant: "primary", size: "large" }))],
-    actions: { send: actions().send.map((s) => ({ ...s, then: (s.then as J[]).filter((x) => x.name !== "notify") })) },
-  });
   out["live-hub-pro"] = member(base, {
     id: "live-hub-pro", name: "Live Hub Pro", description: "Replies, reactions and voice notes, all rooms, and who is online.", icon: "forum", category: "Social", lists: keep, grants: ["notifications", "microphone", "share"], shares: ["messages", "people"],
     ui: { ui: { ...UI } }, computed: { "/view/msgs": computed()["/view/msgs"], "/view/room": computed()["/view/room"] },
     surfaces: [surface("home", ["h", "rl", "ml", "c_f", "c_send"], text("h", fsx("# ${/view/room/name}")), list("rl", "/rooms", "r_r", { weight: 0 }), row("r_r", ["r_n", "r_u"]), btn("r_n", "Open", "open_room", {}, { id: P("id") }), text("r_u", fsx("${name} · ${unread}")),
       list("ml", "/view/msgs", "m_row", { weight: 1 }), msgRow(), field("c_f", "Message", "/ui/draft", "shortText", { action: { event: { name: "send" } } }), btn("c_send", "Send", "send", { variant: "primary" }), iconBtn("t_mic", "microphone", "voice_toggle", "Voice note"))],
-    actions: { ...Object.fromEntries(["send", "reply_to", "react_up", "react_heart", "play_voice", "share_media", "voice_toggle"].map((k) => [k, actions()[k]])), open_room: [{ op: "add", path: "/ui/room", value: ev("id") }] },
+    actions: { ...Object.fromEntries(["send", "reply_to", "unsend", "edit_msg", "react_up", "react_heart", "play_voice", "share_media", "voice_toggle"].map((k) => [k, actions()[k]])), open_room: [{ op: "add", path: "/ui/room", value: ev("id") }] },
   });
   out["live-hub-ai"] = member(base, {
     id: "live-hub-ai", name: "Live Hub Assistant", description: "Ask what you missed in the chat; it answers from the messages.", icon: "creation", category: "Social", lists: keep, grants: ["ai"], ui: { ui: { q: "", answer: "" } },
     surfaces: [surface("home", ["h", "q", "go", "ans"], text("h", "# What did I miss?"), field("q", "Ask about the chats", "/ui/q", "longText"), btn("go", "Ask", "ask", { variant: "primary" }), text("ans", P("/ui/answer")))],
     actions: { ask: [{ op: "ask", prompt: F("formatString", { value: "Answer briefly from the chat messages in this app: ${/ui/q}" }), into: "/ui/answer" }] },
-  });
-  out["live-hub-glance"] = member(base, {
-    id: "live-hub-glance", name: "Live Hub Glance", description: "Unread and who is online, on the home screen, the watch and the car.", icon: "watch-variant", category: "Social", lists: keep, grants: [],
-    computed: { "/view/unread": computed()["/view/unread"], "/view/online": computed()["/view/online"], "/view/latest": computed()["/view/latest"] },
-    widget: [{ label: "Unread", value: "/view/unread" }, { label: "Online", value: "/view/online" }],
-    surfaces: [surface("home", ["g_h", "g_s", "g_l", "g_r"], text("g_h", "# Unread"), stat("g_s", "Unread", P("/view/unread")), text("g_l", fsx("${/view/latest/from}: ${/view/latest/text}")), btn("g_r", "Read aloud", "read", { variant: "primary", size: "large" }))],
-    actions: { read: [{ op: "native", name: "speak", args: P("/view/latest/text") }] },
   });
   out["live-hub-shared"] = member(base, {
     id: "live-hub-shared", name: "Live Hub Together", description: "Invite friends to a room: messages and who is online are shared live.", icon: "account-group-outline", category: "Social", lists: ["people", "messages", "rooms"], grants: ["contacts"], shares: ["messages", "people"],

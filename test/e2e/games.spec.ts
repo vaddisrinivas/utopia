@@ -271,7 +271,7 @@ step("scores: two people in a shared score list see each other's", async () => {
 const rawOf = (u: string) => decodeURIComponent(u.replace(/^.*\/7f625d121bb7acd24c393c6529d42e08344df55c\//, ""));
 async function pasteEntry(p: Page, text: string) {
   await p.goto(`${url}/discover`, { waitUntil: "networkidle" });
-  await p.getByText("Paste link").first().click();
+  await p.getByRole("button", { name: "Paste link" }).first().click();
   await p.getByLabel("Link to an app").fill(text);
   await p.getByRole("button", { name: "Open", exact: true }).click();
   await p.waitForURL(/\/game\//);

@@ -1,0 +1,16 @@
+{
+ "family": "scene",
+ "label": "3D scene of your items",
+ "vars": {
+  "fileFormat": "markdown",
+  "fileExt": "md"
+ },
+ "parts": [
+  "core",
+  "quick",
+  "stats",
+  "scene3d",
+  "history",
+  "share"
+ ]
+}

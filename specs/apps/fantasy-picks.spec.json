@@ -1,0 +1,703 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "agents",
+  "id": "fantasy-picks",
+  "name": "Pick'em League",
+  "icon": "dice-multiple-outline",
+  "color": "#c0392b",
+  "category": "Fun",
+  "desc": "Weekly friend picks, due dates, results, and standings.",
+  "item": "pick",
+  "items": "picks",
+  "fields": [
+   {
+    "key": "player",
+    "label": "Player",
+    "type": "text"
+   },
+   {
+    "key": "team",
+    "label": "Team",
+    "type": "text"
+   },
+   {
+    "key": "week",
+    "label": "Week",
+    "type": "text"
+   },
+   {
+    "key": "gameDate",
+    "label": "GameDate",
+    "type": "date"
+   },
+   {
+    "key": "status",
+    "label": "Status",
+    "type": "text"
+   },
+   {
+    "key": "points",
+    "label": "Points",
+    "type": "number"
+   }
+  ],
+  "seed": [
+   {
+    "id": "p1",
+    "player": "Dan Kim",
+    "team": "Packers",
+    "week": "14",
+    "gameDate": "2026-12-07",
+    "status": "pending",
+    "points": 0
+   },
+   {
+    "id": "p2",
+    "player": "Eve Torres",
+    "team": "Chiefs",
+    "week": "14",
+    "gameDate": "2026-12-08",
+    "status": "pending",
+    "points": 0
+   },
+   {
+    "id": "p3",
+    "player": "Fay Lee",
+    "team": "Bills",
+    "week": "14",
+    "gameDate": "2026-12-08",
+    "status": "pending",
+    "points": 0
+   },
+   {
+    "id": "p4",
+    "player": "Omar Patel",
+    "team": "Eagles",
+    "week": "13",
+    "gameDate": "2026-12-01",
+    "status": "correct",
+    "points": 1
+   },
+   {
+    "id": "p5",
+    "player": "Dan Kim",
+    "team": "49ers",
+    "week": "13",
+    "gameDate": "2026-12-01",
+    "status": "wrong",
+    "points": 0
+   },
+   {
+    "id": "p6",
+    "player": "Eve Torres",
+    "team": "Cowboys",
+    "week": "13",
+    "gameDate": "2026-12-05",
+    "status": "pending",
+    "points": 0
+   }
+  ],
+  "omit": [
+   "core",
+   "remind",
+   "digest",
+   "bg",
+   "lock",
+   "share",
+   "voiceadd"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/selectedWeek": {
+    "@call": "join",
+    "args": {
+     "list": {
+      "@path": "/ui/weekFilter"
+     },
+     "sep": ""
+    }
+   },
+   "/view/selectedWeekList": {
+    "@call": "sort",
+    "args": {
+     "by": "player",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/picks"
+       },
+       "where": {
+        "week": {
+         "@path": "/view/selectedWeek"
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/overdue": {
+    "@call": "sort",
+    "args": {
+     "by": "gameDate",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/picks"
+       },
+       "where": {
+        "status": "pending"
+       },
+       "below": {
+        "gameDate": {
+         "@call": "today",
+         "args": {}
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/dueSoon": {
+    "@call": "sort",
+    "args": {
+     "by": "gameDate",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/picks"
+       },
+       "where": {
+        "status": "pending"
+       },
+       "above": {
+        "gameDate": {
+         "@call": "today",
+         "args": {}
+        }
+       },
+       "below": {
+        "gameDate": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "days": 3
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/s/weekTotal": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/view/selectedWeekList"
+     }
+    }
+   },
+   "/view/s/weekPending": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/view/selectedWeekList"
+     },
+     "where": {
+      "status": "pending"
+     }
+    }
+   },
+   "/view/s/correct": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/picks"
+     },
+     "where": {
+      "status": "correct"
+     }
+    }
+   },
+   "/view/s/wrong": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/picks"
+     },
+     "where": {
+      "status": "wrong"
+     }
+    }
+   },
+   "/view/s/scored": {
+    "@call": "add",
+    "args": {
+     "a": {
+      "@path": "/view/s/correct"
+     },
+     "b": {
+      "@path": "/view/s/wrong"
+     }
+    }
+   },
+   "/view/s/accuracy": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/view/s/scored"
+       },
+       "b": 0
+      }
+     },
+     "then": 0,
+     "else": {
+      "@call": "round",
+      "args": {
+       "value": {
+        "@call": "percent",
+        "args": {
+         "value": {
+          "@path": "/view/s/correct"
+         },
+         "total": {
+          "@path": "/view/s/scored"
+         }
+        }
+       },
+       "digits": 0
+      }
+     }
+    }
+   },
+   "/view/s/overdue": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/view/overdue"
+     }
+    }
+   },
+   "/view/s/dueSoon": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/view/dueSoon"
+     }
+    }
+   },
+   "/view/nextAction": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@path": "/view/s/overdue"
+       },
+       "b": 0
+      }
+     },
+     "then": "Enter overdue results first.",
+     "else": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@path": "/view/s/dueSoon"
+         },
+         "b": 0
+        }
+       },
+       "then": "Remind friends to lock picks before kickoff.",
+       "else": "No urgent picks. Review standings."
+      }
+     }
+    }
+   },
+   "/view/standings": {
+    "@call": "sort",
+    "args": {
+     "by": "value",
+     "desc": true,
+     "list": {
+      "@call": "groupSum",
+      "args": {
+       "list": {
+        "@path": "/picks"
+       },
+       "by": "player",
+       "field": "points"
+      }
+     }
+    }
+   },
+   "/view/teamChart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/picks"
+     },
+     "field": "team"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "gameDate",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/picks"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   },
+   "/view/s/total": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/picks"
+     }
+    }
+   }
+  },
+  "actions": {
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/draft/weekChoice",
+     "to": [
+      {
+       "@path": "/league/currentWeek"
+      }
+     ]
+    },
+    {
+     "set": "/draft/gameDate",
+     "to": {
+      "@call": "addDays",
+      "args": {
+       "date": {
+        "@call": "today",
+        "args": {}
+       },
+       "days": 2
+      }
+     }
+    },
+    {
+     "set": "/draft/statusChoice",
+     "to": [
+      "pending"
+     ]
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "or",
+      "args": {
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/playerChoice"
+          }
+         }
+        },
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/team"
+          }
+         }
+        },
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/weekChoice"
+          }
+         }
+        },
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/gameDate"
+          }
+         }
+        },
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/statusChoice"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "toast": "Choose a player, team, week, and game date."
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/picks",
+         "top": true,
+         "item": {
+          "player": {
+           "@call": "join",
+           "args": {
+            "list": {
+             "@path": "/draft/playerChoice"
+            },
+            "sep": ""
+           }
+          },
+          "team": {
+           "@path": "/draft/team"
+          },
+          "week": {
+           "@call": "join",
+           "args": {
+            "list": {
+             "@path": "/draft/weekChoice"
+            },
+            "sep": ""
+           }
+          },
+          "gameDate": {
+           "@path": "/draft/gameDate"
+          },
+          "status": "pending",
+          "points": 0
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/picks",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "player": {
+           "@call": "join",
+           "args": {
+            "list": {
+             "@path": "/draft/playerChoice"
+            },
+            "sep": ""
+           }
+          },
+          "team": {
+           "@path": "/draft/team"
+          },
+          "week": {
+           "@call": "join",
+           "args": {
+            "list": {
+             "@path": "/draft/weekChoice"
+            },
+            "sep": ""
+           }
+          },
+          "gameDate": {
+           "@path": "/draft/gameDate"
+          },
+          "status": {
+           "@call": "join",
+           "args": {
+            "list": {
+             "@path": "/draft/statusChoice"
+            },
+            "sep": ""
+           }
+          },
+          "points": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "eq",
+             "args": {
+              "a": {
+               "@call": "join",
+               "args": {
+                "list": {
+                 "@path": "/draft/statusChoice"
+                },
+                "sep": ""
+               }
+              },
+              "b": "correct"
+             }
+            },
+            "then": 1,
+            "else": 0
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Pick saved"
+      }
+     ]
+    }
+   ],
+   "edit": [
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/draft/playerChoice",
+     "to": [
+      {
+       "@path": "/$event/player"
+      }
+     ]
+    },
+    {
+     "set": "/draft/team",
+     "to": {
+      "@path": "/$event/team"
+     }
+    },
+    {
+     "set": "/draft/weekChoice",
+     "to": [
+      {
+       "@path": "/$event/week"
+      }
+     ]
+    },
+    {
+     "set": "/draft/gameDate",
+     "to": {
+      "@path": "/$event/gameDate"
+     }
+    },
+    {
+     "set": "/draft/statusChoice",
+     "to": [
+      {
+       "@path": "/$event/status"
+      }
+     ]
+    },
+    {
+     "go": "edit"
+    }
+   ]
+  },
+  "shortcuts": [],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "share",
+   "add_by_voice"
+  ],
+  "dropPermissions": [
+   "share"
+  ],
+  "data": {
+   "league": {
+    "name": "Sunday Friends Pick'em",
+    "currentWeek": "14",
+    "lockNote": "Picks lock at kickoff. Correct pick = 1 point."
+   },
+   "players": [
+    "Dan Kim",
+    "Eve Torres",
+    "Fay Lee",
+    "Omar Patel",
+    "Mia Chen"
+   ],
+   "draft": {
+    "player": "",
+    "team": "",
+    "week": "",
+    "gameDate": "2026-12-07",
+    "status": "",
+    "points": 0,
+    "playerChoice": [],
+    "weekChoice": [
+     "14"
+    ],
+    "statusChoice": [
+     "pending"
+    ]
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "gameDate"
+    ],
+    "weekFilter": [
+     "14"
+    ]
+   }
+  }
+ }
+}

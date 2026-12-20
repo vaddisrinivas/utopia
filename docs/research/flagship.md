@@ -86,3 +86,7 @@ Counted by how many of the 25 categories name the block as Needs (approximate, f
 Next: Rich text editor, Timeline (time-grid) view, Autocomplete, Geofence reminders, Vision AI (photo to text), Persistent alarms, Change triggers (flows on edit), OCR, Wallet pass, Payment links, Drug database, Wiki links, Canvas/draw.
 
 Per-category files: `docs/research/flagship/<category>.md` (notes, tasks, habits, budget, expense-split, calendar, journal, recipes, nutrition, strength-workouts, running, sleep, meditation, grocery-list, books, focus-timer, language-flashcards, contacts-business-card, travel, medication, plant-care, invoicing, project-boards, period-tracking, car-care).
+
+## Flagship rubric scorer (K05)
+
+`npx tsx scripts/flagship-score.mts` scores each showcase app against its family's rival matrix (`catalog/families/<family>.features.json`); result in `flagship/scores.md`. Score = features not marked gap whose cited parts (`function:`, `component:`, ...) the app JSON uses, over all family features. Previews sort last. Advisory: the owner can veto the picks. Fixed-by-script mapping app to family is `SHOWCASE_FAMILY` in the script.

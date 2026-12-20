@@ -93,7 +93,7 @@
             "action": {"event": {"name": "to", "context": {"v": {"@path": "id"}}}},
             "@accessibility": {"label": {"@path": "label"}, "checked": {"@path": "on"}}
           },
-          {"id": "targetRow", "component": "Row", "align": "center", "children": ["targetGlyph", "targetText"]},
+          {"id": "targetRow", "component": "Row", "align": "stretch", "children": ["targetGlyph", "targetText"]},
           {"id": "targetGlyph", "component": "Glyph", "size": 22, "name": {"@path": "icon"}},
           {"id": "targetText", "component": "Column", "weight": 1, "children": ["targetTitle", "targetSub"]},
           {"id": "targetTitle", "component": "Text", "text": {"@path": "title"}},
@@ -135,7 +135,7 @@
             "action": {"event": {"name": "more"}},
             "@accessibility": {"label": {"@path": "/$sys/t/settings.more"}}
           },
-          {"id": "moreRow", "component": "Row", "align": "center", "children": ["moreGlyph", "moreText"]},
+          {"id": "moreRow", "component": "Row", "align": "stretch", "children": ["moreGlyph", "moreText"]},
           {
             "id": "moreGlyph",
             "component": "Glyph",
@@ -193,7 +193,7 @@
             "action": {"event": {"name": "read", "context": {"name": {"@path": "name"}}}},
             "@accessibility": {"label": {"@path": "label"}}
           },
-          {"id": "backupLine", "component": "Row", "align": "center", "children": ["backupGlyph", "backupText"]},
+          {"id": "backupLine", "component": "Row", "align": "stretch", "children": ["backupGlyph", "backupText"]},
           {"id": "backupGlyph", "component": "Glyph", "size": 22, "name": "restore", "color": "muted"},
           {"id": "backupText", "component": "Column", "weight": 1, "children": ["backupTitle", "backupName"]},
           {"id": "backupTitle", "component": "Text", "text": {"@path": "title"}},

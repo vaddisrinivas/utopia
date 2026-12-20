@@ -13,7 +13,7 @@ for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-cam
 vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
 vi.doMock("expo-status-bar", () => ({ StatusBar: () => null }));
 vi.doMock("expo-router", () => ({
-  router: nav, usePathname: () => "/", useLocalSearchParams: () => ({ id: "habits" }),
+  router: nav, usePathname: () => "/", useLocalSearchParams: () => ({ id: "habits" }), useNavigation: () => ({ isFocused: () => true, addListener: () => () => {} }),
   useFocusEffect: (f: () => void) => useEffect(() => f(), [f]),
   Stack: { Screen: ({ options }: { options: Record<string, unknown> }) => ((head.options = options), <>{(options.headerRight as (() => ReactNode) | undefined)?.()}</>) },
 }));

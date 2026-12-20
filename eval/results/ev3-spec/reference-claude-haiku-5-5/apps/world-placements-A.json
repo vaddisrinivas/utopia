@@ -1,0 +1,2491 @@
+{
+ "name": "Room Objects",
+ "description": "Track objects you have placed in each real room.",
+ "utopia": {
+  "v": 1,
+  "id": "room-objects",
+  "icon": "sofa",
+  "color": "#8d6e63",
+  "category": "Home",
+  "permissions": [
+   "share",
+   "contacts",
+   "notify",
+   "calendar",
+   "biometrics",
+   "ai",
+   "microphone"
+  ],
+  "computed": {
+   "/view/sortBy": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/sort"
+       }
+      }
+     },
+     "then": "placedOn",
+     "else": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@path": "/ui/sort"
+       }
+      }
+     }
+    }
+   },
+   "/view/desc": {
+    "@call": "or",
+    "args": {
+     "values": [
+      {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/view/sortBy"
+        },
+        "b": "placedOn"
+       }
+      },
+      {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/view/sortBy"
+        },
+        "b": "quantity"
+       }
+      }
+     ]
+    }
+   },
+   "/view/list": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/view/sortBy"
+       },
+       "b": "_manual"
+      }
+     },
+     "then": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/view/base"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     },
+     "else": {
+      "@call": "sort",
+      "args": {
+       "by": {
+        "@path": "/view/sortBy"
+       },
+       "desc": {
+        "@path": "/view/desc"
+       },
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/view/base"
+         },
+         "search": {
+          "@path": "/ui/q"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/s/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/objects"
+     }
+    }
+   },
+   "/view/base": {
+    "@path": "/objects"
+   },
+   "/view/s/total": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@path": "/objects"
+       },
+       "field": "quantity"
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/s/avg": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "avg",
+      "args": {
+       "list": {
+        "@path": "/objects"
+       },
+       "field": "quantity"
+      }
+     },
+     "digits": 1
+    }
+   },
+   "/view/trend": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/objects"
+     },
+     "date": "placedOn",
+     "days": 14,
+     "field": "quantity"
+    }
+   },
+   "/view/s/week": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/objects"
+     },
+     "above": {
+      "placedOn": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": -7
+       }
+      }
+     }
+    }
+   },
+   "/view/s/dow": {
+    "@call": "weekday",
+    "args": {
+     "date": {
+      "@call": "today",
+      "args": {}
+     }
+    }
+   },
+   "/view/guests": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/guests"
+     },
+     "where": {
+      "event": {
+       "@path": "/ui/editing"
+      }
+     }
+    }
+   },
+   "/view/day": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/objects"
+     },
+     "where": {
+      "placedOn": {
+       "@path": "/ui/day"
+      }
+     }
+    }
+   },
+   "/view/history": {
+    "@call": "itemHistory",
+    "args": {
+     "list": "objects",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    }
+   },
+   "/view/locked": {
+    "@call": "and",
+    "args": {
+     "values": [
+      {
+       "@path": "/settings/lock"
+      },
+      {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/ui/open"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "/view/ai_names": {
+    "@call": "join",
+    "args": {
+     "list": {
+      "@call": "pluck",
+      "args": {
+       "list": {
+        "@path": "/view/list"
+       },
+       "field": "name"
+      }
+     },
+     "sep": ", "
+    }
+   },
+   "/view/md": {
+    "@call": "concat",
+    "args": {
+     "values": [
+      "# Room Objects\n\n- ",
+      {
+       "@call": "join",
+       "args": {
+        "list": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@path": "/view/list"
+          },
+          "field": "name"
+         }
+        },
+        "sep": "\n- "
+       }
+      }
+     ]
+    }
+   }
+  },
+  "actions": {
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "set": "/draft/placedOn",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "edit": [
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/draft",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/objects"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Name is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/objects",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "room": {
+           "@path": "/draft/room"
+          },
+          "location": {
+           "@path": "/draft/location"
+          },
+          "quantity": {
+           "@path": "/draft/quantity"
+          },
+          "placedOn": {
+           "@path": "/draft/placedOn"
+          },
+          "contact": {
+           "@path": "/draft/contact"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/objects",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "room": {
+           "@path": "/draft/room"
+          },
+          "location": {
+           "@path": "/draft/location"
+          },
+          "quantity": {
+           "@path": "/draft/quantity"
+          },
+          "placedOn": {
+           "@path": "/draft/placedOn"
+          },
+          "contact": {
+           "@path": "/draft/contact"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "call": "after_save"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Object saved"
+      }
+     ]
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/objects",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Object deleted"
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "delete_row": [
+    {
+     "remove": "/objects",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": "Object deleted"
+    }
+   ],
+   "dup": [
+    {
+     "add": "/objects",
+     "top": true,
+     "item": {
+      "name": {
+       "@path": "/$event/name"
+      },
+      "room": {
+       "@path": "/$event/room"
+      },
+      "location": {
+       "@path": "/$event/location"
+      },
+      "quantity": {
+       "@path": "/$event/quantity"
+      },
+      "placedOn": {
+       "@path": "/$event/placedOn"
+      },
+      "contact": {
+       "@path": "/$event/contact"
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "toast": "Object copied"
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "Room Objects\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "quick": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/quick"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Type what to add"
+      }
+     ],
+     "else": [
+      {
+       "add": "/objects",
+       "top": true,
+       "item": {
+        "@call": "parseText",
+        "args": {
+         "text": {
+          "@path": "/ui/quick"
+         },
+         "fields": [
+          "name",
+          "placedOn"
+         ]
+        }
+       }
+      },
+      {
+       "set": "/ui/quick",
+       "to": ""
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "toast": "Object added"
+      }
+     ]
+    }
+   ],
+   "who": [
+    {
+     "native": "pickContact",
+     "into": "/draft/contact"
+    },
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/name"
+          }
+         }
+        },
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/contact"
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "set": "/draft/name",
+       "to": {
+        "@path": "/draft/contact/name"
+       }
+      }
+     ]
+    }
+   ],
+   "call": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/phone"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "No phone number saved. Pick from contacts."
+      }
+     ],
+     "else": [
+      {
+       "native": "call",
+       "args": {
+        "@path": "/$event/phone"
+       }
+      }
+     ]
+    }
+   ],
+   "text": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/phone"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "No phone number saved. Pick from contacts."
+      }
+     ],
+     "else": [
+      {
+       "native": "sms",
+       "args": {
+        "phone": {
+         "@path": "/$event/phone"
+        },
+        "text": ""
+       }
+      }
+     ]
+    }
+   ],
+   "mail": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/email"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "No email saved. Pick from contacts."
+      }
+     ],
+     "else": [
+      {
+       "native": "email",
+       "args": {
+        "to": {
+         "@path": "/$event/email"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "guests_add": [
+    {
+     "each": {
+      "@call": "guestList",
+      "args": {
+       "text": {
+        "@path": "/ui/guestText"
+       },
+       "list": {
+        "@path": "/guests"
+       }
+      }
+     },
+     "do": [
+      {
+       "add": "/guests",
+       "item": {
+        "name": {
+         "@path": "/$event/item/name"
+        },
+        "reply": "No answer yet",
+        "event": {
+         "@path": "/ui/editing"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "set": "/ui/guestText",
+     "to": ""
+    }
+   ],
+   "row_add": [
+    {
+     "add": "/objects",
+     "top": true,
+     "item": {
+      "name": "New object",
+      "room": "",
+      "location": "",
+      "quantity": 0,
+      "placedOn": "",
+      "contact": ""
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "Room Objects: ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "unlock": [
+    {
+     "native": "unlock",
+     "into": "/ui/open"
+    }
+   ],
+   "ai_summary": [
+    {
+     "ask": {
+      "@call": "formatString",
+      "args": {
+       "value": "In three short lines summarize my objects: ${/view/ai_names}"
+      }
+     },
+     "into": "/ui/ai"
+    }
+   ],
+   "ai_next_do": [
+    {
+     "ask": {
+      "@call": "formatString",
+      "args": {
+       "value": "From these objects what should I do next, and why? One short paragraph. ${/view/ai_names}"
+      }
+     },
+     "into": "/ui/ai"
+    }
+   ],
+   "live": [
+    {
+     "native": "invite"
+    }
+   ],
+   "send_file": [
+    {
+     "native": "shareFile",
+     "args": {
+      "name": "room-objects.md",
+      "text": {
+       "@path": "/view/md"
+      },
+      "mime": "text/markdown"
+     }
+    }
+   ],
+   "print": [
+    {
+     "native": "print",
+     "args": {
+      "title": "Room Objects",
+      "text": {
+       "@path": "/view/md"
+      }
+     }
+    }
+   ],
+   "pdf": [
+    {
+     "native": "pdf",
+     "args": {
+      "title": "Room Objects",
+      "text": {
+       "@path": "/view/md"
+      }
+     }
+    }
+   ],
+   "add_by_voice": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/text"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Say what to add"
+      }
+     ],
+     "else": [
+      {
+       "add": "/objects",
+       "top": true,
+       "item": {
+        "name": {
+         "@path": "/$event/text"
+        }
+       }
+      },
+      {
+       "native": "haptic"
+      }
+     ]
+    }
+   ],
+   "speak_add": [
+    {
+     "native": "dictate",
+     "into": "/ui/said"
+    },
+    {
+     "call": "add_by_voice",
+     "args": {
+      "text": {
+       "@path": "/ui/said"
+      }
+     }
+    }
+   ],
+   "after_save": [
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/remind"
+        },
+        {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@call": "daysBetween",
+           "args": {
+            "from": {
+             "@call": "today",
+             "args": {}
+            },
+            "to": {
+             "@path": "/draft/placedOn"
+            }
+           }
+          },
+          "b": 0
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "native": "notify",
+       "args": {
+        "id": {
+         "@call": "formatString",
+         "args": {
+          "value": "room-objects-${/draft/name}"
+         }
+        },
+        "title": {
+         "@call": "formatString",
+         "args": {
+          "value": "Room Objects: ${/draft/name}"
+         }
+        },
+        "body": "Room Objects reminder",
+        "at": {
+         "@path": "/draft/placedOn"
+        }
+       }
+      },
+      {
+       "toast": "Reminder set"
+      }
+     ]
+    }
+   ]
+  },
+  "lists": {
+   "objects": {
+    "name": "text",
+    "room": "text",
+    "location": "text",
+    "quantity": "number",
+    "placedOn": "date"
+   },
+   "guests": {
+    "name": "text",
+    "reply": "text",
+    "event": "id"
+   }
+  },
+  "widget": [
+   {
+    "label": "Objects",
+    "value": "/view/s/count"
+   },
+   {
+    "label": "This week",
+    "value": "/view/s/week"
+   },
+   {
+    "label": "Avg Quantity",
+    "value": "/view/s/avg"
+   }
+  ],
+  "contributes": {
+   "widget": [
+    {
+     "kind": "list",
+     "label": "Objects",
+     "value": "/view/list",
+     "field": "name",
+     "max": 5
+    },
+    {
+     "label": "Objects",
+     "value": "/view/s/count"
+    },
+    {
+     "label": "This week",
+     "value": "/view/s/week"
+    },
+    {
+     "label": "Avg Quantity",
+     "value": "/view/s/avg"
+    }
+   ],
+   "home": {
+    "title": "Room Objects",
+    "lines": [
+     {
+      "label": "Objects",
+      "value": "/view/s/count"
+     },
+     {
+      "label": "This week",
+      "value": "/view/s/week"
+     },
+     {
+      "label": "Avg Quantity",
+      "value": "/view/s/avg"
+     }
+    ]
+   },
+   "shortcuts": [
+    {
+     "label": "New object",
+     "action": "add_by_voice",
+     "phrase": "add a object"
+    }
+   ]
+  },
+  "shares": [
+   "objects"
+  ],
+  "accepts": {
+   "objects": {
+    "text": "name",
+    "date": "placedOn"
+   }
+  },
+  "keys": {
+   "n": {
+    "action": "new",
+    "label": "New object"
+   },
+   "s": {
+    "action": "share",
+    "label": "Share the list"
+   }
+  },
+  "settings": [
+   {
+    "label": "Ask for Face ID or fingerprint",
+    "type": "switch",
+    "path": "/settings/lock",
+    "default": false
+   }
+  ]
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "objects": [
+      {
+       "id": "s1",
+       "name": "Reading lamp",
+       "room": "Living room",
+       "location": "By the armchair",
+       "quantity": 1,
+       "placedOn": "2024-03-02"
+      },
+      {
+       "id": "s2",
+       "name": "Potted fern",
+       "room": "Kitchen",
+       "location": "Windowsill",
+       "quantity": 2,
+       "placedOn": "2024-04-15"
+      },
+      {
+       "id": "s3",
+       "name": "Wall clock",
+       "room": "Bedroom",
+       "location": "Above the desk",
+       "quantity": 1,
+       "placedOn": "2024-05-20"
+      }
+     ],
+     "guests": [],
+     "draft": {
+      "name": "",
+      "room": "",
+      "location": "",
+      "quantity": 0,
+      "placedOn": "",
+      "contact": "",
+      "remind": false
+     },
+     "ui": {
+      "q": "",
+      "editing": "",
+      "f": [
+       ""
+      ],
+      "sort": [
+       "placedOn"
+      ],
+      "quick": "",
+      "guestText": "",
+      "day": "",
+      "added": "",
+      "open": false,
+      "ai": "",
+      "said": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "lock_row",
+       "stats",
+       "quick_row",
+       "tabs"
+      ]
+     },
+     {
+      "id": "tabs",
+      "component": "Tabs",
+      "tabs": [
+       {
+        "title": "Objects",
+        "child": "t_list"
+       },
+       {
+        "title": "Calendar",
+        "child": "t_cal"
+       },
+       {
+        "title": "Table",
+        "child": "t_tbl"
+       },
+       {
+        "title": "Stats",
+        "child": "t_stats"
+       },
+       {
+        "title": "More",
+        "child": "t_more"
+       }
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "title",
+       "share",
+       "add"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Room Objects",
+      "weight": 1
+     },
+     {
+      "id": "share",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "share_i",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      },
+      "@accessibility": {
+       "label": "Share objects"
+      }
+     },
+     {
+      "id": "share_i",
+      "component": "Icon",
+      "name": "share-variant-outline"
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "variant": "primary",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      }
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+ Object"
+     },
+     {
+      "id": "t_list",
+      "component": "Column",
+      "children": [
+       "search",
+       "sorts",
+       "list",
+       "empty"
+      ],
+      "visible": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/view/locked"
+        }
+       }
+      }
+     },
+     {
+      "id": "search",
+      "component": "TextField",
+      "label": "Search",
+      "placeholder": "Find objects…",
+      "value": {
+       "@path": "/ui/q"
+      }
+     },
+     {
+      "id": "filters",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/ui/f"
+      }
+     },
+     {
+      "id": "sorts",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "label": "Sort by",
+      "value": {
+       "@path": "/ui/sort"
+      },
+      "options": [
+       {
+        "label": "Name",
+        "value": "name"
+       },
+       {
+        "label": "Quantity",
+        "value": "quantity"
+       },
+       {
+        "label": "Placed on",
+        "value": "placedOn"
+       }
+      ]
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "title": "name",
+       "sub": "room",
+       "meta": [
+        "room",
+        "location",
+        "quantity",
+        "placedOn"
+       ]
+      },
+      "primary": {
+       "label": "Edit",
+       "a11y": "Edit object",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Duplicate",
+        "action": {
+         "event": {
+          "name": "dup",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "name": {
+            "@path": "name"
+           },
+           "room": {
+            "@path": "room"
+           },
+           "location": {
+            "@path": "location"
+           },
+           "quantity": {
+            "@path": "quantity"
+           },
+           "placedOn": {
+            "@path": "placedOn"
+           },
+           "contact": {
+            "@path": "contact"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Delete",
+        "danger": true,
+        "a11y": "Delete object",
+        "action": {
+         "event": {
+          "name": "delete_row",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/objects"
+          }
+         }
+        },
+        "then": "Nothing here yet. Tap + Object to add one.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/list"
+            }
+           }
+          },
+          "then": "No matches.",
+          "else": ""
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "tip",
+      "component": "Text",
+      "variant": "caption"
+     },
+     {
+      "id": "quick_row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "quick_f",
+       "quick_go"
+      ]
+     },
+     {
+      "id": "quick_f",
+      "component": "TextField",
+      "label": "Quick add",
+      "placeholder": "e.g. Reading lamp tomorrow",
+      "value": {
+       "@path": "/ui/quick"
+      },
+      "weight": 1
+     },
+     {
+      "id": "quick_go",
+      "component": "Button",
+      "child": "quick_go_t",
+      "action": {
+       "event": {
+        "name": "quick"
+       }
+      }
+     },
+     {
+      "id": "quick_go_t",
+      "component": "Text",
+      "text": "Add"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_count",
+       "st_week",
+       "st_avg"
+      ]
+     },
+     {
+      "id": "st_count",
+      "component": "Stat",
+      "label": "Objects",
+      "value": {
+       "@path": "/view/s/count"
+      }
+     },
+     {
+      "id": "st_week",
+      "component": "Stat",
+      "label": "This week",
+      "value": {
+       "@path": "/view/s/week"
+      }
+     },
+     {
+      "id": "st_avg",
+      "component": "Stat",
+      "label": "Avg Quantity",
+      "value": {
+       "@path": "/view/s/avg"
+      }
+     },
+     {
+      "id": "t_stats",
+      "component": "Column",
+      "children": [
+       "trend",
+       "heat",
+       "stats_note"
+      ]
+     },
+     {
+      "id": "trend",
+      "component": "Plot",
+      "variant": "columns",
+      "title": "Last 2 weeks",
+      "data": {
+       "@path": "/view/trend"
+      }
+     },
+     {
+      "id": "heat",
+      "component": "Heatmap",
+      "title": "Objects by day",
+      "data": {
+       "@path": "/objects"
+      },
+      "dateKey": "placedOn",
+      "weeks": 12
+     },
+     {
+      "id": "stats_note",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/s/count} objects"
+       }
+      }
+     },
+     {
+      "id": "t_tbl",
+      "component": "Column",
+      "children": [
+       "tbl"
+      ]
+     },
+     {
+      "id": "tbl",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "title": "name",
+       "edit": true,
+       "meta": [
+        {
+         "field": "room",
+         "label": "Room",
+         "editable": true
+        },
+        {
+         "field": "location",
+         "label": "Location",
+         "editable": true
+        },
+        {
+         "field": "quantity",
+         "label": "Quantity",
+         "editable": "number",
+         "total": "sum"
+        },
+        {
+         "field": "placedOn",
+         "label": "Placed on"
+        }
+       ]
+      },
+      "primary": {
+       "label": "Edit",
+       "a11y": "Edit object",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "grid": {
+       "list": "/objects",
+       "add": {
+        "label": "Add object",
+        "action": {
+         "event": {
+          "name": "row_add"
+         }
+        }
+       },
+       "remove": {
+        "label": "Remove",
+        "action": {
+         "event": {
+          "name": "delete_row",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "t_cal",
+      "component": "Column",
+      "children": [
+       "cal",
+       "day_hint",
+       "day"
+      ]
+     },
+     {
+      "id": "cal",
+      "component": "Calendar",
+      "data": {
+       "@path": "/objects"
+      },
+      "dateKey": "placedOn",
+      "value": {
+       "@path": "/ui/day"
+      }
+     },
+     {
+      "id": "day_hint",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/day"
+          }
+         }
+        },
+        "then": "Pick a day to see its objects.",
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "${/ui/day}"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "day",
+      "component": "List",
+      "children": {
+       "path": "/view/day"
+      },
+      "item": {
+       "title": "name",
+       "sub": "room",
+       "meta": [
+        "room",
+        "location",
+        "quantity",
+        "placedOn"
+       ]
+      },
+      "primary": {
+       "label": "Edit",
+       "a11y": "Edit object",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "lock_row",
+      "component": "Row",
+      "visible": {
+       "@path": "/view/locked"
+      },
+      "children": [
+       "lock_btn"
+      ]
+     },
+     {
+      "id": "lock_btn",
+      "component": "Button",
+      "child": "lock_btn_t",
+      "action": {
+       "event": {
+        "name": "unlock"
+       }
+      }
+     },
+     {
+      "id": "lock_btn_t",
+      "component": "Text",
+      "text": "Unlock"
+     },
+     {
+      "id": "ai_row",
+      "component": "Row",
+      "children": [
+       "ai_sum",
+       "ai_next"
+      ]
+     },
+     {
+      "id": "ai_sum",
+      "component": "Button",
+      "child": "ai_sum_t",
+      "action": {
+       "event": {
+        "name": "ai_summary"
+       }
+      }
+     },
+     {
+      "id": "ai_sum_t",
+      "component": "Text",
+      "text": "Summarize"
+     },
+     {
+      "id": "ai_next",
+      "component": "Button",
+      "child": "ai_next_t",
+      "action": {
+       "event": {
+        "name": "ai_next_do"
+       }
+      }
+     },
+     {
+      "id": "ai_next_t",
+      "component": "Text",
+      "text": "What next?"
+     },
+     {
+      "id": "ai_out",
+      "component": "Text",
+      "text": {
+       "@path": "/ui/ai"
+      }
+     },
+     {
+      "id": "share_row",
+      "component": "Row",
+      "children": [
+       "sh_live",
+       "sh_file",
+       "sh_print",
+       "sh_pdf"
+      ]
+     },
+     {
+      "id": "sh_live",
+      "component": "Button",
+      "child": "sh_live_t",
+      "action": {
+       "event": {
+        "name": "live"
+       }
+      }
+     },
+     {
+      "id": "sh_live_t",
+      "component": "Text",
+      "text": "Share live"
+     },
+     {
+      "id": "sh_file",
+      "component": "Button",
+      "child": "sh_file_t",
+      "action": {
+       "event": {
+        "name": "send_file"
+       }
+      }
+     },
+     {
+      "id": "sh_file_t",
+      "component": "Text",
+      "text": "Send file"
+     },
+     {
+      "id": "sh_print",
+      "component": "Button",
+      "child": "sh_print_t",
+      "action": {
+       "event": {
+        "name": "print"
+       }
+      }
+     },
+     {
+      "id": "sh_print_t",
+      "component": "Text",
+      "text": "Print"
+     },
+     {
+      "id": "sh_pdf",
+      "component": "Button",
+      "child": "sh_pdf_t",
+      "action": {
+       "event": {
+        "name": "pdf"
+       }
+      }
+     },
+     {
+      "id": "sh_pdf_t",
+      "component": "Text",
+      "text": "PDF"
+     },
+     {
+      "id": "voice_add",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "voice_add_t",
+      "action": {
+       "event": {
+        "name": "speak_add"
+       }
+      }
+     },
+     {
+      "id": "voice_add_t",
+      "component": "Text",
+      "text": "Add by voice"
+     },
+     {
+      "id": "t_more",
+      "component": "Column",
+      "children": [
+       "ai_row",
+       "ai_out",
+       "share_row",
+       "voice_add"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_name",
+       "in_room",
+       "in_location",
+       "in_quantity",
+       "in_placedOn",
+       "f_contact",
+       "f_who",
+       "f_remind",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## New object"
+     },
+     {
+      "id": "in_name",
+      "component": "TextField",
+      "label": "Name",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/name"
+      },
+      "placeholder": "e.g. Reading lamp",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/name"
+          }
+         }
+        },
+        "message": "Name is required"
+       }
+      ]
+     },
+     {
+      "id": "in_room",
+      "component": "TextField",
+      "label": "Room",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/room"
+      },
+      "placeholder": "e.g. Living room"
+     },
+     {
+      "id": "in_location",
+      "component": "TextField",
+      "label": "Location",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/location"
+      },
+      "placeholder": "e.g. By the armchair"
+     },
+     {
+      "id": "in_quantity",
+      "component": "TextField",
+      "label": "Quantity",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/quantity"
+      }
+     },
+     {
+      "id": "in_placedOn",
+      "component": "DateTimeInput",
+      "label": "Placed on",
+      "enableDate": true,
+      "quick": false,
+      "value": {
+       "@path": "/draft/placedOn"
+      }
+     },
+     {
+      "id": "f_contact",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/contact"
+          }
+         }
+        },
+        "then": "",
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "${/draft/contact/phone} ${/draft/contact/email}"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "f_who",
+      "component": "Button",
+      "child": "f_who_t",
+      "action": {
+       "event": {
+        "name": "who"
+       }
+      }
+     },
+     {
+      "id": "f_who_t",
+      "component": "Text",
+      "text": "Pick from contacts"
+     },
+     {
+      "id": "f_reach",
+      "component": "Row",
+      "children": [
+       "f_call",
+       "f_text",
+       "f_mail"
+      ]
+     },
+     {
+      "id": "f_call",
+      "component": "Button",
+      "child": "f_call_t",
+      "action": {
+       "event": {
+        "name": "call",
+        "context": {
+         "phone": {
+          "@path": "/draft/contact/phone"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "f_call_t",
+      "component": "Text",
+      "text": "Call"
+     },
+     {
+      "id": "f_text",
+      "component": "Button",
+      "child": "f_text_t",
+      "action": {
+       "event": {
+        "name": "text",
+        "context": {
+         "phone": {
+          "@path": "/draft/contact/phone"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "f_text_t",
+      "component": "Text",
+      "text": "Text"
+     },
+     {
+      "id": "f_mail",
+      "component": "Button",
+      "child": "f_mail_t",
+      "action": {
+       "event": {
+        "name": "mail",
+        "context": {
+         "email": {
+          "@path": "/draft/contact/email"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "f_mail_t",
+      "component": "Text",
+      "text": "Email"
+     },
+     {
+      "id": "f_guests_h",
+      "component": "Text",
+      "text": "### Guests"
+     },
+     {
+      "id": "f_guests",
+      "component": "List",
+      "children": {
+       "componentId": "g_row",
+       "path": "/view/guests"
+      }
+     },
+     {
+      "id": "g_row",
+      "component": "Text",
+      "text": "${name} · ${reply}"
+     },
+     {
+      "id": "f_guest_in",
+      "component": "TextField",
+      "variant": "longText",
+      "label": "Add guests, one per line",
+      "value": {
+       "@path": "/ui/guestText"
+      }
+     },
+     {
+      "id": "f_guest_add",
+      "component": "Button",
+      "child": "f_guest_add_t",
+      "action": {
+       "event": {
+        "name": "guests_add"
+       }
+      }
+     },
+     {
+      "id": "f_guest_add_t",
+      "component": "Text",
+      "text": "Add the guests"
+     },
+     {
+      "id": "f_remind",
+      "component": "CheckBox",
+      "label": "Remind me on the Placed on",
+      "value": {
+       "@path": "/draft/remind"
+      }
+     },
+     {
+      "id": "f_cal",
+      "component": "Button",
+      "child": "f_cal_t",
+      "action": {
+       "event": {
+        "name": "calendar",
+        "context": {
+         "title": {
+          "@path": "/draft/name"
+         },
+         "at": {
+          "@path": "/draft/placedOn"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "f_cal_t",
+      "component": "Text",
+      "text": "Add to calendar"
+     },
+     {
+      "id": "f_hist_h",
+      "component": "Text",
+      "text": "### History"
+     },
+     {
+      "id": "f_hist",
+      "component": "List",
+      "children": {
+       "componentId": "h_row",
+       "path": "/view/history"
+      }
+     },
+     {
+      "id": "h_row",
+      "component": "Text",
+      "variant": "caption",
+      "text": "${why}"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "variant": "primary",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "variant": "borderless",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "text": "Cancel",
+      "component": "Text"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_name",
+       "in_room",
+       "in_location",
+       "in_quantity",
+       "in_placedOn",
+       "f_contact",
+       "f_who",
+       "f_remind",
+       "f_reach",
+       "f_guests_h",
+       "f_guests",
+       "f_guest_in",
+       "f_guest_add",
+       "f_cal",
+       "f_hist_h",
+       "f_hist",
+       "save",
+       "del",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Edit object"
+     },
+     {
+      "id": "in_name",
+      "component": "TextField",
+      "label": "Name",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/name"
+      },
+      "placeholder": "e.g. Reading lamp",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/name"
+          }
+         }
+        },
+        "message": "Name is required"
+       }
+      ]
+     },
+     {
+      "id": "in_room",
+      "component": "TextField",
+      "label": "Room",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/room"
+      },
+      "placeholder": "e.g. Living room"
+     },
+     {
+      "id": "in_location",
+      "component": "TextField",
+      "label": "Location",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/location"
+      },
+      "placeholder": "e.g. By the armchair"
+     },
+     {
+      "id": "in_quantity",
+      "component": "TextField",
+      "label": "Quantity",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/quantity"
+      }
+     },
+     {
+      "id": "in_placedOn",
+      "component": "DateTimeInput",
+      "label": "Placed on",
+      "enableDate": true,
+      "quick": false,
+      "value": {
+       "@path": "/draft/placedOn"
+      }
+     },
+     {
+      "id": "f_contact",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/contact"
+          }
+         }
+        },
+        "then": "",
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "${/draft/contact/phone} ${/draft/contact/email}"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "f_who",
+      "component": "Button",
+      "child": "f_who_t",
+      "action": {
+       "event": {
+        "name": "who"
+       }
+      }
+     },
+     {
+      "id": "f_who_t",
+      "component": "Text",
+      "text": "Pick from contacts"
+     },
+     {
+      "id": "f_reach",
+      "component": "Row",
+      "children": [
+       "f_call",
+       "f_text",
+       "f_mail"
+      ]
+     },
+     {
+      "id": "f_call",
+      "component": "Button",
+      "child": "f_call_t",
+      "action": {
+       "event": {
+        "name": "call",
+        "context": {
+         "phone": {
+          "@path": "/draft/contact/phone"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "f_call_t",
+      "component": "Text",
+      "text": "Call"
+     },
+     {
+      "id": "f_text",
+      "component": "Button",
+      "child": "f_text_t",
+      "action": {
+       "event": {
+        "name": "text",
+        "context": {
+         "phone": {
+          "@path": "/draft/contact/phone"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "f_text_t",
+      "component": "Text",
+      "text": "Text"
+     },
+     {
+      "id": "f_mail",
+      "component": "Button",
+      "child": "f_mail_t",
+      "action": {
+       "event": {
+        "name": "mail",
+        "context": {
+         "email": {
+          "@path": "/draft/contact/email"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "f_mail_t",
+      "component": "Text",
+      "text": "Email"
+     },
+     {
+      "id": "f_guests_h",
+      "component": "Text",
+      "text": "### Guests"
+     },
+     {
+      "id": "f_guests",
+      "component": "List",
+      "children": {
+       "componentId": "g_row",
+       "path": "/view/guests"
+      }
+     },
+     {
+      "id": "g_row",
+      "component": "Text",
+      "text": "${name} · ${reply}"
+     },
+     {
+      "id": "f_guest_in",
+      "component": "TextField",
+      "variant": "longText",
+      "label": "Add guests, one per line",
+      "value": {
+       "@path": "/ui/guestText"
+      }
+     },
+     {
+      "id": "f_guest_add",
+      "component": "Button",
+      "child": "f_guest_add_t",
+      "action": {
+       "event": {
+        "name": "guests_add"
+       }
+      }
+     },
+     {
+      "id": "f_guest_add_t",
+      "component": "Text",
+      "text": "Add the guests"
+     },
+     {
+      "id": "f_remind",
+      "component": "CheckBox",
+      "label": "Remind me on the Placed on",
+      "value": {
+       "@path": "/draft/remind"
+      }
+     },
+     {
+      "id": "f_cal",
+      "component": "Button",
+      "child": "f_cal_t",
+      "action": {
+       "event": {
+        "name": "calendar",
+        "context": {
+         "title": {
+          "@path": "/draft/name"
+         },
+         "at": {
+          "@path": "/draft/placedOn"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "f_cal_t",
+      "component": "Text",
+      "text": "Add to calendar"
+     },
+     {
+      "id": "f_hist_h",
+      "component": "Text",
+      "text": "### History"
+     },
+     {
+      "id": "f_hist",
+      "component": "List",
+      "children": {
+       "componentId": "h_row",
+       "path": "/view/history"
+      }
+     },
+     {
+      "id": "h_row",
+      "component": "Text",
+      "variant": "caption",
+      "text": "${why}"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "variant": "primary",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "remove"
+       }
+      }
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": "Delete object"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "variant": "borderless",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "text": "Cancel",
+      "component": "Text"
+     }
+    ]
+   }
+  }
+ ]
+}

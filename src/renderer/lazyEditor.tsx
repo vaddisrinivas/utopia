@@ -1,4 +1,4 @@
-// The block editor on first use (P1): Tiptap, ProseMirror and 10tap-editor are ~1.5 MB and only a document opens them, so the start-up bundle does not carry them.
+// The block editor on first use (P1): BlockNote and ProseMirror are ~4 MB and only a document opens them, so the start-up bundle does not carry them.
 import { Suspense, lazy, type ComponentProps, type ComponentType } from "react";
 import type { BlockEditor as Editor, RichEditor as Rich } from "./richEditor";
 import type { ComponentRenderer } from "./Surface";

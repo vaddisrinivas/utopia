@@ -1,11 +1,11 @@
-import { banner } from "./kit";
+import { banner, lazyApp } from "./kit";
 import { nm, w } from "../strings/localize";
 import { router } from "expo-router";
 import { counts, library } from "../../../packages/device/device";
 import { rev } from "../../../packages/sync/sign";
-import app from "../../../apps/system/history.utopia.json";
 import { ops, provide, system } from "../capabilities";
 import { locale } from "../strings";
+const app = lazyApp("history");
 
 /** `/history?id=…`: the last 5 versions of an app and its data, kept before something replaced them. A restore keeps what it replaces, so it can be undone here too. */
 provide("history", "The route's app: its name and the versions kept before something replaced them", (p = {}) => {

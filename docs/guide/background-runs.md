@@ -40,10 +40,16 @@ A run without a screen has the same gates as the app: your consent, your switche
 
 ## The always-on option
 
-For exact, steady runs, leave a [runner](runner.md) on a computer that stays on. It checks every 15 minutes by default and can send a push to your phone. The runner is not fully wired up yet: see that page.
+For exact, steady runs, leave a [runner](runner.md) on a computer that stays on. It checks every 15 minutes by default and can send a push to your phone. Its data file lists each pass, so you can see it ran: see that page.
 
 ## Where it works
 
 | Web | Mac app | iPhone / iPad | Android |
 | --- | --- | --- | --- |
 | Only while open | Only while open | Yes, system-timed | Yes, about every 15 min |
+
+Webhook-fired rules also add a ledger record (`source: "webhook"`, `flow`, `ok`, `error`) next to the per-pass ones.
+
+## Your own agents
+
+Agents Studio (`apps/agents-studio.utopia.json`, made from `catalog/families/agents.spec.json` with `npm run gen:family`) keeps a list of agents you define: name, goal, what each may do (for example `notes.*`), how often it runs and a daily call budget. Switching one off pauses it. Steps an agent wants to take wait in the Inbox for your approval. Its family files are `catalog/families/agents.features.json` and `agents.template.json`.

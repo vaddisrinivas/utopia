@@ -25,7 +25,7 @@ From `apps/tip-and-split.utopia.json`, the skeleton (one screen, two of its comp
 {
   "spec": "2",
   "name": "Tip & Split",
-  "description": "Bill, tip and people in, fair share out. Instantly.",
+  "description": "Bill, tip and people in, fair share out. Split by item, see who pays whom, and keep it live on everyone's phone.",
   "messages": [
     {
       "version": "1.0",
@@ -35,7 +35,32 @@ From `apps/tip-and-split.utopia.json`, the skeleton (one screen, two of its comp
         "dataModel": {
           "bill": 84,
           "tip": 18,
-          "people": 3
+          "people": 3,
+          "payer": "Ana",
+          "draft": {
+            "name": "",
+            "amount": 0
+          },
+          "diners": [
+            {
+              "id": "d1",
+              "name": "Ana",
+              "amount": 42,
+              "settled": true
+            },
+            {
+              "id": "d2",
+              "name": "Ben",
+              "amount": 26,
+              "settled": false
+            },
+            {
+              "id": "d3",
+              "name": "Chloe",
+              "amount": 16,
+              "settled": false
+            }
+          ]
         },
         "components": [
           {
@@ -48,7 +73,8 @@ From `apps/tip-and-split.utopia.json`, the skeleton (one screen, two of its comp
               "presets",
               "people",
               "res",
-              "share"
+              "share",
+              "bill_go"
             ]
           },
           {
@@ -105,6 +131,7 @@ Spec 2 keeps the keys below in their parts: `lists`, `settings`, `computed`, `mo
 | `types` | object | List → shared data type it speaks. See [Shared data types](types.md). |
 | `needs` | any | What the app cannot run without: an old-style format level (a whole number; this build: 1) or a list of feature names such as `component:Gauge` or `native:nfc`. A Utopia that lacks one refuses the app with one message naming it. List the names with `npx tsx scripts/format.mts --capabilities`. |
 | `wants` | array | Feature names the app would like but works without. A missing component draws a small "needs a newer Utopia" note in its place; a missing native fails with its message; the rest of the app runs. |
+| `replaces` | array | Ids of older apps this one replaces. On install their data, history, grants, flows and lock move here, the old file stays in History, and links to the old id open this app. Never adds a permission. |
 | `strings` | object | The app's own words by language: `{ "en": { "hi": "Hello {name}" }, "de": { "hi": "Hallo {name}" } }`. Show one with `${t(key: 'hi', name: 'Ann')}` (or the `t` function). The device's language is used, English where it has no word, the key itself where English has none. Every key in another language must exist in `en`. |
 | `accepts` | object | List → which field takes each thing shared in or sent by a workflow (text, url, file, date). |
 | `dataVersion` | integer | Whole number that goes up when saved data must be reshaped. |
@@ -113,8 +140,9 @@ Spec 2 keeps the keys below in their parts: `lists`, `settings`, `computed`, `mo
 | `functions` | object | The app's own functions: name → `{params, body}`, called like a built-in with `{"@call": name, "args": {…}}`; the body reads its arguments at `/$arg/<param>`. |
 | `settings` | array | The app's own options, drawn on its settings page in the shell's style: a list of `{label, type, path, default}` with `type` one of switch, choice (`options`), number (`min`, `max`, `step`, `unit`), text or time (HH:MM). Each writes its value at the data `path`, so it syncs and backs up with the app's data; `run` names an action that runs without the screen after a change (to set a reminder again). Replaces a settings screen the app drew itself. |
 | `about` | object | What the app is for, so edits stay on purpose: `purpose`, `doneWhen`, `nonGoals`, `assumptions`, `reasons` (why each part exists) and `protected` (names an edit may not remove: "list.field", "action:x", "screen:id", "computed:/path"). |
+| `assistant` | object | The app's own AI notes: `prompt` and up to 8 `skills` (name, description, body), added after the assistant's rules while the app is in use. Off until the person allows them at install; they cannot change the format, permissions or the steps that wait for a tap. |
 | `session` | object | Resumable sessions (turn-taking games, stories, quests): `phases` of `{id, turns}` (`each` player in turn, `all` players once in any order, `one` move by anyone), `rounds`, `players: {min, max}`. The app keeps `sessions` and `moves` lists; moves are only added, and `sessionState` folds them into the state. See Sessions. |
-| `targets` | object | Where the app works best: `devices` (phone, tablet, desktop, web, headset), `input` (touch, keyboard, gamepad, tilt), `orientation` (any, portrait, landscape) and `bestOn`. Left out, it is worked out from the building blocks the app uses; what is set here wins. Discover shows "Best on phone" or "Works everywhere"; install and open say what won't work on this device. It never blocks install. |
+| `targets` | object | Where the app works best: `devices` (phone, tablet, desktop, web, headset, watch, tv, car), `input` (touch, keyboard, gamepad, tilt), `orientation` (any, portrait, landscape) and `bestOn`. Left out, it is worked out from the building blocks the app uses; what is set here wins. Discover shows "Best on phone" or "Works everywhere"; install and open say what won't work on this device. `notOn` names devices it does not work on, with the reason (the family build writes it). Discover says "Not available on watch and car". It never blocks install. |
 | `keys` | object | Keys for the app's own actions (web and Mac): a combination (`mod+n`, `/`, `shift+ArrowDown`, `Enter`; `mod` is Command on a Mac and Control elsewhere) → an action name, or `{action, label}`. Listed in the ⋯ menu as "Keyboard shortcuts" and when `?` is pressed. A plain key never fires while a field is being typed in; the shell's keys (`mod+k`, `mod+,`, `mod+1` to `mod+9`, `Escape`) and the browser's are refused by `utopia-check`. |
 
 Required: `id`. Unknown keys are flagged by the checker but never block install, so an older Utopia still opens a newer file.

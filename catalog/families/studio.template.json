@@ -1,0 +1,33 @@
+{
+ "family": "studio",
+ "label": "studio",
+ "parts": [
+  "core",
+  "quick",
+  "stats",
+  "voice",
+  "timer",
+  "files",
+  "folders",
+  "attach",
+  "awake",
+  "history",
+  "lock",
+  "ai",
+  "share",
+  "glance",
+  "voiceadd",
+  "remind",
+  "digest",
+  "dictate",
+  "keys",
+  "bg"
+ ],
+ "optIn": [
+  "voice",
+  "files",
+  "awake",
+  "attach",
+  "timer"
+ ]
+}

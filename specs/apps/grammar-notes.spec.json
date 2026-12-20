@@ -1,0 +1,346 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "agents",
+  "id": "grammar-notes",
+  "name": "Grammar Notes",
+  "icon": "format-letter-case",
+  "color": "#3a86ff",
+  "category": "Study",
+  "desc": "Grammar rules with example sentences.",
+  "item": "rule",
+  "items": "rules",
+  "fields": [
+   {
+    "key": "rule",
+    "label": "Rule",
+    "type": "text"
+   },
+   {
+    "key": "example",
+    "label": "Example",
+    "type": "text"
+   },
+   {
+    "key": "lang",
+    "label": "Lang",
+    "type": "text"
+   },
+   {
+    "key": "clear",
+    "label": "Clear",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "rule": "Subjunctive after 'quiero que'",
+    "example": "Quiero que vengas",
+    "lang": "Spanish",
+    "clear": false
+   },
+   {
+    "id": "s2",
+    "rule": "Passé composé with être",
+    "example": "Elle est partie",
+    "lang": "French",
+    "clear": true
+   },
+   {
+    "id": "s3",
+    "rule": "Dative prepositions",
+    "example": "mit dem Auto",
+    "lang": "German",
+    "clear": false
+   }
+  ],
+  "omit": [
+   "remind",
+   "digest",
+   "bg",
+   "lock"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/rules"
+     },
+     "field": "lang"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "rule",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/rules"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "lang": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/example",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/example"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/example"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/rule"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Rule is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/rules",
+         "top": true,
+         "item": {
+          "rule": {
+           "@path": "/draft/rule"
+          },
+          "example": {
+           "@path": "/draft/example"
+          },
+          "lang": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/lang"
+            }
+           }
+          },
+          "clear": {
+           "@path": "/draft/clear"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/rules",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "rule": {
+           "@path": "/draft/rule"
+          },
+          "example": {
+           "@path": "/draft/example"
+          },
+          "lang": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/lang"
+            }
+           }
+          },
+          "clear": {
+           "@path": "/draft/clear"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Rule saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🔤 Grammar Notes\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "rule"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate example"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate example"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "5fa44fdd63183b19"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf",
+   "add_by_voice",
+   "speak_add"
+  ],
+  "data": {
+   "draft": {
+    "rule": "",
+    "example": "",
+    "lang": [
+     "Spanish"
+    ],
+    "clear": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "rule"
+    ],
+    "said": "",
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

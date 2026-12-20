@@ -23,7 +23,7 @@ Top level: `name`, `description`, `messages` (A2UI: one `createSurface` per scre
 
 `utopia` block (unknown keys are flagged; `v` and `id` required): `v: 1`, `id` (lowercase letters, digits, `-`), `icon`, `color` (#rrggbb), `category` (Home, Food, Money, Health, Fitness, Work, Study, Travel, Family, Hobbies, Social, Fun, Games, 3D & AR, Tools), `permissions`, `targets` (optional `{devices, input, orientation, bestOn}` from phone/tablet/desktop/web/headset, touch/keyboard/gamepad/tilt, any/portrait/landscape; leave it out and Utopia works it out from the blocks the app uses, set it only to say more, like a tilt game that is best on phone), `hosts` (https hostnames for `fetch`, Embed, Lottie, Media), `connectors`, `actions`, `computed`, `functions`, `lists` (field types: text, longtext, number, choice, bool, date, image, url), `shares` (top-level lists others may read), `reads` / `uses` (others' shared lists, read-only at `/$apps/<app>/<list>`), `writes` (others' actions), `subscribes`, `schedule`, `widget`, `contributes`, `strings`, `dataVersion` + `migrations` (data-only ops), `needs` / `wants`, `blocks`, `types`, `accepts`.
 
-Limits: file 512 KB, starting data 200 KB, 200 actions, ops nested 8 deep, scripts 2 s and 64 KB, 50 functions.
+Limits: file 512 KB, 200 actions, ops nested 8 deep, scripts 2 s and 64 KB, 50 functions.
 
 ## Screens and components
 
@@ -70,6 +70,8 @@ Declare it in `utopia.model` (full guide: `docs/guide/data-model.md`); the runti
 - Missing values: unset, `{"missing":"unknown"}` and `{"missing":"n/a"}` are not answers; 0, false and "" are. `sum/avg/min/max` skip what was not answered; `answered`, `isSet`, `missing` tell them apart.
 - `model.<list>.kind`: `ordered` (default), `set` (adding an identical row does nothing) or `bag`. Don't `move` a set or bag.
 - Input checks for `@checks`: `phoneCheck`, `moneyCheck`, `dateRangeCheck`, `urlCheck`, `idCheck(value, kind)` (luhn, ean13, isbn10, isbn13, iban, uuid), instead of a regex.
+- Phrase to structure: "belongs to X" / "each X has many Y" = `relations.<field>` to X (field type `id`); "can't be deleted until/while" = `onDelete: block`; "only one at a time" / "one open at once" = `unique` or a `states` field; "submitted, then approved, then done" = `states.moves`; "approved by" = a move that needs a field. A rule written only in a Text is not a rule.
+- A game is one `Game` component (see Games); its rules go in the `game` prop, use `shuffle`, `pick`, `random` for boards and a best score in `/best`, never plain Buttons as the whole game. A memory, pairs, sequence or Simon game is `game: {"preset": "pairs"|"echo", "symbols": [...]}` (the Games section has both); tic-tac-toe, noughts-and-crosses and connect-N boards are `game: {"preset": "board", "rows": 3, "cols": 3, "win": 3, "players": "bot"|"two"}`: no lists, no script op, no hand-written board rules.
 - Example: `apps/client-jobs.utopia.json`.
 
 ## Tools and your own keys

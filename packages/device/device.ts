@@ -1,4 +1,5 @@
 import { Platform } from "react-native";
+import { makeRequests, Request } from "../sync/requests";
 import { type Lock, dropParked, forgetLock, isLocked, isSealed, newLock, parkLock, sealWith, snapLocks, takeLocks, toStore, unlock, unparkLock, unseal, view } from "./applock";
 import type { JsonObject } from "../../src/a2ui";
 import { asksAny, asksMore, breaksFor, catalogFile, extraAsks, parsePackage, type UtopiaMeta, type UtopiaPackage } from "../runtime/package";
@@ -23,7 +24,7 @@ import { appAllowed, limit } from "../runtime/build";
 import { routeList, type Route } from "../sync/routes";
 import { climbRace as climb } from "../sync/net/race";
 import { bytesToHex, randomBytes } from "@noble/hashes/utils.js";
-import { isNostr, nostrIo } from "../sync/nostr";
+import { isNostr, nostrIo } from "../sync/nostrRoute";
 import { googleIo } from "../sync/google";
 import { blobKey, blobName, putBlobs } from "../sync/blobs";
 import { BACKUP_KEY, confirmSynced } from "../spec/src/migrate";
@@ -38,6 +39,8 @@ import { unb64 } from "../blocks/base64";
 import { openHash } from "./link";
 import { link } from "../../src/brand";
 import { z } from "zod";
+import "./mediaNative";
+import { tally } from "./tally";
 import { sourceAllowed } from "../runtime/policy";
 import { inLog } from "../sync/transparency";
 import { parseText } from "../blocks/yaml";
@@ -52,8 +55,11 @@ const ls = () => globalThis.localStorage;
 /** Settings that sync with the library: the language and its digit style (strings/index.ts LANG_KEY, DIGITS_KEY: literals here, this data layer doesn't import the shell). */
 const PREFS = ["utopia:lang", "utopia:digits", "utopia:calendar", "utopia:look", "utopia:config"]; // the language and the look follow you to every device
 export const read = <T,>(k: string, fallback: T): T => {
+  let raw: string | null = null;
+  try { raw = ls().getItem(k); } catch { return fallback; } // no storage (a worker, a test): the default
+  if (raw == null) return fallback; // a missing key is the common case; JSON.parse("") would throw, and building 2000 errors at start-up cost 1.5 s (PERF1)
   try {
-    return JSON.parse(ls().getItem(k) ?? "") as T;
+    return JSON.parse(raw) as T;
   } catch {
     return fallback;
   }
@@ -91,6 +97,16 @@ onChanged(() => synced.forEach((f) => f())); // another tab saved (web): reload 
 const saved = new Set<(id: string, before: JsonObject | undefined, after: JsonObject) => void>();
 /** An inbox note. `src` says where it came from (attention.ts), `key` names what it is about (a reminder: "app/id") so it can be dropped when that is done, `expires` when it stops being news, `info` that it needs nothing from you (listed, never counted in the badge). */
 export type Note = { app: string; title: string; body: string; at: number; src?: Source; key?: string; expires?: number; info?: boolean };
+/** ADR 0093: an app that `replaces` an installed one takes over its data, history, grants, flows and opens (only where it has none yet); the old file stays in History and the old id becomes an alias. A locked old app stays as it is (its data is sealed to its own id). Never adds a permission: a grant carries over only when this app asks for nothing more. */
+function migrate(old: string, pkg: UtopiaPackage) {
+  const id = pkg.utopia.id, was = library.get(old);
+  if (old === id || !was || isLocked(old)) return;
+  library.keep(old, `Replaced by ${id}`);
+  for (const k of ["data", "history", "flows", "opens"]) { const v = ls().getItem(`utopia:${k}:${old}`); if (v != null && ls().getItem(`utopia:${k}:${id}`) == null) ls().setItem(`utopia:${k}:${id}`, v); }
+  if (!library.granted(id) && library.granted(old) && !asksMore(was.utopia, pkg.utopia)) library.grant(id);
+  library.remove(old);
+  write("utopia:alias", { ...read<Record<string, string>>("utopia:alias", {}), [old]: id });
+}
 /** An app removed from this device, kept for 30 days (`library.trash`). */
 /** The parts of an app file that ask the person for something: what an update is compared with. */
 const ASKS = ["permissions", "hosts", "connectors", "uses", "reads", "writes", "subscribes"] as const;
@@ -170,9 +186,18 @@ const ringSigner = () => { const k = passSigner(); return k && passRoots().inclu
 const heard: (() => void)[] = [];
 /** Told after an app is installed, updated or removed (tools fetch or free what the apps use: packages/tools/uses.ts). */
 export const onLibrary = (f: () => void) => void heard.push(f);
+const pkgParsed = new Map<string, { raw: string; p: UtopiaPackage | null }>();
 export const library = {
   ids: () => { const l = read<unknown>("utopia:apps", []); return Array.isArray(l) ? l.filter((i): i is string => typeof i === "string") : []; }, // a damaged list is no list
-  get: (id: string) => read<UtopiaPackage | null>(`utopia:pkg:${id}`, null),
+  /** An app saved before bundled spec 2 files were compiled on install is still the raw file (its computed values and functions never reach the runtime): compile it once from that same file, keeping its data. */
+  get: (id: string): UtopiaPackage | null => {
+    // Home's widgets ask for the same 180 KB package ~500 times while they link to each other (channel.ts): parse a stored string once, until the stored string changes (PERF1: 1.4 s of start-up)
+    const key = `utopia:pkg:${id}`, raw = (() => { try { return ls().getItem(key); } catch { return null; } })(), hit = pkgParsed.get(key);
+    if (raw != null && hit?.raw === raw) return hit.p;
+    const p = read<UtopiaPackage | null>(key, null);
+    if (!p || (p as { spec?: unknown }).spec !== "2") { if (raw != null) pkgParsed.set(key, { raw, p }); return p; }
+    try { const { app, rev: hash } = catalogFile(p); app.utopia.rev = hash; write(key, app); return app; } catch { return p; } // a file that won't compile stays as it was
+  },
   all: () => library.ids().map(library.get).filter((p): p is UtopiaPackage => !!p),
   /** Installs or updates. Refuses tampered packages, and updates not signed by the key this device first saw for the app. A changed file keeps the old one and its data in History first (`why` names it; "" when the caller kept already). */
   install(pkg: UtopiaPackage, why = "Before an update") {
@@ -188,9 +213,13 @@ export const library = {
       library.revoke(id);
       if (approved) write(`utopia:had:${id}`, approved);
     }
+    (pkg.utopia.replaces ?? []).forEach((old) => migrate(old, pkg)); // ADR 0093: folded duplicates bring their data along
     if (!library.ids().includes(pkg.utopia.id)) write("utopia:apps", [pkg.utopia.id, ...library.ids()]); // an update keeps its place
+    if (!had) tally("create.done");
     heard.forEach((f) => f());
   },
+  /** Where a replaced app's id now lives (deep links, widget ids and shares to an old id resolve through this). */
+  alias: (id: string): string => read<Record<string, string>>("utopia:alias", {})[id] ?? id,
   signer: (id: string) => ls().getItem(`utopia:signer:${id}`) ?? "",
   /** Its publisher reported the key this app is pinned to stolen: the app stays, with a warning, until a re-signed copy arrives. */
   stolen: (id: string) => stolen(library.signer(id)),
@@ -243,6 +272,7 @@ export const library = {
     if (before && before.$version !== data.$version) library.keep(id, "Before a data update"); // its migrations (runtime.ts) reshaped it
     write(`utopia:data:${id}`, stored);
     saved.forEach((f) => f(id, before, data));
+    tally("record.save");
     library.syncSoon();
   },
   // --- history: the last 5 versions of each app and its data, on this device only (never in a snapshot) ---
@@ -269,6 +299,7 @@ export const library = {
   // --- home: what you use, what you pinned, and one inbox for every app's notifications ---
   usage: () => read<Record<string, { n: number; at: number }>>("utopia:usage", {}),
   opened(id: string, now = Date.now()) {
+    tally("app.open");
     write("utopia:usage", { ...library.usage(), [id]: { n: (library.usage()[id]?.n ?? 0) + 1, at: now } });
     const day = dayOf(now), keep = dayOf(now - 90 * 864e5);
     write(`utopia:opens:${id}`, Object.fromEntries(Object.entries({ ...library.opens(id), [day]: (library.opens(id)[day] ?? 0) + 1 }).filter(([d]) => d >= keep)));
@@ -653,7 +684,11 @@ export const library = {
     const held = new Set(library.conflicts().map((x) => x.id));
     library.keepBoth((part.conflicts ?? []).filter((x) => !held.has(x.id))); // two people edited one field: the other version is kept, as everywhere else (ADR 0022)
     write(`utopia:shareBase:${id}`, { ...slice(now, id), members: part.members, roster: part.roster });
-    if (c.role === "owner") write(`utopia:shareAsks:${id}`, part.asks ?? {});
+    if (c.role === "owner") {
+      write(`utopia:shareAsks:${id}`, part.asks ?? {});
+      const reqs = makeRequests(ls()); // recipients' requests (WR6): listed once by id, never decided here
+      for (const r of Object.values(part.requests ?? {})) { const p = Request.safeParse(r); if (p.success && p.data.app === id) reqs.add(p.data); }
+    }
     const was = JSON.stringify(library.shareOf(id));
     c.role = roleOf(part, c) ?? "viewer";
     if (JSON.stringify(c) !== was) library.setShare(id, c); // moved to a new code, or the owner changed your role
@@ -728,10 +763,15 @@ export const library = {
   },
   /** The full package behind a listing: index entries are downloaded on demand. */
   fetchApp: async (p: Listing): Promise<UtopiaPackage> => {
-    if (!p.url) return p;
+    if (!p.url) { // a phone ships the spec 2 files in its binary: compile one the way a download is, or its computed values and functions never reach the runtime
+      if ((p as { spec?: unknown }).spec !== "2") return p;
+      const { app, rev: hash } = catalogFile(p);
+      app.utopia.rev = hash;
+      return app;
+    }
     // the signature and rev are checked on the file exactly as published (spec 1 or 2), then it is compiled; revOf ignores a claimed rev,
     // so a swapped file can't just claim the listed one. The installed copy keeps that rev, so it matches its listing after a reload.
-    const { app: got, signer, rev: hash } = catalogFile(parseText(await (await fetch(p.url)).text()), p.by); // JSON or YAML
+    const { app: got, signer, rev: hash } = catalogFile(parseText(await (await fetch(p.url, { cache: "no-cache" })).text()), p.by); // JSON or YAML
     if (got.utopia.id !== p.utopia.id || (p.utopia.rev && hash !== p.utopia.rev)) throw new Error("This download doesn't match its listing");
     got.utopia.rev = hash;
     if (p.by && !(signer && (follows(p.by, signer) || follows(signer, p.by)))) throw new Error("This download doesn't match its listing"); // a signed index's apps are its signer's
@@ -782,13 +822,17 @@ export const fromLink = (link: string): Shared => {
   if (h.length > 2_000_000) throw tooBig();
   return sharedOf(parseText(h.startsWith("z") ? strFromU8(inflateCapped(unb64(h.slice(1)))) : new TextDecoder().decode(unb64(h))) as never); // a double-clicked .utopia.yaml arrives the same way as a .utopia.json
 };
+export const directLink = (u: string) => u.replace(/^https:\/\/drive\.google\.com\/(?:file\/d\/|open\?(?:[^#]*&)?id=)([\w-]+).*$/, "https://drive.google.com/uc?export=download&id=$1")
+  .replace(/^https:\/\/github\.com\/([^/]+\/[^/]+)\/blob\/(.+)$/, "https://raw.githubusercontent.com/$1/$2")
+  .replace(/^(https:\/\/(?:www\.)?dropbox\.com\/.*)([?&])dl=0/, "$1$2dl=1");
 /** What someone pastes: a share link, the address of an app file (`.utopia.json`, `.utopia.yaml`) or the text of one, as JSON or YAML. */
 export async function fromAny(text: string): Promise<Shared> {
   const t = text.trim();
   if (/^https?:\/\//i.test(t) && !t.includes("/open#")) {
-    const r = await fetch(t);
+    const r = await fetch(directLink(t)).catch(() => { throw new Error("That address can't be read from here (the site blocks it). Download the file and add it with Open file."); });
     if (!r.ok) throw new Error(`That address said ${r.status}`);
-    return sharedOf(parseText((await r.text()).slice(0, 4_000_000)) as never);
+    const body = (await r.text()).slice(0, 4_000_000); if (body.trimStart().startsWith("<")) throw new Error("That address is a web page, not the app file. Download the file and add it with Open file.");
+    return sharedOf(parseText(body) as never);
   }
   return /^[{[]|\n/.test(t) ? sharedOf(parseText(t) as never) : fromLink(t);
 }

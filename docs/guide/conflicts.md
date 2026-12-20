@@ -28,6 +28,10 @@ Your choice is a normal edit: it syncs to all your devices. **Settled recently**
 
 A locked app's data stays sealed in conflicts too. Both versions stay sealed on every device; to compare them, open the app and unlock it first. Utopia never shows or sends a locked app's data to an AI.
 
+## Shared rows with their own roles
+
+In a shared app the owner can give a row its own roles: owner, editor or viewer per person. A viewer's change to that row does not apply on any device; it is kept here as a conflict (the refused version beside the one in use) so the owner can compare and choose. Editors change a row but only its owner deletes it. Rows with no roles follow the app's roles.
+
 ## Backups and imports
 
 When you merge a backup into data you already have, your values stay and the backup's different values are kept as conflicts, so you can choose.
@@ -35,3 +39,6 @@ When you merge a backup into data you already have, your values stay and the bac
 ## What is kept, and for how long
 
 An open conflict is never dropped: not by age, not by size, not by compaction. Once you settle one, Utopia keeps its record for a year (200 at most) so you can undo. Devices on an older Utopia cannot sync with this version until updated, so they cannot lose an open conflict by mistake.
+
+## Per-record roles on sync (wired)
+A share's slice may carry `rules` (`recordRoles`, ADR 0088). On each push `syncShare` checks this device's changes to rows with `guardRows` as `Share.me`: a refused edit or delete is put back before it is sent and returned in `conflicts` (path `table/row`), so it appears in Conflicts and nothing is lost. Lists of `{id}` rows are checked; other data is not. Only the pushing device is checked, not what other members wrote.

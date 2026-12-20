@@ -27,7 +27,6 @@ import android.net.Uri
 import android.speech.RecognizerIntent
 import androidx.compose.foundation.layout.Column
 import androidx.wear.compose.material.Icon
-import androidx.wear.compose.material.Stepper
 import androidx.wear.compose.material.ToggleChip
 import androidx.wear.compose.material.ToggleChipDefaults
 import androidx.compose.ui.Alignment
@@ -38,6 +37,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.material.Chip
+import androidx.wear.compose.material.PositionIndicator
+import androidx.wear.compose.material.Scaffold
+import androidx.wear.compose.material.TimeText
+import androidx.wear.compose.material.Vignette
+import androidx.wear.compose.material.VignettePosition
+import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.CircularProgressIndicator
 import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
@@ -66,15 +71,23 @@ class AppGlance : ComponentActivity() {
 
   override fun onCreate(state: Bundle?) {
     super.onCreate(state)
+    Ambient.attach(this)
     val app = intent.getStringExtra("app").orEmpty()
     setContent {
-      MaterialTheme {
+      Ambient.Frame {
         tick // redrawn when the phone sends a newer glance
         val nodes = Phone.apps(Phone.glance(this)).firstOrNull { it.optString("id") == app }?.optJSONArray("view")
         val step = stepping
         if (step != null) Dial(step, app) { stepping = null }
-        else ScalingLazyColumn(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-          for (i in 0 until (nodes?.length() ?: 0)) item { Node(nodes!!.getJSONObject(i), app) }
+        else {
+          val list = rememberScalingLazyListState()
+          val info = Phone.apps(Phone.glance(this)).firstOrNull { it.optString("id") == app }
+          Scaffold(timeText = { TimeText() }, positionIndicator = { PositionIndicator(scalingLazyListState = list) }, vignette = { Vignette(VignettePosition.TopAndBottom) }) {
+            RotaryColumn(Modifier.fillMaxWidth(), state = list, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+              info?.optString("name")?.takeIf { it.isNotEmpty() }?.let { n -> item { Text("${info.optString("icon")} $n".trim(), fontWeight = FontWeight.Bold, fontSize = 15.sp, textAlign = TextAlign.Center) } }
+              for (i in 0 until (nodes?.length() ?: 0)) item { Node(nodes!!.getJSONObject(i), app) }
+            }
+          }
         }
       }
     }
@@ -83,18 +96,17 @@ class AppGlance : ComponentActivity() {
   override fun onResume() { super.onResume(); Phone.shown = { tick++ }; Mailbox.sync(this) }
   override fun onPause() { super.onPause(); Phone.shown = null }
 
-  /** The Digital-Crown-like value: the rotary bezel turns it (Stepper handles the rotary input), Send runs the action with it. */
+  /** The Digital-Crown-like value: the rotary bezel turns it one step a click (RotaryStepper), Send runs the action with it. */
   @Composable
   private fun Dial(n: JSONObject, app: String, close: () -> Unit) {
     var value by remember { mutableStateOf(n.optDouble("value", 0.0).toFloat()) }
     val stepSize = n.optDouble("step", 1.0).toFloat().coerceAtLeast(0.001f)
-    Stepper(value = value, onValueChange = { value = it }, valueRange = 0f..100_000f, steps = (100_000f / stepSize).toInt() - 1, increaseIcon = { Text("+") }, decreaseIcon = { Text("−") }) {
+    RotaryStepper(value, 0f, 100_000f, stepSize, { value = it }) {
       Column(horizontalAlignment = Alignment.CenterHorizontally) {
         val said = if (value % 1f == 0f) value.toInt().toString() else value.toString()
         val send = { Phone.ask(this@AppGlance, JSONObject().put("do", "run").put("app", n.optString("app", app)).put("action", n.optString("action")).put("text", said)); close() }
-        Text(n.optString("label"), fontSize = 12.sp, color = MaterialTheme.colors.onSurfaceVariant)
+        Text(n.optString("label") + " · tap to send", fontSize = 12.sp, color = MaterialTheme.colors.onSurfaceVariant, textAlign = TextAlign.Center)
         Text(said, fontSize = 32.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { send() })
-        Text("Tap the number to send", fontSize = 11.sp, color = MaterialTheme.colors.primary, modifier = Modifier.clickable { send() })
       }
     }
   }
@@ -102,12 +114,12 @@ class AppGlance : ComponentActivity() {
   @Composable
   private fun Node(n: JSONObject, app: String) = when (n.optString("t")) {
     "text" -> Text(n.optString("text"), fontWeight = FontWeight.Bold, fontSize = 16.sp, textAlign = TextAlign.Center)
-    "stat" -> Row(Modifier.fillMaxWidth(0.8f), horizontalArrangement = Arrangement.SpaceBetween) {
-      Text(n.optString("label"), fontSize = 13.sp, color = MaterialTheme.colors.onSurfaceVariant)
-      Text(n.optString("value"), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+    "stat" -> Row(Modifier.fillMaxWidth(0.8f), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+      Text(n.optString("value"), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+      Text(" " + n.optString("label"), fontSize = 14.sp, color = MaterialTheme.colors.onSurfaceVariant)
     }
     "ring" -> Box(Modifier.size(72.dp), contentAlignment = Alignment.Center) {
-      CircularProgressIndicator(progress = n.optDouble("pct").toFloat().coerceIn(0f, 1f), modifier = Modifier.size(72.dp), strokeWidth = 6.dp)
+      CircularProgressIndicator(progress = n.optDouble("pct").toFloat().coerceIn(0f, 1f), modifier = Modifier.size(72.dp), strokeWidth = 6.dp, indicatorColor = if (Ambient.on) MaterialTheme.colors.onSurface else MaterialTheme.colors.primary) // ambient: primary is black so chips are outline-weight, the ring keeps gray
       Text("${(n.optDouble("pct") * 100).toInt()}%", fontSize = 14.sp)
     }
     "list" -> n.optJSONArray("items")?.let { a ->

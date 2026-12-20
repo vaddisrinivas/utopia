@@ -1,0 +1,273 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "coding-katas",
+  "name": "Coding Katas",
+  "icon": "laptop",
+  "color": "#22577a",
+  "category": "Study",
+  "desc": "Programming exercises and difficulty.",
+  "item": "kata",
+  "items": "katas",
+  "fields": [
+   {
+    "key": "kata",
+    "label": "Kata",
+    "type": "text"
+   },
+   {
+    "key": "lang",
+    "label": "Lang",
+    "type": "text"
+   },
+   {
+    "key": "minutes",
+    "label": "Minutes",
+    "type": "number"
+   },
+   {
+    "key": "solved",
+    "label": "Solved",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "kata": "FizzBuzz variants",
+    "lang": "Python",
+    "minutes": 10,
+    "solved": true
+   },
+   {
+    "id": "s2",
+    "kata": "LRU cache",
+    "lang": "Rust",
+    "minutes": 50,
+    "solved": false
+   },
+   {
+    "id": "s3",
+    "kata": "Window functions",
+    "lang": "SQL",
+    "minutes": 25,
+    "solved": true
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/katas"
+     },
+     "by": "lang",
+     "field": "minutes"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "kata",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/katas"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "lang": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/kata"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Kata is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/katas",
+         "top": true,
+         "item": {
+          "kata": {
+           "@path": "/draft/kata"
+          },
+          "lang": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/lang"
+            }
+           }
+          },
+          "minutes": {
+           "@path": "/draft/minutes"
+          },
+          "solved": {
+           "@path": "/draft/solved"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/katas",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "kata": {
+           "@path": "/draft/kata"
+          },
+          "lang": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/lang"
+            }
+           }
+          },
+          "minutes": {
+           "@path": "/draft/minutes"
+          },
+          "solved": {
+           "@path": "/draft/solved"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Kata saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "💻 Coding Katas\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "kata"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "katas": {
+     "text": "kata"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "3f454c1792e1f2cc"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "kata": "",
+    "lang": [
+     "Python"
+    ],
+    "minutes": 1,
+    "solved": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "kata"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

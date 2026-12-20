@@ -1,12 +1,18 @@
 # party-bar — Party Bar Stock
 
 ## data
-start #3d0f3e62cf drinks:[3] draft:object ui:object view:object $me:object
+start #6b69f43d1f drinks:[3] draft:object ui:object view:object $me:object
+computed /view/sortBy = "name"
+computed /view/desc = false
 computed /view/list = [{"done":false,"have":10,"id":"s2","name":"Beer","need…#37706e9961
 computed /view/s/count = 3
+computed /view/base = [{"done":true,"have":12,"id":"s1","name":"Prosecco","n…#96cb0bdcfa
+computed /view/s/done = 1
 computed /view/s/total = 48
 computed /view/s/avg = 16
-computed /view/s/done = 1
+computed /view/s/pct = 33
+computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
+computed /view/md = "# Party Bar Stock\n\n- Beer\n- Prosecco\n- Soda"
 reload same; reopen same
 without /drinks: filled
 migrate 0→1: /$golden = 24; /$version = 1
@@ -17,81 +23,116 @@ newer data kept: 2
     Row#head align="center"
       Text#title text="# Party Bar Stock" weight=1
       Button#share variant="borderless" action=share{} @accessibility={"label":"Share drinks"}
-        Icon#share_i name="share"
-      Button#add action=new{} variant="primary"
+        Icon#share_i name="share-variant-outline"
+      Button#add variant="primary" action=new{}
         Text#add_t text="+ Drink"
-    Text#tip text="Plan 2 drinks per guest." variant="caption"
     Row#stats
       Stat#st_count label="Drinks" value=3
-      Stat#st_done label="Stocked" value="1/3"
-      Stat#st_avg label="Avg Needed" value=16
-    Ring#progress value=1 max=3 size=92 label="1 of 3 stocked"
-    TextField#search label="Search" placeholder="Find drinks…" value=""
-    List#list item={"view":"r_body"} tap=false
-      rows /view/list ×3
-        Row#r_body align="center"
-          Button#r_check @accessibility={"label":"Not done"} action=toggle{"id":"s2","v":false}
-            Text#r_check_t text="  "
-          Image#r_photo variant="avatar" url=∅ description="Beer"
-          Column#r_info weight=1
-            Text#r_title text="**Beer**"
-            Text#r_meta text="24 · 10" variant="caption"
-        … 2 more rows #46fb223fbf
-      action "Edit" action=edit{"id":"s2"}
-    Text#empty text="" variant="caption"
-    Confetti#yay when=false
+      Stat#st_done label="Done" value="1/3"
+      Stat#st_avg label="Avg Need" value=16
+    Row#quick_row align="center"
+      TextField#quick_f label="Quick add" placeholder="e.g. Prosecco tomorrow" value="" weight=1
+      Button#quick_go action=quick{}
+        Text#quick_go_t text="Add"
+    Tabs#tabs tabs=["Drinks","Stats","More"]
+      tab 0:
+        Column#t_list
+          TextField#search label="Search" placeholder="Find drinks…" value=""
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["name"] options=[{"label":"Name","value":"name"},{"label":"Need","valu…#e6fdb83769
+          List#list item={"meta":["need","have"],"title":"name"}
+            rows /view/list ×3
+              item title=["Beer"] meta=[24,10]
+              … 2 more rows #1c38497d76
+            primary "Done" action=toggle{"id":"s2","v":false}
+            action "Edit" action=edit{"id":"s2"}
+            action "Duplicate" action=dup{"done":false,"have":10,"id":"s2","name":"Beer","need":24}
+            action "Delete" action=delete_row{"id":"s2"}
+          Text#empty variant="caption" text=""
+      tab 1:
+        Column#t_stats
+          Ring#progress value=1 max=3 size=92 label="1 of 3 Done"
+          Text#stats_note variant="caption" text="3 drinks"
+      tab 2:
+        Column#t_more
+          Row#share_row
+            Button#sh_live action=live{}
+              Text#sh_live_t text="Share live"
+            Button#sh_file action=send_file{}
+              Text#sh_file_t text="Send file"
+            Button#sh_print action=print{}
+              Text#sh_print_t text="Print"
+            Button#sh_pdf action=pdf{}
+              Text#sh_pdf_t text="PDF"
 
 ## screen add
   Column#root
     Text#title text="## New drink"
-    Image#f_photo variant="mediumFeature" url="" description="Photo"
-    Button#f_shot action=photo{}
-      Text#f_shot_t text="📷 Photo"
-    Text#f_code text="" variant="caption"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Prosecco" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
+    TextField#in_need label="Need" variant="number" value=0
+    TextField#in_have label="Have" variant="number" value=0
+    CheckBox#in_done label="Done" value=false
+    Button#save variant="primary" action=save{}
+      Text#save_t text="Save"
+    Button#cancel variant="borderless" action=cancel{}
+      Text#cancel_t text="Cancel"
     Button#f_scan action=scan{}
       Text#f_scan_t text="🔳 Scan barcode / QR"
-    TextField#in_name label="Drink" variant="shortText" value="" placeholder="e.g. Prosecco" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3d45cd30a7
-    Slider#in_need label="Needed" min=0 max=100 steps=100 value=0
-    Slider#in_have label="Have" min=0 max=100 steps=100 value=0
-    CheckBox#in_done label="Stocked" value=false
-    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
     Button#f_here action=here{}
       Text#f_here_t text="📍 Use my location"
-    Button#save action=save{} variant="primary"
-      Text#save_t text="Save"
-    Button#cancel action=cancel{} variant="borderless"
-      Text#cancel_t text="Cancel"
 
 ## screen edit
   Column#root
     Text#title text="## Edit drink"
-    Image#f_photo variant="mediumFeature" url="" description="Photo"
-    Button#f_shot action=photo{}
-      Text#f_shot_t text="📷 Photo"
-    Text#f_code text="" variant="caption"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Prosecco" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
+    TextField#in_need label="Need" variant="number" value=0
+    TextField#in_have label="Have" variant="number" value=0
+    CheckBox#in_done label="Done" value=false
+    Text#f_hist_h text="### History"
+    List#f_hist
+      rows /view/history ×1
+        Text#h_row variant="caption" text="${why}"
+    Button#save variant="primary" action=save{}
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete drink"
+    Button#cancel variant="borderless" action=cancel{}
+      Text#cancel_t text="Cancel"
     Button#f_scan action=scan{}
       Text#f_scan_t text="🔳 Scan barcode / QR"
     Button#f_look action=look{"code":""}
       Text#f_look_t text="🔎 Look up code"
-    TextField#in_name label="Drink" variant="shortText" value="" placeholder="e.g. Prosecco" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3d45cd30a7
-    Slider#in_need label="Needed" min=0 max=100 steps=100 value=0
-    Slider#in_have label="Have" min=0 max=100 steps=100 value=0
-    CheckBox#in_done label="Stocked" value=false
-    Text#f_place text="No place saved yet" variant="caption"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
     Button#f_here action=here{}
       Text#f_here_t text="📍 Use my location"
     Button#f_map action=map{}
       Text#f_map_t text="🗺 Open in maps"
-    Button#save action=save{} variant="primary"
-      Text#save_t text="Save"
-    Button#del action=remove{}
-      Text#del_t text="Delete drink"
-    Button#cancel action=cancel{} variant="borderless"
-      Text#cancel_t text="Cancel"
 
 ## actions
 cancel button={}
   headless ok "Done" #67e19d7b69
+delete_row button={"id":"s2"} toast=["Drink deleted"]
+  /drinks = [{"done":true,"have":12,"id":"s1","name":"Prosecco","n…#08ae8cd663
+  /view/base = [{"done":true,"have":12,"id":"s1","name":"Prosecco","n…#08ae8cd663
+  /view/list = [{"done":true,"have":12,"id":"s1","name":"Prosecco","n…#08ae8cd663
+  /view/md = "# Party Bar Stock\n\n- Prosecco\n- Soda"
+  /view/s/avg = 12
+  /view/s/count = 2
+  /view/s/pct = 50
+  /view/s/total = 24
+  headless ok "Drink deleted" #67e19d7b69
+dup button={"done":false,"have":10,"id":"s2","name":"Beer","need":24} toast=["Drink copied"] native=[["haptic",null]]
+  /drinks = [{"at":"2026-03-14T15:09:26.000Z","done":false,"have":…#e37414c605
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","done":false,"have":…#e37414c605
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","done":false,"have":…#1e24c1613e
+  /view/md = "# Party Bar Stock\n\n- Beer\n- Beer\n- Prosecco\n- Soda"
+  /view/s/avg = 18
+  /view/s/count = 4
+  /view/s/pct = 25
+  /view/s/total = 72
+  headless ok "Drink copied" #e5d0754297
 edit button={"id":"s2"} →edit
   /draft/code = ∅
   /draft/have = 10
@@ -101,56 +142,67 @@ edit button={"id":"s2"} →edit
   /draft/photo = ∅
   /draft/place = ∅
   /ui/editing = "s2"
+  /view/history/0/item = {"done":false,"have":10,"id":"s2","name":"Beer","need":24}
   headless ok "Done" #e12a2c567e
 here button={} native=[["location",null],["haptic",null]]
   /draft/place = {"lat":47.6062,"lng":-122.3321}
   headless ok "Done" #5f9cf24a1f
+live button={} native=[["invite",null]]
 look button={"code":""} toast=["Scan a code first"]
 map button={} toast=["No place saved for this one"]
 new button={} →add
   headless ok "Done" #67e19d7b69
+pdf button={} native=[["pdf",{"text":"# Party Bar Stock\n\n- Beer\n- Prosecco\n- Soda","title":"Party Bar Stock"}]]
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+print button={} native=[["print",{"text":"# Party Bar Stock\n\n- Beer\n- Prosecco\n- Soda","title":"Party Bar Stock"}]]
+quick button={} toast=["Type what to add"]
+  headless ok "Type what to add" #67e19d7b69
 remove button={} toast=["Drink deleted"]
   headless ok "Drink deleted" #67e19d7b69
 save button={} toast=["Drink is required"]
   headless ok "Drink is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://world.openfoodfacts.org/api/v2/product/https://utopia.dev.json?fields=product_name"}]]
   /draft/code = "https://utopia.dev"
+send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"party-bar.md","text":"# Party Bar Stock\n\n- Beer\n- Prosecco\n- Soda"}]]
 share button={} native=[["share","🥂 Party Bar Stock\n• Beer\n• Prosecco\n• Soda"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /drinks/1/done = true
+  /view/base/1/done = true
   /view/list/0/done = true
   /view/s/done = 2
+  /view/s/pct = 67
   headless ok "Done" #67e19d7b69
 
-## expressions ×30
+## expressions ×32
 {"@call":"and","args":{"values":[{"@call":…#8066b51d9c → false
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["# Par…#142cfbb637 → "# Party Bar Stock\n\n- Beer\n- Prosecco\n- Soda"
 {"@call":"concat","args":{"values":["🥂 Par…#80a219109c → "🥂 Party Bar Stock\n• Beer\n• Prosecco\n• Soda"
 {"@call":"count","args":{"list":{"@path":"…#850fd1f672 → 1
 {"@call":"find","args":{"id":{"@path":"/$e…#41299d0ea0 → null
-{"@call":"formatString","args":{"value":"$…#b60f370f6a → "1 of 3 stocked"
+{"@call":"formatString","args":{"value":"$…#855eea2ce5 → "3 drinks"
+{"@call":"formatString","args":{"value":"$…#246d2aab86 → "1 of 3 Done"
 {"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
-{"@call":"formatString","args":{"value":"${name}"}} → ""
-{"@call":"formatString","args":{"value":"$…#ed3e2f90e3 → " · "
-{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
 {"@call":"formatString","args":{"value":"F…#c25efee931 → "Found "
 {"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
 {"@call":"formatString","args":{"value":"h…#3398573caa → "https://world.openfoodfacts.org/api/v2/produc…#edbacc7bab
 {"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
-{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
-{"@call":"if","args":{"condition":{"@call"…#17665156cd → "No place saved yet"
-{"@call":"if","args":{"condition":{"@call"…#fcb6d24e10 → ""
+{"@call":"if","args":{"condition":{"@call"…#547e63bf63 → ""
+{"@call":"if","args":{"condition":{"@call"…#e72de5ea1d → "name"
 {"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
-{"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
-{"@call":"if","args":{"condition":{"@path"…#16fe187ce5 → "Not done"
+{"@call":"if","args":{"condition":{"@path"…#6fbc3cfc07 → "Done"
 {"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
 {"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/quick"}}} → true
+{"@call":"itemHistory","args":{"id":{"@pat…#05a66d40bf → [{"at":"","changed":[],"item":null,"why":"now"}]
 {"@call":"length","args":{"value":{"@path":"/drinks"}}} → 3
 {"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"or","args":{"values":[{"@call":"…#9001c77fe1 → false
+{"@call":"parseText","args":{"fields":["na…#2713ceaf36 → {}
+{"@call":"percent","args":{"total":{"@path…#671b6e6d6b → 33
 {"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#ffcfea6777 → 16
 {"@call":"round","args":{"digits":2,"value…#71d7f0cb23 → 48

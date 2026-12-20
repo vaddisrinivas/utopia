@@ -1,10 +1,16 @@
 # kids-activities — Kids Activities
 
 ## data
-start #dbf807b4f8 activities:[3] draft:object ui:object view:object $me:object
+start #4535832591 activities:[3] draft:object ui:object view:object $me:object
+computed /view/sortBy = "name"
+computed /view/desc = false
 computed /view/list = [{"day":"Sat","id":"s1","kid":"Sam","name":"Football",…#1b00c76c24
 computed /view/s/count = 3
+computed /view/base = [{"day":"Sat","id":"s1","kid":"Sam","name":"Football",…#60a3251e3e
 computed /view/s/done = 1
+computed /view/s/pct = 33
+computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
+computed /view/md = "# Kids Activities\n\n- Football\n- Piano\n- Swimming"
 computed /view/chart = [{"label":"Sam","value":1},{"label":"Ava","value":2}]
 reload same; reopen same
 without /activities: filled
@@ -16,58 +22,99 @@ newer data kept: 2
     Row#head align="center"
       Text#title text="# Kids Activities" weight=1
       Button#share variant="borderless" action=share{} @accessibility={"label":"Share activities"}
-        Icon#share_i name="share"
-      Button#add action=new{} variant="primary"
+        Icon#share_i name="share-variant-outline"
+      Button#add variant="primary" action=new{}
         Text#add_t text="+ Activity"
-    Text#tip text="Note kit to bring." variant="caption"
     Row#stats
       Stat#st_count label="Activities" value=3
-      Stat#st_done label="Paid this term" value="1/3"
-    Progress#progress value=1 max=3 label="1 of 3 paid this term"
-    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Sam","value":"Sa…#6dbb9d35bb
-    TextField#search label="Search" placeholder="Find activities…" value=""
-    List#list item={"view":"r_body"} tap=false
-      rows /view/list ×3
-        Row#r_body align="center"
-          Button#r_check @accessibility={"label":"Done"} action=toggle{"id":"s1","v":true}
-            Text#r_check_t text="✓"
-          Column#r_info weight=1
-            Text#r_title text="**Football**"
-            Text#r_meta text="Sam · Sat" variant="caption"
-        … 2 more rows #c8cbf29748
-      action "Edit" action=edit{"id":"s1"}
-    Text#empty text="" variant="caption"
-    Chart#chart title="By Child" data=[{"label":"Sam","value":1},{"label":"Ava","value":2}]
+      Stat#st_done label="Paid" value="1/3"
+    Row#quick_row align="center"
+      TextField#quick_f label="Quick add" placeholder="e.g. Football tomorrow" value="" weight=1
+      Button#quick_go action=quick{}
+        Text#quick_go_t text="Add"
+    Tabs#tabs tabs=["Activities","Stats","More"]
+      tab 0:
+        Column#t_list
+          TextField#search label="Search" placeholder="Find activities…" value=""
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["name"] options=[{"label":"Name","value":"name"}]
+          List#list item={"meta":["kid","day"],"sub":"kid","title":"name"}
+            rows /view/list ×3
+              item title=["Football"] sub=["Sam"] meta=["Sam","Sat"]
+              … 2 more rows #8082da6579
+            primary "Reopen" action=toggle{"id":"s1","v":true}
+            action "Edit" action=edit{"id":"s1"}
+            action "Duplicate" action=dup{"day":"Sat","id":"s1","kid":"Sam","name":"Foo…#e73a5b9f1c
+            action "Delete" action=delete_row{"id":"s1"}
+          Text#empty variant="caption" text=""
+      tab 1:
+        Column#t_stats
+          Ring#progress value=1 max=3 size=92 label="1 of 3 Paid"
+          Text#stats_note variant="caption" text="3 activities"
+      tab 2:
+        Column#t_more
+          Row#share_row
+            Button#sh_live action=live{}
+              Text#sh_live_t text="Share live"
+            Button#sh_file action=send_file{}
+              Text#sh_file_t text="Send file"
+            Button#sh_print action=print{}
+              Text#sh_print_t text="Print"
+            Button#sh_pdf action=pdf{}
+              Text#sh_pdf_t text="PDF"
 
 ## screen add
   Column#root
     Text#title text="## New activity"
-    TextField#in_name label="Activity" variant="shortText" value="" placeholder="e.g. Football" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#444e8b67cc
-    ChoicePicker#in_kid label="Child" displayStyle="chips" value=["Sam"] options=[{"label":"Sam","value":"Sam"},{"label":"Ava","value":…#c999a22446
-    ChoicePicker#in_day label="Day" displayStyle="chips" value=["Mon"] options=[{"label":"Mon","value":"Mon"},{"label":"Tue","value":…#ba11807fc7
-    CheckBox#in_paid label="Paid this term" value=false
-    Button#save action=save{} variant="primary"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Football" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
+    TextField#in_kid label="Kid" variant="shortText" value=["Sam"] placeholder="e.g. Sam"
+    TextField#in_day label="Day" variant="shortText" value=["Mon"] placeholder="e.g. Sat"
+    CheckBox#in_paid label="Paid" value=false
+    Button#save variant="primary" action=save{}
       Text#save_t text="Save"
-    Button#cancel action=cancel{} variant="borderless"
+    Button#cancel variant="borderless" action=cancel{}
       Text#cancel_t text="Cancel"
 
 ## screen edit
   Column#root
     Text#title text="## Edit activity"
-    TextField#in_name label="Activity" variant="shortText" value="" placeholder="e.g. Football" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#444e8b67cc
-    ChoicePicker#in_kid label="Child" displayStyle="chips" value=["Sam"] options=[{"label":"Sam","value":"Sam"},{"label":"Ava","value":…#c999a22446
-    ChoicePicker#in_day label="Day" displayStyle="chips" value=["Mon"] options=[{"label":"Mon","value":"Mon"},{"label":"Tue","value":…#ba11807fc7
-    CheckBox#in_paid label="Paid this term" value=false
-    Button#save action=save{} variant="primary"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Football" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
+    TextField#in_kid label="Kid" variant="shortText" value=["Sam"] placeholder="e.g. Sam"
+    TextField#in_day label="Day" variant="shortText" value=["Mon"] placeholder="e.g. Sat"
+    CheckBox#in_paid label="Paid" value=false
+    Text#f_hist_h text="### History"
+    List#f_hist
+      rows /view/history ×1
+        Text#h_row variant="caption" text="${why}"
+    Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#del action=remove{}
       Text#del_t text="Delete activity"
-    Button#cancel action=cancel{} variant="borderless"
+    Button#cancel variant="borderless" action=cancel{}
       Text#cancel_t text="Cancel"
 
 ## actions
 cancel button={}
   headless ok "Done" #67e19d7b69
+delete_row button={"id":"s1"} toast=["Activity deleted"]
+  /activities = [{"day":"Tue","id":"s2","kid":"Ava","name":"Swimming",…#da7097d52f
+  /view/base = [{"day":"Tue","id":"s2","kid":"Ava","name":"Swimming",…#da7097d52f
+  /view/chart = [{"label":"Ava","value":2}]
+  /view/list = [{"day":"Thu","id":"s3","kid":"Ava","name":"Piano","pa…#65b7048f03
+  /view/md = "# Kids Activities\n\n- Piano\n- Swimming"
+  /view/s/count = 2
+  /view/s/done = 0
+  /view/s/pct = 0
+  headless ok "Activity deleted" #67e19d7b69
+dup button={"day":"Sat","id":"s1","kid":"Sam","name":"Football","paid":true} toast=["Activity copied"] native=[["haptic",null]]
+  /activities = [{"at":"2026-03-14T15:09:26.000Z","day":"Sat","id":"00…#f9135042c5
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","day":"Sat","id":"00…#f9135042c5
+  /view/chart/0/value = 2
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","day":"Sat","id":"00…#2fb019732d
+  /view/md = "# Kids Activities\n\n- Football\n- Football\n- Piano\n- Swimming"
+  /view/s/count = 4
+  /view/s/done = 2
+  /view/s/pct = 50
+  headless ok "Activity copied" #e5db8ae4be
 edit button={"id":"s1"} →edit
   /draft/day = "Sat"
   /draft/id = "s1"
@@ -75,37 +122,52 @@ edit button={"id":"s1"} →edit
   /draft/name = "Football"
   /draft/paid = true
   /ui/editing = "s1"
+  /view/history/0/item = {"day":"Sat","id":"s1","kid":"Sam","name":"Football","paid":true}
   headless ok "Done" #e12a2c567e
+live button={} native=[["invite",null]]
 new button={} →add
   headless ok "Done" #67e19d7b69
+pdf button={} native=[["pdf",{"text":"# Kids Activities\n\n- Football\n- Piano\n- Swimming","title":"Kids Activities"}]]
+print button={} native=[["print",{"text":"# Kids Activities\n\n- Football\n- Piano\n- Swimming","title":"Kids Activities"}]]
+quick button={} toast=["Type what to add"]
+  headless ok "Type what to add" #67e19d7b69
 remove button={} toast=["Activity deleted"]
   headless ok "Activity deleted" #67e19d7b69
 save button={} toast=["Activity is required"]
   headless ok "Activity is required" #67e19d7b69
+send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"kids-activities.md","text":"# Kids Activities\n\n- Football\n- Piano\n- Swimming"}]]
 share button={} native=[["share","⚽ Kids Activities\n• Football\n• Piano\n• Swimming"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /activities/0/paid = false
+  /view/base/0/paid = false
   /view/list/0/paid = false
   /view/s/done = 0
+  /view/s/pct = 0
   headless ok "Done" #67e19d7b69
 
-## expressions ×19
+## expressions ×25
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["# Kid…#05b1da2782 → "# Kids Activities\n\n- Football\n- Piano\n- Swimming"
 {"@call":"concat","args":{"values":["⚽ Kid…#5da69274a7 → "⚽ Kids Activities\n• Football\n• Piano\n• Swimming"
 {"@call":"count","args":{"list":{"@path":"…#f031338e4d → 1
 {"@call":"find","args":{"id":{"@path":"/$e…#d5dd44bbc7 → null
 {"@call":"first","args":{"value":{"@path":"/draft/day"}}} → "Mon"
 {"@call":"first","args":{"value":{"@path":"/draft/kid"}}} → "Sam"
-{"@call":"formatString","args":{"value":"$…#24acc0e51c → "1 of 3 paid this term"
+{"@call":"formatString","args":{"value":"$…#5fd9536637 → "3 activities"
+{"@call":"formatString","args":{"value":"$…#4c7466345a → "1 of 3 Paid"
 {"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
-{"@call":"formatString","args":{"value":"${kid} · ${day}"}} → " · "
-{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
 {"@call":"groupCount","args":{"field":"kid…#f1755893da → [{"label":"Sam","value":1},{"label":"Ava","value":2}]
-{"@call":"if","args":{"condition":{"@call"…#94a2f698de → ""
-{"@call":"if","args":{"condition":{"@path"…#ad8ae3b346 → "  "
-{"@call":"if","args":{"condition":{"@path"…#e0e2a15a75 → "Not done"
+{"@call":"if","args":{"condition":{"@call"…#c897fd9073 → ""
+{"@call":"if","args":{"condition":{"@call"…#e72de5ea1d → "name"
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#e7fdcddce4 → "Done"
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/quick"}}} → true
+{"@call":"itemHistory","args":{"id":{"@pat…#5b84b6943c → [{"at":"","changed":[],"item":null,"why":"now"}]
 {"@call":"length","args":{"value":{"@path":"/activities"}}} → 3
 {"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"parseText","args":{"fields":["na…#2713ceaf36 → {}
+{"@call":"percent","args":{"total":{"@path…#671b6e6d6b → 33
 {"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"sort","args":{"by":"name","desc"…#a4c1a31121 → [{"day":"Sat","id":"s1","kid":"Sam","name":"Fo…#1b00c76c24

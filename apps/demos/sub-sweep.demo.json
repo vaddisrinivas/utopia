@@ -47,28 +47,32 @@
      "name": "Netflix",
      "cost": 15,
      "renews": "2026-12-09",
-     "keep": true
+     "keep": true,
+     "notes": ""
     },
     {
      "id": "s2",
      "name": "Gym app",
      "cost": 22,
      "renews": "2026-12-14",
-     "keep": false
+     "keep": false,
+     "notes": ""
     },
     {
      "id": "s3",
      "name": "Cloud storage",
      "cost": 3,
      "renews": "2026-12-20",
-     "keep": true
+     "keep": true,
+     "notes": ""
     },
     {
      "id": "demo-new",
      "name": "Netflix",
      "cost": 15,
      "renews": "2026-12-09",
-     "keep": true
+     "keep": true,
+     "notes": ""
     }
    ]
   },
@@ -80,6 +84,34 @@
    "do": "tap",
    "target": {
     "label": "+ Subscription"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add the new lines"
    }
   },
   {

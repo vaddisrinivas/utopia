@@ -23,7 +23,7 @@ for (const f of variantFiles()) {
   const v = JSON.parse(readFileSync(f.file, "utf8")) as Variant, pkg = apps.get(v.id), out = `apps/demos/${v.id}.demo.json`;
   if (!pkg) continue;
   const text = `${JSON.stringify(trackOf(pkg, v), null, 1)}\n`;
-  if (existsSync(out)) { if (readFileSync(out, "utf8").includes('"seed"') || !readFileSync(out, "utf8").includes(END)) { had++; continue; } if (readFileSync(out, "utf8") === text) { had++; continue; } }
+  if (existsSync(out)) { if (readFileSync(out, "utf8").includes('"seed"')) { had++; continue; } if (readFileSync(out, "utf8") === text) { had++; continue; } }
   if (check) stale.push(v.id); else writeFileSync(out, text);
   made++;
 }

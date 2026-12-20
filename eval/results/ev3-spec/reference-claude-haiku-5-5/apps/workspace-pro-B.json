@@ -1,0 +1,1308 @@
+{
+ "name": "Team Hub",
+ "description": "A shared team board, calendar with .ics import and export, people, and shared costs with charts.",
+ "utopia": {
+  "v": 1,
+  "id": "team-hub",
+  "icon": "view-dashboard-outline",
+  "color": "#3b5bdb",
+  "category": "Work",
+  "permissions": [
+   "files",
+   "share"
+  ],
+  "lists": {
+   "tasks": {
+    "title": "text",
+    "stage": "choice",
+    "owner": "text",
+    "due": "date",
+    "priority": "choice",
+    "points": "number"
+   },
+   "events": {
+    "title": "text",
+    "date": "date",
+    "time": "text",
+    "notes": "longtext"
+   },
+   "people": {
+    "name": "text",
+    "role": "text",
+    "email": "text"
+   },
+   "costs": {
+    "what": "text",
+    "amount": "number",
+    "who": "text"
+   }
+  },
+  "computed": {
+   "/view/s/tasks": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/tasks"
+     }
+    }
+   },
+   "/view/s/open": {
+    "@call": "sub",
+    "args": {
+     "a": {
+      "@call": "length",
+      "args": {
+       "value": {
+        "@path": "/tasks"
+       }
+      }
+     },
+     "b": {
+      "@call": "count",
+      "args": {
+       "list": {
+        "@path": "/tasks"
+       },
+       "where": {
+        "stage": "Done"
+       }
+      }
+     }
+    }
+   },
+   "/view/byOwner": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/tasks"
+     },
+     "field": "owner"
+    }
+   },
+   "/view/upcoming": {
+    "@call": "take",
+    "args": {
+     "list": {
+      "@call": "sort",
+      "args": {
+       "list": {
+        "@path": "/events"
+       },
+       "by": "date",
+       "desc": false
+      }
+     },
+     "n": 5
+    }
+   },
+   "/view/s/events": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/events"
+     }
+    }
+   },
+   "/view/s/people": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/people"
+     }
+    }
+   },
+   "/view/s/total": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@path": "/costs"
+       },
+       "field": "amount"
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/byWho": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/costs"
+     },
+     "by": "who",
+     "field": "amount"
+    }
+   },
+   "/view/each": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@call": "length",
+        "args": {
+         "value": {
+          "@path": "/people"
+         }
+        }
+       },
+       "b": 0
+      }
+     },
+     "then": {
+      "@call": "round",
+      "args": {
+       "value": {
+        "@call": "div",
+        "args": {
+         "a": {
+          "@path": "/view/s/total"
+         },
+         "b": {
+          "@call": "length",
+          "args": {
+           "value": {
+            "@path": "/people"
+           }
+          }
+         }
+        }
+       },
+       "digits": 2
+      }
+     },
+     "else": 0
+    }
+   }
+  },
+  "actions": {
+   "task_add": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/task/title"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Give the task a title"
+      }
+     ],
+     "else": [
+      {
+       "add": "/tasks",
+       "item": {
+        "title": {
+         "@path": "/draft/task/title"
+        },
+        "stage": "Todo",
+        "owner": {
+         "@path": "/draft/task/owner"
+        },
+        "due": {
+         "@path": "/draft/task/due"
+        },
+        "priority": "Medium",
+        "points": 1
+       }
+      },
+      {
+       "reset": "/draft/task"
+      },
+      {
+       "toast": "Task added"
+      }
+     ]
+    }
+   ],
+   "task_remove": [
+    {
+     "remove": "/tasks",
+     "id": {
+      "@path": "/$event/id"
+     }
+    }
+   ],
+   "event_add": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/event/title"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Give the event a title"
+      }
+     ],
+     "else": [
+      {
+       "add": "/events",
+       "item": {
+        "title": {
+         "@path": "/draft/event/title"
+        },
+        "date": {
+         "@path": "/draft/event/date"
+        },
+        "time": {
+         "@path": "/draft/event/time"
+        },
+        "notes": {
+         "@path": "/draft/event/notes"
+        }
+       }
+      },
+      {
+       "reset": "/draft/event"
+      },
+      {
+       "toast": "Event added"
+      }
+     ]
+    }
+   ],
+   "event_remove": [
+    {
+     "remove": "/events",
+     "id": {
+      "@path": "/$event/id"
+     }
+    }
+   ],
+   "ics_import": [
+    {
+     "native": "pickFile",
+     "args": {
+      "text": true
+     },
+     "into": "/ui/ics"
+    },
+    {
+     "set": "/ui/imported",
+     "to": {
+      "@call": "readIcs",
+      "args": {
+       "text": {
+        "@path": "/ui/ics/text"
+       }
+      }
+     }
+    },
+    {
+     "each": {
+      "@path": "/ui/imported"
+     },
+     "do": [
+      {
+       "add": "/events",
+       "item": {
+        "title": {
+         "@path": "/$event/item/title"
+        },
+        "date": {
+         "@path": "/$event/item/date"
+        },
+        "time": {
+         "@path": "/$event/item/time"
+        },
+        "notes": {
+         "@path": "/$event/item/notes"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "reset": "/ui/imported"
+    },
+    {
+     "reset": "/ui/ics"
+    },
+    {
+     "toast": "Calendar file imported"
+    }
+   ],
+   "ics_export": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "writeIcs",
+      "args": {
+       "list": {
+        "@path": "/events"
+       }
+      }
+     }
+    }
+   ],
+   "person_add": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/person/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Give the person a name"
+      }
+     ],
+     "else": [
+      {
+       "add": "/people",
+       "item": {
+        "name": {
+         "@path": "/draft/person/name"
+        },
+        "role": {
+         "@path": "/draft/person/role"
+        },
+        "email": {
+         "@path": "/draft/person/email"
+        }
+       }
+      },
+      {
+       "reset": "/draft/person"
+      },
+      {
+       "toast": "Person added"
+      }
+     ]
+    }
+   ],
+   "person_remove": [
+    {
+     "remove": "/people",
+     "id": {
+      "@path": "/$event/id"
+     }
+    }
+   ],
+   "cost_add": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/cost/what"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "What was it?"
+      }
+     ],
+     "else": [
+      {
+       "add": "/costs",
+       "item": {
+        "what": {
+         "@path": "/draft/cost/what"
+        },
+        "amount": {
+         "@path": "/draft/cost/amount"
+        },
+        "who": {
+         "@path": "/draft/cost/who"
+        }
+       }
+      },
+      {
+       "reset": "/draft/cost"
+      },
+      {
+       "toast": "Cost added"
+      }
+     ]
+    }
+   ],
+   "cost_remove": [
+    {
+     "remove": "/costs",
+     "id": {
+      "@path": "/$event/id"
+     }
+    }
+   ]
+  },
+  "widget": [
+   {
+    "label": "Open tasks",
+    "value": "/view/s/open",
+    "of": "/view/s/tasks"
+   },
+   {
+    "label": "Spent",
+    "value": "/view/s/total"
+   },
+   {
+    "label": "Upcoming",
+    "value": "/view/s/events"
+   }
+  ],
+  "about": {
+   "assumptions": [
+    "One shared team, all members use the same copy of the data.",
+    "Dates are written as YYYY-MM-DD and times as HH:MM."
+   ],
+   "purpose": "Keep the team's tasks, dates, people and shared costs in one place.",
+   "doneWhen": "Every task is Done and no upcoming events or costs are left to add.",
+   "nonGoals": [
+    "Not a payment app: it does not move money.",
+    "Not a chat or messaging tool."
+   ],
+   "reasons": {
+    "tasks": "A board with stages shows what is open at a glance.",
+    "calendar": "Events can be imported and exported as .ics so they work with other calendars.",
+    "costs": "Shared costs show who paid and what each person's share is."
+   },
+   "protected": []
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "tasks": [
+      {
+       "id": "k1",
+       "title": "Plan the launch",
+       "stage": "Doing",
+       "owner": "Ana",
+       "due": "2026-12-18",
+       "priority": "High",
+       "points": 3
+      },
+      {
+       "id": "k2",
+       "title": "Write the release notes",
+       "stage": "Todo",
+       "owner": "Raj",
+       "due": "2026-12-20",
+       "priority": "Medium",
+       "points": 2
+      },
+      {
+       "id": "k3",
+       "title": "Book the venue",
+       "stage": "Done",
+       "owner": "Mei",
+       "due": "2026-12-10",
+       "priority": "Low",
+       "points": 1
+      },
+      {
+       "id": "k4",
+       "title": "Send invites",
+       "stage": "Todo",
+       "owner": "Ana",
+       "due": "2026-12-19",
+       "priority": "High",
+       "points": 1
+      }
+     ],
+     "columns": [
+      {
+       "name": "Todo",
+       "label": "Todo",
+       "value": "Todo"
+      },
+      {
+       "name": "Doing",
+       "label": "Doing",
+       "value": "Doing"
+      },
+      {
+       "name": "Done",
+       "label": "Done",
+       "value": "Done"
+      }
+     ],
+     "events": [
+      {
+       "id": "e1",
+       "title": "Launch review",
+       "date": "2026-12-18",
+       "time": "10:00",
+       "notes": "Bring the plan"
+      },
+      {
+       "id": "e2",
+       "title": "Venue visit",
+       "date": "2026-12-12",
+       "time": "14:30",
+       "notes": ""
+      },
+      {
+       "id": "e3",
+       "title": "Team lunch",
+       "date": "2026-12-22",
+       "time": "12:30",
+       "notes": ""
+      }
+     ],
+     "people": [
+      {
+       "id": "p1",
+       "name": "Ana",
+       "role": "Lead",
+       "email": "ana@example.com"
+      },
+      {
+       "id": "p2",
+       "name": "Raj",
+       "role": "Writer",
+       "email": "raj@example.com"
+      },
+      {
+       "id": "p3",
+       "name": "Mei",
+       "role": "Events",
+       "email": "mei@example.com"
+      }
+     ],
+     "costs": [
+      {
+       "id": "c1",
+       "what": "Venue deposit",
+       "amount": 300,
+       "who": "Ana"
+      },
+      {
+       "id": "c2",
+       "what": "Printing",
+       "amount": 45,
+       "who": "Raj"
+      },
+      {
+       "id": "c3",
+       "what": "Catering",
+       "amount": 180,
+       "who": "Mei"
+      }
+     ],
+     "draft": {
+      "task": {
+       "title": "",
+       "owner": "",
+       "due": ""
+      },
+      "event": {
+       "title": "",
+       "date": "",
+       "time": "",
+       "notes": ""
+      },
+      "person": {
+       "name": "",
+       "role": "",
+       "email": ""
+      },
+      "cost": {
+       "what": "",
+       "amount": 0,
+       "who": ""
+      }
+     },
+     "ui": {
+      "day": "",
+      "ics": {
+       "text": ""
+      },
+      "imported": []
+     }
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "h",
+       "tabs"
+      ]
+     },
+     {
+      "id": "h",
+      "component": "Text",
+      "text": "# Team hub"
+     },
+     {
+      "id": "tabs",
+      "component": "Tabs",
+      "tabs": [
+       {
+        "title": "Board",
+        "child": "tab_board"
+       },
+       {
+        "title": "Calendar",
+        "child": "tab_cal"
+       },
+       {
+        "title": "People",
+        "child": "tab_people"
+       },
+       {
+        "title": "Money",
+        "child": "tab_money"
+       }
+      ]
+     },
+     {
+      "id": "tab_board",
+      "component": "Column",
+      "children": [
+       "b_stat",
+       "board",
+       "tl_t",
+       "tlist",
+       "tf_title",
+       "tf_owner",
+       "tf_due",
+       "tadd"
+      ]
+     },
+     {
+      "id": "b_stat",
+      "component": "Stat",
+      "label": "Open tasks",
+      "value": {
+       "@path": "/view/s/open"
+      }
+     },
+     {
+      "id": "board",
+      "component": "Board",
+      "data": {
+       "@path": "/tasks"
+      },
+      "columns": {
+       "@path": "/columns"
+      },
+      "field": "stage",
+      "titleKey": "title",
+      "assignee": "owner"
+     },
+     {
+      "id": "tl_t",
+      "component": "Text",
+      "text": "## All tasks"
+     },
+     {
+      "id": "tlist",
+      "component": "List",
+      "children": {
+       "path": "/tasks"
+      },
+      "item": {
+       "view": "trow"
+      }
+     },
+     {
+      "id": "trow",
+      "component": "Row",
+      "children": [
+       "t_txt",
+       "t_del"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "t_txt",
+      "component": "Text",
+      "weight": 1,
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${title}** · ${stage} · ${owner} · ${due} · ${priority}"
+       }
+      }
+     },
+     {
+      "id": "t_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "t_del_i",
+      "action": {
+       "event": {
+        "name": "task_remove",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Delete task"
+      }
+     },
+     {
+      "id": "t_del_i",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "tf_title",
+      "component": "TextField",
+      "label": "New task",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/task/title"
+      }
+     },
+     {
+      "id": "tf_owner",
+      "component": "TextField",
+      "label": "Owner",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/task/owner"
+      }
+     },
+     {
+      "id": "tf_due",
+      "component": "TextField",
+      "label": "Due (YYYY-MM-DD)",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/task/due"
+      }
+     },
+     {
+      "id": "tadd",
+      "component": "Button",
+      "variant": "primary",
+      "child": "tadd_t",
+      "action": {
+       "event": {
+        "name": "task_add"
+       }
+      }
+     },
+     {
+      "id": "tadd_t",
+      "component": "Text",
+      "text": "Add task"
+     },
+     {
+      "id": "tab_cal",
+      "component": "Column",
+      "children": [
+       "c_cal",
+       "c_up_t",
+       "c_up",
+       "c_empty",
+       "c_form_t",
+       "c_title",
+       "c_date",
+       "c_time",
+       "c_notes",
+       "c_add",
+       "c_io"
+      ]
+     },
+     {
+      "id": "c_cal",
+      "component": "Calendar",
+      "data": {
+       "@path": "/events"
+      },
+      "dateKey": "date",
+      "value": {
+       "@path": "/ui/day"
+      }
+     },
+     {
+      "id": "c_up_t",
+      "component": "Text",
+      "text": "## Coming up"
+     },
+     {
+      "id": "c_up",
+      "component": "List",
+      "children": {
+       "path": "/view/upcoming"
+      },
+      "item": {
+       "view": "erow"
+      }
+     },
+     {
+      "id": "erow",
+      "component": "Row",
+      "children": [
+       "e_txt",
+       "e_del"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "e_txt",
+      "component": "Text",
+      "weight": 1,
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${title}** · ${date} ${time}"
+       }
+      }
+     },
+     {
+      "id": "e_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "e_del_i",
+      "action": {
+       "event": {
+        "name": "event_remove",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Delete event"
+      }
+     },
+     {
+      "id": "e_del_i",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "c_empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/events"
+          }
+         }
+        },
+        "then": "No events yet. Add one below, or import a calendar file.",
+        "else": ""
+       }
+      }
+     },
+     {
+      "id": "c_form_t",
+      "component": "Text",
+      "text": "## New event"
+     },
+     {
+      "id": "c_title",
+      "component": "TextField",
+      "label": "Title",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/event/title"
+      }
+     },
+     {
+      "id": "c_date",
+      "component": "TextField",
+      "label": "Date (YYYY-MM-DD)",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/event/date"
+      }
+     },
+     {
+      "id": "c_time",
+      "component": "TextField",
+      "label": "Time (HH:MM, optional)",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/event/time"
+      }
+     },
+     {
+      "id": "c_notes",
+      "component": "TextField",
+      "label": "Notes",
+      "variant": "longText",
+      "value": {
+       "@path": "/draft/event/notes"
+      }
+     },
+     {
+      "id": "c_add",
+      "component": "Button",
+      "variant": "primary",
+      "child": "c_add_t",
+      "action": {
+       "event": {
+        "name": "event_add"
+       }
+      }
+     },
+     {
+      "id": "c_add_t",
+      "component": "Text",
+      "text": "Add event"
+     },
+     {
+      "id": "c_io",
+      "component": "Row",
+      "justify": "spaceBetween",
+      "children": [
+       "c_import",
+       "c_export"
+      ]
+     },
+     {
+      "id": "c_import",
+      "component": "Button",
+      "child": "c_import_t",
+      "action": {
+       "event": {
+        "name": "ics_import"
+       }
+      }
+     },
+     {
+      "id": "c_import_t",
+      "component": "Text",
+      "text": "Import .ics"
+     },
+     {
+      "id": "c_export",
+      "component": "Button",
+      "child": "c_export_t",
+      "action": {
+       "event": {
+        "name": "ics_export"
+       }
+      }
+     },
+     {
+      "id": "c_export_t",
+      "component": "Text",
+      "text": "Export .ics"
+     },
+     {
+      "id": "tab_people",
+      "component": "Column",
+      "children": [
+       "p_stat",
+       "p_list",
+       "p_form_t",
+       "p_name",
+       "p_role",
+       "p_email",
+       "p_add"
+      ]
+     },
+     {
+      "id": "p_stat",
+      "component": "Stat",
+      "label": "People",
+      "value": {
+       "@path": "/view/s/people"
+      }
+     },
+     {
+      "id": "p_list",
+      "component": "List",
+      "children": {
+       "path": "/people"
+      },
+      "item": {
+       "view": "prow"
+      }
+     },
+     {
+      "id": "prow",
+      "component": "Row",
+      "children": [
+       "pav",
+       "ptxt",
+       "pdel"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "pav",
+      "component": "Avatar",
+      "name": {
+       "@path": "name"
+      },
+      "size": 36
+     },
+     {
+      "id": "ptxt",
+      "component": "Text",
+      "weight": 1,
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${name}** · ${role} · ${email}"
+       }
+      }
+     },
+     {
+      "id": "pdel",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "pdel_i",
+      "action": {
+       "event": {
+        "name": "person_remove",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Remove person"
+      }
+     },
+     {
+      "id": "pdel_i",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "p_form_t",
+      "component": "Text",
+      "text": "## Add a person"
+     },
+     {
+      "id": "p_name",
+      "component": "TextField",
+      "label": "Name",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/person/name"
+      }
+     },
+     {
+      "id": "p_role",
+      "component": "TextField",
+      "label": "Role",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/person/role"
+      }
+     },
+     {
+      "id": "p_email",
+      "component": "TextField",
+      "label": "Email",
+      "variant": "email",
+      "value": {
+       "@path": "/draft/person/email"
+      }
+     },
+     {
+      "id": "p_add",
+      "component": "Button",
+      "variant": "primary",
+      "child": "p_add_t",
+      "action": {
+       "event": {
+        "name": "person_add"
+       }
+      }
+     },
+     {
+      "id": "p_add_t",
+      "component": "Text",
+      "text": "Add person"
+     },
+     {
+      "id": "tab_money",
+      "component": "Column",
+      "children": [
+       "m_stats",
+       "m_chart",
+       "m_pie",
+       "m_list",
+       "m_form_t",
+       "m_what",
+       "m_amt",
+       "m_who",
+       "m_add"
+      ]
+     },
+     {
+      "id": "m_stats",
+      "component": "Row",
+      "children": [
+       "m_total",
+       "m_each"
+      ]
+     },
+     {
+      "id": "m_total",
+      "component": "Stat",
+      "label": "Total spent",
+      "value": {
+       "@path": "/view/s/total"
+      },
+      "currency": "auto"
+     },
+     {
+      "id": "m_each",
+      "component": "Stat",
+      "label": "Each person's share",
+      "value": {
+       "@path": "/view/each"
+      },
+      "currency": "auto"
+     },
+     {
+      "id": "m_chart",
+      "component": "Chart",
+      "title": "Paid by person",
+      "data": {
+       "@path": "/view/byWho"
+      }
+     },
+     {
+      "id": "m_pie",
+      "component": "Plot",
+      "variant": "pie",
+      "title": "Spending split",
+      "data": {
+       "@path": "/view/byWho"
+      },
+      "labelKey": "label",
+      "valueKey": "value"
+     },
+     {
+      "id": "m_list",
+      "component": "List",
+      "children": {
+       "path": "/costs"
+      },
+      "item": {
+       "view": "mrow"
+      }
+     },
+     {
+      "id": "mrow",
+      "component": "Row",
+      "children": [
+       "m_txt",
+       "m_del"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "m_txt",
+      "component": "Text",
+      "weight": 1,
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${what}** · ${amount} · ${who}"
+       }
+      }
+     },
+     {
+      "id": "m_del",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "m_del_i",
+      "action": {
+       "event": {
+        "name": "cost_remove",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Delete cost"
+      }
+     },
+     {
+      "id": "m_del_i",
+      "component": "Icon",
+      "name": "delete"
+     },
+     {
+      "id": "m_form_t",
+      "component": "Text",
+      "text": "## Add a cost"
+     },
+     {
+      "id": "m_what",
+      "component": "TextField",
+      "label": "What",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/cost/what"
+      }
+     },
+     {
+      "id": "m_amt",
+      "component": "TextField",
+      "label": "Amount",
+      "variant": "number",
+      "value": {
+       "@path": "/draft/cost/amount"
+      }
+     },
+     {
+      "id": "m_who",
+      "component": "TextField",
+      "label": "Paid by",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/cost/who"
+      }
+     },
+     {
+      "id": "m_add",
+      "component": "Button",
+      "variant": "primary",
+      "child": "m_add_t",
+      "action": {
+       "event": {
+        "name": "cost_add"
+       }
+      }
+     },
+     {
+      "id": "m_add_t",
+      "component": "Text",
+      "text": "Add cost"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -105,7 +105,11 @@
     },
     "barcode": {
       "args": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "kind": {},
+          "value": {}
+        }
       },
       "returns": "string"
     },
@@ -176,13 +180,22 @@
     },
     "dateDiff": {
       "args": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "from": {},
+          "to": {},
+          "unit": {}
+        }
       },
       "returns": "any"
     },
     "dateIn": {
       "args": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "value": {},
+          "zone": {}
+        }
       },
       "returns": "string"
     },
@@ -462,6 +475,7 @@
         "type": "object",
         "properties": {
           "all": {},
+          "field": {},
           "list": {}
         }
       },
@@ -593,13 +607,20 @@
     },
     "fsrs": {
       "args": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "card": {},
+          "rating": {}
+        }
       },
       "returns": "any"
     },
     "fsrsNext": {
       "args": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "card": {}
+        }
       },
       "returns": "any"
     },
@@ -681,6 +702,7 @@
       "args": {
         "type": "object",
         "properties": {
+          "field": {},
           "folder": {},
           "list": {}
         }
@@ -717,7 +739,11 @@
     },
     "itemHistory": {
       "args": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "id": {},
+          "list": {}
+        }
       },
       "returns": "any"
     },
@@ -774,6 +800,7 @@
         "type": "object",
         "properties": {
           "except": {},
+          "field": {},
           "list": {},
           "title": {}
         }
@@ -847,7 +874,11 @@
     },
     "moneyAdd": {
       "args": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "a": {},
+          "b": {}
+        }
       },
       "returns": "string"
     },
@@ -859,31 +890,50 @@
     },
     "moneyFormat": {
       "args": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "currency": {},
+          "value": {}
+        }
       },
       "returns": "string"
     },
     "moneyMul": {
       "args": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "a": {},
+          "b": {}
+        }
       },
       "returns": "string"
     },
     "moneyRound": {
       "args": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "value": {}
+        }
       },
       "returns": "string"
     },
     "moneySub": {
       "args": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "a": {},
+          "b": {}
+        }
       },
       "returns": "string"
     },
     "moneySum": {
       "args": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "field": {},
+          "list": {}
+        }
       },
       "returns": "string"
     },
@@ -891,6 +941,8 @@
       "args": {
         "type": "object",
         "properties": {
+          "date": {},
+          "field": {},
           "list": {},
           "months": {},
           "net": {},
@@ -1102,7 +1154,11 @@
     },
     "parseText": {
       "args": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "fields": {},
+          "text": {}
+        }
       },
       "returns": "any"
     },
@@ -1586,7 +1642,12 @@
     },
     "tree": {
       "args": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "collapsed": {},
+          "list": {},
+          "parent": {}
+        }
       },
       "returns": "any"
     },
@@ -1650,7 +1711,10 @@
     },
     "weekday": {
       "args": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "date": {}
+        }
       },
       "returns": "string"
     },

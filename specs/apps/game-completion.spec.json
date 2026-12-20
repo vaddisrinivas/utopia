@@ -1,0 +1,273 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "game-completion",
+  "name": "Achievements",
+  "icon": "medal-outline",
+  "color": "#ffd166",
+  "category": "Fun",
+  "desc": "Platinum and 100% goals per game.",
+  "item": "game",
+  "items": "games",
+  "fields": [
+   {
+    "key": "game",
+    "label": "Game",
+    "type": "text"
+   },
+   {
+    "key": "done",
+    "label": "Done",
+    "type": "number"
+   },
+   {
+    "key": "goal",
+    "label": "Goal",
+    "type": "text"
+   },
+   {
+    "key": "complete",
+    "label": "Complete",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "game": "Celeste",
+    "done": 100,
+    "goal": "100%",
+    "complete": true
+   },
+   {
+    "id": "s2",
+    "game": "Hades",
+    "done": 72,
+    "goal": "100%",
+    "complete": false
+   },
+   {
+    "id": "s3",
+    "game": "Control",
+    "done": 40,
+    "goal": "Finish",
+    "complete": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/games"
+     },
+     "by": "goal",
+     "field": "done"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "game",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/games"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "goal": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/game"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Game is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/games",
+         "top": true,
+         "item": {
+          "game": {
+           "@path": "/draft/game"
+          },
+          "done": {
+           "@path": "/draft/done"
+          },
+          "goal": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/goal"
+            }
+           }
+          },
+          "complete": {
+           "@path": "/draft/complete"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/games",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "game": {
+           "@path": "/draft/game"
+          },
+          "done": {
+           "@path": "/draft/done"
+          },
+          "goal": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/goal"
+            }
+           }
+          },
+          "complete": {
+           "@path": "/draft/complete"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Game saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🏅 Achievements\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "game"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "games": {
+     "text": "game"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "ebd67056f2cb20b9"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "game": "",
+    "done": 0,
+    "goal": [
+     "Finish"
+    ],
+    "complete": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "game"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

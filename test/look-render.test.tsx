@@ -69,10 +69,10 @@ describe("the renderer's shared layout", () => {
     m.cleanup();
   });
 
-  it("lays two sections side by side on a wide screen and one column on a phone", async () => {
+  it("stacks sections in one column on a wide screen and on a phone", async () => {
     const parts = [{ id: "root", component: "Column", children: ["h1", "l1", "h2", "l2"] }, { id: "h1", component: "Text", text: "## One" }, { id: "l1", component: "List", children: { componentId: "x", path: "/a" } }, { id: "h2", component: "Text", text: "## Two" }, { id: "l2", component: "List", children: { componentId: "x", path: "/a" } }, { id: "x", component: "Text", text: { "@path": "n" } }];
     const wideView = await mount(parts, { a: [{ n: "a" }] }, 1400), cells = (e: HTMLElement) => [...e.querySelectorAll("div")].filter((d) => getComputedStyle(d).flexWrap === "wrap" && d.children.length === 2);
-    expect(cells(wideView.container).length).toBe(1);
+    expect(cells(wideView.container).length).toBe(0);
     wideView.cleanup();
     const phone = await mount(parts, { a: [{ n: "a" }] }, 390);
     expect(cells(phone.container).length).toBe(0);

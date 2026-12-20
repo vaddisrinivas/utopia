@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "title": "Agents Studio tour",
+ "steps": [
+  { "do": "caption", "text": "Agents Studio: define agents with a goal, what they may do and how often they run." },
+  { "do": "open", "screen": "home" },
+  { "do": "wait", "ms": 900 },
+  { "do": "open", "screen": "add" },
+  { "do": "wait", "ms": 900 },
+  { "do": "open", "screen": "home" },
+  { "do": "caption", "text": "Switch an agent off to pause it. Held steps wait in the Inbox." }
+ ]
+}

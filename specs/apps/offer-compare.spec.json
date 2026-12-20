@@ -1,0 +1,344 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "offer-compare",
+  "name": "Offer Compare",
+  "icon": "sword-cross",
+  "color": "#00897b",
+  "category": "Work",
+  "desc": "Compare job offers on pay, perks and gut feel.",
+  "item": "offer",
+  "items": "offers",
+  "fields": [
+   {
+    "key": "company",
+    "label": "Company",
+    "type": "text"
+   },
+   {
+    "key": "salary",
+    "label": "Salary",
+    "type": "number"
+   },
+   {
+    "key": "remote",
+    "label": "Remote",
+    "type": "text"
+   },
+   {
+    "key": "perks",
+    "label": "Perks",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "company": "Acme",
+    "salary": 92000,
+    "remote": "Hybrid",
+    "perks": "Stock options, 25 days leave"
+   },
+   {
+    "id": "s2",
+    "company": "Orbit",
+    "salary": 85000,
+    "remote": "Remote",
+    "perks": "Learning budget"
+   },
+   {
+    "id": "s3",
+    "company": "Finch",
+    "salary": 98000,
+    "remote": "On-site",
+    "perks": "Bonus 10%"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/offers"
+     },
+     "by": "remote",
+     "field": "salary"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "company",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/offers"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "remote": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/perks",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/perks"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/perks"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/company"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Company is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/offers",
+         "top": true,
+         "item": {
+          "company": {
+           "@path": "/draft/company"
+          },
+          "salary": {
+           "@path": "/draft/salary"
+          },
+          "remote": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/remote"
+            }
+           }
+          },
+          "perks": {
+           "@path": "/draft/perks"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/offers",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "company": {
+           "@path": "/draft/company"
+          },
+          "salary": {
+           "@path": "/draft/salary"
+          },
+          "remote": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/remote"
+            }
+           }
+          },
+          "perks": {
+           "@path": "/draft/perks"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Offer saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "⚔️ Offer Compare\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "company"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate perks"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate perks"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "8bdeae7a68d46e17"
+   }
+  },
+  "permissions": [
+   "microphone"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "company": "",
+    "salary": 0,
+    "remote": [
+     "Remote"
+    ],
+    "perks": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "company"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

@@ -1,7 +1,7 @@
 # notes — Notes
 
 ## data
-start #22c02eec61 pages:[15] checks:[7] images:[0] views:[1] tagset:[8] templates:[22] books:[5] quotes:[4] draft:object bd:object qd:object settings:object imported:object ui:object view:object $me:object
+start #b8b063cc7b pages:[15] checks:[7] images:[0] views:[1] tagset:[8] templates:[22] books:[5] quotes:[4] draft:object bd:object qd:object settings:object imported:object ui:object view:object $me:object
 computed /view/live = [{"archived":false,"at":"2026-12-12T08:00:00","body":"…#8ea352418a
 computed /view/arch = [{"archived":true,"at":"2026-10-01T10:00:00","body":"M…#471b7e50f9
 computed /view/trash = [{"archived":false,"at":"2026-12-03T10:00:00","body":"…#506441708f
@@ -61,13 +61,14 @@ computed /view/dbstatline = ""
 computed /view/syncsrc = []
 computed /view/wrows = []
 computed /view/statsOn = []
+computed /view/blank = [[]]
 reload same; reopen same
 without /pages: filled
 migrate 0→1: /$golden = 97; /$version = 1
 newer data kept: 2
 
 ## screen home
-  Column#root
+  Column#root align="stretch"
     Row#head align="center"
       Text#sub text="13 notes · 4 pinned · 13 edited this week" variant="caption" weight=1
       Button#b_tpls action=templates{} variant="borderless"
@@ -94,6 +95,15 @@ newer data kept: 2
       Button#nav_trash @accessibility={"label":"Show Trash"} action=go_trash{"to":"trash"} variant="borderless"
         Text#nav_trash_t text="Trash (1)"
     TextField#search label="Search" placeholder="Search titles and text…" value="" variant="shortText"
+    Column#blank_on
+      rows /view/blank ×1
+        Column#blank_col align="start"
+          Text#blank_t text="A blank page. Tap + Note, or jot something down above." variant="caption"
+          Row#blank_row
+            Button#blank_new action=new{} variant="primary"
+              Text#blank_new_t text="New note"
+            Button#blank_tpl action=templates{} variant="borderless"
+              Text#blank_tpl_t text="Templates"
     Column#tree_on
       rows /view/treeOn ×1
         Column#tree_col
@@ -104,23 +114,46 @@ newer data kept: 2
       Button#b_tags action=tags{} variant="borderless"
         Text#b_tags_t text="🏷 Manage tags"
       Button#b_export action=export_all{} variant="borderless"
-        Text#b_export_t text="⬇ Export all as Markdown"
+        Text#b_export_t text="⬇ Export Markdown"
 
 ## screen page
   Column#root
     Row#p_nav align="center"
-      Button#p_back @accessibility={"label":"Back to notes"} action=back{} variant="borderless"
-        Glyph#p_back_g name="arrow-left" size=20
       Text#p_sp text="" weight=1
-      Button#p_pin @accessibility={"label":"Pin or unpin this note"} action=pin{} variant="borderless"
-        Glyph#p_pin_g name="pin-outline" size=20
       Modal#more
         trigger:
           Button#more_b @accessibility={"label":"More"} variant="borderless" action=more{}
             Glyph#more_g name="dots-horizontal" size=20
         content:
           Column#more_c
-            Text#mo_h text="### More"
+            Text#mo_h text="## Note"
+            Button#mp_b action=pin{} variant="borderless"
+              Text#mp_t text="📌 Pin"
+            Card#p_remind
+              Column#rm_col
+                Text#rm_h text="### Remind me"
+                DateTimeInput#rm_when enableDate=true enableTime=true label="When" value="" quick=true
+                Button#rm_btn action=remind{}
+                  Text#rm_btn_t text="Remind me"
+                Text#rm_set text="" variant="caption"
+            Card#p_ai
+              Column#ai_col
+                Text#ai_h text="### Summarize"
+                Text#ai_text text="Ask the AI for a three-line summary and a next step."
+                Button#ai_btn action=summarize{}
+                  Text#ai_btn_t text="Summarize"
+            Card#p_attach
+              Column#at_col
+                Text#at_h text="### Attach"
+                Row#vf_row justify="spaceBetween"
+                  Button#b_addimg action=add_image{}
+                    Text#b_addimg_t text="📷 Photo"
+                  Button#b_scan action=scan_text{}
+                    Text#b_scan_t text="🔍 Text from photo"
+                  Button#b_file action=add_file{}
+                    Text#b_file_t text="📎 File"
+                  Button#b_rec action=record{}
+                    Text#b_rec_t text="🎙 Record"
             Row#mo_row justify="spaceBetween"
               Button#b_share action=share{} variant="borderless"
                 Text#b_share_t text="Share"
@@ -140,49 +173,10 @@ newer data kept: 2
                 Text#b_dup_t text="⧉ Duplicate"
               Button#b_tpl action=tpl_save{} variant="borderless"
                 Text#b_tpl_t text="📋 Save as template"
-            Button#p_del action=trash{} variant="borderless"
-              Text#p_del_t text="🗑 Move to Trash"
-            Card#p_remind
-              Column#rm_col
-                Text#rm_h text="### Reminder"
-                DateTimeInput#rm_when enableDate=true enableTime=true label="When" value=""
-                Button#rm_btn action=remind{}
-                  Text#rm_btn_t text="Remind me"
-                Text#rm_set text="" variant="caption"
-            Card#p_ai
-              Column#ai_col
-                Text#ai_h text="### Summary"
-                Text#ai_text text="Ask the AI for a three-line summary and a next step."
-                Button#ai_btn action=summarize{}
-                  Text#ai_btn_t text="Summarize"
-            Card#p_files
-              Column#vf_col
-                Text#vf_h text="### 📎 Attachments · 0"
-                List#vf_list empty="Photos, files and voice notes you add show up here." item={"view":"vf_item"}
-                  rows /view/images ×0
-                Row#vf_row justify="spaceBetween"
-                  Button#b_addimg action=add_image{}
-                    Text#b_addimg_t text="📷 Photo"
-                  Button#b_scan action=scan_text{}
-                    Text#b_scan_t text="🔍 Text from photo"
-                  Button#b_file action=add_file{}
-                    Text#b_file_t text="📎 File"
-                  Button#b_rec action=record{}
-                    Text#b_rec_t text="🎙 Record"
-                Sketch#v_sketch @accessibility={"label":"Sketch"} readOnly=true value=∅
-            Card#p_links
-              Column#bl_col
-                Text#bl_h text="### Linked from"
-                List#bl_list empty="No other note links here. Write [[this note's title]] in another note."
-                  rows /view/backlinks ×0
-                Row#gl_row align="end"
-                  TextField#gl_field label="Go to a page" placeholder="A note's title; a new title starts a page" value="" variant="shortText" weight=1
-                  Button#gl_btn @accessibility={"label":"Go to the page"} action=open_link{}
-                    Text#gl_t text="Go"
             Card#p_dbb
               Column#dbb_col
-                Text#dbb_h text="### Database buttons"
-                List#dbb_list item={"view":"dbb_b"}
+                Text#dbb_h text="### Page buttons"
+                List#dbb_list item={"view":"dbb_b"} empty="Buttons you add to a database on this page show up here."
                   rows /view/dbbtns ×0
                 Button#dbb_rem action=db_remind{} variant="borderless"
                   Text#dbb_rem_t text="🔔 Update reminders"
@@ -191,9 +185,37 @@ newer data kept: 2
                 Text#sy_h text="### Synced blocks"
                 List#sy_list item={"view":"sy_b"}
                   rows /view/syncsrc ×0
+            Button#p_del action=trash{} variant="danger"
+              Text#p_del_t text="🗑 Move to Trash"
     Column#p_stats_on
       rows /view/statsOn ×0
     DocPage#np list="/pages" onOpenPage={"event":{"context":{},"name":"open"}} weight=1 note=""
+    Row#p_below justify="start"
+      Modal#fo_att
+        trigger:
+          Button#fo_att_b variant="borderless" action=noop_open_att{}
+            Text#fo_att_t text="📎 Attachments · 0"
+        content:
+          Card#p_files
+            Column#vf_col
+              Text#vf_h text="### 📎 Attachments · 0"
+              List#vf_list empty="Photos, files and voice notes you add show up here." item={"view":"vf_item"}
+                rows /view/images ×0
+              Sketch#v_sketch @accessibility={"label":"Sketch"} readOnly=true value=∅
+      Modal#fo_lnk
+        trigger:
+          Button#fo_lnk_b variant="borderless" action=noop_open_lnk{}
+            Text#fo_lnk_t text="↩ Linked from · 0"
+        content:
+          Card#p_links
+            Column#bl_col
+              Text#bl_h text="### Linked from"
+              List#bl_list empty="No other note links here. Write [[this note's title]] in another note."
+                rows /view/backlinks ×0
+              Row#gl_row align="end"
+                TextField#gl_field label="Go to a page" placeholder="A note's title; a new title starts a page" value="" variant="shortText" weight=1
+                Button#gl_btn @accessibility={"label":"Go to the page"} action=open_link{}
+                  Text#gl_t text="Go"
 
 ## screen templates
   Column#root
@@ -442,53 +464,53 @@ add_found args={} toast=[": added to Want to read"]
   /view/books = [{"at":"2026-03-14T15:09:26.000Z","finished":"","id":"…#915fe6961d
   /view/qbook = [{},{"label":"Piranesi","value":"Piranesi"},{"label":"…#0b277488ec
   /view/s/books = 6
-  headless ok "Sample: added to Want to read" #428d4d5655
+  headless ok "Sample: added to Want to read" #1f2bf83521
 add_image button={} toast=["Photo added"] native=[["pickImage",{"camera":true}],["haptic",null]]
   /images = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#ac2f76c7f3
   /view/images = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#ac2f76c7f3
+add_recurring_rows args={}
+  headless ok "Done" #80f97406d1
 archive button={} toast=["Back from the archive"] native=[["haptic",null]]
-  headless ok "Back from the archive" #0a5340cf85
+  headless ok "Back from the archive" #80f97406d1
 book_cancel button={}
-  headless ok "Done" #0a5340cf85
+  headless ok "Done" #80f97406d1
 book_edit button={} →book_edit
   /bd = ∅
-  headless ok "Done" #f2fd78a58d
+  headless ok "Done" #02b5c59dbf
 book_new button={} →book_edit
-  headless ok "Done" #0a5340cf85
+  headless ok "Done" #80f97406d1
 book_open button={"id":"b4"} →book
   /ui/book = "b4"
   /view/b = {"author":"Robin Wall Kimmerer","cover":"","finished":…#c5137a618c
   /view/bmax = 408
   /view/bnotes = [{"at":"2026-11-23T17:05:00Z","book":"Braiding Sweetgr…#1fb7da9311
   /view/book_has_pages = true
-  headless ok "Done" #8f2e4688c2
+  headless ok "Done" #18348f29c8
 book_remove button={} toast=["Book removed. Its quotes are kept"]
-  headless ok "Book removed. Its quotes are kept" #0a5340cf85
+  headless ok "Book removed. Its quotes are kept" #80f97406d1
 book_save button={} toast=["Add the book's title"]
-  headless ok "Add the book's title" #0a5340cf85
+  headless ok "Add the book's title" #80f97406d1
 book_share button={} native=[["share","📚  by : /5\n\n"]]
 check_add args={} toast=["Type an item first"]
-  headless ok "Type an item first" #0a5340cf85
+  headless ok "Type an item first" #80f97406d1
 check_clear args={} toast=["Cleared the ticked items"]
   /checks = [{"done":false,"id":"c1","page":"p2","text":"Oat milk"…#662b25414a
   /view/checks = [{"done":false,"id":"c1","page":"p2","text":"Oat milk"…#662b25414a
   /view/s/ck_done = 0
   /view/s/ck_max = 5
   /view/s/ck_total = 5
-  headless ok "Cleared the ticked items" #0a5340cf85
+  headless ok "Cleared the ticked items" #80f97406d1
 check_del args={}
-  headless ok "Done" #0a5340cf85
+  headless ok "Done" #80f97406d1
 check_toggle args={} native=[["haptic",null]]
-  headless ok "Done" #0a5340cf85
+  headless ok "Done" #80f97406d1
 copy_md button={} toast=["Copied as Markdown"] native=[["clipboard","#  \n\n"]]
 cover_photo button={} native=[["pickImage",{"camera":true}]]
   /bd/cover = "data:image/jpeg;base64,/9j/AAAA"
-db_daily args={}
-  headless ok "Done" #0a5340cf85
 db_press args={}
-  headless ok "Done" #0a5340cf85
+  headless ok "Done" #80f97406d1
 db_remind button={}
-  headless ok "Done" #0a5340cf85
+  headless ok "Done" #80f97406d1
 duplicate button={} toast=["Made a copy"]
   /pages = [{"archived":false,"at":"2026-03-14T15:09:26.000Z","cr…#f13145487a
   /view/found = [{"archived":false,"at":"2026-03-14T15:09:26.000Z","cr…#dd895ad121
@@ -503,21 +525,21 @@ empty_trash button={} toast=["Trash emptied"]
   /view/s/trash = 0
   /view/trash = []
   /view/trashq = []
-  headless ok "Trash emptied" #0a5340cf85
+  headless ok "Trash emptied" #80f97406d1
 export_all button={} toast=["Locked notes were left out"] native=[["share","# 👋 Welcome to Notes\n\nNotes is for everything you want to keep.\n\n## Try these\n- [x] Tap a note to read it, **Edit** to change …#8972f21364
   /ui/md = "# 👋 Welcome to Notes\n\nNotes is for everything you w…#93dd9dcad7
 find button={} toast=["Type a title or an author"]
-  headless ok "Type a title or an author" #0a5340cf85
+  headless ok "Type a title or an author" #80f97406d1
 find_go button={} →find
-  headless ok "Done" #0a5340cf85
+  headless ok "Done" #80f97406d1
 go_books button={"to":"books"} →books
-  headless ok "Done" #0a5340cf85
+  headless ok "Done" #80f97406d1
 go_notes button={"to":"home"} →home
-  headless ok "Done" #0a5340cf85
+  headless ok "Done" #80f97406d1
 go_trash button={"to":"trash"} →trash
-  headless ok "Done" #0a5340cf85
+  headless ok "Done" #80f97406d1
 image_del args={}
-  headless ok "Done" #0a5340cf85
+  headless ok "Done" #80f97406d1
 import_old button={} toast=["Brought your old notes in. The old apps are untouched"]
   /books = [{"author":"Susanna Clarke","cover":"","finished":"202…#0e4c204bb1
   /checks = [{"done":false,"id":"c1","page":"p2","text":"Oat milk"…#cc2c835446
@@ -546,16 +568,16 @@ import_old button={} toast=["Brought your old notes in. The old apps are untouch
   /view/s/reading = 4
   /view/s/week = 18
   /view/s/yearBooks = 4
-  headless ok "Brought your old notes in. The old apps are untouched" #3439413ce0
+  headless ok "Brought your old notes in. The old apps are untouched" #264a9821bf
 import_skip button={}
   /imported/done = true
   /view/offer = []
-  headless ok "Done" #3439413ce0
+  headless ok "Done" #264a9821bf
 link_tick args={}
-  headless ok "Done" #0a5340cf85
+  headless ok "Done" #80f97406d1
 lock button={} toast=["Unlocked"] native=[["unlock",{"reason":"Lock or unlock this note"}]]
 more button={}
-  headless ok "Done" #0a5340cf85
+  headless ok "Done" #80f97406d1
 new button={} →page
   /pages = [{"archived":false,"at":"2026-03-14T15:09:26.000Z","bo…#6691b6cfde
   /ui/open = "000000000000001a"
@@ -584,6 +606,10 @@ new_sub args={} →page
   /view/s/count = 14
   /view/s/week = 14
   headless ok "Done" #8df459d929
+noop_open_att button={}
+  headless ok "Done" #80f97406d1
+noop_open_lnk button={}
+  headless ok "Done" #80f97406d1
 open event={"body":"Sample","id":"Sample","locked":"Sample"} →page
   /ui/body = "Sample"
   /ui/open = "Sample"
@@ -604,9 +630,9 @@ open_link button={}
   headless ok "Done" #549462b8a8
 pdf button={} native=[["pdf",{"title":" "}]]
 pin button={} toast=["Unpinned"] native=[["haptic",null]]
-  headless ok "Unpinned" #0a5340cf85
+  headless ok "Unpinned" #80f97406d1
 pin_row args={} native=[["haptic",null]]
-  headless ok "Done" #0a5340cf85
+  headless ok "Done" #80f97406d1
 print button={} native=[["print","#  \n\n"]]
 purge button={"id":"p14"} toast=["Deleted for good"]
   /pages = [{"archived":false,"at":"2026-12-12T08:00:00","body":"…#ac15117f36
@@ -614,13 +640,13 @@ purge button={"id":"p14"} toast=["Deleted for good"]
   /view/s/trash = 0
   /view/trash = []
   /view/trashq = []
-  headless ok "Deleted for good" #1d8c7cfab9
+  headless ok "Deleted for good" #6c42a24964
 quick button={} toast=["Type a note first"]
-  headless ok "Type a note first" #0a5340cf85
+  headless ok "Type a note first" #80f97406d1
 quote_cancel button={}
-  headless ok "Done" #0a5340cf85
+  headless ok "Done" #80f97406d1
 quote_del_open button={} toast=["Quote deleted"]
-  headless ok "Quote deleted" #0a5340cf85
+  headless ok "Quote deleted" #80f97406d1
 quote_edit button={"id":"s1"} →quote
   /qd/at = "2026-12-05T09:12:00Z"
   /qd/book = "Dune"
@@ -632,20 +658,20 @@ quote_edit button={"id":"s1"} →quote
   /qd/pick = ∅
   /qd/tags = ["Calm"]
   /ui/qedit = "s1"
-  headless ok "Done" #1c3aa00d1b
+  headless ok "Done" #950e46f822
 quote_fav button={"fav":true,"id":"s1"} native=[["haptic",null]]
   /quotes/0/fav = false
   /view/bnotes/0/fav = false
   /view/quotes/0/fav = false
-  headless ok "Done" #0a5340cf85
+  headless ok "Done" #80f97406d1
 quote_for button={} →quote
   /qd/book = ∅
   /qd/page = ∅
-  headless ok "Done" #ed5fe53d98
+  headless ok "Done" #f57b96c7d6
 quote_new button={} →quote
-  headless ok "Done" #0a5340cf85
+  headless ok "Done" #80f97406d1
 quote_save button={} toast=["Which book is it from?"]
-  headless ok "Which book is it from?" #0a5340cf85
+  headless ok "Which book is it from?" #80f97406d1
 quote_share button={"book":"Dune","note":"Fear is the mind-killer. I want to reme…#bed2b1f3ed native=[["share","“Fear is the mind-killer. I want to remember this as a prompt to pause before reacting.”\n— Dune, p. 8"]]
 quote_shuffle button={}
   /ui/rev/at = "2026-12-05T09:12:00Z"
@@ -656,9 +682,9 @@ quote_shuffle button={}
   /ui/rev/note = "Fear is the mind-killer. I want to remember this as a…#fa6c181bc8
   /ui/rev/page = 8
   /ui/rev/tags = ["Calm"]
-  headless ok "Done" #f54c3bc7f4
+  headless ok "Done" #aadd5bedb0
 rate button={"r":1} native=[["haptic",null]]
-  headless ok "Done" #0a5340cf85
+  headless ok "Done" #80f97406d1
 record button={} toast=["Voice note added"] native=[["record",null]]
   /images = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#17f10f9001
   /view/images = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#17f10f9001
@@ -666,13 +692,13 @@ recs button={}
   /ui/recs = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
 remind button={} toast=["Pick a day and time first"]
-  headless ok "Pick a day and time first" #0a5340cf85
+  headless ok "Pick a day and time first" #80f97406d1
 reset_books button={"to":"books"}
-  headless ok "Done" #0a5340cf85
+  headless ok "Done" #80f97406d1
 reset_notes button={"to":"home"}
-  headless ok "Done" #0a5340cf85
+  headless ok "Done" #80f97406d1
 reset_trash button={"to":"trash"}
-  headless ok "Done" #0a5340cf85
+  headless ok "Done" #80f97406d1
 restore button={"id":"p14"} toast=["Restored"]
   /pages/14/deleted = ""
   /pages/14/trashed = false
@@ -684,7 +710,7 @@ restore button={"id":"p14"} toast=["Restored"]
   /view/s/week = 14
   /view/trash = []
   /view/trashq = []
-  headless ok "Restored" #0a5340cf85
+  headless ok "Restored" #80f97406d1
 scan_isbn button={} toast=["No match for that code: type the title"] native=[["scan",null],["fetch",{"url":"https://openlibrary.org/isbn/https://utopia.dev.json"}]]
   /bd/cover = "https://covers.openlibrary.org/b/isbn/https://utopia.dev-M.jpg"
   /bd/pages = ∅
@@ -692,29 +718,29 @@ scan_isbn button={} toast=["No match for that code: type the title"] native=[["s
   /ui/code = "https://utopia.dev"
 scan_text button={} toast=["No text found in that photo"] native=[["pickImage",{"camera":true}],["ocr",{"uri":"data:image/jpeg;base64,/9j/AAAA"}]]
 set_page button={} toast=["On page 0"]
-  headless ok "On page 0" #0a5340cf85
+  headless ok "On page 0" #80f97406d1
 share button={} native=[["share"," \n\n"]]
 shelf button={"s":"Want to read"} toast=["Moved to Want to read"]
-  headless ok "Moved to Sample" #0a5340cf85
+  headless ok "Moved to Sample" #80f97406d1
 speak button={} native=[["speak",". "]]
-  headless ok "Done" #0a5340cf85
+  headless ok "Done" #80f97406d1
 summarize button={}
   /ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
 sync_paste args={} toast=["That block is gone"]
-  headless ok "That block is gone" #0a5340cf85
+  headless ok "That block is gone" #80f97406d1
 tag_del button={"id":"t1"} toast=["Tag removed from the list. Notes keep their tag"]
   /tagset = [{"id":"t0","key":"","name":"All"},{"id":"t2","key":"P…#adff96b88e
   /view/tagopts = [{"label":"All","value":""},{"label":"Personal","value…#53a971823f
   /view/tagpick = [{"label":"Personal","value":"Personal"},{"label":"Ide…#a0b3995221
   /view/tagrows = [{"id":"t2","key":"Personal","name":"Personal"},{"id":…#807018f7d5
-  headless ok "Tag removed from the list. Notes keep their tag" #0a5340cf85
+  headless ok "Tag removed from the list. Notes keep their tag" #80f97406d1
 tag_new button={} toast=["Type a tag first"]
-  headless ok "Type a tag first" #0a5340cf85
+  headless ok "Type a tag first" #80f97406d1
 tags button={} →tags
-  headless ok "Done" #0a5340cf85
+  headless ok "Done" #80f97406d1
 templates button={} →templates
-  headless ok "Done" #0a5340cf85
+  headless ok "Done" #80f97406d1
 tpl button={"body":"- [ ] \n- [ ] \n- [ ] ","day":"2026-03-14","icon":"✅"…#d645042a54 →page
   /pages = [{"archived":false,"at":"2026-03-14T15:09:26.000Z","bo…#d450f2b996
   /ui/open = "0000000000000020"
@@ -732,23 +758,23 @@ tpl button={"body":"- [ ] \n- [ ] \n- [ ] ","day":"2026-03-14","icon":"✅"…#d
   headless refused "formatDate: Invalid time value"
 tpl_del button={"id":"tp1"}
   /templates = [{"body":"## Attendees\n- \n\n## Agenda\n- \n\n## Deci…#1b1580e6e2
-  headless ok "Done" #0a5340cf85
+  headless ok "Done" #80f97406d1
 tpl_save button={} toast=["Saved as a template"]
   /templates = [{"body":"- [ ] \n- [ ] \n- [ ] ","desc":"A checklist …#23769c271b
-  headless ok "Saved as a template" #9d3b7c0dfe
+  headless ok "Saved as a template" #b17733db85
 trash button={} toast=["Moved to Trash"]
-  headless ok "Moved to Trash" #0a5340cf85
+  headless ok "Moved to Trash" #80f97406d1
 view_del args={}
-  headless ok "Done" #0a5340cf85
+  headless ok "Done" #80f97406d1
 view_save args={} toast=["Pick a folder or tag, or search, then save the view"]
-  headless ok "Pick a folder or tag, or search, then save the view" #0a5340cf85
+  headless ok "Pick a folder or tag, or search, then save the view" #80f97406d1
 view_use args={}
   /ui/folder/0 = ∅
   /ui/q = ∅
   /ui/tag/0 = ∅
-  headless ok "Done" #b93a3c6359
+  headless ok "Done" #40ae78f3fa
 
-## expressions ×221
+## expressions ×225
 {"@call":"add","args":{"a":{"@call":"add",…#973ad13750 → 16
 {"@call":"addDays","args":{"date":{"@call"…#b83fa4d2ec → "2025-12-31"
 {"@call":"and","args":{"values":[{"@call":…#32ba5ed8f9 → true
@@ -857,8 +883,10 @@ view_use args={}
 {"@call":"formatString","args":{"value":"“…#f8938a3d80 → "“”\n— , p. "
 {"@call":"formatString","args":{"value":"“${note}”"}} → "“”"
 {"@call":"formatString","args":{"value":"“…#0d2071ccee → "“”\n*p. *"
+{"@call":"formatString","args":{"value":"↩…#54e824383e → "↩ Linked from · 0"
 {"@call":"formatString","args":{"value":"🎙…#ec999205fd → "🎙 Voice note, Mar 14, 3:09 PM"
 {"@call":"formatString","args":{"value":"📊…#7ab40151a1 → "📊 "
+{"@call":"formatString","args":{"value":"📎…#593d4461b1 → "📎 Attachments · 0"
 {"@call":"formatString","args":{"value":"📚…#8db9ff8aa3 → "📚  by : /5\n\n"
 {"@call":"formatString","args":{"value":"🔔…#086efea469 → "🔔 Reminder set for "
 {"@call":"gt","args":{"a":{"@path":"/view/b/pages"},"b":0}} → false
@@ -896,6 +924,7 @@ view_use args={}
 {"@call":"if","args":{"condition":{"@path"…#4b4c2f489d → 1
 {"@call":"if","args":{"condition":{"@path"…#62147a4b5f → ""
 {"@call":"if","args":{"condition":{"@path"…#09abd96153 → []
+{"@call":"if","args":{"condition":{"@path"…#83e5abd061 → [[]]
 {"@call":"if","args":{"condition":{"@path"…#cdf98330cf → [{}]
 {"@call":"if","args":{"condition":{"@path"…#2347dbf6bc → "Back from the archive"
 {"@call":"if","args":{"condition":{"@path"…#34249029ae → "🗄 Archive"
@@ -903,6 +932,7 @@ view_use args={}
 {"@call":"if","args":{"condition":{"@path"…#c447ada884 → "🔒 Lock"
 {"@call":"if","args":{"condition":{"@path"…#4efce6fff5 → "Unpinned"
 {"@call":"if","args":{"condition":{"@path"…#3576fca131 → "pin-outline"
+{"@call":"if","args":{"condition":{"@path"…#b83326b9fe → "📌 Pin"
 {"@call":"if","args":{"condition":{"@path"…#07a2fd6e6c → 7
 {"@call":"if","args":{"condition":{"@path"…#9efede2980 → "⬜️"
 {"@call":"if","args":{"condition":{"@path"…#bc492c8d1d → "star-outline"

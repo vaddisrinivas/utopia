@@ -47,6 +47,23 @@ describe("Row hints in the renderer", () => {
     expect(cells.length).toBeGreaterThan(0);
     expect(dirOf(r.container)).toBeTruthy();
   });
+  it("a Row with columns fills its row, so equal cells resolve against the full width (LAYOUT2)", async () => {
+    const r = await mount({ columns: { compact: 1, expanded: 2 } }, 1000);
+    const row = [...r.container.querySelectorAll("div")].find((d) => d.textContent === "AB" && getComputedStyle(d).flexWrap === "wrap") as HTMLElement;
+    expect(getComputedStyle(row).width).toBe("100%");
+    const cells = [...row.children].map((d) => getComputedStyle(d));
+    expect(cells.map((x) => x.flexBasis)).toEqual(["48%", "48%"]);
+  });
+  it("an expanded root Column lays its sections out in one column (LAYOUT2)", async () => {
+    win.width = 1440;
+    const { basicRendererCatalog } = await import("../src/renderer/basicCatalog");
+    const processor = new MessageProcessor({ catalogs: [basicCatalogSpec] });
+    const components = [{ id: "root", component: "Column", children: ["h1", "p1", "h2", "p2"] }, { id: "h1", component: "Text", text: "## One" }, { id: "p1", component: "Card", child: "t1" }, { id: "t1", component: "Text", text: "x" }, { id: "h2", component: "Text", text: "## Two" }, { id: "p2", component: "Card", child: "t2" }, { id: "t2", component: "Text", text: "y" }];
+    processor.process([{ version: "1.0", createSurface: { surfaceId: "s", catalogId: BASIC_CATALOG_ID, components, dataModel: {} } }]);
+    const r = render(createElement(A2uiSurface, { processor, surfaceId: "s", catalogs: [basicRendererCatalog] }));
+    const rows = [...r.container.querySelectorAll("div")].filter((d) => getComputedStyle(d).flexDirection === "row" && getComputedStyle(d).flexWrap === "wrap");
+    expect(rows.filter((d) => d.textContent?.includes("One") && d.textContent.includes("Two"))).toEqual([]);
+  });
 });
 
 describe("empty List (T023)", () => {
@@ -65,6 +82,14 @@ describe("empty List (T023)", () => {
     const f = await list([{ n: "Row A" }], { empty: "Nothing here" });
     expect(f.container.textContent).toContain("Row A");
     expect(f.container.textContent).not.toContain("Nothing here");
+  });
+  it("is one compact line: no big circle, the section's own small icon only when its data names one", async () => {
+    const e = await list([], { empty: "Nothing here" });
+    expect(e.container.querySelectorAll("svg").length).toBe(0);
+    expect([...e.container.querySelectorAll("div")].every((d) => parseInt(getComputedStyle(d).width || "0", 10) !== 72)).toBe(true);
+    cleanup();
+    const g = await list([], { empty: "Nothing here", emptyIcon: "cart-outline" });
+    expect(g.container.textContent).toContain("Nothing here");
   });
 });
 
@@ -86,4 +111,18 @@ describe("as of (T022)", () => {
     expect(r.container.textContent).toContain("≈ 42");
     expect(r.container.textContent).toContain("⏱");
   });
+});
+
+import { Content, useWindowClass, useShellClass } from "../src/renderer/layout";
+// shellFrames pulls expo-router (not loadable under vitest); NavSlot gives Content.Provider value = window - 232 when the rail shows, null otherwise.
+describe("content width class (LAYOUT1)", () => {
+  const probe = (content: number | null) => {
+    const seen: Record<string, unknown> = {};
+    const P = () => { seen.cls = useWindowClass(); seen.shell = useShellClass(); return null; };
+    render(createElement(Content.Provider, { value: content }, createElement(P)));
+    return seen;
+  };
+  it("844 with the sidebar: app medium, shell expanded", () => { win.width = 844; expect(probe(844 - 232)).toEqual({ cls: "medium", shell: "expanded" }); });
+  it("1100 with the sidebar: expanded", () => { win.width = 1100; expect(probe(1100 - 232)).toMatchObject({ cls: "expanded" }); });
+  it("700 without the sidebar: medium from the window", () => { win.width = 700; expect(probe(null)).toEqual({ cls: "medium", shell: "medium" }); });
 });

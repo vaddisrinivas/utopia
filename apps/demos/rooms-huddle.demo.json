@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "title": "Huddle Rooms tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Huddle Rooms: plan a live room, then call and draw together."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Each room has who joins, a day and notes."
+  }
+ ]
+}

@@ -40,7 +40,7 @@ jobs:
           key: desktop-${{ matrix.os }}-${{ hashFiles('desktop/tauri/Cargo.lock') }}
       - run: npm ci
       - name: Web export (what the window shows)
-        run: npx expo export -p web && node scripts/pwa.mjs
+        run: npm run -s build:editor && npx expo export -p web && node scripts/pwa.mjs
       - name: Rust checks and tests
         working-directory: desktop/tauri
         run: |

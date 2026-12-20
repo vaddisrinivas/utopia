@@ -186,7 +186,7 @@ newer data kept: 2
         … 3 more rows #a168634173
     TextField#v_email label="Client email" value="" placeholder="billing@example.com" @checks=[{"condition":{"code":"INVALID_EMAIL","message":"Enter…#1488d23ab5
     DateTimeInput#v_issued label="Issued" enableDate=true value=""
-    DateTimeInput#v_due label="Due" enableDate=true value=""
+    DateTimeInput#v_due label="Due" enableDate=true value="" quick=true
     ChoicePicker#v_cur label="Currency" displayStyle="chips" variant="mutuallyExclusive" value="USD" options=[{"label":"USD","value":"USD"},{"label":"EUR","value":…#643ee95536
     TextField#v_tax label="Tax %" value=0 variant="number"
     Text#v_items_h text="### Items"

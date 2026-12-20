@@ -8,6 +8,7 @@ const base = document.documentElement.dataset.base ?? "";
 const q = $<HTMLInputElement>("q");
 if (q) { // index: type to filter, tap a category to narrow
   let cat = "";
+  const grid = document.querySelector<HTMLElement>(".grid")!;
   const cards = [...document.querySelectorAll<HTMLElement>(".card")], chips = [...document.querySelectorAll<HTMLElement>(".cat")], count = $("count");
   const show = () => {
     const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
@@ -19,6 +20,11 @@ if (q) { // index: type to filter, tap a category to narrow
   q.oninput = show;
   chips.forEach((c) => (c.onclick = () => { cat = c.dataset.cat ?? ""; show(); }));
   show();
+  fetch(`${base}/gallery/cards.json`).then((r) => r.json()).then((h: string[]) => { // the cards past the first page
+    grid.insertAdjacentHTML("beforeend", h.join(""));
+    cards.push(...[...grid.querySelectorAll<HTMLElement>(".card")].slice(cards.length));
+    show();
+  }).catch(() => {});
 }
 
 const src = $<HTMLTextAreaElement>("src");

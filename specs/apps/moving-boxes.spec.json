@@ -1,0 +1,369 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "moving-boxes",
+  "name": "Moving Boxes",
+  "icon": "package",
+  "color": "#c68b59",
+  "category": "Home",
+  "desc": "Label boxes so unpacking is painless.",
+  "item": "boxe",
+  "items": "boxes",
+  "fields": [
+   {
+    "key": "label",
+    "label": "Label",
+    "type": "text"
+   },
+   {
+    "key": "room",
+    "label": "Room",
+    "type": "text"
+   },
+   {
+    "key": "fragile",
+    "label": "Fragile",
+    "type": "bool"
+   },
+   {
+    "key": "contents",
+    "label": "Contents",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "label": "Kitchen 1",
+    "room": "Kitchen",
+    "fragile": true,
+    "contents": "Plates, glasses"
+   },
+   {
+    "id": "s2",
+    "label": "Books 2",
+    "room": "Office",
+    "fragile": false,
+    "contents": "Paperbacks"
+   },
+   {
+    "id": "s3",
+    "label": "Bedroom 1",
+    "room": "Bedroom",
+    "fragile": false,
+    "contents": "Bedding, pillows"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/boxes"
+     },
+     "field": "room"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "label",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/boxes"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "room": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/contents",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/contents"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/contents"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/label"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Box is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/boxes",
+         "top": true,
+         "item": {
+          "label": {
+           "@path": "/draft/label"
+          },
+          "room": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/room"
+            }
+           }
+          },
+          "fragile": {
+           "@path": "/draft/fragile"
+          },
+          "contents": {
+           "@path": "/draft/contents"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/boxes",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "label": {
+           "@path": "/draft/label"
+          },
+          "room": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/room"
+            }
+           }
+          },
+          "fragile": {
+           "@path": "/draft/fragile"
+          },
+          "contents": {
+           "@path": "/draft/contents"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Box saved"
+      }
+     ]
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/boxes",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Box deleted"
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "📦 Moving Boxes\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "label"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate contents"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate contents"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "boxes": {
+     "text": "label"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "d6e95d4df4fb35fb"
+   }
+  },
+  "permissions": [
+   "microphone"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "label": "",
+    "room": [
+     "Kitchen"
+    ],
+    "fragile": false,
+    "contents": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "label"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

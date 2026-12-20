@@ -1,0 +1,21 @@
+{
+ "version": 1,
+ "base": ["t1-plants", "t1-reading", "t1-runs"],
+ "prompts": {
+  "en": ["Track my houseplants and when I last watered each one.", "A reading list: books I want to read and ones I finished, with a star rating.", "Log my runs: distance, time and how it felt."],
+  "es": ["Lleva el control de mis plantas de interior y de cuándo regué cada una por última vez.", "Una lista de lectura: libros que quiero leer y los que terminé, con una valoración de estrellas.", "Registra mis carreras: distancia, tiempo y cómo me sentí."],
+  "fr": ["Suis mes plantes d'intérieur et la date du dernier arrosage de chacune.", "Une liste de lecture : les livres que je veux lire et ceux que j'ai terminés, avec une note en étoiles.", "Note mes courses : distance, durée et mon ressenti."],
+  "de": ["Verwalte meine Zimmerpflanzen und wann ich jede zuletzt gegossen habe.", "Eine Leseliste: Bücher, die ich lesen möchte, und gelesene, mit Sternebewertung.", "Protokolliere meine Läufe: Strecke, Zeit und wie es sich angefühlt hat."],
+  "pt": ["Acompanhe minhas plantas de casa e quando reguei cada uma pela última vez.", "Uma lista de leitura: livros que quero ler e os que terminei, com nota em estrelas.", "Registre minhas corridas: distância, tempo e como me senti."],
+  "hi": ["मेरे घर के पौधों और हर एक को आखिरी बार पानी कब दिया, इसका हिसाब रखो।", "एक पढ़ने की सूची: जो किताबें पढ़नी हैं और जो पूरी कर लीं, स्टार रेटिंग के साथ।", "मेरी दौड़ दर्ज करो: दूरी, समय और कैसा लगा।"],
+  "te": ["నా ఇంటి మొక్కలను, ప్రతి దానికి చివరిసారి ఎప్పుడు నీళ్లు పోశానో నమోదు చేయి.", "చదవాలనుకున్న పుస్తకాలు, పూర్తిచేసినవి, స్టార్ రేటింగ్‌తో ఒక చదువు జాబితా.", "నా పరుగులను నమోదు చేయి: దూరం, సమయం, ఎలా అనిపించిందో."],
+  "mr": ["माझ्या घरातील झाडांची आणि प्रत्येकाला शेवटचे पाणी कधी दिले याची नोंद ठेवा.", "वाचन यादी: वाचायची पुस्तके आणि पूर्ण केलेली, स्टार रेटिंगसह.", "माझ्या धावांची नोंद करा: अंतर, वेळ आणि कसे वाटले."],
+  "kn": ["ನನ್ನ ಮನೆಯ ಗಿಡಗಳನ್ನು ಮತ್ತು ಪ್ರತಿಯೊಂದಕ್ಕೂ ಕೊನೆಯ ಬಾರಿ ಯಾವಾಗ ನೀರು ಹಾಕಿದೆ ಎಂಬುದನ್ನು ದಾಖಲಿಸು.", "ಓದುವ ಪಟ್ಟಿ: ಓದಬೇಕಾದ ಮತ್ತು ಮುಗಿಸಿದ ಪುಸ್ತಕಗಳು, ಸ್ಟಾರ್ ರೇಟಿಂಗ್ ಜೊತೆ.", "ನನ್ನ ಓಟಗಳನ್ನು ದಾಖಲಿಸು: ದೂರ, ಸಮಯ ಮತ್ತು ಹೇಗೆ ಅನಿಸಿತು."],
+  "ta": ["என் வீட்டுச் செடிகளையும், ஒவ்வொன்றுக்கும் கடைசியாக எப்போது தண்ணீர் ஊற்றினேன் என்பதையும் பதிவு செய்.", "வாசிப்புப் பட்டியல்: படிக்க விரும்பும் புத்தகங்களும் முடித்தவையும், நட்சத்திர மதிப்பீட்டுடன்.", "என் ஓட்டங்களைப் பதிவு செய்: தூரம், நேரம், எப்படி உணர்ந்தேன்."],
+  "zh": ["记录我的室内植物，以及每一盆上次浇水的时间。", "阅读清单：想读的书和已读完的书，并附星级评分。", "记录我的跑步：距离、时间和感受。"],
+  "ja": ["観葉植物と、それぞれに最後に水をやった日を記録して。", "読書リスト：読みたい本と読み終えた本を、星の評価つきで。", "ランニングを記録して：距離、時間、そのときの調子。"],
+  "ar": ["تتبع نباتاتي المنزلية ومتى سقيت كل واحدة آخر مرة.", "قائمة قراءة: كتب أريد قراءتها وكتب أنهيتها، مع تقييم بالنجوم.", "سجل جرياتي: المسافة والوقت وكيف شعرت."],
+  "ru": ["Веди учёт моих комнатных растений и когда я в последний раз поливал каждое.", "Список для чтения: книги, которые хочу прочитать, и прочитанные, с оценкой звёздами.", "Записывай мои пробежки: расстояние, время и самочувствие."],
+  "id": ["Catat tanaman hias saya dan kapan terakhir kali saya menyiram masing-masing.", "Daftar bacaan: buku yang ingin saya baca dan yang sudah selesai, dengan penilaian bintang.", "Catat lari saya: jarak, waktu, dan bagaimana rasanya."]
+ }
+}

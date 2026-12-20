@@ -1,0 +1,49 @@
+{
+ "family": "scene",
+ "id": "solar-system",
+ "name": "Solar System",
+ "icon": "orbit-variant",
+ "color": "#3b82f6",
+ "category": "3D & AR",
+ "desc": "The planets as spheres you can orbit.",
+ "item": "planet",
+ "items": "planets",
+ "fields": [
+  {
+   "key": "name",
+   "label": "Planet",
+   "type": "text"
+  },
+  {
+   "key": "size",
+   "label": "Size",
+   "type": "number",
+   "unit": "km",
+   "min": 1,
+   "max": 150000
+  },
+  {
+   "key": "moons",
+   "label": "Moons",
+   "type": "number",
+   "min": 0
+  }
+ ],
+ "seed": [
+  {
+   "name": "Earth",
+   "size": 12742,
+   "moons": 1
+  },
+  {
+   "name": "Jupiter",
+   "size": 139820,
+   "moons": 95
+  },
+  {
+   "name": "Mars",
+   "size": 6779,
+   "moons": 2
+  }
+ ]
+}

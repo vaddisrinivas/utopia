@@ -7,7 +7,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { fullFiles, compile } from "../scripts/lib/catalog";
 import { AppRuntime } from "../packages/runtime/runtime";
 
-const MOTO = 6, FIRST_SCREEN_MS = 400, TOTAL_MB = 17, APP_KB = 450, APPS_OVER_200KB = 10;
+const MOTO = 6, FIRST_SCREEN_MS = 400, TOTAL_MB = 18.4, /* 17 → 18.4 (GF3): FX0 regenerated 98 family apps with their full part set, +1.6 MB (~16 KB each); catalog now 18.3 MB */ APP_KB = 450, APPS_OVER_200KB = 10;
 const REF_MS = 80; // see perf-budget.test.ts: how slow this machine is right now, never below 1
 const load = (() => { let best = Infinity; for (let i = 0; i < 5; i++) { const t = process.cpuUsage(); let x = 0; for (let j = 0; j < 2e5; j++) x += JSON.parse(JSON.stringify({ j, s: "abcdefgh".repeat(4) })).j; const { user, system } = process.cpuUsage(t); best = Math.min(best, (user + system) / 1000); } return Math.max(1, best / REF_MS); })();
 

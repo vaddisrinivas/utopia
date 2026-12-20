@@ -1,0 +1,285 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "earbud-subs",
+  "name": "Show Shelf",
+  "icon": "radio",
+  "color": "#3d8f9b",
+  "category": "Fun",
+  "desc": "Keep a list of podcasts you follow and how often they publish.",
+  "item": "show",
+  "items": "shows",
+  "fields": [
+   {
+    "key": "show",
+    "label": "Show",
+    "type": "text"
+   },
+   {
+    "key": "topic",
+    "label": "Topic",
+    "type": "text"
+   },
+   {
+    "key": "freq",
+    "label": "Freq",
+    "type": "text"
+   },
+   {
+    "key": "active",
+    "label": "Active",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "show": "Curious Planet",
+    "topic": "Science",
+    "freq": "Weekly",
+    "active": true
+   },
+   {
+    "id": "s2",
+    "show": "Money Minute",
+    "topic": "Business",
+    "freq": "Daily",
+    "active": true
+   },
+   {
+    "id": "s3",
+    "show": "True Echoes",
+    "topic": "Crime",
+    "freq": "Weekly",
+    "active": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/shows"
+     },
+     "field": "topic"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "show",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/shows"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "topic": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/show"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Show is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/shows",
+         "top": true,
+         "item": {
+          "show": {
+           "@path": "/draft/show"
+          },
+          "topic": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/topic"
+            }
+           }
+          },
+          "freq": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/freq"
+            }
+           }
+          },
+          "active": {
+           "@path": "/draft/active"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/shows",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "show": {
+           "@path": "/draft/show"
+          },
+          "topic": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/topic"
+            }
+           }
+          },
+          "freq": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/freq"
+            }
+           }
+          },
+          "active": {
+           "@path": "/draft/active"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Show saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "📻 Show Shelf\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "show"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "shows": {
+     "text": "show"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "aa3874eaabb623ee"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "show": "",
+    "topic": [
+     "News"
+    ],
+    "freq": [
+     "Daily"
+    ],
+    "active": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "show"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

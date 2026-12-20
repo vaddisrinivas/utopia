@@ -47,28 +47,36 @@
      "trigger": "Skipped lunch",
      "date": "2026-11-04",
      "pain": 6,
-     "type": "Tension"
+     "type": "Tension",
+     "folder": "Personal",
+     "notes": ""
     },
     {
      "id": "s2",
      "trigger": "Bright screens",
      "date": "2026-11-08",
      "pain": 7,
-     "type": "Migraine"
+     "type": "Migraine",
+     "folder": "Work",
+     "notes": ""
     },
     {
      "id": "s3",
      "trigger": "Poor sleep",
      "date": "2026-11-12",
      "pain": 4,
-     "type": "Tension"
+     "type": "Tension",
+     "folder": "Ideas",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "trigger": "Skipped lunch",
      "date": "2026-11-04",
      "pain": 6,
-     "type": "Tension"
+     "type": "Tension",
+     "folder": "Personal",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +88,34 @@
    "do": "tap",
    "target": {
     "label": "+ Headache"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Summarize"
    }
   },
   {

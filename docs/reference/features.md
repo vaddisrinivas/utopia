@@ -14,12 +14,12 @@ One tree, feature > subfeature > setting, read from the code (capabilities, comp
 | | |
 | --- | --- |
 | Features | 11 |
-| Subfeatures | 182 |
-| Settings | 251 |
-| Rows a showcase app must use | 862 |
-| Used by no showcase app | 732 |
+| Subfeatures | 184 |
+| Settings | 264 |
+| Rows a showcase app must use | 897 |
+| Used by no showcase app | 767 |
 
-Showcase apps (found by app id): workspace (6 files), fitness (6 files), food (6 files), party-game (6 files), home-finder (5 files), ar-sports (6 files), media-studio (5 files), automations (6 files), live-hub (6 files), echo-game (1 file).
+Showcase apps (found by app id): workspace (6 files), fitness (6 files), food (5 files), party-game (4 files), home-finder (3 files), ar-sports (4 files), media-studio (4 files), automations (4 files), live-hub (4 files), echo-game (1 file).
 
 ## Capabilities
 
@@ -30,6 +30,10 @@ Rows of choices for text size, target size, contrast, e-ink and motion, the chos
 | Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | accessibility | N | N | N | W | W | W | · | N | **M** |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `large` | Switch on large text and large touch targets in one tap; |  | N | N | N | W | W | W | · | N | **M** |  |
 
 ### agents
 
@@ -66,7 +70,10 @@ The AI in use: its status line, the model, the browser's own model, lean mode an
 | `agent` | Save the assistant's limits: (calls, cost, unattended) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `cloud` | Switch between the device's own AI first and the cloud key or server always |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `lean` | Switch lean (one-tool) mode |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `notes` | Save your own notes for the assistant (added after its built-in rules, up to 4000 characters) (prompt) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `save` | Save the key, server address and model (key, url, model) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `skillAdd` | Add one of your own skills for the assistant: (name, description, body) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `skillDrop` | Remove one of your own skills by name (name) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `test` | Ask the AI in use for a one-word reply; |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `undo` | Take back the assistant's newest change that kept a version; |  | N | N | N | W | W | W | **M** | N | **M** |  |
 
@@ -127,8 +134,11 @@ The route's app (`?id`) as one settings page:. Used by: none.
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `clearCalls` | Clear the route's app's call log |  | N | N | N | W | W | W | · | N | **M** |  |
+| `notes` | Save the route's app's own notes for the assistant (its utopia.assistant prompt, up to 4000 characters; (prompt) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `option` | Set one of the app's own options (a switch, a choice or a typed value) (path, v) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `original` | Show the route's app in its original language again |  | N | N | N | W | W | W | · | N | **M** |  |
+| `skillAdd` | Add or replace one skill in the route's app's own AI notes: (name, description, body) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `skillDrop` | Remove one skill from the route's app's own AI notes by name (name) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `toggle` | Switch one thing for the route's app: (what, key, on) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `translate` | Translate the route's app into Utopia's language with your AI |  | N | N | N | W | W | W | · | N | **M** |  |
 | `unlock` | Unlock the route's app, which is locked |  | N | N | N | W | W | W | · | N | **M** |  |
@@ -282,6 +292,9 @@ Make an app: the templates, the conversation with the draft and its live preview
 | `chatbot` | Use any chatbot (no key), or go back to your key (on) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `check` | Check the chatbot's pasted reply (reply) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `clear` | Forget the last check (the reply was edited) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `confirmDone` | On the confirm screen: (ok) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `confirmEdit` | On the confirm screen: (kind, arg) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `device` | Use this device's own AI (no key, no server); |  | N | N | N | W | W | W | · | N | **M** |  |
 | `family` | Show one family of templates (empty: (id) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `fix` | Copy a fix request to paste back to the chatbot |  | N | N | N | W | W | W | · | N | **M** |  |
 | `get` | Open a template's app, getting it first if you don't have it (id) |  | N | N | N | W | W | W | · | N | **M** |  |
@@ -810,12 +823,15 @@ How soon locked apps lock again, what leaves the device, and a summary per app:.
 
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `clearMetrics` | Delete the usage counts |  | N | N | N | W | W | W | · | N | **M** |  |
 | `copyAudit` | Copy the permission audit as CSV |  | N | N | N | W | W | W | · | N | **M** |  |
 | `copyEgress` | Copy the log of calls to outside accounts as CSV |  | N | N | N | W | W | W | · | N | **M** |  |
+| `copyMetrics` | Copy the usage counts as a file text to send yourself; |  | N | N | N | W | W | W | · | N | **M** |  |
 | `copyShares` | Copy the list of apps shared with other people as CSV |  | N | N | N | W | W | W | · | N | **M** |  |
 | `deleteMine` | Save a backup file first, then remove every app: |  | N | N | N | W | W | W | · | N | **M** |  |
 | `exportMine` | Save everything on this device to a backup file |  | N | N | N | W | W | W | · | N | **M** |  |
 | `forgetAll` | Clear every app's call log |  | N | N | N | W | W | W | · | N | **M** |  |
+| `metricsToggle` | Turn usage counts on or off (off by default; |  | N | N | N | W | W | W | · | N | **M** |  |
 | `relock` | Step how soon locked apps lock again: |  | N | N | N | W | W | W | · | N | **M** |  |
 
 ### publish
@@ -859,6 +875,21 @@ Apps removed in the last 30 days, each with when it went and a Restore label. Us
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `empty` | Delete every removed app for good |  | N | N | N | W | W | W | · | N | **M** |  |
 | `restore` | Bring a removed app back by when it was removed; (at) |  | N | N | N | W | W | W | · | N | **M** |  |
+
+### requests
+
+Requests people made on what you shared:. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| requests | N | N | N | W | W | W | **M** | N | **M** |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `accept` | Apply a request to the record, unless it changed since (then the request stays open as a conflict) (id) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `ask` | A recipient asks the creator to change a shared record (id app record from base change note?); (id, app, record, from, base, change, note) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `decline` | Decline a request; it stays in the list (id) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `review` | Creator accepts or declines a request against the current record; (request, current, accept) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 
 ### run
 
@@ -906,7 +937,7 @@ Used by: none.
 
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `set` | Change a look, accessibility or language pref (mode accent density font pack look scale contrast motion target eink lang digits); (what, v) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `set` | Change a look, accessibility or language pref (mode accent density font pack look scale contrast motion speed style target eink lang digits); (what, v) |  | N | N | N | W | W | W | · | N | **M** |  |
 
 ### share
 
@@ -1069,10 +1100,11 @@ The new-widget screen:. Used by: none.
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `allow` | Allow the draft widget to read an app (app) |  | N | N | N | W | W | W | **M** | N | **M** |  |
-| `ask` | Ask the assistant for a widget and preview what it wrote (checked before it is shown) (prompt) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `ask` | Describe a widget in one sentence (the assistant fills a small spec, checked before it is shown), or paste a shared widget's JSON (prompt) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `build` | Preview a widget built by hand from an app, what to read and a layout (title, app, paths, layout) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `review` | Preview a catalog widget before adding it (id) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `save` | Save the draft widget and add it to Home's page; |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `size` | Pick the size the preview shows (size) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `way` | Choose how to make the widget: (way) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 
 ### workspace
@@ -1085,8 +1117,10 @@ Used by: none.
 
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `ask` | Open or close the Delete confirm for the open workspace (on) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `assign` | Put an app in a workspace (or take it out, back to Personal) (id, app, on) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `current` | The open workspace: id and name (Personal is id "personal") |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `delete` | Delete a workspace (not Personal): (id) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `leave` | Leave a workspace on this device: (id) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `list` | Every workspace you are in: |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `new` | Make a workspace with this name and open it; (name) |  | N | N | N | W | W | W | **M** | N | **M** |  |
@@ -1198,6 +1232,8 @@ the kit component list. Used by: workspace, fitness, food, party-game, home-find
 | `Badge` |  |  | N | N | N | W | W | W | **M** | N | **M** | fitness, food, live-hub |
 | `Ring` |  |  | N | N | N | W | W | W | N | N | F | fitness, food |
 | `RichText` |  |  | N | N | N | W | W | W | **M** | N | **M** | workspace |
+| `Waveform` |  |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `Pad` |  |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `Sketch` |  |  | N | N | N | W | W | W | · | N | **M** |  |
 | `Svg` |  |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `Skia` |  |  | N | N | N | W | W | W | · | N | **M** | media-studio, echo-game |
@@ -1242,7 +1278,7 @@ a block capability (packages/capabilities). Used by: none.
 
 ### utopia
 
-the utopia component list. Used by: workspace, fitness, food, party-game, ar-sports, media-studio, automations, live-hub, echo-game.
+the utopia component list. Used by: workspace, fitness, food, party-game, ar-sports, media-studio, automations, echo-game.
 
 | Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -1250,7 +1286,7 @@ the utopia component list. Used by: workspace, fitness, food, party-game, ar-spo
 
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `Stat` |  |  | N | N | N | W | W | W | N | N | F | workspace, fitness, food, party-game, ar-sports, media-studio, automations, live-hub, echo-game |
+| `Stat` |  |  | N | N | N | W | W | W | N | N | F | workspace, fitness, food, media-studio, automations, echo-game |
 | `Chart` |  |  | N | N | N | W | W | W | N | N | **M** | workspace, party-game, ar-sports |
 | `Progress` |  |  | N | N | N | W | W | W | **M** | N | **M** | fitness, food |
 | `Board` |  |  | N | N | N | W | W | W | · | N | **M** | workspace |
@@ -1434,6 +1470,7 @@ the OS API behind these ops. Used by: workspace, fitness, food, party-game, home
 | `picture` |  |  | N | N | N | W | W | W | **M** | N | **M** | media-studio |
 | `publish` |  |  | N | N | N | W | W | W | · | N | **M** | fitness |
 | `invite` |  |  | N | N | N | W | W | W | · | N | **M** | workspace, fitness, food, party-game, home-finder, ar-sports, media-studio, automations, live-hub |
+| `agent` |  |  | **M** | **M** | **M** | **M** | **M** | **M** | **M** | **M** | **M** |  |
 
 ### device
 
@@ -1972,6 +2009,9 @@ Personal, family, team: each workspace has its own Home, apps and widgets.. Used
 | `switch` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `create` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `rename` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `ask` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `keep` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `delete` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `leave` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `add` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `drop` |  |  | N | N | N | N | N | N | · | N | · |  |
@@ -2139,6 +2179,9 @@ Your key, server or this device's AI. Used by: none.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `cloud` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `agent` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `notes` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `skillAdd` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `skillDrop` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `undo` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `lean` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `more` |  |  | N | N | N | N | N | N | · | N | · |  |
@@ -2262,6 +2305,7 @@ Text size, contrast, motion. Used by: none.
 
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `large` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `set.scale` |  | small, default, large, larger, largest | N | N | N | N | N | N | · | N | · |  |
 | `set.contrast` |  | on, off | N | N | N | N | N | N | · | N | · |  |
 | `set.motion` |  | system, on, off | N | N | N | N | N | N | · | N | · |  |
@@ -2294,7 +2338,23 @@ What each app may use, read and send. Used by: none.
 | `copyShares` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `exportMine` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `deleteMine` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `metricsToggle` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `copyMetrics` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `clearMetrics` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `more` |  |  | N | N | N | N | N | N | · | N | · |  |
+
+### privacy / Requests
+
+Changes people you share with asked you to make. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| privacy / Requests | N | N | N | N | N | N | · | N | · |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `accept` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `decline` |  |  | N | N | N | N | N | N | · | N | · |  |
 
 ### privacy / One app only
 
@@ -2408,6 +2468,7 @@ Version, logs, crash reports. Used by: none.
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `utopia:accent` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
+| `utopia:alias` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:apps` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:blobs` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:calendar` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |

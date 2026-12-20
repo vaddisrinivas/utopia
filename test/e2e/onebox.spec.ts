@@ -1,7 +1,7 @@
 // The one box in real browsers (Chromium and WebKit; WebKit is not run on macOS: its Playwright build prompts for a keychain item, CI runs it on Linux).
 // At 375 (phone) and 1440 (desktop): typing finds installed apps by name and by purpose and Enter opens the first; an app that isn't installed shows under Get, installs, then opens;
 // text inside apps is found; Ask and Create rows appear; ⌘K / Ctrl+K opens the box; pasting an app link opens it and pasting a sync pairing pairs; Esc goes back.
-import type { Page } from "@playwright/test";
+import type { BrowserContext, Page } from "@playwright/test";
 import { allowIfAsked, body, check, relay, step, test, textHas, url } from "./fixtures";
 
 const VIEWPORTS = [{ name: "phone 375", width: 375, height: 812 }, { name: "desktop 1440", width: 1440, height: 900 }];
@@ -15,6 +15,14 @@ const chord = (p: Page) => p.evaluate(() => `${/mac|iphone|ipad/i.test((navigato
 const openBox = async (p: Page) => { await p.keyboard.press(await chord(p)); await p.waitForURL(/\/find/); await box(p).waitFor(); };
 /** The box on a screen of its own (no screens under it whose rows would be read too): /find is what ⌘K opens. */
 const openFresh = async (p: Page) => { await p.goto(`${url}/find`, { waitUntil: "networkidle" }); await box(p).waitFor(); };
+/** Waits until the browser itself holds the saved list: a page's own read can see a write that a navigation right after it still loses (Chromium hands a page's localStorage writes to its storage process asynchronously), so a second page of the same origin, which reads from that process, must see the habit before the test leaves. */
+const heldByBrowser = async (ctx: BrowserContext, name: string) => {
+  const q = await ctx.newPage();
+  try {
+    await q.goto(`${url}/robots.txt`);
+    await q.waitForFunction((n) => (((JSON.parse(localStorage.getItem("utopia:data:habits") ?? "{}") as { habits?: { name?: string }[] }).habits) ?? []).some((h) => h.name === n), name, { polling: 20 });
+  } finally { await q.close(); }
+};
 const type = async (p: Page, q: string) => box(p).fill(q);
 /** The box's rows by group, read from the page text: { Apps: ["Habits", ...], Get: [...] }; lines under a heading until the next one. */
 const groups = async (p: Page) => {
@@ -64,7 +72,8 @@ for (const vp of VIEWPORTS) test(`the one box at ${vp.name}`, async ({ person })
       await p.getByRole("button", { name: "New habit" }).click();
       await p.getByLabel("Habit", { exact: true }).fill("Zyxwv stretch");
       await p.getByRole("button", { name: "Add habit" }).click();
-      await p.waitForFunction(() => /Zyxwv/.test(localStorage.getItem("utopia:data:habits") ?? ""));
+      await p.waitForFunction(() => ((JSON.parse(localStorage.getItem("utopia:data:habits") ?? "{}") as { habits?: { name?: string }[] }).habits ?? []).some((h) => h.name === "Zyxwv stretch")); // the saved list, not the draft: the draft already holds the text before Add is handled
+      await heldByBrowser(a.ctx, "Zyxwv stretch");
       await openFresh(p); await type(p, "Zyxwv");
       const g = await rows(p, "In your apps");
       check(at("text inside an app is found"), g.some((l) => l.includes("Zyxwv stretch")) && g.includes("Habits"), JSON.stringify(g));

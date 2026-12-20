@@ -42,6 +42,9 @@ Search above, or start here:
 - [Siri, Assistant and Gemini](voice.md): open apps, add to lists and run actions by voice, Shortcuts and Spotlight.
 - [Share into Utopia](share-into.md): send things from other apps into a list.
 - [Sharing and roles](sharing.md): live shared data with other people.
+- [Recipient requests](recipient-requests.md): a person an app is shared with asks for a change instead of editing.
+- [Calls](calls.md): voice and video, up to 4 people.
+- [Agents Studio](agents.md): save agents with tools and a schedule.
 - [Background runs](background-runs.md) and the [always-on runner](runner.md).
 - [Bots and scripts](bots.md): a bot on another computer reads and adds to one shared app.
 - [MCP](mcp.md): MCP servers as connectors, and agents reaching your apps.
@@ -58,6 +61,7 @@ Search above, or start here:
 
 - [Writing, links and sketches](writing.md): rich text, checklists, [[note links]], folders, drawing, text from a photo.
 - [Barcodes and QR codes](barcodes.md)
+- [Media](media.md), [Video](video.md), [Spatial audio](spatial-audio.md), [AR physics](ar.md) and [Physical world apps](world.md).
 - [Drawing, charts and animation](drawing.md)
 - [Games](games.md): a whole game as JSON (entities, physics, input, rules, sounds, levels); scores kept as app data.
 - [Web games](web-games.md): real 2D and 3D games run sealed with a small bridge for one save, scores and rooms; add your own from a JSON entry.

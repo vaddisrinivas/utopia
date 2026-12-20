@@ -1,0 +1,274 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "treasurebin-comics",
+  "name": "Comic Stack",
+  "icon": "shield-star-outline",
+  "color": "#d0392f",
+  "category": "Hobbies",
+  "desc": "Track comic issues owned by series and issue number.",
+  "item": "issue",
+  "items": "issues",
+  "fields": [
+   {
+    "key": "series",
+    "label": "Series",
+    "type": "text"
+   },
+   {
+    "key": "num",
+    "label": "Num",
+    "type": "number"
+   },
+   {
+    "key": "cond",
+    "label": "Cond",
+    "type": "text"
+   },
+   {
+    "key": "read",
+    "label": "Read",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "series": "Star Rangers",
+    "num": 12,
+    "cond": "Mint",
+    "read": true
+   },
+   {
+    "id": "s2",
+    "series": "Star Rangers",
+    "num": 13,
+    "cond": "Good",
+    "read": false
+   },
+   {
+    "id": "s3",
+    "series": "Night Fox",
+    "num": 1,
+    "cond": "Worn",
+    "read": true
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/issues"
+     },
+     "by": "cond",
+     "field": "num"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "series",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/issues"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "cond": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/series"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Series is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/issues",
+         "top": true,
+         "item": {
+          "series": {
+           "@path": "/draft/series"
+          },
+          "num": {
+           "@path": "/draft/num"
+          },
+          "cond": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/cond"
+            }
+           }
+          },
+          "read": {
+           "@path": "/draft/read"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/issues",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "series": {
+           "@path": "/draft/series"
+          },
+          "num": {
+           "@path": "/draft/num"
+          },
+          "cond": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/cond"
+            }
+           }
+          },
+          "read": {
+           "@path": "/draft/read"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Issue saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🦸 Comic Stack\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "series"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "issues": {
+     "text": "series"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "c3eb332a54bb63f2"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "series": "",
+    "num": 1,
+    "cond": [
+     "Mint"
+    ],
+    "read": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "series"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

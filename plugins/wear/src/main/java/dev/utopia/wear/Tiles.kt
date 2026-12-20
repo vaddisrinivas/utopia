@@ -14,7 +14,7 @@ import androidx.wear.tiles.TileService
 import com.google.common.util.concurrent.ListenableFuture
 
 /**
- * A tile for each app: the Nth app of the glance (the pinned ones, else those with something today), its name, its first number and what is open. A tile service is
+ * A tile for each app: the Nth app of the glance (the pinned ones, else those with something today), its name, its first number and the first three things open. A tile service is
  * declared in the manifest, so there are six (AppTile0 to AppTile5); one with no app behind it says so. A tap opens that app's glance (Glance.kt).
  */
 open class AppTile(private val n: Int) : TileService() {
@@ -26,11 +26,11 @@ open class AppTile(private val n: Int) : TileService() {
     val app = Phone.apps(Phone.glance(this)).getOrNull(n)
     val view = app?.optJSONArray("view")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty()
     val stat = view.firstOrNull { it.optString("t") == "stat" }
-    val open = view.firstOrNull { it.optString("t") == "list" }?.optJSONArray("items")?.optString(0).orEmpty()
+    val open = view.firstOrNull { it.optString("t") == "list" }?.optJSONArray("items")?.let { a -> (0 until minOf(a.length(), 3)).map { a.optString(it) } }.orEmpty()
     val col = LayoutElementBuilders.Column.Builder().setWidth(expand())
       .addContent(text(if (app == null) "No app here" else "${app.optString("icon")} ${app.optString("name")}".trim(), 14f, 0xFFA0A8B8.toInt()))
     if (stat != null) col.addContent(text("${stat.optString("value")} ${stat.optString("label")}", 22f, 0xFFFFFFFF.toInt(), bold = true))
-    if (open.isNotEmpty()) col.addContent(text(open, 14f, 0xFFC8CEDA.toInt()))
+    open.filter { it.isNotEmpty() }.forEach { col.addContent(text(it, 14f, 0xFFC8CEDA.toInt())) }
     val tap = ModifiersBuilders.Clickable.Builder().setId("open").setOnClick(ActionBuilders.LaunchAction.Builder().setAndroidActivity(
       ActionBuilders.AndroidActivity.Builder().setPackageName(packageName).setClassName((if (app == null) Today::class.java else AppGlance::class.java).name)
         .apply { if (app != null) addKeyToExtraMapping("app", ActionBuilders.AndroidStringExtra.Builder().setValue(app.optString("id")).build()) }.build()).build()).build()

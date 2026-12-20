@@ -1,0 +1,115 @@
+{
+ "spec": "2",
+ "name": "Echo Pads",
+ "description": "Watch the pads light up, then repeat the sequence.",
+ "utopia": {
+  "id": "echo-pads",
+  "icon": "\ud83c\udfb5",
+  "category": "Games",
+  "actions": {
+   "end": [
+    {
+     "op": "if",
+     "when": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@path": "/$event/score"
+       },
+       "b": {
+        "@path": "/best"
+       }
+      }
+     },
+     "then": [
+      {
+       "op": "set",
+       "path": "/best",
+       "value": {
+        "@path": "/$event/score"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "score": 0,
+     "best": 0
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "play",
+       "stats"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# \ud83c\udfb5 Echo Pads"
+     },
+     {
+      "id": "play",
+      "component": "Game",
+      "label": "Echo Pads: repeat the growing sequence",
+      "width": 240,
+      "score": {
+       "@path": "/score"
+      },
+      "onEnd": {
+       "event": {
+        "name": "end"
+       }
+      },
+      "game": {
+       "preset": "echo",
+       "symbols": [
+        "A",
+        "B",
+        "C",
+        "D"
+       ],
+       "rounds": 8,
+       "seed": 5
+      }
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "s1",
+       "s2"
+      ]
+     },
+     {
+      "id": "s1",
+      "component": "Stat",
+      "label": "Rounds",
+      "value": {
+       "@path": "/score"
+      }
+     },
+     {
+      "id": "s2",
+      "component": "Stat",
+      "label": "Best rounds",
+      "value": {
+       "@path": "/best"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

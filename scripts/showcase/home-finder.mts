@@ -38,7 +38,7 @@ for (var i = 0; i < T.length; i++) {
 var dir = { text: 'Pick an item to find it.', note: '', dist: 0 };
 if (s) {
   var dx = s.x - Y.x, dz = s.z - Y.z; dir = { dist: r1(Math.sqrt(dx * dx + dz * dz)), note: '' };
-  dir.text = s.name + ': ' + s.room + ', ' + dir.dist + ' m away (' + r1(Math.abs(dx)) + ' m ' + (dx < 0 ? 'left' : 'right') + ', ' + r1(Math.abs(dz)) + ' m ' + (dz < 0 ? 'ahead' : 'behind') + ').'; dir.note = s.note || '';
+  dir.text = s.name + ': ' + s.room + ', ' + dir.dist + ' m away (' + r1(Math.abs(dx)) + ' m ' + (dx < 0 ? 'left' : 'right') + ', ' + r1(Math.abs(dz)) + ' m ' + (dz < 0 ? 'ahead' : 'behind') + ')' + (s.seen ? ', last seen ' + s.seen : '') + '.'; dir.note = s.note || '';
   ar.push({ id: 'find-arrow', kind: 'text', text: '\\u25BC', size: [0.4, 0.3, 0.05], position: [s.x, s.y + 0.55, s.z], material: { color: '#ffd400' } });
   ar.push({ id: 'find-beam', kind: 'cylinder', size: [0.03, 1], position: [s.x, s.y + 1.1, s.z], material: { color: '#ffd400', opacity: 0.5 } });
 }
@@ -90,6 +90,9 @@ const actions: Record<string, J[]> = {
     { op: "add", path: "/sel", value: P("/draft/id") }, { op: "reset", path: "/draft" }, ...R, { op: "native", name: "haptic" }, { op: "back", value: true }, { op: "toast", message: "Pinned: it stays where you left it" }] }],
   remove: [{ op: "remove-item", path: "/things", id: P("/sel") }, { op: "add", path: "/sel", value: "" }, ...R, { op: "back", value: true }, { op: "toast", message: "Pin removed" }],
   voice: [{ op: "native", name: "dictate", into: "/ui/said" }, ...HIT],
+  mark_lost: [{ op: "merge", path: "/things", id: P("/sel"), with: { lost: true } }, { op: "toast", message: "Marked lost: it shows in the list until found" }],
+  mark_found: [{ op: "merge", path: "/things", id: P("/sel"), with: { lost: false, seen: F("today") } }, { op: "toast", message: "Found it" }],
+  moved_here: [{ op: "merge", path: "/things", id: P("/sel"), with: { x: P("/you/x"), z: P("/you/z"), room: P("/you/room"), seen: F("today"), lost: false } }, ...R, { op: "toast", message: "Pin moved to where you are" }],
   say: [{ op: "native", name: "speak", args: P("/g/dir/text") }],
   scan: [{ op: "native", name: "scan", into: "/ui/said" }, ...MOVED],
   nfc: [{ op: "native", name: "nfc", into: "/ui/nfc" }, { op: "add", path: "/ui/said", value: P("/ui/nfc/text") }, ...MOVED],
@@ -139,10 +142,11 @@ const home = surface("home", ["head", "away", "tabs"],
 const screenOf = (id: string, title: string, kids: string[], ...parts: (J[] | J)[]) =>
   surface(id, ["head", ...kids], row("head", ["b_back", "ttl"]), btn("b_back", "Back", "back", { variant: "borderless" }), text("ttl", `# ${title}`, { weight: 1 }), ...parts);
 const SUPPORT = "AR here: iPhone, iPad, Android app and Android Chrome. Safari on iPhone: Quick Look, no pins. This device shows the 3D view if AR is missing.";
-const findScreen = screenOf("find", "Find", ["fn", "fd", "fb_r", "fb_r2"],
+const findScreen = screenOf("find", "Find", ["fn", "fd", "fb_r", "fb_r2", "fb_r3"],
   text("fn", fs("# ${/view/sel/name}")), text("fd", fs("${/g/dir/text} ${/g/dir/note}")),
   row("fb_r", ["fa", "fs"]), btn("fa", "Show the arrow in AR", "open_ar", { variant: "primary", weight: 1 }), btn("fs", "Say it", "say", { weight: 1 }),
-  row("fb_r2", ["fe", "fm"]), btn("fe", "Move or edit pin", "edit", { weight: 1 }), btn("fm", "Remove pin", "remove", { weight: 1 }));
+  row("fb_r2", ["fe", "fm"]), btn("fe", "Move or edit pin", "edit", { weight: 1 }), btn("fm", "Remove pin", "remove", { weight: 1 }),
+  row("fb_r3", ["fh", "fl2", "ff"]), btn("fh", "It is here now", "moved_here", { weight: 1 }), btn("fl2", "Mark lost", "mark_lost", { weight: 1, visible: F("not", { value: P("/view/sel/lost") }) }), btn("ff", "Found it", "mark_found", { weight: 1, visible: P("/view/sel/lost") }));
 const arScreen = screenOf("ar", "AR view", ["ah", "ar", "ad", "ab"],
   text("ah", SUPPORT, { variant: "caption" }),
   [{ id: "ar", component: "ARScene", height: 380, planes: "horizontal", camera: { kind: "orbit", position: [0, 3.5, 7], target: [0, 0.8, 0] }, nodes: P("/g/ar"), scene: P("/g/scene") }],
@@ -194,14 +198,6 @@ function member(id: string, name: string, description: string, icon: string, sur
 }
 const pinRow = (p: string) => thing(p);
 export const family = (): Record<string, J> => ({
-  "home-finder-simple": member("home-finder-simple", "Home finder Simple", "Say or type what you are looking for, and see which room it is in.", "magnify",
-    [surface("home", ["head", "away", "q", "fb", "fl"], row("head", ["title", "b_voice"]), text("title", "# Find my things", { weight: 1 }), btn("b_voice", "Say it", "voice", { variant: "primary" }),
-      text("away", "You are away from home: items are hidden.", { variant: "caption", visible: P("/view/away") }), field("q", "Search", "/ui/q"), btn("fb", "Pin an item", "new", { variant: "primary" }),
-      list("fl", "/view/shown", "fl_r", { weight: 1 }), pinRow("fl_r")), plainFind(), pinScreen],
-    pick(...BASE), ["microphone"]),
-  "home-finder-glance": member("home-finder-glance", "Home finder Glance", "One button: say what you lost, and the last four things you looked for.", "watch-variant",
-    [surface("home", ["v", "fl"], btn("v", "Where is it?", "voice", { variant: "primary" }), list("fl", "/view/top", "fl_r", { weight: 1 }), pinRow("fl_r")), plainFind(), pinScreen],
-    pick("rebuild", "pick", "voice", "say", "edit", "remove", "set_room", "save"), ["microphone"], { computed: { "/view/top": F("take", { list: P("/view/shown"), n: 4 }) } }),
   "home-finder-ai": member("home-finder-ai", "Home finder AI", "Ask in your own words, where are my keys; the AI helps when the name does not match.", "creation",
     [surface("home", ["q", "go", "hint"], field("q", "Ask: where are my keys?", "/ui/said"), btn("go", "Find it", "ask_find", { variant: "primary" }),
       text("hint", "Pins stay on this device; only the item names are sent to the AI, and only when the words do not match.", { variant: "caption" })), plainFind(), pinScreen],

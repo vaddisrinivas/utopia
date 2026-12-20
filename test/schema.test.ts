@@ -1,3 +1,4 @@
+// @isolate: reads module-level state other files change when files share a worker (the key ring; natives other tests register; globalThis.location), so it gets its own module graph (vitest.config.mts DIRTY)
 // The schemas stay in step with check() and lint(): every app (spec 2) passes the v2 schema and check(), the schema's lists are the code's
 // (packages/spec/utopia-v1.schema.json holds the shared definitions the v2 parts point at), and files check() refuses for their shape the schema refuses too.
 import { catalogV2 } from "../scripts/lib/catalog";

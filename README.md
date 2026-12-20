@@ -10,7 +10,7 @@
 [![apps](https://img.shields.io/badge/apps-953-8b5cf6)](apps)
 [![offline tools](https://img.shields.io/badge/offline%20tools-1%2C115-0ea5e9)](docs/tools/COVERAGE.md)
 [![languages](https://img.shields.io/badge/languages-15-10b981)](docs/guide/languages.md)
-[![decisions](https://img.shields.io/badge/ADRs-80-f59e0b)](docs/decisions/index.md)
+[![decisions](https://img.shields.io/badge/ADRs-88-f59e0b)](docs/decisions/index.md)
 [![license](https://img.shields.io/badge/license-PolyForm%20Noncommercial-64748b)](LICENSE)
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-dark.png"><img src="docs/readme/hero-light.png" width="860" alt="Utopia on a Mac: sidebar of apps, today widgets, pinned apps and the Ask bar"></picture>
@@ -53,7 +53,7 @@ What works today: the creator sends the app as a file, link or QR ([sharing](doc
 
 | | | | |
 |:-:|:-:|:-:|:-:|
-| **953**<br>app files in `apps/` | **1,115**<br>offline tools | **15**<br>languages | **80**<br>decision records |
+| **953**<br>app files in `apps/` | **1,115**<br>offline tools | **15**<br>languages | **88**<br>decision records |
 | **321**<br>capabilities | **253**<br>settings | **95**<br>shell commands | **18**<br>native ops |
 
 <sub>The 953 app files include family variants: 13 family templates (`catalog/families/*.template.json`) with 86 variant specs (`catalog/variants/*/*.json`) plus 8 presets (`apps/presets`), so the count overstates distinct designs ([family matrices](catalog/families/README.md)). Counted from the repo: `apps/*.utopia.json`, [tool coverage](docs/tools/COVERAGE.md), [languages](docs/guide/languages.md), `docs/decisions/`, and `npx tsx scripts/features.mts --coverage` (862 catalogued features).</sub>
@@ -702,6 +702,8 @@ Single source: [docs/roadmap.json](docs/roadmap.json), written here by `npx tsx 
 - A frozen, versioned app format with a published JSON Schema: *in progress*. Apps keep working across versions; each format change ships with a migration test.
 - Devices working together: hand-off, second screens, mixed groups: *in progress*. The shared shapes are written as contracts; the shell does not use them yet.
 - Signed and notarized Mac and iOS builds: *in progress*. Build scripts exist; signing needs the owner's Apple accounts.
+- 2.8 natives: calls, media trim and render, AR physics, spatial audio, game haptics: *in progress*. Contracts and ops are merged (ADR 0083, 0084, 0086, 0087); each ships with a guide page.
+- Per-record roles on merge and recipient requests: *in progress*. Roles are enforced when records merge (ADR 0088); a recipient can ask for a change instead of editing.
 - Handing a shared app to another owner: *planned*. Today the person who shares an app stays its owner.
 - OS home-screen widgets and Live Activities: *planned*. Today's widgets live on Utopia's own home; the watch has a tile and a complication.
 - A bundled on-device model for chat: *planned*. Today: the AI you bring, or the browser's own model where it has one.

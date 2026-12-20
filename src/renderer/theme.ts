@@ -190,7 +190,7 @@ const accentOf = (base: string | null, mode: Mode): { accent: string; accentText
  * Palette keys are the ones of `dark`/`light` (colours as #rrggbb; `scrim` any colour; `series` eight #rrggbb). `font.file` is an https URL (or a file the app carries) of a .ttf/.otf, loaded under `font.family`. The built-in accents, fonts and densities
  * (ACCENTS, FONTS, DENSITIES) are the same kind of data: a pack can only choose among, or add to, what they already describe.
  */
-export type ThemePack = { name: string; dark?: Partial<Palette>; light?: Partial<Palette>; accent?: string; round?: Partial<{ sm: number; md: number; lg: number }>; density?: Density; font?: { family: string; file?: string }; depth?: boolean };
+export type ThemePack = { name: string; dark?: Partial<Palette>; light?: Partial<Palette>; accent?: string; round?: Partial<{ sm: number; md: number; lg: number }>; density?: Density; font?: { family: string; file?: string }; depth?: boolean; space?: Partial<{ cell: number; form: number }>; motion?: Record<string, unknown> };
 const readJson = <T,>(key: string): T | undefined => { try { return JSON.parse(globalThis.localStorage?.getItem(key) ?? "") as T; } catch { return undefined; } };
 /** The installed packs by id. */
 export const themePacks = (): Record<string, ThemePack> => readJson<Record<string, ThemePack>>(THEME_PACKS_KEY) ?? {};
@@ -205,6 +205,7 @@ export const themePackProblems = (p: unknown): string[] => {
   if (p.accent !== undefined && !isHex(p.accent)) out.push("accent must be #rrggbb");
   if (p.density !== undefined && !(DENSITIES as readonly string[]).includes(String(p.density))) out.push(`density must be ${DENSITIES.join(" or ")}`);
   if (p.round !== undefined && !(o(p.round) && Object.entries(p.round).every(([k, v]) => ["sm", "md", "lg"].includes(k) && typeof v === "number" && v >= 0 && v <= 40))) out.push("round: sm, md, lg are numbers from 0 to 40");
+  if (p.space !== undefined && !(o(p.space) && Object.entries(p.space).every(([k, v]) => ["cell", "form"].includes(k) && typeof v === "number" && v >= 48 && v <= 1200))) out.push("space: cell, form are numbers from 48 to 1200");
   if (p.depth !== undefined && typeof p.depth !== "boolean") out.push("depth must be true or false (Cards tilt a little under the pointer or the phone's tilt)");
   if (p.font !== undefined) {
     if (!(o(p.font) && typeof p.font.family === "string" && p.font.family)) out.push("font needs a family name");
@@ -231,15 +232,15 @@ export const installThemePack = (json: string): string => {
   p = (fromDtcg(p) ?? p) as typeof p; // a design-token (DTCG) file is taken too
   const bad = themePackProblems(p);
   if (bad.length) throw new Error(bad.slice(0, 8).join("\n"));
-  const { id, ...rest } = p as ThemePack & { id: string };
-  globalThis.localStorage.setItem(THEME_PACKS_KEY, JSON.stringify({ ...themePacks(), [id]: rest }));
+  const { id, ...rest } = p as ThemePack & { id: string }, ls = globalThis.localStorage;
+  ls.setItem(THEME_PACKS_KEY, JSON.stringify({ ...themePacks(), [id]: rest }));
   return id;
 };
 /** Remove an installed pack (and stop using it if it was chosen). */
 export const removeThemePack = (id: string) => {
-  const { [id]: _, ...rest } = themePacks();
-  globalThis.localStorage.setItem(THEME_PACKS_KEY, JSON.stringify(rest));
-  if (globalThis.localStorage.getItem(THEME_PACK_KEY) === id) globalThis.localStorage.removeItem(THEME_PACK_KEY);
+  const { [id]: _, ...rest } = themePacks(), ls = globalThis.localStorage;
+  ls.setItem(THEME_PACKS_KEY, JSON.stringify(rest));
+  if (ls.getItem(THEME_PACK_KEY) === id) ls.removeItem(THEME_PACK_KEY);
 };
 
 const read = (key: string): string | null => {
@@ -273,7 +274,7 @@ if (solid) Object.assign(color, { surface: color.solidSurface, raised: color.sol
 if (highContrast) Object.assign(color, boostContrast(color, mode));
 if (eink) Object.assign(color, einkColors, { edge: einkColors.border, accentSoft: einkColors.raised, solidSurface: einkColors.surface, solidRaised: einkColors.raised, barFill: einkColors.bg, barInk: einkColors.text, barOn: einkColors.text, hard: einkColors.border });
 /** The least touch target in points (a Settings choice; e-ink panels lag, so they get the larger one too). */
-const minTarget = Math.max(pickTarget(read(TARGET_SIZE_KEY)), eink ? dim("target", "watch") : 0, isTV() ? dim("target", "tv") : 0); // a TV is read from the sofa and aimed with arrows
+const minTarget = Math.max(pickTarget(read(TARGET_SIZE_KEY)), eink || ((globalThis as { innerWidth?: number }).innerWidth || 999) <= 360 ? dim("target", "watch") : 0, isTV() ? dim("target", "tv") : 0); // a TV is read from the sofa and aimed with arrows
 
 /** Five text sizes: icon labels, notes, controls and lists, reading and fields, headings. The home clock is the one exception. Each is scaled by the text-scale choice. */
 const px = (n: number) => Math.round(n * scaleFactor(textScale) * tk("type", "factor", isTV() ? "tv" : "phone")); // the 10-foot scale on a TV (docs/decisions/0034-tv.md)
@@ -282,8 +283,10 @@ const size = { xs: px(sz("xs")), sm: px(sz("sm")), md: px(sz("md")), lg: px(sz("
 const step = densityStep(density);
 const round = { ...(tokens.round as { sm: number; md: number; lg: number; pill: number }), sm: L.round.sm, md: L.round.md, lg: L.round.lg, ...pack?.round };
 
-/** Motion: three durations (ms) and the easing, all zero when reduced motion is asked for (renderer/motion.ts reads it live; these are the nominal values). The look sets them. */
-const motion = { fast: L.motion.fast, base: L.motion.base, slow: L.motion.slow, easing: L.motion.easing } as const;
+/** Motion: the look's durations times the file's `scale` and the Settings Speed knob (utopia:motionSpeed), the Style knob's (utopia:motionStyle) curve and spring; a pack may override any token. Zero when reduced motion is asked for (renderer/motion.ts reads it live; these are the nominal values). */
+const mt = plain(tokenFile.motion) as { scale: number; stagger: number; distance: number; ease: Record<string, string>; style: Record<string, { ease: string; spring: object }>; speed: Record<string, number> };
+const mstyle = mt.style[read("utopia:motionStyle") ?? ""] ?? mt.style.gentle, mscale = mt.scale * (mt.speed[read("utopia:motionSpeed") ?? ""] ?? 1), ms = (n: number) => Math.round(n * mscale);
+const motion = { ...L.motion, fast: ms(L.motion.fast), base: ms(L.motion.base), slow: ms(L.motion.slow), scale: mscale, stagger: ms(mt.stagger), distance: mt.distance, curve: mt.ease[mstyle.ease], ease: mt.ease, spring: mstyle.spring, ...pack?.motion } as typeof L.motion & { scale: number; stagger: number; distance: number; curve: string; ease: Record<string, string>; spring: { damping: number; stiffness: number; mass: number } };
 /** One shadow layer as CSS (`inset 0 1px 0 0 rgba(...)`) and as React Native's boxShadow object. */
 const css = (l: Layer) => `${l.inset ? "inset " : ""}${l.x}px ${l.y}px ${l.blur}px ${l.spread}px ${l.color}`;
 const rn = (l: Layer) => ({ offsetX: l.x, offsetY: l.y, blurRadius: l.blur, spreadDistance: l.spread, color: l.color, ...(l.inset ? { inset: true } : {}) });
@@ -303,7 +306,7 @@ const ambient = (() => {
 })();
 /** A font weight as the platform takes it: any value on the web, a hundred on a phone. */
 const weight = (n: number) => (isWeb() ? String(n) : String(Math.floor((n + 49) / 100) * 100)) as "400";
-/** The look's type: weights, tracking (em), numerals, the label style (a short line over a figure, uppercase in some looks), and its families where the platform has them (the web stacks; a phone keeps its system font, mono for a label). */
+/** The look's type: weights, tracking (em), numerals, the label style (a short line over a figure, uppercase in some looks), and its families where the platform has them (the web stacks; a phone keeps its system font, labels included). */
 const web = isWeb(), stack = (f: string) => (web && f !== "system" ? f : undefined);
 const look = {
   id: lookId,
@@ -321,7 +324,7 @@ const look = {
   type: {
     family: stack(L.type.family),
     num: stack(L.type.numFamily),
-    label: web ? (L.type.labelFamily === "system" ? undefined : L.type.labelFamily) : L.type.labelFamily === "system" ? undefined : isIOS() ? "Menlo" : "monospace",
+    label: web && L.type.labelFamily !== "system" ? L.type.labelFamily : undefined,
     weight: { body: weight(L.type.weight.body), strong: weight(L.type.weight.strong), head: weight(L.type.weight.head), num: weight(L.type.weight.num), label: weight(L.type.weight.label), title: weight(L.type.weight.title) },
     /** Letter spacing in points for a size: `track("head", 28)`. */
     track: (k: "head" | "num" | "label", fontSize: number) => Math.round(L.type.tracking[k] * fontSize * 100) / 100,
@@ -375,8 +378,8 @@ export const theme = {
   round,
   /** Spacing in steps the density sets: comfortable space(3) is 12, compact is 9. */
   space: (n: number) => n * step,
-  /** A Page: the widest it grows (points) and its side padding in steps. */
-  page: { max: dim("space", "page"), wide: dim("space", "pageWide"), gutter: (tokenFile.space.gutter as { $value: number }).$value },
+  /** A Page: the widest it grows (points) and its side padding in steps; `input` the widest a text, date or slider field grows on a screen 1024 or wider. */
+  page: { max: dim("space", "page"), wide: dim("space", "pageWide"), input: dim("space", "input"), cell: pack?.space?.cell ?? dim("space", "cell"), form: pack?.space?.form ?? dim("space", "form"), gutter: (tokenFile.space.gutter as { $value: number }).$value },
   // The app renderer's own (basicCatalog, kit): scaled with the shell, so apps follow the text-size choice too.
   radius: round.md,
   motion,

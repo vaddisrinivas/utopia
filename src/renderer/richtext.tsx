@@ -16,6 +16,8 @@ const tools = (): [Format, string, string][] => [
   ["bold", "B", tw("Bold")], ["italic", "I", tw("Italic")], ["strike", "S", tw("Strikethrough")], ["h1", "H1", tw("Title")], ["h2", "H2", tw("Heading")], ["h3", "H3", tw("Subheading")],
   ["check", "☑", tw("Checklist")], ["bullet", "•", tw("Bulleted list")], ["number", "1.", tw("Numbered list")], ["quote", "❝", tw("Quote")], ["code", "</>", tw("Code")], ["link", "🔗", tw("Link")], ["wiki", "[[ ]]", tw("Link to a note")],
 ];
+/** `compact: true` (a form's writing field): only the marks a journal entry needs, one heading size. */
+const COMPACT: Format[] = ["bold", "italic", "strike", "h2", "bullet", "number", "quote", "code"];
 /** Toolbar marks that are drawn as icons of the one set (ADR 0053), never as platform emoji. */
 const TOOL_ICONS: Record<string, string> = { "☑": "checkbox-marked-outline", "•": "format-list-bulleted", "❝": "format-quote-close", "🔗": "link-variant", "📷": "camera-outline", "↶": "undo", "</>": "code-tags" };
 const LEAD_MARK = /^(?:\p{Extended_Pictographic}\uFE0F?)\s*/u;
@@ -79,7 +81,7 @@ export const RichText: ComponentRenderer = ({ def, node }) => {
     <View style={[{ gap: 6 }, node.style]} {...node.a11y}>
       {label(node.string(def.label))}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="always" contentContainerStyle={{ gap: 6 }}>
-        {preview ? null : tools().map(([k, t, n]) => <Tool key={k} text={t} name={n} onPress={() => apply(k)} />)}
+        {preview ? null : tools().filter(([k]) => def.compact !== true || COMPACT.includes(k)).map(([k, t, n]) => <Tool key={k} text={t} name={n} onPress={() => apply(k)} />)}
         {!preview && def.imageAction ? <Tool text="📷" name="Add a photo" onPress={() => node.dispatch(def.imageAction)} /> : null}
         <Tool text={preview ? tw("✏️ Edit") : tw("👁 Preview")} name={preview ? "Edit the text" : "Preview"} on={preview} onPress={() => setPreview(!preview)} />
       </ScrollView>

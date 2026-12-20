@@ -1,0 +1,315 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "agents",
+  "id": "clubpage-questions",
+  "name": "Discussion Deck",
+  "icon": "message-text-outline",
+  "color": "#2a7fa8",
+  "category": "Social",
+  "desc": "Collect discussion questions for each book.",
+  "item": "question",
+  "items": "questions",
+  "fields": [
+   {
+    "key": "question",
+    "label": "Question",
+    "type": "text"
+   },
+   {
+    "key": "book",
+    "label": "Book",
+    "type": "text"
+   },
+   {
+    "key": "ask",
+    "label": "Ask",
+    "type": "bool"
+   },
+   {
+    "key": "by",
+    "label": "By",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "question": "Was the ending earned?",
+    "book": "Pachinko",
+    "ask": false,
+    "by": "Anna"
+   },
+   {
+    "id": "s2",
+    "question": "Which character grew most?",
+    "book": "Station Eleven",
+    "ask": true,
+    "by": "Ben"
+   },
+   {
+    "id": "s3",
+    "question": "Did the setting matter?",
+    "book": "Rebecca",
+    "ask": false,
+    "by": "Cara"
+   }
+  ],
+  "omit": [
+   "remind",
+   "digest",
+   "bg",
+   "lock"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "book",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/questions"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/question",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/question"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/question"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/book"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Book is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/questions",
+         "top": true,
+         "item": {
+          "question": {
+           "@path": "/draft/question"
+          },
+          "book": {
+           "@path": "/draft/book"
+          },
+          "ask": {
+           "@path": "/draft/ask"
+          },
+          "by": {
+           "@path": "/draft/by"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/questions",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "question": {
+           "@path": "/draft/question"
+          },
+          "book": {
+           "@path": "/draft/book"
+          },
+          "ask": {
+           "@path": "/draft/ask"
+          },
+          "by": {
+           "@path": "/draft/by"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Question saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "💬 Discussion Deck\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "book"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate question"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate question"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "8465964ec91eab31"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf",
+   "add_by_voice",
+   "speak_add"
+  ],
+  "data": {
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "question"
+    ],
+    "said": "",
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

@@ -1,0 +1,272 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "song-wishlist",
+  "name": "Song Wishlist",
+  "icon": "music",
+  "color": "#4cc9f0",
+  "category": "Hobbies",
+  "desc": "Songs you want to learn to play or sing.",
+  "item": "song",
+  "items": "songs",
+  "fields": [
+   {
+    "key": "song",
+    "label": "Song",
+    "type": "text"
+   },
+   {
+    "key": "artist",
+    "label": "Artist",
+    "type": "text"
+   },
+   {
+    "key": "difficulty",
+    "label": "Difficulty",
+    "type": "text"
+   },
+   {
+    "key": "learned",
+    "label": "Learned",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "song": "Blackbird",
+    "artist": "The Beatles",
+    "difficulty": "Medium",
+    "learned": false
+   },
+   {
+    "id": "s2",
+    "song": "Hallelujah",
+    "artist": "Leonard Cohen",
+    "difficulty": "Easy",
+    "learned": true
+   },
+   {
+    "id": "s3",
+    "song": "Bohemian Rhapsody",
+    "artist": "Queen",
+    "difficulty": "Hard",
+    "learned": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/songs"
+     },
+     "field": "difficulty"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "song",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/songs"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "difficulty": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/song"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Song is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/songs",
+         "top": true,
+         "item": {
+          "song": {
+           "@path": "/draft/song"
+          },
+          "artist": {
+           "@path": "/draft/artist"
+          },
+          "difficulty": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/difficulty"
+            }
+           }
+          },
+          "learned": {
+           "@path": "/draft/learned"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/songs",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "song": {
+           "@path": "/draft/song"
+          },
+          "artist": {
+           "@path": "/draft/artist"
+          },
+          "difficulty": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/difficulty"
+            }
+           }
+          },
+          "learned": {
+           "@path": "/draft/learned"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Song saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🎶 Song Wishlist\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "song"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "songs": {
+     "text": "song"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "ca97ef220f94ff1b"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "song": "",
+    "artist": "",
+    "difficulty": [
+     "Easy"
+    ],
+    "learned": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "song"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

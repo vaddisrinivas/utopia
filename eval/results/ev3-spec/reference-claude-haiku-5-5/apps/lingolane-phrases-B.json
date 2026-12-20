@@ -1,0 +1,2000 @@
+{
+ "name": "Travel Phrases",
+ "description": "Save useful phrases for travel and everyday chats, with translations.",
+ "utopia": {
+  "v": 1,
+  "id": "travel-phrases",
+  "icon": "translate",
+  "color": "#0ea5a4",
+  "category": "Learning",
+  "permissions": [
+   "share",
+   "microphone",
+   "biometrics",
+   "ai"
+  ],
+  "computed": {
+   "/view/sortBy": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/sort"
+       }
+      }
+     },
+     "then": "phrase",
+     "else": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@path": "/ui/sort"
+       }
+      }
+     }
+    }
+   },
+   "/view/desc": false,
+   "/view/list": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/view/sortBy"
+       },
+       "b": "_manual"
+      }
+     },
+     "then": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/view/base"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "context": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     },
+     "else": {
+      "@call": "sort",
+      "args": {
+       "by": {
+        "@path": "/view/sortBy"
+       },
+       "desc": {
+        "@path": "/view/desc"
+       },
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/view/base"
+         },
+         "search": {
+          "@path": "/ui/q"
+         },
+         "where": {
+          "context": {
+           "@path": "/ui/f/0"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/s/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/phrases"
+     }
+    }
+   },
+   "/view/base": {
+    "@path": "/phrases"
+   },
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/phrases"
+     },
+     "field": "context"
+    }
+   },
+   "/view/back": {
+    "@call": "linksTo",
+    "args": {
+     "list": {
+      "@path": "/phrases"
+     },
+     "title": {
+      "@path": "/draft/phrase"
+     },
+     "field": "notes",
+     "except": {
+      "@path": "/ui/editing"
+     }
+    }
+   },
+   "/view/words": {
+    "@call": "textLen",
+    "args": {
+     "value": {
+      "@path": "/draft/notes"
+     }
+    }
+   },
+   "/view/history": {
+    "@call": "itemHistory",
+    "args": {
+     "list": "phrases",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    }
+   },
+   "/view/locked": {
+    "@call": "and",
+    "args": {
+     "values": [
+      {
+       "@path": "/settings/lock"
+      },
+      {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/ui/open"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "/view/ai_names": {
+    "@call": "join",
+    "args": {
+     "list": {
+      "@call": "pluck",
+      "args": {
+       "list": {
+        "@path": "/view/list"
+       },
+       "field": "phrase"
+      }
+     },
+     "sep": ", "
+    }
+   },
+   "/view/md": {
+    "@call": "concat",
+    "args": {
+     "values": [
+      "# Travel Phrases\n\n- ",
+      {
+       "@call": "join",
+       "args": {
+        "list": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@path": "/view/list"
+          },
+          "field": "phrase"
+         }
+        },
+        "sep": "\n- "
+       }
+      }
+     ]
+    }
+   }
+  },
+  "actions": {
+   "new": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "go": "add"
+    }
+   ],
+   "edit": [
+    {
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/draft",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/phrases"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/phrase"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Phrase is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/phrases",
+         "top": true,
+         "item": {
+          "phrase": {
+           "@path": "/draft/phrase"
+          },
+          "translation": {
+           "@path": "/draft/translation"
+          },
+          "language": {
+           "@path": "/draft/language"
+          },
+          "context": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/context"
+            }
+           }
+          },
+          "notes": {
+           "@path": "/draft/notes"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/phrases",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "phrase": {
+           "@path": "/draft/phrase"
+          },
+          "translation": {
+           "@path": "/draft/translation"
+          },
+          "language": {
+           "@path": "/draft/language"
+          },
+          "context": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/context"
+            }
+           }
+          },
+          "notes": {
+           "@path": "/draft/notes"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Phrase saved"
+      }
+     ]
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/phrases",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Phrase deleted"
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "delete_row": [
+    {
+     "remove": "/phrases",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": "Phrase deleted"
+    }
+   ],
+   "dup": [
+    {
+     "add": "/phrases",
+     "top": true,
+     "item": {
+      "phrase": {
+       "@path": "/$event/phrase"
+      },
+      "translation": {
+       "@path": "/$event/translation"
+      },
+      "language": {
+       "@path": "/$event/language"
+      },
+      "context": {
+       "@path": "/$event/context"
+      },
+      "notes": {
+       "@path": "/$event/notes"
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "toast": "Phrase copied"
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "Travel Phrases\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "phrase"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "row_add": [
+    {
+     "add": "/phrases",
+     "top": true,
+     "item": {
+      "phrase": "New phrase",
+      "translation": "",
+      "language": "",
+      "context": "Travel",
+      "notes": ""
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "move_up": [
+    {
+     "move": "/phrases",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "by": -1
+    }
+   ],
+   "move_down": [
+    {
+     "move": "/phrases",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "by": 1
+    }
+   ],
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/notes",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/notes"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/notes"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "speak": [
+    {
+     "native": "speak",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/$event/text"
+        },
+        ". ",
+        {
+         "@path": "/$event/more"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "unlock": [
+    {
+     "native": "unlock",
+     "into": "/ui/open"
+    }
+   ],
+   "ai_summary": [
+    {
+     "ask": {
+      "@call": "formatString",
+      "args": {
+       "value": "In three short lines summarize my phrases: ${/view/ai_names}"
+      }
+     },
+     "into": "/ui/ai"
+    }
+   ],
+   "ai_next_do": [
+    {
+     "ask": {
+      "@call": "formatString",
+      "args": {
+       "value": "From these phrases what should I do next, and why? One short paragraph. ${/view/ai_names}"
+      }
+     },
+     "into": "/ui/ai"
+    }
+   ],
+   "live": [
+    {
+     "native": "invite"
+    }
+   ],
+   "send_file": [
+    {
+     "native": "shareFile",
+     "args": {
+      "name": "travel-phrases.md",
+      "text": {
+       "@path": "/view/md"
+      },
+      "mime": "text/markdown"
+     }
+    }
+   ],
+   "print": [
+    {
+     "native": "print",
+     "args": {
+      "title": "Travel Phrases",
+      "text": {
+       "@path": "/view/md"
+      }
+     }
+    }
+   ],
+   "pdf": [
+    {
+     "native": "pdf",
+     "args": {
+      "title": "Travel Phrases",
+      "text": {
+       "@path": "/view/md"
+      }
+     }
+    }
+   ],
+   "add_by_voice": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/text"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Say what to add"
+      }
+     ],
+     "else": [
+      {
+       "add": "/phrases",
+       "top": true,
+       "item": {
+        "phrase": {
+         "@path": "/$event/text"
+        }
+       }
+      },
+      {
+       "native": "haptic"
+      }
+     ]
+    }
+   ],
+   "speak_add": [
+    {
+     "native": "dictate",
+     "into": "/ui/said"
+    },
+    {
+     "call": "add_by_voice",
+     "args": {
+      "text": {
+       "@path": "/ui/said"
+      }
+     }
+    }
+   ]
+  },
+  "lists": {
+   "phrases": {
+    "phrase": "text",
+    "translation": "text",
+    "language": "text",
+    "context": "choice",
+    "notes": "longtext"
+   }
+  },
+  "widget": [
+   {
+    "label": "Phrases",
+    "value": "/view/s/count"
+   }
+  ],
+  "contributes": {
+   "widget": [
+    {
+     "kind": "list",
+     "label": "Phrases",
+     "value": "/view/list",
+     "field": "phrase",
+     "max": 5
+    },
+    {
+     "label": "Phrases",
+     "value": "/view/s/count"
+    }
+   ],
+   "home": {
+    "title": "Travel Phrases",
+    "lines": [
+     {
+      "label": "Phrases",
+      "value": "/view/s/count"
+     }
+    ]
+   },
+   "shortcuts": [
+    {
+     "label": "New phrase",
+     "action": "add_by_voice",
+     "phrase": "add a phrase"
+    }
+   ]
+  },
+  "shares": [
+   "phrases"
+  ],
+  "accepts": {
+   "phrases": {
+    "text": "phrase"
+   }
+  },
+  "keys": {
+   "n": {
+    "action": "new",
+    "label": "New phrase"
+   },
+   "s": {
+    "action": "share",
+    "label": "Share the list"
+   }
+  },
+  "settings": [
+   {
+    "label": "Ask for Face ID or fingerprint",
+    "type": "switch",
+    "path": "/settings/lock",
+    "default": false
+   }
+  ]
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "phrases": [
+      {
+       "id": "s1",
+       "phrase": "Where is the train station?",
+       "translation": "¿Dónde está la estación de tren?",
+       "language": "Spanish",
+       "context": "Travel",
+       "notes": "Ask a local for directions"
+      },
+      {
+       "id": "s2",
+       "phrase": "Could I have the menu, please?",
+       "translation": "Ué-bicaçõe? No, use: Pode trazer o cardápio?",
+       "language": "Portuguese",
+       "context": "Food",
+       "notes": "Polite opener at restaurants"
+      },
+      {
+       "id": "s3",
+       "phrase": "Nice to meet you!",
+       "translation": "Enchanté(e)!",
+       "language": "French",
+       "context": "Chat",
+       "notes": "Use in casual introductions"
+      }
+     ],
+     "columns": [
+      {
+       "name": "Travel",
+       "label": "Travel",
+       "value": "Travel"
+      },
+      {
+       "name": "Chat",
+       "label": "Chat",
+       "value": "Chat"
+      },
+      {
+       "name": "Food",
+       "label": "Food",
+       "value": "Food"
+      },
+      {
+       "name": "Emergency",
+       "label": "Emergency",
+       "value": "Emergency"
+      },
+      {
+       "name": "Other",
+       "label": "Other",
+       "value": "Other"
+      }
+     ],
+     "draft": {
+      "phrase": "",
+      "translation": "",
+      "language": "",
+      "context": [
+       "Travel"
+      ],
+      "notes": ""
+     },
+     "ui": {
+      "q": "",
+      "editing": "",
+      "f": [
+       ""
+      ],
+      "sort": [
+       "phrase"
+      ],
+      "heard": "",
+      "open": false,
+      "ai": "",
+      "said": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "head",
+       "lock_row",
+       "stats",
+       "tabs"
+      ]
+     },
+     {
+      "id": "tabs",
+      "component": "Tabs",
+      "tabs": [
+       {
+        "title": "Phrases",
+        "child": "t_list"
+       },
+       {
+        "title": "Board",
+        "child": "t_board"
+       },
+       {
+        "title": "Table",
+        "child": "t_tbl"
+       },
+       {
+        "title": "Order",
+        "child": "t_arr"
+       },
+       {
+        "title": "Stats",
+        "child": "t_stats"
+       },
+       {
+        "title": "More",
+        "child": "t_more"
+       }
+      ]
+     },
+     {
+      "id": "head",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "title",
+       "share",
+       "add"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Travel Phrases",
+      "weight": 1
+     },
+     {
+      "id": "share",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "share_i",
+      "action": {
+       "event": {
+        "name": "share"
+       }
+      },
+      "@accessibility": {
+       "label": "Share phrases"
+      }
+     },
+     {
+      "id": "share_i",
+      "component": "Icon",
+      "name": "share-variant-outline"
+     },
+     {
+      "id": "add",
+      "component": "Button",
+      "variant": "primary",
+      "child": "add_t",
+      "action": {
+       "event": {
+        "name": "new"
+       }
+      }
+     },
+     {
+      "id": "add_t",
+      "component": "Text",
+      "text": "+ Phrase"
+     },
+     {
+      "id": "t_list",
+      "component": "Column",
+      "children": [
+       "search",
+       "filters",
+       "sorts",
+       "list",
+       "empty"
+      ],
+      "visible": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/view/locked"
+        }
+       }
+      }
+     },
+     {
+      "id": "search",
+      "component": "TextField",
+      "label": "Search",
+      "placeholder": "Find phrases…",
+      "value": {
+       "@path": "/ui/q"
+      }
+     },
+     {
+      "id": "filters",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/ui/f"
+      },
+      "options": [
+       {
+        "label": "All",
+        "value": ""
+       },
+       {
+        "label": "Travel",
+        "value": "Travel"
+       },
+       {
+        "label": "Chat",
+        "value": "Chat"
+       },
+       {
+        "label": "Food",
+        "value": "Food"
+       },
+       {
+        "label": "Emergency",
+        "value": "Emergency"
+       },
+       {
+        "label": "Other",
+        "value": "Other"
+       }
+      ]
+     },
+     {
+      "id": "sorts",
+      "component": "ChoicePicker",
+      "displayStyle": "chips",
+      "label": "Sort by",
+      "value": {
+       "@path": "/ui/sort"
+      },
+      "options": [
+       {
+        "label": "Phrase",
+        "value": "phrase"
+       },
+       {
+        "label": "Context",
+        "value": "context"
+       },
+       {
+        "label": "Manual",
+        "value": "_manual"
+       }
+      ]
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "title": "phrase",
+       "sub": "translation",
+       "meta": [
+        "translation",
+        "language",
+        "context"
+       ]
+      },
+      "primary": {
+       "label": "Edit",
+       "a11y": "Edit phrase",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Duplicate",
+        "action": {
+         "event": {
+          "name": "dup",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "phrase": {
+            "@path": "phrase"
+           },
+           "translation": {
+            "@path": "translation"
+           },
+           "language": {
+            "@path": "language"
+           },
+           "context": {
+            "@path": "context"
+           },
+           "notes": {
+            "@path": "notes"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Read aloud",
+        "action": {
+         "event": {
+          "name": "speak",
+          "context": {
+           "text": {
+            "@path": "phrase"
+           },
+           "more": {
+            "@path": "notes"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Delete",
+        "danger": true,
+        "a11y": "Delete phrase",
+        "action": {
+         "event": {
+          "name": "delete_row",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/phrases"
+          }
+         }
+        },
+        "then": "Nothing here yet. Tap + Phrase to add one.",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/list"
+            }
+           }
+          },
+          "then": "No matches.",
+          "else": ""
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "tip",
+      "component": "Text",
+      "variant": "caption"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_count"
+      ]
+     },
+     {
+      "id": "st_count",
+      "component": "Stat",
+      "label": "Phrases",
+      "value": {
+       "@path": "/view/s/count"
+      }
+     },
+     {
+      "id": "t_stats",
+      "component": "Column",
+      "children": [
+       "chart",
+       "stats_note"
+      ]
+     },
+     {
+      "id": "chart",
+      "component": "Plot",
+      "variant": "donut",
+      "title": "By Context",
+      "data": {
+       "@path": "/view/chart"
+      }
+     },
+     {
+      "id": "stats_note",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/s/count} phrases"
+       }
+      }
+     },
+     {
+      "id": "t_board",
+      "component": "Column",
+      "children": [
+       "board"
+      ]
+     },
+     {
+      "id": "board",
+      "component": "Board",
+      "data": {
+       "@path": "/phrases"
+      },
+      "columns": {
+       "@path": "/columns"
+      },
+      "field": "context",
+      "titleKey": "phrase",
+      "assignee": "translation",
+      "open": {
+       "event": {
+        "name": "edit",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Phrases board: hold a card and drag it to another column"
+      }
+     },
+     {
+      "id": "t_tbl",
+      "component": "Column",
+      "children": [
+       "tbl"
+      ]
+     },
+     {
+      "id": "tbl",
+      "component": "List",
+      "children": {
+       "path": "/view/list"
+      },
+      "item": {
+       "title": "phrase",
+       "edit": true,
+       "meta": [
+        {
+         "field": "translation",
+         "label": "Translation",
+         "editable": true
+        },
+        {
+         "field": "language",
+         "label": "Language",
+         "editable": true
+        },
+        {
+         "field": "context",
+         "label": "Context"
+        }
+       ]
+      },
+      "primary": {
+       "label": "Edit",
+       "a11y": "Edit phrase",
+       "action": {
+        "event": {
+         "name": "edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "grid": {
+       "list": "/phrases",
+       "add": {
+        "label": "Add phrase",
+        "action": {
+         "event": {
+          "name": "row_add"
+         }
+        }
+       },
+       "remove": {
+        "label": "Remove",
+        "action": {
+         "event": {
+          "name": "delete_row",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "t_arr",
+      "component": "Column",
+      "children": [
+       "arr_hint",
+       "arr"
+      ]
+     },
+     {
+      "id": "arr_hint",
+      "component": "Text",
+      "variant": "caption",
+      "text": "Drag a row, or hold it on a touch screen, to put it where you want."
+     },
+     {
+      "id": "arr",
+      "component": "List",
+      "children": {
+       "componentId": "arr_row",
+       "path": "/phrases"
+      },
+      "drag": true
+     },
+     {
+      "id": "arr_row",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "arr_t",
+       "arr_up",
+       "arr_dn"
+      ]
+     },
+     {
+      "id": "arr_t",
+      "component": "Text",
+      "text": "${phrase}",
+      "weight": 1
+     },
+     {
+      "id": "arr_up",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "arr_up_i",
+      "action": {
+       "event": {
+        "name": "move_up",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Move up"
+      }
+     },
+     {
+      "id": "arr_up_i",
+      "component": "Icon",
+      "name": "arrow-up"
+     },
+     {
+      "id": "arr_dn",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "arr_dn_i",
+      "action": {
+       "event": {
+        "name": "move_down",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Move down"
+      }
+     },
+     {
+      "id": "arr_dn_i",
+      "component": "Icon",
+      "name": "arrow-down"
+     },
+     {
+      "id": "lock_row",
+      "component": "Row",
+      "visible": {
+       "@path": "/view/locked"
+      },
+      "children": [
+       "lock_btn"
+      ]
+     },
+     {
+      "id": "lock_btn",
+      "component": "Button",
+      "child": "lock_btn_t",
+      "action": {
+       "event": {
+        "name": "unlock"
+       }
+      }
+     },
+     {
+      "id": "lock_btn_t",
+      "component": "Text",
+      "text": "Unlock"
+     },
+     {
+      "id": "ai_row",
+      "component": "Row",
+      "children": [
+       "ai_sum",
+       "ai_next"
+      ]
+     },
+     {
+      "id": "ai_sum",
+      "component": "Button",
+      "child": "ai_sum_t",
+      "action": {
+       "event": {
+        "name": "ai_summary"
+       }
+      }
+     },
+     {
+      "id": "ai_sum_t",
+      "component": "Text",
+      "text": "Summarize"
+     },
+     {
+      "id": "ai_next",
+      "component": "Button",
+      "child": "ai_next_t",
+      "action": {
+       "event": {
+        "name": "ai_next_do"
+       }
+      }
+     },
+     {
+      "id": "ai_next_t",
+      "component": "Text",
+      "text": "What next?"
+     },
+     {
+      "id": "ai_out",
+      "component": "Text",
+      "text": {
+       "@path": "/ui/ai"
+      }
+     },
+     {
+      "id": "share_row",
+      "component": "Row",
+      "children": [
+       "sh_live",
+       "sh_file",
+       "sh_print",
+       "sh_pdf"
+      ]
+     },
+     {
+      "id": "sh_live",
+      "component": "Button",
+      "child": "sh_live_t",
+      "action": {
+       "event": {
+        "name": "live"
+       }
+      }
+     },
+     {
+      "id": "sh_live_t",
+      "component": "Text",
+      "text": "Share live"
+     },
+     {
+      "id": "sh_file",
+      "component": "Button",
+      "child": "sh_file_t",
+      "action": {
+       "event": {
+        "name": "send_file"
+       }
+      }
+     },
+     {
+      "id": "sh_file_t",
+      "component": "Text",
+      "text": "Send file"
+     },
+     {
+      "id": "sh_print",
+      "component": "Button",
+      "child": "sh_print_t",
+      "action": {
+       "event": {
+        "name": "print"
+       }
+      }
+     },
+     {
+      "id": "sh_print_t",
+      "component": "Text",
+      "text": "Print"
+     },
+     {
+      "id": "sh_pdf",
+      "component": "Button",
+      "child": "sh_pdf_t",
+      "action": {
+       "event": {
+        "name": "pdf"
+       }
+      }
+     },
+     {
+      "id": "sh_pdf_t",
+      "component": "Text",
+      "text": "PDF"
+     },
+     {
+      "id": "voice_add",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "voice_add_t",
+      "action": {
+       "event": {
+        "name": "speak_add"
+       }
+      }
+     },
+     {
+      "id": "voice_add_t",
+      "component": "Text",
+      "text": "Add by voice"
+     },
+     {
+      "id": "t_more",
+      "component": "Column",
+      "children": [
+       "ai_row",
+       "ai_out",
+       "share_row",
+       "voice_add"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "add",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_phrase",
+       "in_translation",
+       "in_language",
+       "in_context",
+       "in_notes",
+       "f_notes_dict",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## New phrase"
+     },
+     {
+      "id": "in_phrase",
+      "component": "TextField",
+      "label": "Phrase",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/phrase"
+      },
+      "placeholder": "e.g. Where is the train station?",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/phrase"
+          }
+         }
+        },
+        "message": "Phrase is required"
+       }
+      ],
+      "suggest": {
+       "@path": "/phrases"
+      },
+      "suggestKey": "phrase"
+     },
+     {
+      "id": "in_translation",
+      "component": "TextField",
+      "label": "Translation",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/translation"
+      },
+      "placeholder": "e.g. ¿Dónde está la estación de tren?"
+     },
+     {
+      "id": "in_language",
+      "component": "TextField",
+      "label": "Language",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/language"
+      },
+      "placeholder": "e.g. Spanish"
+     },
+     {
+      "id": "in_context",
+      "component": "ChoicePicker",
+      "label": "Context",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/context"
+      },
+      "options": [
+       {
+        "label": "Travel",
+        "value": "Travel"
+       },
+       {
+        "label": "Chat",
+        "value": "Chat"
+       },
+       {
+        "label": "Food",
+        "value": "Food"
+       },
+       {
+        "label": "Emergency",
+        "value": "Emergency"
+       },
+       {
+        "label": "Other",
+        "value": "Other"
+       }
+      ]
+     },
+     {
+      "id": "in_notes",
+      "component": "RichText",
+      "label": "notes",
+      "variant": "longText",
+      "value": {
+       "@path": "/draft/notes"
+      },
+      "placeholder": "Write here",
+      "mode": "edit"
+     },
+     {
+      "id": "f_words",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/words} characters"
+       }
+      }
+     },
+     {
+      "id": "f_back_h",
+      "component": "Text",
+      "text": "### Linked from"
+     },
+     {
+      "id": "f_back",
+      "component": "List",
+      "children": {
+       "componentId": "back_row",
+       "path": "/view/back"
+      }
+     },
+     {
+      "id": "back_row",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "back_t",
+      "action": {
+       "event": {
+        "name": "edit",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "back_t",
+      "component": "Text",
+      "text": "${phrase}"
+     },
+     {
+      "id": "f_notes_dict",
+      "component": "Button",
+      "child": "f_notes_dict_t",
+      "action": {
+       "event": {
+        "name": "dictate"
+       }
+      }
+     },
+     {
+      "id": "f_notes_dict_t",
+      "component": "Text",
+      "text": "Dictate notes"
+     },
+     {
+      "id": "f_hist_h",
+      "component": "Text",
+      "text": "### History"
+     },
+     {
+      "id": "f_hist",
+      "component": "List",
+      "children": {
+       "componentId": "h_row",
+       "path": "/view/history"
+      }
+     },
+     {
+      "id": "h_row",
+      "component": "Text",
+      "variant": "caption",
+      "text": "${why}"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "variant": "primary",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "variant": "borderless",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "text": "Cancel",
+      "component": "Text"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "edit",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_phrase",
+       "in_translation",
+       "in_language",
+       "in_context",
+       "in_notes",
+       "f_notes_dict",
+       "f_words",
+       "f_back_h",
+       "f_back",
+       "f_hist_h",
+       "f_hist",
+       "save",
+       "del",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## Edit phrase"
+     },
+     {
+      "id": "in_phrase",
+      "component": "TextField",
+      "label": "Phrase",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/phrase"
+      },
+      "placeholder": "e.g. Where is the train station?",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/phrase"
+          }
+         }
+        },
+        "message": "Phrase is required"
+       }
+      ],
+      "suggest": {
+       "@path": "/phrases"
+      },
+      "suggestKey": "phrase"
+     },
+     {
+      "id": "in_translation",
+      "component": "TextField",
+      "label": "Translation",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/translation"
+      },
+      "placeholder": "e.g. ¿Dónde está la estación de tren?"
+     },
+     {
+      "id": "in_language",
+      "component": "TextField",
+      "label": "Language",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/language"
+      },
+      "placeholder": "e.g. Spanish"
+     },
+     {
+      "id": "in_context",
+      "component": "ChoicePicker",
+      "label": "Context",
+      "displayStyle": "chips",
+      "value": {
+       "@path": "/draft/context"
+      },
+      "options": [
+       {
+        "label": "Travel",
+        "value": "Travel"
+       },
+       {
+        "label": "Chat",
+        "value": "Chat"
+       },
+       {
+        "label": "Food",
+        "value": "Food"
+       },
+       {
+        "label": "Emergency",
+        "value": "Emergency"
+       },
+       {
+        "label": "Other",
+        "value": "Other"
+       }
+      ]
+     },
+     {
+      "id": "in_notes",
+      "component": "RichText",
+      "label": "notes",
+      "variant": "longText",
+      "value": {
+       "@path": "/draft/notes"
+      },
+      "placeholder": "Write here",
+      "mode": "edit"
+     },
+     {
+      "id": "f_words",
+      "component": "Text",
+      "variant": "caption",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/words} characters"
+       }
+      }
+     },
+     {
+      "id": "f_back_h",
+      "component": "Text",
+      "text": "### Linked from"
+     },
+     {
+      "id": "f_back",
+      "component": "List",
+      "children": {
+       "componentId": "back_row",
+       "path": "/view/back"
+      }
+     },
+     {
+      "id": "back_row",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "back_t",
+      "action": {
+       "event": {
+        "name": "edit",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "back_t",
+      "component": "Text",
+      "text": "${phrase}"
+     },
+     {
+      "id": "f_notes_dict",
+      "component": "Button",
+      "child": "f_notes_dict_t",
+      "action": {
+       "event": {
+        "name": "dictate"
+       }
+      }
+     },
+     {
+      "id": "f_notes_dict_t",
+      "component": "Text",
+      "text": "Dictate notes"
+     },
+     {
+      "id": "f_hist_h",
+      "component": "Text",
+      "text": "### History"
+     },
+     {
+      "id": "f_hist",
+      "component": "List",
+      "children": {
+       "componentId": "h_row",
+       "path": "/view/history"
+      }
+     },
+     {
+      "id": "h_row",
+      "component": "Text",
+      "variant": "caption",
+      "text": "${why}"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "child": "save_t",
+      "variant": "primary",
+      "action": {
+       "event": {
+        "name": "save"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save"
+     },
+     {
+      "id": "del",
+      "component": "Button",
+      "child": "del_t",
+      "action": {
+       "event": {
+        "name": "remove"
+       }
+      }
+     },
+     {
+      "id": "del_t",
+      "component": "Text",
+      "text": "Delete phrase"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "child": "cancel_t",
+      "variant": "borderless",
+      "action": {
+       "event": {
+        "name": "cancel"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "text": "Cancel",
+      "component": "Text"
+     }
+    ]
+   }
+  }
+ ]
+}

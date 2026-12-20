@@ -156,7 +156,7 @@
             "action": {"event": {"name": "open", "context": {"id": {"@path": "id"}}}},
             "variant": "borderless"
           },
-          {"id": "rowBody", "component": "Row", "align": "center", "children": ["rowIcon", "rowText", "rowChev"]},
+          {"id": "rowBody", "component": "Row", "align": "stretch", "children": ["rowIcon", "rowText", "rowChev"]},
           {
             "id": "rowIcon",
             "component": "Avatar",

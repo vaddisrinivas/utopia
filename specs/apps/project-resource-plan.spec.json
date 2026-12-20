@@ -1,0 +1,424 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "project-resource-plan",
+  "name": "Resource Plan",
+  "icon": "account-multiple-outline",
+  "color": "#7c3aed",
+  "category": "Work",
+  "desc": "Allocate hours per person on projects.",
+  "item": "allocation",
+  "items": "allocations",
+  "fields": [
+   {
+    "key": "person",
+    "label": "Person",
+    "type": "text"
+   },
+   {
+    "key": "project",
+    "label": "Project",
+    "type": "text"
+   },
+   {
+    "key": "hours",
+    "label": "Hours",
+    "type": "number",
+    "unit": "h"
+   },
+   {
+    "key": "week",
+    "label": "Week",
+    "type": "date"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "person": "Ana",
+    "project": "Site",
+    "hours": 20,
+    "week": "2026-12-07"
+   },
+   {
+    "id": "s2",
+    "person": "Raj",
+    "project": "App",
+    "hours": 32,
+    "week": "2026-12-07"
+   },
+   {
+    "id": "s3",
+    "person": "Mei",
+    "project": "Brand",
+    "hours": 15,
+    "week": "2026-12-14"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "week",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/allocations"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   },
+   "/view/trend": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/allocations"
+     },
+     "date": "week",
+     "days": 14
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "👥 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/person"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Person is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/allocations",
+         "top": true,
+         "item": {
+          "person": {
+           "@path": "/draft/person"
+          },
+          "project": {
+           "@path": "/draft/project"
+          },
+          "hours": {
+           "@path": "/draft/hours"
+          },
+          "week": {
+           "@path": "/draft/week"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/allocations",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "person": {
+           "@path": "/draft/person"
+          },
+          "project": {
+           "@path": "/draft/project"
+          },
+          "hours": {
+           "@path": "/draft/hours"
+          },
+          "week": {
+           "@path": "/draft/week"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/week"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "👥 ${/draft/person}"
+           }
+          },
+          "body": "Resource Plan reminder",
+          "at": {
+           "@path": "/draft/week"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Allocation saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "👥 Resource Plan\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "person"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/week",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/person"
+        },
+        "at": {
+         "@path": "/draft/week"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "allocations": {
+     "text": "person",
+     "date": "week"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "d24042397878c80e"
+   }
+  },
+  "permissions": [
+   "camera",
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "person": "",
+    "project": "",
+    "hours": 0,
+    "week": "",
+    "photo": "",
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "week"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

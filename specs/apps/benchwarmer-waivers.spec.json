@@ -1,0 +1,302 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "benchwarmer-waivers",
+  "name": "Waiver Wire Watch",
+  "icon": "fire",
+  "color": "#d0503a",
+  "category": "Fun",
+  "desc": "Players to pick up from the waiver wire.",
+  "item": "target",
+  "items": "targets",
+  "fields": [
+   {
+    "key": "player",
+    "label": "Player",
+    "type": "text"
+   },
+   {
+    "key": "why",
+    "label": "Why",
+    "type": "text"
+   },
+   {
+    "key": "rank",
+    "label": "Rank",
+    "type": "number"
+   },
+   {
+    "key": "claimed",
+    "label": "Claimed",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "player": "Tim Voss",
+    "why": "Injury cover",
+    "rank": 1,
+    "claimed": false
+   },
+   {
+    "id": "s2",
+    "player": "Ray Kim",
+    "why": "Breakout game",
+    "rank": 2,
+    "claimed": true
+   },
+   {
+    "id": "s3",
+    "player": "Al Soto",
+    "why": "Bye-week fill",
+    "rank": 3,
+    "claimed": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "player",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/targets"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/player"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Player is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/targets",
+         "top": true,
+         "item": {
+          "player": {
+           "@path": "/draft/player"
+          },
+          "why": {
+           "@path": "/draft/why"
+          },
+          "rank": {
+           "@path": "/draft/rank"
+          },
+          "claimed": {
+           "@path": "/draft/claimed"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/targets",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "player": {
+           "@path": "/draft/player"
+          },
+          "why": {
+           "@path": "/draft/why"
+          },
+          "rank": {
+           "@path": "/draft/rank"
+          },
+          "claimed": {
+           "@path": "/draft/claimed"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Target saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🔥 Waiver Wire Watch\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "player"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "targets": {
+     "text": "player"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "c8514f3edc1ec6af"
+   }
+  },
+  "permissions": [
+   "camera"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "player": "",
+    "why": "",
+    "rank": 1,
+    "claimed": false,
+    "photo": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "player"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

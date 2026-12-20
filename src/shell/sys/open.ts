@@ -5,12 +5,12 @@ import { askLines } from "../../../packages/sync/channel";
 import { counts, fromLink, incoming, library, receive, type Choice, type Shared } from "../../../packages/device/device";
 import { hereDevices, wontWork } from "../../../packages/device/targets";
 import { why } from "../../../packages/runtime/why";
-import app from "../../../apps/system/open.utopia.json";
 import { ops, provide, system } from "../capabilities";
 import { howToFix } from "../failure";
 import { heldFor } from "../incoming";
 import { w } from "../strings/localize";
-import { one, tile } from "./kit";
+import { one, tile, lazyApp } from "./kit";
+const app = lazyApp("open");
 
 type Cur = { got?: Shared; app?: Choice["app"]; warned: boolean; error: string };
 let cur: Cur = { warned: false, error: "" };

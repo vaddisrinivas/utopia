@@ -1,0 +1,392 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "recallcards-exam-bank",
+  "name": "Exam Question Bank",
+  "icon": "note-edit-outline",
+  "color": "#a8433a",
+  "category": "Study",
+  "desc": "Store practice questions and your self-score.",
+  "item": "question",
+  "items": "questions",
+  "fields": [
+   {
+    "key": "q",
+    "label": "Q",
+    "type": "text"
+   },
+   {
+    "key": "subject",
+    "label": "Subject",
+    "type": "text"
+   },
+   {
+    "key": "score",
+    "label": "Score",
+    "type": "number"
+   },
+   {
+    "key": "retry",
+    "label": "Retry",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "q": "Explain osmosis",
+    "subject": "Science",
+    "score": 7,
+    "retry": true
+   },
+   {
+    "id": "s2",
+    "q": "Solve 3x+5=20",
+    "subject": "Maths",
+    "score": 10,
+    "retry": false
+   },
+   {
+    "id": "s3",
+    "q": "Analyse a metaphor",
+    "subject": "English",
+    "score": 6,
+    "retry": true
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/questions"
+     },
+     "by": "subject",
+     "field": "score"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "q",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/questions"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "subject": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/q",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/q"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/q"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/q"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Question is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/questions",
+         "top": true,
+         "item": {
+          "q": {
+           "@path": "/draft/q"
+          },
+          "subject": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/subject"
+            }
+           }
+          },
+          "score": {
+           "@path": "/draft/score"
+          },
+          "retry": {
+           "@path": "/draft/retry"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/questions",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "q": {
+           "@path": "/draft/q"
+          },
+          "subject": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/subject"
+            }
+           }
+          },
+          "score": {
+           "@path": "/draft/score"
+          },
+          "retry": {
+           "@path": "/draft/retry"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Question saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "📝 Exam Question Bank\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "q"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate question"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate question"
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "f3a9bf70867f8d91"
+   }
+  },
+  "permissions": [
+   "camera",
+   "microphone"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "q": "",
+    "subject": [
+     "Maths"
+    ],
+    "score": 0,
+    "retry": false,
+    "photo": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "q"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

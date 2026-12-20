@@ -1,0 +1,253 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "swim-meet",
+  "name": "Swim Meet Entries",
+  "icon": "swim",
+  "color": "#2a8fd4",
+  "category": "Fitness",
+  "desc": "Entries and heats for a swim meet.",
+  "item": "entry",
+  "items": "entries",
+  "fields": [
+   {
+    "key": "swimmer",
+    "label": "Swimmer",
+    "type": "text"
+   },
+   {
+    "key": "stroke",
+    "label": "Stroke",
+    "type": "text"
+   },
+   {
+    "key": "best",
+    "label": "Best",
+    "type": "number"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "swimmer": "Mia",
+    "stroke": "Free",
+    "best": 32
+   },
+   {
+    "id": "s2",
+    "swimmer": "Noah",
+    "stroke": "Back",
+    "best": 38
+   },
+   {
+    "id": "s3",
+    "swimmer": "Olu",
+    "stroke": "Fly",
+    "best": 41
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/entries"
+     },
+     "by": "stroke",
+     "field": "best"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "swimmer",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/entries"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "stroke": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/swimmer"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Swimmer is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/entries",
+         "top": true,
+         "item": {
+          "swimmer": {
+           "@path": "/draft/swimmer"
+          },
+          "stroke": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/stroke"
+            }
+           }
+          },
+          "best": {
+           "@path": "/draft/best"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/entries",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "swimmer": {
+           "@path": "/draft/swimmer"
+          },
+          "stroke": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/stroke"
+            }
+           }
+          },
+          "best": {
+           "@path": "/draft/best"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Entry saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🏊 Swim Meet Entries\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "swimmer"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "2e0dadfa0ad82390"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "swimmer": "",
+    "stroke": [
+     "Free"
+    ],
+    "best": 10
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "swimmer"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

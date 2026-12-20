@@ -1,0 +1,26 @@
+{
+ "id": "arplace",
+ "summary": "Place the list's shapes in the room with AR (a 3D view where AR is missing).",
+ "provides": [
+  "component:ARScene"
+ ],
+ "perms": [
+  "ar"
+ ],
+ "components": [
+  {
+   "id": "scene",
+   "component": "ARScene",
+   "height": 320,
+   "planes": "horizontal",
+   "label": "{{app}}: your {{items}} placed in the room",
+   "nodes": "{{arNodes}}"
+  }
+ ],
+ "top": [
+  {
+   "id": "scene",
+   "order": 5
+  }
+ ]
+}

@@ -1,7 +1,8 @@
 import { router } from "expo-router";
-import app from "../../../apps/system/intro.utopia.json";
 import { ops, provide, system } from "../capabilities";
 import { closeIntro, introWays } from "../introState";
+import { lazyApp } from "./kit";
+const app = lazyApp("intro");
 
 /** The first-run welcome (shell/Intro.tsx holds it in a sheet): Start fresh, bring your apps from another device, or get them back with no device left. */
 provide("intro", "The extra ways in that other features add under the two choices (Sign in with Google adds itself)", () => ({ ways: introWays.map((x, i) => ({ i, label: x.label, icon: x.icon ?? "" })) }));

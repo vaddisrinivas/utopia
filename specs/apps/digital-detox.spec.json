@@ -1,0 +1,275 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "digital-detox",
+  "name": "Digital Detox",
+  "icon": "cellphone-off",
+  "color": "#455a64",
+  "category": "Health",
+  "desc": "Plan phone-free windows and track them.",
+  "item": "window",
+  "items": "windows",
+  "fields": [
+   {
+    "key": "name",
+    "label": "Name",
+    "type": "text"
+   },
+   {
+    "key": "when",
+    "label": "When",
+    "type": "text"
+   },
+   {
+    "key": "min",
+    "label": "Min",
+    "type": "number"
+   },
+   {
+    "key": "kept",
+    "label": "Kept",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "name": "Phone-free breakfast",
+    "when": "Morning",
+    "min": 30,
+    "kept": true
+   },
+   {
+    "id": "s2",
+    "name": "Dinner no screens",
+    "when": "Meals",
+    "min": 45,
+    "kept": true
+   },
+   {
+    "id": "s3",
+    "name": "Sunday offline",
+    "when": "Weekend",
+    "min": 360,
+    "kept": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/windows"
+     },
+     "by": "when",
+     "field": "min"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "name",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/windows"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "when": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Window is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/windows",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "when": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/when"
+            }
+           }
+          },
+          "min": {
+           "@path": "/draft/min"
+          },
+          "kept": {
+           "@path": "/draft/kept"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/windows",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/draft/name"
+          },
+          "when": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/when"
+            }
+           }
+          },
+          "min": {
+           "@path": "/draft/min"
+          },
+          "kept": {
+           "@path": "/draft/kept"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Window saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "📵 Digital Detox\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "name"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "windows": {
+     "text": "name"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "517549c0255cfe27"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "quick",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "name": "",
+    "when": [
+     "Morning"
+    ],
+    "min": 10,
+    "kept": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "name"
+    ],
+    "quick": "",
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

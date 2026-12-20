@@ -1,10 +1,16 @@
 # reading-list — Reading List
 
 ## data
-start #bae0c4e39a books:[3] draft:object ui:object view:object $me:object
+start #0dc1a65bd3 books:[3] draft:object ui:object view:object $me:object
+computed /view/sortBy = "title"
+computed /view/desc = false
 computed /view/list = [{"author":"Frank Herbert","genre":"Sci-fi","id":"s3",…#f8114c6a66
 computed /view/s/count = 3
+computed /view/base = [{"author":"Susanna Clarke","genre":"Fiction","id":"s1…#21cb764321
 computed /view/s/done = 1
+computed /view/s/pct = 33
+computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
+computed /view/md = "# Reading List\n\n- Dune\n- Piranesi\n- The Gene"
 computed /view/chart = [{"label":"Fiction","value":1},{"label":"Non-fiction",…#a9844231ec
 reload same; reopen same
 without /books: filled
@@ -16,73 +22,110 @@ newer data kept: 2
     Row#head align="center"
       Text#title text="# Reading List" weight=1
       Button#share variant="borderless" action=share{} @accessibility={"label":"Share books"}
-        Icon#share_i name="share"
-      Button#add action=new{} variant="primary"
+        Icon#share_i name="share-variant-outline"
+      Button#add variant="primary" action=new{}
         Text#add_t text="+ Book"
-    Text#tip text="Tick when finished." variant="caption"
     Row#stats
       Stat#st_count label="Books" value=3
       Stat#st_done label="Read" value="1/3"
-    Progress#progress value=1 max=3 label="1 of 3 read"
-    ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Fiction","value"…#9810dcb52d
-    TextField#search label="Search" placeholder="Find books…" value=""
-    List#list item={"view":"r_body"} tap=false
-      rows /view/list ×3
-        Row#r_body align="center"
-          Button#r_check @accessibility={"label":"Not done"} action=toggle{"id":"s3","v":false}
-            Text#r_check_t text="  "
-          Image#r_photo variant="avatar" url=∅ description="Dune"
-          Column#r_info weight=1
-            Text#r_title text="**Dune**"
-            Text#r_meta text="Frank Herbert · Sci-fi" variant="caption"
-        … 2 more rows #d8ab7d56bc
-      action "Edit" action=edit{"id":"s3"}
-    Text#empty text="" variant="caption"
-    Chart#chart title="By Genre" data=[{"label":"Fiction","value":1},{"label":"Non-fiction",…#a9844231ec
+    Row#quick_row align="center"
+      TextField#quick_f label="Quick add" placeholder="e.g. Piranesi tomorrow" value="" weight=1
+      Button#quick_go action=quick{}
+        Text#quick_go_t text="Add"
+    Tabs#tabs tabs=["Books","Stats","More"]
+      tab 0:
+        Column#t_list
+          TextField#search label="Search" placeholder="Find books…" value=""
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["title"] options=[{"label":"Title","value":"title"}]
+          List#list item={"meta":["author","genre"],"sub":"author","title":"title"}
+            rows /view/list ×3
+              item title=["Dune"] sub=["Frank Herbert"] meta=["Frank Herbert","Sci-fi"]
+              … 2 more rows #cd4d3a9116
+            primary "Done" action=toggle{"id":"s3","v":false}
+            action "Edit" action=edit{"id":"s3"}
+            action "Duplicate" action=dup{"author":"Frank Herbert","genre":"Sci-fi","id…#92cfd16d3b
+            action "Delete" action=delete_row{"id":"s3"}
+          Text#empty variant="caption" text=""
+      tab 1:
+        Column#t_stats
+          Ring#progress value=1 max=3 size=92 label="1 of 3 Read"
+          Text#stats_note variant="caption" text="3 books"
+      tab 2:
+        Column#t_more
+          Row#share_row
+            Button#sh_live action=live{}
+              Text#sh_live_t text="Share live"
+            Button#sh_file action=send_file{}
+              Text#sh_file_t text="Send file"
+            Button#sh_print action=print{}
+              Text#sh_print_t text="Print"
+            Button#sh_pdf action=pdf{}
+              Text#sh_pdf_t text="PDF"
 
 ## screen add
   Column#root
     Text#title text="## New book"
-    Image#f_photo variant="mediumFeature" url="" description="Photo"
-    Button#f_shot action=photo{}
-      Text#f_shot_t text="📷 Photo"
-    Text#f_code text="" variant="caption"
-    Button#f_scan action=scan{}
-      Text#f_scan_t text="🔳 Scan barcode / QR"
     TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Piranesi" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
     TextField#in_author label="Author" variant="shortText" value="" placeholder="e.g. Susanna Clarke"
-    ChoicePicker#in_genre label="Genre" displayStyle="chips" value=["Fiction"] options=[{"label":"Fiction","value":"Fiction"},{"label":"Non-f…#c55c2bf0c1
+    TextField#in_genre label="Genre" variant="shortText" value=["Fiction"] placeholder="e.g. Fiction"
     CheckBox#in_read label="Read" value=false
-    Button#save action=save{} variant="primary"
+    Button#save variant="primary" action=save{}
       Text#save_t text="Save"
-    Button#cancel action=cancel{} variant="borderless"
+    Button#cancel variant="borderless" action=cancel{}
       Text#cancel_t text="Cancel"
+    Button#f_scan action=scan{}
+      Text#f_scan_t text="🔳 Scan barcode / QR"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
 
 ## screen edit
   Column#root
     Text#title text="## Edit book"
-    Image#f_photo variant="mediumFeature" url="" description="Photo"
-    Button#f_shot action=photo{}
-      Text#f_shot_t text="📷 Photo"
-    Text#f_code text="" variant="caption"
+    TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Piranesi" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
+    TextField#in_author label="Author" variant="shortText" value="" placeholder="e.g. Susanna Clarke"
+    TextField#in_genre label="Genre" variant="shortText" value=["Fiction"] placeholder="e.g. Fiction"
+    CheckBox#in_read label="Read" value=false
+    Text#f_hist_h text="### History"
+    List#f_hist
+      rows /view/history ×1
+        Text#h_row variant="caption" text="${why}"
+    Button#save variant="primary" action=save{}
+      Text#save_t text="Save"
+    Button#del action=remove{}
+      Text#del_t text="Delete book"
+    Button#cancel variant="borderless" action=cancel{}
+      Text#cancel_t text="Cancel"
     Button#f_scan action=scan{}
       Text#f_scan_t text="🔳 Scan barcode / QR"
     Button#f_look action=look{"code":""}
       Text#f_look_t text="🔎 Look up code"
-    TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Piranesi" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
-    TextField#in_author label="Author" variant="shortText" value="" placeholder="e.g. Susanna Clarke"
-    ChoicePicker#in_genre label="Genre" displayStyle="chips" value=["Fiction"] options=[{"label":"Fiction","value":"Fiction"},{"label":"Non-f…#c55c2bf0c1
-    CheckBox#in_read label="Read" value=false
-    Button#save action=save{} variant="primary"
-      Text#save_t text="Save"
-    Button#del action=remove{}
-      Text#del_t text="Delete book"
-    Button#cancel action=cancel{} variant="borderless"
-      Text#cancel_t text="Cancel"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
 
 ## actions
 cancel button={}
   headless ok "Done" #67e19d7b69
+delete_row button={"id":"s3"} toast=["Book deleted"]
+  /books = [{"author":"Susanna Clarke","genre":"Fiction","id":"s1…#b04c882867
+  /view/base = [{"author":"Susanna Clarke","genre":"Fiction","id":"s1…#b04c882867
+  /view/chart = [{"label":"Fiction","value":1},{"label":"Non-fiction","value":1}]
+  /view/list = [{"author":"Susanna Clarke","genre":"Fiction","id":"s1…#b04c882867
+  /view/md = "# Reading List\n\n- Piranesi\n- The Gene"
+  /view/s/count = 2
+  /view/s/pct = 50
+  headless ok "Book deleted" #67e19d7b69
+dup button={"author":"Frank Herbert","genre":"Sci-fi","id":"s3","read":fa…#92cfd16d3b toast=["Book copied"] native=[["haptic",null]]
+  /books = [{"at":"2026-03-14T15:09:26.000Z","author":"Frank Herb…#49d507645d
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","author":"Frank Herb…#49d507645d
+  /view/chart/0/label = "Sci-fi"
+  /view/chart/0/value = 2
+  /view/chart/1/label = "Fiction"
+  /view/chart/2/label = "Non-fiction"
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","author":"Frank Herb…#8cca15fccb
+  /view/md = "# Reading List\n\n- Dune\n- Dune\n- Piranesi\n- The Gene"
+  /view/s/count = 4
+  /view/s/pct = 25
+  headless ok "Book copied" #87f1c83c4e
 edit button={"id":"s3"} →edit
   /draft/author = "Frank Herbert"
   /draft/code = ∅
@@ -91,48 +134,61 @@ edit button={"id":"s3"} →edit
   /draft/photo = ∅
   /draft/title = "Dune"
   /ui/editing = "s3"
+  /view/history/0/item = {"author":"Frank Herbert","genre":"Sci-fi","id":"s3","…#92cfd16d3b
   headless ok "Done" #e12a2c567e
+live button={} native=[["invite",null]]
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
   headless ok "Done" #67e19d7b69
+pdf button={} native=[["pdf",{"text":"# Reading List\n\n- Dune\n- Piranesi\n- The Gene","title":"Reading List"}]]
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
+print button={} native=[["print",{"text":"# Reading List\n\n- Dune\n- Piranesi\n- The Gene","title":"Reading List"}]]
+quick button={} toast=["Type what to add"]
+  headless ok "Type what to add" #67e19d7b69
 remove button={} toast=["Book deleted"]
   headless ok "Book deleted" #67e19d7b69
 save button={} toast=["Title is required"]
   headless ok "Title is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://openlibrary.org/isbn/https://utopia.dev.json"}]]
   /draft/code = "https://utopia.dev"
+send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"reading-list.md","text":"# Reading List\n\n- Dune\n- Piranesi\n- The Gene"}]]
 share button={} native=[["share","📖 Reading List\n• Dune\n• Piranesi\n• The Gene"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /books/2/read = true
+  /view/base/2/read = true
   /view/list/0/read = true
   /view/s/done = 2
+  /view/s/pct = 67
   headless ok "Done" #67e19d7b69
 
-## expressions ×25
+## expressions ×29
 {"@call":"and","args":{"values":[{"@call":…#b53654816a → false
+{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"concat","args":{"values":["# Rea…#4fbb4ec57c → "# Reading List\n\n- Dune\n- Piranesi\n- The Gene"
 {"@call":"concat","args":{"values":["📖 Rea…#71dfa7e478 → "📖 Reading List\n• Dune\n• Piranesi\n• The Gene"
 {"@call":"count","args":{"list":{"@path":"…#d1763a6503 → 1
 {"@call":"find","args":{"id":{"@path":"/$e…#adc81eacdd → null
 {"@call":"first","args":{"value":{"@path":"/draft/genre"}}} → "Fiction"
-{"@call":"formatString","args":{"value":"$…#7a601d381a → "1 of 3 read"
+{"@call":"formatString","args":{"value":"$…#29a973e522 → "3 books"
+{"@call":"formatString","args":{"value":"$…#c4966299e3 → "1 of 3 Read"
 {"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
-{"@call":"formatString","args":{"value":"$…#b7175d1ff6 → " · "
-{"@call":"formatString","args":{"value":"${title}"}} → ""
-{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
 {"@call":"formatString","args":{"value":"F…#d67d270101 → "Found "
 {"@call":"formatString","args":{"value":"h…#02b6d2a1e1 → "https://openlibrary.org/isbn/.json"
 {"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
 {"@call":"groupCount","args":{"field":"gen…#72b764e449 → [{"label":"Fiction","value":1},{"label":"Non-f…#a9844231ec
-{"@call":"if","args":{"condition":{"@call"…#92bba88ad4 → ""
-{"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
-{"@call":"if","args":{"condition":{"@path"…#701e602a7a → "  "
-{"@call":"if","args":{"condition":{"@path"…#a7360405d2 → "Not done"
+{"@call":"if","args":{"condition":{"@call"…#813bd1a5a4 → ""
+{"@call":"if","args":{"condition":{"@call"…#3301ec2a81 → "title"
+{"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#9cdfe967dd → "Done"
 {"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
 {"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/quick"}}} → true
+{"@call":"itemHistory","args":{"id":{"@pat…#1cb4864f0d → [{"at":"","changed":[],"item":null,"why":"now"}]
 {"@call":"length","args":{"value":{"@path":"/books"}}} → 3
 {"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"parseText","args":{"fields":["ti…#499196851f → {}
+{"@call":"percent","args":{"total":{"@path…#671b6e6d6b → 33
 {"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"sort","args":{"by":"title","desc…#18419838d1 → [{"author":"Frank Herbert","genre":"Sci-fi","i…#f8114c6a66

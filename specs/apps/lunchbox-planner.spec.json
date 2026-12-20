@@ -1,0 +1,293 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "lunchbox-planner",
+  "name": "Lunchbox Planner",
+  "icon": "food-takeout-box-outline",
+  "color": "#f4a261",
+  "category": "Family",
+  "desc": "Plan school lunches so mornings stay calm.",
+  "item": "lunche",
+  "items": "lunches",
+  "fields": [
+   {
+    "key": "meal",
+    "label": "Meal",
+    "type": "text"
+   },
+   {
+    "key": "day",
+    "label": "Day",
+    "type": "text"
+   },
+   {
+    "key": "kid",
+    "label": "Kid",
+    "type": "text"
+   },
+   {
+    "key": "packed",
+    "label": "Packed",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "meal": "Cheese wrap + grapes",
+    "day": "Mon",
+    "kid": "Ava",
+    "packed": true
+   },
+   {
+    "id": "s2",
+    "meal": "Pasta salad",
+    "day": "Tue",
+    "kid": "Sam",
+    "packed": false
+   },
+   {
+    "id": "s3",
+    "meal": "Hummus pitta",
+    "day": "Wed",
+    "kid": "Ava",
+    "packed": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/lunches"
+     },
+     "field": "day"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "meal",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/lunches"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "day": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/meal"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Lunch is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/lunches",
+         "top": true,
+         "item": {
+          "meal": {
+           "@path": "/draft/meal"
+          },
+          "day": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/day"
+            }
+           }
+          },
+          "kid": {
+           "@path": "/draft/kid"
+          },
+          "packed": {
+           "@path": "/draft/packed"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/lunches",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "meal": {
+           "@path": "/draft/meal"
+          },
+          "day": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/day"
+            }
+           }
+          },
+          "kid": {
+           "@path": "/draft/kid"
+          },
+          "packed": {
+           "@path": "/draft/packed"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Lunch saved"
+      }
+     ]
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/lunches",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Lunch deleted"
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🍱 Lunchbox Planner\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "meal"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "lunches": {
+     "text": "meal"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "c2f7694d5bd5cc01"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "meal": "",
+    "day": [
+     "Mon"
+    ],
+    "kid": "",
+    "packed": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "meal"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

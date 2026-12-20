@@ -55,3 +55,7 @@ A profile is a list of what the shell leaves out, as data. The default shows eve
 ```
 
 `hide` takes `create`, `chat`, `discover`, `settings/<section>`, `home/comingUp` or a route like `/scan`. Settings, Help and the home screen can't be left out. A fork adds its own profile as a file in `packages/profiles/` and a line in `PROFILES` in `packages/device/bundle.ts`.
+
+A widget stat whose `unit` starts with a letter is drawn with a space ("6 glasses"); a symbol unit stays tight ("72%"). The Wear app tile lists an app's first three list items.
+
+A standalone widget made from a sentence, with buttons, several apps and sharing, is described in [widgets](widgets.md).

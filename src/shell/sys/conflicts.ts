@@ -1,14 +1,14 @@
-import { banner } from "./kit";
+import { banner, lazyApp } from "./kit";
 import { router } from "expo-router";
 import { Dimensions } from "react-native";
 import { library } from "../../../packages/device/device";
 import { byRecord, compare, draft, fieldOf, marked, propose, recordOf, value, type Field } from "../../../packages/sync/conflicts";
 import type { Conflict } from "../../../packages/sync/crdt";
-import app from "../../../apps/system/conflicts.utopia.json";
-import one from "../../../apps/system/conflict.utopia.json";
 import { ops, provide, system } from "../capabilities";
 import { locale } from "../strings";
 import { w } from "../strings/localize";
+const app = lazyApp("conflicts");
+const one = lazyApp("conflict");
 
 /** Who made a version and when: the device's name (the one that made it) and the time. */
 const NAMES: Record<string, () => string> = { backup: () => w("A backup"), here: () => w("This device") };

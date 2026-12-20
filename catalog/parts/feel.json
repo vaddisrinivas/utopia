@@ -1,0 +1,25 @@
+{
+ "id": "feel",
+ "summary": "A Play button on each row: feel the item's haptic pattern again.",
+ "needs": [],
+ "provides": [
+  "native:haptic"
+ ],
+ "rowActions": [
+  {
+   "label": "Play",
+   "action": {
+    "event": {
+     "name": "feel"
+    }
+   }
+  }
+ ],
+ "actions": {
+  "feel": [
+   {
+    "native": "haptic"
+   }
+  ]
+ }
+}

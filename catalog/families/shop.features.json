@@ -1,0 +1,305 @@
+{
+  "family": "shop",
+  "label": "Shop and service desk",
+  "scope": "Small-shop orders, customer tickets and returns, with per-record roles.",
+  "studied": [
+    "shop-orders",
+    "shop-service-desk",
+    "order-tracker"
+  ],
+  "rivals": [
+    {
+      "name": "Shopify",
+      "note": "orders, fulfilment, customers"
+    },
+    {
+      "name": "Zendesk",
+      "note": "tickets, priority, macros"
+    },
+    {
+      "name": "Freshdesk",
+      "note": "shared inbox, SLAs"
+    }
+  ],
+  "features": [
+    {
+      "n": 1,
+      "area": "views",
+      "name": "Board of orders by status",
+      "status": "have",
+      "uses": [
+        "component:Board"
+      ]
+    },
+    {
+      "n": 2,
+      "area": "views",
+      "name": "Table of orders with sortable columns",
+      "status": "have",
+      "uses": [
+        "component:List"
+      ]
+    },
+    {
+      "n": 3,
+      "area": "views",
+      "name": "Calendar of order and due dates",
+      "status": "have",
+      "uses": [
+        "component:Calendar"
+      ]
+    },
+    {
+      "n": 4,
+      "area": "views",
+      "name": "Timeline of ticket ages",
+      "status": "have",
+      "uses": [
+        "component:Calendar"
+      ]
+    },
+    {
+      "n": 5,
+      "area": "fields",
+      "name": "Order total and currency",
+      "status": "config",
+      "uses": [
+        "permission:share"
+      ]
+    },
+    {
+      "n": 6,
+      "area": "fields",
+      "name": "Status choice: new, paid, packed, shipped, refunded",
+      "status": "config",
+      "uses": [
+        "component:Board"
+      ]
+    },
+    {
+      "n": 7,
+      "area": "fields",
+      "name": "Ticket priority and due date",
+      "status": "config",
+      "uses": [
+        "trigger:time"
+      ]
+    },
+    {
+      "n": 8,
+      "area": "organize",
+      "name": "Group tickets by priority",
+      "status": "config",
+      "uses": [
+        "component:Board"
+      ]
+    },
+    {
+      "n": 9,
+      "area": "organize",
+      "name": "Saved views: open, mine, overdue",
+      "status": "config",
+      "uses": [
+        "doc:docs/guide/index.md"
+      ]
+    },
+    {
+      "n": 10,
+      "area": "capture",
+      "name": "Quick add an order or ticket",
+      "status": "have",
+      "uses": [
+        "component:Button"
+      ]
+    },
+    {
+      "n": 11,
+      "area": "capture",
+      "name": "Attach photo or file to a ticket",
+      "status": "have",
+      "uses": [
+        "permission:camera"
+      ]
+    },
+    {
+      "n": 12,
+      "area": "capture",
+      "name": "Scan a code to find an order",
+      "status": "have",
+      "uses": [
+        "permission:camera"
+      ]
+    },
+    {
+      "n": 13,
+      "area": "capture",
+      "name": "Dictate a ticket",
+      "status": "have",
+      "uses": [
+        "permission:microphone"
+      ]
+    },
+    {
+      "n": 14,
+      "area": "search",
+      "name": "Search orders and tickets",
+      "status": "have",
+      "uses": [
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 15,
+      "area": "reminders",
+      "name": "Remind when a ticket is due",
+      "status": "have",
+      "uses": [
+        "permission:notifications"
+      ]
+    },
+    {
+      "n": 16,
+      "area": "reminders",
+      "name": "Daily digest of open tickets",
+      "status": "have",
+      "uses": [
+        "permission:notifications"
+      ]
+    },
+    {
+      "n": 17,
+      "area": "sharing",
+      "name": "Share a ticket list with the team",
+      "status": "have",
+      "uses": [
+        "permission:share"
+      ]
+    },
+    {
+      "n": 18,
+      "area": "sharing",
+      "name": "Per-record roles: only the owner edits a ticket",
+      "status": "config",
+      "uses": [
+        "doc:docs/decisions/0088-per-record-roles-on-merge.md"
+      ]
+    },
+    {
+      "n": 19,
+      "area": "sharing",
+      "name": "Customer sees only their own order (viewer role)",
+      "status": "config",
+      "uses": [
+        "doc:docs/decisions/0088-per-record-roles-on-merge.md"
+      ]
+    },
+    {
+      "n": 20,
+      "area": "io",
+      "name": "Export orders as CSV",
+      "status": "have",
+      "uses": [
+        "permission:share"
+      ]
+    },
+    {
+      "n": 21,
+      "area": "io",
+      "name": "Add due dates to the calendar",
+      "status": "have",
+      "uses": [
+        "permission:calendar"
+      ]
+    },
+    {
+      "n": 22,
+      "area": "stats",
+      "name": "Revenue and open count",
+      "status": "have",
+      "uses": [
+        "component:Text"
+      ]
+    },
+    {
+      "n": 23,
+      "area": "stats",
+      "name": "Chart of orders per day",
+      "status": "have",
+      "uses": [
+        "component:Chart"
+      ]
+    },
+    {
+      "n": 24,
+      "area": "history",
+      "name": "Edit history per row",
+      "status": "have",
+      "uses": [
+        "doc:docs/decisions/0088-per-record-roles-on-merge.md"
+      ]
+    },
+    {
+      "n": 25,
+      "area": "privacy",
+      "name": "Lock the app with device auth",
+      "status": "have",
+      "uses": [
+        "permission:biometrics"
+      ]
+    },
+    {
+      "n": 26,
+      "area": "glance",
+      "name": "Widget with open tickets",
+      "status": "have",
+      "uses": [
+        "component:Text"
+      ]
+    },
+    {
+      "n": 27,
+      "area": "keyboard",
+      "name": "Keyboard shortcuts for add and search",
+      "status": "have",
+      "uses": [
+        "component:Button"
+      ]
+    },
+    {
+      "n": 28,
+      "area": "offline",
+      "name": "Works offline and syncs later",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/index.md"
+      ]
+    },
+    {
+      "n": 29,
+      "area": "ai",
+      "name": "Ask AI to draft a reply to a ticket",
+      "status": "have",
+      "uses": [
+        "component:Button"
+      ]
+    },
+    {
+      "n": 30,
+      "area": "automation",
+      "name": "Always-on automation: notify when an urgent ticket arrives",
+      "status": "have",
+      "uses": [
+        "doc:docs/decisions/0020-relay-never-trusted.md"
+      ]
+    },
+    {
+      "n": 31,
+      "area": "templates",
+      "name": "Start from a shop or desk template",
+      "status": "have",
+      "uses": [
+        "doc:catalog/families/shop.template.json"
+      ]
+    }
+  ]
+}

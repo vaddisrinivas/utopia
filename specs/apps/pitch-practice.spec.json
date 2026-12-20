@@ -1,0 +1,233 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "agents",
+  "id": "pitch-practice",
+  "name": "Pitch Practice",
+  "icon": "movie-open-outline",
+  "color": "#b5179e",
+  "category": "Work",
+  "desc": "Rehearse your pitch and note what to tighten.",
+  "item": "rehearsal",
+  "items": "rehearsals",
+  "fields": [
+   {
+    "key": "version",
+    "label": "Version",
+    "type": "text"
+   },
+   {
+    "key": "minutes",
+    "label": "Minutes",
+    "type": "number"
+   },
+   {
+    "key": "feedback",
+    "label": "Feedback",
+    "type": "text"
+   },
+   {
+    "key": "good",
+    "label": "Good",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "version": "Investor v1",
+    "minutes": 9,
+    "feedback": "Too long on the problem.",
+    "good": false
+   },
+   {
+    "id": "s2",
+    "version": "Investor v2",
+    "minutes": 6,
+    "feedback": "Add a demo moment.",
+    "good": false
+   },
+   {
+    "id": "s3",
+    "version": "Customer pitch",
+    "minutes": 4,
+    "feedback": "Crisp. Keep it.",
+    "good": true
+   }
+  ],
+  "omit": [
+   "remind",
+   "digest",
+   "bg",
+   "lock"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "version",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/rehearsals"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "dictate": [
+    {
+     "native": "dictate",
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/feedback",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/feedback"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/feedback"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🎬 Pitch Practice\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "version"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate feedback"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_dict",
+     "component": "Button",
+     "child": "f_dict_t",
+     "action": {
+      "event": {
+       "name": "dictate"
+      }
+     }
+    },
+    {
+     "id": "f_dict_t",
+     "component": "Text",
+     "text": "🎙 Dictate feedback"
+    }
+   ]
+  },
+  "top": {
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "005ae98ca3b5c46d"
+   }
+  },
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf",
+   "add_by_voice",
+   "speak_add"
+  ],
+  "data": {
+   "draft": {
+    "version": "",
+    "minutes": 1,
+    "feedback": "",
+    "good": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "version"
+    ],
+    "said": "",
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

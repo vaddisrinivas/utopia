@@ -1,5 +1,5 @@
 import type { Listing } from "./device";
-export { STARTERS } from "./starters";
+export { loadStarters, startersNow } from "./startersLoad";
 import { extraMirrors, fetchFirst } from "../sync/mirrors";
 import { toolApps } from "../ai/toolhost";
 import { catalogDenied } from "../ai/toolload";
@@ -8,7 +8,7 @@ import { catalogDenied } from "../ai/toolload";
 const BASE = process.env.EXPO_BASE_URL ?? ""; // GitHub Pages serves under /<repo>
 let list: Promise<Listing[]> | undefined;
 const index = (dir: string) =>
-  fetchFirst([BASE, ...extraMirrors()], `/${dir}/index.json`) // the home site, then mirrors
+  fetchFirst([BASE, ...extraMirrors()], `/${dir}/index.json`, undefined, true) // the home site, then mirrors; revalidated: Pages caches 10 min, and an index older than the app file it lists fails the rev check (ADR 0075)
     .then(({ res, base }) => res.json().then((j: { apps: Listing[] }) => j.apps.map((p) => ({ ...p, url: `${base}/${dir}/${p.url}` }))))
     .catch(() => [] as Listing[]); // a games branch not published yet is an empty list
 export const catalog = () =>

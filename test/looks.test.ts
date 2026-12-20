@@ -19,13 +19,13 @@ describe("looks", () => {
   });
   it("the three new looks differ in the things the mockups differ in", () => {
     const g = lookSets.glass, b = lookSets.bento, s = lookSets.spatial;
-    expect([g.round.widget, b.round.widget, s.round.widget]).toEqual([28, 24, 36]);
+    expect([g.round.widget, b.round.widget, s.round.widget]).toEqual([16, 24, 36]);
     expect(g.type.weight.num).toBeLessThan(b.type.weight.num); // light numerals against heavy ones
     expect(b.type.label.upper).toBe(1);
-    expect(g.surface.card.blur).toBeGreaterThan(0);
+    expect(g.surface.card.blur).toBe(0); // DES1 flattened glass cards: hairline, no blur
     expect(b.surface.card.blur + s.surface.card.blur).toBe(0);
     expect(b.icon.hard).toBeGreaterThan(0);
     expect(s.icon.layer).toBeGreaterThan(0);
-    expect(g.icon.gloss).toBeGreaterThan(0);
+    expect(g.icon.gloss).toBe(0); // DES1: no gloss
   });
 });

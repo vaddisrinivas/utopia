@@ -1,13 +1,14 @@
 // The language is defined once (packages/spec/language.yaml); what is generated from it is current, and the code and docs agree with it.
-import { execFileSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
+import { runScript } from "./helpers/inProcess";
 import { LANGUAGE } from "../scripts/language.mjs";
 import { DATA_OPS, KEYS, KIT_COMPONENTS, OPS, UTOPIA_COMPONENTS } from "../packages/spec/src/format";
 import { utopiaCatalogSpec } from "../packages/runtime/package";
 
 describe("language.yaml", () => {
-  it.skipIf(!!process.env.LANE_CHECK)("the generated files are current (run npx tsx scripts/language.mts)", () => {
-    expect(() => execFileSync("npx", ["tsx", "scripts/language.mjs", "--check"], { stdio: "pipe" })).not.toThrow();
+  it.skipIf(!!process.env.LANE_CHECK)("the generated files are current (run npx tsx scripts/language.mts)", async () => {
+    const r = await runScript("scripts/language.mts", ["--check"]);
+    expect(r.code, r.out).toBe(0);
   }, 60000);
   it("the code's ops, data ops, keys and components are the definition's", () => {
     expect([...OPS]).toEqual(Object.keys(LANGUAGE.ops));

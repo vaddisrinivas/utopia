@@ -95,7 +95,7 @@ migrate 0→1: none
 newer data kept: 2
 
 ## screen home
-  Column#root
+  Column#root align="stretch"
     List#nv direction="horizontal"
       Button#nv_home action=go{"to":"home"} variant="borderless"
         Text#nv_home_t text="Home"
@@ -155,7 +155,7 @@ newer data kept: 2
             Text#q_ride_t text="🚇 Ride"
       Column#colB
         Card#bills_card
-          Column#bills_col
+          Column#bills_col align="stretch"
             Row#bills_h align="center"
               Text#bills_t text="### Coming up" weight=1
               Button#b_allbills @accessibility={"label":"Open all bills"} action=go{"to":"bills"} variant="borderless"
@@ -170,7 +170,7 @@ newer data kept: 2
                 … 2 more rows #d3095967b8
               action "Pay" action=pay{"id":"bl1"}
         Card#goals_card
-          Column#goals_col
+          Column#goals_col align="stretch"
             Row#goals_h align="center"
               Text#goals_t text="### Goals" weight=1
               Button#b_allgoals @accessibility={"label":"Open all goals"} action=go{"to":"goals"} variant="borderless"
@@ -705,7 +705,7 @@ newer data kept: 2
     TextField#f_name @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cb925f6364 label="Goal" placeholder="e.g. Holiday" value="" variant="shortText"
     TextField#f_target @checks=[{"condition":{"valid":true},"message":"Enter a number"}] label="Target" value=0 variant="number"
     TextField#f_saved @checks=[{"condition":{"valid":true},"message":"Enter a number"}] label="Saved so far" value=0 variant="number"
-    DateTimeInput#f_by enableDate=true label="Reach it by (optional)" value=""
+    DateTimeInput#f_by enableDate=true label="Reach it by (optional)" value="" quick=true
     Button#save action=save_goal{} variant="primary"
       Text#save_t text="Save"
     Button#del action=del_goal{} variant="borderless"
@@ -821,7 +821,7 @@ newer data kept: 2
 
 ## actions
 add_cat button={} toast=["Name the category"]
-  headless ok "Name the category" #81d69b0d6f
+  headless ok "Name the category" #fb6c1a1465
 add_money button={"id":"g1"} toast=["Added 50.00 to Emergency fund · 1,300.00 of 3,000.00"] native=[["haptic",null]]
   /goals/0/saved = 1300
   /ui/goal/by = ""
@@ -833,13 +833,13 @@ add_money button={"id":"g1"} toast=["Added 50.00 to Emergency fund · 1,300.00 o
   /view/goals_plan/0/pct = 43
   /view/goals_plan/0/saved = 1300
   /view/s/saved = 2080
-  headless ok "That goal is gone" #339cd0b8b4
+  headless ok "That goal is gone" #9c2c9b6034
 add_person button={} toast=["Type a name"]
-  headless ok "Type a name" #81d69b0d6f
+  headless ok "Type a name" #fb6c1a1465
 add_rate button={} toast=["Pick a currency and enter what 1 of it is worth"]
-  headless ok "Pick a currency and enter what 1 of it is worth" #81d69b0d6f
+  headless ok "Pick a currency and enter what 1 of it is worth" #fb6c1a1465
 add_rule button={} toast=["Enter payee words and pick a category"]
-  headless ok "Enter payee words and pick a category" #81d69b0d6f
+  headless ok "Enter payee words and pick a category" #fb6c1a1465
 bring_accounts button={} toast=["Brought in 2. The old app is untouched."] native=[["haptic",null]]
   /accounts = [{"balance":2340.5,"base":2340.5,"cur":"USD","id":"a1"…#ec09a199cd
   /ui/n = 2
@@ -850,7 +850,7 @@ bring_accounts button={} toast=["Brought in 2. The old app is untouched."] nativ
   /view/s/worth = 12876.2
   /view/worth_chart/0/value = 29588.5
   /view/worth_chart/1/value = 16712.3
-  headless ok "Nothing new to bring in: allow Money to read that app, or it is already here" #81d69b0d6f
+  headless ok "Nothing new to bring in: allow Money to read that app, or it is already here" #fb6c1a1465
 bring_bills button={} toast=["Brought in 2. The old app is untouched."] native=[["haptic",null]]
   /bills = [{"amount":220,"auto":false,"cat":"Bills","day":1,"id"…#f3e9dbacc8
   /ui/n = 2
@@ -873,7 +873,7 @@ bring_bills button={} toast=["Brought in 2. The old app is untouched."] native=[
   /view/upnext/2/id = "bl2"
   /view/upnext/2/name = "Phone bill"
   /view/upnext/2/paid = "2026-12"
-  headless ok "Nothing new to bring in: allow Money to read that app, or it is already here" #81d69b0d6f
+  headless ok "Nothing new to bring in: allow Money to read that app, or it is already here" #fb6c1a1465
 bring_buckets button={} toast=["Brought in 4. The old app is untouched."] native=[["haptic",null]]
   /budgets = [{"cat":"Food","icon":"🍜","id":"b1","kind":"Need","lim…#c28fc0ce67
   /ui/n = 4
@@ -887,7 +887,7 @@ bring_buckets button={} toast=["Brought in 4. The old app is untouched."] native
   /view/s/to_assign = -2730
   /view/s/want = 490
   /view/split = [{"label":"Need","value":1940},{"label":"Want","value"…#abe0437e8a
-  headless ok "Nothing new to bring in: allow Money to read that app, or it is already here" #81d69b0d6f
+  headless ok "Nothing new to bring in: allow Money to read that app, or it is already here" #fb6c1a1465
 bring_envelopes button={} toast=["Brought in 7. The old app is untouched."] native=[["haptic",null]]
   /budgets = [{"cat":"Food","icon":"🍜","id":"b1","kind":"Need","lim…#ac4963cf09
   /ui/n = 7
@@ -902,14 +902,14 @@ bring_envelopes button={} toast=["Brought in 7. The old app is untouched."] nati
   /view/s/to_assign = -3250
   /view/s/want = 460
   /view/split = [{"label":"Need","value":2490},{"label":"Want","value"…#b2a35ba1d8
-  headless ok "Nothing new to bring in: allow Money to read that app, or it is already here" #81d69b0d6f
+  headless ok "Nothing new to bring in: allow Money to read that app, or it is already here" #fb6c1a1465
 bring_jars button={} toast=["Brought in 2. The old app is untouched."] native=[["haptic",null]]
   /goals = [{"by":"","id":"g1","name":"Emergency fund","saved":12…#f9cc9596ef
   /ui/n = 2
   /view/goals_plan = [{"by":"","id":"g1","left":1750,"monthly":0,"name":"Em…#7ff482e441
   /view/s/saved = 5080
   /view/s/target = 12700
-  headless ok "Nothing new to bring in: allow Money to read that app, or it is already here" #81d69b0d6f
+  headless ok "Nothing new to bring in: allow Money to read that app, or it is already here" #fb6c1a1465
 bring_purchases button={} toast=["Brought in 3. The old app is untouched."] native=[["haptic",null]]
   /expenses = [{"amount":4.75,"cat":"Food","date":"2026-12-12","id":…#fa64c48382
   /ui/n = 3
@@ -938,27 +938,27 @@ bring_purchases button={} toast=["Brought in 3. The old app is untouched."] nati
   /view/s/list_total = 3380.43
   /view/s/month = 3380.43
   /view/s/per_day = -132
-  headless ok "Nothing new to bring in: allow Money to read that app, or it is already here" #81d69b0d6f
+  headless ok "Nothing new to bring in: allow Money to read that app, or it is already here" #fb6c1a1465
 brought args={} toast=["Nothing new to bring in: allow Money to read that app, or it is already here"] native=[["haptic",null]]
-  headless ok "Nothing new to bring in: allow Money to read that app, or it is already here" #81d69b0d6f
+  headless ok "Nothing new to bring in: allow Money to read that app, or it is already here" #fb6c1a1465
 budgets button={} →budgets
-  headless ok "Done" #81d69b0d6f
+  headless ok "Done" #fb6c1a1465
 budgets_done button={} toast=["Monthly budget: 1,000.00"] native=[["haptic",null]]
-  headless ok "Monthly budget: 0.00" #81d69b0d6f
+  headless ok "Monthly budget: 0.00" #fb6c1a1465
 cancel button={}
-  headless ok "Done" #81d69b0d6f
+  headless ok "Done" #fb6c1a1465
 cancel_acct button={}
-  headless ok "Done" #81d69b0d6f
+  headless ok "Done" #fb6c1a1465
 cancel_bill button={}
-  headless ok "Done" #81d69b0d6f
+  headless ok "Done" #fb6c1a1465
 cancel_goal button={}
-  headless ok "Done" #81d69b0d6f
+  headless ok "Done" #fb6c1a1465
 clear_f button={}
-  headless ok "Done" #81d69b0d6f
+  headless ok "Done" #fb6c1a1465
 del_acct button={}
-  headless ok "Done" #81d69b0d6f
+  headless ok "Done" #fb6c1a1465
 del_bill button={}
-  headless ok "Done" #81d69b0d6f
+  headless ok "Done" #fb6c1a1465
 del_cat button={"id":"b1"} toast=["Category removed: its past spending stays"]
   /budgets = [{"cat":"Transport","icon":"🚇","id":"b2","kind":"Need"…#aa4c284f25
   /view/budgets_roll = [{"available":90,"carry":0,"cat":"Transport","icon":"🚇…#ca4612da04
@@ -969,23 +969,23 @@ del_cat button={"id":"b1"} toast=["Category removed: its past spending stays"]
   /view/s/per_day = -139
   /view/s/to_assign = -740
   /view/split/0/value = 480
-  headless ok "Category removed: its past spending stays" #81d69b0d6f
+  headless ok "Category removed: its past spending stays" #fb6c1a1465
 del_goal button={}
-  headless ok "Done" #81d69b0d6f
+  headless ok "Done" #fb6c1a1465
 del_person button={"id":"p1"} toast=["Removed: what they paid stays in the list"]
   /people = [{"id":"p2","name":"Sam"}]
   /view/who_opts = [{"label":"Sam","value":"Sam"}]
-  headless ok "Removed: what they paid stays in the list" #81d69b0d6f
+  headless ok "Removed: what they paid stays in the list" #fb6c1a1465
 del_preset args={} toast=["Bank removed"]
-  headless ok "Bank removed" #81d69b0d6f
+  headless ok "Bank removed" #fb6c1a1465
 del_rate button={"id":"r1"}
   /rates = [{"cur":"EUR","id":"r2","rate":1.08},{"cur":"GBP","id"…#498c6a2e32
   /view/cur_opts = [{"label":"EUR","value":"EUR"},{"label":"GBP","value":…#2376ec7d47
-  headless ok "Done" #81d69b0d6f
+  headless ok "Done" #fb6c1a1465
 del_rule args={} toast=["Rule removed"]
-  headless ok "Rule removed" #81d69b0d6f
+  headless ok "Rule removed" #fb6c1a1465
 done button={}
-  headless ok "Done" #81d69b0d6f
+  headless ok "Done" #fb6c1a1465
 edit button={"cat":"Food","id":"e20"} →add
   /draft/account = [null]
   /draft/amount = 4.75
@@ -999,7 +999,7 @@ edit button={"cat":"Food","id":"e20"} →add
   /draft/who = ["Alex"]
   /ui/editing = "e20"
   /ui/was_cat = "Food"
-  headless ok "Done" #826d48393d
+  headless ok "Done" #1e294883ca
 edit_acct button={"id":"a1","kind":"Asset"} →account
   /adraft/balance = 2340.5
   /adraft/base = 2340.5
@@ -1007,25 +1007,25 @@ edit_acct button={"id":"a1","kind":"Asset"} →account
   /adraft/id = "a1"
   /adraft/name = "Checking"
   /ui/ea = "a1"
-  headless ok "That account is gone" #81d69b0d6f
+  headless ok "That account is gone" #fb6c1a1465
 edit_bill button={"cat":"Bills","id":"bl1"} →bill
   /bdraft/amount = 220
   /bdraft/id = "bl1"
   /bdraft/name = "Rent share"
   /bdraft/paid = "2026-12"
   /ui/eb = "bl1"
-  headless ok "That bill is gone" #81d69b0d6f
+  headless ok "That bill is gone" #fb6c1a1465
 edit_goal button={"id":"g1"} →goal
   /gdraft/id = "g1"
   /gdraft/name = "Emergency fund"
   /gdraft/saved = 1250
   /gdraft/target = 3000
   /ui/eg = "g1"
-  headless ok "That goal is gone" #81d69b0d6f
+  headless ok "That goal is gone" #fb6c1a1465
 fresh_ask button={}
   /ui/sure = true
   /view/show/sure = [{"id":"s"}]
-  headless ok "Done" #736612334b
+  headless ok "Done" #532d1d91bd
 fresh_go args={} toast=["Cleared. Add your own, or bring in from your other apps."]
   /accounts = []
   /bills = []
@@ -1039,7 +1039,7 @@ fresh_go args={} toast=["Cleared. Add your own, or bring in from your other apps
   /view/budgets_roll = []
   /view/bycat = []
   /view/bywho = []
-  /view/cat_opts = []
+  /view/cat_opts = [{"label":"🍜 Food","value":"🍜 Food"},{"label":"🚇 Trans…#abb859ee6c
   /view/goals_plan = []
   /view/latest = []
   /view/list = []
@@ -1084,36 +1084,36 @@ fresh_go args={} toast=["Cleared. Add your own, or bring in from your other apps
   /view/worthlog = []
   /view/worthplot = []
   /worthlog = []
-  headless ok "Cleared. Add your own, or bring in from your other apps." #81d69b0d6f
+  headless ok "Cleared. Add your own, or bring in from your other apps." #fb6c1a1465
 fresh_no args={}
-  headless ok "Done" #81d69b0d6f
+  headless ok "Done" #fb6c1a1465
 imp_go button={} toast=["Pick a file first"]
-  headless ok "Pick a file first" #81d69b0d6f
+  headless ok "Pick a file first" #fb6c1a1465
 imp_pick button={} toast=["That file is empty"] native=[["pickFile",{"text":true}]]
   /imp/file/name = "a.pdf"
   /imp/file/size = 1200
   /imp/file/uri = "file:///docs/a.pdf"
 imp_use args={} toast=["That bank is gone"]
   /ui/row = ∅
-  headless ok "That bank is gone" #6e0e75ae53
+  headless ok "That bank is gone" #6cc94fa6c9
 import button={} →import
-  headless ok "Done" #81d69b0d6f
+  headless ok "Done" #fb6c1a1465
 more button={}
   /ui/shown = 18
   /view/recent = [{"amount":4.75,"cat":"Food","date":"2026-12-12","id":…#2cdc75c0d2
-  headless ok "Done" #a8bd0cfdbd
+  headless ok "Done" #98c286dfbb
 move_budget button={} toast=["Enter an amount"]
-  headless ok "Enter an amount" #81d69b0d6f
+  headless ok "Enter an amount" #fb6c1a1465
 new button={} →add
   /draft/date = "2026-03-14"
   /draft/who = ["Alex"]
-  headless ok "Done" #7b66e1c7c1
+  headless ok "Done" #2c97cb66d7
 new_acct button={} →account
-  headless ok "Done" #81d69b0d6f
+  headless ok "Done" #fb6c1a1465
 new_bill button={} →bill
-  headless ok "Done" #81d69b0d6f
+  headless ok "Done" #fb6c1a1465
 new_goal button={} →goal
-  headless ok "Done" #81d69b0d6f
+  headless ok "Done" #fb6c1a1465
 pay button={"id":"bl1"} toast=["Paid Rent share · logged 220.00 today"] native=[["haptic",null]]
   /bills/0/paid = "2026-03"
   /expenses = [{"amount":220,"at":"2026-03-14T15:09:26.000Z","cat":"…#53f2180236
@@ -1168,7 +1168,7 @@ pay button={"id":"bl1"} toast=["Paid Rent share · logged 220.00 today"] native=
   /view/upnext/2/day = 15
   /view/upnext/2/id = "bl6"
   /view/upnext/2/name = "Internet"
-  headless ok "That bill is gone" #f151a0013a
+  headless ok "That bill is gone" #0cd06a6bcb
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 post_due button={} toast=["Saved this month's net worth"] native=[["notify",{"body":"$38.00 on day 15","id":"bill-bl6-2026-03","inSeconds":2,"title":"Internet is due"}],["haptic",null]]
@@ -1181,15 +1181,15 @@ post_due button={} toast=["Saved this month's net worth"] native=[["notify",{"bo
   /worthlog/2/assets = 11188.5
   /worthlog/2/debts = 7212.3
   /worthlog/2/net = 3976.2
-  headless ok "Saved this month's net worth" #948859bd1b
+  headless ok "Saved this month's net worth" #e2d0c2ba95
 quick button={"cat":"Food","name":"Coffee"} →add
   /draft/cat = ["Food"]
   /draft/date = "2026-03-14"
   /draft/name = "Coffee"
   /draft/who = ["Alex"]
-  headless ok "Done" #a32b60593a
+  headless ok "Done" #4c51be5749
 recalc button={}
-  headless ok "Done" #81d69b0d6f
+  headless ok "Done" #fb6c1a1465
 reconcile button={"id":"a1"} →reconcile
   /ui/ra/balance = 2340.5
   /ui/ra/base = 2340.5
@@ -1198,27 +1198,27 @@ reconcile button={"id":"a1"} →reconcile
   /ui/ra/kind = "Asset"
   /ui/ra/name = "Checking"
   /ui/rbal = 2340.5
-  headless ok "Done" #6607be527a
+  headless ok "Done" #97f5497d4a
 remind_due args={} native=[["notify",{"body":"$38.00 on day 15","id":"bill-bl6-2026-03","inSeconds":2,"title":"Internet is due"}]]
-  headless ok "Done" #81d69b0d6f
+  headless ok "Done" #fb6c1a1465
 remove button={} toast=["Expense deleted"]
-  headless ok "Expense deleted" #81d69b0d6f
+  headless ok "Expense deleted" #fb6c1a1465
 rules button={} →rules
-  headless ok "Done" #81d69b0d6f
+  headless ok "Done" #fb6c1a1465
 save button={} toast=["Enter an amount"]
-  headless ok "Enter an amount" #81d69b0d6f
+  headless ok "Enter an amount" #fb6c1a1465
 save_acct button={} toast=["Name the account"]
-  headless ok "Name the account" #81d69b0d6f
+  headless ok "Name the account" #fb6c1a1465
 save_bill button={} toast=["Name the bill"]
-  headless ok "Name the bill" #81d69b0d6f
+  headless ok "Name the bill" #fb6c1a1465
 save_goal button={} toast=["Name the goal"]
-  headless ok "Name the goal" #81d69b0d6f
+  headless ok "Name the goal" #fb6c1a1465
 save_reconcile button={} toast=["Pick an account to reconcile"]
-  headless ok "Pick an account to reconcile" #81d69b0d6f
+  headless ok "Pick an account to reconcile" #fb6c1a1465
 save_split button={} toast=["Split off less than the whole amount"]
-  headless ok "Split off less than the whole amount" #81d69b0d6f
+  headless ok "Split off less than the whole amount" #fb6c1a1465
 save_transfer button={} toast=["Enter an amount"]
-  headless ok "Enter an amount" #81d69b0d6f
+  headless ok "Enter an amount" #fb6c1a1465
 snapshot button={} toast=["Saved this month's net worth"] native=[["haptic",null]]
   /view/worthlog/9/assets = 11188.5
   /view/worthlog/9/debts = 7212.3
@@ -1229,11 +1229,11 @@ snapshot button={} toast=["Saved this month's net worth"] native=[["haptic",null
   /worthlog/2/assets = 11188.5
   /worthlog/2/debts = 7212.3
   /worthlog/2/net = 3976.2
-  headless ok "Saved this month's net worth" #41ab138731
+  headless ok "Saved this month's net worth" #ccfdd9ea94
 split button={} toast=["Save it first, then split it"]
-  headless ok "Save it first, then split it" #81d69b0d6f
+  headless ok "Save it first, then split it" #fb6c1a1465
 transfer button={} →transfer
-  headless ok "Done" #81d69b0d6f
+  headless ok "Done" #fb6c1a1465
 use_template button={"tpl":"zero"} toast=["Added 5 categories from your income of 0. Yours are untouched."] native=[["haptic",null]]
   /budgets = [{"cat":"Food","icon":"🍜","id":"b1","kind":"Need","lim…#55324304d0
   /settings/method = "envelopes"
@@ -1242,7 +1242,7 @@ use_template button={"tpl":"zero"} toast=["Added 5 categories from your income o
   /view/budgets_roll = [{"available":260,"carry":0,"cat":"Food","icon":"🍜","i…#1bc29df312
   /view/cat_opts = [{"label":"🍜 Food","value":"Food"},{"label":"🚇 Transpo…#5934de8a12
   /view/split = [{"label":"Need","value":740},{"label":"Want","value":…#3087909773
-  headless ok "Added 0 categories from your income of 0. Yours are untouched." #5ff92d3fe2
+  headless ok "Added 0 categories from your income of 0. Yours are untouched." #e2d357336d
 
 ## expressions ×324
 {"@call":"add","args":{"a":{"@call":"daysB…#d0cfcd7237 → 18
@@ -1384,10 +1384,12 @@ use_template button={"tpl":"zero"} toast=["Added 5 categories from your income o
 {"@call":"if","args":{"condition":{"@call"…#9471cf4774 → "Bills"
 {"@call":"if","args":{"condition":{"@call"…#51ccd29144 → "Need"
 {"@call":"if","args":{"condition":{"@call"…#6030120ce8 → ""
+{"@call":"if","args":{"condition":{"@call"…#a9e37903e2 → [{"label":"🍜 Food","value":"Food"},{"label":"🚇…#861cfccbde
 {"@call":"if","args":{"condition":{"@call"…#3bb2b4f63d → "🏷️"
 {"@call":"if","args":{"condition":{"@call"…#95fb4ec0e1 → "No file yet"
 {"@call":"if","args":{"condition":{"@call"…#b3620ecb8d → "Pick a file first"
 {"@call":"if","args":{"condition":{"@call"…#c3868c3d24 → ""
+{"@call":"if","args":{"condition":{"@call"…#861a499e7f → [{"label":"USD","value":"USD"},{"label":"EUR",…#1c20f57805
 {"@call":"if","args":{"condition":{"@call"…#fbb59d3359 → "No rules yet."
 {"@call":"if","args":{"condition":{"@call"…#3dc3252c54 → "## New account"
 {"@call":"if","args":{"condition":{"@call"…#71c55429bf → ""
@@ -1492,9 +1494,7 @@ use_template button={"tpl":"zero"} toast=["Added 5 categories from your income o
 {"@call":"numeric","args":{"min":0,"value"…#4ebf44ef5a → {"valid":true}
 {"@call":"numeric","args":{"min":0,"value"…#5769a94148 → {"valid":true}
 {"@call":"options","args":{"label":"cat","…#5b3599a84d → [{"label":"Food","value":"Food"},{"label":"Tra…#ef0a33c0af
-{"@call":"options","args":{"label":"cur","…#bf8e4c7d4b → [{"label":"USD","value":"USD"},{"label":"EUR",…#1c20f57805
 {"@call":"options","args":{"label":"name",…#ac3190aee2 → [{"label":"Alex","value":"Alex"},{"label":"Sam","value":"Sam"}]
-{"@call":"options","args":{"label":"tag","…#da15cd8c6d → [{"label":"🍜 Food","value":"Food"},{"label":"🚇…#861cfccbde
 {"@call":"options","args":{"list":{"@path":"/accounts"}}} → [{"label":"Checking","value":"Checking"},{"lab…#d2493ed7ef
 {"@call":"or","args":{"values":[{"@call":"…#0d2930c3f4 → true
 {"@call":"or","args":{"values":[{"@call":"…#88265f3d93 → true

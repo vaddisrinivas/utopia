@@ -1,11 +1,11 @@
 // Safari tab only, once: the browser may clear Utopia's data after 7 days without a visit (apps/system/keepnote.utopia.json). Shown after the first-run welcome, never over it.
 import { Platform } from "react-native";
-import app from "../../../apps/system/keepnote.utopia.json";
 import { KEEP_NOTE_KEY, isStandalone, showKeepNote, storageState } from "../../../packages/native/persist";
 import { ops, provide, system } from "../capabilities";
 import { introSeen } from "../introState";
 import { router } from "expo-router";
-import { one } from "./kit";
+import { one, lazyApp } from "./kit";
+const app = lazyApp("keepnote");
 
 let on = false;
 const done = () => (globalThis.localStorage.setItem(KEEP_NOTE_KEY, "1"), (on = false));

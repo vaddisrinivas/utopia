@@ -1,0 +1,183 @@
+[
+ {
+  "id": "water",
+  "chip": "Water +1",
+  "tile": "l",
+  "spec": {
+   "title": "Water",
+   "kind": "counter",
+   "reads": [
+    {
+     "app": "water",
+     "path": "/glasses",
+     "label": "Glasses today"
+    }
+   ],
+   "button": {
+    "label": "+1 glass",
+    "app": "water",
+    "action": "add"
+   },
+   "sizes": [
+    "s",
+    "m",
+    "l",
+    "xl"
+   ]
+  },
+  "sample": {
+   "water": {
+    "glasses": 5
+   }
+  }
+ },
+ {
+  "id": "tasks",
+  "chip": "Top 3 tasks",
+  "tile": "l",
+  "spec": {
+   "title": "Top 3 tasks",
+   "kind": "tasks",
+   "reads": [
+    {
+     "app": "tasks",
+     "path": "/top"
+    }
+   ],
+   "button": {
+    "label": "Tick first",
+    "app": "tasks",
+    "action": "tickFirst"
+   },
+   "sizes": [
+    "s",
+    "m",
+    "l",
+    "xl"
+   ]
+  },
+  "sample": {
+   "tasks": {
+    "top": [
+     {
+      "title": "Send the invoice"
+     },
+     {
+      "title": "Book the dentist"
+     },
+     {
+      "title": "Plan Friday"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "trip",
+  "chip": "Countdown",
+  "tile": "l",
+  "spec": {
+   "title": "Lisbon trip",
+   "kind": "countdown",
+   "reads": [
+    {
+     "app": "travel",
+     "path": "/departs",
+     "label": "Departure"
+    }
+   ],
+   "sizes": [
+    "s",
+    "m",
+    "l",
+    "xl"
+   ]
+  },
+  "sample": {
+   "travel": {
+    "departs": "2027-02-14T09:00:00Z"
+   }
+  }
+ },
+ {
+  "id": "reading",
+  "chip": "Reading",
+  "tile": "l",
+  "spec": {
+   "title": "Reading",
+   "kind": "counter",
+   "reads": [
+    {
+     "app": "reading",
+     "path": "/minutes",
+     "label": "Minutes today"
+    }
+   ],
+   "sizes": [
+    "s",
+    "m",
+    "l",
+    "xl"
+   ]
+  },
+  "sample": {
+   "reading": {
+    "minutes": 20
+   }
+  }
+ },
+ {
+  "id": "caffeine",
+  "chip": "Caffeine",
+  "tile": "l",
+  "spec": {
+   "title": "Caffeine",
+   "kind": "counter",
+   "reads": [
+    {
+     "app": "caffeine",
+     "path": "/cups",
+     "label": "Cups"
+    }
+   ],
+   "sizes": [
+    "s",
+    "m",
+    "l",
+    "xl"
+   ]
+  },
+  "sample": {
+   "caffeine": {
+    "cups": 3
+   }
+  }
+ },
+ {
+  "id": "focus",
+  "chip": "Focus",
+  "tile": "l",
+  "spec": {
+   "title": "Focus",
+   "kind": "counter",
+   "reads": [
+    {
+     "app": "focus",
+     "path": "/sessions",
+     "label": "Sessions"
+    }
+   ],
+   "sizes": [
+    "s",
+    "m",
+    "l",
+    "xl"
+   ]
+  },
+  "sample": {
+   "focus": {
+    "sessions": 4
+   }
+  }
+ }
+]

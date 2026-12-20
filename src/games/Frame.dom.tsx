@@ -11,7 +11,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { bridge, fromFrame } from "./bridge";
 import { liveFor, type LiveUi } from "./liveHost";
 import { SANDBOX } from "./sandbox";
-import { w } from "../shell/strings/localize";
+import { w } from "../shell/strings/word";
 
 /** The shell's palette, passed in (a DOM component has no theme of its own). */
 export type Colors = { bg: string; surface: string; border: string; text: string; muted: string; accent: string; accentText: string; danger: string };

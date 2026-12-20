@@ -1,0 +1,410 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "tooth-tracker",
+  "name": "Tooth Tracker",
+  "icon": "tooth",
+  "color": "#06b6d4",
+  "category": "Family",
+  "desc": "Record wobbly and lost baby teeth.",
+  "item": "teeth",
+  "items": "teeth",
+  "fields": [
+   {
+    "key": "tooth",
+    "label": "Tooth",
+    "type": "text"
+   },
+   {
+    "key": "kid",
+    "label": "Kid",
+    "type": "text"
+   },
+   {
+    "key": "lost",
+    "label": "Lost",
+    "type": "date"
+   },
+   {
+    "key": "fairy",
+    "label": "Fairy",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "tooth": "Lower left front",
+    "kid": "Ava",
+    "lost": "2026-11-09",
+    "fairy": true
+   },
+   {
+    "id": "s2",
+    "tooth": "Upper right front",
+    "kid": "Sam",
+    "lost": "2026-12-02",
+    "fairy": false
+   },
+   {
+    "id": "s3",
+    "tooth": "Lower right front",
+    "kid": "Sam",
+    "lost": "2026-12-05",
+    "fairy": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/teeth"
+     },
+     "field": "kid"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "lost",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/teeth"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "kid": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🦷 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/tooth"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Tooth is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/teeth",
+         "top": true,
+         "item": {
+          "tooth": {
+           "@path": "/draft/tooth"
+          },
+          "kid": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/kid"
+            }
+           }
+          },
+          "lost": {
+           "@path": "/draft/lost"
+          },
+          "fairy": {
+           "@path": "/draft/fairy"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/teeth",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "tooth": {
+           "@path": "/draft/tooth"
+          },
+          "kid": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/kid"
+            }
+           }
+          },
+          "lost": {
+           "@path": "/draft/lost"
+          },
+          "fairy": {
+           "@path": "/draft/fairy"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/lost"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "🦷 ${/draft/tooth}"
+           }
+          },
+          "body": "Tooth Tracker reminder",
+          "at": {
+           "@path": "/draft/lost"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Tooth saved"
+      }
+     ]
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/teeth",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Tooth deleted"
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🦷 Tooth Tracker\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "tooth"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/lost",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/tooth"
+        },
+        "at": {
+         "@path": "/draft/lost"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "teeth": {
+     "text": "tooth",
+     "date": "lost"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "9285e7b63a42a831"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "tooth": "",
+    "kid": [
+     "Sam"
+    ],
+    "lost": "",
+    "fairy": false,
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "lost"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

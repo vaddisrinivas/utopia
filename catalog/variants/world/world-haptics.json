@@ -1,0 +1,68 @@
+{
+ "family": "world",
+ "id": "world-haptics",
+ "name": "World Haptics",
+ "icon": "vibrate",
+ "color": "#8338ec",
+ "category": "3D & AR",
+ "desc": "Haptic patterns you can feel.",
+ "item": "pattern",
+ "items": "patterns",
+ "tip": "Set strength 1 to 10.",
+ "fields": [
+  {
+   "key": "pattern",
+   "label": "Pattern",
+   "type": "text"
+  },
+  {
+   "key": "strength",
+   "label": "Strength",
+   "type": "number",
+   "min": 0,
+   "max": 10,
+   "as": "big"
+  },
+  {
+   "key": "kind",
+   "label": "Kind",
+   "type": "choice",
+   "options": [
+    "tick",
+    "thud",
+    "rumble"
+   ]
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "pattern": "Door knock",
+   "strength": 6,
+   "kind": "thud",
+   "notes": ""
+  },
+  {
+   "pattern": "Metronome",
+   "strength": 3,
+   "kind": "tick",
+   "notes": ""
+  },
+  {
+   "pattern": "Engine",
+   "strength": 8,
+   "kind": "rumble",
+   "notes": ""
+  }
+ ],
+ "omit": [
+  "dictate"
+ ],
+ "with": [
+  "feel"
+ ]
+}

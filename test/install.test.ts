@@ -188,6 +188,10 @@ describe("a downloaded app must match its listing", () => {
     served({ ...pkg, utopia: { ...pkg.utopia, id: "evil" } });
     await expect(library.fetchApp(entry(pkg))).rejects.toThrow(nope);
   });
+  it("a bundled listing (a phone ships the spec 2 files, no url) is compiled on Get, so its computed values and functions arrive", async () => {
+    const raw = JSON.parse(readFileSync("apps/workspace.utopia.json", "utf8"));
+    expect(Object.keys((await library.fetchApp(raw)).utopia.computed ?? {})).toContain("/view/ws/open");
+  });
   it("from a signed index, the file must be signed by the index's publisher", async () => {
     const me = keygen(), pkg = published();
     served(sign(pkg, me.secret));
@@ -370,6 +374,35 @@ describe("YAML is read wherever JSON is", () => {
     expect(parsePackage(parseText(toYaml(app)))).toEqual(app);
   });
 
+  it("a 300 KB app with big starting data is accepted; past the file limit it says the real size and limit", async () => {
+    const { fromAny } = await import("../packages/device/device");
+    const app = v1to2(habits()) as unknown as { utopia: { lists?: unknown; data?: Record<string, unknown> }; messages: unknown[] };
+    const withNotes = (n: number) => { const a = structuredClone(app); const m = a.messages.map((x) => (x as { createSurface?: { dataModel?: Record<string, unknown> } }).createSurface).find(Boolean)!; m.dataModel = { ...m.dataModel, notes: "x".repeat(n) }; return JSON.stringify(a); };
+    expect((await fromAny(withNotes(300_000))).pkg.utopia.id).toBe("habits");
+    await expect(fromAny(withNotes(700_000))).rejects.toThrow(/the file is \d+ KB; the limit is 512 KB/);
+  });
+
+  it("a Drive, Dropbox or GitHub share link is fetched as the file itself; a web page or a blocked fetch says so", async () => {
+    const { fromAny, directLink } = await import("../packages/device/device");
+    expect(directLink("https://drive.google.com/file/d/1AbC_d-E/view?usp=sharing")).toBe("https://drive.google.com/uc?export=download&id=1AbC_d-E");
+    expect(directLink("https://drive.google.com/open?id=1AbC_d-E")).toBe("https://drive.google.com/uc?export=download&id=1AbC_d-E");
+    expect(directLink("https://github.com/o/r/blob/main/a.utopia.json")).toBe("https://raw.githubusercontent.com/o/r/main/a.utopia.json");
+    expect(directLink("https://www.dropbox.com/s/abc/a.json?dl=0")).toBe("https://www.dropbox.com/s/abc/a.json?dl=1");
+    expect(directLink("https://example.com/a.json")).toBe("https://example.com/a.json");
+    const real = globalThis.fetch, seen: string[] = [], json = JSON.stringify(v1to2(habits()));
+    try {
+      globalThis.fetch = (async (u: string) => (seen.push(u), { ok: true, status: 200, text: async () => json })) as never;
+      expect((await fromAny("https://drive.google.com/file/d/1AbC/view?usp=sharing")).pkg.utopia.id).toBe("habits");
+      expect(seen).toEqual(["https://drive.google.com/uc?export=download&id=1AbC"]);
+      globalThis.fetch = (async () => ({ ok: true, status: 200, text: async () => "<!doctype html><html>Sign in</html>" })) as never;
+      await expect(fromAny("https://drive.google.com/file/d/1AbC/view")).rejects.toThrow(/^That address is a web page, not the app file/);
+      globalThis.fetch = (async () => { throw new TypeError("Failed to fetch"); }) as never;
+      await expect(fromAny("https://drive.google.com/file/d/1AbC/view")).rejects.toThrow(/^That address can't be read from here/);
+    } finally {
+      globalThis.fetch = real;
+    }
+  });
+
   it("an app pasted as YAML, or at an address, opens like a link; a file name ending in .yaml or .yml is an app file", async () => {
     const { toYaml } = await import("../packages/blocks/yaml");
     const { fromAny } = await import("../packages/device/device");
@@ -397,5 +430,18 @@ describe("YAML is read wherever JSON is", () => {
     const f = `${mkdtempSync(`${tmpdir()}/utopia-yaml-`)}/habits.utopia.yaml`;
     writeFileSync(f, toYaml(v1to2(habits()) as never));
     expect(loadApp(f)).toEqual(v1to2(habits()));
+  });
+});
+
+describe("an app installed before spec 2 files were compiled", () => {
+  it("is compiled when read, keeping its data", () => {
+    const raw = { spec: "2", name: "Calc", description: "c", utopia: { v: 1, id: "calc", icon: "x", color: "#000000", category: "Tools", computed: { "/m": { "@call": "add", args: { a: { "@path": "/n" }, b: 1 } } } }, messages: [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: "https://utopia.dev/catalog/v1", dataModel: { n: 1 } } }, { version: "1.0", updateComponents: { surfaceId: "home", components: [{ id: "root", component: "Column", children: [] }] } }] };
+    localStorage.setItem("utopia:pkg:calc", JSON.stringify(raw));
+    localStorage.setItem("utopia:apps", JSON.stringify(["calc"]));
+    library.save("calc", { n: 5 });
+    const got = library.get("calc")!;
+    expect((got as { spec?: unknown }).spec).not.toBe("2");
+    expect(got.utopia.computed).toBeTruthy();
+    expect(library.data("calc")).toMatchObject({ n: 5 });
   });
 });

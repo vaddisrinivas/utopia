@@ -30,7 +30,7 @@ A rule is an expression in the app language (`{"@call": ..., "args": ...}` and `
 - `values`: the game's own numbers and words. Read `/v/lives`, change with `set` and `inc`.
 - `seed`: the random seed. The same seed and input give the same game, so a replay or a second device agrees.
 - `entities`: what exists at the start. `templates`: named entities to `spawn`. `levels`: each can add `entities`, `values`.
-- `input`: bindings from a source to a name. `rules`: what happens. `sounds`: named tones or files. `functions`: your own, like `utopia.functions`.
+- `input`: bindings from a source to a name. `rules`: what happens. `sounds`: named tones or files; an entry can also carry `"haptic"` (`light`, `medium`, `heavy`, `success`, `warning`, `error`, `select`, or a pattern like `[20, 40, 20]` in ms) and `"speak"` (text, or `{"text", "lang", "rate", "pitch"}`): `{"hz": 440, "ms": 120, "haptic": "heavy", "speak": "Level up"}` buzzes and speaks when a rule plays it. A device that can't just skips the cue. `functions`: your own, like `utopia.functions`.
 
 ### Entities
 
@@ -96,6 +96,10 @@ What an expression can read: `/v/<name>`, `/score`, `/level`, `/time` (seconds),
 - **Clean up off screen:** `{"every": "tick", "for": "rock", "if": gt(/self/y, 520), "then": [{"remove": "self"}]}`.
 - **Win:** `{"when": gte(/score, 100), "then": [{"win": true}]}`.
 - **Levels:** list `levels`, and on the last hit `{"level": "next"}`; test `/level` to win on the last one.
+
+## Card and turn presets
+
+`game: {"preset": "pairs", "symbols": [...6 emoji], "cols": 4}` is a memory game (shuffled each game, two taps flip, match stays, miss flips back, the score is the moves). `{"preset": "echo", "symbols": ["A","B","C","D"], "rounds": 8}` is a repeat-the-sequence game (score = rounds done). `{"preset": "board", "rows": 3, "cols": 3, "win": 3, "players": "bot"|"two", "marks": ["X","O"]}` is tic-tac-toe and kin (rows/cols 2 to 4, at most 16 squares and 64 rules; win lines in rows, columns and diagonals; the bot plays random free squares, or with `"bot": "greedy"` takes a win, else blocks, else random; score 3 win, 1 draw, 0 loss). They expand to ordinary entities and rules (`packages/blocks/gamePresets.ts`), so nothing else is needed; complete apps: `test/fixtures/presets/`.
 
 ## Physics
 

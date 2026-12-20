@@ -41,6 +41,7 @@
   "ai",
   "share",
   "glance",
+  "voiceadd",
   "keys"
  ],
  "optIn": [
@@ -55,5 +56,9 @@
   "awake",
   "pick",
   "timer"
+ ],
+ "suggested": [
+  "date",
+  "notes"
  ]
 }

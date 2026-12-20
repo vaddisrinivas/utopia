@@ -1,0 +1,11 @@
+{
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
+  "spec": "2",
+  "name": "Grid",
+  "description": "GridLayout (ADR 0079): cells on a 4, 8 or 12 column grid, each drawing an Embed of a widget.",
+  "utopia": {"id": "grid-golden", "actions": {"moved": []}},
+  "messages": [{"version": "1.0", "createSurface": {"surfaceId": "main", "catalogId": "https://utopia.dev/catalog/v1", "dataModel": {"cells": [{"id": "a", "label": "Cash", "cols": 2, "rows": 1, "app": "money", "widget": "glance", "size": "m"}], "sel": {}, "editing": false}, "components": [
+    {"id": "root", "component": "GridLayout", "items": {"@path": "/cells"}, "template": "cell", "edit": {"@path": "/editing"}, "selected": {"@path": "/sel"}, "onMove": {"event": {"name": "moved"}}},
+    {"id": "cell", "component": "Embed", "app": {"@path": "app"}, "widget": {"@path": "widget"}, "size": {"@path": "size"}}
+  ]}}]
+}

@@ -1,0 +1,52 @@
+{
+ "tier": 7,
+ "name": "game3",
+ "prompts": [
+  {
+   "id": "h-tictactoe",
+   "prompt": "An original noughts-and-crosses game on a 3 by 3 board where I play against a simple computer opponent that takes a winning or blocking move when it can, and it counts my wins.",
+   "features": [
+    {
+     "id": "game",
+     "what": "a Game",
+     "kind": "component",
+     "arg": "^Game$"
+    },
+    {
+     "id": "wins",
+     "what": "a win count",
+     "kind": "text",
+     "arg": "win"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, working controls, an original design",
+     "kind": "judge"
+    }
+   ]
+  },
+  {
+   "id": "h-connect3",
+   "prompt": "A noughts-and-crosses variant on a 4 by 4 board where three in a row wins, played against the computer, with a winning streak counter that survives restarts.",
+   "features": [
+    {
+     "id": "game",
+     "what": "a Game",
+     "kind": "component",
+     "arg": "^Game$"
+    },
+    {
+     "id": "wins",
+     "what": "a win count",
+     "kind": "text",
+     "arg": "win"
+    },
+    {
+     "id": "fit",
+     "what": "the app plainly matches the request: sensible name, working controls, an original design",
+     "kind": "judge"
+    }
+   ]
+  }
+ ]
+}

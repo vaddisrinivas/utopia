@@ -1,0 +1,330 @@
+{
+  "family": "studio",
+  "label": "Studio: record, trim, mix, spatial",
+  "scope": "Recording, trimming, mixing and placing audio and video clips, including spatial audio.",
+  "studied": [
+    "media-studio",
+    "audio-loop",
+    "podcast-queue"
+  ],
+  "rivals": [
+    {
+      "name": "GarageBand",
+      "note": "multitrack record and mix"
+    },
+    {
+      "name": "Audacity",
+      "note": "trim, effects, export"
+    },
+    {
+      "name": "Voice Memos",
+      "note": "quick record and trim"
+    },
+    {
+      "name": "Ferrite",
+      "note": "podcast editing"
+    },
+    {
+      "name": "Reaper",
+      "note": "deep multitrack editing"
+    }
+  ],
+  "features": [
+    {
+      "n": 1,
+      "area": "capture",
+      "name": "Record audio from the microphone",
+      "status": "have",
+      "uses": [
+        "permission:microphone",
+        "native:loop"
+      ]
+    },
+    {
+      "n": 2,
+      "area": "capture",
+      "name": "Record video from the camera",
+      "status": "have",
+      "uses": [
+        "permission:camera",
+        "component:Video"
+      ]
+    },
+    {
+      "n": 3,
+      "area": "capture",
+      "name": "Import audio or video files",
+      "status": "have",
+      "uses": [
+        "permission:files",
+        "native:pickFile"
+      ]
+    },
+    {
+      "n": 4,
+      "area": "views",
+      "name": "Waveform of a take",
+      "status": "config",
+      "uses": [
+        "component:Plot"
+      ]
+    },
+    {
+      "n": 5,
+      "area": "views",
+      "name": "Timeline of clips",
+      "status": "config",
+      "uses": [
+        "component:TimeGrid"
+      ]
+    },
+    {
+      "n": 6,
+      "area": "views",
+      "name": "Clip list with durations",
+      "status": "have",
+      "uses": [
+        "component:List"
+      ]
+    },
+    {
+      "n": 7,
+      "area": "playback",
+      "name": "Play a take in the app",
+      "status": "have",
+      "uses": [
+        "component:AudioPlayer",
+        "component:Media"
+      ]
+    },
+    {
+      "n": 8,
+      "area": "playback",
+      "name": "Loop a selection",
+      "status": "have",
+      "uses": [
+        "native:loop",
+        "native:play"
+      ]
+    },
+    {
+      "n": 9,
+      "area": "playback",
+      "name": "Playback speed",
+      "status": "config",
+      "uses": [
+        "native:play"
+      ]
+    },
+    {
+      "n": 10,
+      "area": "organize",
+      "name": "Trim start and end of a clip",
+      "status": "config",
+      "uses": [
+        "component:Slider",
+        "component:Plot"
+      ]
+    },
+    {
+      "n": 11,
+      "area": "organize",
+      "name": "Split a clip at the playhead",
+      "status": "config",
+      "uses": [
+        "component:Slider"
+      ]
+    },
+    {
+      "n": 12,
+      "area": "organize",
+      "name": "Reorder clips by drag",
+      "status": "config",
+      "uses": [
+        "component:List"
+      ]
+    },
+    {
+      "n": 13,
+      "area": "organize",
+      "name": "Fade in and fade out",
+      "status": "config",
+      "uses": [
+        "component:Slider"
+      ]
+    },
+    {
+      "n": 14,
+      "area": "fields",
+      "name": "Gain per track",
+      "status": "have",
+      "uses": [
+        "component:Slider"
+      ]
+    },
+    {
+      "n": 15,
+      "area": "fields",
+      "name": "Mute and solo per track",
+      "status": "have",
+      "uses": [
+        "component:CheckBox"
+      ]
+    },
+    {
+      "n": 16,
+      "area": "fields",
+      "name": "Pan left to right per track",
+      "status": "have",
+      "uses": [
+        "component:Slider"
+      ]
+    },
+    {
+      "n": 17,
+      "area": "fields",
+      "name": "Notes and labels on a take",
+      "status": "have",
+      "uses": [
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 18,
+      "area": "stats",
+      "name": "Level meter and peak",
+      "status": "config",
+      "uses": [
+        "component:Progress",
+        "component:Ring"
+      ]
+    },
+    {
+      "n": 19,
+      "area": "stats",
+      "name": "Total length and storage used",
+      "status": "have",
+      "uses": [
+        "component:Stat"
+      ]
+    },
+    {
+      "n": 20,
+      "area": "ai",
+      "name": "Transcribe a take to text",
+      "status": "config",
+      "uses": [
+        "permission:ai"
+      ]
+    },
+    {
+      "n": 21,
+      "area": "ai",
+      "name": "Suggest a title for a take",
+      "status": "have",
+      "uses": [
+        "permission:ai"
+      ]
+    },
+    {
+      "n": 22,
+      "area": "io",
+      "name": "Export a mix as a file",
+      "status": "config",
+      "uses": [
+        "permission:files"
+      ]
+    },
+    {
+      "n": 23,
+      "area": "io",
+      "name": "Share a take with a link",
+      "status": "have",
+      "uses": [
+        "permission:share"
+      ]
+    },
+    {
+      "n": 24,
+      "area": "devices",
+      "name": "Record on watch, finish on phone",
+      "status": "config",
+      "uses": [
+        "doc:docs/guide/devices.md"
+      ]
+    },
+    {
+      "n": 25,
+      "area": "offline",
+      "name": "Keep takes on the device",
+      "status": "have",
+      "uses": [
+        "doc:packages/sync/blobs.ts"
+      ]
+    },
+    {
+      "n": 26,
+      "area": "history",
+      "name": "Undo and redo edits",
+      "status": "config",
+      "uses": [
+        "doc:docs/guide/data-model.md"
+      ]
+    },
+    {
+      "n": 27,
+      "area": "play",
+      "name": "Spatial placement of a track in 3D",
+      "status": "config",
+      "uses": [
+        "component:Scene3D",
+        "permission:ar"
+      ]
+    },
+    {
+      "n": 28,
+      "area": "play",
+      "name": "Head-tracked listening preview",
+      "status": "config",
+      "uses": [
+        "permission:accelerometer"
+      ]
+    },
+    {
+      "n": 29,
+      "area": "templates",
+      "name": "Presets: podcast, voice memo, music",
+      "status": "config",
+      "uses": [
+        "doc:docs/guide/child-apps.md"
+      ]
+    },
+    {
+      "n": 30,
+      "area": "glance",
+      "name": "Recording status on the glance card",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/devices.md"
+      ]
+    },
+    {
+      "n": 31,
+      "area": "privacy",
+      "name": "Lock the studio with device auth",
+      "status": "have",
+      "uses": [
+        "permission:biometrics"
+      ]
+    },
+    {
+      "n": 32,
+      "area": "automation",
+      "name": "Auto-trim silence",
+      "status": "config",
+      "uses": [
+        "permission:ai"
+      ]
+    }
+  ]
+}

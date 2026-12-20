@@ -5,7 +5,7 @@ import { capOf, specOf } from "../capabilities";
 import { thisDevice, type DeviceDescriptor } from "../runtime/descriptor";
 import { w } from "../runtime/say";
 
-export type Fit = Required<Omit<Targets, "surfaces" | "transport">> & Pick<Targets, "surfaces" | "transport">;
+export type Fit = Required<Omit<Targets, "surfaces" | "transport" | "notOn">> & Pick<Targets, "surfaces" | "transport" | "notOn">;
 /** The devices "everywhere" means (a headset is named, never assumed). */
 const EVERYWHERE: readonly Device[] = ["phone", "tablet", "desktop", "web"];
 /** Input that is best on some devices: tilt wants a phone or tablet, a gamepad wants a computer. Touch and keyboard work nearly anywhere, so they prefer nothing. */
@@ -51,6 +51,9 @@ export function wontWork(p: UtopiaPackage, here: readonly Device[]): string[] {
   if (t.input.includes("tilt") && !here.some((d) => d === "phone" || d === "tablet")) out.add(w("Tilt controls need a phone or tablet"));
   return [...out];
 }
+
+/** "Not available on watch and car" when the family build said so (`targets.notOn`); empty otherwise. */
+export const notOnLine = (t: Pick<Fit, "notOn">): string => { const d = Object.keys(t.notOn ?? {}); return d.length ? w("Not available on {devices}", { devices: list(d.map((x) => w(x))) }) : ""; };
 
 /** The app without `targets` fields that say what its blocks already imply: the assistant fills in only where it differs (ADR 0025). */
 export function trimTargets<T extends Pick<UtopiaPackage, "messages" | "utopia">>(p: T): T {

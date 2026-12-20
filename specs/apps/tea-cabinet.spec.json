@@ -1,0 +1,329 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "tea-cabinet",
+  "name": "Tea Cabinet",
+  "icon": "tea-outline",
+  "color": "#588157",
+  "category": "Food",
+  "desc": "Teas you own and steeping notes.",
+  "item": "tea",
+  "items": "teas",
+  "fields": [
+   {
+    "key": "tea",
+    "label": "Tea",
+    "type": "text"
+   },
+   {
+    "key": "type",
+    "label": "Type",
+    "type": "text"
+   },
+   {
+    "key": "temp",
+    "label": "Temp",
+    "type": "number",
+    "unit": "C"
+   },
+   {
+    "key": "low",
+    "label": "Low",
+    "type": "bool"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "tea": "Sencha",
+    "type": "Green",
+    "temp": 75,
+    "low": false
+   },
+   {
+    "id": "s2",
+    "tea": "Assam",
+    "type": "Black",
+    "temp": 95,
+    "low": true
+   },
+   {
+    "id": "s3",
+    "tea": "Tieguanyin",
+    "type": "Oolong",
+    "temp": 90,
+    "low": false
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/teas"
+     },
+     "by": "type",
+     "field": "temp"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "tea",
+     "desc": false,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/teas"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "type": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "photo": [
+    {
+     "native": "pickImage",
+     "args": {
+      "camera": true
+     },
+     "into": "/draft/photo"
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/tea"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Tea is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/teas",
+         "top": true,
+         "item": {
+          "tea": {
+           "@path": "/draft/tea"
+          },
+          "type": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/type"
+            }
+           }
+          },
+          "temp": {
+           "@path": "/draft/temp"
+          },
+          "low": {
+           "@path": "/draft/low"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/teas",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "tea": {
+           "@path": "/draft/tea"
+          },
+          "type": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/type"
+            }
+           }
+          },
+          "temp": {
+           "@path": "/draft/temp"
+          },
+          "low": {
+           "@path": "/draft/low"
+          },
+          "photo": {
+           "@path": "/draft/photo"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Tea saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "🍵 Tea Cabinet\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "tea"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "add": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ],
+   "edit": [
+    {
+     "id": "f_shot",
+     "component": "Button",
+     "child": "f_shot_t",
+     "action": {
+      "event": {
+       "name": "photo"
+      }
+     }
+    },
+    {
+     "id": "f_shot_t",
+     "component": "Text",
+     "text": "📷 Photo"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "teas": {
+     "text": "tea"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "0a09799e1bf0f899"
+   }
+  },
+  "permissions": [
+   "camera"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "tea": "",
+    "type": [
+     "Green"
+    ],
+    "temp": 70,
+    "low": false,
+    "photo": ""
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "tea"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {}
+   }
+  }
+ }
+}

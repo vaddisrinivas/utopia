@@ -91,7 +91,7 @@
             "action": {"event": {"name": "app", "context": {"id": {"@path": "id"}}}},
             "@accessibility": {"label": {"@path": "name"}}
           },
-          {"id": "appBody", "component": "Row", "align": "center", "children": ["appIcon", "appName"]},
+          {"id": "appBody", "component": "Row", "align": "stretch", "children": ["appIcon", "appName"]},
           {"id": "appIcon", "component": "Avatar", "icon": {"@path": "icon"}, "size": 48, "@accessibility": {"hidden": true}},
           {"id": "appName", "component": "Text", "text": {"@path": "name"}}
         ]

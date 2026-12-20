@@ -1,0 +1,402 @@
+{
+ "spec": "1",
+ "variant": {
+  "family": "ar",
+  "id": "squadsheet-fixtures",
+  "name": "Fixture List",
+  "icon": "calendar",
+  "color": "#3a6fb5",
+  "category": "Fitness",
+  "desc": "Upcoming matches, venues and kickoff dates.",
+  "item": "fixture",
+  "items": "fixtures",
+  "fields": [
+   {
+    "key": "opp",
+    "label": "Opp",
+    "type": "text"
+   },
+   {
+    "key": "day",
+    "label": "Day",
+    "type": "date"
+   },
+   {
+    "key": "venue",
+    "label": "Venue",
+    "type": "text"
+   },
+   {
+    "key": "result",
+    "label": "Result",
+    "type": "text"
+   }
+  ],
+  "seed": [
+   {
+    "id": "s1",
+    "opp": "Red Kites",
+    "day": "2026-12-12",
+    "venue": "Home",
+    "result": "TBD"
+   },
+   {
+    "id": "s2",
+    "opp": "Hawks FC",
+    "day": "2026-12-05",
+    "venue": "Away",
+    "result": "Win"
+   },
+   {
+    "id": "s3",
+    "opp": "Rovers",
+    "day": "2026-11-28",
+    "venue": "Home",
+    "result": "Draw"
+   }
+  ],
+  "omit": [
+   "arplace"
+  ]
+ },
+ "extras": {
+  "computed": {
+   "/view/chart": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/fixtures"
+     },
+     "field": "venue"
+    }
+   },
+   "/view/list": {
+    "@call": "sort",
+    "args": {
+     "by": "day",
+     "desc": true,
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/fixtures"
+       },
+       "search": {
+        "@path": "/ui/q"
+       },
+       "where": {
+        "venue": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "📅 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
+    },
+    {
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
+     ]
+    }
+   ],
+   "save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/opp"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Opponent is required"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/fixtures",
+         "top": true,
+         "item": {
+          "opp": {
+           "@path": "/draft/opp"
+          },
+          "day": {
+           "@path": "/draft/day"
+          },
+          "venue": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/venue"
+            }
+           }
+          },
+          "result": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/result"
+            }
+           }
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/fixtures",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "opp": {
+           "@path": "/draft/opp"
+          },
+          "day": {
+           "@path": "/draft/day"
+          },
+          "venue": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/venue"
+            }
+           }
+          },
+          "result": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/result"
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/remind"
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "@path": "/draft/day"
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "📅 ${/draft/opp}"
+           }
+          },
+          "body": "Fixture List reminder",
+          "at": {
+           "@path": "/draft/day"
+          }
+         }
+        },
+        {
+         "toast": "🔔 Reminder set"
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Fixture saved"
+      }
+     ]
+    }
+   ],
+   "share": [
+    {
+     "native": "share",
+     "args": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "📅 Fixture List\n• ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/list"
+            },
+            "field": "opp"
+           }
+          },
+          "sep": "\n• "
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "new": [
+    {
+     "set": "/draft/day",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "go": "add"
+    }
+   ]
+  },
+  "buttons": {
+   "edit": [
+    {
+     "id": "f_cal",
+     "component": "Button",
+     "child": "f_cal_t",
+     "action": {
+      "event": {
+       "name": "calendar",
+       "context": {
+        "title": {
+         "@path": "/draft/opp"
+        },
+        "at": {
+         "@path": "/draft/day"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "f_cal_t",
+     "component": "Text",
+     "text": "📅 Add to calendar"
+    }
+   ]
+  },
+  "top": {
+   "accepts": {
+    "fixtures": {
+     "text": "opp",
+     "date": "day"
+    }
+   },
+   "x-utopia-generated": {
+    "family": "listed",
+    "spec": "00fe2e6b271f8a3e"
+   }
+  },
+  "permissions": [
+   "notify",
+   "calendar"
+  ],
+  "dropActions": [
+   "delete_row",
+   "dup",
+   "live",
+   "send_file",
+   "print",
+   "pdf"
+  ],
+  "data": {
+   "draft": {
+    "opp": "",
+    "day": "",
+    "venue": [
+     "Home"
+    ],
+    "result": [
+     "TBD"
+    ],
+    "remind": false
+   },
+   "ui": {
+    "q": "",
+    "editing": "",
+    "f": [
+     ""
+    ],
+    "sort": [
+     "day"
+    ],
+    "heard": "",
+    "added": "",
+    "found": {},
+    "day": ""
+   }
+  }
+ }
+}

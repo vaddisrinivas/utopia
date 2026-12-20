@@ -1,0 +1,6 @@
+{
+ "family": "singleton",
+ "label": "Apps with one state object and screens, no list of items",
+ "shell": true,
+ "scope": "Shell family (ADR 0089): the app is its name, icon and colour plus the spec extras (lists, actions, computed, screens, data). Not offered to the app-maker; compose() gives the bare app."
+}

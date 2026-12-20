@@ -10,9 +10,10 @@ import { redirectUri } from "../../../packages/runtime/oauth";
 import { install as installNotion, oauthToken, outJson, sendOut } from "../../../packages/blocks/notionBridge";
 import { NotionApi, PUBLIC_LINK_NOTE, importFromNotion, parseNotionLink, searchNotion, type Created, type Found } from "../../../packages/blocks/notionApi";
 import { sendFile } from "../../../packages/native/files";
-import app from "../../../apps/system/notion.utopia.json";
 import { ops, provide, system } from "../capabilities";
 import { w } from "../strings/localize";
+import { lazyApp } from "./kit";
+const app = lazyApp("notion");
 
 const KEY = "notion", CLIENT = "notion.client"; // connector accounts: the token, and your OAuth client (id in `user`, secret in `token`)
 const web = Platform.OS === "web";

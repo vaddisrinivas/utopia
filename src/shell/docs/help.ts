@@ -10,6 +10,7 @@ export const HELP: Record<string, string> = {
   quick: "voice",
   you: "sharing",
   workspaces: "sharing", // people, groups and devices you share with (ADR 0062)
+  requests: "sharing", // changes people you share with asked you to make (ADR 0088)
   shortcuts: "getting-started",
   whatsnew: "getting-started",
   apps: "getting-started",

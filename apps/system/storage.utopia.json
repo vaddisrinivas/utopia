@@ -197,7 +197,7 @@
             "action": {"event": {"name": "choose", "context": {"id": {"@path": "id"}}}},
             "@accessibility": {"label": {"@path": "title"}, "checked": {"@call": "eq", "args": {"a": {"@path": "id"}, "b": {"@path": "/pick"}}}}
           },
-          {"id": "optRow", "component": "Row", "align": "center", "children": ["optGlyph", "optText"]},
+          {"id": "optRow", "component": "Row", "align": "stretch", "children": ["optGlyph", "optText"]},
           {
             "id": "optGlyph",
             "component": "Glyph",
@@ -297,7 +297,7 @@
             "action": {"event": {"name": "rmore"}},
             "@accessibility": {"label": {"@path": "/$sys/t/settings.more"}}
           },
-          {"id": "relayMoreRow", "component": "Row", "align": "center", "children": ["relayMoreGlyph", "relayMoreText"]},
+          {"id": "relayMoreRow", "component": "Row", "align": "stretch", "children": ["relayMoreGlyph", "relayMoreText"]},
           {
             "id": "relayMoreGlyph",
             "component": "Glyph",
@@ -427,7 +427,7 @@
             "action": {"event": {"name": "gmore"}},
             "@accessibility": {"label": {"@path": "/$sys/t/settings.more"}}
           },
-          {"id": "gmoreBtnRow", "component": "Row", "align": "center", "children": ["gmoreBtnGlyph", "gmoreBtnText"]},
+          {"id": "gmoreBtnRow", "component": "Row", "align": "stretch", "children": ["gmoreBtnGlyph", "gmoreBtnText"]},
           {
             "id": "gmoreBtnGlyph",
             "component": "Glyph",
@@ -541,7 +541,7 @@
             "action": {"event": {"name": "more"}},
             "@accessibility": {"label": {"@path": "/$sys/t/settings.more"}}
           },
-          {"id": "folderMoreRow", "component": "Row", "align": "center", "children": ["folderMoreGlyph", "folderMoreText"]},
+          {"id": "folderMoreRow", "component": "Row", "align": "stretch", "children": ["folderMoreGlyph", "folderMoreText"]},
           {
             "id": "folderMoreGlyph",
             "component": "Glyph",

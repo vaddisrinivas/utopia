@@ -1,0 +1,708 @@
+{
+ "name": "Your Rules",
+ "description": "Your rules, each with On or Off and Run now.",
+ "utopia": {
+  "v": 1,
+  "id": "your-rules",
+  "icon": "robot-outline",
+  "color": "#3b5bdb",
+  "category": "Tools",
+  "permissions": [
+   "notify"
+  ],
+  "about": {
+   "purpose": "Keep a short list of the rules you want, switch each one on or off, and run one by hand when you need it.",
+   "assumptions": [
+    "Rules run when you press Run now; they do not fire on their own yet.",
+    "Turning a rule off keeps it and its run count."
+   ],
+   "doneWhen": "Every rule you need is written down and set On or Off as you want.",
+   "nonGoals": [
+    "Does not run rules in the background or on a timer.",
+    "Does not read other apps or send anything outside the phone."
+   ],
+   "reasons": {
+    "enabled": "Lets you keep a rule without running it.",
+    "runs": "Shows how often you have used a rule."
+   }
+  },
+  "lists": {
+   "rules": {
+    "name": "text",
+    "trigger": "text",
+    "does": "text",
+    "enabled": "bool",
+    "runs": "number"
+   },
+   "history": {
+    "rule": "text",
+    "kind": "text",
+    "result": "text"
+   }
+  },
+  "computed": {
+   "/view/on": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/rules"
+     },
+     "where": {
+      "enabled": true
+     }
+    }
+   },
+   "/view/total": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/rules"
+     }
+    }
+   },
+   "/view/runs": {
+    "@call": "sum",
+    "args": {
+     "list": {
+      "@path": "/rules"
+     },
+     "field": "runs"
+    }
+   }
+  },
+  "actions": {
+   "toggle_rule": [
+    {
+     "patch": "/rules",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "enabled": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/$event/enabled"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "run_rule": [
+    {
+     "patch": "/rules",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "runs": {
+       "@call": "add",
+       "args": {
+        "a": {
+         "@path": "/$event/runs"
+        },
+        "b": 1
+       }
+      }
+     }
+    },
+    {
+     "add": "/history",
+     "top": true,
+     "item": {
+      "rule": {
+       "@path": "/$event/name"
+      },
+      "kind": "ran",
+      "result": {
+       "@call": "formatString",
+       "args": {
+        "value": "Ran: ${/$event/does}"
+       }
+      }
+     }
+    },
+    {
+     "native": "notify",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/$event/name} ran"
+       }
+      },
+      "body": {
+       "@path": "/$event/does"
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "toast": "Ran"
+    }
+   ],
+   "add_rule": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/draft/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Give the rule a name"
+      }
+     ],
+     "else": [
+      {
+       "add": "/rules",
+       "item": {
+        "name": {
+         "@path": "/draft/name"
+        },
+        "trigger": {
+         "@path": "/draft/trigger"
+        },
+        "does": {
+         "@path": "/draft/does"
+        },
+        "enabled": true,
+        "runs": 0
+       }
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Rule added"
+      }
+     ]
+    }
+   ]
+  },
+  "widget": [
+   {
+    "label": "Rules on",
+    "value": "/view/on",
+    "of": "/view/total"
+   },
+   {
+    "label": "Runs",
+    "value": "/view/runs"
+   }
+  ]
+ },
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "dataModel": {
+     "rules": [
+      {
+       "id": "r1",
+       "at": "2026-12-01T08:00:00.000Z",
+       "name": "Morning reminder",
+       "trigger": "Every day at 08:00",
+       "does": "Notify with today's plan",
+       "enabled": true,
+       "runs": 4
+      },
+      {
+       "id": "r2",
+       "at": "2026-12-02T09:00:00.000Z",
+       "name": "Stand up",
+       "trigger": "Every hour, 09:00 to 17:00",
+       "does": "Notify: stand and stretch",
+       "enabled": false,
+       "runs": 0
+      },
+      {
+       "id": "r3",
+       "at": "2026-12-03T10:00:00.000Z",
+       "name": "Water check",
+       "trigger": "Twice a day",
+       "does": "Log one glass",
+       "enabled": true,
+       "runs": 2
+      },
+      {
+       "id": "r4",
+       "at": "2026-12-04T17:00:00.000Z",
+       "name": "Weekly review",
+       "trigger": "Fridays at 17:00",
+       "does": "Notify with this week's wins",
+       "enabled": false,
+       "runs": 1
+      }
+     ],
+     "history": [
+      {
+       "id": "h1",
+       "at": "2026-12-15T08:00:00.000Z",
+       "rule": "Morning reminder",
+       "kind": "ran",
+       "result": "Ran: Notify with today's plan"
+      }
+     ],
+     "draft": {
+      "name": "",
+      "trigger": "",
+      "does": ""
+     },
+     "view": {}
+    },
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "sub",
+       "stats",
+       "empty",
+       "list",
+       "nav"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "# Your rules"
+     },
+     {
+      "id": "sub",
+      "component": "Text",
+      "text": "Each rule is On or Off. Run now does it once, right away.",
+      "variant": "caption"
+     },
+     {
+      "id": "stats",
+      "component": "Row",
+      "children": [
+       "st_on",
+       "st_runs"
+      ]
+     },
+     {
+      "id": "st_on",
+      "component": "Stat",
+      "label": "Rules on",
+      "value": {
+       "@path": "/view/on"
+      }
+     },
+     {
+      "id": "st_runs",
+      "component": "Stat",
+      "label": "Runs",
+      "value": {
+       "@path": "/view/runs"
+      }
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/rules"
+          }
+         }
+        },
+        "then": "No rules yet. Tap Add rule to write your first one.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "list",
+      "component": "List",
+      "children": {
+       "path": "/rules"
+      },
+      "item": {
+       "view": "r_body"
+      },
+      "tap": false
+     },
+     {
+      "id": "r_body",
+      "component": "Row",
+      "align": "center",
+      "children": [
+       "r_info",
+       "r_on",
+       "r_run"
+      ]
+     },
+     {
+      "id": "r_info",
+      "component": "Column",
+      "weight": 1,
+      "children": [
+       "r_name",
+       "r_trigger",
+       "r_then"
+      ]
+     },
+     {
+      "id": "r_name",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${name}**"
+       }
+      }
+     },
+     {
+      "id": "r_trigger",
+      "component": "Text",
+      "text": {
+       "@path": "trigger"
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "r_then",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "Then: ${does}"
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "r_on",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "r_on_t",
+      "action": {
+       "event": {
+        "name": "toggle_rule",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "enabled": {
+          "@path": "enabled"
+         }
+        }
+       }
+      },
+      "@accessibility": {
+       "label": "Turn rule on or off"
+      }
+     },
+     {
+      "id": "r_on_t",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "enabled"
+        },
+        "then": "On",
+        "else": "Off"
+       }
+      }
+     },
+     {
+      "id": "r_run",
+      "component": "Button",
+      "variant": "primary",
+      "child": "r_run_t",
+      "action": {
+       "event": {
+        "name": "run_rule",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "name": {
+          "@path": "name"
+         },
+         "does": {
+          "@path": "does"
+         },
+         "runs": {
+          "@path": "runs"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "r_run_t",
+      "component": "Text",
+      "text": "Run now"
+     },
+     {
+      "id": "nav",
+      "component": "Row",
+      "justify": "spaceBetween",
+      "children": [
+       "b_new",
+       "b_hist"
+      ]
+     },
+     {
+      "id": "b_new",
+      "component": "Button",
+      "variant": "primary",
+      "child": "b_new_t",
+      "action": {
+       "event": {
+        "name": "go",
+        "context": {
+         "to": "new"
+        }
+       }
+      }
+     },
+     {
+      "id": "b_new_t",
+      "component": "Text",
+      "text": "Add rule"
+     },
+     {
+      "id": "b_hist",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "b_hist_t",
+      "action": {
+       "event": {
+        "name": "go",
+        "context": {
+         "to": "history"
+        }
+       }
+      }
+     },
+     {
+      "id": "b_hist_t",
+      "component": "Text",
+      "text": "History"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "new",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "in_name",
+       "in_trigger",
+       "in_does",
+       "save",
+       "cancel"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## New rule"
+     },
+     {
+      "id": "in_name",
+      "component": "TextField",
+      "label": "Name",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/name"
+      },
+      "placeholder": "e.g. Morning reminder",
+      "@checks": [
+       {
+        "condition": {
+         "@call": "required",
+         "args": {
+          "value": {
+           "@path": "/draft/name"
+          }
+         }
+        },
+        "message": "Name is required"
+       }
+      ]
+     },
+     {
+      "id": "in_trigger",
+      "component": "TextField",
+      "label": "When",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/trigger"
+      },
+      "placeholder": "e.g. Every day at 08:00"
+     },
+     {
+      "id": "in_does",
+      "component": "TextField",
+      "label": "Then",
+      "variant": "shortText",
+      "value": {
+       "@path": "/draft/does"
+      },
+      "placeholder": "e.g. Notify with today's plan"
+     },
+     {
+      "id": "save",
+      "component": "Button",
+      "variant": "primary",
+      "child": "save_t",
+      "action": {
+       "event": {
+        "name": "add_rule"
+       }
+      }
+     },
+     {
+      "id": "save_t",
+      "component": "Text",
+      "text": "Save rule"
+     },
+     {
+      "id": "cancel",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "cancel_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "cancel_t",
+      "component": "Text",
+      "text": "Cancel"
+     }
+    ]
+   }
+  },
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "history",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "title",
+       "empty",
+       "hlist",
+       "back"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "text": "## History"
+     },
+     {
+      "id": "empty",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/history"
+          }
+         }
+        },
+        "then": "Nothing has run yet.",
+        "else": ""
+       }
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "hlist",
+      "component": "List",
+      "children": {
+       "path": "/history"
+      },
+      "item": {
+       "view": "h_body"
+      },
+      "tap": false
+     },
+     {
+      "id": "h_body",
+      "component": "Column",
+      "children": [
+       "h_t",
+       "h_r"
+      ]
+     },
+     {
+      "id": "h_t",
+      "component": "Text",
+      "text": {
+       "@call": "formatString",
+       "args": {
+        "value": "**${rule}** · ${kind}"
+       }
+      }
+     },
+     {
+      "id": "h_r",
+      "component": "Text",
+      "text": {
+       "@path": "result"
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "back",
+      "component": "Button",
+      "variant": "borderless",
+      "child": "back_t",
+      "action": {
+       "event": {
+        "name": "back"
+       }
+      }
+     },
+     {
+      "id": "back_t",
+      "component": "Text",
+      "text": "Back"
+     }
+    ]
+   }
+  }
+ ]
+}

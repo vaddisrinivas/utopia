@@ -38,4 +38,8 @@ describe("crawler helpers", () => {
     expect(flagsFor({ ...base, kind: "fill" })).toEqual([]);
     expect(flagsFor({ ...base, ui: { added: ["- x"], removed: [] }, errors: ["boom"], shift: 0.3 }).map((x) => x.flag)).toEqual(["error", "shift"]);
   });
+  it("flagsFor reports element-tree findings as one a11y flag", () => {
+    const base = { kind: "fill", errors: [], egress: [], crashed: false, ui: { added: [], removed: [] }, data: [], urlChanged: false, unlabeled: false, axe: [], overflow: [], clipped: [], shift: 0 };
+    expect(flagsFor({ ...base, a11y: ["small-target: x"] }).map((x) => x.flag)).toEqual(["a11y"]);
+  });
 });
