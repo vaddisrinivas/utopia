@@ -1,5 +1,5 @@
-// @ts-expect-error crypto-gost-js (MIT) ships no types
 import { UserError } from "@utopia/util/say";
+// @ts-expect-error crypto-gost-js (MIT) ships no types
 import { GostEngine } from "@wavesenterprise/crypto-gost-js/index.js";
 import { hex, unhex, type Tool } from "./kit";
 import { concat, dataIn, decode, encode, fmtIn, inBytes, mk } from "./chef-g-p-lib";
