@@ -1,9 +1,9 @@
 // The two screens that stand in front of an app: what it asks for before first open (ADR 0029), and the lock screen of a locked app. Both take `?id=` (the app) from the frame that mounts them.
-import { acceptAssistant } from "../../../packages/ai/layers";
-import { scheduleText, whileOpen } from "../../../packages/runner/schedule";
-import { canCheck, unlock } from "../../../packages/device/applock";
-import { library, STOLEN } from "../../../packages/device/device";
-import { schedules } from "../../../packages/runtime/package";
+import { acceptAssistant } from "@utopia/ai/layers";
+import { scheduleText, whileOpen } from "@utopia/runner/schedule";
+import { canCheck, unlock } from "@utopia/sync/applock";
+import { library, STOLEN } from "@utopia/device/device";
+import { schedules } from "@utopia/runtime/package";
 import { Platform } from "react-native";
 import { ops, provide, system } from "../capabilities";
 import { asked, publisher, summary } from "../Consent";

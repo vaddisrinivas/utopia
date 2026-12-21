@@ -4,12 +4,12 @@
 import { z } from "zod";
 import { complete, compose, families, type Variant } from "./family";
 import { autofix } from "./autofix";
-import { check, type UtopiaPackage } from "../runtime/package";
+import { check, type UtopiaPackage } from "@utopia/runtime/package";
 import { extractJson } from "./extract";
 import { shortlist } from "./shortlist";
 import { explainSpec } from "./specmsg";
-import vocab from "../spec/vocabulary.json";
-import appSpec from "../spec/app-spec.schema.json";
+import vocab from "@utopia/spec/vocabulary.json";
+import appSpec from "@utopia/spec/app-spec.schema.json";
 import type { AI } from "./ai";
 export { families };
 

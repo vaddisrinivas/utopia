@@ -1,6 +1,6 @@
 // Resume, park-with-a-note and "since you were away" (resume.ts).
 import { beforeEach, expect, it, vi } from "vitest";
-import { AWAY, awayOf, endResume, hideAway, parked, restorable, resumeOf, saveResume, visited } from "../packages/device/resume";
+import { AWAY, awayOf, endResume, hideAway, parked, restorable, resumeOf, saveResume, visited } from "@utopia/device/resume";
 
 beforeEach(() => {
   const m = new Map<string, string>();

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { view } from "../packages/runtime/views";
-import { utopiaFunctions as U } from "../packages/runtime/functions";
+import { view } from "@utopia/runtime/views";
+import { utopiaFunctions as U } from "@utopia/runtime/functions";
 
 const now = new Date(2026, 11, 14, 9, 0);
 const tasks = [

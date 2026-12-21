@@ -2,8 +2,8 @@
 import { describe, expect, it } from "vitest";
 import { LIVE_RATE, bridge } from "../src/games/bridge";
 import { liveFor, type LiveUi } from "../src/games/liveHost";
-import { read } from "../packages/sync/invite";
-import { bucket, cleanName, fits, host, join, liveMessage, newLiveCode, parseLive, roomOf, showCode, toHost, type GuestEvent, type HostEvent, type Letter, type Mail, MailError } from "../packages/blocks/live";
+import { read } from "@utopia/runtime/session/invite";
+import { bucket, cleanName, fits, host, join, liveMessage, newLiveCode, parseLive, roomOf, showCode, toHost, type GuestEvent, type HostEvent, type Letter, type Mail, MailError } from "@utopia/sync/live";
 
 const wait = (ms = 10) => new Promise((r) => setTimeout(r, ms));
 const until = async (f: () => unknown) => { for (let i = 0; i < 200 && !f(); i++) await wait(5); expect(f()).toBeTruthy(); };

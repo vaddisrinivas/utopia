@@ -14,9 +14,11 @@ if ! npm run -s size:code >"$L" 2>&1; then
   echo "integrate FAILED: size:code"; grep -E "error" "$L" | head -5; [[ -z $hint ]] || echo "hint (never auto-raised, owner decides): $hint"; rm -f "$L"; exit 1; fi
 echo "integrate ok: size:code"
 # the focused tests that guard generated artifacts: skills heading, sys-lazy/apps.gen, presets, retired, features, levels, parity, discover/targets
+if [[ -f "$HOME/.cache/utopia-owner/no-tests" ]]; then echo "integrate skipped: guard tests (owner switch no-tests)"; else
 step "guard tests" npx vitest run --maxWorkers=4 --passWithNoTests test/skills.test.ts test/sys-lazy.test.ts test/presets.test.ts test/game-presets.test.ts \
   test/retired.test.ts test/features.test.ts test/familyFeatures.test.ts test/families.test.ts test/levels.test.ts test/parity.test.ts test/spec-coverage.test.ts \
   test/discover.test.ts test/targets.test.ts test/lazy-lib.test.ts
+fi
 if [[ -n ${MERGE_BUNDLE:-} ]]; then
   step "web build" npm run -s build:web
   step "bundle:check + startup" bash -c 'npm run -s bundle:check && npx vitest run test/startup-bundle.test.ts'

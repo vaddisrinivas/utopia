@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { nativeArgs } from "../contracts/schemas";
-import { NATIVE, natives, OPS_2_8, registerOps2_8, unsupported } from "../packages/native/registry";
+import { NATIVE, natives, OPS_2_8, registerOps2_8, unsupported } from "@utopia/native/registry";
 
 registerOps2_8();
 const ops = nativeArgs.options.map((o) => o.shape.native.value as string);
@@ -12,7 +12,7 @@ describe("2.8 native ops", () => {
     for (const k of Object.keys(OPS_2_8)) expect(await natives.get(k)!.run!({ kind: k, args: {}, a: {}, text: "", web: true, app: "x" })).toEqual(unsupported(k));
   });
   it("a later defineNative replaces the run and keeps the permission", async () => {
-    const { defineNative } = await import("../packages/native/registry");
+    const { defineNative } = await import("@utopia/native/registry");
     defineNative("media.trim", { run: () => "ok" });
     expect(natives.get("media.trim")!.run!({} as never)).toBe("ok");
     expect(NATIVE["media.trim"]).toBeNull();

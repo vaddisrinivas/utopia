@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { AppRuntime } from "../packages/runtime/runtime";
-import { lint, type UtopiaPackage } from "../packages/runtime/package";
+import { AppRuntime } from "@utopia/runtime/runtime";
+import { lint, type UtopiaPackage } from "@utopia/runtime/package";
 import { checkV1 as check } from "./support/v1";
-import { registerTools } from "../packages/ai/toolhost";
-import { answer, bridgedPage } from "../packages/runtime/bridge";
-import { runJs } from "../packages/tools/chef-g-p-jsrun";
+import { registerTools } from "@utopia/runtime/toolhost";
+import { answer, bridgedPage } from "@utopia/runtime/bridge";
+import { runJs } from "@utopia/tools/chef-g-p-jsrun";
 
 const ev = (name: string, context = {}) => ({ action: { name, surfaceId: "home", sourceComponentId: "x", timestamp: "", context } }) as never;
 const make = (utopia: Record<string, unknown>, data: Record<string, unknown> = {}, host = {}) => {

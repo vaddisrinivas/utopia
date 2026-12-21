@@ -4909,39 +4909,39 @@
    "fine": {
     "android": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-audio, expo-notifications, react-native)"
+     "ev": "packages/native/device.ts (expo-audio)"
     },
     "ios": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-audio, expo-notifications, react-native)"
+     "ev": "packages/native/device.ts (expo-audio)"
     },
     "ipados": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-audio, expo-notifications, react-native)"
+     "ev": "packages/native/device.ts (expo-audio)"
     },
     "web": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-audio, expo-notifications, react-native)"
+     "ev": "packages/native/device.ts (expo-audio)"
     },
     "mac": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-audio, expo-notifications, react-native)"
+     "ev": "packages/native/device.ts (expo-audio)"
     },
     "windows": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-audio, expo-notifications, react-native)"
+     "ev": "packages/native/device.ts (expo-audio)"
     },
     "linux": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-audio, expo-notifications, react-native)"
+     "ev": "packages/native/device.ts (expo-audio)"
     },
     "tvAndroid": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-audio, expo-notifications, react-native)"
+     "ev": "packages/native/device.ts (expo-audio)"
     },
     "tvos": {
-     "cell": "fallback",
-     "ev": "no tvOS build of expo-notifications: shown mirrored from a phone (ADR 0034)"
+     "cell": "native",
+     "ev": "packages/native/device.ts (expo-audio)"
     },
     "wearos": {
      "cell": "missing",
@@ -4961,7 +4961,7 @@
     },
     "headset": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-audio, expo-notifications, react-native)"
+     "ev": "packages/native/device.ts (expo-audio)"
     }
    }
   },
@@ -5932,19 +5932,19 @@
    "fine": {
     "android": {
      "cell": "native",
-     "ev": "packages/native/device.ts"
+     "ev": "packages/native/calendarContacts.ts"
     },
     "ios": {
      "cell": "native",
-     "ev": "packages/native/device.ts"
+     "ev": "packages/native/calendarContacts.ts"
     },
     "ipados": {
      "cell": "native",
-     "ev": "packages/native/device.ts"
+     "ev": "packages/native/calendarContacts.ts"
     },
     "web": {
      "cell": "web",
-     "ev": "packages/native/device.ts"
+     "ev": "packages/native/calendarContacts.ts"
     },
     "mac": {
      "cell": "native",
@@ -5952,19 +5952,19 @@
     },
     "windows": {
      "cell": "web",
-     "ev": "packages/native/device.ts"
+     "ev": "packages/native/calendarContacts.ts"
     },
     "linux": {
      "cell": "web",
-     "ev": "packages/native/device.ts"
+     "ev": "packages/native/calendarContacts.ts"
     },
     "tvAndroid": {
      "cell": "native",
-     "ev": "packages/native/device.ts"
+     "ev": "packages/native/calendarContacts.ts"
     },
     "tvos": {
      "cell": "native",
-     "ev": "packages/native/device.ts"
+     "ev": "packages/native/calendarContacts.ts"
     },
     "wearos": {
      "cell": "n/a",
@@ -5984,7 +5984,7 @@
     },
     "headset": {
      "cell": "native",
-     "ev": "packages/native/device.ts (the headset's own browser: Contact Picker)"
+     "ev": "packages/native/calendarContacts.ts (the headset's own browser: Contact Picker)"
     }
    }
   },
@@ -6005,19 +6005,19 @@
    "fine": {
     "android": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-notifications, react-native)"
+     "ev": "packages/native/calendarContacts.ts (expo-notifications, react-native)"
     },
     "ios": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-notifications, react-native)"
+     "ev": "packages/native/calendarContacts.ts (expo-notifications, react-native)"
     },
     "ipados": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-notifications, react-native)"
+     "ev": "packages/native/calendarContacts.ts (expo-notifications, react-native)"
     },
     "web": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-notifications, react-native)"
+     "ev": "packages/native/calendarContacts.ts (expo-notifications, react-native)"
     },
     "mac": {
      "cell": "native",
@@ -6025,15 +6025,15 @@
     },
     "windows": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-notifications, react-native)"
+     "ev": "packages/native/calendarContacts.ts (expo-notifications, react-native)"
     },
     "linux": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-notifications, react-native)"
+     "ev": "packages/native/calendarContacts.ts (expo-notifications, react-native)"
     },
     "tvAndroid": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-notifications, react-native)"
+     "ev": "packages/native/calendarContacts.ts (expo-notifications, react-native)"
     },
     "tvos": {
      "cell": "fallback",
@@ -6057,7 +6057,7 @@
     },
     "headset": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-notifications, react-native)"
+     "ev": "packages/native/calendarContacts.ts (expo-notifications, react-native)"
     }
    }
   },
@@ -6358,19 +6358,19 @@
    "fine": {
     "android": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-sharing, expo-document-picker, expo-file-system, react-native)"
+     "ev": "packages/native/device.ts (expo-sharing)"
     },
     "ios": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-sharing, expo-document-picker, expo-file-system, react-native)"
+     "ev": "packages/native/device.ts (expo-sharing)"
     },
     "ipados": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-sharing, expo-document-picker, expo-file-system, react-native)"
+     "ev": "packages/native/device.ts (expo-sharing)"
     },
     "web": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-sharing, expo-document-picker, expo-file-system, react-native)"
+     "ev": "packages/native/device.ts (expo-sharing)"
     },
     "mac": {
      "cell": "native",
@@ -6378,19 +6378,19 @@
     },
     "windows": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-sharing, expo-document-picker, expo-file-system, react-native)"
+     "ev": "packages/native/device.ts (expo-sharing)"
     },
     "linux": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-sharing, expo-document-picker, expo-file-system, react-native)"
+     "ev": "packages/native/device.ts (expo-sharing)"
     },
     "tvAndroid": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-sharing, expo-document-picker, expo-file-system, react-native)"
+     "ev": "packages/native/device.ts (expo-sharing)"
     },
     "tvos": {
      "cell": "fallback",
-     "ev": "no tvOS build of expo-sharing, expo-document-picker: shown mirrored from a phone (ADR 0034)"
+     "ev": "no tvOS build of expo-sharing: shown mirrored from a phone (ADR 0034)"
     },
     "wearos": {
      "cell": "missing",
@@ -6410,7 +6410,7 @@
     },
     "headset": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-sharing, expo-document-picker, expo-file-system, react-native) (the headset's own browser: Web Share)"
+     "ev": "packages/native/device.ts (expo-sharing) (the headset's own browser: Web Share)"
     }
    }
   },
@@ -7301,19 +7301,19 @@
    "fine": {
     "android": {
      "cell": "native",
-     "ev": "packages/native/device.ts"
+     "ev": "packages/native/calendarContacts.ts"
     },
     "ios": {
      "cell": "native",
-     "ev": "packages/native/device.ts"
+     "ev": "packages/native/calendarContacts.ts"
     },
     "ipados": {
      "cell": "native",
-     "ev": "packages/native/device.ts"
+     "ev": "packages/native/calendarContacts.ts"
     },
     "web": {
      "cell": "web",
-     "ev": "packages/native/device.ts"
+     "ev": "packages/native/calendarContacts.ts"
     },
     "mac": {
      "cell": "native",
@@ -7321,19 +7321,19 @@
     },
     "windows": {
      "cell": "web",
-     "ev": "packages/native/device.ts"
+     "ev": "packages/native/calendarContacts.ts"
     },
     "linux": {
      "cell": "web",
-     "ev": "packages/native/device.ts"
+     "ev": "packages/native/calendarContacts.ts"
     },
     "tvAndroid": {
      "cell": "native",
-     "ev": "packages/native/device.ts"
+     "ev": "packages/native/calendarContacts.ts"
     },
     "tvos": {
      "cell": "native",
-     "ev": "packages/native/device.ts"
+     "ev": "packages/native/calendarContacts.ts"
     },
     "wearos": {
      "cell": "missing",
@@ -7353,7 +7353,7 @@
     },
     "headset": {
      "cell": "web",
-     "ev": "packages/native/device.ts"
+     "ev": "packages/native/calendarContacts.ts"
     }
    }
   },
@@ -7753,31 +7753,31 @@
    "fine": {
     "android": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-file-system, expo-secure-store)"
+     "ev": "packages/native/device.ts"
     },
     "ios": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-file-system, expo-secure-store)"
+     "ev": "packages/native/device.ts"
     },
     "ipados": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-file-system, expo-secure-store)"
+     "ev": "packages/native/device.ts"
     },
     "web": {
-     "cell": "web",
-     "ev": "packages/native/device.ts (expo-file-system, expo-secure-store)"
+     "cell": "missing",
+     "ev": "packages/native/device.ts"
     },
     "mac": {
      "cell": "native",
      "ev": "desktop/mac/bridge.swift"
     },
     "windows": {
-     "cell": "web",
-     "ev": "packages/native/device.ts (expo-file-system, expo-secure-store)"
+     "cell": "missing",
+     "ev": "packages/native/device.ts"
     },
     "linux": {
-     "cell": "web",
-     "ev": "packages/native/device.ts (expo-file-system, expo-secure-store)"
+     "cell": "missing",
+     "ev": "packages/native/device.ts"
     },
     "tvAndroid": {
      "cell": "n/a",
@@ -7804,8 +7804,8 @@
      "ev": "no files on this platform"
     },
     "headset": {
-     "cell": "native",
-     "ev": "packages/native/device.ts (expo-file-system, expo-secure-store) (the headset's own browser: File System Access)"
+     "cell": "missing",
+     "ev": "packages/native/device.ts"
     }
    }
   },
@@ -9252,40 +9252,40 @@
    "api": {},
    "fine": {
     "android": {
-     "cell": "missing",
-     "ev": "no run handler registered"
+     "cell": "native",
+     "ev": "packages/native/agentsNative.ts"
     },
     "ios": {
-     "cell": "missing",
-     "ev": "no run handler registered"
+     "cell": "native",
+     "ev": "packages/native/agentsNative.ts"
     },
     "ipados": {
-     "cell": "missing",
-     "ev": "no run handler registered"
+     "cell": "native",
+     "ev": "packages/native/agentsNative.ts"
     },
     "web": {
-     "cell": "missing",
-     "ev": "no run handler registered"
+     "cell": "web",
+     "ev": "packages/native/agentsNative.ts"
     },
     "mac": {
-     "cell": "missing",
-     "ev": "no run handler registered"
+     "cell": "web",
+     "ev": "packages/native/agentsNative.ts"
     },
     "windows": {
-     "cell": "missing",
-     "ev": "no run handler registered"
+     "cell": "web",
+     "ev": "packages/native/agentsNative.ts"
     },
     "linux": {
-     "cell": "missing",
-     "ev": "no run handler registered"
+     "cell": "web",
+     "ev": "packages/native/agentsNative.ts"
     },
     "tvAndroid": {
-     "cell": "missing",
-     "ev": "no run handler registered"
+     "cell": "native",
+     "ev": "packages/native/agentsNative.ts"
     },
     "tvos": {
-     "cell": "missing",
-     "ev": "no run handler registered"
+     "cell": "native",
+     "ev": "packages/native/agentsNative.ts"
     },
     "wearos": {
      "cell": "missing",
@@ -9304,8 +9304,8 @@
      "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
     },
     "headset": {
-     "cell": "missing",
-     "ev": "no run handler registered"
+     "cell": "web",
+     "ev": "packages/native/agentsNative.ts"
     }
    }
   },
@@ -15258,12 +15258,12 @@
      "ev": "no code for it yet"
     },
     "ios": {
-     "cell": "native",
-     "ev": "packages/native/osSearch.ts"
+     "cell": "missing",
+     "ev": "no code for it yet"
     },
     "ipados": {
-     "cell": "native",
-     "ev": "packages/native/osSearch.ts"
+     "cell": "missing",
+     "ev": "no code for it yet"
     },
     "web": {
      "cell": "n/a",

@@ -1,17 +1,17 @@
 // @vitest-environment jsdom
-// The RichText and Sketch blocks (src/renderer/richtext.tsx) and their pure half (packages/blocks/richtext.ts): formatting, lists that carry on,
+// The RichText and Sketch blocks (packages/core/richtext.tsx) and their pure half (packages/blocks/richtext.ts): formatting, lists that carry on,
 // tickable checklists, [[note links]] and backlinks, folders, sketches kept as text; then the Notes apps that use them.
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 // react-native-svg is a plain View in tests (test/stubs/ui.tsx)
-import { AppView } from "../src/renderer/AppView";
-import { noteLink } from "../src/renderer/richtext";
-import { utopiaFunctions } from "../packages/runtime/functions";
-import { CATALOG_ID } from "../packages/runtime/package";
+import { AppView } from "@utopia/core/AppView";
+import { noteLink } from "@utopia/core/richtext";
+import { utopiaFunctions } from "@utopia/runtime/functions";
+import { CATALOG_ID } from "@utopia/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
-import { format, linksTo, onNewline, parseSketch, segments, sketchText, toggleTask, wikiLinks, withLinks } from "../packages/blocks/richtext";
-import { AppRuntime } from "../packages/runtime/runtime";
+import { format, linksTo, onNewline, parseSketch, segments, sketchText, toggleTask, wikiLinks, withLinks } from "@utopia/blocks/richtext";
+import { AppRuntime } from "@utopia/runtime/runtime";
 
 afterEach(cleanup);
 const at = (n: number) => ({ start: n, end: n });

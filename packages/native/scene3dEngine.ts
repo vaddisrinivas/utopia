@@ -6,9 +6,9 @@ import { parse, Path, type PathCommand } from "opentype.js";
 import * as THREE from "three/webgpu";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { StereoEffect } from "three/addons/effects/StereoEffect.js";
-import { AR_NEEDS_SERVICES, gltfProblem, MAX_MODEL_BYTES, type Light3D, type Look, type Part, type Scene } from "../blocks/scene3d";
+import { AR_NEEDS_SERVICES, gltfProblem, MAX_MODEL_BYTES, type Light3D, type Look, type Part, type Scene } from "@utopia/blocks/scene3d";
 import { anchorsOf, partsOf, sceneFile, hashOf, type FileKind } from "./sceneExport";
-import { netFetch } from "../net/fetch";
+import { netFetch } from "@utopia/net/fetch";
 const fetch = netFetch("shell");
 
 export type Target = {

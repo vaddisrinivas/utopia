@@ -38,6 +38,7 @@ const routes = {
   data: [`Your data`, `What each app shares and reads, and the workflows between them.`],
   scan: [`Scan`, `Scan a code to open or add an app in ${NAME}.`],
   open: [`Open`, `Open an app from a link in ${NAME}.`],
+  join: [`Join`, `Join a shared app or group in ${NAME}.`],
   share: [`Share`, `Share an app or data from ${NAME}.`],
 };
 for (const [r, [t, d]] of Object.entries(routes)) write(r, `${t} · ${NAME}`, d);

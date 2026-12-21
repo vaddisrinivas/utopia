@@ -3,21 +3,21 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { brandErrors } from "../src/brandErrors";
-import { categoryOf, initialData, lint, shapeOf, type UtopiaPackage } from "../packages/runtime/package";
+import { categoryOf, initialData, lint, shapeOf, type UtopiaPackage } from "@utopia/runtime/package";
 import { checkV1 as check } from "./support/v1";
-import { TYPE_IDS, typeShape } from "../packages/blocks/types";
-import { contributesProblems } from "../packages/runtime/contributes";
+import { TYPE_IDS, typeShape } from "@utopia/blocks/types";
+import { contributesProblems } from "@utopia/runtime/contributes";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 vi.mock("expo", () => ({ requireOptionalNativeModule: () => null, requireNativeModule: () => ({}) }));
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear(), key: (i: number) => [...store.keys()][i] ?? null, get length() { return store.size; } } });
-const { library } = await import("../packages/device/device");
-const { contributing, homeCards, installed, widget } = await import("../packages/device/home");
-const { settingsOf, shortcutsOf } = await import("../packages/runtime/contributes");
-const { quickOf, withApps } = await import("../packages/device/quick");
-const { PROFILES, hidden, hiddenRoute } = await import("../packages/device/bundle");
+const { library } = await import("@utopia/device/device");
+const { contributing, homeCards, installed, widget } = await import("@utopia/device/home");
+const { settingsOf, shortcutsOf } = await import("@utopia/runtime/contributes");
+const { quickOf, withApps } = await import("@utopia/device/quick");
+const { PROFILES, hidden, hiddenRoute } = await import("@utopia/device/bundle");
 const { listed } = await import("../src/shell/settings/catalog");
 const sections = () => listed(settingsOf(contributing()), hidden);
 

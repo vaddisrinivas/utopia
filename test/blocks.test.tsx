@@ -3,11 +3,11 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import home from "./fixtures/a2ui-home.json";
-import { BASIC_CATALOG_ID, MessageProcessor, basicCatalogSpec, parseScreenFile } from "../src/a2ui";
-import { basicRendererCatalog } from "../src/renderer/basicCatalog";
-import { A2uiSurface } from "../src/renderer/Surface";
-import { BUILTIN_PACKS, blockMap, blockProblems, blocksProblems, expandComponents, expandMessages } from "../src/renderer/blocks";
-import { utopiaCatalogSpec, type UtopiaPackage } from "../packages/runtime/package";
+import { BASIC_CATALOG_ID, MessageProcessor, basicCatalogSpec, parseScreenFile } from "@utopia/a2ui";
+import { basicRendererCatalog } from "@utopia/core/basicCatalog";
+import { A2uiSurface } from "@utopia/core/Surface";
+import { BUILTIN_PACKS, blockMap, blockProblems, blocksProblems, expandComponents, expandMessages } from "@utopia/spec/src/blocks";
+import { utopiaCatalogSpec, type UtopiaPackage } from "@utopia/runtime/package";
 import { checkV1 as check } from "./support/v1";
 
 afterEach(cleanup);

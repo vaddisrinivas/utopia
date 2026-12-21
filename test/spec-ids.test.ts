@@ -1,7 +1,7 @@
 // The app schema has one address (the contract app.file's), so its parts name each other by bundle-local ids and no second domain exists.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { bundleV2, validatorV2 } from "../packages/spec/src/validate";
+import { bundleV2, validatorV2 } from "@utopia/spec/src/validate";
 
 const hosts = (v: unknown, out = new Set<string>()): Set<string> => {
   if (Array.isArray(v)) v.forEach((x) => hosts(x, out));

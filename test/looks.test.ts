@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lookThumb } from "../src/shell/sys/lookThumb";
-import { DEFAULT_LOOK, LOOKS, lookPalette, lookSets, pickLook, theme } from "../src/renderer/theme";
+import { DEFAULT_LOOK, LOOKS, lookPalette, lookSets, pickLook, theme } from "@utopia/theme/theme";
 
 // ADR 0061: what the Look picker shows is drawn from the look's own tokens, and a saved value is taken only when it names a look.
 describe("looks", () => {

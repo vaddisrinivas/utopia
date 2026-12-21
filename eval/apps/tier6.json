@@ -59,7 +59,7 @@
   {
    "id": "t6-physics",
    "prompt": "An original physics game: catch bouncing berries in a basket I slide with my finger. Three misses and it's over.",
-   "expect": "basket-bounce",
+   "expect": "comet-dash",
    "features": [
     {
      "id": "game",

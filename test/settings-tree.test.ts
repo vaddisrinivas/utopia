@@ -56,7 +56,7 @@ describe("the Look setting", () => {
   });
   it("is saved and synced like the language, reset with Appearance, and tried like the other looks", () => {
     expect(readFileSync("packages/device/device.ts", "utf8")).toMatch(/PREFS = \[[^\]]*"utopia:look"/);
-    expect(readFileSync("src/renderer/trial.ts", "utf8")).toMatch(/appearance: \[[^\]]*LOOK_KEY/);
+    expect(readFileSync("packages/core/trial.ts", "utf8")).toMatch(/appearance: \[[^\]]*LOOK_KEY/);
     expect(readFileSync("src/shell/commands.ts", "utf8")).toMatch(/id: "set_look"/);
   });
 });

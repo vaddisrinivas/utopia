@@ -14,10 +14,10 @@ One tree, feature > subfeature > setting, read from the code (capabilities, comp
 | | |
 | --- | --- |
 | Features | 11 |
-| Subfeatures | 184 |
+| Subfeatures | 183 |
 | Settings | 264 |
-| Rows a showcase app must use | 897 |
-| Used by no showcase app | 767 |
+| Rows a showcase app must use | 891 |
+| Used by no showcase app | 762 |
 
 Showcase apps (found by app id): workspace (6 files), fitness (6 files), food (5 files), party-game (4 files), home-finder (3 files), ar-sports (4 files), media-studio (4 files), automations (4 files), live-hub (4 files), echo-game (1 file).
 
@@ -1470,7 +1470,7 @@ the OS API behind these ops. Used by: workspace, fitness, food, party-game, home
 | `picture` |  |  | N | N | N | W | W | W | **M** | N | **M** | media-studio |
 | `publish` |  |  | N | N | N | W | W | W | · | N | **M** | fitness |
 | `invite` |  |  | N | N | N | W | W | W | · | N | **M** | workspace, fitness, food, party-game, home-finder, ar-sports, media-studio, automations, live-hub |
-| `agent` |  |  | **M** | **M** | **M** | **M** | **M** | **M** | **M** | **M** | **M** |  |
+| `agent` |  |  | N | N | N | W | W | W | **M** | N | **M** |  |
 
 ### device
 
@@ -1535,7 +1535,7 @@ the OS API behind these ops. Used by: workspace, media-studio, live-hub.
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `pickFile` | Storage Access Framework |  | N | N | N | N | W | W | · | · | · | workspace, media-studio, live-hub |
-| `folder` | Storage Access Framework |  | N | N | N | N | W | W | · | · | · | workspace, media-studio |
+| `folder` | Storage Access Framework |  | N | N | N | N | **M** | **M** | · | · | · | workspace, media-studio |
 
 ### haptics
 
@@ -1862,7 +1862,7 @@ AppSearch / ShortcutManager. Used by: none.
 
 | Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| os-search | N | **M** | N | N | · | · | · | · | · |
+| os-search | **M** | **M** | **M** | N | · | · | · | · | · |
 
 ## Triggers
 
@@ -2774,19 +2774,6 @@ Used by: none.
 | `utopia.keys` | an app binds keys to its own actions; ? lists them (src/renderer/appKeys.tsx) |  | · | · | · | W | W | N | · | · | · | automations, live-hub |
 
 ## Voice commands
-
-### Ask verbs
-
-
-
-| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `open` | packages/device/voice.ts: Siri, Shortcuts and Gemini ask the shell by this verb |  | N | N | N | · | · | · | F | · | N |  |
-| `run` | packages/device/voice.ts: Siri, Shortcuts and Gemini ask the shell by this verb |  | N | N | N | · | · | · | F | · | N | workspace, fitness, food, party-game, home-finder, ar-sports, media-studio, automations, live-hub, echo-game |
-| `add` | packages/device/voice.ts: Siri, Shortcuts and Gemini ask the shell by this verb |  | N | N | N | · | · | · | F | · | N |  |
-| `ask` | packages/device/voice.ts: Siri, Shortcuts and Gemini ask the shell by this verb |  | N | N | N | · | · | · | F | · | N |  |
-| `check` | packages/device/voice.ts: Siri, Shortcuts and Gemini ask the shell by this verb |  | N | N | N | · | · | · | F | · | N |  |
-| `say` | packages/device/voice.ts: Siri, Shortcuts and Gemini ask the shell by this verb |  | N | N | N | · | · | · | F | · | N |  |
 
 ### Car words
 

@@ -2,7 +2,7 @@
 //   npx tsx scripts/demo-tracks.mts [--check]   writes the missing tracks; --check fails when one is missing or out of date (CI)
 // Each track is autoTrack(app) (open every screen, add a sample row, press the main buttons) with the app's own words around it and a closing caption: the player then asks keep or start fresh.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { autoTrack } from "../packages/runtime/demoData";
+import { autoTrack } from "@utopia/runtime/demoData";
 import { catalogApps } from "./lib/catalog";
 import { variantFiles, type Variant } from "./lib/familygen.mts";
 

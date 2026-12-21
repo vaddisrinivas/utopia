@@ -1,26 +1,27 @@
 import { router } from "expo-router";
-import { publishOSIndex } from "../../../packages/native/osSearch";
-import { catalog } from "../../../packages/device/bundled";
-import { hiddenRoute } from "../../../packages/device/bundle";
-import { library } from "../../../packages/device/device";
-import { find as findData, installed, lists } from "../../../packages/device/home";
-import { ShardedSearch } from "../../../packages/search";
-import { shownApps } from "../../../packages/device/modes";
-import { boxHits, type DataHit, type Hit } from "../../../packages/runtime/onebox";
-import type { UtopiaPackage } from "../../../packages/runtime/package";
-import { buildIndex, osItems } from "../../../packages/runtime/search";
+import { publishOSIndex } from "@utopia/sync/osSearch";
+import { catalog } from "@utopia/runtime/bundled";
+import { hiddenRoute } from "@utopia/device/bundle";
+import { library } from "@utopia/device/device";
+import { find as findData, installed, lists } from "@utopia/device/home";
+import { ShardedSearch } from "@utopia/search";
+import { shownApps } from "@utopia/device/modes";
+import { boxHits, type DataHit, type Hit } from "@utopia/runtime/onebox";
+import type { UtopiaPackage } from "@utopia/runtime/package";
+import { buildIndex, osItems } from "@utopia/runtime/search";
 import { ops, provide, system } from "../capabilities";
 import { howToFix } from "../failure";
 import { openCode } from "../incoming";
 import { t as tr } from "../strings";
 import { localize, w } from "../strings/localize";
 import { tile, lazyApp } from "./kit";
+import { settingsHits } from "./sections";
 const app = lazyApp("find");
 
 let q = "", store: UtopiaPackage[] = [], failed = ""; // what is typed, the apps to get, and why the last tap failed
 const SUGGEST = [["auto-awesome", "launch.askAI", "/chat"], ["add", "nav.create", "/create"], ["apps", "launch.discover", "/discover"], ["qr-code-scanner", "launch.scan", "/scan"]] as const;
 const CODE: Record<string, [string, string, string]> = {
-  share: ["group-add", "Join this shared app", "You start as a viewer until the owner adds you."], sync: ["sync", "Pair this device for sync", "Your apps and data will sync with that device."],
+  share: ["group-add", "Join this shared app", "You start as a viewer until the owner adds you."], code: ["group-add", "Join with this share code", "What it carries opens here; you start as a viewer until the owner adds you."], sync: ["sync", "Pair this device for sync", "Your apps and data will sync with that device."],
   live: ["sports-esports", "Join this live game", "This device becomes a controller once the host lets you in."], app: ["download", "Open this app", "You see what it is before anything is installed."],
 };
 // ADR 0066: the sharded on-device index finds what a plain scan can't (misspellings, near meanings); built from the apps' lists once per visit, asked as you type.
@@ -43,10 +44,10 @@ const go = (id: string) => router.push({ pathname: "/app/[id]", params: { id } }
 const dedupe = (h: DataHit[]) => h.filter((x, i) => h.findIndex((y) => y.app === x.app && y.key === x.key && y.id === x.id) === i);
 const hits = (): Hit[] => {
   const mine = shownApps(installed()).map((a) => localize(a)), line = q.trim(), use = library.usage();
-  if (line) return boxHits(line, { apps: mine, store: store.filter((p) => !library.get(p.utopia.id)), data: dedupe([...findData(line, mine).hits, ...extra]), ask: !hiddenRoute("/chat"), create: !hiddenRoute("/create") });
+  if (line) return boxHits(line, { apps: mine, store: store.filter((p) => !library.get(p.utopia.id)), data: dedupe([...findData(line, mine).hits, ...extra]), go: settingsHits(line), ask: !hiddenRoute("/chat"), create: !hiddenRoute("/create") });
   return [...mine.filter((a) => use[a.utopia.id]).sort((a, b) => use[b.utopia.id].at - use[a.utopia.id].at).slice(0, 5).map((app) => ({ kind: "app", app }) as Hit), ...SUGGEST.filter(([, , to]) => !hiddenRoute(to)).map(([icon, key, to]) => ({ kind: "go", to, icon, label: tr(key) }) as Hit)];
 };
-const group = (h: Hit) => (h.kind === "app" ? (q.trim() ? tr("launch.apps") : tr("launch.recent")) : h.kind === "get" ? tr("launch.getGroup") : h.kind === "data" ? tr("launch.inApps") : h.kind === "go" ? tr("launch.suggest") : "");
+const group = (h: Hit) => (h.kind === "app" ? (q.trim() ? tr("launch.apps") : tr("launch.recent")) : h.kind === "get" ? tr("launch.getGroup") : h.kind === "data" ? tr("launch.inApps") : h.kind === "go" ? (q.trim() ? tr("settings.title") : tr("launch.suggest")) : "");
 const row = (h: Hit): Record<string, unknown> => {
   if (h.kind === "app" || h.kind === "get") return { ...tile(h.app), title: h.app.name, sub: h.app.description, label: tr(h.kind === "get" ? "launch.get" : "launch.open") };
   if (h.kind === "data") return { ...tile(h.hit.app), title: h.hit.text, sub: h.hit.app.name, label: "" };

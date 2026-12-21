@@ -1,4 +1,2 @@
 // Built-in connectors: none. Your own MCP servers (Settings → Connections) and an app's own connectors are the connectors now.
-import type { Connector } from "../runtime/connector";
-
-export const CONNECTORS: Record<string, Connector> = {};
+export { BUILT_INS as CONNECTORS } from "@utopia/runtime/builtins";

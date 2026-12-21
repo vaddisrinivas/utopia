@@ -1,8 +1,8 @@
 // Secrets (AI key, sync code, WebDAV login): the Keychain / Keystore on phones, moved out of localStorage once; never in a snapshot or the sync folder.
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Store } from "../packages/sync/folder";
-import { parsePackage } from "../packages/runtime/package";
+import type { Store } from "@utopia/sync/folder";
+import { parsePackage } from "@utopia/runtime/package";
 
 const kc = vi.hoisted(() => ({ m: new Map<string, string>(), broken: false, drops: false, locked: false, opts: [] as unknown[] }));
 vi.mock("expo-secure-store", () => {
@@ -31,9 +31,9 @@ Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
 
 const OLD = { "utopia:key": "sk-old-key-123", "utopia:sync": JSON.stringify({ relay: "http://relay.test", code: "old-sync-code" }), "utopia:dav": JSON.stringify({ url: "https://dav.test/Utopia/", user: "me", pass: "old-dav-pass" }) };
 const KC = { "utopia.key": OLD["utopia:key"], "utopia.sync": OLD["utopia:sync"], "utopia.dav": OLD["utopia:dav"] };
-const native = "../packages/native/secrets.ts"; // vitest prefers secrets.web.ts, so name the phone file outright
+const native = "../packages/net/secrets.ts"; // vitest prefers secrets.web.ts, so name the phone file outright
 /** A new start of the app: fresh module state. */
-const launch = async () => (vi.resetModules(), (await import(native)) as typeof import("../packages/native/secrets"));
+const launch = async () => (vi.resetModules(), (await import(native)) as typeof import("@utopia/net/secrets"));
 const old = () => Object.entries(OLD).forEach(([k, v]) => local.set(k, v));
 
 beforeEach(() => {
@@ -103,7 +103,7 @@ describe("phones: the Keychain / Keystore", () => {
   });
 
   it("a failed save reaches the banner; a locked phone reads a blank and tries again later", async () => {
-    const s = await launch(), { onSaveFailed } = await import("../packages/sync/storage"), seen: unknown[] = [];
+    const s = await launch(), { onSaveFailed } = await import("@utopia/sync/storage"), seen: unknown[] = [];
     onSaveFailed((e) => seen.push(e));
     kc.broken = true;
     s.setSecret("key", "sk-new");
@@ -132,7 +132,7 @@ describe("phones: the Keychain / Keystore", () => {
 
 describe("the web without sealed storage: old plain copies are read, nothing new is written", () => {
   it("reads utopia:key, utopia:sync and utopia:dav, and keeps a new value in memory only", async () => {
-    const s = await import("../packages/native/secrets.web");
+    const s = await import("@utopia/net/secrets.web");
     old();
     expect(s.secret("key")).toBe("sk-old-key-123");
     expect(s.secret("dav")).toBe(OLD["utopia:dav"]);
@@ -156,11 +156,11 @@ describe("never in a snapshot or the sync folder", () => {
 
   it.each(["phone", "web"])("%s", async (where) => {
     vi.resetModules();
-    if (where === "phone") vi.doMock("../packages/native/secrets", () => vi.importActual(native)); // device.ts would get secrets.web.ts here
-    else vi.doUnmock("../packages/native/secrets");
+    if (where === "phone") vi.doMock("@utopia/net/secrets", () => vi.importActual(native)); // device.ts would get secrets.web.ts here
+    else vi.doUnmock("@utopia/net/secrets");
     old();
     local.set("utopia:data:notes", JSON.stringify({ pages: [{ id: "1", title: "Hi" }] }));
-    const { library } = await import("../packages/device/device"), { syncFolder } = await import("./folderRound"), { secret } = await import("../packages/native/secrets");
+    const { library } = await import("@utopia/device/device"), { syncFolder } = await import("./folderRound"), { secret } = await import("@utopia/net/secrets");
     library.install(notes);
     expect(library.key()).toBe("sk-old-key-123");
     expect(library.syncConfig()).toEqual({ relay: "http://relay.test", code: "old-sync-code" });

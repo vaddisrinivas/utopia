@@ -3,10 +3,10 @@
 import { compile } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "fs";
-import { AppRuntime } from "../packages/runtime/runtime";
-import { initialData, lint, type UtopiaPackage } from "../packages/runtime/package";
+import { AppRuntime } from "@utopia/runtime/runtime";
+import { initialData, lint, type UtopiaPackage } from "@utopia/runtime/package";
 import { parseV1 as parsePackage } from "./support/v1";
-import { mergeData, planMerge } from "../packages/ai/consolidate";
+import { mergeData, planMerge } from "@utopia/ai/consolidate";
 
 type Row = Record<string, unknown>;
 const load = (id: string) => compile(JSON.parse(readFileSync(existsSync(`apps/${id}.utopia.json`) ? `apps/${id}.utopia.json` : `apps/retired/${id}.utopia.json`, "utf8")));

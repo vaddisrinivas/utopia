@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import * as crdt from "../packages/sync/crdt";
-import { seal, space, syncCrdt, type Io } from "../packages/sync/sync";
+import * as crdt from "@utopia/runtime/session/crdt";
+import { seal, space, syncCrdt, type Io } from "@utopia/runtime/session/sync";
 
 type S = Record<string, any>;
 // every round is its own moment: devices that sync in turn are never in the same millisecond
@@ -38,7 +38,7 @@ const lib = (items: S[], extra: S = {}) => ({ order: ["n"], apps: { n: { name: "
 
 describe("crdt flatten", () => {
   it("round-trips a snapshot, lists in order, sealed and apps whole", () => {
-    const v = { order: ["a", "b"], apps: { a: { x: 1, list: [1, 2] } }, data: { a: { items: [{ id: 2, t: "x", sub: [{ id: "q", n: 1 }] }, { id: 1, t: "y" }], k: { deep: { z: null } }, e: {}, arr: [1, 2] }, b: { $sealed: "abc", n: "1" } }, folders: [], vault: { "s:key": { at: 5, blob: "ff" } } };
+    const v = { order: ["a", "b"], apps: { a: { x: 1, list: [1, 2] } }, data: { a: { items: [{ id: 2, t: "x", sub: [{ id: "q", n: 1 }] }, { id: 1, t: "y" }], k: { deep: { z: null } }, e: {}, arr: [1, 2] }, b: { $sealed: "abc", n: "1" } }, folders: [] };
     expect(crdt.unflatten(Object.fromEntries(crdt.flatten(v)))).toEqual(v);
   });
 });
@@ -83,14 +83,16 @@ describe("two devices that edit offline", () => {
     expect(n).toEqual(b.lib.data.n);
     expect(["A:a", "B:b"]).toContain(`${n.$sealed}:${n.iv}`);
   });
-  it("vault: an older entry (re-sealed under a new code, at 0) doesn't replace a newer one", async () => {
-    const box = mailbox(), a = device(lib([], { vault: { "s:key": { at: 10, blob: "new" } } })), b = device(lib([]));
+  it("a vault from an older device is ignored: it never enters the merge and is never sent on (ADR 0097)", async () => {
+    const box = mailbox(), a = device(lib([], { vault: { "s:key": { at: 10, blob: "old-device-ciphertext" } } })), b = device(lib([]));
     await a.sync(box.io);
-    b.lib = lib([], { vault: { "s:key": { at: 0, blob: "old" } } });
     await b.sync(box.io);
-    expect(b.lib.vault["s:key"]).toEqual({ at: 10, blob: "new" });
-    await a.sync(box.io);
-    expect(a.lib.vault["s:key"]).toEqual({ at: 10, blob: "new" });
+    expect(JSON.stringify(b.lib)).not.toContain("old-device-ciphertext");
+    expect("vault" in (a.lib as object)).toBe(false);
+    expect(JSON.stringify(crdt.wire(crdt.seed({ vault: { "s:key": { at: 1, blob: "x-sentinel" } }, order: [] })))).not.toContain("x-sentinel");
+    const dirty = crdt.load(); dirty.setCell("j", '["vault"]', "s:key", JSON.stringify({ at: 1, blob: "y-sentinel" }));
+    const clean = crdt.load(); crdt.take(clean, crdt.wire(dirty));
+    expect(JSON.stringify(crdt.wire(clean))).not.toContain("y-sentinel");
   });
   it("an unchanged library isn't pushed again", async () => {
     const box = mailbox(), a = device(lib([{ id: 1, t: "x" }]));
@@ -151,7 +153,7 @@ describe("migration from the old snapshot model", () => {
     const a = device(lib([{ id: 1, t: "newer here" }, { id: 3, t: "mine" }]), lib([{ id: 1, t: "kept" }, { id: 3, t: "mine" }]));
     await a.sync(box.io);
     expect(notes(a.lib as S)).toEqual(["1:newer here", "2:also", "3:mine"]); // the old side's 2 is added, mine wins on 1
-    const { open } = await import("../packages/sync/sync");
+    const { open } = await import("@utopia/runtime/session/sync");
     expect(open(s.key, box.blob!, s.id, box.rev)).toHaveProperty("crdt");
   });
   it("old data left in place: a device whose sync fails keeps the library it had", async () => {

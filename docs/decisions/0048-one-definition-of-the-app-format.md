@@ -1,11 +1,11 @@
 # ADR 0048: One definition of the app format, one published address
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
 
 ## Context
 
-The app format is described in several hand-kept places: `packages/spec/v2/*.schema.json`, `utopia-v1.schema.json`, `language.yaml` (ops and components), `check()` in `packages/runtime/package.ts`, the AI's spec prompt in `packages/forge/forge.ts`, and the contract copy in `docs/contracts/app.file/`. Part schemas also named themselves `https://utopia.dev/spec/...`, a second domain nobody serves, and `scripts/spec-urls.mjs` published a third copy at `/spec/v2.json`.
+The app format is described in several hand-kept places: `packages/spec/v2/*.schema.json`, `utopia-v1.schema.json`, `language.yaml` (ops and components), `check()` in `packages/runtime/package.ts`, the AI's spec prompt in `packages/ai/forge.ts`, and the contract copy in `docs/contracts/app.file/`. Part schemas also named themselves `https://utopia.dev/spec/...`, a second domain nobody serves, and `scripts/spec-urls.mjs` published a third copy at `/spec/v2.json`.
 
 ## Decision
 

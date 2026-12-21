@@ -1,6 +1,6 @@
 // Each diagnostic fires on a spec that has the gap and stays quiet on one that fixes it; hints read only the app itself.
 import { describe, expect, it } from "vitest";
-import { diagnose } from "../packages/ai/diagnose";
+import { diagnose } from "@utopia/ai/diagnose";
 
 type A = Record<string, any>;
 const screen = (id: string, n = 3): A => ({ version: "1.0", createSurface: { surfaceId: id, catalogId: "https://utopia.dev/catalog/v1", dataModel: {}, components: Array.from({ length: n }, (_, i) => ({ id: i ? `c${i}` : "root", component: i ? "Text" : "Column", ...(i ? { text: "x" } : { children: ["c1"] }) })) } });

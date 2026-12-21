@@ -2,8 +2,8 @@
 // Picks apps whose look+usability+usefulness ≤ maxTotalScore (worst first), asks the model to fix what the reviewer
 // said, and overwrites apps/<id>.utopia.json only if the result passes check(). Re-run review.mts on them afterwards.
 import { appendFileSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { client, generate } from "../packages/ai/ai";
-import { v1to2, v2to1 } from "../packages/spec/src/v1to2";
+import { client, generate } from "@utopia/ai/ai";
+import { v1to2, v2to1 } from "@utopia/spec/src/v1to2";
 
 const [dir = "review", max = "18", limit = "500"] = process.argv.slice(2);
 const ai = client(process.env.OPENAI_API_KEY)!;

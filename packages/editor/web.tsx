@@ -7,13 +7,13 @@ import { SuggestionMenuController, createReactBlockSpec, createReactInlineConten
 import "@blocknote/mantine/style.css"; // bundled by scripts/build-editor.mts
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import type { Block } from "../blocks/notion";
-import { parseSketch, sketchText, strokePath, SKETCH_H, SKETCH_W } from "../blocks/richtext";
-import { newId } from "../runtime/id";
+import type { Block } from "@utopia/blocks/notion";
+import { parseSketch, sketchText, strokePath, SKETCH_H, SKETCH_W } from "@utopia/blocks/richtext";
+import { newId } from "@utopia/util/id";
 import { fromBN, toBN, type BN, type Origin } from "./notionBlocks";
 import { V, type AppToEditor, type EditorToApp, type PageRef } from "./protocol";
 
-/** The WebView (native, or the iframe shim on web: src/renderer/webview.web.tsx) puts `ReactNativeWebView` on the page when it loads. */
+/** The WebView (native, or the iframe shim on web: packages/core/webview.web.tsx) puts `ReactNativeWebView` on the page when it loads. */
 const send = (m: { t: EditorToApp["t"]; [k: string]: unknown }) => (window as unknown as { ReactNativeWebView?: { postMessage(s: string): void } }).ReactNativeWebView?.postMessage(JSON.stringify({ ...m, v: V }));
 const rt = (s: string) => ({ type: "text", text: { content: s, link: null }, plain_text: s, annotations: { bold: false, italic: false, strikethrough: false, underline: false, code: false, color: "default" }, href: null });
 const fresh = (type: string, payload: object): Block => ({ object: "block", id: newId(), type, [type]: payload, has_children: false, archived: false }) as unknown as Block;
@@ -27,6 +27,20 @@ const Mention = createReactInlineContentSpec({ type: "mention", propSchema: { id
 /** An inline Notion rich_text item the editor does not edit (equation, user/date mention): its JSON, shown as its text. */
 const Rt = createReactInlineContentSpec({ type: "rt", propSchema: { item: { default: "{}" } }, content: "none" } as const, { render: ({ inlineContent: c }) => <span className="rt">{String(JSON.parse(c.props.item).plain_text ?? "")}</span> });
 /** A sketch is a canvas, a database or page a card, an equation its source; the rest says what it is. Drawing writes the strokes back into the block. */
+/** A link as a titled card (host + readable path, Open). YouTube and Vimeo load their player only after a tap, so nothing third-party loads on its own. */
+const player = (u: URL): string | null => {
+  const h = u.hostname.replace(/^www\./, ""), id = h === "youtu.be" ? u.pathname.slice(1) : /(^|\.)youtube\.com$/.test(h) ? (u.searchParams.get("v") ?? u.pathname.split("/").pop() ?? "") : "";
+  if (/^[\w-]{6,20}$/.test(id)) return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`;
+  const m = /(^|\.)vimeo\.com$/.test(h) ? u.pathname.match(/(\d+)\s*$/) : null; return m ? `https://player.vimeo.com/video/${m[1]}?autoplay=1` : null;
+};
+const LinkCard = ({ url, title }: { url: string; title: string }) => {
+  const [on, setOn] = useState(false); let u: URL; try { u = new URL(url); } catch { return <div className="opaque" contentEditable={false}><span className="card">{url}</span></div>; }
+  const src = player(u), host = u.hostname.replace(/^www\./, ""), path = decodeURIComponent(u.pathname + u.search).replace(/[/?&=_-]+/g, " ").trim();
+  return <div className="opaque linkcard" data-opaque="link" contentEditable={false}>
+    {on && src ? <iframe src={src} title={title || host} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" style={{ width: "100%", aspectRatio: "16/9", border: 0, borderRadius: 6 }} /> : null}
+    <div className="lc"><span className="card"><b>{title || host}</b> {title ? host : path.slice(0, 80)}</span>
+      {src && !on ? <button type="button" onClick={() => setOn(true)}>Load video</button> : null}<a href={url} target="_blank" rel="noopener noreferrer">Open</a></div></div>;
+};
 const Opaque = createReactBlockSpec({ type: "opaque", propSchema: { block: { default: "{}" } }, content: "none" } as const, {
   render: ({ block, editor }) => {
     const b = JSON.parse(block.props.block) as { type: string; [k: string]: any }, p = b[b.type] ?? {}, words = (r: any[] = []) => r.map((x) => x.plain_text ?? "").join("");
@@ -42,10 +56,14 @@ const Opaque = createReactBlockSpec({ type: "opaque", propSchema: { block: { def
           onPointerUp={() => { if (live) { write([...strokes, live]); setLive(null); } }}>{all.map((s, i) => <path key={i} d={strokePath(s)} className="stroke" />)}</svg>
         <button type="button" aria-label="Clear the drawing" onClick={() => write([])}>Clear</button></div>;
     }
+    const href = String(p.url ?? p.external?.url ?? p.file?.url ?? "");
+    if (/^https?:\/\//i.test(href) && ["bookmark", "embed", "video", "link_preview", "file", "pdf", "audio"].includes(b.type)) return <LinkCard url={href} title={words(p.caption)} />;
     return <div className="opaque" data-opaque={b.type} contentEditable={false}>{b.type === "equation" ? <code>{p.expression ?? ""}</code> : <span className="card">{`${p.title ?? b.type.replace(/_/g, " ")} (${b.type.replace(/_/g, " ")})`}</span>}</div>;
   },
 });
-const schema = BlockNoteSchema.create({ blockSpecs: { ...defaultBlockSpecs, callout: Callout(), opaque: Opaque() }, inlineContentSpecs: { ...defaultInlineContentSpecs, mention: Mention, rt: Rt } });
+/** BlockNote's file/video/audio blocks would show a pasted URL as a bare file row and have no Notion shape here: a URL is a link card instead. */
+const omitFiles = (s: typeof defaultBlockSpecs) => { const { file: _f, video: _v, audio: _a, ...rest } = s; return rest; };
+const schema = BlockNoteSchema.create({ blockSpecs: { ...omitFiles(defaultBlockSpecs), callout: Callout(), opaque: Opaque() }, inlineContentSpecs: { ...defaultInlineContentSpecs, mention: Mention, rt: Rt } });
 type Ed = typeof schema.BlockNoteEditor;
 
 /** Messages can arrive before React has mounted the editor (the app answers the page's load at once): they wait here. */
@@ -72,8 +90,13 @@ const App = () => {
   }, [editor]);
   useEffect(() => { // the page may be split in chunks: each tells the app how tall its text is
     const el = root.current!; let last = 0;
-    const ro = new ResizeObserver(() => { const px = Math.ceil(el.getBoundingClientRect().height); if (px !== last) { last = px; send({ t: "height", px }); } });
-    ro.observe(el); return () => ro.disconnect();
+    // An open block/colour menu lives in this frame and is clipped by it: grow the frame to the lowest open menu so it is never cropped (the app shrinks it back when the menu closes).
+    // Growing the frame makes the menu re-place itself (flip top/bottom), which moved the measure back and forth without end and froze the page: while a menu is open the height only grows (capped), and measuring runs at most once per frame.
+    let raf = 0;
+    const measure = () => { raf = 0; const base = Math.ceil(el.getBoundingClientRect().height); let px = base, menus = 0; document.querySelectorAll("[class*=Menu-dropdown]").forEach((m) => { const r = m.getBoundingClientRect(); if (!r.height) return; menus++; px = Math.max(px, Math.ceil(r.bottom + window.scrollY) + 8); }); px = Math.min(px, base + 700); if (menus) px = Math.max(px, last); if (px !== last) { last = px; send({ t: "height", px }); } };
+    const tell = () => { if (!raf) raf = requestAnimationFrame(measure); };
+    const ro = new ResizeObserver(tell), mo = new MutationObserver(tell);
+    ro.observe(el); mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] }); return () => { ro.disconnect(); mo.disconnect(); cancelAnimationFrame(raf); };
   }, []);
   /** The caret at the document's start or end hands focus to the neighbouring chunk of the page (the app decides whether there is one). */
   const keys = (e: React.KeyboardEvent) => {

@@ -1,7 +1,7 @@
 // Home's page (ADR 0060): stored as a user document (this device, `utopia:page`; each replaced copy kept in `utopia:page:history`), the default page made from the
 // installed apps, the templates, and the catalog's widgets (published like apps, checked by the same gate before they are installed).
-import { apply, clean, did, fresh, merge, SIZES, type Block, type Hist, type Page, type Template } from "../blocks/page";
-import { newId } from "../runtime/id";
+import { apply, clean, did, fresh, merge, SIZES, type Block, type Hist, type Page, type Template } from "@utopia/blocks/page";
+import { newId } from "@utopia/util/id";
 import { library } from "./device";
 import { onHome } from "./home";
 import { checkWidget, custom, grants, widgetsOf, type WidgetDef } from "./widgets";

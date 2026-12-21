@@ -1,8 +1,8 @@
 // An app's own options (`utopia.settings`, ADR 0029): read from and written to the app's data at each field's path, so they sync, back up
 // and reach the running app like any other data. The page that draws them is src/shell/appsettings.
-import { getAt, parsePointer, setAt } from "../../src/a2ui";
-import { library } from "../device/device";
-import { HHMM } from "../../packages/spec/src/format";
+import { getAt, parsePointer, setAt } from "@utopia/a2ui";
+import { library } from "@utopia/util/libraryPort";
+import { HHMM } from "@utopia/spec/src/format";
 import { initialData, type SettingField, type UtopiaPackage } from "./package";
 
 const seg = (f: SettingField) => parsePointer(f.path) ?? [];

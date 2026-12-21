@@ -1,10 +1,11 @@
 import { AppState, Platform } from "react-native";
-import { library } from "../device/device";
-import { run as runCap } from "../runtime/capabilities";
+import { library } from "@utopia/util/libraryPort";
+import { actionName } from "@utopia/runtime/ran";
+import { run as runCap } from "@utopia/runtime/capabilities";
 import { allowed } from "./headless";
-import { installed } from "../device/home";
-import { locale, w } from "../runtime/say";
-import { scheduleOf, schedules, type UtopiaPackage } from "../runtime/package";
+import { installed } from "@utopia/device/home";
+import { locale, w } from "@utopia/util/say";
+import { scheduleOf, schedules, type UtopiaPackage } from "@utopia/runtime/package";
 
 /**
  * App schedules (`utopia.schedule`): while Utopia is open, each entry due since it last ran runs once through the headless runner, never a backlog
@@ -97,7 +98,7 @@ export async function runDue(now = Date.now(), rec?: Recorder): Promise<number> 
 /** Starts checking (at once, on each return to the foreground, every minute) schedules and the automatic backup (backups.ts); `rec` lists each run (the workflow run list), `also` checks too (workflows' time rules). Returns what stops it. */
 export function startSchedules(rec: Recorder, also?: () => void) {
   record = rec;
-  const tick = () => (void runDue().catch(() => undefined), also?.(), void import("../sync/backups").then((b) => b.autoBackup()).catch(() => undefined)); // an automatic backup when one is due
+  const tick = () => (void runDue().catch(() => undefined), also?.(), void import("@utopia/device/backups").then((b) => b.autoBackup()).catch(() => undefined)); // an automatic backup when one is due
   tick();
   const every = setInterval(tick, MINUTE), sub = AppState.addEventListener("change", (s) => s === "active" && tick());
   const sw = globalThis.navigator?.serviceWorker, nudge = (e: MessageEvent) => e.data === "utopia-tick" && tick(); // the web app's service worker wakes (Periodic Background Sync)
@@ -105,11 +106,7 @@ export function startSchedules(rec: Recorder, also?: () => void) {
   return () => (clearInterval(every), sub.remove(), sw?.removeEventListener("message", nudge));
 }
 
-/** An action's name in words: "resetDay" and "reset_day" are "Reset day". */
-export const actionName = (run: string) => {
-  const w = run.replace(/([a-z\d])([A-Z])/g, "$1 $2").replace(/[\s_-]+/g, " ").trim().toLowerCase();
-  return w.charAt(0).toUpperCase() + w.slice(1);
-};
+export { actionName };
 const pad = (n: number) => String(n).padStart(2, "0");
 const and = (l: string[]) => (l.length > 1 ? w("{list} and {last}", { list: l.slice(0, -1).join(", "), last: l.at(-1) }) : l[0]);
 /** An entry in words, for install, the app page and Your data: "Runs Reset day every day at 00:00". */

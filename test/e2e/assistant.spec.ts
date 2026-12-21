@@ -2,7 +2,7 @@
 import { mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { describeApp } from "../../packages/forge/describe";
+import { describeApp } from "@utopia/ai/describe";
 import { SAMPLES } from "../fixtures/describe-replies";
 import { check, step, test, url } from "./fixtures";
 

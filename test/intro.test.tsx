@@ -12,7 +12,7 @@ const disk = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k) } });
 const { Intro, introWays, showIntro } = await import("../src/shell/Intro");
 const { SysApp } = await import("../src/shell/sys");
-const { lockTo, lockedApp, showAll } = await import("../packages/device/lock");
+const { lockTo, lockedApp, showAll } = await import("@utopia/device/lock");
 
 /** A launch on a path, once the router is ready. */
 const launch = async (path: string) => { render(<Intro path={path} ready locked={!!lockedApp()} />); await act(() => new Promise((r) => setTimeout(r, 20))); };

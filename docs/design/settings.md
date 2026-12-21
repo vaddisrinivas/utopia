@@ -2,6 +2,8 @@
 
 U3 grouped the sections under search; D5 put the groups first and the sections one level down (below).
 
+The current map (nine groups, scopes, Add actions, one-box search) is in [docs/contributor/settings.md](../contributor/settings.md); the group list below is the D5 history.
+
 ## Shape
 
 - Each section is still one file in `src/shell/settings/` exporting one component. Bodies were not rewritten.

@@ -1,13 +1,13 @@
 // Workflow triggers (`when`: added, changed, removed, time, battery, network, and kinds added with addWhen) and steps (`then`, `set`, `run`).
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
-import { parsePackage, type UtopiaPackage } from "../packages/runtime/package";
+import { parsePackage, type UtopiaPackage } from "@utopia/runtime/package";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, AppState: { addEventListener: () => ({ remove() {} }) } }));
 const mem = vi.hoisted(() => ({ apps: new Map<string, unknown>(), data: new Map<string, unknown>(), notes: [] as { title: string; body: string }[], runs: [] as unknown[][], told: [] as string[], flows: new Set<string>(),
   gate: null as null | Promise<void>, power: null as null | { level: number; charging: boolean }, net: { online: true, wifi: true }, heard: [] as (() => void)[], hooks: [] as unknown[] }));
-vi.mock("../packages/runner/webhooks", async (orig) => ({ ...(await orig<object>()), drainHooks: async () => mem.hooks.splice(0) }));
-vi.mock("../packages/device/device", () => ({
+vi.mock("@utopia/runner/webhooks", async (orig) => ({ ...(await orig<object>()), drainHooks: async () => mem.hooks.splice(0) }));
+vi.mock("@utopia/device/device", () => ({
   library: {
     get: (id: string) => mem.apps.get(id) ?? null, all: () => [...mem.apps.values()], ids: () => [...mem.apps.keys()], data: (id: string) => mem.data.get(id), flows: (id: string) => mem.flows.has(id),
     note: (n: { title: string; body: string }) => void mem.notes.push(n), inbox: () => [], onSave: () => () => undefined, onSynced: () => () => undefined,
@@ -15,24 +15,24 @@ vi.mock("../packages/device/device", () => ({
       const before = mem.data.get(id) as Record<string, unknown> | undefined;
       if (JSON.stringify(before) === JSON.stringify(d)) return; // as library.save: nothing changed, nothing fires
       mem.data.set(id, d);
-      void import("../packages/runner/flows").then(({ runFlows }) => runFlows(id, before as never, d as never)); // as library.save: the rules see it
+      void import("@utopia/runner/flows").then(({ runFlows }) => runFlows(id, before as never, d as never)); // as library.save: the rules see it
     },
   },
   native: async () => undefined,
   power: async () => mem.power, net: async () => mem.net,
   onPower: (f: () => void) => (mem.heard.push(f), () => undefined), onNet: (f: () => void) => (mem.heard.push(f), () => undefined),
 }));
-vi.mock("../packages/runner/headless", () => ({
+vi.mock("@utopia/runner/headless", () => ({
   allowed: () => true, onRan: () => () => undefined, told: (id: string) => void mem.told.push(id),
   runHeadless: async (...a: unknown[]) => (mem.runs.push(a.slice(0, 3).filter((x) => x !== undefined)), a[1] === "slow" && await mem.gate, a[1] === "broken" ? { ok: false, text: "Tasks has no list" } : { ok: true, text: "Done" }),
 }));
-const { AppRuntime } = await import("../packages/runtime/runtime");
-const { resetBudgets } = await import("../packages/runner/guard");
-const { consent } = await import("../packages/runtime/capabilities");
+const { AppRuntime } = await import("@utopia/runtime/runtime");
+const { resetBudgets } = await import("@utopia/net/guard");
+const { consent } = await import("@utopia/runtime/capabilities");
 const by = (kind: "app" | "flow" | "ai" | "link") => ({ kind, id: "x" });
-const { addWhen, checkWhens, flowRuns, runFlows, startFlows, testFlow } = await import("../packages/runner/flows");
-const { backgroundRun } = await import("../packages/runner/background");
-const { library } = await import("../packages/device/device");
+const { addWhen, checkWhens, flowRuns, runFlows, startFlows, testFlow } = await import("@utopia/runner/flows");
+const { backgroundRun } = await import("@utopia/runner/background");
+const { library } = await import("@utopia/device/device");
 
 type Row = Record<string, unknown>;
 const app = (id: string, data: Row, actions: Row = {}) => ({ name: id[0].toUpperCase() + id.slice(1), description: "", utopia: { v: 1, id, actions }, messages: [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: "x", dataModel: data, components: [] } }] }) as unknown as UtopiaPackage;
@@ -221,9 +221,9 @@ describe("place triggers (geofencing)", () => {
 
 describe("durable jobs on the device (ADR 0065)", () => {
   it("a geofence crossing and a drained hook are offered to the listed jobs, once each", async () => {
-    const { offer } = await import("../packages/runtime/capabilities"), { z } = await import("zod"), { setDeviceJobs } = await import("../packages/runtime/jobs/device");
+    const { offer } = await import("@utopia/runtime/capabilities"), { z } = await import("zod"), { setDeviceJobs } = await import("@utopia/runtime/jobs/device");
     const hits: unknown[] = [];
-    (await import("../packages/runtime/appsettingsConfig")).writeConfig("agent", { unattended: ["w1.*"] });
+    (await import("@utopia/runtime/appsettingsConfig")).writeConfig("agent", { unattended: ["w1.*"] });
     offer({ id: "w1.ping", perm: null, args: z.object({ n: z.number() }), run: (a) => void hits.push(a.n) });
     setDeviceJobs([{ id: "home", app: "tasks", trigger: { kind: "location", place: "r0", on: "arrive" }, steps: [{ capability: "w1.ping", args: { n: 1 } }] }]);
     rules({ when: "place", on: "arrive", lat: 40, lng: -74, radius: 200, then: "log/lines", item: { text: "Arrived" } });
@@ -340,7 +340,7 @@ describe("rules on the data channel", () => {
   });
 
   it("an event topic (a command, an app's publish) fires its rules; a rule for another device never fires here", async () => {
-    const { onTopic, deviceId } = await import("../packages/runner/flows");
+    const { onTopic, deviceId } = await import("@utopia/runner/flows");
     rules({ when: "event", topic: "command.*", steps: [{ then: "log/lines", item: { text: "ran {ok}" } }] }, { topic: "tasks.tasks", device: "elsewhere", then: "log/lines", item: { text: "no" } },
       { topic: "tasks.tasks", device: deviceId(), then: "log/lines", item: { text: "here {title}" } });
     onTopic({ topic: "command.reset_app", from: "shell", data: { ok: true } });
@@ -350,7 +350,7 @@ describe("rules on the data channel", () => {
   });
 
   it("start claims rules with no device for this one, so synced devices never run them twice", async () => {
-    const { deviceId } = await import("../packages/runner/flows");
+    const { deviceId } = await import("@utopia/runner/flows");
     rules({ on: "tasks/tasks", then: "log/lines" });
     const stop = startFlows();
     expect((mem.data.get("workflows") as { flows: Row[] }).flows[0].device).toBe(deviceId());
@@ -358,7 +358,7 @@ describe("rules on the data channel", () => {
   });
 
   it("recipes come from what's installed; Ask AI drafts a rule that is only saved when added", async () => {
-    const { addFlow, draftFlow, recipes } = await import("../packages/runner/flows");
+    const { addFlow, draftFlow, recipes } = await import("@utopia/runner/flows");
     mem.apps.set("tasks", { ...mem.apps.get("tasks")!, utopia: { ...(mem.apps.get("tasks") as UtopiaPackage).utopia, accepts: { tasks: { text: "title" } } } } as never);
     mem.apps.set("log", { ...mem.apps.get("log")!, utopia: { ...(mem.apps.get("log") as UtopiaPackage).utopia, accepts: { lines: { text: "text" } } } } as never);
     expect(recipes().map((r) => [(r.triggers as Row[])[0].entity_id, (r.actions as Row[])[0].target])).toEqual([["tasks/tasks", "log/lines"], ["log/lines", "tasks/tasks"]]);
@@ -376,7 +376,7 @@ describe("rules on the data channel", () => {
 describe("automations (Home Assistant's format)", () => {
   const a = { id: "a", title: "Call", done: false }, b = { id: "b", title: "Shop", done: false };
   const logs = () => list("log", "lines").slice(1).map((l) => l.text);
-  const go = async (data: Row = {}) => (await import("../packages/runner/flows")).onTopic({ topic: "command.go", from: "shell", data });
+  const go = async (data: Row = {}) => (await import("@utopia/runner/flows")).onTopic({ topic: "command.go", from: "shell", data });
   it("one rule per trigger, conditions all must hold, actions in order with {fields} and {steps.N}", async () => {
     rules({
       alias: "Tasks to log", id: "t2l",
@@ -453,7 +453,7 @@ describe("automations (Home Assistant's format)", () => {
   });
 
   it("old rules show as automations and run the same; YAML is applied through the app's data", async () => {
-    const { toAutomation, applyYaml, flowsYaml } = await import("../packages/runner/automation");
+    const { toAutomation, applyYaml, flowsYaml } = await import("@utopia/runner/automation");
     const old = { id: "o", name: "Old", when: "changed", on: "tasks/tasks", field: "done", is: "true", then: "log/lines", item: { text: "Done {title}" } };
     expect(toAutomation(old)).toMatchObject({ alias: "Old", triggers: [{ trigger: "state", entity_id: "tasks/tasks", event: "changed", attribute: "done", to: "true" }], actions: [{ action: "add_item", target: "log/lines", data: { text: "Done {title}" } }] });
     rules(toAutomation(old) as Row);
@@ -467,7 +467,7 @@ describe("automations (Home Assistant's format)", () => {
     // the app saves the text into its own data: the engine applies it, clears it, and says what's wrong
     mem.apps.set("workflows", app("workflows", { flows: [], yamlIn: "", yamlErr: "" }));
     mem.data.set("workflows", { flows: [], yamlIn: "", yamlErr: "" });
-    const { takeYaml } = await import("../packages/runner/flows");
+    const { takeYaml } = await import("@utopia/runner/flows");
     takeYaml("alias: Y\nid: y\ntriggers: [{trigger: time, at: '07:00'}]\nactions: [{action: notify}]");
     expect((mem.data.get("workflows") as { flows: Row[] }).flows.map((f) => f.id)).toEqual(["y"]);
     expect(mem.data.get("workflows")).toMatchObject({ yamlIn: "", yamlErr: "" });
@@ -488,7 +488,7 @@ describe("what a run records (trace.ts): the values behind each branch, each ste
     expect(t.ifs[0]).toMatchObject({ values: { "item.done": true }, held: true, unknown: [] });
     expect(t.ifs[1]).toMatchObject({ values: {}, unknown: ["item.priority"], held: false }); // the field was never there: the run says so
     expect(t.steps.map((s) => s.status)).toEqual(["done", "done"]);
-    const { summary } = await import("../packages/runner/trace");
+    const { summary } = await import("@utopia/runner/trace");
     expect(summary(t)).toContain("item.done = true → yes");
     expect(summary(t)).toContain("unknown: item.priority");
   });
@@ -499,10 +499,10 @@ describe("what a run records (trace.ts): the values behind each branch, each ste
     const r = flowRuns()[0];
     expect(r.ok).toBe(false);
     expect(r.trace!.steps.map((s) => s.status)).toEqual(["done", "failed", "skipped", "skipped"]);
-    expect((await import("../packages/runner/trace")).summary(r.trace)).toMatch(/✓ then log\/lines · ✗ run tasks\/broken: Tasks has no list · 2 not reached/);
+    expect((await import("@utopia/runner/trace")).summary(r.trace)).toMatch(/✓ then log\/lines · ✗ run tasks\/broken: Tasks has no list · 2 not reached/);
   });
   it("a webhook-fired run is listed in the run ledger beside the passes (K15)", async () => {
-    const { makeLedger } = await import("../packages/runner/runs");
+    const { makeLedger } = await import("@utopia/runner/runs");
     rules({ when: "webhook", then: "log/lines", item: { text: "hook {kind}" } });
     mem.hooks.push({ kind: "order" });
     await checkWhens();
@@ -512,11 +512,11 @@ describe("what a run records (trace.ts): the values behind each branch, each ste
     expect(l[0]).toMatchObject({ ok: true, flow: "Rule 0" });
   });
   it("a webhook delivered twice within seconds runs once; two different ones run twice", async () => {
-    const { firstRun } = await import("../packages/runner/trace");
+    const { firstRun } = await import("@utopia/runner/trace");
     expect([firstRun("w", { id: 1 }, undefined, 1000), firstRun("w", { id: 1 }, undefined, 3000), firstRun("w", { id: 2 }, undefined, 3000), firstRun("w", { id: 1 }, undefined, 9000)]).toEqual([true, false, true, true]);
   });
   it("a network that blinks is tried again (bounded); a real failure is not", async () => {
-    const { retry } = await import("../packages/runner/trace");
+    const { retry } = await import("@utopia/runner/trace");
     let n = 0;
     expect(await retry(async () => { if (++n < 3) throw new Error("Network error"); return "ok"; }, [1, 1])).toBe("ok");
     n = 0;
@@ -546,7 +546,7 @@ describe("workflow safety (guard.ts): review, irreversible steps, all-or-nothing
     expect(r.ok).toBe(false);
     expect(r.text).toMatch(/put back \(log\)/);
     expect(lines()).toBe(before);
-    const { flowUndo } = await import("../packages/runner/flows");
+    const { flowUndo } = await import("@utopia/runner/flows");
     expect(flowUndo()[0]).toMatchObject({ app: "log" }); // the half-done state is kept, not lost
   });
   it("the run says what triggered it", async () => {
@@ -556,13 +556,13 @@ describe("workflow safety (guard.ts): review, irreversible steps, all-or-nothing
     expect(flowRuns()[0].by).toBe("changed");
   });
   it("one from outside, or changed since approved, doesn't run until reviewed", async () => {
-    const { approve } = await import("../packages/runner/guard");
+    const { approve } = await import("@utopia/net/guard");
     const flow = { id: "r0", name: "Rule 0", when: "changed", topic: "tasks.tasks", steps: [{ then: "log/lines", item: { text: "x" } }] };
     mem.data.set("workflows", { flows: [{ ...flow, from: "catalog" }] });
     runFlows("tasks", tasks(a), tasks({ ...a, done: true }));
     await tick();
     expect(flowRuns()).toHaveLength(0);
-    const { heldFlows } = await import("../packages/runner/flows");
+    const { heldFlows } = await import("@utopia/runner/flows");
     expect(heldFlows().map((f) => f.id)).toEqual(["r0"]);
     approve({ ...flow, from: "catalog" });
     runFlows("tasks", tasks(a), tasks({ ...a, done: true }));
@@ -570,7 +570,7 @@ describe("workflow safety (guard.ts): review, irreversible steps, all-or-nothing
     expect(flowRuns()).toHaveLength(1);
   });
   it("an irreversible step needs a standing approval", async () => {
-    const { approve } = await import("../packages/runner/guard");
+    const { approve } = await import("@utopia/net/guard");
     const flow = { id: "r0", name: "Rule 0", when: "changed", topic: "tasks.tasks", steps: [{ run: "tasks/send_digest" }] };
     rules(flow);
     runFlows("tasks", tasks(a), tasks({ ...a, done: true }));

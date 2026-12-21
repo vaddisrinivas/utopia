@@ -191,7 +191,6 @@ const pointer = (p: Page, type: string, id: number, x: number, y: number) => p.e
 
 for (const g of games) {
   test(`${g.id} AR`, async () => {
-    test.fixme(true, "hangs on master too: the emulator's room swallows the AR button tap (old tap-check timed out after 169 s)");
     const ctx = await context({ ua: PIXEL_UA, xr: "phone", touch: true }), p = await open(ctx, `game=${g.id}&view=2d&${SEED}`);
     await p.evaluate(() => { const t = (window as unknown as { __tap: { S: unknown } }).__tap; void t; });
     const ar = p.locator("#btn-ar");

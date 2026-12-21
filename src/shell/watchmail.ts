@@ -1,16 +1,16 @@
 // The phone's end of a watch on its own (packages/device/watchmail.ts, ADR 0057): pairs the watch when it asks over the watch link, posts each new glance to the
 // watch's mailbox on the relay, and answers the asks it finds in its own box. Runs while Utopia does; no watch module, no http relay, no pairing: nothing happens.
 import { requireOptionalNativeModule } from "expo";
-import { secret, setSecret } from "../../packages/native/secrets";
-import { defaultRelay } from "../../packages/device/bundle";
-import { library } from "../../packages/device/device";
-import { httpMail } from "../../packages/blocks/live";
-import { watchDone, type WatchAsk } from "../../packages/device/watch";
+import { secret, setSecret } from "@utopia/net/secrets";
+import { defaultRelay } from "@utopia/device/bundle";
+import { library } from "@utopia/device/device";
+import { httpMail } from "@utopia/sync/live";
+import { watchDone, type WatchAsk } from "@utopia/device/watch";
 import { watchGlanceAlso } from "./watch";
-import { code, decodePair, openFromWatch, pair, pairing, toWatch, type Paired } from "../../packages/device/watchmail";
-import { decodeAsk } from "../../packages/device/watch";
-import { fromParts, fromWatch as syncFromWatch, toDeliver, toWatch as syncToWatch, type Io } from "../../packages/device/watchsync";
-import { outbox, readSync, syncStatus } from "../../packages/runtime/watchSync";
+import { code, decodePair, openFromWatch, pair, pairing, toWatch, type Paired } from "@utopia/device/watchmail";
+import { decodeAsk } from "@utopia/device/watch";
+import { fromParts, fromWatch as syncFromWatch, toDeliver, toWatch as syncToWatch, type Io } from "@utopia/device/watchsync";
+import { outbox, readSync, syncStatus } from "@utopia/runtime/watchSync";
 
 type Native = { send(json: string): void; addListener(e: "message", f: (m: { json: string }) => void): { remove(): void } };
 const mod = requireOptionalNativeModule<Native>("UtopiaWatch");

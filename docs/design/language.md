@@ -1,6 +1,6 @@
 # The design language
 
-One look for every app, on every device (ADR 0053). It lives in two places: the tokens file `packages/spec/v2/theme.tokens.json` and the renderer (`src/renderer`). An app file never carries it. `test/design-language.test.ts` fails an app that does.
+One look for every app, on every device (ADR 0053). It lives in two places: the tokens file `packages/spec/v2/theme.tokens.json` and the renderer (`packages/core`). An app file never carries it. `test/design-language.test.ts` fails an app that does.
 
 ## What an app chooses
 
@@ -48,7 +48,7 @@ To add a look, add a set to the tokens file and its name to `LOOKS` in `theme.ts
 
 ## One icon set
 
-Material Design Icons (Pictogrammers, Apache-2.0; about 7,000 icons on one 24-point grid), the font `@expo/vector-icons` ships. One function: `glyph(name, size, color)` (`src/renderer/glyph.tsx`), the `Icon` and `Glyph` components, `IconBtn`, `Btn icon`, `Row icon`, `Menu` item icons: all call it.
+Material Design Icons (Pictogrammers, Apache-2.0; about 7,000 icons on one 24-point grid), the font `@expo/vector-icons` ships. One function: `glyph(name, size, color)` (`packages/core/glyph.tsx`), the `Icon` and `Glyph` components, `IconBtn`, `Btn icon`, `Row icon`, `Menu` item icons: all call it.
 
 - A name is MDI's: `calendar-month-outline`. Browse them at pictogrammers.com/library/mdi. A model writes them the same way.
 - **Outline is the house weight.** Filled (`star`, `heart`, `bell`) only for a selected or on state.
@@ -72,7 +72,7 @@ The renderer and shell read the window (`useWindowClass`) and the platform (`isT
 
 ## Menus
 
-One pattern: `Menu` (`src/renderer/ui.tsx`). A thing with more than one action opens it from a long-press, a right-click, the menu key (Shift+F10) or the overflow button (`dots-horizontal`); a sheet from the bottom on a phone, a popover at the pointer elsewhere. Each item has an icon from the set and a word. Destructive items come last, in the danger tone, and ask first. A `Collection` row's `actions` are the same menu; its `primary` action is the tap or the end button.
+One pattern: `Menu` (`packages/core/ui.tsx`). A thing with more than one action opens it from a long-press, a right-click, the menu key (Shift+F10) or the overflow button (`dots-horizontal`); a sheet from the bottom on a phone, a popover at the pointer elsewhere. Each item has an icon from the set and a word. Destructive items come last, in the danger tone, and ask first. A `Collection` row's `actions` are the same menu; its `primary` action is the tap or the end button.
 
 ## App chrome
 
@@ -80,7 +80,7 @@ Start to end: back (or the sidebar), the app's icon and title, then search if th
 
 ## What the renderer decides (lane D4)
 
-An app draws meaning; the renderer and the app route place it (`src/renderer/chrome.tsx`).
+An app draws meaning; the renderer and the app route place it (`packages/core/chrome.tsx`).
 
 - **One header bar.** An app's top row (its title, a primary button, icon buttons) is lifted into the bar: the primary action beside the ⋯, the other actions in the ⋯ menu. Nothing floats under the bar, and a wide window keeps no empty header space.
 - **Sections.** A row of navigation buttons is a bottom bar on a phone (up to five; more show four and "More"), a segmented strip on a tablet, a column beside the content when expanded. Icons come from the app or, failing that, from the words (`SECTION_ICONS`).

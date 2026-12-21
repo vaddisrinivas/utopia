@@ -1,6 +1,6 @@
-import * as crdt from "../packages/sync/crdt";
-import { space, syncCrdt } from "../packages/sync/sync";
-import { syncFolder as round, type Snapshot, type Store } from "../packages/sync/folder";
+import * as crdt from "@utopia/runtime/session/crdt";
+import { space, syncCrdt } from "@utopia/runtime/session/sync";
+import { syncFolder as round, type Snapshot, type Store } from "@utopia/sync/folder";
 
 /** One folder round as a device with the old base model: its store is seeded from `base`, its edits since go in. Returns the merged snapshot. */
 export async function syncFolder(s: Store, mine: Snapshot, base: unknown): Promise<Snapshot> {

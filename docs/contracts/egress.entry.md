@@ -6,7 +6,7 @@
 | --- | --- |
 | id | `egress.entry` |
 | version | **1.0.0** |
-| owner | `packages/runtime/policy.ts` |
+| owner | `packages/net/egress.ts` |
 | carried by | the local log of every outbound request, written by the one wrapped fetch; Settings › what leaves this device |
 | schema | [1.0.0](egress.entry/1.0.0.schema.json) · [latest](egress.entry/latest.schema.json) · `https://apps.thetechcruise.com/contracts/egress.entry/1.0.0.schema.json` |
 | goldens | `contracts/goldens/egress.entry/` |

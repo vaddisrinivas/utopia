@@ -1,9 +1,9 @@
 // Spec-first: the zod schema is the model's contract; a real family variant, written as a spec, expands through familygen into an app that passes check().
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { check } from "../packages/runtime/package";
+import { check } from "@utopia/runtime/package";
 import { families, pickBest, specFirst, specJsonSchema, toVariant, type Cand, type Spec } from "../eval/specfirst";
-import type { AI } from "../packages/ai/ai";
+import type { AI } from "@utopia/ai/ai";
 
 const real = JSON.parse(readFileSync("catalog/variants/money/allowance-tracker.json", "utf8"));
 const asSpec = (v: typeof real): Spec => ({

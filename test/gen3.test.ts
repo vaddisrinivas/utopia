@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { check } from "../packages/runtime/package";
-import { checkIntent, compileIntent, intentJsonSchema, intentProblems, intentSchema, type Intent } from "../packages/ai/intent";
-import { coverage, generateFromIntent, INTENT_SYSTEM } from "../packages/ai/intentgen";
-import type { AI } from "../packages/ai/ai";
-import examples from "../packages/ai/intent.examples.json";
+import { check } from "@utopia/runtime/package";
+import { checkIntent, compileIntent, intentJsonSchema, intentProblems, intentSchema, type Intent } from "@utopia/ai/intent";
+import { coverage, generateFromIntent, INTENT_SYSTEM } from "@utopia/ai/intentgen";
+import type { AI } from "@utopia/ai/ai";
+import examples from "@utopia/ai/intent.examples.json";
 
 const [relState, schedShare] = examples as Intent[];
 const clone = (i: Intent): Intent => JSON.parse(JSON.stringify(i));
@@ -79,15 +79,18 @@ describe("GEN3: intent -> app", () => {
     expect(JSON.stringify(p)).toContain('"preset":"pairs"');
     g.game = { kind: "echo", symbols: ["A", "B"], cols: 0, rounds: 5 };
     expect(check(compileIntent(g), false, true)).toEqual([]);
+    g.game = { kind: "tap", symbols: ["🐹"], cols: 0, rounds: 5 };
+    expect(check(compileIntent(g), false, true)).toEqual([]);
+    expect(JSON.stringify(compileIntent(g))).toContain('"preset":"tap"');
     g.game.kind = "chess";
     expect(intentProblems(g)[0]).toMatch(/I-game/);
   });
   it("the prompt carries both verified examples", () => { expect(INTENT_SYSTEM).toContain("repair-jobs"); expect(INTENT_SYSTEM).toContain("house-bills"); });
 });
 
-import { appToIntent, nearest } from "../packages/ai/intentbase";
+import { appToIntent, nearest } from "@utopia/ai/intentbase";
 import { readFileSync, readdirSync } from "node:fs";
-import { v2to1 } from "../packages/spec/src/v1to2";
+import { v2to1 } from "@utopia/spec/src/v1to2";
 describe("GEN3 config B: nearest verified app as the starting intent", () => {
   const catalog = ["client-jobs", "household-os", "field-notebook"].map((id) => v2to1(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8"))) as never);
   it("routes by words and the base is a valid intent that compiles", () => {

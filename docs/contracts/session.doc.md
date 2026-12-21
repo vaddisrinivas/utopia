@@ -6,7 +6,7 @@
 | --- | --- |
 | id | `session.doc` |
 | version | **1.0.0** |
-| owner | `packages/sync/session.ts` |
+| owner | `packages/runtime/session/session.ts` |
 | carried by | shared lists, rooms, live play, quests, hand-off and casting: members, state document, event log, transport need |
 | schema | [1.0.0](session.doc/1.0.0.schema.json) · [latest](session.doc/latest.schema.json) · `https://apps.thetechcruise.com/contracts/session.doc/1.0.0.schema.json` |
 | goldens | `contracts/goldens/session.doc/` |

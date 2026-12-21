@@ -1,0 +1,13 @@
+{
+  "name": "@utopia/forge",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "@utopia/runtime": "*",
+    "@utopia/sdk": "*",
+    "@utopia/spec": "*"
+  },
+  "exports": {
+    "./*": "./*"
+  }
+}

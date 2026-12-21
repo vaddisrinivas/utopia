@@ -1,12 +1,16 @@
 // Drime (drime.cloud) as your folder: one folder named Utopia in your personal space, through Drime's documented API
 // (packages/drime/openapi.yaml) with plain fetch. Loaded only once Drime is in use (packages/sync/drime.ts), so it never
 // weighs on start-up. Your own access token, kept by secrets.ts: never in a URL, the log, a snapshot or the folder.
-import type { Store } from "../sync/folder";
 import { drime, DrimeError, type FileEntry } from "./client";
 
 const ME = 0; // the personal workspace
 const PAGE = 500;
 
+/** A folder, wherever it lives: text for the library's JSON, bytes for media files. */
+export type Store = {
+  name: string; list(): Promise<string[]>; read(n: string): Promise<string | null>; write(n: string, t: string): Promise<void>;
+  readBytes(n: string): Promise<Uint8Array | null>; writeBytes(n: string, b: Uint8Array, mime: string): Promise<void>; remove(n: string): Promise<void>; url(n: string): Promise<string>;
+};
 /** The account a token belongs to: Settings checks a pasted token with it before keeping it. */
 export const drimeUser = async (token: string, f?: typeof fetch) => (await drime(token, { fetch: f })<{ user: { id: number; email?: string } }>("GET", "/users/me")).user;
 

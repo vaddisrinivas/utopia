@@ -1,6 +1,6 @@
 // A building block as one folder: packages/capabilities/<name>/manifest.ts says what it adds, and `npx tsx scripts/language.mts` writes every list that used to be edited by hand
 // (docs/decisions/0025-capability-manifests.md). Pure data and checks: no React, so scripts, the build profile and the shell all read it.
-import type { Targets } from "../../packages/spec/src/format";
+import type { Targets } from "@utopia/spec/src/format";
 
 type Obj = Record<string, unknown>;
 export type Meta = { permissions?: string[]; hosts?: string[] };

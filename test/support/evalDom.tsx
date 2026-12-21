@@ -1,8 +1,8 @@
 import { act, cleanup, render } from "@testing-library/react";
-import { AppView } from "../../src/renderer/AppView";
-import { surfaces, type UtopiaPackage } from "../../packages/runtime/package";
+import { AppView } from "@utopia/core/AppView";
+import { surfaces, type UtopiaPackage } from "@utopia/runtime/package";
 import { parseV1 as parsePackage } from "./v1";
-import { AppRuntime } from "../../packages/runtime/runtime";
+import { AppRuntime } from "@utopia/runtime/runtime";
 import { fakeDevice } from "../fakeDevice";
 
 /** Opens each screen in the real renderer: any unsupported component or empty screen is an error. */

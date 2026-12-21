@@ -2,11 +2,11 @@
 // drag-reorder: a List with `drag`: a handle per row, Alt+Arrow and screen-reader actions, a mouse drag to a new place or another group, "Undo".
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AppView } from "../src/renderer/AppView";
-import { moveRow, slotAt } from "../packages/blocks/reorder";
-import { CATALOG_ID } from "../packages/runtime/package";
+import { AppView } from "@utopia/core/AppView";
+import { moveRow, slotAt } from "@utopia/blocks/reorder";
+import { CATALOG_ID } from "@utopia/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
-import { AppRuntime } from "../packages/runtime/runtime";
+import { AppRuntime } from "@utopia/runtime/runtime";
 
 const TASKS = [{ id: "a", title: "Plan", list: "Today" }, { id: "b", title: "Cook", list: "Today" }, { id: "c", title: "Read", list: "Later" }];
 const L = (xs: { id: string }[]) => xs.map((x) => x.id).join("");

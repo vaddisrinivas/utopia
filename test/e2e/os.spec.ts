@@ -75,8 +75,7 @@ test("the OS across two devices", async ({ person }) => {
   await phone.getByLabel("App sources", { exact: true }).fill(source);
   await phone.getByRole("button", { name: "Save & refresh" }).click();
   await phone.waitForTimeout(500);
-  await phone.goto(`${url}/discover`, { waitUntil: "networkidle" });
-  await phone.getByPlaceholder("Search apps").fill("Reward Chart");
+  await phone.goto(`${url}/discover?q=Reward%20Chart`, { waitUntil: "networkidle" }); // the global box (/find) lists only apps to open or get, never an Update: Discover opens narrowed from ?q=
   check("Discover offers the source's update", (await body(phone)).includes("Update"));
   await phone.getByText("Update").first().click();
   await phone.waitForURL(new RegExp(`/app/${upd}`), { timeout: 10000 }).catch(() => undefined);

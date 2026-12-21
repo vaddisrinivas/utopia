@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { computedOrder, type UtopiaPackage } from "../packages/runtime/package";
+import { computedOrder, type UtopiaPackage } from "@utopia/runtime/package";
 import { checkV1 as check } from "./support/v1";
-import { AppRuntime } from "../packages/runtime/runtime";
+import { AppRuntime } from "@utopia/runtime/runtime";
 
 const ev = { action: { name: "act", surfaceId: "home", sourceComponentId: "x", timestamp: "", context: {} } } as never;
 const p = (path: string) => ({ "@path": path });

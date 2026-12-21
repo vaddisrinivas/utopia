@@ -1,4 +1,4 @@
-import { plot3dProblems } from "../../blocks/plot3d";
+import { plot3dProblems } from "@utopia/blocks/plot3d";
 import { defineCapability } from "../types";
 
 export default defineCapability({
@@ -13,7 +13,7 @@ export default defineCapability({
       check: (def) => plot3dProblems(def),
     },
   },
-  renderer: { from: "src/renderer/plot3d", export: "PLOT3D" },
+  renderer: { from: "packages/core/plot3d", export: "PLOT3D" },
   skill: "skill.md",
   when: "3\\s?d (chart|plot|graph|bars?|scatter|surface)|(chart|plot|graph).*3\\s?d|scatter|surface plot",
   fallback: "Plot3D needs WebGL2 or WebGPU; without it the data shows as a flat 2D Plot instead",

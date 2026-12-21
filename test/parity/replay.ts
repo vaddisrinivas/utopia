@@ -2,13 +2,13 @@
 // The same code runs in vitest (Node's V8), in the web build and on phones (Hermes) through the hidden /debug screen: equal hashes, equal behaviour.
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
-import { A2UI_VERSION, ROOT_SCOPE, evaluate, type Json } from "../../src/a2ui";
-import { utopiaCatalogSpec, type UtopiaPackage } from "../../packages/runtime/package";
-import { AppRuntime } from "../../packages/runtime/runtime";
-import { loadTypes } from "../../packages/runtime/typefns";
+import { A2UI_VERSION, ROOT_SCOPE, evaluate, type Json } from "@utopia/a2ui";
+import { utopiaCatalogSpec, type UtopiaPackage } from "@utopia/runtime/package";
+import { AppRuntime } from "@utopia/runtime/runtime";
+import { loadTypes } from "@utopia/runtime/typefns";
 import { fakeDevice } from "../fakeDevice";
 import file from "./recordings.json";
-import { v2to1 } from "../../packages/spec/src/v1to2"; // not scripts/lib/catalog: the debug build bundles this file, and that one reads the disk
+import { v2to1 } from "@utopia/spec/src/v1to2"; // not scripts/lib/catalog: the debug build bundles this file, and that one reads the disk
 import allowanceBank from "../../apps/allowance-bank.utopia.json";
 import bookNotes from "../../apps/book-notes.utopia.json";
 import coldOutreach from "../../apps/cold-outreach.utopia.json";

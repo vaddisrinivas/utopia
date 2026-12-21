@@ -3,11 +3,11 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import { AppView } from "../src/renderer/AppView";
-import { addDays, between, drag, isDay, packLanes, span } from "../packages/blocks/timeline";
-import { CATALOG_ID } from "../packages/runtime/package";
+import { AppView } from "@utopia/core/AppView";
+import { addDays, between, drag, isDay, packLanes, span } from "@utopia/blocks/timeline";
+import { CATALOG_ID } from "@utopia/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
-import { AppRuntime } from "../packages/runtime/runtime";
+import { AppRuntime } from "@utopia/runtime/runtime";
 
 afterEach(cleanup);
 const ITEMS = [

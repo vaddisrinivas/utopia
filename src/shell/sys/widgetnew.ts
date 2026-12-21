@@ -1,10 +1,10 @@
 // New widget (ADR 0060): from the catalog, built by hand, or asked of the assistant. Each way ends in the one checker; a widget reads another app only after the person allows it (and says so in plain words);
 // nothing is saved before the person has seen it. The screen is apps/system/widgetnew.utopia.json; this is its state and the ops behind its buttons.
-import { smallAI } from "../../../packages/ai/brain";
-import { library } from "../../../packages/device/device";
-import { widgetCatalog } from "../../../packages/device/page";
-import { chips, exampleDef, exampleFor, fromSentence, gridTiles, joinQuick } from "../../../packages/device/widgetSpec";
-import { build, custom, grants, LAYOUTS, pickSize, type Layout, type WidgetDef } from "../../../packages/device/widgets";
+import { smallAI } from "@utopia/ai/brain";
+import { library } from "@utopia/device/device";
+import { widgetCatalog } from "@utopia/device/page";
+import { chips, exampleDef, exampleFor, fromSentence, gridTiles, joinQuick } from "@utopia/device/widgetSpec";
+import { build, custom, grants, LAYOUTS, pickSize, type Layout, type WidgetDef } from "@utopia/device/widgets";
 import { ops, provide, system } from "../capabilities";
 import { w } from "../strings/localize";
 import { addWidget } from "./page";

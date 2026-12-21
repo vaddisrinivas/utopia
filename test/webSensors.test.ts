@@ -1,6 +1,6 @@
 // Browser motion and compass: permission first on iOS Safari, real events, and no events at all.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { webHeading, webMotion } from "../packages/native/webSensors";
+import { webHeading, webMotion } from "@utopia/native/webSensors";
 
 const bus = new EventTarget();
 const fire = (type: string, props: object) => bus.dispatchEvent(Object.assign(new Event(type), props));

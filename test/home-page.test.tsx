@@ -5,8 +5,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { readFileSync } from "node:fs";
 import { View } from "react-native";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { parsePackage } from "../packages/runtime/package";
-import "../packages/tools/register";
+import { parsePackage } from "@utopia/runtime/package";
+import "@utopia/tools/register";
 
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-media-library", "expo-notifications", "expo-sensors", "expo-sharing"]) vi.doMock(m, () => ({}));
 vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
@@ -19,8 +19,8 @@ class RO { constructor(private cb: (e: unknown[]) => void) {} observe(t: Element
 Object.defineProperty(HTMLElement.prototype, "offsetWidth", { configurable: true, get: () => 400 });
 Object.defineProperty(HTMLElement.prototype, "offsetHeight", { configurable: true, get: () => 200 });
 
-const { library } = await import("../packages/device/device");
-const { page } = await import("../packages/device/page");
+const { library } = await import("@utopia/device/device");
+const { page } = await import("@utopia/device/page");
 const { SysApp } = await import("../src/shell/sys");
 const load = (id: string) => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
 const blocks = () => page.get();

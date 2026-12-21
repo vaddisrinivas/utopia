@@ -2,7 +2,7 @@
 // Pure and platform-light (no React Native imports), so apps and tests use it directly; the native arms in
 // device.ts wire it to the phone — see the "thumbnail", "ocr" and "mediaSearch" cases there. Speech-to-text
 // stays the existing "dictate" native (live mic); "record" plus these cover attachments end to end.
-import { netFetch } from "../net/fetch";
+import { netFetch } from "@utopia/net/fetch";
 const fetch = netFetch("shell");
 
 /** Case- and accent-blind text, for matching. */
@@ -67,4 +67,4 @@ export async function ocrImage(src: string): Promise<string | null> {
   }
 }
 
-export { mediaRender, mediaTrim, trimWav } from "../capabilities/media/ops";
+export { mediaRender, mediaTrim, trimWav } from "@utopia/capabilities/media/ops";

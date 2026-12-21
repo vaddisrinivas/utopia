@@ -3,7 +3,7 @@
 // every device token the synced store holds; `logSender` is the default until a token exists, so a runner with no phone paired
 // yet loses nothing. Phones only: Expo push reaches iOS/Android. The web uses its own in-app/local notifications (reminders.ts);
 // a Mac/Windows runner can send push to the owner's phones but cannot be pushed to itself.
-import { netFetch } from "../net/fetch";
+import { netFetch } from "@utopia/net/fetch";
 const fetch = netFetch("push");
 
 /** One thing to push to the owner's device(s). `data` rides along for the app to open to the right place (N7's job). */

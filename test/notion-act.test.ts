@@ -1,12 +1,12 @@
 // N3 (ADR 0073): database buttons and daily automations, synced blocks, linked views, date reminders, Home widget rows.
 import { describe, expect, it } from "vitest";
-import { make } from "../packages/blocks/editor";
-import type { Block, Page, PropertySchema, PropertyValue } from "../packages/blocks/notion";
-import { buttonsOf, press, runDaily } from "../packages/blocks/notionAct";
-import { linked, reminders, tick, widgetRows } from "../packages/blocks/notionLink";
-import { live } from "../packages/blocks/notionLive";
-import { syncMake, syncPaste, syncSources } from "../packages/blocks/notionSync";
-import { isDb } from "../packages/blocks/notionTree";
+import { make } from "@utopia/blocks/editor";
+import type { Block, Page, PropertySchema, PropertyValue } from "@utopia/blocks/notion";
+import { buttonsOf, press, runDaily } from "@utopia/blocks/notionAct";
+import { linked, reminders, tick, widgetRows } from "@utopia/blocks/notionLink";
+import { live } from "@utopia/blocks/notionLive";
+import { syncMake, syncPaste, syncSources } from "@utopia/blocks/notionSync";
+import { isDb } from "@utopia/blocks/notionTree";
 
 const rt = (s: string) => [{ type: "text", text: { content: s, link: null }, plain_text: s, href: null }] as never;
 const P = (name: string, type: string, body: object = {}): PropertySchema => ({ id: name, name, type, [type]: body }) as never;
@@ -123,7 +123,7 @@ describe("reminders on date properties", () => {
 describe("page totals", () => {
   const b = dbBlock("t", "Trip", { Item: P("Item", "title"), Cost: P("Cost", "number"), Paid: P("Paid", "checkbox"), Day: P("Day", "date") }, [row("a", { Item: t("Hotel"), Cost: n(120), Paid: cb(true), Day: d("2026-12-15") }), row("b", { Item: t("Train"), Cost: n(30.5), Paid: cb(false), Day: d("2026-12-14") }), row("c", { Item: t("Old"), Cost: n(5), Paid: cb(false), Day: d("2026-12-01") })], { stats: [{ label: "Spent", fn: "sum", property: "Cost" }, { label: "Paid", fn: "percent_checked", property: "Paid" }, { label: "Items", fn: "count" }, { label: "Days in a row", fn: "streak", property: "Day" }, { label: "Unpaid", fn: "sum", property: "Cost", where: { property: "Paid", checkbox: { equals: false } } }] });
   it("sums, percent, counts, streaks and filtered sums", async () => {
-    const { stats } = await import("../packages/blocks/notionLink");
+    const { stats } = await import("@utopia/blocks/notionLink");
     expect(stats([b], NOW).map((x) => x.text)).toEqual(["Spent 155.5", "Paid 33%", "Items 3", "Days in a row 2", "Unpaid 35.5"]);
   });
 });

@@ -2,8 +2,8 @@
 // Installed ones join CONNECTORS (what the host loads as built-ins). A package never carries an OAuth client id: you paste your own in Settings.
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
-import { connectorProblems, type Connector } from "../runtime/connector";
-import { installRefusal } from "../runtime/package";
+import { connectorProblems, type Connector } from "@utopia/runtime/connector";
+import { installRefusal } from "@utopia/runtime/package";
 import type { PackageManifest } from "../../spec/v3/package";
 import { CONNECTORS } from "./index";
 

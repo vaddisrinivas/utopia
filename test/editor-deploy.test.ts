@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { EditorToApp } from "../packages/editor/contract";
+import { EditorToApp } from "@utopia/editor/contract";
 
 const wf = ".github/workflows";
 describe("web deploys build the editor", () => {

@@ -1,11 +1,11 @@
-// Packs (packages/device/pack.ts, src/shell/sys/discover.ts, scripts/packs.mts): the file format, packs.json at publish, and Get pack.
+// Packs (packages/native/pack.ts, src/shell/sys/discover.ts, scripts/packs.mts): the file format, packs.json at publish, and Get pack.
 import { catalogV2 } from "../scripts/lib/catalog";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { parsePackage, type UtopiaPackage } from "../packages/runtime/package";
-import { catalogPacks, parsePack, type Pack } from "../packages/device/pack";
+import { parsePackage, type UtopiaPackage } from "@utopia/runtime/package";
+import { catalogPacks, parsePack, type Pack } from "@utopia/native/pack";
 // @ts-expect-error tsx-only script path
 import { writePacks } from "../scripts/packs.mts";
 
@@ -13,14 +13,14 @@ vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 // Discover's module (src/shell/sys/discover.ts) brings the screen's own imports along: they aren't what these tests use
 vi.doMock("expo-router", () => ({ router: { push: vi.fn() } }));
-vi.doMock("../src/renderer/ui", () => ({ toast: vi.fn() }));
+vi.doMock("@utopia/core/ui", () => ({ toast: vi.fn() }));
 vi.doMock("../src/shell/incoming", () => ({ take: vi.fn() }));
 vi.doMock("../src/shell/sys/kit", () => ({ seeded: (a: unknown) => a, apps: () => [], tile: () => ({}) }));
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, String(v)), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
-const { library } = await import("../packages/device/device");
-const { folders, newFolder } = await import("../packages/device/home");
-const { getPack, packs, told } = await import("../packages/blocks/discover");
+const { library } = await import("@utopia/device/device");
+const { folders, newFolder } = await import("@utopia/device/home");
+const { getPack, packs, told } = await import("@utopia/native/discover");
 
 const catalog = new Map(catalogV2().map((p) => [p.utopia.id, p]));
 const load = (id: string): UtopiaPackage => parsePackage(structuredClone(catalog.get(id)!));
@@ -124,7 +124,7 @@ describe("Get pack", () => {
   it("a rule does nothing until you turn it on", async () => {
     await getPack(meetings, listings());
     ["decision-log", "meeting-action-items"].forEach((id) => library.setFlows(id, true));
-    const { runFlows } = await import("../packages/runner/flows");
+    const { runFlows } = await import("@utopia/runner/flows");
     const land = (id: string) => runFlows("decision-log", { decisions: [] }, { decisions: [{ id, decision: "Ship it" }] });
     land("d1");
     expect(library.data("meeting-action-items")).toBeUndefined();

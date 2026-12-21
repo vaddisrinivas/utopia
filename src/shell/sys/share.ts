@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { Platform } from "react-native";
-import { library, readPackage } from "../../../packages/device/device";
-import { drop, dropTargets, isAppFile, type Shared } from "../../../packages/device/home";
+import { library, readPackage } from "@utopia/device/device";
+import { drop, dropTargets, isAppFile, type Shared } from "@utopia/device/home";
 import { ops, provide, system } from "../capabilities";
 import { take } from "../incoming";
 import { w } from "../strings/localize";

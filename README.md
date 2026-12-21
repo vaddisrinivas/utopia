@@ -6,11 +6,11 @@
 
 **Describe an app. Get one portable JSON file. Run it on your phone, the web, Mac, TV and watch, with the AI you bring.**
 
-[![version](https://img.shields.io/badge/version-2.7.0-4f46e5)](../../releases/latest)
-[![apps](https://img.shields.io/badge/apps-953-8b5cf6)](apps)
+[![version](https://img.shields.io/badge/version-2.8.0-4f46e5)](../../releases/latest)
+[![apps](https://img.shields.io/badge/apps-961-8b5cf6)](apps)
 [![offline tools](https://img.shields.io/badge/offline%20tools-1%2C115-0ea5e9)](docs/tools/COVERAGE.md)
 [![languages](https://img.shields.io/badge/languages-15-10b981)](docs/guide/languages.md)
-[![decisions](https://img.shields.io/badge/ADRs-88-f59e0b)](docs/decisions/index.md)
+[![decisions](https://img.shields.io/badge/ADRs-97-f59e0b)](docs/decisions/index.md)
 [![license](https://img.shields.io/badge/license-PolyForm%20Noncommercial-64748b)](LICENSE)
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-dark.png"><img src="docs/readme/hero-light.png" width="860" alt="Utopia on a Mac: sidebar of apps, today widgets, pinned apps and the Ask bar"></picture>
@@ -53,10 +53,10 @@ What works today: the creator sends the app as a file, link or QR ([sharing](doc
 
 | | | | |
 |:-:|:-:|:-:|:-:|
-| **953**<br>app files in `apps/` | **1,115**<br>offline tools | **15**<br>languages | **88**<br>decision records |
+| **961**<br>app files in `apps/` | **1,115**<br>offline tools | **15**<br>languages | **97**<br>decision records |
 | **321**<br>capabilities | **253**<br>settings | **95**<br>shell commands | **18**<br>native ops |
 
-<sub>The 953 app files include family variants: 13 family templates (`catalog/families/*.template.json`) with 86 variant specs (`catalog/variants/*/*.json`) plus 8 presets (`apps/presets`), so the count overstates distinct designs ([family matrices](catalog/families/README.md)). Counted from the repo: `apps/*.utopia.json`, [tool coverage](docs/tools/COVERAGE.md), [languages](docs/guide/languages.md), `docs/decisions/`, and `npx tsx scripts/features.mts --coverage` (862 catalogued features).</sub>
+<sub>The 961 app files include family variants: 27 family templates (`catalog/families/*.template.json`) with 90 variant specs (`catalog/variants/*/*.json`) plus 8 presets (`apps/presets`), so the count overstates distinct designs ([family matrices](catalog/families/README.md)). Counted from the repo: `apps/*.utopia.json`, [tool coverage](docs/tools/COVERAGE.md), [languages](docs/guide/languages.md), `docs/decisions/`, and `npx tsx scripts/features.mts --coverage` (862 catalogued features).</sub>
 
 ## Screenshots
 
@@ -155,6 +155,10 @@ Screenshots are the real apps in the web build with "Try with sample data" loade
 | **Hollowtone** (echo game; preview: spatial sound needs the next native update) | An original dark-echolocation game: pulses light the cave, breath and loud sounds | [echo-game](apps/echo-game.utopia.json) |
 | **Fitness** | Flagship family | [fitness](apps/fitness.utopia.json) |
 | **Food** | Flagship family | [food](apps/food.utopia.json) |
+
+## What is new in 2.8
+
+2.8 is in progress; the roadmap below has the status of each item. Contracts and ops are merged for calls, media, AR physics, spatial audio and game haptics (ADRs 0083, 0084, 0086, 0087); per-record roles are enforced on merge (ADR 0088).
 
 ## What is new in 2.7
 

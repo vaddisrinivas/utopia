@@ -4,9 +4,9 @@ import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" } }));
-vi.mock("../packages/runner/headless", () => ({ allowed: () => true, onRan: () => () => undefined, told: () => undefined, runHeadless: async (_a: string, action: string) => (action === "bad" ? ({ nope: 1 } as never) : { ok: true, text: "Done" }) }));
-vi.mock("../packages/runtime/registry", () => ({ findAction: (app: string, action: string) => (app === "tasks" && action !== "ghost" ? {} : undefined), validate: (_a: string, _b: string, i: object) => ({ ...i, shaped: true }) }));
-const { run, offer, descriptorOf } = await import("../packages/runtime/capabilities");
+vi.mock("@utopia/runner/headless", () => ({ allowed: () => true, onRan: () => () => undefined, told: () => undefined, runHeadless: async (_a: string, action: string) => (action === "bad" ? ({ nope: 1 } as never) : { ok: true, text: "Done" }) }));
+vi.mock("@utopia/runtime/registry", () => ({ findAction: (app: string, action: string) => (app === "tasks" && action !== "ghost" ? {} : undefined), validate: (_a: string, _b: string, i: object) => ({ ...i, shaped: true }) }));
+const { run, offer, descriptorOf } = await import("@utopia/runtime/capabilities");
 const { capabilityDescriptor } = await import("../contracts/schemas");
 const by = (kind: "app" | "flow" | "ai" | "mcp" | "link", id = "x") => ({ kind, id });
 

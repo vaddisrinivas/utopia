@@ -1,6 +1,6 @@
 // Load an app's modules and imports at open time (ADR 0067). Resolution is the spec's; this adds the names an app can use.
-import { resolveImports, type Import, type Lib, type Module, type Resolved } from "../spec/src/modules";
-export { satisfies, pick, resolveImports, moduleProblems, asLib, type Import, type Lib, type Module, type Resolved } from "../spec/src/modules";
+import { resolveImports, type Import, type Lib, type Module, type Resolved } from "@utopia/spec/src/modules";
+export { satisfies, pick, resolveImports, moduleProblems, asLib, type Import, type Lib, type Module, type Resolved } from "@utopia/spec/src/modules";
 
 export type AppModules = { has: (name: string) => boolean; get: (name: string) => Resolved | undefined; names: () => string[]; libs: Lib[]; own: Record<string, Module> };
 

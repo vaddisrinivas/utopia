@@ -4,7 +4,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { instruction, makeSandbox, read, target, type Variant } from "../eval/agentic/sandbox";
-import { specJsonSchema } from "../packages/ai/specfirst";
+import { specJsonSchema } from "@utopia/ai/specfirst";
 import { tmpdir } from "node:os";
 import { mkdtempSync } from "node:fs";
 

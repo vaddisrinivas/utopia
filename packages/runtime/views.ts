@@ -1,6 +1,7 @@
 // @ts-expect-error json-logic-js ships no types
 import jsonLogic from "json-logic-js";
-import type { A2uiFunction } from "../../src/a2ui";
+import { localDay } from "@utopia/util/date";
+import type { A2uiFunction } from "@utopia/a2ui";
 
 // Saved views: a filter, sort and grouping kept as data and run by one function (JSON Logic for the filter).
 type Row = Record<string, unknown>;
@@ -11,7 +12,7 @@ const str = (v: unknown) => (v == null ? "" : String(v));
 const less = (a: unknown, b: unknown) => (typeof a === "number" && typeof b === "number" ? a - b : str(a).localeCompare(str(b), undefined, { numeric: true }));
 /** A saved view `{where, by, group, search, limit}` run on a list: `where` is JSON Logic over the row (plus `$today`, `$now`), `by` a field or list of fields ("-due" is descending), `group` a field kept as `$group` and sorted first, `search` text any value must contain. */
 export function view(list: unknown, v: unknown, now = new Date()): Row[] {
-  const o = isRow(v) ? v : {}, today = new Date(now.getTime() - now.getTimezoneOffset() * 6e4).toISOString().slice(0, 10), q = str(o.search).toLowerCase();
+  const o = isRow(v) ? v : {}, today = localDay(now.getTime()), q = str(o.search).toLowerCase();
   let out = rows(list).filter((r) => (!o.where || jsonLogic.apply(o.where, { ...r, $today: today, $now: now.toISOString() })) && (!q || JSON.stringify(Object.values(r)).toLowerCase().includes(q)));
   const group = str(o.group), by = (Array.isArray(o.by) ? o.by : o.by ? [o.by] : []).map(str).filter(Boolean);
   if (group) out = out.map((r) => ({ ...r, $group: r[group] ?? "" }));

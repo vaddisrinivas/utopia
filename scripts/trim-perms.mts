@@ -1,8 +1,8 @@
 // C4: remove from each app the permissions none of its ops uses (see neededPerms in packages/runtime/package.ts).
 // `npx tsx scripts/trim-perms.mts` prints before/after counts; `--write` rewrites apps/*.utopia.json (spec 2). Only the permissions change, in the file's own style. Safe to run twice.
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { neededPerms, type UtopiaPackage } from "../packages/runtime/package";
-import { v1to2, v2to1 } from "../packages/spec/src/v1to2";
+import { neededPerms, type UtopiaPackage } from "@utopia/runtime/package";
+import { v1to2, v2to1 } from "@utopia/spec/src/v1to2";
 import { styled } from "./lib/style";
 
 const write = process.argv.includes("--write"), before: Record<string, number> = {}, after: Record<string, number> = {};

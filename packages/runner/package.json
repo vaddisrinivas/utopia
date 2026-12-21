@@ -1,0 +1,20 @@
+{
+  "name": "@utopia/runner",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "@utopia/a2ui": "*",
+    "@utopia/ai": "*",
+    "@utopia/blocks": "*",
+    "@utopia/device": "*",
+    "@utopia/net": "*",
+    "@utopia/runtime": "*",
+    "@utopia/spec": "*",
+    "@utopia/sync": "*",
+    "@utopia/util": "*"
+  },
+  "exports": {
+    "./*": "./*",
+    "./node-register": "./node-register.mjs"
+  }
+}

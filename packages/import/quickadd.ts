@@ -1,6 +1,6 @@
 // Quick add for a TextField (`quickAdd`): one typed line ("milk tomorrow 5pm #shop !high") becomes the fields of a new item.
 // The parsing is parseText (chrono-node for the date and time, marks for #tag, @person, !priority, amounts, "every …"); this adds the words people type for a priority: !urgent and !high are 1, !medium 2, !low 3.
-import { parseText } from "../device/quickadd";
+import { parseText } from "@utopia/util/quickadd";
 
 const LEVEL: Record<string, number> = { urgent: 1, high: 1, medium: 2, med: 2, normal: 2, low: 3 };
 

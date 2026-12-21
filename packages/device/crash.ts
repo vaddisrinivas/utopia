@@ -6,9 +6,9 @@ import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import { Linking, Platform } from "react-native";
 import { BRAND } from "../../src/brand";
 import { crashKind } from "../../src/brandErrors";
-import { sealTo } from "../../packages/runner/hookbox";
-import { build, clean } from "./log";
-import { netFetch } from "../net/fetch";
+import { sealTo } from "@utopia/net/hookbox";
+import { build, clean } from "@utopia/net/log";
+import { netFetch } from "@utopia/net/fetch";
 const fetch = netFetch("crash");
 
 export type Crash = { id: string; name: string; msg: string; stack: string[]; count: number; first: number; last: number; build: string; os: string; sent?: number };

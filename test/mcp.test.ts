@@ -1,17 +1,17 @@
 // N5 · MCP both ways.
 // 1. An MCP server as a connector (transport "mcp"): an app calls MCP tools the same declarative op way (packages/runtime/connector.ts).
-// 2. Utopia as an MCP server (packages/runner/mcp.ts): it offers this device's apps, data and registered actions to an outside agent.
+// 2. Utopia as an MCP server (packages/ai/mcp.ts): it offers this device's apps, data and registered actions to an outside agent.
 // Both exercised against a fake MCP server over a fake fetch; the connector relay path is also run through the real relay.
 import { mkdtempSync, readdirSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { callConnector, callMcp, connectorProblems, fwdRefusal, mcpForget, mcpOAuth, mcpOps, mcpTools, type Connector, type Cred } from "../packages/runtime/connector";
+import { callConnector, callMcp, connectorProblems, fwdRefusal, mcpForget, mcpOAuth, mcpOps, mcpTools, type Connector, type Cred } from "@utopia/runtime/connector";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { MCP_SCHEMA_VERSION, makeMcpServer, type McpContent, type McpDeps } from "../packages/runner/mcp";
-import { mcpListener } from "../packages/runner/mcpHttp";
-import type { Action } from "../packages/runtime/registry";
+import { MCP_SCHEMA_VERSION, makeMcpServer, type McpContent, type McpDeps } from "@utopia/ai/mcp";
+import { mcpListener } from "@utopia/runner/mcpHttp";
+import type { Action } from "@utopia/runtime/registry";
 
 // --- A fake MCP server: answers JSON-RPC posted to it, remembers what it saw (`seen`: past the handshake; `all`: everything). ---
 type Seen = { method: string; params: Record<string, unknown>; headers: Record<string, string>; url: string };
@@ -191,7 +191,7 @@ describe("direction 1 — an MCP call through your relay (/fwd)", () => {
   });
 });
 
-// --- Direction 2: Utopia offered as an MCP server (packages/runner/mcp.ts). ---
+// --- Direction 2: Utopia offered as an MCP server (packages/ai/mcp.ts). ---
 const ACTIONS: Record<string, Action[]> = {
   notes: [{ app: "notes", appName: "Notes", icon: "📝", action: "add", name: "Add note", args: [{ name: "title", type: "text" }, { name: "pinned", type: "bool" }] }],
   secret: [{ app: "secret", appName: "Secret", action: "wipe", name: "Wipe", args: [] }],

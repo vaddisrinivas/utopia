@@ -12,6 +12,7 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: /^cyberchef\/(src\/.*)$/, replacement: `${import.meta.dirname}/node_modules/cyberchef/$1` }, // tools: single CyberChef ops (packages/tools/cc.ts)
+      { find: /^@utopia\/([^/]+)\/(.*)$/, replacement: `${import.meta.dirname}/packages/$1/$2` }, // extensionless like the old relative path, so .web.ts is probed first and vi.mock("../packages/native/x") still matches
       { find: /^react-native$/, replacement: "react-native-web" },
       { find: /^(expo-(brightness|constants|device|keep-awake|localization|media-library|network|print)|react-native-nfc-manager)$/, replacement: `${import.meta.dirname}/test/stubs/native.ts` },
       { find: /^react-native-reanimated$/, replacement: `${import.meta.dirname}/test/stubs/reanimated.tsx` },
@@ -25,7 +26,7 @@ export default defineConfig({
     environment: "node",
     projects: [
       { extends: true, test: { name: "shared", include: [...shared, "games/*/test/**/*.test.js"], isolate: false } }, // games/<id>/ rules engines: pure JS, sealed bundles
-      { extends: true, test: { name: "isolated", include: ["test/**/*.test.{ts,tsx}"], exclude: [...shared, "**/node_modules/**"] } },
+      { extends: true, test: { name: "isolated", include: ["test/**/*.test.{ts,tsx}"], exclude: [...shared, "**/node_modules/**", ...(process.env.UTOPIA_PKG ? [] : ["test/pkg/**"])] } }, // test/pkg: per-package contract tests, advisory, run only by `npm run test:pkg`
     ],
     setupFiles: ["test/setup/quarantine.ts", "test/setup/app.ts"], // a flaky file listed in test/quarantine.json is retried
     env: { UTOPIA_COVERAGE: process.argv.includes("--coverage") ? "1" : "" }, // timing tests mean little under instrumentation (the shards run them plain)
@@ -34,16 +35,16 @@ export default defineConfig({
     // (packages/{runtime,sync,device,ai,blocks} 94.1% lines, 83.5% branches, and so on). Raise a floor when coverage rises; never lower one to get a change through.
     coverage: {
       provider: "v8",
-      include: ["src/**/*.{ts,tsx}", "packages/{spec,runner,connectors,native,import,drime,profiles,types,runtime,sync,device,ai,blocks,net,capabilities}/**/*.{ts,tsx}"],
+      include: ["src/**/*.{ts,tsx}", "packages/{spec,runner,connectors,native,import,drime,profiles,types,runtime,sync,device,ai,blocks,net,capabilities,core,a2ui,theme}/**/*.{ts,tsx}"],
       // Not run under Node or jsdom, so a floor can't count them: Skia and WebGPU drawing, the AR and widget shells, the dev-only screens (e2e/ drives them in a browser or on a device)
-      exclude: ["**/*.d.ts", "**/*.gen.ts", "src/app/{debug,eval,design}.tsx", "packages/ai/skills.gen.ts", "src/renderer/{GameView,SkiaDraw}.tsx", "packages/native/{scene3dEngine.ts,widget.ios.tsx,widget.android.tsx,widgetPics.ts}", "src/app/{debug,eval,scan}.tsx", "src/app/game/**"],
+      exclude: ["**/*.d.ts", "**/*.gen.ts", "src/app/{debug,eval,design}.tsx", "packages/ai/skills.gen.ts", "packages/core/GameView.tsx", "packages/native/SkiaDraw.tsx", "packages/native/{scene3dEngine.ts,widget.ios.tsx,widget.android.tsx,widgetPics.ts}", "src/app/{debug,eval,scan}.tsx", "src/app/game/**"],
       reportOnFailure: true,
       reporter: ["json-summary", "text-summary"],
       reportsDirectory: "review/coverage",
       thresholds: {
         "packages/{runtime,sync,device,ai,blocks}/**": { lines: 92, branches: 81 }, // what was src/utopia
-        "src/a2ui/**": { lines: 96, branches: 85 },
-        "src/renderer/**": { lines: 85, branches: 71 },
+        "packages/a2ui/**": { lines: 96, branches: 85 },
+        "packages/{core,theme}/**": { lines: 85, branches: 71 },
         "src/shell/**": { lines: 54, branches: 44 },
         "src/app/**": { lines: 6, branches: 5 }, // routes only mount JSON apps now (ADR 0036): the screens are tested as apps (test/system-apps, sys-screens, appframe…); what is left here is boot and bridges
         "packages/spec/**": { lines: 95, branches: 88 },

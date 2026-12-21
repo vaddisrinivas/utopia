@@ -3,9 +3,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { ed25519 } from "@noble/curves/ed25519.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
-import { signManifest } from "../packages/runtime/package";
-import { CONNECTORS } from "../packages/connectors";
-import { clientIdFor, installConnector, removeConnector } from "../packages/connectors/plugin";
+import { signManifest } from "@utopia/runtime/package";
+import { CONNECTORS } from "@utopia/connectors";
+import { clientIdFor, installConnector, removeConnector } from "@utopia/connectors/plugin";
 
 const sk = ed25519.utils.randomSecretKey();
 const pack = (c: object, over: object = {}) => {

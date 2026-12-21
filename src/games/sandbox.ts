@@ -1,6 +1,6 @@
 // The sealed frame a web game runs in (docs/decisions/0026-sealed-web-games.md). Pure strings and checks, so the same page is built on the web and in a phone's WebView,
 // and so a test can pin the exact attributes and policy.
-import { b64 } from "../../packages/blocks/base64";
+import { b64 } from "@utopia/blocks/base64";
 import { hex, type GameEntry } from "./entry";
 
 /** `sandbox` on the iframe: scripts only. Never the same-origin permission (the game has no storage, cookies or access to this page), never top-navigation, popups, forms or modals. */

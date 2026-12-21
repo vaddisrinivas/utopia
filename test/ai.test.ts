@@ -1,6 +1,6 @@
 // Which server a setting reaches, and what it sends: one OpenAI-style request, Claude's own, or the browser's model.
 import { afterEach, expect, it, vi } from "vitest";
-import { DEVICE, ask, client } from "../packages/ai/ai";
+import { DEVICE, ask, client } from "@utopia/ai/ai";
 
 const calls: { url: string; headers: Record<string, string>; body: any }[] = [];
 const answer = (json: object) => vi.stubGlobal("fetch", async (url: string, init: { headers: Record<string, string>; body: string }) => {

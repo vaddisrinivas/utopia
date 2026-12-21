@@ -1,7 +1,7 @@
 // The sync fallback ladder: the places a sync can go, in the order you set (a setting, not code). The first that works ends the round;
 // one that is not set up is skipped, one that fails is logged and the next is tried. Only the way there changes: every route runs the
 // same encrypted three-way merge (sync.ts). Pure, so tests drive it with fakes.
-import { has } from "../runtime/build";
+import { has } from "@utopia/net/build";
 export const ROUTES = ["nearby", "peers", "relay", "nostr", "folder"] as const;
 export type Route = (typeof ROUTES)[number];
 /** What each route means, for the setting's help text. */

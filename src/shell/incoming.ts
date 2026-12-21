@@ -1,8 +1,9 @@
 import { router } from "expo-router";
-import { fromLink, incoming, library, receive, type Shared } from "../../packages/device/device";
-import { newId } from "../../packages/runtime/id";
-import { read } from "../../packages/sync/invite";
-import { codeOf } from "../../packages/runtime/onebox";
+import { readSource, incoming, library, receive, type Shared } from "@utopia/device/device";
+import { joinCode } from "@utopia/device/shareScope";
+import { newId } from "@utopia/util/id";
+import { read } from "@utopia/runtime/session/invite";
+import { codeOf, findCode } from "@utopia/runtime/onebox";
 
 /** Shared things waiting on /open?k=…: kept in memory, never in the URL. */
 const held = new Map<string, Shared>();
@@ -21,17 +22,15 @@ export function take(s: Shared, nav: "push" | "replace" = "push", ask = nav) {
 export const codeKind = codeOf;
 /** Acts on a Utopia code from the scanner or the one box: joins the share, pairs sync, joins a live game as a controller, or takes in the app. False when it isn't one. */
 export async function openCode(text: string, nav: "push" | "replace" = "push"): Promise<boolean> {
-  const x = text.trim(), kind = codeKind(x);
+  const x = findCode(text)?.code ?? text.trim(), kind = codeKind(x);
   if (kind === "sync") {
-    library.setSync(JSON.parse(x.slice(12)));
-    void library.sync().catch(() => undefined);
+    library.setSync(JSON.parse(x.slice(12))); void library.sync().catch(() => undefined);
     router[nav]("/settings/storage" as never);
   } else if (kind === "share") {
-    const c = await library.join(x);
-    router[nav]({ pathname: "/app/[id]", params: { id: c.app } });
+    const c = await library.join(x); router[nav]({ pathname: "/app/[id]", params: { id: c.app } });
   } else if (kind === "live") {
-    const l = read(x);
-    router[nav]({ pathname: "/play/[code]", params: { code: l.session, ...(l.relay ? { relay: l.relay } : {}) } } as never);
-  } else if (kind === "app") take(fromLink(x), nav);
+    const l = read(x); router[nav]({ pathname: "/play/[code]", params: { code: l.session, ...(l.relay ? { relay: l.relay } : {}) } } as never);
+  } else if (kind === "code") { const ids = await joinCode(x); router[nav](ids.length === 1 ? { pathname: "/app/[id]", params: { id: ids[0] } } : "/");
+  } else if (kind === "app") take(await readSource({ kind: "qr", input: x }), nav);
   return !!kind;
 }

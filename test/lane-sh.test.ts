@@ -25,7 +25,7 @@ describe("scripts/lane.sh", () => {
 // Behaviour: a throwaway repo (hermetic HOME), the real script copied in.
 describe("scripts/lane.sh in a temp repo", () => {
   const run = (cwd: string, home: string, args: string[]) => {
-    try { return { code: 0, out: execFileSync("bash", ["scripts/lane.sh", ...args], { cwd, env: { ...process.env, HOME: home, LANE_SYMLINK: "1" }, encoding: "utf8", stdio: "pipe" }) }; }
+    try { return { code: 0, out: execFileSync("bash", ["scripts/lane.sh", ...args], { cwd, env: { ...process.env, HOME: home, LANE_SYMLINK: "1", CHECK_SLOT: "1" /* the temp repo has no check-slot.sh / pueue queue */ }, encoding: "utf8", stdio: "pipe" }) }; }
     catch (e: any) { return { code: e.status as number, out: String(e.stdout) + String(e.stderr) }; }
   };
   const g = (cwd: string, ...a: string[]) => execFileSync("git", a, { cwd, encoding: "utf8" }).trim();

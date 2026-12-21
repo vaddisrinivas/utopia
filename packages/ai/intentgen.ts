@@ -5,7 +5,7 @@ import type { AI } from "./ai";
 import { extractJson } from "./extract";
 import { compileIntent, intentJsonSchema, intentProblems, intentSchema, unwrapIntent, type Intent } from "./intent";
 import examples from "./intent.examples.json";
-import { check, type UtopiaPackage } from "../runtime/package";
+import { check, type UtopiaPackage } from "@utopia/runtime/package";
 
 /** What the request asks for, as structure slots. Deterministic; one regex per slot. */
 const WANTS: [slot: string, re: RegExp][] = [

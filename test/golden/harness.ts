@@ -5,7 +5,7 @@
 // Deterministic: a fixed clock, seeded randomness, UTC, en-US, no network, a fake device (parity's frozen() + fakeDevice).
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
-import { A2UI_VERSION, ROOT_SCOPE, evaluate, getAt, resolvePath, tryEvaluate, type ComponentDef, type EvalContext, type JsonObject, type Scope } from "../../src/a2ui";
+import { A2UI_VERSION, ROOT_SCOPE, evaluate, getAt, resolvePath, tryEvaluate, type ComponentDef, type EvalContext, type JsonObject, type Scope } from "@utopia/a2ui";
 import { resetBudgets } from "../../packages/runtime/budget";
 import { library } from "../../packages/device/device";
 import { runHeadless } from "../../packages/runner/headless";

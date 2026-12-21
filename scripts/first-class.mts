@@ -13,10 +13,10 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { MANIFESTS } from "../packages/capabilities/registry.gen";
-import { specOf } from "../packages/capabilities";
-import { KIT_COMPONENTS, NATIVE, UTOPIA_COMPONENTS } from "../packages/runtime/package";
-import { BASIC_COMPONENT_TYPES } from "../src/a2ui/catalog";
+import { MANIFESTS } from "@utopia/capabilities/registry.gen";
+import { specOf } from "@utopia/capabilities";
+import { KIT_COMPONENTS, NATIVE, UTOPIA_COMPONENTS } from "@utopia/runtime/package";
+import { BASIC_COMPONENT_TYPES } from "@utopia/a2ui/catalog";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 export const FINE = ["android", "ios", "ipados", "web", "mac", "windows", "linux", "tvAndroid", "tvos", "wearos", "watchos", "auto", "carplay", "headset"] as const;
@@ -127,7 +127,7 @@ const FEATURES: Feature[] = [
   f("email", { ops: ["email", "openUrl"], api: "a=ACTION_SENDTO;i=MFMailComposeViewController" }),
   f("device", { ops: ["device", "network", "locale", "settings"], api: "a=Build / ConnectivityManager;i=UIDevice / NWPathMonitor;b=navigator", probe: [["mac", /^desktop\/mac\/ops\/Small\.swift$/, /Device|Settings/], ["web", /^packages\/native\/device\.ts$/, /Localization\.getLocales/]] }),
   f("background", { ops: ["background"], api: "a=WorkManager;i=BGTaskScheduler;m=ServiceManagement login item;w=Background tasks;l=systemd user units;b=Periodic Background Sync", probe: [...T(/^desktop\/tauri\/src\/ops\/login\.rs$/), ["mac", /^desktop\/mac\/ops\/Login\.swift$/], ["web", /^packages\/native\/background\.ts$/, /periodicSync/]] }),
-  f("ar", { hw: ["ar"], ops: ["arStart"], api: "a=ARCore + SceneView;i=ARKit + RealityKit;b=WebXR;h=WebXR", probe: [["android", /^modules\/utopia-ar\//], ["ios", /^modules\/utopia-ar\//], ["web", /^src\/renderer\/ar\.tsx$/, /WebXR/], ["headset", /^src\/renderer\/ar\.tsx$/, /WebXR/], ["headset", /^modules\/utopia-ar\/androidxr\/.*\.kt$/]], bridge: { android: "xr-module", ios: "xr-module", ipados: "xr-module" } }),
+  f("ar", { hw: ["ar"], ops: ["arStart"], api: "a=ARCore + SceneView;i=ARKit + RealityKit;b=WebXR;h=WebXR", probe: [["android", /^modules\/utopia-ar\//], ["ios", /^modules\/utopia-ar\//], ["web", /^packages\/core\/ar\.tsx$/, /WebXR/], ["headset", /^packages\/core\/ar\.tsx$/, /WebXR/], ["headset", /^modules\/utopia-ar\/androidxr\/.*\.kt$/]], bridge: { android: "xr-module", ios: "xr-module", ipados: "xr-module" } }),
   // surfaces: no op, no component; the OS makes a place for the app
   f("widgets", { surface: true, hw: [], api: "a=App Widgets (Glance);i=WidgetKit;m=WidgetKit;w=Widgets board;o=Tiles;s=WidgetKit accessory", probe: [["android", /^packages\/native\/widget\.android\.tsx$/], ["ios", /^packages\/native\/widget\.ios\.tsx$/], ["wearos", /^plugins\/wear\/.*Tile\.kt$/], ["watchos", /^targets\/watch-widget\/.*\.swift$/, /WidgetKit/]], bridge: { ios: "expo-widgets", ipados: "expo-widgets", mac: "expo-widgets", watchos: "expo-widgets", android: "expo-widgets" } }),
   f("live-activities", { surface: true, api: "a=Live Updates (ProgressStyle notifications);i=ActivityKit", probe: [["ios", /^(packages|src|plugins|modules|targets)\/.*\.(swift|tsx?)$/, /ActivityKit|LiveActivity/]], bridge: { ios: "expo-widgets", ipados: "expo-widgets" } }),
@@ -257,7 +257,7 @@ function opRow(op: string): Row {
 }
 const RN: Fine[] = ["android", "ios", "ipados", "tvAndroid"];
 const DEVICE_FINE: Record<string, Fine[]> = { phone: ["android", "ios"], tablet: ["ipados", "android"], desktop: ["mac", "windows", "linux"], web: ["web"], headset: ["headset"] };
-const rendererFile = (name: string) => files.filter((p) => /^src\/renderer\/.*\.tsx$/.test(p)).find((p) => new RegExp(`(^|[\\s,{(])${name}\\s*[:=(]|case "${name}"|"${name}"`).test(read(p))) ?? "src/renderer/utopiaCatalog.tsx";
+const rendererFile = (name: string) => files.filter((p) => /^packages\/core\/.*\.tsx$/.test(p)).find((p) => new RegExp(`(^|[\\s,{(])${name}\\s*[:=(]|case "${name}"|"${name}"`).test(read(p))) ?? "packages/core/utopiaCatalog.tsx";
 const NO_TVOS: Record<string, string> = { Slider: "@react-native-community/slider", DateTimeInput: "@react-native-community/datetimepicker", Rive: "rive-react-native", Embed: "react-native-webview", Game: "react-native-webview" };
 function componentRow(name: string, kind: Row["kind"] = "component"): Row {
   const spec = specOf(name), cap = MANIFESTS.find((m) => name in m.components), file = rendererFile(name), fine = empty();
@@ -266,7 +266,7 @@ function componentRow(name: string, kind: Row["kind"] = "component"): Row {
   const web = E("web", file);
   Object.assign(fine, Object.fromEntries(RN.map((x) => [x, E("native", file)])), { web, mac: E("web", "desktop/mac/main.swift (the page in a web view)"), windows: web, linux: web, headset: web });
   const lib = NO_TVOS[name]; // a component drawn by a library that has no tvOS build (scripts/tvos-off.json) is not native on Apple TV
-  fine.tvos = hasTvos ? (lib ? E("fallback", `no tvOS build of ${lib}: shown mirrored from a phone (ADR 0034)`) : E("native", file)) : E("fallback", "packages/device/tv.ts (TV view mirrored from a phone, ADR 0034)");
+  fine.tvos = hasTvos ? (lib ? E("fallback", `no tvOS build of ${lib}: shown mirrored from a phone (ADR 0034)`) : E("native", file)) : E("fallback", "packages/util/tv.ts (TV view mirrored from a phone, ADR 0034)");
   for (const k of ["wearos", "watchos", "auto", "carplay"] as const) {
     const dirs = k === "wearos" ? /^plugins\/wear\/.*\.kt$/ : k === "watchos" ? /^targets\/watch\/.*\.swift$/ : k === "auto" ? /^modules\/utopia-voice\/.*\.kt$/ : /^plugins\/car\/.*\.swift$/;
     const hit = files.find((p) => dirs.test(p) && new RegExp(`"${name}"`).test(read(p)));
@@ -277,7 +277,7 @@ function componentRow(name: string, kind: Row["kind"] = "component"): Row {
   const devices = cap && typeof cap.targets !== "function" ? cap.targets.devices : undefined;
   if (devices) { const ok = new Set(devices.flatMap((d) => DEVICE_FINE[d] ?? [])); for (const x of FINE) if (!ok.has(x) && !hw.some((h) => LACKS[x].includes(h))) fine[x] = E("missing", `manifest ${cap!.name}: devices ${devices.join(", ")}`); }
   if (name === "ARScene") for (const x of ["android", "ios", "ipados"] as Fine[]) fine[x] = has("modules/utopia-ar/expo-module.config.json") ? E("native", "modules/utopia-ar") : E("fallback", "packages/native/ar.ts (Scene Viewer / AR Quick Look, system viewers)");
-  if (name === "ARScene") { const x = files.find((p) => /^src\/renderer\/ar\.tsx$/.test(p) && /immersive-ar|WebXR/.test(read(p))); if (x) fine.web = fine.headset = E("web", `${x} (WebXR)`); }
+  if (name === "ARScene") { const x = files.find((p) => /^packages\/core\/ar\.tsx$/.test(p) && /immersive-ar|WebXR/.test(read(p))); if (x) fine.web = fine.headset = E("web", `${x} (WebXR)`); }
   if (name === "ARScene") { const v = files.find((p) => /^modules\/utopia-ar\/visionos\/.*\.swift$/.test(p)), a = files.find((p) => /^modules\/utopia-ar\/androidxr\/.*\.kt$/.test(p)); if (v && a) fine.headset = E("native", `${v} (RealityKit) and ${a} (SceneCore)`); }
   const row: Row = { kind, id: name, feature: feat.id, api, fine };
   for (const x of FINE) if (hw.some((h) => LACKS[x].includes(h))) row.fine[x] = E("n/a", `no ${hw[0]} on this platform`);

@@ -1,9 +1,9 @@
 // N3 (ADR 0073): formulas and rollups in Notion's own syntax, evaluated live, and a Notion import/export that keeps them.
 import { describe, expect, it } from "vitest";
-import { compile, refreshDb, rollup, type Db, type Lookup } from "../packages/blocks/notionCalc";
-import { notesToNotion, notionToNotes } from "../packages/blocks/noteNotion";
-import type { NotionExport } from "../packages/blocks/convert";
-import type { Page, PropertySchema, PropertyValue } from "../packages/blocks/notion";
+import { compile, refreshDb, rollup, type Db, type Lookup } from "@utopia/blocks/notionCalc";
+import { notesToNotion, notionToNotes } from "@utopia/blocks/noteNotion";
+import type { NotionExport } from "@utopia/blocks/convert";
+import type { Page, PropertySchema, PropertyValue } from "@utopia/blocks/notion";
 
 const rt = (s: string) => [{ type: "text", text: { content: s, link: null }, plain_text: s, href: null }] as never;
 const NOW = Date.parse("2026-12-15T10:00:00Z");
@@ -123,9 +123,9 @@ describe("Notion import and export keep formulas and rollups", () => {
   });
 });
 
-import { live } from "../packages/blocks/notionLive";
-import { make } from "../packages/blocks/editor";
-import type { Block } from "../packages/blocks/notion";
+import { live } from "@utopia/blocks/notionLive";
+import { make } from "@utopia/blocks/editor";
+import type { Block } from "@utopia/blocks/notion";
 
 const dbBlock = (id: string, db: Db, title = id) => ({ ...make("child_database"), id, child_database: { title, views: [{ id: "v1", name: "Table", type: "table" }], database: db } }) as unknown as Block;
 describe("a note's databases stay live in the app", () => {

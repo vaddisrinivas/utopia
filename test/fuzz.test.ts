@@ -6,12 +6,12 @@ import { compile } from "../scripts/lib/catalog";
 import { readFileSync } from "node:fs";
 import fc from "fast-check";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { evaluate, formatString, ROOT_SCOPE, type EvalContext } from "../src/a2ui/expressions";
+import { evaluate, formatString, ROOT_SCOPE, type EvalContext } from "@utopia/a2ui/expressions";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
-import { utopiaFunctions } from "../packages/runtime/functions";
-import { canon, keygen, sign, verify } from "../packages/sync/sign";
-import { open, seal, space2 } from "../packages/sync/sync";
-import { parseText } from "../packages/blocks/yaml";
+import { utopiaFunctions } from "@utopia/runtime/functions";
+import { canon, keygen, sign, verify } from "@utopia/spec/sign";
+import { open, seal, space2 } from "@utopia/runtime/session/sync";
+import { parseText } from "@utopia/blocks/yaml";
 
 const runs = Number(process.env.FC_RUNS) || 300;
 const slow = Math.max(20, Math.round(runs / 5)); // ed25519 and AES-GCM cost real time per case

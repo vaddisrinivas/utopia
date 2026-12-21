@@ -4,8 +4,8 @@
 import { compile } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "fs";
-import { AppRuntime } from "../packages/runtime/runtime";
-import { lint, type UtopiaPackage } from "../packages/runtime/package";
+import { AppRuntime } from "@utopia/runtime/runtime";
+import { lint, type UtopiaPackage } from "@utopia/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 
 type Row = Record<string, unknown>;

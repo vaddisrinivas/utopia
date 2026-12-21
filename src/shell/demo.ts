@@ -1,11 +1,11 @@
 // ADR 0077 §5: "Show me" for any app. The app's own demo track (apps/demos/<id>.demo.json) or one made from the app plays over its real screens on a throwaway copy;
 // at the end (or Skip) the person is asked to keep the sample data or start fresh. Sample rows are tagged demo (packages/runtime/demoData.ts): start fresh deletes only those.
 import type { DemoTrack } from "./demoTrack";
-import { toast } from "../renderer/ui";
-import { library } from "../../packages/device/device";
-import { autoTrack, demoCount, withoutDemo, withSample } from "../../packages/runtime/demoData";
+import { toast } from "@utopia/core/ui";
+import { library } from "@utopia/device/device";
+import { autoTrack, demoCount, withoutDemo, withSample } from "@utopia/runtime/demoData";
 import { w } from "./strings/localize";
-import { netFetch } from "../../packages/net/fetch";
+import { netFetch } from "@utopia/net/fetch";
 const fetch = netFetch("shell"); // demo tracks come from this build's own catalog
 import { tell } from "./undo";
 

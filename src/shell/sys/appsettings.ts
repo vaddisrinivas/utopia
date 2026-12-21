@@ -1,20 +1,21 @@
 // An app's settings page, /app/<id>/settings (ADR 0029): everything about one app in one place, for the route's app (`?id`). The screen is apps/system/appsettings.utopia.json;
 // this is what it reads (its options, permissions, background runs, data, about) and the few ops it runs. It never changes a shell setting.
-import { runHeadless } from "../../../packages/runner/headless";
-import { scheduleText, whileOpen } from "../../../packages/runner/schedule";
-import { sendFile } from "../../../packages/native/files";
-import { toast } from "../../renderer/ui";
-import { isShut, unlock } from "../../../packages/device/applock";
-import { hidden } from "../../../packages/device/bundle";
-import { optionValue, setOption, choices } from "../../../packages/runtime/appsettings";
-import { allowApp, appPrivacy, appsFor, connCalls, forgetCalls, myRelay } from "../../../packages/runtime/connectors";
-import { csvLists, csvName, exportCsv } from "../../../packages/blocks/csv";
-import { library } from "../../../packages/device/device";
-import { acceptAssistant, assistantAccepted, ownLayer, setOwnLayer } from "../../../packages/ai/layers";
-import { failuresOf, unhealthy } from "../../../packages/device/log";
-import { callable, linksOn, setLinks } from "../../../packages/runtime/runlink";
-import { links, nameOf, perms, switchable, usedThisWeek } from "../../../packages/runtime/perms";
-import { optionsOf, schedules } from "../../../packages/runtime/package";
+import { runHeadless } from "@utopia/runner/headless";
+import { scheduleText, whileOpen } from "@utopia/runner/schedule";
+import { sendFile } from "@utopia/sync/files";
+import { toast } from "@utopia/core/ui";
+import { isShut, unlock } from "@utopia/sync/applock";
+import { hidden } from "@utopia/device/bundle";
+import { optionValue, setOption, choices } from "@utopia/runtime/appsettings";
+import { allowApp, appPrivacy, appsFor, connCalls, forgetCalls, myRelay } from "@utopia/runtime/connectors";
+import { csvLists, csvName, exportCsv } from "@utopia/import/csvApp";
+import { library } from "@utopia/device/device";
+import { acceptAssistant, assistantAccepted, ownLayer, setOwnLayer } from "@utopia/ai/layers";
+import { failuresOf, unhealthy } from "@utopia/net/log";
+import { health } from "@utopia/device/health";
+import { callable, linksOn, setLinks } from "@utopia/runtime/runlink";
+import { links, nameOf, perms, switchable, usedThisWeek } from "@utopia/runtime/perms";
+import { optionsOf, schedules } from "@utopia/runtime/package";
 import { asked, publisher } from "../Consent";
 import { ops, provide, system } from "../capabilities";
 import { lang, t } from "../strings";
@@ -24,7 +25,7 @@ import { one, tile, lazyApp } from "./kit";
 import { STATE } from "./sync";
 import "./collection";
 import "./ways";
-import { enabled, setEnabled, type Signal } from "../../../packages/obs";
+import { enabled, setEnabled, type Signal } from "@utopia/obs";
 import "./people";
 import "./shared";
 const app = lazyApp("appsettings");
@@ -73,6 +74,7 @@ provide("appsettings", "The route's app (`?id`) as one settings page: its own op
       translate: one(lang() !== "en", {}), original: one(Object.keys(translations(id)).length, {}),
       remix: one(!hidden("create"), { to: `/create?base=${id}` }),
       repair: one(unhealthy(id), { to: `/create?base=${id}&fix=${encodeURIComponent([...new Set(failuresOf(id).map((e) => e.msg))].join("\n"))}` }),
+      health: (h => h.n ? [{ text: w("{n} failures in the last day", { n: h.n }) }, ...h.causes.map((text) => ({ text }))] : [])(health(id)),
       about: [["Why: {text}", u.about?.purpose], ["Done when: {text}", u.about?.doneWhen], ["Not for: {text}", u.about?.nonGoals?.join("; ")], ["It assumes: {text}", u.about?.assumptions?.join("; ")]].flatMap(([s, text]) => (text ? [{ text: w(s as string, { text }) }] : [])),
     }],
   };

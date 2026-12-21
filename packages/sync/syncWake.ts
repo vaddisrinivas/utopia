@@ -1,5 +1,5 @@
 import { AppState } from "react-native";
-import { library } from "../device/device";
+import { library } from "@utopia/util/libraryPort";
 
 /**
  * When a device takes in what others changed. Before this a device pulled only when Home came into focus, an app opened, or it had a change of its own, so a tab or

@@ -4,11 +4,11 @@ import { ed25519, x25519 } from "@noble/curves/ed25519.js";
 import { hkdf } from "@noble/hashes/hkdf.js";
 import { hmac } from "@noble/hashes/hmac.js";
 import { sha256 } from "@noble/hashes/sha2.js";
-import * as crdt from "./crdt";
-import type { DeviceDescriptor as Desc } from "../runtime/descriptor";
-import { canon } from "./sign";
-import { openDelta } from "./deltas";
-import { codeMaster, open, openFor, seal, setRoot, type Io, type Space } from "./sync";
+import * as crdt from "@utopia/runtime/session/crdt";
+import type { DeviceDescriptor as Desc } from "@utopia/runtime/descriptor";
+import { canon } from "@utopia/spec/sign";
+import { openDelta } from "@utopia/runtime/session/deltas";
+import { codeMaster, open, openFor, seal, setRoot, type Io, type Space } from "@utopia/runtime/session/sync";
 
 /**
  * Per-device keys (docs/maintainer/sync-format.md, "Device keys"). Without them every device holds the sync code, and the code is the key: one lost

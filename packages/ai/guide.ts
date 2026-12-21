@@ -1,7 +1,7 @@
 // Which building blocks a request needs, and their exact prop contracts for the assistant (ADR 0023, 0025). The text is each block's own skill section
 // (packages/capabilities/<name>/skill.md, generated into the developer skill), so nothing here is copied by hand: a new block's `when` and skill.md are all it takes.
-import { MANIFESTS } from "../capabilities/registry.gen";
-import type { Capability } from "../capabilities/types";
+import { MANIFESTS } from "@utopia/capabilities/registry.gen";
+import type { Capability } from "@utopia/capabilities/types";
 import { SKILLS } from "./skills.gen";
 
 const developer = () => SKILLS.find((s) => s.layer === "developer")?.body ?? "";

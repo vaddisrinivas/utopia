@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { noSetupPath } from "../packages/ai/deviceModel";
-import { WEBLLM_SIZE_MB } from "../packages/ai/webllm";
+import { noSetupPath } from "@utopia/ai/deviceModel";
+import { WEBLLM_SIZE_MB } from "@utopia/ai/webllm";
 
 describe("no-setup AI path", () => {
   it("uses the phone's own model with no download", () => {

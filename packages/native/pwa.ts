@@ -1,6 +1,6 @@
 import { Platform } from "react-native";
-import { theme } from "../../src/renderer/theme";
-import { afterHome } from "../runtime/lazyLib";
+import { theme } from "@utopia/theme/theme";
+import { afterHome } from "@utopia/util/lazyLib";
 
 /** On the web, Utopia installs like an app (Add to Home Screen / Install) and opens offline. */
 export function installable() {

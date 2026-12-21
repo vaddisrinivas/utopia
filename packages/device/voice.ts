@@ -4,16 +4,17 @@
 // answer to each request. No app has native code of its own. Native side: plugins/voice.js and modules/utopia-voice; the shell wires it (src/shell/voice.ts).
 // Utopia itself is one more entry, id `shell`: its actions are the shell commands (src/shell/commands.ts: sync, backup, clear data, settings…).
 // A destructive one, or an app action that clears or deletes, always opens the confirm screen naming the app and the action.
-import type { Json } from "../../src/a2ui/types";
+import type { Json } from "@utopia/a2ui/types";
 import { BRAND } from "../../src/brand";
 import { COMMANDS, command, type Command } from "../../src/shell/commands";
-import { isShut } from "./applock";
+import { isShut } from "@utopia/sync/applock";
 import { library } from "./device";
-import { allowed, told, type Ran } from "../../packages/runner/headless";
+import { allowed, told, type Ran } from "@utopia/runtime/ran";
+import type { VoiceAsk } from "@utopia/runtime/contributes";
 import { lockedApp } from "./lock";
-import { acceptsOf, initialData, shapeOf, type UtopiaPackage } from "../runtime/package";
-import { risky, validate } from "../runtime/registry";
-import { callable } from "../runtime/runlink";
+import { acceptsOf, initialData, shapeOf, type UtopiaPackage } from "@utopia/runtime/package";
+import { risky, validate } from "@utopia/runtime/registry";
+import { callable } from "@utopia/runtime/runlink";
 
 /** One app as the native intents see it: `list` is where "Add … to <app>" goes, `actions` what "Run …" offers. */
 export type VoiceApp = { id: string; name: string; icon?: string; list?: string; actions: { id: string; name: string; args: string[] }[] };
@@ -70,7 +71,7 @@ export function names(r: VoiceAsk): { app: string; action: string; destructive: 
  * A request from a native intent: `app` and `action` as said or as ids, `text` what the person said to add, run with or ask; `args` more named values (a link's query). A watch or a
  * car (packages/device/glance.ts) also checks off an `item` (its glance key) and sends what was said as is (`say`): "add milk to groceries" adds, the rest is asked.
  */
-export type VoiceAsk = { do: "open" | "run" | "add" | "ask" | "check" | "say"; app?: string; action?: string; text?: string; item?: string; args?: Record<string, string> };
+export type { VoiceAsk };
 /** `text` is said back; `open` is a path in Utopia to show (the native side opens `<scheme>://<open>`) when it can't be done here. */
 export type VoiceDone = Ran & { open?: string };
 const q = (o: Record<string, string>) => new URLSearchParams(o).toString();
@@ -121,7 +122,7 @@ export async function voice(r: VoiceAsk, here = false, ai?: (text: string) => Pr
   if (!act) return { ok: false, text: r.action ? `${pkg.name} has no action ${r.action} to run.` : `Say what to run in ${pkg.name}.` };
   if (!here || (risky(act.action) && !sure)) return { ...confirm, open: `voice/run?${q({ app: id, action: act.action, ...(text && { text }) })}` };
   const event = validate(id, act.action, text && act.args[0] ? { [act.args[0]]: text } : {}) ?? {}; // what was said fills its first value
-  return (await import("../runtime/capabilities")).run({ cap: `${id}.${act.action}`, args: event, caller: { kind: via === "watch" || via === "tv" ? "device" : "link", id: via }, approved: true, declared: true }); // asked above when it takes something away
+  return (await import("@utopia/runtime/capabilities")).run({ cap: `${id}.${act.action}`, args: event, caller: { kind: via === "watch" || via === "tv" ? "device" : "link", id: via }, approved: true, declared: true }); // asked above when it takes something away
 }
 
 /** A shell command asked by voice or a link: said text fills its first param. A link, or a destructive command, waits for the confirm screen. */

@@ -4,10 +4,10 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { catalogApps, fullFiles, presetFiles } from "../scripts/lib/catalog";
-import { expand, withPresets } from "../packages/runtime/presets";
-import { check, initialData, parsePackage } from "../packages/runtime/package";
-import { AppRuntime } from "../packages/runtime/runtime";
-import * as web from "../packages/device/bundled.web";
+import { expand, withPresets } from "@utopia/runtime/presets";
+import { check, initialData, parsePackage } from "@utopia/runtime/package";
+import { AppRuntime } from "@utopia/runtime/runtime";
+import * as web from "@utopia/runtime/bundled.web";
 
 const FLAGSHIP = ["hearth-birthday-party", "plant-watering", "pet-vet-visits", "bike-ride-recorder", "gym-lift-log"]; // one per family, kept in the catalog
 const FAMILY = /^(hearth|plant|pet|bike|gym)-(?!ar$)/; // plant-ar is a newer, unrelated AR app (EV6), not part of the retired plant-* family

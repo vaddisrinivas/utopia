@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 // AI1 · background agents: a scheduled agent runs within its grants and budget, risky steps wait in the inbox, approval runs them once, undo works.
 import { beforeEach, describe, expect, it } from "vitest";
-import { agents, workspaces } from "../packages/runtime/perms";
-import { approveBg, runBg, type BgAgent } from "../packages/ai/bgAgent";
-import { inbox } from "../packages/ai/inbox";
-import { auditLog, undoLast } from "../packages/ai/safety";
-import type { Deps } from "../packages/runtime/jobs";
+import { agents, workspaces } from "@utopia/runtime/perms";
+import { approveBg, runBg, type BgAgent } from "@utopia/ai/bgAgent";
+import { inbox } from "@utopia/ai/inbox";
+import { auditLog, undoLast } from "@utopia/runtime/safety";
+import type { Deps } from "@utopia/runtime/jobs";
 
 const store = new Map<string, string>(), ran: string[] = [], kept: string[] = [];
 const base = (): Deps => ({ store: { get: (k) => store.get(k) ?? null, set: (k, v) => void store.set(k, v) }, exec: async (cap) => (ran.push(cap), { ok: true, text: "ok" }) });

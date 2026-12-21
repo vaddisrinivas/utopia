@@ -1,0 +1,13 @@
+{
+  "2.7": [
+    { "icon": "play-circle-outline", "title": "Show me a demo", "text": "Every app can explain itself in a short guided demo, from its ⋯ menu." },
+    { "icon": "numeric-1-circle-outline", "title": "A clear start", "text": "Apps open empty with one first step. Sample data comes only with a demo, and Start fresh removes just that." },
+    { "icon": "note-text-outline", "title": "A better Notes editor", "text": "Notes is rebuilt on a proven editor: blocks, formulas and linked pages." },
+    { "icon": "view-grid-outline", "title": "Home and widgets", "text": "Home is a screen you can shape, and widgets follow the apps they show." }
+  ],
+  "2.8.5": [
+    { "icon": "backup-restore", "title": "Backups on by default", "text": "Utopia keeps a weekly copy of your apps on this device and shows when it last ran." },
+    { "icon": "stethoscope", "title": "Save diagnostics", "text": "Settings › Diagnostics saves a file with no content in it that you can share when something breaks." },
+    { "icon": "shield-check-outline", "title": "Why an app is empty or slow", "text": "Each app's settings say what it last failed at, in plain words." }
+  ]
+}

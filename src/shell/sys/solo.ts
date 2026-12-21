@@ -1,7 +1,7 @@
 import { tell } from "../undo";
-import { addToLauncher, library } from "../../../packages/device/device";
-import { lockedApp } from "../../../packages/device/lock";
-import { isChild, setChild, showAsOne, soloApp, stopSolo } from "../../../packages/device/solo";
+import { addToLauncher, library } from "@utopia/device/device";
+import { lockedApp } from "@utopia/device/lock";
+import { isChild, setChild, showAsOne, soloApp, stopSolo } from "@utopia/device/solo";
 import { apps, lazyApp } from "./kit";
 import { ops, provide, system } from "../capabilities";
 import { reset } from "./nav";

@@ -1,11 +1,11 @@
 // Background agents (RELEASE-2.7 §16, ADR 0065): an agent member of a workspace that runs on a schedule or a trigger, on the same job engine the relay and
 // devices use (packages/runtime/jobs). Each step is checked against the agent's grants and its daily budget; a step that sends, deletes, pays, shares or
 // publishes is not run, it waits in the approval inbox for a tap; every change keeps a version, so "undo" works (safety.ts `undoLast`).
-import { agents, grantAllows } from "../runtime/perms";
-import { fire, type Deps, type Event, type Job, type Outcome, type Step, type Trigger } from "../runtime/jobs";
-import { tapped } from "./guard";
+import { agents, grantAllows } from "@utopia/runtime/perms";
+import { fire, type Deps, type Event, type Job, type Outcome, type Step, type Trigger } from "@utopia/runtime/jobs";
+import { tapped } from "@utopia/runtime/guard";
 import { inbox, type Held } from "./inbox";
-import { audit, auditLog, unattendedFor, type Entry } from "./safety";
+import { audit, auditLog, unattendedFor, type Entry } from "@utopia/runtime/safety";
 
 export type BgAgent = { ws: string; agent: string; id: string; trigger: Trigger; steps: Step[] };
 const DAY = 86_400_000;

@@ -1,6 +1,6 @@
 // Re-score kept reference-eval apps with the current scorer: `npx tsx scripts/eval-rescore.mts <apps dir> [arm=A]` -> pass count and mean (similarity only; valid/render/play come from the run's rows).
 import { readdirSync, readFileSync } from "node:fs";
-import { upgrade } from "../packages/runtime/package";
+import { upgrade } from "@utopia/runtime/package";
 import { PASS_SCORE, similarity } from "../eval/reference/score";
 const [dir, arm = "A"] = process.argv.slice(2), rows = JSON.parse(readFileSync(`${dir}/../rows.json`, "utf8")).rows as { id: string; arm: string; valid: boolean; renders: boolean }[];
 let n = 0, pass = 0, sum = 0;

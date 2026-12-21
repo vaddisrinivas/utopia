@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { planOf, profileErrors, profileSchema, schemaText, summary, type Profile } from "../src/profile";
-import { keygen, verify } from "../packages/sync/sign";
+import { keygen, verify } from "@utopia/spec/sign";
 // @ts-expect-error tsx-only script path
 import { build, steps, sums } from "../scripts/custom.mts";
 
@@ -157,14 +157,14 @@ describe("the bundle", () => {
 describe("the app enforces its manifest", () => {
   const use = async (p: Profile | null, tamper = false) => {
     vi.resetModules();
-    const { sign } = await import("../packages/sync/sign");
+    const { sign } = await import("@utopia/spec/sign");
     if (p) {
       const s = sign(planOf(p, brand).manifest, keygen().secret) as unknown as Record<string, unknown>;
       if (tamper) (s.limits as Record<string, unknown>).maxApps = 99;
       vi.stubEnv("EXPO_PUBLIC_UTOPIA_BUILD", JSON.stringify(s));
     } else vi.stubEnv("EXPO_PUBLIC_UTOPIA_BUILD", "");
     store.clear();
-    return { b: await import("../packages/runtime/build"), pol: await import("../packages/runtime/policy"), perms: await import("../packages/runtime/perms"), ai: await import("../packages/ai/ai"), routes: await import("../packages/sync/routes"), dev: await import("../packages/device/device"), conns: await import("../packages/runtime/connectors") };
+    return { b: await import("@utopia/net/build"), pol: await import("@utopia/net/egress"), perms: await import("@utopia/runtime/perms"), ai: await import("@utopia/ai/ai"), routes: await import("@utopia/sync/routes"), dev: await import("@utopia/device/device"), conns: await import("@utopia/runtime/connectors") };
   };
   afterEach(() => vi.unstubAllEnvs());
 
@@ -196,7 +196,7 @@ describe("the app enforces its manifest", () => {
   it("limits apply: egress, AI per day, actions per run, app data size, app count, allowed apps, catalogs, relays", async () => {
     const { b, dev, pol } = await use({ ...ok, apps: { allow: ["notes", "habits"] }, limits: { egress: ["good.example"], aiPerDay: 2, maxApps: 1, storageMB: 1, actionsPerRun: 7 }, controls: { sources: ["apps.good.example"], relays: ["relay.good.example"] } });
     const real = vi.fn(async () => new Response("ok")); globalThis.fetch = real as never;
-    const fetch = (await import("../packages/net/fetch")).netFetch("t");
+    const fetch = (await import("@utopia/net/fetch")).netFetch("t");
     await expect(fetch("https://good.example/x")).resolves.toBeTruthy();
     await expect(fetch("https://api.good.example/x")).resolves.toBeTruthy();
     await expect(fetch("https://evil.example/x")).rejects.toThrow(/doesn.t allow reaching evil\.example/);

@@ -3,16 +3,16 @@
 // the watch and Android Auto draw, and answers what they send the same way. No module (web, tests, a build without it): nothing happens.
 import { requireOptionalNativeModule } from "expo";
 import { AppState } from "react-native";
-import { probeDevice } from "../../packages/ai/brain";
-import { library } from "../../packages/device/device";
-import { glance } from "../../packages/device/glance";
-import { linkOf, onQuick, withApps } from "../../packages/device/quick";
+import { probeDevice } from "@utopia/ai/brain";
+import { library } from "@utopia/device/device";
+import { glance } from "@utopia/device/glance";
+import { linkOf, onQuick, withApps } from "@utopia/device/quick";
 import { watchAsks, watchGlanceTo } from "./watch";
 import { startWatchMail } from "./watchmail";
-import { once, type WatchAsk } from "../../packages/device/watch";
-import { voice, voiceIndex, type VoiceAsk, type VoiceDone } from "../../packages/device/voice";
+import { once, type WatchAsk } from "@utopia/device/watch";
+import { voice, voiceIndex, type VoiceAsk, type VoiceDone } from "@utopia/device/voice";
 import { BRAND } from "../brand";
-import { toast } from "../renderer/ui";
+import { toast } from "@utopia/core/ui";
 import { t } from "./strings";
 
 type Sub = { remove(): void };
@@ -20,7 +20,7 @@ type Native = { setIndex(json: string, scheme: string): void; setGlance?(json: s
 const mod = requireOptionalNativeModule<Native>("UtopiaVoice");
 
 /** The assistant's answer (this device's model first, brain.ts), when there is an AI: Siri says it. */
-const ai = async (text: string) => (await (await import("../../packages/ai/chat")).assistant({ messages: [{ role: "user", content: text }] })?.generate({ prompt: text }))?.text || null; // on demand: the AI SDK stays out of the first load
+const ai = async (text: string) => (await (await import("@utopia/ai/chat")).assistant({ messages: [{ role: "user", content: text }] })?.generate({ prompt: text }))?.text || null; // on demand: the AI SDK stays out of the first load
 
 const carWords = () => ({ today: t("car.today"), apps: t("car.apps"), actions: t("car.actions"), numbers: t("car.numbers"), open: t("car.open"), phone: t("car.phone"), confirm: t("car.confirm"), empty: t("car.empty"), nothing: t("car.nothing") });
 

@@ -28,3 +28,5 @@ Root `package.json` declares `workspaces`: `packages/spec` (`@utopia/spec`: the 
 - The tools workspace is the unit that could move to its own branch ([ADR 0017](0017-tools-on-demand-own-branch.md)).
 
 [All decisions](index.md)
+
+Amended by [ADR 0097](0097-workspace-packages.md).

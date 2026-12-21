@@ -1,11 +1,11 @@
 // A widget drawn by the OS and the watch (ADR 0060): its nodes come from the widget's own JSON and only the data it may read.
 import { describe, expect, it, vi } from "vitest";
 const mem = vi.hoisted(() => ({ data: { money: { balance: 120, bills: [{ title: "Rent" }, { title: "Phone" }], rides: [{ km: 3 }, { km: 5 }] } } as Record<string, Record<string, unknown>> }));
-vi.mock("../packages/device/device", () => ({ library: { get: (id: string) => (mem.data[id] ? { name: id, description: "", messages: [], utopia: { id } } : undefined), all: () => [], data: (id: string) => mem.data[id], pinned: () => [], syncSoon: () => undefined } }));
-vi.mock("../packages/device/home", () => ({ widget: () => null, onHome: () => () => undefined }));
+vi.mock("@utopia/device/device", () => ({ library: { get: (id: string) => (mem.data[id] ? { name: id, description: "", messages: [], utopia: { id } } : undefined), all: () => [], data: (id: string) => mem.data[id], pinned: () => [], syncSoon: () => undefined } }));
+vi.mock("@utopia/device/home", () => ({ widget: () => null, onHome: () => () => undefined }));
 const store = new Map<string, string>();
 vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) });
-const N = await import("../packages/device/widgetNodes"), W = await import("../packages/device/widgets"), P = await import("../packages/device/page");
+const N = await import("@utopia/device/widgetNodes"), W = await import("@utopia/device/widgets"), P = await import("@utopia/device/page");
 
 describe("widget nodes", () => {
   it("draws stat, list, chart and ring from the data the widget may read; nothing before the grant", () => {

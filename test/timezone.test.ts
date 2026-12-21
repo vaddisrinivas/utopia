@@ -1,9 +1,9 @@
 // Date helpers under several time zones and across daylight-saving changes.
 // Node re-reads process.env.TZ on assignment, so one file loops over zones with fake clocks; no child processes needed.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { UtopiaPackage } from "../packages/runtime/package";
+import type { UtopiaPackage } from "@utopia/runtime/package";
 
-vi.mock("../packages/runtime/runtime", () => ({ AppRuntime: class {} }));
+vi.mock("@utopia/runtime/runtime", () => ({ AppRuntime: class {} }));
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, AppState: { addEventListener: () => ({ remove() {} }) }, Share: {}, Linking: {}, Alert: {} }));
 // device.ts imports every Expo module; none is used by the pure helpers under test
 vi.mock("expo-audio", () => ({}));
@@ -32,9 +32,9 @@ vi.mock("expo-sharing", () => ({}));
 vi.mock("expo-speech", () => ({}));
 vi.mock("react-native-markdown-display", () => ({ MarkdownIt: () => ({}) }));
 
-import { comingUp, isToday, when } from "../packages/device/home";
-import { utopiaFunctions as fn } from "../packages/runtime/functions";
-import { library, loopEndsAt, minutesOf } from "../packages/device/device";
+import { comingUp, isToday, when } from "@utopia/device/home";
+import { utopiaFunctions as fn } from "@utopia/runtime/functions";
+import { library, loopEndsAt, minutesOf } from "@utopia/device/device";
 
 const ZONES = ["America/New_York", "Asia/Kolkata", "Pacific/Auckland", "UTC"];
 const at = (tz: string, local: string) => { process.env.TZ = tz; vi.useFakeTimers(); vi.setSystemTime(new Date(local)); }; // `local` has no Z: wall-clock time in tz

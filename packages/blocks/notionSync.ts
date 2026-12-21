@@ -2,7 +2,7 @@
 // `synced_from: {block_id}`. `live` (notionLive.ts) keeps every member of a group showing the same children, whichever one was edited. Pure.
 import type { Block } from "./notion";
 import { make } from "./editor";
-import { newId } from "../runtime/id";
+import { newId } from "@utopia/util/id";
 import { isSynced, mapBlocks, walk } from "./notionTree";
 
 /** A block (and what is inside it) becomes the original of a new synced group: the same place, the same content. */

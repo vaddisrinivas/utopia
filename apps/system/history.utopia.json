@@ -5,7 +5,7 @@
   "description": "The last 5 versions of an app and its data, kept before something replaced them.",
   "utopia": {
     "id": "sys-history",
-    "capabilities": ["history", "history.restore"],
+    "capabilities": ["history", "history.restore", "nav.go"],
     "data": {
       "computed": {
         "/none": {"@call": "if", "args": {"condition": {"@call": "isEmpty", "args": {"value": {"@path": "/$sys/history/kept"}}}, "then": [{}], "else": []}}
@@ -13,6 +13,7 @@
     },
     "icon": "clock-time-nine-outline",
     "actions": {
+      "goTo": [{"op": "native", "name": "sys.nav.go", "args": {"to": "/"}}],
       "restore": [{"op": "native", "name": "sys.history.restore", "args": {"at": {"@path": "/$event/at"}, "app": {"@path": "/$event/app"}}, "into": "/error"}]
     }
   },
@@ -42,9 +43,11 @@
             }
           },
           {"id": "empty", "component": "Column", "children": {"componentId": "emptyBox", "path": "/none"}},
-          {"id": "emptyBox", "component": "Column", "align": "center", "children": ["emptyIcon", "emptyText"]},
+          {"id": "emptyBox", "component": "Column", "align": "center", "children": ["emptyIcon", "emptyText", "emptyGo"]},
           {"id": "emptyIcon", "component": "Icon", "name": "history"},
           {"id": "emptyText", "component": "Text", "variant": "caption", "text": "Nothing kept yet."},
+          {"id": "emptyGo", "component": "Button", "variant": "borderless", "child": "emptyGoT", "action": {"event": {"name": "goTo"}}},
+          {"id": "emptyGoT", "component": "Text", "text": "Open Home"},
           {
             "id": "kept",
             "component": "List",

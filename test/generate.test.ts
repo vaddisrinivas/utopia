@@ -1,9 +1,10 @@
 // The describe → app loop, offline: a scripted model replies, the loop validates and asks for fixes.
 import { expect, it } from "vitest";
-import { generate, type AI } from "../packages/ai/ai";
-import { lint } from "../packages/runtime/package";
+import { generate, type AI } from "@utopia/ai/ai";
+import { lint } from "@utopia/runtime/package";
+import "@utopia/device/device"; // registers the library the generator reads through the port (ADR 0097)
 import { checkV1 as check } from "./support/v1";
-import { toolApps } from "../packages/tools/app";
+import { toolApps } from "@utopia/tools/app";
 
 /** A fake model: answers with the given replies in order and records what it was sent. */
 function scripted(...replies: string[]) {
@@ -70,7 +71,7 @@ it("a small model builds the guided way: a spec held to its schema, mended, forg
   expect(runs[0]).toMatchObject({ route: "Park loop", km: 5.2, day: "2026-12-01", feel: "Easy" });
   expect(runs[1].feel).toBe("Easy"); // not one of the options
   expect(runs[1].day).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-  await expect(generate(tiny, "x", app)).rejects.toThrow(/not change one/);
+  await expect(generate(tiny, "x", app)).rejects.toThrow(/Changing an app needs your own AI key or server/);
 });
 
 it("a spec with no text field gets a Name, and its example rows get names instead of being dropped", async () => {
@@ -93,7 +94,7 @@ it("gives up with the problems after three bad replies", async () => {
 it("the prompt teaches the built-in tools, and its examples are real tools", async () => {
   const { ai, sent } = scripted(JSON.stringify(valid));
   await generate(ai, "x", undefined, undefined, FULL);
-  const TOOLS = new Set((await import("../packages/tools/list.json")).default.map((t: { id: string }) => t.id)); // the generated list (tools.test keeps it in step): not every library loaded
+  const TOOLS = new Set((await import("@utopia/tools/list.json")).default.map((t: { id: string }) => t.id)); // the generated list (tools.test keeps it in step): not every library loaded
   const docs = sent[0].system.match(/"native": "tool"[^\n]*/)![0];
   const ids = [...docs.matchAll(/"([a-z0-9.-]+)" \{/g)].map((m) => m[1]);
   expect(ids.length).toBeGreaterThan(5);
@@ -101,8 +102,8 @@ it("the prompt teaches the built-in tools, and its examples are real tools", asy
 });
 
 // --- the create flow talks first (prompt.ts "Before you build"), and edits keep what the app says about itself ---
-import { Talk } from "../packages/ai/ai";
-import { changes, counts, protectedChanges, scopeCreep } from "../packages/runtime/about";
+import { Talk } from "@utopia/ai/ai";
+import { changes, counts, protectedChanges, scopeCreep } from "@utopia/runtime/about";
 
 it("a reply that talks (a question, two designs, 'not a fit') is returned as Talk, not retried", async () => {
   const { ai, sent } = scripted(JSON.stringify({ say: "A list does it.", ask: ["Cancel?", "Missing date?", "third"], options: [{ name: "Simpler", tradeoff: "no reminders" }, { name: "Flexible", tradeoff: "needs notifications" }, { name: "x", tradeoff: "" }], notAFit: true }));
@@ -115,7 +116,7 @@ it("a reply that talks (a question, two designs, 'not a fit') is returned as Tal
 });
 
 it("the prompt teaches asking only what changes behaviour, a plain list when it is enough, about, and no shaming", async () => {
-  const { SYSTEM } = await import("../packages/ai/prompt");
+  const { SYSTEM } = await import("@utopia/ai/prompt");
   for (const s of ["notAFit", "at most 2 questions", "exactly 2", "many exceptions", "about.nonGoals", "about.protected", "keep the person's own labels", "Never write text that shames"]) expect(SYSTEM).toContain(s);
 });
 

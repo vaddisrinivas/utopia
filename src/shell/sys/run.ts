@@ -1,9 +1,9 @@
 import { router } from "expo-router";
 import { Platform } from "react-native";
-import { actionName } from "../../../packages/runner/schedule";
-import { toast } from "../../renderer/ui";
-import { library } from "../../../packages/device/device";
-import { agree, refuse, runFromLink, runLink, type RunLink } from "../../../packages/runtime/runlink";
+import { actionName } from "@utopia/runner/schedule";
+import { toast } from "@utopia/core/ui";
+import { library } from "@utopia/device/device";
+import { agree, refuse, runFromLink, runLink, type RunLink } from "@utopia/runtime/runlink";
 import { ops, provide, system } from "../capabilities";
 import { w } from "../strings/localize";
 import { lazyApp } from "./kit";

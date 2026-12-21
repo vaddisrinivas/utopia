@@ -1,8 +1,8 @@
 // Editable AI instructions in layers (ADR 0095): the frozen SYSTEM first, then the person's own notes (config `ai.prompt`, `ai.skills`),
 // then the current app's `utopia.assistant`. Layers only add: the format, tool rules and taps stay in code. Empty layers return `system` unchanged.
-import { readConfig } from "../runtime/appsettingsConfig";
-import { asData } from "./guard";
-import { library } from "../device/device";
+import { readConfig } from "@utopia/runtime/appsettingsConfig";
+import { asData } from "@utopia/runtime/guard";
+import { library } from "@utopia/util/libraryPort";
 
 export type Skill = { name: string; description: string; body: string };
 export type Layer = { prompt?: string; skills?: Skill[] };

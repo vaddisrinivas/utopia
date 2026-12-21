@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ed25519 } from "@noble/curves/ed25519.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/curves/utils.js";
-import { signManifest } from "../packages/runtime/package";
+import { signManifest } from "@utopia/runtime/package";
 import { available, certify, decide, emptyIndex, enqueue, keypair, publishEntry, rate, restore, scan, signIndex, takedown, verdict, verifyIndex, verifyAgainst } from "../relay/registry";
 
 const root = keypair(), ci = keypair(), now = 1_000_000, exp = now + 1000;

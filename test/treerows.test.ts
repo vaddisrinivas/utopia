@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { tree } from "../packages/runtime/treerows";
-import { utopiaFunctions as U } from "../packages/runtime/functions";
+import { tree } from "@utopia/runtime/treerows";
+import { utopiaFunctions as U } from "@utopia/runtime/functions";
 
 const rows = [
   { id: "a", name: "Trip" }, { id: "b", name: "Pack", parent: "a" }, { id: "c", name: "Socks", parent: "b" },

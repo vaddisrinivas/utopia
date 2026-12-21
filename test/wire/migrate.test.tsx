@@ -1,8 +1,8 @@
 // W1 (ADR 0066): an app that declares step-list migrations opens old data migrated, keeps the old shape until a sync finishes, and a finished sync drops it.
 import { expect, it } from "vitest";
 import { parseV1 as parsePackage } from "../support/v1";
-import { AppRuntime } from "../../packages/runtime/runtime";
-import { BACKUP_KEY, backupOf, confirmSynced } from "../../packages/spec/src/migrate";
+import { AppRuntime } from "@utopia/runtime/runtime";
+import { BACKUP_KEY, backupOf, confirmSynced } from "@utopia/spec/src/migrate";
 
 const pkg = () => parsePackage({ name: "Tiny", description: "d", utopia: { v: 1, id: "tiny", dataVersion: 2, migrations: { "2": [{ do: "rename", from: "/title", to: "/name" }, { do: "default", path: "/n", value: 0 }] } },
   messages: [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: "https://utopia.dev/catalog/v1", dataModel: { name: "", n: 0 }, components: [{ id: "root", component: "Text", text: "x" }] } }] });

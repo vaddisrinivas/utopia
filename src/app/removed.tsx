@@ -1,6 +1,6 @@
 import { Stack } from "expo-router";
 import { ScrollView } from "react-native";
-import { page } from "../renderer/ui";
+import { page } from "@utopia/core/ui";
 import { SysApp } from "../shell/sys";
 import { w } from "../shell/strings/localize";
 

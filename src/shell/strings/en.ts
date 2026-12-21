@@ -16,6 +16,7 @@ export const en = {
   "cat.apps": "Apps",
   "cat.assistant": "Assistant",
   "cat.about": "About & help",
+  "cat.workspaces": "Workspaces",
   // Language
   "language.title": "Language",
   "language.device": "Match device",
@@ -116,7 +117,7 @@ export const en = {
   "backup.never": "Off",
   "backup.day": "Daily",
   "backup.week": "Weekly",
-  "backup.autoFile": "Automatic backups need a folder or an account.",
+  "backup.autoSlot": "Automatic backups keep one copy on this device. Pick a folder or an account to keep more.",
   "backup.autoAbout": "Keeps the newest {keep}.",
   "backup.seal": "Encrypt with my sync code",
   "backup.sealSub": "Only your devices with this sync code can open it",
@@ -157,6 +158,7 @@ export const en = {
   "diag.contractsNote": "The versions of the formats this build reads and writes. Include them when you report a problem.",
   "diag.copy": "Copy diagnostics",
   "diag.copied": "Diagnostics copied",
+  "diag.save": "Save diagnostics",
   "diag.refresh": "Refresh",
   // App sources
   "sources.title": "App sources",

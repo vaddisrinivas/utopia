@@ -1,15 +1,16 @@
 import presets from "./mcp-presets.json";
 import { Platform } from "react-native";
-import { accounts, allowApp, appsFor, baseOk, callConnector, cred, mcpOAuth, mcpOps, mcpTools, myRelay, myServers, relayFor, relayOn, serverId, setCred, setRelayOn, setServer, type Connector, type Cred, type Use } from "../../../packages/runtime/connectors";
-import { installConnector } from "../../../packages/connectors/plugin";
-import { library } from "../../../packages/device/device";
-import { forgetGoogle, googleAccess, googleClientId } from "../../../packages/sync/drive";
-import { redirectUri, signIn } from "../../../packages/runtime/oauth";
+import { accounts, allowApp, appsFor, baseOk, callConnector, cred, mcpOAuth, mcpOps, mcpTools, myRelay, myServers, relayFor, relayOn, serverId, setCred, setRelayOn, setServer, type Connector, type Cred, type Use } from "@utopia/runtime/connectors";
+import { installConnector } from "@utopia/connectors/plugin";
+import { library } from "@utopia/device/device";
+import { forgetGoogle, googleAccess, googleClientId } from "@utopia/runtime/session/drive";
+import { redirectUri, signIn } from "@utopia/runtime/oauth";
 import { command } from "../commands";
 import { ops, provide, system } from "../capabilities";
 import type { Args } from "./kit";
 
 import { w } from "../strings/localize";
+import { UserError } from "@utopia/util/say";
 import { fail, lazyApp } from "./kit";
 const app = lazyApp("connections");
 type Account = Use & { by: string[] };
@@ -22,7 +23,7 @@ const mine = (key: string) => myServers().some((x) => x.id === key);
 const users = (u: Account) => [...new Set([...u.by, ...(library.get("workflows") ? ["workflows"] : []), ...(mine(u.key) ? ["assistant"] : [])])];
 const find = (key: unknown) => {
   const u = list?.find((x) => x.key === key);
-  if (!u) throw new Error(w("No account {p1}", { p1: String(key) }));
+  if (!u) throw new UserError("No account {p1}", { p1: String(key) });
   return u;
 };
 const load = () => accounts(Object.fromEntries(library.all().map((p) => [p.utopia.id, p.utopia.connectors]))).then((l) => void (list = l));
@@ -52,7 +53,7 @@ async function save(x: Args) {
 /** Your server's tools, read now and kept as its ops. */
 async function reload(u: Account, cr: Cred) {
   const ops = mcpOps(await mcpTools(u.def, cr, undefined, relayFor(u.def)));
-  if (!Object.keys(ops).length) throw new Error(w("{name} offers no tools", { name: u.def.name }));
+  if (!Object.keys(ops).length) throw new UserError("{name} offers no tools", { name: u.def.name });
   setServer(u.key, { ...u.def, ops });
   return Object.keys(ops).length;
 }
@@ -150,14 +151,14 @@ ops("connections", {
     const u = find(x.key), a = u.def.auth, o = a.oauth, ask = o?.clientId === "ask";
     const viaOAuth = !!x.oauth, token = s(x.token), user = s(x.user), base = s(x.base), appId = s(x.appId);
     try {
-      if (u.def.base === "ask" && !baseOk(base)) throw new Error(w("That isn't an https:// address"));
+      if (u.def.base === "ask" && !baseOk(base)) throw new UserError("That isn't an https:// address");
       const at = u.def.base === "ask" && { base: base.replace(/\/+$/, "") };
-      if (viaOAuth && ask && !appId) throw new Error(w("Enter your {name} app's client id", { name: u.def.name }));
+      if (viaOAuth && ask && !appId) throw new UserError("Enter your {name} app's client id", { name: u.def.name });
       const next = viaOAuth ? { ...(await signIn(u.def, ask ? appId : o!.clientId)), ...at } : a.type === "google" ? { user: googleClientId() } : { ...(token && { token }), ...(user && { user }), ...at };
       if (viaOAuth) {
         // signed in: the tokens are in next
       } else if (a.type === "google") await googleAccess(next.user!, a.scopes!, u.def.name, true);
-      else if (a.type !== "none" && !token) throw new Error(w("Paste your {label}", { label: a.label ?? w("token") }));
+      else if (a.type !== "none" && !token) throw new UserError("Paste your {label}", { label: a.label ?? w("token") });
       // a connector with a "me" op checks the account before it is kept: a wrong token is never stored
       if (u.def.ops.me && a.type !== "google") await callConnector(u.def, "me", {}, next, undefined, relayFor(u.def));
       // your MCP server: its tools become ops; one that answers 401 with sign-in details gets a Sign in button (a tap, so no pop-up is blocked)

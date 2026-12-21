@@ -7,7 +7,7 @@ vi.mock("react-native", () => rn);
 describe("thisDevice", () => {
   it("is a valid device.descriptor for a phone, longest side first, with no battery or online", async () => {
     const { deviceDescriptor } = await import("../contracts/schemas");
-    const { thisDevice, setHardware } = await import("../packages/runtime/descriptor");
+    const { thisDevice, setHardware } = await import("@utopia/runtime/descriptor");
     setHardware({ name: "Pixel", model: "Pixel 7", memory: 8 * 1073741824 });
     const d = thisDevice("abc");
     expect(deviceDescriptor.safeParse(d).success).toBe(true);
@@ -17,8 +17,8 @@ describe("thisDevice", () => {
   });
   it("a web build says its platform, which targets reads as web and desktop", async () => {
     rn.Platform.OS = "web";
-    const { thisDevice } = await import("../packages/runtime/descriptor");
-    const { hereDevices } = await import("../packages/device/targets");
+    const { thisDevice } = await import("@utopia/runtime/descriptor");
+    const { hereDevices } = await import("@utopia/runtime/targets");
     expect(hereDevices(thisDevice())).toEqual(["web", "desktop"]);
     rn.Platform.OS = "ios";
     expect(hereDevices(thisDevice())).toEqual(["phone"]);

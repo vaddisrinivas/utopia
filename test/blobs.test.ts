@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { BLOB, BLOB_MAX, blobKey, blobName, fetchBlob, openBytes, putBlobs, sealBytes } from "../packages/sync/blobs";
-import { folderFiles, sum, type Store } from "../packages/sync/folder";
-import { space } from "../packages/sync/sync";
+import { BLOB, BLOB_MAX, blobKey, blobName, fetchBlob, openBytes, putBlobs, sealBytes } from "@utopia/sync/blobs";
+import { folderFiles, sum, type Store } from "@utopia/sync/folder";
+import { space } from "@utopia/runtime/session/sync";
 
 const memory = () => {
   const bytes: Record<string, Uint8Array> = {}, writes: string[] = [];

@@ -3,9 +3,9 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
-import { pool } from "../packages/capabilities/compute/pool";
-import { arraySource, poolSource, type RowSource } from "../packages/capabilities/compute/rows";
-import { BigList } from "../src/renderer/bigList";
+import { pool } from "@utopia/capabilities/compute/pool";
+import { arraySource, poolSource, type RowSource } from "@utopia/capabilities/compute/rows";
+import { BigList } from "@utopia/core/bigList";
 import { Text } from "react-native";
 import "./stubs/layout";
 afterEach(cleanup);

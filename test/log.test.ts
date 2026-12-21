@@ -1,6 +1,7 @@
 // The diagnostics log: capped, value-free, and the health threshold.
 import { beforeEach, describe, expect, it } from "vitest";
-import { clean, diagnostics, events, log, unhealthy } from "../packages/device/log";
+import { diagnostics } from "@utopia/device/log";
+import { clean, events, log, unhealthy } from "@utopia/net/log";
 
 const store = new Map<string, string>();
 beforeEach(() => {

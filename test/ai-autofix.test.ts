@@ -1,9 +1,9 @@
 // Deterministic repairs before check(): each fix is logged, a clean app is untouched, the result passes check().
 import { describe, expect, it } from "vitest";
-import { autofix, clampTime } from "../packages/ai/autofix";
-import { check } from "../packages/runtime/package";
+import { autofix, clampTime } from "@utopia/ai/autofix";
+import { check } from "@utopia/runtime/package";
 import habits from "../apps/habits.utopia.json";
-import { v2to1 } from "../packages/spec/src/v1to2";
+import { v2to1 } from "@utopia/spec/src/v1to2";
 
 const base = () => structuredClone(v2to1(habits as never)) as never as { utopia: Record<string, unknown> };
 

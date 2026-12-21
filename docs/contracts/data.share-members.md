@@ -6,7 +6,7 @@
 | --- | --- |
 | id | `data.share-members` |
 | version | **1.1.0** |
-| owner | `packages/sync/session.ts` |
+| owner | `packages/runtime/session/session.ts` |
 | carried by | the `members` of a shared space's slice |
 | schema | [1.1.0](data.share-members/1.1.0.schema.json) · [latest](data.share-members/latest.schema.json) · `https://apps.thetechcruise.com/contracts/data.share-members/1.1.0.schema.json` |
 | goldens | `contracts/goldens/data.share-members/` |

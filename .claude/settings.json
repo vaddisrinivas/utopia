@@ -31,6 +31,16 @@
       "mcp__ccd_turn__update_plan",
       "mcp__ccd_session_mgmt__list_events",
       "mcp__Claude_Browser__find",
+      "mcp__Claude_Browser__read_page",
+      "mcp__Claude_Browser__get_page_text",
+      "mcp__Claude_Browser__read_console_messages",
+      "mcp__Claude_Browser__read_network_requests",
+      "mcp__Claude_Browser__tabs_context",
+      "mcp__ccd_session_mgmt__list_sessions",
+      "mcp__ccd_session_mgmt__get_session",
+      "mcp__ccd_turn__wrap_up",
+      "Bash(npx tsc --noEmit)",
+      "Bash(node scripts/pkg-graph.mjs)",
       "mcp__ai-chat-vault__search_chats"
     ]
   }

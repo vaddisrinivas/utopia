@@ -18,21 +18,8 @@ export const isSet = (v: unknown) => missing(v) === undefined;
 export const numbers = (rows: Row[], f: unknown): number[] => rows.flatMap((r) => { const v = typeof f === "string" && f ? r[f] : r; return isSet(v) && v !== "" && Number.isFinite(Number(v)) ? [Number(v)] : []; });
 
 // ── The declaration ─────────────────────────────────────────────────────────
-const KINDS = ["one-to-one", "one-to-many", "many-to-many"] as const;
-const ON_DELETE = ["block", "detach", "archive", "cascade"] as const;
-const NORMALIZE = ["trim", "case", "nfc", "space"] as const;
-/** A field that holds the id of a row in list `to` (an array of ids for many-to-many). `kind` is how this list relates to `to`: one-to-many means one `to` row has many of these. `onDelete` is what happens to these rows when the `to` row is deleted (default block). */
-type Relation = { to: string; kind: (typeof KINDS)[number]; onDelete?: (typeof ON_DELETE)[number] };
-/** A field set no two rows share, compared after `normalize` (default trim, case, nfc). */
-type Unique = { fields: string[]; normalize?: (typeof NORMALIZE)[number][] };
-/** A rule over several fields, an expression over /$row/<field> that must be true, with its error shown on `fields`. */
-type Rule = { fields: string[]; rule: unknown; message: string };
-/** A process: `field` holds the state; `moves` maps each state to the states it may go to, each with the fields that must be set to go there. */
-type States = { field: string; start: string; moves: Record<string, Record<string, string[]>> };
-/** How a list treats its rows: `ordered` (default; the order people see is kept and `move` reorders), `set` (adding a row that equals one already there changes nothing, so merging two copies never doubles it) or `bag` (repeats are fine, order means nothing). */
-const LIST_KINDS = ["ordered", "set", "bag"] as const;
-type ListModel = { kind?: (typeof LIST_KINDS)[number]; relations?: Record<string, Relation>; unique?: Unique[]; required?: string[]; checks?: Rule[]; states?: States };
-export type Model = Record<string, ListModel>;
+import { LIST_KINDS, NORMALIZE, ON_DELETE, REL_KINDS as KINDS, type ListModel, type Model, type Relation, type Rule, type States, type Unique } from "@utopia/spec/src/parts";
+export type { Model };
 
 /** The same row twice? Everything but the row's own id and time. */
 export const sameRow = (a: Row, b: Row) => { const k = (r: Row) => JSON.stringify(Object.entries(r).filter(([f]) => f !== "id" && f !== "at").sort(([x], [y]) => (x < y ? -1 : 1))); return k(a) === k(b); };

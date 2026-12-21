@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emptyFigure } from "../src/renderer/emptyStats";
+import { emptyFigure } from "@utopia/core/emptyStats";
 
 describe("emptyFigure", () => {
   it("is true for blank and zero figures", () => {

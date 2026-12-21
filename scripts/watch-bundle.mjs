@@ -10,12 +10,12 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const out = resolve(process.argv[2] ?? `${root}/targets/watch/Resources/runtime.js`);
 mkdirSync(dirname(out), { recursive: true });
 
-const STUB = [/\/packages\/blocks\/fsrs/, /\/packages\/ai\/toolhost/, /\/packages\/device\/(?!id)/, /\/packages\/native\//, /\/packages\/sync\/(sign|session)/, /\/packages\/device\/quickadd/, /^(react|react-native|expo)([-/].*)?$/, /\/src\/renderer\/(?!blocks)/, /^(stream|fs|path|crypto|bwip-js|convert-units|fit-file-parser|@indic-transliteration\/sanscript|ical.js|papaparse|ajv|ajv-formats|yaml|ipaddr.js|@formatjs\/.*|fast-xml-parser|fast-xml-builder|fast-uri|semver|rrule|ts-fsrs|@open-spaced-repetition\/.*)$|^ajv(\/.*)?$|\/packages\/import\//];
+const STUB = [/\/packages\/blocks\/fsrs/, /\/packages\/(ai|runtime)\/toolhost/, /\/packages\/runtime\/(starters|bundled|targets)/, /\/packages\/device\/(?!id)/, /\/packages\/native\//, /\/packages\/(sync\/(sign|session)|runtime\/session\/session)/, /\/packages\/(device|util)\/quickadd/, /^(react|react-native|expo)([-/].*)?$/, /\/packages\/(core|theme)\//, /^(stream|fs|path|crypto|bwip-js|convert-units|fit-file-parser|@indic-transliteration\/sanscript|ical.js|papaparse|ajv|ajv-formats|yaml|ipaddr.js|@formatjs\/.*|fast-xml-parser|fast-xml-builder|fast-uri|semver|rrule|ts-fsrs|@open-spaced-repetition\/.*)$|^ajv(\/.*)?$|\/packages\/(import|runtime\/formats)\//];
 const stubs = {
   name: "stubs",
   setup(b) {
     b.onResolve({ filter: /.*/ }, (a) => {
-      const p = a.path.startsWith(".") ? resolve(a.resolveDir, a.path) : a.path;
+      const p = a.path.startsWith(".") ? resolve(a.resolveDir, a.path) : a.path.replace(/^@utopia\/([^/]+)\//, "/packages/$1/"); // package names match the STUB paths too (ADR 0097)
       if (STUB.some((r) => r.test(p))) return { path: a.path, namespace: "stub", pluginData: { dir: a.resolveDir } };
     });
     b.onLoad({ filter: /.*/, namespace: "stub" }, (a) => ({ contents: stubFor(a.path), loader: "js" }));

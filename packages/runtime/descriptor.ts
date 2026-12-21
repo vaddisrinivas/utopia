@@ -1,9 +1,9 @@
 import { Dimensions } from "react-native";
 import type { z } from "zod";
 import type { deviceDescriptor } from "../../contracts/schemas";
-import { PERMISSIONS } from "../../packages/spec/src/format";
-import { isWeb, osName } from "../device/platform";
-import { isTV, isTVOS } from "../device/tv";
+import { PERMISSIONS } from "@utopia/spec/src/format";
+import { isWeb, osName } from "@utopia/util/platform";
+import { isTV, isTVOS } from "@utopia/util/tv";
 
 /** device.descriptor (ADR 0042, contracts/schemas.ts): what this device is, from facts the shell already knows. Battery level and online are presence, never here. */
 export type DeviceDescriptor = z.infer<typeof deviceDescriptor>;

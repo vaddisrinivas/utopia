@@ -180,7 +180,7 @@ jobs:
         with: { path: out }
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - name: Name the files after the app and version, add checksums, publish the release
-        env: { GH_TOKEN: "${{ github.token }}" }
+        env: { GH_TOKEN: "${{ github.token }}", SMOKE_HEADER: "${{ secrets.SMOKE_HEADER }}" }
         run: |
           NAME=$(jq -r .name brand.json); V=${TAG#v}; FILE=$(printf '%s' "$NAME" | tr ' ' '-')
           mkdir rel
@@ -189,7 +189,8 @@ jobs:
           cp out/sbom/sbom.json rel/sbom.json
           DOMAIN=$(jq -r .domain brand.json); REPO=${GITHUB_REPOSITORY#*/}; OWNER=${GITHUB_REPOSITORY%%/*}
           SITE=$([ -n "$DOMAIN" ] && echo "https://$DOMAIN/" || echo "https://${OWNER,,}.github.io/$REPO/")
-          scripts/smoke-release.sh site "$SITE" # the web job deployed it a moment ago
+          # GitHub runners get 403 from Cloudflare bot rules, so with a custom domain the smoke resolves the owner's github.io hosts and connects to the first Pages IP that answers (same host and cert); SMOKE_HEADER is the optional owner secret for a Cloudflare skip rule
+          SMOKE_ORIGIN_HOST=$([ -n "$DOMAIN" ] && echo "${OWNER,,}.github.io") SMOKE_HEADER="$SMOKE_HEADER" scripts/smoke-release.sh site "$SITE" # the web job deployed it a moment ago
           # The tool pack as shipped: the signed families and index of the tools commit this release was built with, and which app versions may load it
           T=$(jq -r .version .tools/packages/tools/package.json); TC=$(git -C .tools rev-parse HEAD)
           tar -czf "rel/$FILE-$V-toolpack.tar.gz" -C .tools/dist .

@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams } from "expo-router";
-import { AppPage } from "../../../renderer/AppView";
-import { Empty } from "../../../renderer/ui";
+import { AppPage } from "@utopia/core/AppView";
+import { Empty } from "@utopia/core/ui";
 import { CATEGORIES } from "../../../shell/settings/catalog";
 import { SettingsFrame } from "../../../shell/settings/Frame";
 import { SysApp } from "../../../shell/sys";

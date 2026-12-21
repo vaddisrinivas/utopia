@@ -1,10 +1,10 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { gridCols, plain, spaced } from "../src/renderer/look";
-import { currencyOf, money } from "../src/renderer/money";
-import { contrast, palettes, readable, theme, tinted } from "../src/renderer/theme";
+import { gridCols, plain, spaced } from "@utopia/core/look";
+import { currencyOf, money } from "@utopia/core/money";
+import { contrast, palettes, readable, theme, tinted } from "@utopia/theme/theme";
 
-// The shared look (src/renderer/look.tsx): one rule in the renderer, so no app has to carry it.
+// The shared look (packages/core/look.tsx): one rule in the renderer, so no app has to carry it.
 describe("look", () => {
   it("sets a leading emoji apart from its words by one fixed gap", () => {
     expect(spaced("☕Coffee")).toBe("☕\x20Coffee");

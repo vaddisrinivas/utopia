@@ -1,14 +1,14 @@
 // Sync you can see: the four states (device, uploaded, waiting, conflicted), plain errors, pending counts, and diagnostics with nothing secret in them.
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { parsePackage } from "../packages/runtime/package";
-import { changes, note, plain, report, stateOf, type Diag } from "../packages/sync/syncStatus";
+import { parsePackage } from "@utopia/runtime/package";
+import { changes, note, plain, report, stateOf, type Diag } from "@utopia/sync/syncStatus";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech", "expo-crypto"]) vi.doMock(m, () => ({}));
 let disk = new Map<string, string>(), keychain = new Map<string, string>(), relayUp = true;
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k) } });
-vi.doMock("../packages/native/secrets", () => ({ secret: (n: string) => keychain.get(n) ?? "", setSecret: (n: string, v: string) => void keychain.set(n, v) }));
+vi.doMock("@utopia/net/secrets", () => ({ secret: (n: string) => keychain.get(n) ?? "", setSecret: (n: string, v: string) => void keychain.set(n, v) }));
 const relay = new Map<string, { rev: number; blob: string }>();
 vi.stubGlobal("fetch", async (url: string, init?: { method?: string; body?: string }) => {
   if (!relayUp) throw new TypeError("Failed to fetch");
@@ -20,7 +20,7 @@ vi.stubGlobal("fetch", async (url: string, init?: { method?: string; body?: stri
   relay.set(id, { rev: rev + 1, blob });
   return { ok: true, status: 200 };
 });
-const { library } = await import("../packages/device/device");
+const { library } = await import("@utopia/device/device");
 
 const NOW = 1e12, MIN = 6e4;
 describe("the state, from facts", () => {
@@ -113,7 +113,7 @@ describe("reading the status writes nothing", () => {
     library.dataStates();
     library.dataState("habits");
     expect(keychain.has("sync")).toBe(false);
-    library.snapshot(); // a sync or a backup still seals the vault, so it makes the code
-    expect(keychain.has("sync")).toBe(true);
+    library.snapshot(); // no vault to seal any more (ADR 0097): a snapshot makes no code either
+    expect(keychain.has("sync")).toBe(false);
   });
 });

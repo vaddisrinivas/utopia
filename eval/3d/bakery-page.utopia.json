@@ -1,222 +1,227 @@
 {
- "spec": "2",
- "name": "Corner Bakery",
- "description": "A small shop page with a turning 3D loaf at the top, the menu and a way to order.",
- "utopia": {
-  "id": "corner-bakery",
-  "icon": "🥖",
-  "color": "#b45309",
-  "category": "Home",
-  "actions": {
-   "order": [
-    {
-     "op": "toast",
-     "message": "Order started: we will text you when it is ready."
-    }
-   ]
-  }
- },
- "messages": [
-  {
-   "version": "1.0",
-   "createSurface": {
-    "surfaceId": "home",
-    "catalogId": "https://utopia.dev/catalog/v1",
-    "dataModel": {
-     "menu": [
-      {
-       "id": "a",
-       "name": "Sourdough",
-       "price": "$6"
-      },
-      {
-       "id": "b",
-       "name": "Rye",
-       "price": "$7"
-      },
-      {
-       "id": "c",
-       "name": "Focaccia",
-       "price": "$5"
-      }
-     ]
+  "spec": "2",
+  "name": "Corner Bakery",
+  "description": "A small shop page with a turning 3D loaf at the top, the menu and a way to order.",
+  "utopia": {
+    "id": "corner-bakery",
+    "icon": "🥖",
+    "color": "#b45309",
+    "category": "Home",
+    "actions": {
+      "order": [
+        {
+          "op": "toast",
+          "message": "Order started: we will text you when it is ready."
+        }
+      ]
     },
-    "components": [
-     {
-      "id": "root",
-      "component": "Column",
-      "children": [
-       "hero",
-       "title",
-       "lead",
-       "menu",
-       "order"
+    "data": {
+      "sample": [
+        "menu"
       ]
-     },
-     {
-      "id": "hero",
-      "component": "Scene3D",
-      "width": 340,
-      "height": 220,
-      "autoRotate": true,
-      "environment": "sunset",
-      "label": "A turning loaf of bread",
-      "camera": {
-       "kind": "orbit",
-       "position": [
-        0,
-        1.2,
-        3.2
-       ],
-       "target": [
-        0,
-        0.3,
-        0
-       ]
-      },
-      "nodes": [
-       {
-        "id": "loaf",
-        "kind": "sphere",
-        "size": [
-         1.6,
-         0.8,
-         0.9
-        ],
-        "position": [
-         0,
-         0.4,
-         0
-        ],
-        "material": {
-         "preset": "matte",
-         "color": "#c2873a"
-        }
-       },
-       {
-        "id": "slash1",
-        "kind": "box",
-        "size": [
-         0.5,
-         0.02,
-         0.08
-        ],
-        "position": [
-         -0.3,
-         0.8,
-         0
-        ],
-        "rotation": [
-         0,
-         0,
-         20
-        ],
-        "material": {
-         "preset": "matte",
-         "color": "#f5deb3"
-        }
-       },
-       {
-        "id": "slash2",
-        "kind": "box",
-        "size": [
-         0.5,
-         0.02,
-         0.08
-        ],
-        "position": [
-         0.3,
-         0.8,
-         0
-        ],
-        "rotation": [
-         0,
-         0,
-         20
-        ],
-        "material": {
-         "preset": "matte",
-         "color": "#f5deb3"
-        }
-       },
-       {
-        "id": "board",
-        "kind": "box",
-        "size": [
-         2.2,
-         0.08,
-         1.2
-        ],
-        "position": [
-         0,
-         -0.04,
-         0
-        ],
-        "material": {
-         "preset": "wood"
-        }
-       }
-      ]
-     },
-     {
-      "id": "title",
-      "component": "Text",
-      "text": "# Corner Bakery"
-     },
-     {
-      "id": "lead",
-      "component": "Text",
-      "text": "Baked before sunrise, gone by noon. Walk in or order ahead."
-     },
-     {
-      "id": "menu",
-      "component": "List",
-      "children": {
-       "componentId": "item",
-       "path": "/menu"
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {
+          "menu": [
+            {
+              "id": "a",
+              "name": "Sourdough",
+              "price": "$6"
+            },
+            {
+              "id": "b",
+              "name": "Rye",
+              "price": "$7"
+            },
+            {
+              "id": "c",
+              "name": "Focaccia",
+              "price": "$5"
+            }
+          ]
+        },
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "hero",
+              "title",
+              "lead",
+              "menu",
+              "order"
+            ]
+          },
+          {
+            "id": "hero",
+            "component": "Scene3D",
+            "width": 340,
+            "height": 220,
+            "autoRotate": true,
+            "environment": "sunset",
+            "label": "A turning loaf of bread",
+            "camera": {
+              "kind": "orbit",
+              "position": [
+                0,
+                1.2,
+                3.2
+              ],
+              "target": [
+                0,
+                0.3,
+                0
+              ]
+            },
+            "nodes": [
+              {
+                "id": "loaf",
+                "kind": "sphere",
+                "size": [
+                  1.6,
+                  0.8,
+                  0.9
+                ],
+                "position": [
+                  0,
+                  0.4,
+                  0
+                ],
+                "material": {
+                  "preset": "matte",
+                  "color": "#c2873a"
+                }
+              },
+              {
+                "id": "slash1",
+                "kind": "box",
+                "size": [
+                  0.5,
+                  0.02,
+                  0.08
+                ],
+                "position": [
+                  -0.3,
+                  0.8,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  20
+                ],
+                "material": {
+                  "preset": "matte",
+                  "color": "#f5deb3"
+                }
+              },
+              {
+                "id": "slash2",
+                "kind": "box",
+                "size": [
+                  0.5,
+                  0.02,
+                  0.08
+                ],
+                "position": [
+                  0.3,
+                  0.8,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  20
+                ],
+                "material": {
+                  "preset": "matte",
+                  "color": "#f5deb3"
+                }
+              },
+              {
+                "id": "board",
+                "kind": "box",
+                "size": [
+                  2.2,
+                  0.08,
+                  1.2
+                ],
+                "position": [
+                  0,
+                  -0.04,
+                  0
+                ],
+                "material": {
+                  "preset": "wood"
+                }
+              }
+            ]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "# Corner Bakery"
+          },
+          {
+            "id": "lead",
+            "component": "Text",
+            "text": "Baked before sunrise, gone by noon. Walk in or order ahead."
+          },
+          {
+            "id": "menu",
+            "component": "List",
+            "children": {
+              "componentId": "item",
+              "path": "/menu"
+            }
+          },
+          {
+            "id": "item",
+            "component": "Row",
+            "children": [
+              "iname",
+              "iprice"
+            ],
+            "justify": "spaceBetween"
+          },
+          {
+            "id": "iname",
+            "component": "Text",
+            "text": {
+              "@path": "name"
+            }
+          },
+          {
+            "id": "iprice",
+            "component": "Text",
+            "text": {
+              "@path": "price"
+            }
+          },
+          {
+            "id": "order",
+            "component": "Button",
+            "child": "order_t",
+            "variant": "primary",
+            "action": {
+              "event": {
+                "name": "order"
+              }
+            }
+          },
+          {
+            "id": "order_t",
+            "component": "Text",
+            "text": "Order ahead"
+          }
+        ]
       }
-     },
-     {
-      "id": "item",
-      "component": "Row",
-      "children": [
-       "iname",
-       "iprice"
-      ],
-      "justify": "spaceBetween"
-     },
-     {
-      "id": "iname",
-      "component": "Text",
-      "text": {
-       "@path": "name"
-      }
-     },
-     {
-      "id": "iprice",
-      "component": "Text",
-      "text": {
-       "@path": "price"
-      }
-     },
-     {
-      "id": "order",
-      "component": "Button",
-      "child": "order_t",
-      "variant": "primary",
-      "action": {
-       "event": {
-        "name": "order"
-       }
-      }
-     },
-     {
-      "id": "order_t",
-      "component": "Text",
-      "text": "Order ahead"
-     }
-    ]
-   }
-  }
- ]
+    }
+  ]
 }

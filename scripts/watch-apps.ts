@@ -3,7 +3,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parsePackage } from "../packages/runtime/package";
+import { parsePackage } from "@utopia/runtime/package";
 
 const here = dirname(fileURLToPath(import.meta.url)); // import.meta.dirname needs Node 20.11; Xcode may run an older node
 const out = resolve(here, "../targets/watch/Resources/apps");

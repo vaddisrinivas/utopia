@@ -3,10 +3,10 @@
 import { compile } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "fs";
-import { AppRuntime } from "../packages/runtime/runtime";
-import { lint } from "../packages/runtime/package";
-import { isDb } from "../packages/blocks/notionTree";
-import type { Block } from "../packages/blocks/notion";
+import { AppRuntime } from "@utopia/runtime/runtime";
+import { lint } from "@utopia/runtime/package";
+import { isDb } from "@utopia/blocks/notionTree";
+import type { Block } from "@utopia/blocks/notion";
 
 type Row = Record<string, unknown>;
 const notes = compile(JSON.parse(readFileSync("apps/notes.utopia.json", "utf8")));

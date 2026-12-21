@@ -7,16 +7,16 @@ for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-cam
 vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
 vi.doMock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn(), canDismiss: () => false } }));
 const said: [string, (() => void) | undefined][] = [];
-vi.doMock("../src/renderer/ui", () => ({ toast: (m: string, u?: () => void) => said.push([m, u]) }));
-vi.doMock("../packages/runtime/oauth", () => ({ signIn: vi.fn(), redirectUri: () => "" })); // Backup's cloud sign-in
+vi.doMock("@utopia/core/ui", () => ({ toast: (m: string, u?: () => void) => said.push([m, u]) }));
+vi.doMock("@utopia/runtime/oauth", () => ({ signIn: vi.fn(), redirectUri: () => "" })); // Backup's cloud sign-in
 const { router } = await import("expo-router");
 const { privacy } = await import("../src/shell/sys/privacy");
 const { backup } = await import("../src/shell/sys/backup");
 const { common } = await import("../src/shell/sys/kit");
-const { library } = await import("../packages/device/device");
-const { perms } = await import("../packages/runtime/perms");
-const { check, parsePackage } = await import("../packages/runtime/package");
-const { AppRuntime } = await import("../packages/runtime/runtime");
+const { library } = await import("@utopia/device/device");
+const { perms } = await import("@utopia/runtime/perms");
+const { check, parsePackage } = await import("@utopia/runtime/package");
+const { AppRuntime } = await import("@utopia/runtime/runtime");
 type S = typeof privacy;
 
 const load = (id: string) => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));

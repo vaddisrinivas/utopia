@@ -1,4 +1,4 @@
-import { REDUCE_MOTION, TARGET_SIZE_KEY, TEXT_SCALES, TEXT_SCALE_KEY, type TextScale } from "../../renderer/theme";
+import { REDUCE_MOTION, TARGET_SIZE_KEY, TEXT_SCALES, TEXT_SCALE_KEY, type TextScale } from "@utopia/theme/theme";
 import { ops, provide, system } from "../capabilities";
 import { choose, lazyApp } from "./kit";
 import { t, type StringKey } from "../strings";

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { add, attest, create, follows, handOver, join, learn, notes, parentOf, phrase, publicOf, recover, reset, rotate, takeOver } from "../packages/sync/identity";
-import { newKey } from "../packages/sync/devicekeys";
-import { stolen } from "../packages/sync/sign";
-import { inviteLink, workspaces } from "../packages/runtime/perms";
-import { keygen } from "../packages/sync/sign";
+import { add, attest, create, follows, handOver, join, learn, notes, parentOf, phrase, publicOf, recover, reset, rotate, takeOver } from "@utopia/sync/identity";
+import { newKey } from "@utopia/sync/devicekeys";
+import { stolen } from "@utopia/spec/sign";
+import { inviteLink, workspaces } from "@utopia/runtime/perms";
+import { keygen } from "@utopia/spec/sign";
 
 describe("identity", () => {
   it("makes profiles and child accounts the parent can attest", () => {

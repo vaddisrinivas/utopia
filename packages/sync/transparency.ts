@@ -1,12 +1,10 @@
-import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
-import { sha256 } from "@noble/hashes/sha2.js";
-import { canon } from "./sign";
+import { sha256hex as hash } from "@utopia/util/hash";
+import { canon } from "@utopia/spec/sign";
 
 // Transparency log for signed catalog indexes (H088): catalog/transparency.log, one JSON line per publish {at, sha256, prev}.
 // `sha256` is over the index's canonical JSON; `prev` is the previous line's hash-of-line, so rewriting history breaks every later line.
 // A client holding the log can tell whether the index it was served was ever published, and whether the log itself was rewritten.
 export type Entry = { at: number; sha256: string; prev: string };
-const hash = (s: string) => bytesToHex(sha256(utf8ToBytes(s)));
 const indexHash = (index: unknown) => hash(canon(index));
 const line = (e: Entry) => JSON.stringify(e);
 const lineHash = (e: Entry) => hash(line(e));

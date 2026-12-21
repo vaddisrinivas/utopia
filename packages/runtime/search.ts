@@ -1,12 +1,12 @@
 // One index over every installed app's list items, for the shell search screen (src/app/find.tsx) and the OS
 // (iOS Core Spotlight, Android app search — src/shell/osSearch.ts). Only apps you allowed are read; string/number
 // fields only, case and accents ignored. Field labels follow a list's shared type (utopia.types / lists) where present.
-import { isLocked } from "../device/applock";
-import { library } from "../device/device";
+import { isLocked } from "./shut";
+import { library } from "@utopia/util/libraryPort";
 import { shapeOf, type UtopiaPackage } from "./package";
-import { TYPES, typeOfList } from "../blocks/types";
+import { TYPES, typeOfList } from "@utopia/blocks/types";
 import { link } from "../../src/brand";
-import { nearby } from "../ai/embed";
+import { nearby } from "./embed";
 import MiniSearch from "minisearch";
 import { isGameApp } from "../../src/games/entry";
 import { startData } from "./demoData";

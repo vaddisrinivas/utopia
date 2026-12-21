@@ -7,9 +7,9 @@ vi.doMock("expo-localization", () => ({ getLocales: () => [] }));
 const disk = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k) } });
 const { lang, langVersion, locale, onLang, refreshLang, replyIn, setDigits, setLang, speechTag, t } = await import("../src/shell/strings");
-const { basicFunctions } = await import("../src/a2ui/functions");
-const { transliterate } = await import("../packages/blocks/translit");
-await (await import("../packages/runtime/lazyLib")).preloadLibs(); // transliterate loads its tables after Home (PERF1)
+const { basicFunctions } = await import("@utopia/a2ui/functions");
+const { transliterate } = await import("@utopia/blocks/translit");
+await (await import("@utopia/util/lazyLib")).preloadLibs(); // transliterate loads its tables after Home (PERF1)
 
 beforeEach(() => (disk.clear(), setLang(null)));
 const run = (fn: string, args: Record<string, unknown>) => (basicFunctions[fn].run as (a: unknown, c: unknown) => unknown)(args, { locale: locale() });

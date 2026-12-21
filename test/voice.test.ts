@@ -3,13 +3,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" } }));
 const mem = vi.hoisted(() => ({ apps: new Map<string, unknown>(), data: new Map<string, unknown>(), lock: null as string | null, shut: new Set<string>(), ran: [] as unknown[] }));
-vi.mock("../packages/device/device", () => ({
+vi.mock("@utopia/device/device", () => ({
   library: { get: (id: string) => mem.apps.get(id) ?? null, all: () => [...mem.apps.values()], data: (id: string) => mem.data.get(id), save: (id: string, d: unknown) => void mem.data.set(id, d) },
 }));
-vi.mock("../packages/runner/headless", () => ({ allowed: (p: { utopia: { id: string } }) => p.utopia.id !== "vault", told: () => undefined, runHeadless: async (...a: unknown[]) => (mem.ran.push(a.slice(0, 3).filter((x) => x !== undefined)), { ok: true, text: "Done" }) }));
-vi.mock("../packages/device/lock", () => ({ lockedApp: () => mem.lock }));
-vi.mock("../packages/device/applock", () => ({ isShut: (id: string) => mem.shut.has(id) }));
-const { voice, voiceIndex, findApp, findAction, listOf } = await import("../packages/device/voice");
+vi.mock("@utopia/runner/headless", () => ({ allowed: (p: { utopia: { id: string } }) => p.utopia.id !== "vault", told: () => undefined, runHeadless: async (...a: unknown[]) => (mem.ran.push(a.slice(0, 3).filter((x) => x !== undefined)), { ok: true, text: "Done" }) }));
+vi.mock("@utopia/device/lock", () => ({ lockedApp: () => mem.lock }));
+vi.mock("@utopia/runtime/soloLock", () => ({ lockedApp: () => mem.lock }));
+vi.mock("@utopia/sync/applock", () => ({ isShut: (id: string) => mem.shut.has(id) }));
+const { voice, voiceIndex, findApp, findAction, listOf } = await import("@utopia/device/voice");
 
 const surface = (dataModel: Record<string, unknown>) => ({ createSurface: { surfaceId: "main", catalogId: "https://utopia.dev/catalog/v1", dataModel, components: { root: { id: "root", component: "Column" } } } });
 const groceries = {

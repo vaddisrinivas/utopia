@@ -1,8 +1,8 @@
 // The user's config document (ADR 0065): config.read / config.write through execute, migrations, debug flag fed by the legacy switches.
 import { beforeEach, expect, it } from "vitest";
-import { execute } from "../packages/runtime/capabilities";
-import { CONFIG_KEY, configSchema, getConfig, migrate, VERSION } from "../packages/runtime/appsettingsConfig";
-import { debugOn } from "../packages/runtime/explain";
+import { execute } from "@utopia/runtime/capabilities";
+import { CONFIG_KEY, configSchema, getConfig, migrate, VERSION } from "@utopia/runtime/appsettingsConfig";
+import { debugOn } from "@utopia/runtime/explain";
 
 const mem: Record<string, string> = {};
 beforeEach(() => {

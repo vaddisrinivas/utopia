@@ -1,10 +1,10 @@
 // Confirm-before-build and follow-up edits: spec only; data paths stay stable.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { specFirst, type Spec } from "../packages/ai/specfirst";
-import { addField, applyPatch, build, patchSpec, plan, planLine, removeField, renameApp, setFamily, suggested } from "../packages/ai/specedit";
-import { generate } from "../packages/ai/ai";
-import type { AI } from "../packages/ai/ai";
+import { specFirst, type Spec } from "@utopia/ai/specfirst";
+import { addField, applyPatch, build, patchSpec, plan, planLine, removeField, renameApp, setFamily, suggested } from "@utopia/ai/specedit";
+import { generate } from "@utopia/ai/ai";
+import type { AI } from "@utopia/ai/ai";
 
 const real = JSON.parse(readFileSync("catalog/variants/money/allowance-tracker.json", "utf8"));
 const spec: Spec = {

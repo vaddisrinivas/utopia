@@ -3,11 +3,11 @@
 // variant's fields into one spec-1 package (the shape forge writes), and the caller turns it into a spec-2 file. Pure and deterministic.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { check, lint, type UtopiaPackage } from "../../packages/runtime/package";
-import { v1to2 } from "../../packages/spec/src/v1to2";
+import { check, lint, rowLists, type UtopiaPackage } from "@utopia/runtime/package";
+import { v1to2 } from "@utopia/spec/src/v1to2";
 import { schemaUrl } from "../../src/brand";
-import { useCatalog, applied, loadPart, loadTemplate, type Variant, compose } from "../../packages/ai/family";
-export * from "../../packages/ai/family";
+import { useCatalog, applied, loadPart, loadTemplate, type Variant, compose } from "@utopia/ai/family";
+export * from "@utopia/ai/family";
 const partFile = (id: string) => `catalog/parts/${id}.json`;
 useCatalog({ part: (id) => JSON.parse(readFileSync(partFile(id), "utf8")), template: (f) => JSON.parse(readFileSync(`catalog/families/${f}.template.json`, "utf8")) });
 export const variantFiles = (): { family: string; id: string; file: string }[] =>
@@ -28,6 +28,7 @@ export const MARK = "x-utopia-generated";
 /** The spec 2 file for a variant, with the marker that says a script made it. */
 export function build(v: Variant): { file: string; text: string } {
   const pkg = compose(v) as unknown as UtopiaPackage;
+  const seeds = rowLists(pkg); if (seeds.length) pkg.utopia.sample = [...(pkg.utopia.sample ?? []), ...seeds]; // a family template's starting rows are sample data (ADR 0089)
   const problems = [...check(pkg, false, true), ...lint(pkg)];
   if (problems.length) throw new Error(`${v.id}: ${problems.slice(0, 3).join("; ")}`);
   const body = v1to2(pkg as never) as { utopia: Record<string, unknown> };

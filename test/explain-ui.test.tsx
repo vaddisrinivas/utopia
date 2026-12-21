@@ -2,9 +2,9 @@
 // The screen side of explaining: a streak marked `score` is hidden by "Hide scores and streaks", and a tapped total opens how it was worked out.
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
-import { AppView } from "../src/renderer/AppView";
-import type { UtopiaPackage } from "../packages/runtime/package";
-import { AppRuntime } from "../packages/runtime/runtime";
+import { AppView } from "@utopia/core/AppView";
+import type { UtopiaPackage } from "@utopia/runtime/package";
+import { AppRuntime } from "@utopia/runtime/runtime";
 
 afterEach(() => (cleanup(), localStorage.clear()));
 const pkg = {

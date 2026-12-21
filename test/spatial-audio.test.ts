@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { nativeAudioFrame, spatialAudio } from "../packages/scene/audio";
-import { NativeAudioFrame } from "../packages/capabilities/audio3d";
-import type { SceneDoc } from "../packages/scene";
+import { nativeAudioFrame, spatialAudio } from "@utopia/scene/audio";
+import { NativeAudioFrame } from "@utopia/capabilities/audio3d";
+import type { SceneDoc } from "@utopia/scene";
 
 const doc: SceneDoc = { version: 1, mode: "3d", anchors: [{ id: "w", kind: "world" }], entities: [
   { id: "r", kind: "audio", asset: "a.wav", parent: "w", transform: { position: [4, 0, 0] } },

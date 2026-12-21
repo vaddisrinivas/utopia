@@ -1,10 +1,10 @@
-import { DEVICE, ask, client, defaultModel, onDevice } from "../../../packages/ai/ai";
-import { cloudAlways, cloudSet } from "../../../packages/ai/brain";
+import { DEVICE, ask, client, defaultModel, onDevice } from "@utopia/ai/ai";
+import { cloudAlways, cloudSet } from "@utopia/ai/brain";
 import { command } from "../commands";
-import { library } from "../../../packages/device/device";
-import { auditLog, undoLast } from "../../../packages/ai/safety";
-import { readConfig, writeConfig } from "../../../packages/runtime/appsettingsConfig";
-import { userLayer } from "../../../packages/ai/layers";
+import { library } from "@utopia/device/device";
+import { auditLog, undoLast } from "@utopia/runtime/safety";
+import { readConfig, writeConfig } from "@utopia/runtime/appsettingsConfig";
+import { userLayer } from "@utopia/ai/layers";
 import { ops, provide, system } from "../capabilities";
 
 import { w } from "../strings/localize";

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
+  "spec": "2",
+  "name": "Sample lists",
+  "description": "utopia.data.sample names the lists whose starting rows are demo data.",
+  "utopia": {
+    "id": "sample-golden",
+    "data": {
+      "sample": [
+        "demo"
+      ]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "main",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {
+          "pick": [
+            "a"
+          ],
+          "sections": [
+            {
+              "id": "a"
+            }
+          ],
+          "demo": [
+            {
+              "id": "d"
+            }
+          ]
+        },
+        "components": [
+          {
+            "id": "root",
+            "component": "ChoicePicker",
+            "label": "When",
+            "displayStyle": "menu",
+            "variant": "mutuallyExclusive",
+            "value": {
+              "@path": "/pick"
+            },
+            "options": [
+              {
+                "label": "A",
+                "value": "a"
+              },
+              {
+                "label": "B",
+                "value": "b"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

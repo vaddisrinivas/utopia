@@ -1,7 +1,7 @@
 // The scene as a USDZ built on the device for AR Quick Look (ADR 0049): bytes are a zip with a usda, cached by scene, capped, with plain errors.
 import * as THREE from "three/webgpu";
 import { describe, expect, it } from "vitest";
-import { anchorsOf, partsOf, sceneFile, hashOf } from "../packages/native/sceneExport";
+import { anchorsOf, partsOf, sceneFile, hashOf } from "@utopia/native/sceneExport";
 
 // node has no FileReader (browsers and React Native do); GLTFExporter reads its blobs with one
 class Reader { result: unknown; onloadend: (() => void) | null = null; onload: (() => void) | null = null; readAsArrayBuffer(b: Blob) { void b.arrayBuffer().then((r) => { this.result = r; this.onloadend?.(); this.onload?.(); }); } }

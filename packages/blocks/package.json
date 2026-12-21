@@ -1,0 +1,14 @@
+{
+  "name": "@utopia/blocks",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "@utopia/a2ui": "*",
+    "@utopia/spec": "*",
+    "@utopia/types": "*",
+    "@utopia/util": "*"
+  },
+  "exports": {
+    "./*": "./*"
+  }
+}

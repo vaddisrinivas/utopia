@@ -40,5 +40,5 @@ No bounty programme exists. Reports are credited, not paid. See [governance](GOV
 - Apps are data only: A2UI components, a fixed set of actions and pure functions. Nothing is evaluated as code.
 - Every native call is checked against the app's declared permissions (`gate()` in `packages/runtime/package.ts`). The consent screen shows the same list.
 - `fetch`, `Embed` and `Lottie` reach only the `https` hosts the app declares.
-- Publisher signatures are ed25519 (`packages/sync/sign.ts`). Devices pin the first publisher key per app.
+- Publisher signatures are ed25519 (`packages/spec/sign.ts`). Devices pin the first publisher key per app.
 - Sync is AES-GCM. The key comes from the sync code (Argon2id, then labelled HKDF), or, once you turn on device keys (Settings › Devices), from a random content key that each device holds wrapped to its own key, so a lost device can be removed without a new code on every device (`packages/sync/devicekeys.ts`). A recovery key can be printed; there is no escrow. The relay stores only ciphertext.

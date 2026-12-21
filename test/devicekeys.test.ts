@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import fc from "fast-check";
-import * as crdt from "../packages/sync/crdt";
-import { addRecovery, approve, check, codeBits, codeLevel, devices, enable, hasRecovery, recover, requests, retire, revoke, round, status, type Keep, type Rooms, type State } from "../packages/sync/devicekeys";
-import { codeMaster, open, seal, setRoot, space2, syncCrdt, type Io } from "../packages/sync/sync";
+import * as crdt from "@utopia/runtime/session/crdt";
+import { addRecovery, approve, check, codeBits, codeLevel, devices, enable, hasRecovery, recover, requests, retire, revoke, round, status, type Keep, type Rooms, type State } from "@utopia/sync/devicekeys";
+import { codeMaster, open, seal, setRoot, space2, syncCrdt, type Io } from "@utopia/runtime/session/sync";
 
 beforeEach(() => void vi.useFakeTimers({ toFake: ["Date"], now: 1_800_000_000_000 }));
 afterEach(() => void vi.useRealTimers());
@@ -251,7 +251,7 @@ function room(label: string) {
 describe("device descriptors (ADR 0042)", () => {
   const facts = { id: "local", name: "Phone", roles: ["screen" as const, "controller" as const], surfaces: ["screen" as const], input: ["touch"], screen: { w: 800, h: 400 } };
   it("keeps each device's descriptor in the ring and lists them only while the ring's MAC holds", async () => {
-    const { descriptors, publish } = await import("../packages/sync/devicekeys");
+    const { descriptors, publish } = await import("@utopia/sync/devicekeys");
     const r = relay(), a = keep(), b = keep();
     await enable(a, CODE, r.io, "Mac");
     await join(a, b, r, "Phone");
@@ -268,7 +268,7 @@ describe("device descriptors (ADR 0042)", () => {
   });
   it("is a device.descriptor, with no presence in it", async () => {
     const { deviceDescriptor } = await import("../contracts/schemas");
-    const { descriptors, publish } = await import("../packages/sync/devicekeys");
+    const { descriptors, publish } = await import("@utopia/sync/devicekeys");
     const r = relay(), a = keep();
     await enable(a, CODE, r.io, "Mac");
     await publish(a, r.io, facts);

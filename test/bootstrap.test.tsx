@@ -10,10 +10,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const go = vi.fn();
 vi.doMock("expo-router", () => ({ router: { push: go, replace: go, canDismiss: () => false } }));
-const { AppView } = await import("../src/renderer/AppView");
-const { AppRuntime } = await import("../packages/runtime/runtime");
-const { check, parsePackage } = await import("../packages/runtime/package");
-const { DEVICES, boot, deviceOf, hashOf } = await import("../packages/device/bootstrap");
+const { AppView } = await import("@utopia/core/AppView");
+const { AppRuntime } = await import("@utopia/runtime/runtime");
+const { check, parsePackage } = await import("@utopia/runtime/package");
+const { DEVICES, boot, deviceOf, hashOf } = await import("@utopia/device/bootstrap");
 const manifest = JSON.parse(readFileSync("bootstrap/manifest.json", "utf8"));
 const files = Object.fromEntries(DEVICES.map((d) => [d, JSON.parse(readFileSync(`bootstrap/${d}.utopia.json`, "utf8"))]));
 afterEach(cleanup);
@@ -68,7 +68,7 @@ describe("booting", () => {
   it("boots the device's own bootstrap when it matches", () => {
     const told: string[] = [];
     expect(boot("tv", files, manifest, (m) => told.push(m))?.device).toBe("tv");
-    expect(told).toEqual([]);
+    expect(told.filter((m) => !/no release key pinned yet/.test(m))).toEqual([]); // SIGN1: until the owner pins the release key, the one thing said is that the manifest is unsigned
   });
   it("a tampered bootstrap falls back to the phone's and reports", () => {
     const told: string[] = [], bad = { ...files, tv: { ...files.tv, name: "Evil" } };

@@ -32,6 +32,8 @@ Rare or advanced options sit under a **More** row at the end of their panel. Tap
 The first time Utopia opens, a Welcome appears: tap **Start fresh**, or **I have another device** to bring your apps over.
 
 To see it again: Settings → Help → **Show the intro**.
+A starter app opens with sample rows (marked as demo). Your own rows are never replaced, and "start fresh" in an app deletes only the demo rows.
+
 
 ## The home screen
 

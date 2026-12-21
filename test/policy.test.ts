@@ -1,9 +1,9 @@
 // Managed policy (H081) and the egress/permission audit (H082).
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { aiAllowed, hostAllowed, permAllowed, pinPolicyKey, policy, relayAllowed, setPolicy, sourceAllowed } from "../packages/runtime/policy";
-import { audit, auditCsv, checkNative, perms } from "../packages/runtime/perms";
-import { runAs, connCalls, connCsv, setBuiltIns, setCred, allowApp, type Connector } from "../packages/runtime/connectors";
-import { keygen, sign } from "../packages/sync/sign";
+import { aiAllowed, hostAllowed, permAllowed, pinPolicyKey, policy, relayAllowed, setPolicy, sourceAllowed } from "@utopia/net/egress";
+import { audit, auditCsv, checkNative, perms } from "@utopia/runtime/perms";
+import { runAs, connCalls, connCsv, setBuiltIns, setCred, allowApp, type Connector } from "@utopia/runtime/connectors";
+import { keygen, sign } from "@utopia/spec/sign";
 
 const def: Connector = { id: "svc", name: "Svc", base: "https://api.example.com", auth: { type: "none" }, ops: { get: { method: "GET", path: "/x" } } as never };
 beforeEach(() => {
@@ -71,7 +71,7 @@ describe("audit", () => {
 
 describe("policy on AI and relay", () => {
   it("a provider outside the list gives no client", async () => {
-    const { client } = await import("../packages/ai/ai");
+    const { client } = await import("@utopia/ai/ai");
     setPolicy({ ai: ["Claude"] });
     expect(client("sk-ant-x")).not.toBeNull();
     expect(client("", "", "https://api.openai.com/v1")).toBeNull();

@@ -1,0 +1,14 @@
+{
+  "$schema": "./journey.schema.json",
+  "id": "add-app",
+  "about": "Find an app in the catalog and add it; it appears on Home and opens.",
+  "rows": ["command:install_app"],
+  "columns": ["web", "phoneAndroid", "phoneIos", "tablet", "mac"],
+  "steps": [
+    { "do": "open", "target": "utopia://home" },
+    { "do": "tap", "target": "Add app" },
+    { "do": "tap", "target": "Install" },
+    { "do": "expect", "text": "Added" },
+    { "do": "tap", "target": "Open" }
+  ]
+}

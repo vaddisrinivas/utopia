@@ -1,7 +1,7 @@
 // Shared capability `ways`: the other ways to use an app (its base and presets, from the catalog), and getting one.
-import { PRESET_BASE, catalog } from "../../../packages/device/bundled";
-import type { Listing } from "../../../packages/device/device";
-import { waysOf } from "../../../packages/device/families";
+import { PRESET_BASE, catalog } from "@utopia/runtime/bundled";
+import type { Listing } from "@utopia/device/device";
+import { waysOf } from "@utopia/device/families";
 import { ops, provide } from "../capabilities";
 import { nm } from "../strings/localize";
 import { tile } from "./kit";

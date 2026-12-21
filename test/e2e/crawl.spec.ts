@@ -6,7 +6,7 @@
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { test, type Page } from "@playwright/test";
 import { AxeBuilder } from "@axe-core/playwright";
-import { familyOf } from "../../packages/device/families";
+import { familyOf } from "@utopia/device/families";
 import { auditTree, dumpTree } from "../../scripts/lib/a11y-tree";
 import { controlKey, flagsFor, jsonDiff, runId, sampleValue, skipControl, stateHash, treeDiff, type Control, type Flag } from "../../scripts/lib/crawl";
 import { appJobs, BENIGN_CONSOLE, url } from "./fixtures";

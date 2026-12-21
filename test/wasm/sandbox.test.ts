@@ -1,8 +1,8 @@
 // ADR 0071: the sandbox runs plugin code with only injected host functions; escapes fail safely.
 import { describe, expect, it } from "vitest";
-import { createSandbox, SandboxError, type HostEntry } from "../../packages/wasm";
-import { connect, serve, type Endpoint } from "../../packages/wasm/worker";
-import { grantedNames } from "../../packages/wasm/types";
+import { createSandbox, SandboxError, type HostEntry } from "@utopia/wasm";
+import { connect, serve, type Endpoint } from "@utopia/wasm/worker";
+import { grantedNames } from "@utopia/wasm/types";
 
 const calls: unknown[][] = [];
 const table: Record<string, HostEntry> = {
@@ -50,7 +50,7 @@ describe("sandbox", () => {
   });
 
   it("the host dispatcher refuses a name outside the table or permission, even if the realm forged the call", async () => {
-    const { makeDispatcher } = await import("../../packages/wasm/types");
+    const { makeDispatcher } = await import("@utopia/wasm/types");
     const d = makeDispatcher({ permissions: [], hostFunctions: table });
     await expect(d("readContacts", [])).rejects.toMatchObject({ kind: "permission" });
     await expect(d("constructor", [])).rejects.toMatchObject({ kind: "permission" });

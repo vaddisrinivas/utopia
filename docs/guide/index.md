@@ -28,6 +28,7 @@ Search above, or start here:
 - [Calendars](calendars.md): day, week and month views, repeats, time zones, invites; sync with Google Calendar, CalDAV, .ics and your phone.
 - [Search](search.md): one search across all your apps.
 - [Privacy dashboard](privacy.md): what each app read, called and shared.
+- [What earns your trust](trust.md): what leaves the device, verified backups, clock skew, point-in-time restore, signed releases.
 
 ## Apps working together
 

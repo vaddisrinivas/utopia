@@ -1,8 +1,8 @@
 // Settings › Modes (packages/device/modes.ts; apps/system/modes.utopia.json): switch one on or off, make one, and add a rule that switches it by itself. Every change is a command (commands.ts).
 import { Platform } from "react-native";
-import { library } from "../../../packages/device/device";
-import { activeMode, modes, type Mode } from "../../../packages/device/modes";
-import { toast } from "../../renderer/ui";
+import { library } from "@utopia/device/device";
+import { activeMode, modes, type Mode } from "@utopia/device/modes";
+import { toast } from "@utopia/core/ui";
 import { ops, provide, system } from "../capabilities";
 import { command } from "../commands";
 import { w } from "../strings/localize";

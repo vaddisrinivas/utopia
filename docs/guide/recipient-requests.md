@@ -18,6 +18,6 @@ Types: `packages/sync/requests.ts`. Storing and listing requests is not wired ye
 - Screen is the system app (mount `/$sys/requests`, no route file) `requests`, `apps/system/requests.utopia.json`) lists the creator's open requests with Accept and Decline; decided ones stay under "Decided recently", nothing is deleted.
 - Stored on the device by `makeRequests` (`packages/sync/requests.ts`, key `utopia:requests`), once per request id.
 - Accept applies the change to the row in the app's data unless the row moved since the ask: then the request stays open as `conflict` and the screen says so.
-- Delivery (WR6): `sys.requests.ask` posts the request to the creator's inbox on the share's own relay (`sendRequest`, `packages/sync/shared.ts`, same sealed inbox as join asks; no new server). The creator's next sync round returns it in `Slice.requests` and `syncShared` lists it once by id. The Inbox lists open requests with Accept and Decline.
+- Delivery (WR6): `sys.requests.ask` posts the request to the creator's inbox on the share's own relay (`sendRequest`, `packages/runtime/session/shared.ts`, same sealed inbox as join asks; no new server). The creator's next sync round returns it in `Slice.requests` and `syncShared` lists it once by id. The Inbox lists open requests with Accept and Decline.
 
 Requests people made on what you shared are reached from the Inbox ("Requests" button) or Settings > Privacy > Requests (`/settings/requests`).

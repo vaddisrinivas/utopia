@@ -1,7 +1,7 @@
 // Devkit acceptance (ADR 0067, RELEASE-2.7 "Developer tools"): what a developer can do.
 import { describe, expect, it } from "vitest";
-import { app, call, event, path, screen, ui } from "../packages/sdk/src/index";
-import { editorSchemas, hotReload, inspect, timeline } from "../packages/forge/devkit";
+import { app, call, event, path, screen, ui } from "@utopia/sdk/src";
+import { editorSchemas, hotReload, inspect, timeline } from "@utopia/forge/devkit";
 
 const def = (label = "n") => app({ name: "Tiny", description: "d", screens: [screen("home", [ui.Text("t", { text: path("/n") }), ui.Button("b", { child: "t", action: event("bump") }), ui.Column("root", { children: ["b"] })], { dataModel: { n: 1, items: [] } })], utopia: { v: 1, id: "tiny", lists: { items: {} }, computed: { "/total": { "@call": "sum", args: { list: { "@path": "/items" }, field: "n" } } }, actions: { bump: [{ set: "/n", to: call("add", { a: path("/n"), b: 1 }) }] } } as never });
 

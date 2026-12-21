@@ -653,7 +653,7 @@
  {
   "id": "backup_to",
   "title": "Back up to",
-  "about": "Where backups go: a file, a folder, OneDrive or Dropbox (a cloud asks you to connect it in Backup).",
+  "about": "Where backups go: a file, a folder, OneDrive, Dropbox or Google Drive (a cloud asks you to connect it in Backup).",
   "params": [
    {
     "name": "value",
@@ -663,7 +663,8 @@
      "file",
      "folder",
      "onedrive",
-     "dropbox"
+     "dropbox",
+     "google"
     ]
    }
   ]

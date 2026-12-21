@@ -1,1 +1,1 @@
-export { LockedApp, useShut } from "../renderer/sysApp";
+export { LockedApp, useShut } from "@utopia/core/sysApp";

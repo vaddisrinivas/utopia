@@ -9,9 +9,9 @@ const router = { push: vi.fn(), replace: vi.fn(), back: vi.fn(), canDismiss: () 
 vi.doMock("expo-router", () => ({ router }));
 const { SYSTEM } = await import("../src/shell/sys");
 const { common } = await import("../src/shell/sys/kit");
-const { parsePackage } = await import("../packages/runtime/package");
-const { AppRuntime } = await import("../packages/runtime/runtime");
-const { library } = await import("../packages/device/device");
+const { parsePackage } = await import("@utopia/runtime/package");
+const { AppRuntime } = await import("@utopia/runtime/runtime");
+const { library } = await import("@utopia/device/device");
 
 type S = Record<string, never[] & Record<string, unknown>[]>;
 /** A system app with route params, and a way to press its buttons. */
@@ -90,7 +90,7 @@ it("find: the on-device index finds a misspelled word a plain scan can't (ADR 00
 it("connections: adds an MCP server through the screen, edits it, and removes it", async () => {
   const { act: wait, cleanup, fireEvent, render, screen } = await import("@testing-library/react");
   const { SysApp } = await import("../src/shell/sys");
-  const { myServers } = await import("../packages/runtime/connectors");
+  const { myServers } = await import("@utopia/runtime/connectors");
   const settle = () => wait(() => new Promise((r) => setTimeout(r, 30)));
   const press = async (name: string) => (fireEvent.click(screen.getByRole("button", { name })), settle());
   const type = async (label: string, value: string) => (fireEvent.change(screen.getByLabelText(label), { target: { value } }), settle());
@@ -127,8 +127,8 @@ it("ai: the One tool switch flips the assistant's mode and opens under More", as
 });
 
 it("ai: the assistant's limits are saved to the config, its trail is listed and the last change can be undone (ADR 0065)", async () => {
-  const { readConfig } = await import("../packages/runtime/appsettingsConfig");
-  const { audit, auditLog } = await import("../packages/ai/safety");
+  const { readConfig } = await import("@utopia/runtime/appsettingsConfig");
+  const { audit, auditLog } = await import("@utopia/runtime/safety");
   const s = open("ai");
   await s.rt.run([{ set: "/calls", to: "7" }, { set: "/cost", to: "3.5" }, { set: "/unatt", to: "notes.*, tasks.add" }], {});
   await s.act("agent");

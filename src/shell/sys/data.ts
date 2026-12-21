@@ -1,5 +1,5 @@
 import "./nav";
-import { whileOpen } from "../../../packages/runner/schedule";
+import { whileOpen } from "@utopia/runner/schedule";
 import { provide, system } from "../capabilities";
 import { lazyApp } from "./kit";
 const app = lazyApp("data");

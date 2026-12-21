@@ -15,7 +15,7 @@ An app file can carry its own logic. Nothing here needs a new Utopia: it is all 
 "functions": { "double": { "params": ["x"], "body": { "@call": "add", "args": { "a": { "@path": "/$arg/x" }, "b": { "@path": "/$arg/x" } } } } }
 ```
 
-Use it anywhere a value goes: `{"@call": "double", "args": {"x": {"@path": "/n"}}}`. A function can call others (8 deep at most). A name that is already a built-in is refused.
+Use it anywhere a value goes: `{"@call": "double", "args": {"x": {"@path": "/n"}}}`. A function can call others (24 deep at most). A name that is already a built-in is refused.
 
 ## Built-in list functions
 
@@ -30,7 +30,7 @@ Ready-made formulas that reshape a list, so no app needs code for them:
 
 ## Actions that call actions
 
-`{"call": "bump", "args": {"by": 2}}` runs another of the app's actions; it reads the arguments at `/$event/by`. Calls nest 8 deep.
+`{"call": "bump", "args": {"by": 2}}` runs another of the app's actions; it reads the arguments at `/$event/by`. Calls nest 24 deep.
 
 ## Scripts
 

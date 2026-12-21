@@ -8,7 +8,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import type { Page } from "@playwright/test";
 // @ts-expect-error tsx-only script path
 import { decode, diff, encode, perceptual } from "../../scripts/pixeldiff.mts";
-import { check, test, url } from "./fixtures";
+import { check, expect, test, url } from "./fixtures";
 
 const update = !!process.env.E2E_UPDATE, base = `test/baselines/${process.platform}`, out = "review/screens";
 mkdirSync(base, { recursive: true });
@@ -45,6 +45,8 @@ for (const mode of ["dark", "light"] as const)
         await ctx.clock.setSystemTime(AT); // time runs from AT while the page loads, so entrance animations (timed by Date) finish…
         await p.goto(`${url}${path}`, { waitUntil: "networkidle" });
         const allow = p.getByRole("button", { name: "Allow & open" }); // the first open of an app asks for consent
+        // the app loads after networkidle (catalog fetch, then install): wait until its consent card or its header is there, so a slow machine can't skip the click
+        if (path.startsWith("/app/")) await expect(allow.or(p.getByRole("heading", { name: "Showcase" })).first()).toBeVisible();
         if (await allow.count()) await allow.click(), await allow.waitFor({ state: "detached" }), await p.waitForLoadState("networkidle").catch(() => {}); // the app is open once its consent screen is gone; steady() waits for the pixels
         await p.evaluate("document.fonts.ready.then(() => 0)"); // a string: no helper a function would pull in
         await p.waitForTimeout(1500);

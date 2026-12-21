@@ -21,22 +21,22 @@ Utopia is an Expo / React Native app (expo-router) that runs apps defined as dat
 
 ## Map
 
-- `src/a2ui/`: A2UI v1.0 protocol core, no React (types, processor, JSON Pointer, expressions, basic functions `functions.ts`).
-- `src/renderer/`: `Surface.tsx` / `AppView.tsx` draw a screen; `basicCatalog.tsx`, `utopiaCatalog.tsx` (Stat, Chart, Progress, Board) and `kit.tsx` (the `KIT` map of kit components).
+- `packages/a2ui/`: A2UI v1.0 protocol core, no React (types, processor, JSON Pointer, expressions, basic functions `functions.ts`).
+- `packages/core/`: `Surface.tsx` / `AppView.tsx` draw a screen; `basicCatalog.tsx`, `utopiaCatalog.tsx` (Stat, Chart, Progress, Board) and `kit.tsx` (the `KIT` map of kit components).
 - `packages/runtime/` (the app format and check `package.ts`: `check()`, `lint()`; the runtime `runtime.ts`: ops, computed, data; `registry.ts`, `runlink.ts`, `perms.ts`), `packages/device/` (the library and device bridge `device.ts`, home, folders of apps, modes, solo, platform), `packages/sync/` (`sync.ts`, `crdt.ts`, `sign.ts`, `folder.ts`, `storage.ts`, backups, clouds), `packages/ai/` (`ai.ts`, `agent.ts`, `freehand.ts`, `skills.ts`, `brain.ts`), `packages/blocks/` (the pure halves of the renderer's blocks: calendar, grid, timeline, draw, scene3d, game), `packages/net/` (the one wrapped `fetch`), `packages/capabilities/` (the building-block manifests). This was `src/utopia`; `scripts/move-runtime.mts` keeps anything a lane adds there in its package.
 - `packages/spec/`: `@utopia/spec`: the format constants (`packages/spec/src/format.ts`: OPS, PERMISSIONS, LIMITS, KEYS, component lists), the JSON Schema `utopia-v1.schema.json`, and the `utopia-check` CLI (`bin/utopia-check.mts`).
 - `packages/native/`: device features. `registry.ts` holds `natives` (op to handler) and `NATIVE` (op to permission); one file per area (`device.ts`, `files.ts`, `health.ts`, `ble.ts`, ...), `.web.ts(x)` siblings for the browser.
 - `packages/runner/`: headless runner, workflows (`flows.ts`), schedule, MCP server (`mcp.ts`, `mcpHttp.ts`), webhooks, push.
-- `packages/tools/`: the tools' list, catalog and host (`kit.ts` is the Tool shape; `register.ts` plugs them in); their source lives on the `tools` branch (`npm run tools:dev` lays it over a checkout), and each family is fetched on first use (`packages/ai/toolload.ts`).
+- `packages/tools/`: the tools' list, catalog and host (`kit.ts` is the Tool shape; `register.ts` plugs them in); their source lives on the `tools` branch (`npm run tools:dev` lays it over a checkout), and each family is fetched on first use (`packages/runtime/toolload.ts`).
 - `packages/connectors`, `packages/import` (Notion, Keep, Todoist, CSV, Apple), `packages/forge` (spec to app), `packages/drime`.
 - `src/shell/`: shell UI. `commands.ts` is the one registry of everything a person can do by hand; `settings/` (one file per section, `catalog.ts` has `SECTION_META`), `docs/` (the in-app Help: `help.ts`, generated `content.gen.ts`), `create/`, `blocks/`.
-- **Core is frozen** (ADR 0059): `src/renderer`, `src/a2ui`, `src/app` (boot and routes), `src/brand*.ts`, `src/profile.ts` and `packages/native/registry.ts`. New features are JSON apps (`apps/`, `apps/system/` for the shell's own screens, navigation included: `apps/system/nav.utopia.json`) or packages, never core. A core change needs an Accepted ADR named `ADR NNNN` in the commit message or PR body; `npm run core-guard` checks it.
+- **Core is frozen** (ADR 0059): `packages/core`, `packages/a2ui`, `src/app` (boot and routes), `src/brand*.ts`, `src/profile.ts` and `packages/native/registry.ts`. New features are JSON apps (`apps/`, `apps/system/` for the shell's own screens, navigation included: `apps/system/nav.utopia.json`) or packages, never core. A core change needs an Accepted ADR named `ADR NNNN` in the commit message or PR body; `npm run core-guard` checks it.
 - `src/app/`: expo-router screens (home, app, create, chat, settings, discover, inbox, data, ...).
 - `apps/`: every app, one `*.utopia.json` each; `specs/*.jsonl` forge into apps (`npm run forge`). `desktop/mac/`: the Swift Mac shell. `scripts/`: forge, publish, relay, checks, device runs.
 
 ## Where to add things
 
-- Kit component: render in `src/renderer/kit.tsx` and add it to `KIT`; add the name to `KIT_COMPONENTS` in `packages/spec/src/format.ts`; add a description in `docs/reference-text.yaml`; use it in an app so `test/apps.test.tsx` renders it.
+- Kit component: render in `packages/core/kit.tsx` and add it to `KIT`; add the name to `KIT_COMPONENTS` in `packages/spec/src/format.ts`; add a description in `docs/reference-text.yaml`; use it in an app so `test/apps.[0-9].test.tsx` renders it.
 - Op (action step): add to `OPS` and `KEYS` in `packages/spec/src/format.ts`, implement in `packages/runtime/runtime.ts`, teach `check()` in `packages/runtime/package.ts` if it takes paths, describe it in `docs/reference-text.yaml`, and mirror it in `packages/spec/utopia-v1.schema.json`.
 - Native op: register the handler in `packages/native/*` via `natives`, give its permission in `NATIVE` (`null` = none), web fallback if the browser can do it; add a permission only if a new class of access is needed (`PERMISSIONS` + consent text + docs).
 - Shell command (everything a person does by hand, so the assistant, voice and links get it): add one object to `COMMANDS` in `src/shell/commands.ts` (`id`, `title`, `about`, `params`, `destructive` for anything that takes something away, `run`). `test/commands.test.ts` checks every state-changing shell call is a command or explained in its MANUAL map.
@@ -48,7 +48,7 @@ Utopia is an Expo / React Native app (expo-router) that runs apps defined as dat
 
 ## Test and check commands
 
-- `npx vitest run` (all, about 160 files; 20 s timeout), `npx vitest run test/<file>` (one), `APPS=<id> npx vitest run test/apps.test.tsx` (one app), `npm run golden` / `npm run golden:update` (renderer snapshots; update only on intended change).
+- `npx vitest run` (all, about 160 files; 20 s timeout), `npx vitest run test/<file>` (one), `APPS=<id> npx vitest run test/apps.[0-9].test.tsx` (one app), `npm run golden` / `npm run golden:update` (renderer snapshots; update only on intended change).
 - `npx tsc --noEmit` (`npm run typecheck`), `npm run lint` (expo lint), `npm run knip` (unused code), `npm run brand:check`, `npm run check` (typecheck + lint + tests).
 - `npm run check-app -- <file|dir>` (the app checker), `npm run docs` (regenerate reference and bundles; `test/docs.test.ts` fails when stale), `npm run catalog` (publish apps to `public/catalog` and docs).
 - Browser: `npm run web`; end-to-end `npm run e2e` (Playwright against a local build; see `.github/workflows/ci.yml`).
@@ -60,4 +60,4 @@ Utopia is an Expo / React Native app (expo-router) that runs apps defined as dat
 - `*.gen.ts` files are generated: change the source and run the script.
 - Keep prompt text and tool descriptions short: they cost tokens on every request.
 - Before declaring done: tsc, lint and the full vitest run, all green.
-- Every word a person sees goes through `w("English {x}", { x })` (`src/shell/strings/localize.ts`; in `packages` use `./say`); app names through `nm(pkg)`. Add the English to `src/shell/strings/words/more.json` and a translation to te, hi, mr, kn, ta (`test/untranslated.test.ts` fails otherwise). Dates and times: `fmtDate`, `fmtTime`, `ago` from `src/shell/strings`, never bare `toLocaleString()`. No `w()` at module level (the language is frozen at import): use a function.
+- Every word a person sees goes through `w("English {x}", { x })` (`src/shell/strings/localize.ts`; in `packages` use `./say`); app names through `nm(pkg)`. Add the English to `src/shell/strings/words/more.json` and a translation to te, hi, mr, kn, ta (`test/untranslated.test.ts` fails otherwise). Dates and times: `ago` from `src/shell/strings`, never bare `toLocaleString()`. No `w()` at module level (the language is frozen at import): use a function.

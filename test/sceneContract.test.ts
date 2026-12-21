@@ -1,7 +1,7 @@
 // CA3 (ADR 0072): Scene3D/ARScene take `scene`, a SceneDoc inline; the Fitness AR form check carries one.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { validateScene } from "../packages/scene";
+import { validateScene } from "@utopia/scene";
 
 describe("scene prop", () => {
   it("fitness ARScene def.scene is a non-empty, valid SceneDoc", () => {

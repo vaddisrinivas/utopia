@@ -1,0 +1,6 @@
+{
+ "file-4mb": "refusal says 'over 1 MB' but names no next step (split, trim, remove data)",
+ "link-404": "'That address said {status}' gives no next step (check the address, or download the file and use Open file)",
+ "invite-text": "invite-shaped text around a link ('Join my app! <link>') is not found: the whole text is parsed and fails with a bare Error",
+ "garbage-text": "text that is not an app throws a plain Error ('package must be a JSON object'), not a UserError naming cause and next step"
+}

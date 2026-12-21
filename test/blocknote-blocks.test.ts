@@ -1,8 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { fromBN, toBN, type Origin } from "../packages/editor/notionBlocks";
-import { make, mention, run } from "../packages/blocks/editor";
-import type { Block } from "../packages/blocks/notion";
+import { fromBN, toBN, type Origin } from "@utopia/editor/notionBlocks";
+import { make, mention, run } from "@utopia/blocks/editor";
+import type { Block } from "@utopia/blocks/notion";
 
 const plain = (x: unknown) => JSON.parse(JSON.stringify(x));
 const kid = (b: Block, ...c: Block[]) => ({ ...b, children: c, has_children: true }) as Block;

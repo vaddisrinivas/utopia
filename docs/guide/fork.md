@@ -15,7 +15,7 @@ Utopia is built to be forked. One file, `brand.json`, says who the app is and wh
 4. **Optional secrets** (Settings › Secrets › Actions) to sign Android for Google Play: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Without them the Android job fails: a release is never signed with the public debug key.
 5. **Release**: set `version` in `app.json`, commit, and push a tag such as `v1.0.0`. The Release workflow checks the build, deploys the web app, builds the APK, AAB and Mac DMG, and publishes a GitHub release.
 
-Check nothing still names someone else's app: `npm run brand:check` (CI runs it too).
+Check nothing still names someone else's app, and that every app `bundle` names (`starters`, `solo`, `lock`) exists in `apps/`: `npm run brand:check` (CI runs it too).
 
 ## What brand.json holds
 

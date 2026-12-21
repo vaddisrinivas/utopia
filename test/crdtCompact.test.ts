@@ -1,11 +1,11 @@
-// Compaction, clock skew and the synced conflict history (packages/sync/crdt.ts).
+// Compaction, clock skew and the synced conflict history (packages/runtime/session/crdt.ts).
 // The main property: devices that edit, delete, sync through one relay and compact in random order, over years, end up showing exactly what the
 // same schedule shows with no compaction at all. So compaction never loses an edit and never brings a deleted item back.
 import { isDeepStrictEqual } from "node:util";
 import fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getHlcFunctions } from "tinybase";
-import * as crdt from "../packages/sync/crdt";
+import * as crdt from "@utopia/runtime/session/crdt";
 
 type S = Record<string, any>;
 const DAY = 864e5, T0 = 1_700_000_000_000;

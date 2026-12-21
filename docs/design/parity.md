@@ -104,5 +104,5 @@ One command per platform. On phones and simulators the journeys are [Maestro](ht
 6. Device checks are automatic wherever an emulator or simulator can fake the hardware (E12); only what none can fake (NFC, real health data) stays manual.
 7. EAS is not used: builds are made locally on the Mac (Xcode, Gradle).
 
-- Wide Home (1440): the three columns top-align themselves (`align: start` on each Column); a Row with `align: start` shrinks to content and clips the last column. The sidebar redraws after the starters load (packages/device/startersLoad.ts).
+- Wide Home (1440): the three columns top-align themselves (`align: start` on each Column); a Row with `align: start` shrinks to content and clips the last column. The sidebar redraws after the starters load (packages/runtime/startersLoad.ts).
 - APPFIX1: Home wide band is one column; folds listed in specs via replaces.

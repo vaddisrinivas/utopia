@@ -2,11 +2,11 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AppView } from "../src/renderer/AppView";
-import { fitView, mapPins } from "../src/renderer/kit";
-import { CATALOG_ID } from "../packages/runtime/package";
+import { AppView } from "@utopia/core/AppView";
+import { fitView, mapPins } from "@utopia/core/kit";
+import { CATALOG_ID } from "@utopia/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
-import { AppRuntime } from "../packages/runtime/runtime";
+import { AppRuntime } from "@utopia/runtime/runtime";
 
 vi.mock("expo-image", async (orig) => ({ ...(await orig<object>()), Image: (p: { source: { uri: string } }) => createElement("img", { src: p.source.uri }) }));
 afterEach(cleanup);

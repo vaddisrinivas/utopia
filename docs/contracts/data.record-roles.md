@@ -6,7 +6,7 @@
 | --- | --- |
 | id | `data.record-roles` |
 | version | **1.0.0** |
-| owner | `packages/sync/shared.ts` |
+| owner | `packages/runtime/session/shared.ts` |
 | carried by | the role of each member on one row of a shared table |
 | schema | [1.0.0](data.record-roles/1.0.0.schema.json) · [latest](data.record-roles/latest.schema.json) · `https://apps.thetechcruise.com/contracts/data.record-roles/1.0.0.schema.json` |
 | goldens | `contracts/goldens/data.record-roles/` |

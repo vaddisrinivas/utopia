@@ -1,16 +1,16 @@
-import { library } from "../../../packages/device/device";
-import { describeApp } from "../../../packages/ai/readable";
-import { inbox } from "../../../packages/ai/inbox";
+import { library } from "@utopia/device/device";
+import { describeApp } from "@utopia/ai/readable";
+import { inbox } from "@utopia/ai/inbox";
 import * as Clipboard from "expo-clipboard";
-import { auditLog } from "../../../packages/ai/safety";
-import { agents, workspaces } from "../../../packages/runtime/perms";
-import { actions } from "../../../packages/runtime/registry";
-import { toast } from "../../renderer/ui";
+import { auditLog } from "@utopia/runtime/safety";
+import { agents, workspaces } from "@utopia/runtime/perms";
+import { actions } from "@utopia/runtime/registry";
+import { toast } from "@utopia/core/ui";
 import { ops } from "../capabilities";
 import { ago } from "../strings";
 import { nm, w } from "../strings/localize";
 import { one } from "./kit";
-import { startData } from "../../../packages/runtime/demoData";
+import { startData } from "@utopia/runtime/demoData";
 
 const DAY = 86_400_000, mine = (id: string) => (e: { who: string }) => e.who === `agent:${id}` || e.who === `job:agent:${id}`;
 const wsOf = (id: string) => Object.keys(workspaces.all()).find((ws) => agents.of(ws).some((m) => m.id === id));
@@ -60,7 +60,7 @@ ops("apps", {
 ops("agents", {
   list: ["Every agent that is a member of a workspace: name, grants, budget and what it did lately", "workspace?:string", (a) => Object.keys(workspaces.all()).filter((id) => !a.workspace || id === a.workspace).flatMap((ws) => agents.of(ws).map((m) => ({ workspace: ws, id: m.id, name: m.name, grants: m.grants, budget: m.budget ?? null, activity: agents.activity(m.id).slice(0, 20) })))],
   waiting: ["Steps an agent could not take on its own (send, delete, pay, share, publish) and that wait for a tap", "", () => inbox.waiting()],
-  approve: ["Say yes to a step waiting in the inbox: it runs once, a version of the app is kept first so you can undo it", "id:string", async (a) => { const t = (await (await import("../../../packages/ai/agent")).mcp.approve(String(a.id)))?.text ?? "Nothing waiting with that id"; toast(t || w("Done")); return t; }],
+  approve: ["Say yes to a step waiting in the inbox: it runs once, a version of the app is kept first so you can undo it", "id:string", async (a) => { const t = (await (await import("@utopia/ai/agent")).mcp.approve(String(a.id)))?.text ?? "Nothing waiting with that id"; toast(t || w("Done")); return t; }],
   reject: ["Drop a step waiting in the inbox without running it", "id:string", (a) => { const ok = inbox.reject(String(a.id)); if (ok) toast(w("Rejected")); return ok; }],
   add: ["Make an agent in a workspace: name, what it may do (comma-separated, e.g. notes.*), calls a day; its token is shown once on the Workspaces screen", "workspace:string name:string grants:string calls?:string", (a) => {
     const grants = String(a.grants ?? "").split(/[\s,]+/).filter(Boolean), calls = Number(a.calls);

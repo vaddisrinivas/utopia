@@ -1,6 +1,6 @@
 // App schedules: actions that run on their own while Utopia is open, once per due time (never a backlog), through the headless runner.
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CATALOG_ID, KEYS, lint, scheduleOf, schedules, type UtopiaPackage } from "../packages/runtime/package";
+import { CATALOG_ID, KEYS, lint, scheduleOf, schedules, type UtopiaPackage } from "@utopia/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 
 const fg = vi.hoisted(() => ({ on: (_: string) => undefined as unknown }));
@@ -9,12 +9,12 @@ for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-cam
 
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
-const { library } = await import("../packages/device/device");
-const { perms } = await import("../packages/runtime/perms");
-const { flowRuns, startFlows } = await import("../packages/runner/flows");
-const { onRan, runHeadless } = await import("../packages/runner/headless");
-const { lastDue, runDue, scheduleText, actionName } = await import("../packages/runner/schedule");
-const { SYSTEM } = await import("../packages/ai/prompt");
+const { library } = await import("@utopia/device/device");
+const { perms } = await import("@utopia/runtime/perms");
+const { flowRuns, startFlows } = await import("@utopia/runner/flows");
+const { onRan, runHeadless } = await import("@utopia/runner/headless");
+const { lastDue, runDue, scheduleText, actionName } = await import("@utopia/runner/schedule");
+const { SYSTEM } = await import("@utopia/ai/prompt");
 
 const actions = {
   resetDay: [{ set: "/done", to: 0 }, { inc: "/resets" }, { toast: "New day" }],
@@ -208,7 +208,7 @@ describe("runs while Utopia is open", () => {
   });
 
   it("an app can ask to run an action in the background: the same rules as a schedule entry", async () => {
-    const { natives } = await import("../packages/native/registry");
+    const { natives } = await import("@utopia/native/registry");
     const run = natives.get("background")!.run!, call = (a: Record<string, unknown>) => run({ kind: "background", args: a, a, text: "", web: true, app: "day" }) as Promise<string[]>;
     install(undefined, ["background", "notify", "camera"]);
     await expect(call({ run: "nope", every: "day" })).rejects.toThrow("no action nope");
@@ -224,7 +224,7 @@ describe("runs while Utopia is open", () => {
     expect(await runDue(at(2026, 12, 9))).toBe(0);
   });
   it("an app that isn't allowed yet doesn't run what it asked for", async () => {
-    const { natives } = await import("../packages/native/registry");
+    const { natives } = await import("@utopia/native/registry");
     install(undefined, ["background", "notify", "camera"], false);
     await natives.get("background")!.run!({ kind: "background", args: {}, a: { run: "resetDay" }, text: "", web: true, app: "day" });
     await runDue(at(2026, 12, 7, 11));

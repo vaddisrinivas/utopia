@@ -3,14 +3,14 @@ import { Image } from "expo-image";
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { AppPage } from "../renderer/AppView";
+import { AppPage } from "@utopia/core/AppView";
 import { SysApp } from "../shell/sys";
 import { w } from "../shell/strings/localize";
 import { library } from "../../packages/device/device";
 import { homeBackground, onHome } from "../../packages/device/home";
 import { onMode } from "../../packages/device/modes";
 import { onSolo } from "../../packages/device/solo";
-import { afterHome } from "../../packages/runtime/lazyLib";
+import { afterHome } from "@utopia/util/lazyLib";
 
 let first = true;
 /** The first time: after Home has drawn and the device is idle, so the network never holds up the first paint (ADR 0063); later visits to Home go at once. */

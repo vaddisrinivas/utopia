@@ -3,8 +3,8 @@
 // "Lost all your devices". Device A sets up and syncs or backs up; every bit of its local state is wiped; device B restores.
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { parsePackage, type UtopiaPackage } from "../packages/runtime/package";
-import type { Store } from "../packages/sync/folder";
+import { parsePackage, type UtopiaPackage } from "@utopia/runtime/package";
+import type { Store } from "@utopia/sync/folder";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech", "expo-crypto"]) vi.doMock(m, () => ({}));
@@ -17,11 +17,11 @@ const cloud = vi.hoisted(() => {
   };
   return { google: mem(), folder: mem(), relay: new Map<string, { rev: number; blob: string }>() };
 });
-vi.doMock("../packages/sync/drive", async () => {
-  const real = await vi.importActual<typeof import("../packages/sync/drive")>("../packages/sync/drive");
+vi.doMock("@utopia/runtime/session/drive", async () => {
+  const real = await vi.importActual<typeof import("@utopia/runtime/session/drive")>("@utopia/runtime/session/drive");
   return { ...real, appData: async () => cloud.google.store, storeIo: (s: Store, n?: string) => real.storeIo(s, n, 0) };
 });
-vi.doMock("../packages/native/store", () => ({ openFolder: async () => cloud.folder.store, forgetFolder: async () => undefined }));
+vi.doMock("@utopia/sync/store", () => ({ openFolder: async () => cloud.folder.store, forgetFolder: async () => undefined }));
 vi.stubGlobal("fetch", async (url: string, init?: { method?: string; body?: string }) => { // the HTTP relay (scripts/relay.mts): rev bumps, 409 when it moved on
   const id = url.split("/s/")[1], had = cloud.relay.get(id);
   if (init?.method !== "PUT") return { ok: true, status: 200, json: async () => had ?? { rev: 0 } };
@@ -37,14 +37,14 @@ Object.assign(globalThis, { location: { hostname: "apps.example.test" }, PublicK
 /** One device = its localStorage and its Keychain. `wipe` is a lost device: nothing of it is left. */
 let disk = new Map<string, string>(), keychain = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k) } });
-vi.doMock("../packages/native/secrets", () => ({ secret: (n: string) => keychain.get(n) ?? "", setSecret: (n: string, v: string) => void keychain.set(n, v) }));
+vi.doMock("@utopia/net/secrets", () => ({ secret: (n: string) => keychain.get(n) ?? "", setSecret: (n: string, v: string) => void keychain.set(n, v) }));
 const newDevice = () => ((disk = new Map()), (keychain = new Map()));
 
-const { library } = await import("../packages/device/device");
-const { backupText, parseBackup, restoreBackup } = await import("../packages/sync/backup");
-const { backupTo, listBackups, readBackup } = await import("../packages/sync/backups");
-const { googleOpens, lockWithPasskey, unlockWithPasskey } = await import("../packages/sync/google");
-const { secret, setSecret } = await import("../packages/native/secrets");
+const { library } = await import("@utopia/device/device");
+const { backupText, makeBackup: makeBackupObj, parseBackup, restoreBackup } = await import("@utopia/device/backup");
+const { backupTo, listBackups, readBackup } = await import("@utopia/device/backups");
+const { googleOpens, lockWithPasskey, unlockWithPasskey } = await import("@utopia/sync/google");
+const { secret, setSecret } = await import("@utopia/net/secrets");
 
 const app = (f: string): UtopiaPackage => parsePackage(JSON.parse(readFileSync(`apps/${f}.utopia.json`, "utf8")));
 const MCP = '[{"id":"mcp-mine","name":"Mine","transport":"mcp","base":"https://mcp.example.test/mcp","auth":{"type":"bearer"},"ops":{}}]';
@@ -65,16 +65,13 @@ function setUpA() {
   return library.vaultCode();
 }
 const apps = () => library.ids().slice().sort();
-/** Everything A had, on B. */
+/** What A had that travels, on B: apps and data. Keys, logins and tokens stay on A (ADR secrets, proposed): B holds none, and adds them again. */
 function expectAll() {
   expect(apps()).toEqual(["bird-sightings", "habits"]);
   expect(library.data("habits")).toEqual(habits);
-  expect(library.key()).toBe("sk-test-ai-key");
-  expect(library.aiUrl()).toBe("https://ai.example.test/v1");
-  expect(library.model()).toBe("some-model");
-  expect(localStorage.getItem("utopia:mcpServers")).toBe(MCP);
-  expect(JSON.parse(secret("conn"))).toEqual({ "mcp-mine": { token: "mcp-token" }, notion: { token: "notion-token" } });
-  expect(JSON.parse(secret("dav")).pass).toBe("dav-pass");
+  expect(library.key()).toBe("");
+  expect(secret("conn")).toBe("");
+  expect(secret("dav")).toBe("");
 }
 /** B joins with a code the way Settings does it (setSync), then pulls. */
 const join = async (relay: string, code: string) => (library.setSync({ relay, code }), relay ? library.syncRelay(true) : library.syncFolder(true));
@@ -87,7 +84,7 @@ beforeEach(() => {
 });
 
 describe("lost all your devices", () => {
-  it("your Google account + the sync code you wrote down: everything, secrets included", async () => {
+  it("your Google account + the sync code you wrote down: apps and data; keys and logins stay behind", async () => {
     const code = setUpA();
     library.setSync({ relay: "google", code });
     await library.syncRelay(true);
@@ -111,7 +108,7 @@ describe("lost all your devices", () => {
     expectAll();
   });
 
-  it("the relay (Nostr or your own) + the sync code: everything, secrets included", async () => {
+  it("the relay (Nostr or your own) + the sync code: apps and data; keys and logins stay behind", async () => {
     const code = setUpA();
     library.setSync({ relay: "https://relay.example.test", code });
     await library.syncRelay();
@@ -120,7 +117,7 @@ describe("lost all your devices", () => {
     expectAll();
   });
 
-  it("a synced folder (iCloud, Dropbox, WebDAV…) + the sync code: apps and data from the files, secrets sealed in them", async () => {
+  it("a synced folder (iCloud, Dropbox, WebDAV…) + the sync code: apps and data from the files, no secrets in them", async () => {
     const code = setUpA();
     await library.syncFolder(true);
     expect(JSON.stringify([...cloud.folder.files.values()])).not.toMatch(/sk-test-ai-key|mcp-token|dav-pass/);
@@ -131,14 +128,14 @@ describe("lost all your devices", () => {
     expectAll();
   });
 
-  it("a backup in a folder or account + the sync code: everything, secrets included (they ride sealed)", async () => {
+  it("a backup in a folder or account + the sync code: apps and data; keys and logins stay behind", async () => {
     const code = setUpA();
     await backupTo(cloud.folder.store, backupText());
     const text = cloud.folder.files.get((await listBackups(cloud.folder.store))[0])!;
     for (const s of ["sk-test-ai-key", "mcp-token", "dav-pass", "notion-token", code]) expect(text).not.toContain(s);
     newDevice();
     library.setSync({ relay: "", code }); // Settings → Storage: type the code (sync can stay off)
-    expect(restoreBackup(await readBackup(cloud.folder.store, (await listBackups(cloud.folder.store))[0]), "replace")).toBe(0);
+    restoreBackup(await readBackup(cloud.folder.store, (await listBackups(cloud.folder.store))[0]), "replace");
     expectAll();
   });
 
@@ -151,14 +148,13 @@ describe("lost all your devices", () => {
     expectAll();
   });
 
-  it("a plain backup file and no code: apps and data come back; keys and logins stay sealed, and the restore says how many", async () => {
+  it("a plain backup file and no code: apps and data come back; keys and logins are not in the file", async () => {
     setUpA();
     const text = backupText();
     newDevice();
-    const shut = restoreBackup(parseBackup(text), "merge");
+    restoreBackup(parseBackup(text), "merge");
     expect(apps()).toEqual(["bird-sightings", "habits"]);
     expect(library.data("habits")).toEqual(habits);
-    expect(shut).toBeGreaterThan(0);
     expect(library.key()).toBe("");
     expect(secret("conn")).toBe("");
   });
@@ -168,7 +164,53 @@ describe("lost all your devices", () => {
     const old = JSON.parse(backupText());
     delete old.vault;
     newDevice();
-    expect(restoreBackup(parseBackup(JSON.stringify(old)), "replace")).toBe(0);
+    restoreBackup(parseBackup(JSON.stringify(old)), "replace");
     expect(apps()).toEqual(["bird-sightings", "habits"]);
+  });
+});
+
+describe("secrets stay on the device (ADR secrets, proposed)", () => {
+  const S = ["SENTINEL-AI-KEY", "SENTINEL-CONN-TOKEN", "SENTINEL-DAV-PASS", "SENTINEL-DRIME", "SENTINEL-HOOK", "SENTINEL-SHARE", "SENTINEL-GOOGLE-CLIENT"];
+  function withSecrets() {
+    const code = setUpA();
+    library.setKey(S[0]);
+    setSecret("conn", JSON.stringify({ notion: { token: S[1] } }));
+    setSecret("dav", JSON.stringify({ url: "https://dav.example.test/", user: "u", pass: S[2] }));
+    setSecret("drime", S[3]);
+    setSecret("hook", S[4]);
+    setSecret("share", S[5]);
+    setSecret("google", JSON.stringify({ client_id: S[6], type: "web" }));
+    return code;
+  }
+  const none = (text: string) => { for (const x of S) expect(text).not.toContain(x); expect(text).not.toContain('"vault"'); };
+
+  it("the snapshot, a backup (plain and sealed) and every cloud copy hold no secret and no vault key", async () => {
+    const code = withSecrets();
+    none(JSON.stringify(library.snapshot()));
+    none(backupText());
+    none(JSON.stringify(makeBackupObj()));
+    library.setSync({ relay: "https://relay.example.test", code });
+    await library.syncRelay();
+    await library.syncFolder(true);
+    library.setSync({ relay: "google", code });
+    await library.syncRelay(true);
+    none(JSON.stringify([...cloud.relay.values(), ...cloud.folder.files.values(), ...cloud.google.files.values()]));
+  });
+
+  it("a snapshot from an older device that carries a vault is ignored; local secrets stay untouched", () => {
+    withSecrets();
+    const old = { ...library.snapshot(), vault: { "s:key": { at: Date.now() + 1000, blob: "from-an-older-device" }, "s:dav": { at: Date.now() + 1000, blob: "x" } } };
+    expect(() => library.apply(old as never)).not.toThrow();
+    expect(library.key()).toBe(S[0]);
+    expect(JSON.parse(secret("dav")).pass).toBe(S[2]);
+    expect("vault" in library.snapshot()).toBe(false);
+  });
+
+  it("a backup file from an older Utopia that carries a vault restores its apps and ignores the vault", () => {
+    withSecrets();
+    const old = { ...JSON.parse(backupText()), vault: { "s:key": { at: Date.now() + 1000, blob: "from-an-older-file" } } };
+    restoreBackup(parseBackup(JSON.stringify(old)), "merge");
+    expect(library.key()).toBe(S[0]);
+    expect(parseBackup(JSON.stringify(old))).not.toHaveProperty("vault");
   });
 });

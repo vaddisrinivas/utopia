@@ -1,0 +1,16 @@
+{
+  "name": "@utopia/kit",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "@utopia/core": "*",
+    "@utopia/device": "*",
+    "@utopia/native": "*",
+    "@utopia/theme": "*",
+    "@utopia/util": "*"
+  },
+  "exports": {
+    ".": "./index.ts",
+    "./*": "./*"
+  }
+}

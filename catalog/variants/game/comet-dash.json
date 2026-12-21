@@ -38,5 +38,8 @@
    "score": 150,
    "day": "2026-12-13"
   }
+ ],
+ "replaces": [
+  "basket-bounce"
  ]
 }

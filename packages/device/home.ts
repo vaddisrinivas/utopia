@@ -1,20 +1,21 @@
 // What the home screen shows across apps: widgets, what's coming up, and where a shared thing can go.
-import { isShut } from "../runtime/shut";
-import { textMark } from "../blocks/mark";
+import { isShut } from "@utopia/runtime/shut";
+import { textMark } from "@utopia/blocks/mark";
 import { isGameApp } from "../../src/games/entry";
-import { getAt, parsePointer, type JsonObject } from "../../src/a2ui";
-import { open } from "../sync/channel";
+import { getAt, parsePointer, type JsonObject } from "@utopia/a2ui";
+import { open } from "@utopia/sync/channel";
+import type { DataHit } from "@utopia/runtime/onebox";
 import { library } from "./device";
-import { homeFolders, type HomeFolder } from "../sync/folder";
-import { newId } from "../runtime/id";
-import { acceptsOf, EXTRA_CATEGORIES, initialData, type Accepts, type UtopiaPackage } from "../runtime/package";
-import { categoriesOf, contributors, typesOf, type Draw, type Part } from "../runtime/contributes";
-import { adoptTypes } from "../blocks/types";
-import { links } from "../runtime/perms";
-import { AppRuntime } from "../runtime/runtime";
+import { homeFolders, type HomeFolder } from "@utopia/sync/folder";
+import { newId } from "@utopia/util/id";
+import { acceptsOf, EXTRA_CATEGORIES, initialData, type Accepts, type UtopiaPackage } from "@utopia/runtime/package";
+import { categoriesOf, contributors, typesOf, type Draw, type Part } from "@utopia/runtime/contributes";
+import { adoptTypes } from "@utopia/blocks/types";
+import { links } from "@utopia/runtime/perms";
+import { AppRuntime } from "@utopia/runtime/runtime";
 import { link } from "../../src/brand";
-import { locale, nm, w } from "../runtime/say";
-import { prepare, startData } from "../runtime/demoData";
+import { locale, nm, w } from "@utopia/util/say";
+import { prepare, startData } from "@utopia/runtime/demoData";
 
 type Row = Record<string, unknown>;
 
@@ -171,7 +172,7 @@ export function dropTargets(apps: UtopiaPackage[], s: Shared = {}, recent: (app:
     .sort((a, b) => b.fit - a.fit || recent(b.app.utopia.id) - recent(a.app.utopia.id));
 }
 
-type Hit = { app: UtopiaPackage; key: string; text: string; id?: string };
+type Hit = DataHit;
 const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 /** Folded text with, for each folded char, where it sits in the original (so a snippet keeps its accents). */
 const folded = (s: string) => {

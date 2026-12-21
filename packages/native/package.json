@@ -1,0 +1,21 @@
+{
+  "name": "@utopia/native",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": "./*"
+  },
+  "dependencies": {
+    "@utopia/ai": "*",
+    "@utopia/blocks": "*",
+    "@utopia/capabilities": "*",
+    "@utopia/device": "*",
+    "@utopia/net": "*",
+    "@utopia/runner": "*",
+    "@utopia/runtime": "*",
+    "@utopia/spec": "*",
+    "@utopia/sync": "*",
+    "@utopia/theme": "*",
+    "@utopia/util": "*"
+  }
+}

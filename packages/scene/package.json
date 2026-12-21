@@ -1,0 +1,13 @@
+{
+  "name": "@utopia/scene",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "@utopia/blocks": "*",
+    "@utopia/capabilities": "*"
+  },
+  "exports": {
+    ".": "./index.ts",
+    "./*": "./*"
+  }
+}

@@ -1,4 +1,4 @@
-// Card and turn games as data: `game: {"preset": "pairs" | "echo" | "board", "symbols": [...]}` expands here into the plain entities, values and rules
+// Card and turn games as data: `game: {"preset": "pairs" | "echo" | "board" | "tap", "symbols": [...]}` expands here into the plain entities, values and rules
 // the Game kit already runs (no new engine, no code). Pairs: a shuffled grid, flip two, match or flip back, turns are the score (lower wins).
 // Echo: the pads light in a growing sequence, tap them back in order; the score is the rounds completed.
 import type { Effect, GameDef, Rule } from "./gameDef";
@@ -14,14 +14,15 @@ const chunks = (es: Effect[]): Rule[] => Array.from({ length: Math.ceil(es.lengt
 const sym = (s: unknown, i: number) => String((Array.isArray(s) ? s : [])[i] ?? "?");
 const COLORS = ["#ef4444", "#22c55e", "#3b82f6", "#eab308", "#a855f7", "#f97316"];
 
-export const PRESETS = ["pairs", "echo", "board"] as const;
-export const PRESET_KEYS = ["preset", "symbols", "cols", "rounds", "rows", "win", "players", "marks", "bot"] as const;
+export const PRESETS = ["pairs", "echo", "board", "tap"] as const;
+export const PRESET_KEYS = ["preset", "symbols", "cols", "rounds", "rows", "win", "speed", "players", "marks", "bot"] as const;
 
 /** A preset game as the full game it stands for; any other game comes back as given. */
 export function expandPreset(def: GameDef & J): GameDef {
   if (def.preset === "pairs") return pairs(def);
   if (def.preset === "echo") return echo(def);
   if (def.preset === "board") return board(def);
+  if (def.preset === "tap") return tap(def);
   return def;
 }
 
@@ -78,6 +79,22 @@ function echo(def: GameDef & J): GameDef {
     ] },
   ];
   return { preset: def.preset, seed: def.seed, world: { w: 180, h: 60 * Math.ceil(k / 3), background: "#0f172a" }, values, entities, rules, input: [{ from: "tap", to: "tap" }], sounds: { pad: { hz: 440, ms: 120 } } } as GameDef;
+}
+
+/** Whack-a-mole: one mole jumps to a random hole on a cols x rows grid (2..4 each) every `speed` seconds (default 0.8); tapping it scores and moves it; `win` hits (default 10) wins. */
+function tap(def: GameDef & J): GameDef {
+  const cl = (v: unknown, lo: number, hi: number, d: number) => Math.max(lo, Math.min(hi, Math.floor(Number(v)) || d));
+  const cols = cl(def.cols, 2, 4, 3), rows = cl(def.rows, 2, 4, cols), n = rows * cols, goal = cl(def.win, 1, 99, 10), every = Math.max(0.3, Math.min(3, Number(def.speed) || 0.8));
+  const at = (i: number) => ({ x: 30 + 60 * (i % cols), y: 30 + 60 * Math.floor(i / cols) });
+  const entities: J[] = Array.from({ length: n }, (_, i) => ({ id: `h${i}`, tags: ["hole"], ...at(i), w: 52, h: 52, z: 0, sprite: { shape: "rect", fill: "#1e293b", stroke: "#475569" } }));
+  entities.push({ id: "mole", tags: ["mole"], ...at(0), w: 44, h: 44, z: 1, sprite: { shape: "glyph", glyph: sym(def.symbols, 0) === "?" ? "M" : sym(def.symbols, 0), fill: "#a16207" } });
+  const place = Array.from({ length: n }, (_, i) => ({ if: eq(P("/v/h"), i), then: [{ set: "/self/x", to: at(i).x }, { set: "/self/y", to: at(i).y }] }) as Effect);
+  const jump: Effect[] = [{ set: "/v/h", to: C("randInt", { min: 0, max: n - 1 }) } as Effect, ...place];
+  const rules: Rule[] = [
+    { every, for: "mole", then: jump },
+    { every: "tick", for: "mole", if: hit, then: [{ inc: "/score" }, { sound: "hit" }, ...jump, { if: gte(P("/score"), goal), then: [{ win: true }] }] },
+  ];
+  return { preset: def.preset, seed: def.seed, world: { w: 60 * cols, h: 60 * rows, background: "#0f172a" }, values: { h: 0 }, entities, rules, input: [{ from: "tap", to: "tap" }], sounds: { hit: { hz: 520, ms: 80 } } } as GameDef;
 }
 
 /** Noughts-and-crosses family on a rows x cols board (2..4 each, so at most 16 cells and 64 rules): `win` in a row, vs a random bot or two players. */

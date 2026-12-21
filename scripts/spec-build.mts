@@ -1,12 +1,12 @@
 // specs/apps/<id>.spec.json → apps/<id>.utopia.json (ADR 0089): compose the variant, lay the extras over it, check, stamp as generated.
 //   tsx scripts/spec-build.mts          write every app   |   --check   exit 1 if any app differs from what its spec makes
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { check, lint, type UtopiaPackage } from "../packages/runtime/package";
-import { v1to2, v2to1 } from "../packages/spec/src/v1to2";
+import { check, lint, rowLists, type UtopiaPackage } from "@utopia/runtime/package";
+import { v1to2, v2to1 } from "@utopia/spec/src/v1to2";
 import { schemaUrl } from "../src/brand";
 import { compose, hashOf, MARK, type Variant } from "./lib/familygen.mjs";
 import { CLASSES, devices } from "./lib/familyDevices.mjs";
-import { extras, withExtras, type Extras } from "../packages/ai/decompile";
+import { extras, withExtras, type Extras } from "@utopia/ai/decompile";
 
 export type Spec = { spec: "1"; variant: Variant; extras?: Extras };
 /** The app a spec makes: its family composed with the extras laid over. */
@@ -26,6 +26,7 @@ export const notOnOf = (family: string): Record<string, string> => Object.fromEn
 const withNotOn = (u: Record<string, unknown>, family: string) => { const n = notOnOf(family); return Object.keys(n).length ? { ...u, targets: { ...(u.targets as object), notOn: n } } : u; };
 export function buildSpec(s: Spec): string {
   const pkg = makeApp(s);
+  const seeds = rowLists(pkg); if (seeds.length) pkg.utopia.sample = [...(pkg.utopia.sample ?? []), ...seeds]; // the starting rows are sample data (ADR 0089)
   const problems = [...check(pkg, false, true), ...lint(pkg)].filter((x) => !s.extras?.known?.includes(x));
   if (problems.length) throw new Error(`${s.variant.id}: ${problems.slice(0, 3).join("; ")}`);
   if (s.extras?.unstamped) return JSON.stringify({ $schema: schemaUrl(), ...(v1to2(pkg as never) as object) });

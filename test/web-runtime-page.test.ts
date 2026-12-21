@@ -4,8 +4,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { compile } from "../scripts/lib/catalog";
-import { fromLink } from "../packages/device/device";
-import { AppRuntime } from "../packages/runtime/runtime";
+import { fromLink } from "@utopia/device/device";
+import { AppRuntime } from "@utopia/runtime/runtime";
 import { createRequire } from "node:module";
 
 const run = createRequire(import.meta.url)("../public/run.js") as { openLink: (t: string, base?: string) => string; fromUrl: (u: string, b?: string, f?: unknown) => Promise<string>; start: (d: unknown, l: unknown, f?: unknown) => Promise<void> };

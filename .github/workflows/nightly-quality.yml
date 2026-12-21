@@ -41,6 +41,8 @@ jobs:
       - run: git fetch --depth 1 origin tools && TOOLS_REF=FETCH_HEAD npm run tools:dev
       - name: Fuzz, 50 times the cases of a push
         run: FC_RUNS=15000 npx vitest run test/fuzz.test.ts
+      - name: Startup bundle budget (needs a web build)
+        run: npm run -s build:web && npx vitest run test/startup-bundle.test.ts
       - name: Perf budgets with 2,000 apps
         run: PERF_N=2000 PERF_PRINT=1 npx vitest run test/perf-budget.test.ts
   reports:

@@ -30,14 +30,14 @@ const cpu = (name: string, f: () => unknown, runs = 3) => {
 };
 afterAll(() => { if (process.env.PERF_PRINT) console.log(`\n| ${N} apps | ms | budget |\n|---|--:|--:|\n${rows.map(([k, ms, b]) => `| ${k} | ${ms.toFixed(1)} | ${b.toFixed(0)} |`).join("\n")}\n`); });
 
-const { mirror } = await import("../packages/sync/storage");
+const { mirror } = await import("@utopia/sync/storage");
 const real = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: await mirror({ getItem: (k: string) => real.get(k) ?? null, setItem: (k: string, v: string) => void real.set(k, String(v)), removeItem: (k: string) => void real.delete(k), clear: () => real.clear(), key: (i: number) => [...real.keys()][i] ?? null, get length() { return real.size; } } as Storage) });
-const { initialData, parsePackage } = await import("../packages/runtime/package");
-const { library } = await import("../packages/device/device");
-const { buildIndex, searchIndex } = await import("../packages/runtime/search");
-const { makeBackup } = await import("../packages/sync/backup");
-const crdt = await import("../packages/sync/crdt");
+const { initialData, parsePackage } = await import("@utopia/runtime/package");
+const { library } = await import("@utopia/device/device");
+const { buildIndex, searchIndex } = await import("@utopia/runtime/search");
+const { makeBackup } = await import("@utopia/device/backup");
+const crdt = await import("@utopia/runtime/session/crdt");
 
 // N apps cut from the catalog: each file again under a new id, with its starting data saved
 const files = readdirSync("apps").filter((f) => f.endsWith(".utopia.json")).sort();

@@ -7,22 +7,22 @@ const os = vi.hoisted(() => ({ state: { focus: "off", bluetooth: [] as string[] 
 vi.mock("expo-modules-core", () => ({ requireOptionalNativeModule: () => ({ state: async () => os.state, setModes: (j: string) => void os.told.push(j), addListener: (_: string, f: () => void) => (os.heard.push(f), { remove() {} }) }) }));
 vi.mock("@react-native-community/netinfo", () => ({ default: { configure() {}, fetch: async () => ({ type: "wifi", details: { ssid: os.ssid } }), addEventListener: () => () => undefined } }));
 const mem = vi.hoisted(() => ({ data: new Map<string, Record<string, unknown>>(), ran: [] as [string, Record<string, unknown>][], pref: [] as (string | null)[] }));
-vi.mock("../packages/device/device", () => ({
+vi.mock("@utopia/device/device", () => ({
   library: {
     get: (id: string) => (id === "workflows" ? { name: "Workflows", utopia: { id } } : null), all: () => [], data: (id: string) => mem.data.get(id), flows: () => true,
     save: (id: string, d: Record<string, unknown>) => void mem.data.set(id, d), note: () => undefined, syncSoon: () => undefined, onSave: () => () => undefined, onSynced: () => () => undefined,
   },
   native: async () => undefined, power: async () => null, net: async () => ({ online: true, wifi: true }), onPower: () => () => undefined, onNet: () => () => undefined,
 }));
-vi.mock("../packages/runner/headless", () => ({ runHeadless: async () => ({ ok: true, text: "" }), told: () => undefined }));
+vi.mock("@utopia/runner/headless", () => ({ runHeadless: async () => ({ ok: true, text: "" }), told: () => undefined }));
 vi.mock("../src/shell/commands", () => ({
   commandOf: (id: string) => ({ id, title: id, destructive: id === "clear_all_data" ? true : undefined }),
-  command: async (id: string, p: Record<string, unknown>) => (mem.ran.push([id, p]), id === "enter_mode" ? { ok: true, text: await (await import("../packages/device/modes")).enterMode(p.mode, "rule") } : { ok: true, text: `did ${id}` }),
+  command: async (id: string, p: Record<string, unknown>) => (mem.ran.push([id, p]), id === "enter_mode" ? { ok: true, text: await (await import("@utopia/device/modes")).enterMode(p.mode, "rule") } : { ok: true, text: `did ${id}` }),
   pref: (k: string, v: string | null) => void (mem.pref.push(v), v == null ? globalThis.localStorage.removeItem(k) : globalThis.localStorage.setItem(k, v)),
 }));
-const M = await import("../packages/device/modes");
-const O = await import("../packages/device/osModes");
-const { checkWhens } = await import("../packages/runner/flows");
+const M = await import("@utopia/device/modes");
+const O = await import("@utopia/device/osModes");
+const { checkWhens } = await import("@utopia/runner/flows");
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 beforeEach(() => {
@@ -146,7 +146,7 @@ describe("OS triggers", () => {
   });
 
   it("focus, bluetooth and wifi rules fire on a change the module or netinfo reports, once", async () => {
-    const { flowRuns } = await import("../packages/runner/flows");
+    const { flowRuns } = await import("@utopia/runner/flows");
     mem.data.set("workflows", { flows: [
       { id: "a", name: "DND on", when: "focus", is: "priority", then: "notify" },
       { id: "b", name: "Car gone", when: "bluetooth", is: "car", on: "leave", then: "notify" },

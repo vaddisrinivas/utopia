@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { AppRuntime } from "../packages/runtime/runtime";
-import type { UtopiaPackage } from "../packages/runtime/package";
+import { AppRuntime } from "@utopia/runtime/runtime";
+import type { UtopiaPackage } from "@utopia/runtime/package";
 
 const ev = { action: { name: "act", surfaceId: "home", sourceComponentId: "x", timestamp: "", context: {} } } as never;
 const start = { items: [{ id: "a", name: "old", qty: 1, done: false }], note: "keep", obj: { k: 1 } };

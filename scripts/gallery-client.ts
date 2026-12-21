@@ -1,6 +1,6 @@
 // The gallery's one script (bundled to dist/gallery/gallery.js by scripts/gallery.mts): search + category filter on the index, and the playground (YAML in, preview or line:col error out, Open, WhatsApp).
-import { openHash } from "../packages/device/link";
-import { previewHtml, run } from "../packages/blocks/playground";
+import { openHash } from "@utopia/device/link";
+import { previewHtml, run } from "@utopia/blocks/playground";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
 const base = document.documentElement.dataset.base ?? "";

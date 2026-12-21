@@ -3,6 +3,7 @@
 import MiniSearch from "minisearch";
 import type { Adapter, Change, Doc, Search, SearchHit } from "../../spec/v3/storage";
 import { cosine, hashEmbedder, type Embedder } from "./embed";
+import { hash32 } from "@utopia/util/hash";
 export { hashEmbedder, type Embedder } from "./embed";
 
 /** Where shards live (kv, files, sqlite blob...). Values are strings. */
@@ -19,7 +20,6 @@ export type Options = {
 const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const SEP = "\u0000";
 const text = (doc: Doc, fields: string[]) => fields.map((f) => doc[f]).filter((v) => typeof v === "string" || typeof v === "number").map(String);
-const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 const mk = () => new MiniSearch<{ k: string; t: string; b: string }>({ idField: "k", fields: ["t", "b"], processTerm: (t) => fold(t), searchOptions: { prefix: true, boost: { t: 2 } } });
 
 const b64 = (u: Int8Array) => { let s = ""; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...new Uint8Array(u.buffer, u.byteOffset + i, Math.min(8192, u.length - i))); return btoa(s); };
@@ -34,7 +34,7 @@ export class ShardedSearch implements Search {
 
   /** How many shards are in memory (lazy loading is observable). */
   get loaded() { return this.shards.filter((s) => s && !(s instanceof Promise)).length; }
-  private slot = (k: string) => hash(k) % this.n;
+  private slot = (k: string) => hash32(k) % this.n;
 
   private shard(i: number): Promise<Shard> | Shard {
     const cur = this.shards[i];

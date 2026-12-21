@@ -1,9 +1,9 @@
-// The tool loader's contract (packages/ai/toolload.ts): signed family scripts are fetched on first use, checked, kept for offline, and run; anything else is refused.
+// The tool loader's contract (packages/runtime/toolload.ts): signed family scripts are fetched on first use, checked, kept for offline, and run; anything else is refused.
 // The tools themselves are tested on the `tools` branch (test/tools*.test.ts there).
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/curves/utils.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cosign, keygen, sign } from "../packages/sync/sign";
+import { cosign, keygen, sign } from "@utopia/spec/sign";
 
 const good = keygen(), other = keygen();
 
@@ -15,7 +15,7 @@ const io = { read: async () => new Uint8Array(), write: async () => "" };
 
 beforeEach(async () => {
   vi.resetModules();
-  vi.doMock("../packages/tools/catalog.json", () => ({ default: { key: good.key, fam: { "x.hello": "fam1", "x.other": "fam2" } } }));
+  vi.doMock("@utopia/runtime/toolcatalog.json", () => ({ default: { key: good.key, fam: { "x.hello": "fam1", "x.other": "fam2" } } }));
   delete (globalThis as { __utopiaTools?: unknown }).__utopiaTools;
   online = true;
   const ls = new Map<string, string>();
@@ -27,7 +27,7 @@ beforeEach(async () => {
   });
 });
 afterEach(() => vi.unstubAllGlobals());
-const load = async () => { const m = await import("../packages/ai/toolload"); m.setToolBase("https://site.test"); return m; };
+const load = async () => { const m = await import("@utopia/runtime/toolload"); m.setToolBase("https://site.test"); return m; };
 
 describe("tool loader", () => {
   it("fetches a signed family, checks it, and runs the tool", async () => {
@@ -123,7 +123,7 @@ describe("kill switch, minimum version, second signer, mirrors, preload", () => 
     expect([older("2.2.0", "2.10.0"), older("2.10.0", "2.2.0"), older("2.2.0", "2.2.0"), older("2.2", "2.2.1")]).toEqual([true, false, false, true]);
   });
   it("with a second signer required, one signature is not enough", async () => {
-    vi.doMock("../packages/tools/catalog.json", () => ({ default: { key: good.key, keys: [second.key], need: 2, fam: { "x.hello": "fam1" } } }));
+    vi.doMock("@utopia/runtime/toolcatalog.json", () => ({ default: { key: good.key, keys: [second.key], need: 2, fam: { "x.hello": "fam1" } } }));
     put(idxOf(good.secret));
     await expect((await load()).toolIndex()).rejects.toThrow(/publisher/);
     put(cosign(idxOf(good.secret), second.secret));
@@ -170,7 +170,7 @@ describe("scripts/index-sign.mts", () => {
     fs.writeFileSync(path.join(dir, "b"), other.secret);
     const run = (k: string, ...a: string[]) => execFileSync("npx", ["tsx", "scripts/index-sign.mts", f, ...a], { env: { ...process.env, UTOPIA_KEY: path.join(dir, k) } });
     run("a", "--min-app", "9.0.0", "--deny-tool", "x.hello");
-    const { signers } = await import("../packages/sync/sign");
+    const { signers } = await import("@utopia/spec/sign");
     let idx = JSON.parse(fs.readFileSync(f, "utf8"));
     expect(idx).toMatchObject({ minApp: "9.0.0", deny: { tools: ["x.hello"] } });
     expect(signers(idx)).toEqual([good.key]);

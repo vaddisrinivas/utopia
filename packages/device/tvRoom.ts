@@ -1,6 +1,6 @@
 // The TV hosts a live-play room (docs/decisions/0032-play-together-live.md, 0034-tv.md); phones join with the QR code and can act as the remote.
 // The lane that builds the WebRTC link calls `registerHost` with its `live.host`; until then the TV says live play isn't here. This file imports none of it.
-import { TV_KEYS, type TvKey } from "./tv";
+import { TV_KEYS, type TvKey } from "@utopia/util/tv";
 
 type Player = { id: string; name: string };
 /** What the live-play host gives back: a code and link to show, who is in, and the controllers' input. */

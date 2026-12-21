@@ -1,26 +1,27 @@
 import { tell } from "../undo";
 import { router } from "expo-router";
 import { Platform } from "react-native";
-import { toast } from "../../renderer/ui";
-import { forgetFolder, pickFolder } from "../../../packages/native/store";
-import { secret, setSecret } from "../../../packages/native/secrets";
-import { keepStorage, storageState } from "../../../packages/native/persist";
-import { webPasskeySupported } from "../../../packages/native/webPasskey";
+import { toast } from "@utopia/core/ui";
+import { forgetFolder, pickFolder } from "@utopia/sync/store";
+import { secret, setSecret } from "@utopia/net/secrets";
+import { keepStorage, storageState } from "@utopia/sync/persist";
+import { webPasskeySupported } from "@utopia/sync/webPasskey";
 import { BRAND } from "../../brand";
-import { connectorProblems, type Connector } from "../../../packages/runtime/connector";
-import { defaultRelay } from "../../../packages/device/bundle";
-import type { DavSecret } from "../../../packages/sync/folder";
-import { library, pickText } from "../../../packages/device/device";
-import { plan } from "../../../packages/sync/backups";
-import { isNostr } from "../../../packages/sync/nostrRoute";
-import { relayWarnings } from "../../../packages/sync/syncWarn";
-import { connectDrive, driveOn, forgetDrive, googleClientId, googleOn, myGoogleClient, parseGoogleClient, setGoogleClient, signInGoogle } from "../../../packages/sync/drive";
-import { connectDrime, drimeOn, forgetDrime } from "../../../packages/sync/drime";
-import { googleKeys, googleOpens, lockWithPasskey, unlockWithPasskey } from "../../../packages/sync/google";
-import { radio, startNearby } from "../../../packages/sync/nearbyHere";
-import { readable, setReadable } from "../../../packages/sync/sealed";
-import { codeBits, codeLevel } from "../../../packages/sync/devicekeys";
-import { newCode } from "../../../packages/sync/sync";
+import { asLink } from "@utopia/runtime/session/findcode";
+import { connectorProblems, type Connector } from "@utopia/runtime/connector";
+import { defaultRelay } from "@utopia/device/bundle";
+import type { DavSecret } from "@utopia/sync/folder";
+import { library, pickText } from "@utopia/device/device";
+import { plan } from "@utopia/device/backups";
+import { isNostr } from "@utopia/sync/nostrRoute";
+import { relayWarnings } from "@utopia/sync/syncWarn";
+import { connectDrive, driveOn, forgetDrive, googleClientId, googleOn, myGoogleClient, parseGoogleClient, setGoogleClient, signInGoogle } from "@utopia/runtime/session/drive";
+import { connectDrime, drimeOn, forgetDrime } from "@utopia/sync/drime";
+import { googleKeys, googleOpens, lockWithPasskey, unlockWithPasskey } from "@utopia/sync/google";
+import { radio, startNearby } from "@utopia/sync/nearbyHere";
+import { readable, setReadable } from "@utopia/sync/sealed";
+import { codeBits, codeLevel } from "@utopia/sync/devicekeys";
+import { newCode } from "@utopia/runtime/session/sync";
 import { command } from "../commands";
 import { ops, provide, system } from "../capabilities";
 
@@ -52,11 +53,12 @@ const inUse = () => {
 /** Lines under All your devices: the relay's size limit coming close, public Nostr relays as the only copy (syncWarn.ts). */
 const warnings = () => {
   const c = library.syncConfig(), nostrOnly = !!c && isNostr(c.relay) && !folderName() && !library.folderAt();
-  return relayWarnings({ size: c && c.relay !== "google" && !isNostr(c.relay) ? library.relayFill() : null, nostrOnly, backupAt: plan().last?.at ?? 0 }).map((x) => ({
+  const stay = c ? [{ text: w("Keys and tokens stay on this device. On a new device, add them again.") }] : []; // ADR 0097: secrets never sync
+  return [...stay, ...relayWarnings({ size: c && c.relay !== "google" && !isNostr(c.relay) ? library.relayFill() : null, nostrOnly, backupAt: plan().last?.at ?? 0 }).map((x) => ({
     text: x.kind === "size"
       ? w("Your synced data takes {pct}% of this relay's {limit} MB limit. Past it sync stops: remove large items or use a relay with a higher limit.", { pct: x.pct, limit: Math.round(x.limit / 1048576) })
       : w("Only the public Nostr relays hold your synced data, and they can forget what nobody has touched for a long time. Add a second place (a folder, or your own relay under More) or keep a backup. Last backup: {when}.", { when: x.backedUp ? ago(x.backedUp) : w("none yet") }),
-  }));
+  }))];
 };
 
 /** A sync round with the folder now; its outcome is the panel's status line. Once a folder is in use the relay steps aside. */
@@ -115,7 +117,7 @@ provide("storage", "Where your data lives: what is in use, the folder, Google Dr
     hasClient: !!id, noClient: one(!id), withClient: one(id),
     mine: one(mine, { sub: mine && `${mine.client_id.slice(0, 12)}… · ${mine.type}` }), notMine: one(!mine, { hint: web ? w("Your Google web client JSON (Google Cloud › Credentials › Download JSON)") : w("Your Google iOS client id (bundle id {id}), or its JSON", { id: BRAND.id }) }),
     signedOut: one(!on && !locked), locked: one(!on && locked), web: one(web),
-    signedIn: one(on, { sub: `${on ? library.vaultCode() : ""} · ${w("Write it down: if you lose every device, it opens your data on a new one")}`, pair: on ? `utopia-sync:${JSON.stringify({ relay: "google", code: library.vaultCode() })}` : "" }),
+    signedIn: one(on, { sub: `${on ? library.vaultCode() : ""} · ${w("Write it down: if you lose every device, it opens your data on a new one")}`, pair: on ? asLink(`utopia-sync:${JSON.stringify({ relay: "google", code: library.vaultCode() })}`, BRAND.domain) : "" }),
   };
 }, {
   reset: () => void (locked = false),
@@ -173,7 +175,7 @@ ops("storage", {
     const weak = codeLevel(code) === "weak" ? ` · ${w("This sync code is easy to guess (about {bits} bits). Anyone who guesses it can read your synced data. Use Make a code, or a long phrase.", { bits: codeBits(code) })}` : ""; // a typed code only warns: a pairing link is never refused
     return (await safe(async () => (await library.sync(), tell(), synced()))()) + weak; // a failure keeps its warning too
   }, "string"],
-  pair: ["The pairing link for a relay and code", "relay:string code:string", (a) => `utopia-sync:${JSON.stringify({ relay: s(a.relay), code: s(a.code) })}`, "string"],
+  pair: ["The pairing link for a relay and code", "relay:string code:string", (a) => asLink(`utopia-sync:${JSON.stringify({ relay: s(a.relay), code: s(a.code) })}`, BRAND.domain), "string"],
   nearby: ["Find other devices nearby, or stop", "on:boolean", async (a) => void (await command("nearby", { on: !!a.on }))],
   pairNearby: ["Wait for one of your devices to pair; returns {code, text}", "code?:string", async (a) => {
     const r = await command("pair_device"), ok = r.ok && !!library.syncConfig();

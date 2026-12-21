@@ -52,7 +52,7 @@ Start from the example in the [app file guide](docs/developer/app-file-guide.md)
 ```bash
 npm run check-app -- apps/your-id.utopia.json   # errors, warnings, schema (new here? start at docs/guide/first-app.md)
 npm test                          # validates and renders every app
-APPS=your-id npx vitest run test/apps.test.tsx   # just yours
+APPS=your-id npx vitest run test/apps.[0-9].test.tsx   # just yours
 ```
 
 Then open it with `npm run web`, try it on a phone-sized window, and make sure an empty state and a full list both look right.

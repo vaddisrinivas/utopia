@@ -1,6 +1,6 @@
 // What reaches you and why: urgency, the day's limit, the digest, expiring notices, and the reasons a reminder did not come.
 import { describe, expect, it } from "vitest";
-import { alive, DAY_CAP, digestAt, digestOf, overCap, urgencyOf, whyNot } from "../packages/device/attention";
+import { alive, DAY_CAP, digestAt, digestOf, overCap, urgencyOf, whyNot } from "@utopia/device/attention";
 
 const t = (h: number, d = 8) => new Date(2030, 0, d, h).getTime();
 describe("attention", () => {

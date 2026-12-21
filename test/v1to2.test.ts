@@ -3,9 +3,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { appFiles } from "../scripts/lib/catalog";
-import { majorOf, PERMISSION_V2, v1to2, v2to1 } from "../packages/spec/src/v1to2";
-import { validatorV2 } from "../packages/spec/src/validate";
-import { check, FIELD_TYPES, OPS, parsePackage, PERMISSIONS, scheduleOf, utopiaCatalogSpec } from "../packages/runtime/package";
+import { majorOf, PERMISSION_V2, v1to2, v2to1 } from "@utopia/spec/src/v1to2";
+import { validatorV2 } from "@utopia/spec/src/validate";
+import { check, FIELD_TYPES, OPS, parsePackage, PERMISSIONS, scheduleOf, utopiaCatalogSpec } from "@utopia/runtime/package";
 
 type J = Record<string, any>;
 const sorted = (v: unknown): unknown => (Array.isArray(v) ? v.map(sorted) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted((v as J)[k])])) : v);

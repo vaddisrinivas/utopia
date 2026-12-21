@@ -1,5 +1,5 @@
 // Pure helpers for the /docs screen (no React), so link routing and search are testable on their own.
-import type { DocPage } from "../../../packages/docs/content.gen";
+import type { DocPage } from "@utopia/docs/content.gen";
 
 /** The route for a page slug: the guide's index is /docs, the rest /docs/<slug>. */
 export const docHref = (slug: string) => (slug === "index" || slug === "" ? "/docs" : `/docs/${slug}`);

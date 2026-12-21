@@ -4,22 +4,22 @@ import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 // @ts-expect-error tsx-only script path
 import { runCases } from "../scripts/devkit.mts";
-import { callConnector, type Connector } from "../packages/runtime/connector";
-import { parsePackage, type UtopiaPackage } from "../packages/runtime/package";
+import { callConnector, type Connector } from "@utopia/runtime/connector";
+import { parsePackage, type UtopiaPackage } from "@utopia/runtime/package";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 vi.mock("expo-router", () => ({ router: { push: vi.fn() } }));
-vi.mock("../packages/device/lock", () => ({ lockedApp: () => null }));
-vi.mock("../packages/device/bundled", () => ({ catalog: async () => [] }));
+vi.mock("@utopia/device/lock", () => ({ lockedApp: () => null }));
+vi.mock("@utopia/runtime/bundled", () => ({ catalog: async () => [] }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 const secrets = new Map<string, string>();
-vi.doMock("../packages/native/secrets", () => ({ secret: (n: string) => secrets.get(n) ?? "", setSecret: (n: string, v: string) => void secrets.set(n, v) }));
-vi.doMock("../packages/native/store", () => ({ openFolder: async () => null }));
+vi.doMock("@utopia/net/secrets", () => ({ secret: (n: string) => secrets.get(n) ?? "", setSecret: (n: string, v: string) => void secrets.set(n, v) }));
+vi.doMock("@utopia/sync/store", () => ({ openFolder: async () => null }));
 const ls = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => ls.get(k) ?? null, setItem: (k: string, v: string) => void ls.set(k, v), removeItem: (k: string) => void ls.delete(k), clear: () => ls.clear() } });
-const { library } = await import("../packages/device/device");
-const { assistant, languageModel } = await import("../packages/ai/agent");
-const { backupText, makeBackup, parseBackup, restoreBackup } = await import("../packages/sync/backup");
+const { library } = await import("@utopia/device/device");
+const { assistant, languageModel } = await import("@utopia/ai/agent");
+const { backupText, makeBackup, parseBackup, restoreBackup } = await import("@utopia/device/backup");
 
 const load = (f: string): UtopiaPackage => parsePackage(JSON.parse(readFileSync(`apps/${f}.utopia.json`, "utf8")));
 const MINE = { habits: [{ id: "a", name: "Keep" }, { id: "b", name: "Run" }] };
@@ -55,8 +55,8 @@ describe("the AI provider is down", () => {
 });
 
 describe("a tool pack fails to load", () => {
-  const fetchAs = (f: (u: string) => Promise<Response>) => { vi.stubGlobal("fetch", f); vi.resetModules(); vi.doMock("../packages/tools/catalog.json", () => ({ default: { key: "00".repeat(32), fam: { "x.hello": "fam1" } } })); };
-  const tools = async () => { const m = await import("../packages/ai/toolload"); m.setToolBase("https://site.test"); return m; };
+  const fetchAs = (f: (u: string) => Promise<Response>) => { vi.stubGlobal("fetch", f); vi.resetModules(); vi.doMock("@utopia/runtime/toolcatalog.json", () => ({ default: { key: "00".repeat(32), fam: { "x.hello": "fam1" } } })); };
+  const tools = async () => { const m = await import("@utopia/runtime/toolload"); m.setToolBase("https://site.test"); return m; };
   it("offline the first time: a message that says to connect once, and the apps run", async () => {
     fetchAs(async () => { throw new TypeError("offline"); });
     const m = await tools();
@@ -101,7 +101,7 @@ describe("the relay is unreachable and Nostr is down", () => {
     await stillWorks();
   });
   it("Nostr with no relay answering: a write says so in words (never a silent success), a read finds nothing, and the apps run (a fake pool: no network)", async () => {
-    const { nostrIo } = await import("../packages/sync/nostr");
+    const { nostrIo } = await import("@utopia/sync/nostr");
     const down = { querySync: async () => [], publish: () => [Promise.reject(new Error("connection failed")), Promise.reject(new Error("connection failed"))] };
     const io = nostrIo("nostr", { id: "space", key: new Uint8Array(32).fill(3) }, down as never);
     expect(await io.get()).toEqual({ rev: 0 }); // nobody there: a first sync, not a crash
@@ -116,8 +116,7 @@ describe("a backup restores with everything else down", () => {
     library.remove("habits");
     library.save("my-day", { tasks: [] });
     expect(library.get("habits")).toBeNull();
-    const n = restoreBackup(parseBackup(JSON.stringify(saved)), "replace");
-    expect(n).toBe(0);
+    restoreBackup(parseBackup(JSON.stringify(saved)), "replace");
     expect(library.data("habits")).toEqual(MINE);
     expect(makeBackup().data).toEqual(saved.data);
     await stillWorks();

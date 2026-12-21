@@ -1,6 +1,6 @@
 // ADR 0065: execute() = validate -> route -> run; data.* / file.read through a storage adapter; old ops unchanged.
 import { beforeEach, describe, expect, it } from "vitest";
-import { execute, useStorage, offer, clear } from "../packages/runtime/capabilities";
+import { execute, useStorage, offer, clear } from "@utopia/runtime/capabilities";
 import { z } from "zod";
 import type { Adapter, Doc } from "../spec/v3/storage";
 

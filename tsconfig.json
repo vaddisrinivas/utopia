@@ -3,6 +3,7 @@
   "compilerOptions": {
     "strict": true,
     "noUncheckedIndexedAccess": false,
+    "paths": { "@utopia/*": ["./packages/*"] },
     "types": [
       "react-native",
       "vitest/globals",

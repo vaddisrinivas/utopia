@@ -1,6 +1,6 @@
 # ADR 0053: One design language: tokens, one icon set, navigation by size
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
 
 ## Context

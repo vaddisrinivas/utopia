@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { dropped, editNotes, EDIT_RULES } from "../packages/ai/selfcheck";
-import { userPrompt } from "../packages/ai/extract";
+import { dropped, editNotes, EDIT_RULES } from "@utopia/ai/selfcheck";
+import { userPrompt } from "@utopia/ai/extract";
 
 const app = (u: Record<string, unknown>) => ({ name: "A", messages: [], utopia: { id: "a", lists: {}, actions: {}, ...u } }) as never;
 const base = app({ lists: { rides: { who: "text" }, drivers: { name: "text" } }, actions: { add: {}, book: {} }, model: { rides: { relations: { driver: { to: "drivers" } } } }, schedule: [{ at: "08:00" }] });
@@ -22,7 +22,7 @@ describe("edit self-check", () => {
   });
 });
 
-import { blocksFor } from "../packages/ai/guide";
+import { blocksFor } from "@utopia/ai/guide";
 describe("block guide on a follow-up", () => {
   it("a follow-up that does not say 'game' still gets the game guide when the app is one", () => {
     expect(blocksFor("count my turns", undefined).map((m) => m.name ?? "")).not.toContain("game");
@@ -33,8 +33,8 @@ describe("block guide on a follow-up", () => {
 });
 
 import { readFileSync } from "node:fs";
-import { generate } from "../packages/ai/ai";
-import { upgrade, type UtopiaPackage } from "../packages/runtime/package";
+import { generate } from "@utopia/ai/ai";
+import { upgrade, type UtopiaPackage } from "@utopia/runtime/package";
 describe("generate() on an existing app", () => {
   it("an edit that changed nothing gets a repair round that says so", async () => {
     const base = upgrade(JSON.parse(readFileSync("apps/client-jobs.utopia.json", "utf8"))) as UtopiaPackage, seen: string[] = [];
@@ -47,7 +47,7 @@ describe("generate() on an existing app", () => {
   });
 });
 
-import { modelGuide } from "../packages/ai/guide";
+import { modelGuide } from "@utopia/ai/guide";
 describe("intent hints and the data-model guide", () => {
   const plain = app({ lists: { rides: { who: "text" } }, actions: { add: {} } });
   const withModel = app({ lists: { rides: { who: "text" } }, actions: { add: {} }, model: { rides: { relations: { driver: { to: "drivers" } }, checks: [{ x: 1 }], states: { field: "s" } } }, schedule: [{ at: "08:00" }], shares: ["rides"], permissions: ["notify"] });
@@ -66,8 +66,8 @@ describe("intent hints and the data-model guide", () => {
   it("the data-model section of the developer skill is available for edits", () => { expect(modelGuide()).toMatch(/relations/); expect(modelGuide()).not.toMatch(/## Tools and your own keys/); });
 });
 
-import { staticScore } from "../packages/ai/appEval";
-import { loadTypes } from "../packages/runtime/typefns";
+import { staticScore } from "@utopia/ai/appEval";
+import { loadTypes } from "@utopia/runtime/typefns";
 describe("scripted add on an app that validates its form", () => {
   it("fills draft fields with a value of the field's type, so a numeric check does not read as 'changed no data'", async () => {
     await loadTypes();
@@ -78,7 +78,8 @@ describe("scripted add on an app that validates its form", () => {
   });
 });
 
-import { feedback } from "../packages/ai/feedback";
+import { feedback } from "@utopia/ai/feedback";
+import "@utopia/device/device"; // registers the library the generator reads through the port (ADR 0097)
 describe("repair feedback", () => {
   it("a no-sandbox note says what to write instead", () => {
     expect(feedback([], ["add: scripts aren't available here: this Utopia has no sandbox"])).toMatch(/ops \(add, patch, set, if\)/);

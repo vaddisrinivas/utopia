@@ -1,10 +1,10 @@
 // Writes bootstrap/manifest.json: the sha256 of each bootstrap/<device>.utopia.json (ADR 0076). Run after any change to a bootstrap file, in a release commit that cites an Accepted ADR
 // (bootstrap/ is core: scripts/core-guard.mts). `--check` only verifies (the release gate): exit 1 when the manifest is stale or a file is missing.
 //   npx tsx scripts/bootstrap-sign.mts [--check]
-// F2 HOOK: signing with the release key. Set BOOTSTRAP_SIGN_KEY (hex ed25519 secret) and the manifest gets `signature`; src/shell/bootstrap.ts verifies it once the key is pinned (packages/device/bootstrap.ts checkSignature).
+// Signing with the release key (SIGN1): set BOOTSTRAP_SIGN_KEY (hex ed25519 secret) and the manifest gets `signature`; verification is enforced once `releaseKey.pinned` is set (packages/device/bootstrap.ts).
 import { readFileSync, writeFileSync } from "node:fs";
-import { DEVICES, hashOf, type Manifest } from "../packages/device/bootstrap.ts";
-import { canon, sign } from "../packages/sync/sign.ts";
+import { DEVICES, hashOf, type Manifest } from "@utopia/device/bootstrap";
+import { canon, sign } from "@utopia/spec/sign";
 
 const dir = new URL("../bootstrap/", import.meta.url), at = (f: string) => new URL(f, dir);
 const manifest: Manifest = { version: 1, files: Object.fromEntries(DEVICES.map((d) => [d, { sha256: hashOf(JSON.parse(readFileSync(at(`${d}.utopia.json`), "utf8"))) }])) };

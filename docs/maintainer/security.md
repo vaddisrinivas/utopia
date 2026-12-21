@@ -20,7 +20,7 @@ Back to the [maintainer guide](index.md).
 | Secrets in Keychain, Keystore or an encrypted web store | `packages/native/secrets*.ts` | |
 | Web content policy (one outside script, Google sign-in, loaded only on demand) | `scripts/pwa.mjs` | |
 | Regex and expression caps | `check()` | |
-| MCP server bearer gate | `packages/runner/mcp.ts` | [ADR 0011](../decisions/0011-mcp-sdk.md) |
+| MCP server bearer gate | `packages/ai/mcp.ts` | [ADR 0011](../decisions/0011-mcp-sdk.md) |
 
 ## Keys
 

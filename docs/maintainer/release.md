@@ -79,6 +79,14 @@ The 2.2.0 APK was signed with the public Expo debug key. Android refuses an upda
 
 Say so in the release notes of the first properly signed release.
 
+## Smoke and Cloudflare
+The publish job smokes the live site (`scripts/smoke-release.sh site`). GitHub runner traffic gets HTTP 403 from Cloudflare bot rules (v2.8.0, run 50587468250), so with a custom domain the job sets `SMOKE_ORIGIN_HOST` (resolved at run time from `<owner>.github.io`, each Pages IP tried until one answers 200; `SMOKE_ORIGIN_IP` overrides) and curl connects there with the real Host and cert: Cloudflare never sees it, and 5xx or a missing `sw.js` / tool pack index still fail.
+- A 403 with `server: cloudflare` fails as "bot protection ... NOT an outage"; any other status says "real failure".
+- Optional (b): if the origin is not Pages, add a Cloudflare WAF skip rule matching a secret header, and set the repo secret `SMOKE_HEADER` to `Name: value` (the owner picks both; no value lives in the repo). It is sent only when set.
+- `scripts/release.sh --dry` runs the same script against `dist/` served locally (`scripts/smoke-local.sh`, stage `smoke-site`).
+- NOT verified on GitHub: the workflow itself has not run with this change.
+- Publishing the assets of an already tagged release is the owner's step (it needs the repo's Cloudflare rule or secret and publishes publicly): `gh workflow run release.yml --ref main -f tag=vX.Y.Z`, then `gh run watch --exit-status`; the `publish` job is green when the origin smoke and `gh release create` both pass.
+
 ## When a tagged release fails in CI
 
 Do not force-move the tag and do not burn a version number. Push the fix to `main`, then dispatch the workflow for the same tag: `gh workflow run release.yml --ref main -f tag=vX.Y.Z`. The Android build on a hosted Linux runner needs swap, a 2 GB Kotlin daemon and a single architecture (arm64) or the Skia C++ build is killed; the workflow already does this.
@@ -125,3 +133,17 @@ The native AR views compile in CI-less local builds (`./gradlew :utopia-ar:compi
 ## After the release
 
 Update the README's roadmap if something shipped, add a decision record for anything non-obvious, and check the nightly [Devices](ci.md#devices) run.
+
+After a publish, `scripts/verify-live.sh <site url>` checks the Notes editor page and that the CSP has no eval, then lists the first-hour screenshots to take at 390x844, 844x390 and desktop.
+
+## Signing the bootstrap manifest
+
+`npx tsx scripts/bootstrap-sign.mts` writes `bootstrap/manifest.json`; with `BOOTSTRAP_SIGN_KEY` (hex ed25519 secret) set it also signs the file hashes. Until `releaseKey.pinned` in `packages/device/bootstrap.ts` holds the matching public key, an unsigned manifest boots with a warning; once pinned, a manifest not signed by that key is refused.
+
+## Local usage counts
+
+`@utopia/obs/usage` keeps per-day open counts per app and the first-app time on the device, off by default and with no network code. The person exports it by hand with `exportUsage()`. Whether to wire a Settings switch (and whether this fits "no telemetry") is the owner's decision.
+
+## Landing the seven new tool families (TOOLS2)
+
+The seven families (document, speech, planning, geo, simulation, compose, music) are 8 commits on the local `tools` branch (tip `0c9a155f8`), 39 files, all under `packages/tools`, `scripts/build-tools.mts`, `scripts/tools-licences.mts` and `test/`. They apply to `origin/tools` only: `master` carries just `packages/tools/list.json` and the catalog (ADR 0017), so there is nothing to merge here. After the owner pushes `tools`: check out `TOOLS_REF=origin/tools npm run tools:dev`, run `scripts/build-tools.mts`, regenerate `packages/tools/list.json` and the catalog, and let CI's `pin` job record the new tools commit. `translate.text` and background removal belong on the `tools` branch as families that load their weights through `packages/ai/modelrunner.ts` (ADR 0039); neither exists on the branch yet.

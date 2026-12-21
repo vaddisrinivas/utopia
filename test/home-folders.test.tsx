@@ -6,8 +6,8 @@ import { readFileSync } from "node:fs";
 import { useEffect } from "react";
 import { View } from "react-native";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { parsePackage } from "../packages/runtime/package";
-import "../packages/tools/register"; // the built-in tools, as the app plugs them in
+import { parsePackage } from "@utopia/runtime/package";
+import "@utopia/tools/register"; // the built-in tools, as the app plugs them in
 
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech", "expo-crypto"]) vi.doMock(m, () => ({}));
 vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
@@ -17,14 +17,14 @@ vi.doMock("react-native-safe-area-context", () => ({ SafeAreaView: View, useSafe
 const phone = new Map<string, string>(), laptop = new Map<string, string>();
 let disk = phone;
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k), clear: () => disk.clear() } });
-const { library } = await import("../packages/device/device");
-const { homeFolders } = await import("../packages/sync/folder"), { syncFolder } = await import("./folderRound");
+const { library } = await import("@utopia/device/device");
+const { homeFolders } = await import("@utopia/sync/folder"), { syncFolder } = await import("./folderRound");
 const { mergeSnapshots } = await import("./folderRound");
-const { archived, deleteFolder, folderOf, folders, moveTo, newFolder, onHome, renameFolder } = await import("../packages/device/home");
-const { Menu, Toasts } = await import("../src/renderer/ui");
+const { archived, deleteFolder, folderOf, folders, moveTo, newFolder, onHome, renameFolder } = await import("@utopia/device/home");
+const { Menu, Toasts } = await import("@utopia/core/ui");
 const { SysApp } = await import("../src/shell/sys");
 const { shelve, toolGroup, TOOLS_ID } = await import("../src/shell/Folders");
-const { toolApps } = await import("../packages/tools/app");
+const { toolApps } = await import("@utopia/tools/app");
 const { default: HomeScreen } = await import("../src/app/index");
 
 const load = (id: string) => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
@@ -209,7 +209,7 @@ describe("folders on the homes and in the sidebar", () => {
     press("Folder Weekend plans");
     expect(screen.getByText("Rename")).toBeTruthy();
     expect(screen.getByText("Delete folder")).toBeTruthy();
-    expect(screen.getAllByRole("button", { name: "Habits" }).length).toBeGreaterThan(1); // in the folder's sheet, and pinned
+    expect(screen.getAllByRole("button", { name: "Habits" }).length).toBe(1); // only in the folder's sheet: each app shows once on Home (HOME1), so a foldered app is not also pinned
     cleanup();
 
     globalThis.localStorage.setItem("utopia:home", "command");

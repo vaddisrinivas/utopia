@@ -3,8 +3,8 @@
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { AccessibilityInfo } from "react-native";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { useReduceMotion } from "../src/renderer/motion";
-import { REDUCE_MOTION_KEY, TEXT_SCALES, boostContrast, contrast, palettes, pickFlag, pickReduceMotion, pickScale, scaleFactor } from "../src/renderer/theme";
+import { useReduceMotion } from "@utopia/core/motion";
+import { REDUCE_MOTION_KEY, TEXT_SCALES, boostContrast, contrast, palettes, pickFlag, pickReduceMotion, pickScale, scaleFactor } from "@utopia/theme/theme";
 
 describe("text scale", () => {
   it("falls back to default for nothing or junk, and keeps a known scale", () => {

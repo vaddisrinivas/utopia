@@ -7,16 +7,16 @@ import providers from "./providers.json";
 import { jsonSchema, tool, type ModelMessage, type ToolSet } from "ai";
 import { router } from "expo-router";
 import { generate } from "./ai";
-import { isShut } from "../device/applock";
-import { catalog } from "../device/bundled";
-import { appsFor, myServers, runAs } from "../runtime/connectors";
-import { library } from "../device/device";
-import { actions, risky as destructive } from "../runtime/registry";
+import { isShut } from "@utopia/runtime/shut";
+import { catalog } from "@utopia/runtime/bundled";
+import { appsFor, myServers, runAs } from "@utopia/runtime/connectors";
+import { library } from "@utopia/util/libraryPort";
+import { actions, risky as destructive } from "@utopia/runtime/registry";
 import { readSkill, skillIndex } from "./skills";
-import { buildIndex, searchIndex } from "../runtime/search";
-import { runSandboxed, runTool, toolInfo } from "./toolhost";
+import { buildIndex, searchIndex } from "@utopia/runtime/search";
+import { runSandboxed, runTool, toolInfo } from "@utopia/runtime/toolhost";
 import { before, dataOf, editList, mcp, type Changed, type Undo } from "./agent";
-import type { JsonObject } from "../../src/a2ui/types";
+import type { JsonObject } from "@utopia/a2ui/types";
 
 export const PROMPT = `You run Utopia: the person keeps their life in small apps on this device. You have one tool, run: it executes JavaScript (top-level await works) in a sandbox with no network or device access, and returns what you console.log plus the last expression's value. Inside it:
 apps(), help(app?), read(app), act(app, action, args), edit(app, list, {add|update|remove}), search(q), find(q), install(id), make(description), open(path), mcp(server, op, args), servers(), tools(q), tool(id, input), note(text), forget(), skill(layer).

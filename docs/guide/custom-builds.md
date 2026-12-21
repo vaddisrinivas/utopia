@@ -37,12 +37,13 @@ Each run: 1. validates the profile; 2. shows what is in, what is out, limits, co
 
 - **Config plugins** a phone feature needs are dropped, so its permission text is gone from the manifest.
 - **Libraries** (nostr-tools, Bluetooth, NFC, health, speech) are replaced by an empty stand-in in the bundle (`scripts/off.cjs`), not hidden: `nostr-tools` is about 80 KB of a minified web bundle that otherwise wouldn't need it. The native code of a dropped module still links on Android and iOS.
-- **The app enforces it at runtime** from the signed manifest compiled into it (`packages/runtime/build.ts`): left-out AI providers, sync transports, connectors and permissions refuse; `egress` stops every other host (connectors, AI, relays, catalogs); the limits apply. Settings › Diagnostics shows "Custom build: <name>" and what it allows.
+- **The app enforces it at runtime** from the signed manifest compiled into it (`packages/net/build.ts`): left-out AI providers, sync transports, connectors and permissions refuse; `egress` stops every other host (connectors, AI, relays, catalogs); the limits apply. Settings › Diagnostics shows "Custom build: <name>" and what it allows.
 
 ## Signing and keys
 
 - The manifest and `SHA256SUMS` are signed with `.utopia-key` (made on first use, like `scripts/sign.mts`; gitignored) or the file `UTOPIA_BUILD_KEY` points to. The key is read, never printed or copied.
 - Store keys come from your environment exactly as for a release: `ANDROID_KEYSTORE` (+ passwords, alias), `APPLE_TEAM_ID`, `MAC_SIGN_IDENTITY`, `MAC_NOTARY_PROFILE`. Without them the scripts build with the debug key, ad hoc, or unsigned, as `README` "Store-ready builds" says.
+- Release APKs are minified and resource-shrunk (`expo-build-properties` in `app.json`). Prove one with `npm run apk:inspect -- <release.apk>`: no source maps or sources inside, and the JS bundle is Hermes bytecode, not text.
 - A profile has no way to unsign a build.
 
 ## Checking a build

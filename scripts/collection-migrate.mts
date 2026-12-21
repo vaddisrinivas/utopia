@@ -6,9 +6,9 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { globSync } from "node:fs";
 import compact from "json-stringify-pretty-compact";
 import { execFileSync } from "node:child_process";
-import { apply, diff, type Preset } from "../packages/runtime/presets";
+import { apply, diff, type Preset } from "@utopia/runtime/presets";
 
-import { arrays, convert, type C } from "../packages/forge/collection";
+import { arrays, convert, type C } from "@utopia/forge/collection";
 const ref = process.env.BASE_REF ?? "HEAD"; // the commit whose presets and bases are the "before" (the pre-migration catalog when re-running)
 const write = process.argv.includes("--write"), files = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const list = files.length ? files : globSync("apps/**/*.utopia.json");

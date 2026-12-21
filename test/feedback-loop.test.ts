@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { compile } from "../scripts/lib/catalog";
-import { lint, parsePackage } from "../packages/runtime/package";
-import { AppRuntime } from "../packages/runtime/runtime";
+import { lint, parsePackage } from "@utopia/runtime/package";
+import { AppRuntime } from "@utopia/runtime/runtime";
 // @ts-expect-error tsx-only script path
 import { roadmapHtml, tally } from "../scripts/roadmap-page.mts";
 

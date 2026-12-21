@@ -5,42 +5,17 @@ import { hmac } from "@noble/hashes/hmac.js";
 import { sha1 } from "@noble/hashes/legacy.js";
 import { sha256, sha512 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
-import { ROOT_SCOPE, evaluate } from "../../src/a2ui/expressions";
-import { basicFunctions } from "../../src/a2ui/functions";
-import { b64 } from "../blocks/base64";
-import { netFetch } from "../net/fetch";
+import { ROOT_SCOPE, evaluate } from "@utopia/a2ui/expressions";
+import { basicFunctions } from "@utopia/a2ui/functions";
+import { b64 } from "@utopia/blocks/base64";
+import { netFetch } from "@utopia/net/fetch";
+import type { Auth, Connector, OAuth, Op, Sign } from "@utopia/spec/src/parts";
+export type { Connector, OAuth, Op, Sign };
+/** One cap for any answer, bytes or text: a service reply is held whole in memory (and a relay passes it whole); 25 MB is far above any list a person reads. */
+const ANSWER_BYTES = 25 * 2 ** 20;
+const tooBig = (name: string, n: number) => `${name}'s answer is too big (${(n / 2 ** 20).toFixed(1)} MB; the limit is ${ANSWER_BYTES / 2 ** 20} MB): ask for fewer items per call (a page, a date range)`;
 const fetch = netFetch("connector", { kind: "mcp" });
 
-type Auth = { type: "none" | "bearer" | "header" | "basic" | "query" | "google" | "oauth"; name?: string; label?: string; help?: string; scopes?: string[]; oauth?: OAuth };
-/** Sign-in with OAuth 2 and PKCE, no client secret (a public client). `clientId: "ask"`: you enter your own app's id in Settings. `separator`: how scopes join (" ", or "," for Linear). */
-export type OAuth = { authorize: string; token: string; clientId: string; scopes?: string[]; separator?: string; params?: Record<string, string> };
-/**
- * `type`: a body that is text goes as it is with this content type (`text/calendar` for CalDAV), not as JSON.
- * `watch`: what a Workflows rule `when: "connector"` watches for new items: the field that names each, and the argument that takes the last check's time.
- * `tool` (MCP transport only): the MCP tool this op calls (defaults to the op's `name`, then its key); an MCP op has no `path`, and `body` is the tool's arguments.
- * `about`, `input`, `ro`: an op made from a server's tool list (mcpOps): its description, input JSON Schema, and whether it only reads.
- */
-export type Op = {
-  name?: string; method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "PROPFIND"; /* PROPFIND: WebDAV */ path?: string; tool?: string; query?: Record<string, unknown>; body?: unknown; type?: string; pick?: string; watch?: { id: string; since?: string }; about?: string; input?: unknown; ro?: true;
-  /** Files: a `body` that is only "{file}" and an argument of bytes goes up as the file itself (content type: `type`, else "application/octet-stream"); `form`: a multipart form, an argument of bytes a file part (its name and type: the `name` and `mime` arguments). */
-  form?: Record<string, unknown>;
-  /** `"bytes"`: the answer comes back as bytes (a download), not parsed. */
-  as?: "bytes";
-  /** More answers: `cursor` sends the answer's `next` field back as `param`; `link` follows the URL in `next` (else the Link header's rel="next"); `page` counts up `param`. Stops at `max` (5, at most 50) or when there is no next. The items of every page come back as one list. */
-  page?: { type: "cursor" | "link" | "page"; param?: string; next?: string; max?: number };
-  /** The answer (after `pick`; each item of a list) reshaped with an A2UI value: `{"id": {"@path": "uid"}, "title": {"@call": "formatString", "args": {"value": "${name}!"}}}`. */
-  map?: unknown;
-  /** A live stream, not a call: Server-Sent Events, or a WebSocket (browsers can't set its headers: the key goes in the query). Each message is `pick`ed and `map`ped like an answer; see streamConnector. */
-  stream?: "sse" | "ws";
-};
-/**
- * `sign`: every request is signed with the account's key instead of sending it (`auth` then only asks for it: use "basic" for AWS, whose user is the access key id and token the secret key).
- * `hmac`: HMAC of the body (or the path and query, `over: "url"`) under the token, in `header`, as hex (or base64), after `prefix`. `sigv4`: AWS Signature V4 (S3 and the rest of AWS).
- * `retry`: a 429 or 5xx is tried again up to `max` (3) times, waiting what Retry-After says, else `base` (500) ms doubling.
- */
-export type Sign = { type: "hmac"; header: string; alg?: "sha1" | "sha256" | "sha512"; over?: "body" | "url"; encoding?: "hex" | "base64"; prefix?: string } | { type: "sigv4"; region: string; service: string };
-/** `transport`: how a call is made. `"http"` (default): REST, one op → one request under `base`. `"mcp"`: `base` is an MCP server's Streamable-HTTP endpoint and each op → one `tools/call`. */
-export type Connector = { id: string; name: string; icon?: string; base: string; transport?: "http" | "mcp"; auth: Auth; sign?: Sign; retry?: { max?: number; base?: number }; headers?: Record<string, string>; browser?: boolean; ops: Record<string, Op> };
 /**
  * What you entered when connecting: the token or key (and a user name for basic, a base URL when it is "ask"). Google: `user` is the client id, the token lives in memory (drive.ts).
  * Signed in with OAuth (`oauth: true`): `user` is the client id, `refresh` the refresh token, `until` when the token expires (ms).
@@ -223,11 +198,11 @@ async function send(c: Connector, url: string, base: string, method: string, hea
     }
     if (bin) {
       const bytes = new Uint8Array(await r.arrayBuffer().catch((): never => { throw new Error(`${c.name}'s answer broke off`); }));
-      if (bytes.length > 25 * 2 ** 20) throw new Error(`${c.name}'s answer is too big`);
+      if (bytes.length > ANSWER_BYTES) throw new Error(tooBig(c.name, bytes.length));
       return { r, text: r.ok ? "" : new TextDecoder().decode(bytes.slice(0, 2000)), bytes };
     }
     const text = await r.text().catch(() => Promise.reject(new Error(via ? "Your relay cut the answer off: too big or too slow" : `${c.name}'s answer broke off`)));
-    if (text.length > 1_000_000) throw new Error(`${c.name}'s answer is too big`);
+    if (text.length > ANSWER_BYTES) throw new Error(tooBig(c.name, text.length));
     return { r, text };
   }
 }

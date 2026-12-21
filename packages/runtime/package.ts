@@ -1,33 +1,27 @@
-import { BASIC_COMPONENT_TYPES, MessageProcessor, basicFunctions, getAt, parsePointer, setAt, type CatalogSpec, type JsonObject } from "../../src/a2ui";
+import { BASIC_COMPONENT_TYPES, MessageProcessor, basicFunctions, getAt, parsePointer, setAt, type CatalogSpec, type JsonObject } from "@utopia/a2ui";
 import { aboutProblems } from "./about";
-import { isStepList } from "../spec/src/migrate";
-import { toolInfo } from "../ai/toolhost";
-import { blockMap, blocksProblems, expandMessages } from "../../src/renderer/blocks";
+import { isStepList } from "@utopia/spec/src/migrate";
+import { toolInfo } from "./toolhost";
+import { blockMap, blocksProblems, expandMessages } from "@utopia/spec/src/blocks";
 import { connectorProblems } from "./connector";
 import { utopiaFunctions } from "./functions";
-import { CANVAS as CAP_CANVAS, CAP_COMPONENTS, capGate, specOf } from "../capabilities";
+import { CANVAS as CAP_CANVAS, CAP_COMPONENTS, capGate, specOf } from "@utopia/capabilities";
 import { typeCallProblems } from "./typefns";
-import { NOTION_CATALOG_ID, NOTION_COMPONENT_TYPES } from "../blocks/notionCatalog";
-import { keysProblems } from "../blocks/hotkeys";
-import { sessionProblems } from "../sync/session";
+import { NOTION_CATALOG_ID, NOTION_COMPONENT_TYPES } from "@utopia/blocks/notionCatalog";
+import { keysProblems } from "@utopia/blocks/hotkeys";
+import { sessionProblems } from "./session/session";
 import { authoringLint, isExtensionKey } from "./authoring";
 import { missing, modelOf, modelProblems, problems, flat } from "./model";
-import { knownType, TYPE_IDS, typeAccepts, typeShape } from "../blocks/types";
+import { knownType, TYPE_IDS, typeAccepts, typeShape } from "@utopia/blocks/types";
 import { contributesProblems, pointersOf } from "./contributes";
-import { targetProblems, type Op, type UtopiaMeta, CATEGORIES, categoryOf, FIELD_TYPES, type FieldType, type Shape, ROLES, type Accepts, type UtopiaPackage, EVERY, CATALOG_ID, UTOPIA_COMPONENTS, KIT_COMPONENTS, PERMISSIONS, type Permission, OPS, KEYS, DATA_OPS, DATA_VERSION, LEVEL, LIMITS, repeatOf, needsScreen, connectorIds, connectorAsks, isObj, kb, HHMM, SETTING_TYPES, type SettingField } from "../../packages/spec/src/format";
-import { majorOf, PERMISSION_V2, v2to1 } from "../../packages/spec/src/v1to2";
-import { v3to2 } from "../../packages/spec/src/deprecated";
-import { fileOf, follows, revOf, verify, type Signed } from "../sync/sign";
-import "../../packages/native/catalog";
-import { manifest as validateManifest } from "../validators.gen.js"; // precompiled at build time (ADR 0048): no `new Function` under the web CSP
-import { ed25519 } from "@noble/curves/ed25519.js";
-import { canon } from "../sync/sign";
-import { satisfies } from "./modules";
-import type { PackageManifest } from "../../spec/v3/package";
-import { NATIVE as NATIVES } from "../../packages/native/registry";
-/** The `data` tool family (packages/tools/data.ts, ADR 0065 D1): built in, so not in the tool list (and with no tool list at all, a build without the tools package, a tool id cannot be judged); test/showcase-fitfood.test.tsx checks this equal to DATA_TOOLS. */
+import { targetProblems, type Op, type UtopiaMeta, CATEGORIES, categoryOf, FIELD_TYPES, type FieldType, type Shape, ROLES, type Accepts, type UtopiaPackage, EVERY, CATALOG_ID, UTOPIA_COMPONENTS, KIT_COMPONENTS, PERMISSIONS, type Permission, OPS, KEYS, DATA_OPS, DATA_VERSION, LEVEL, LIMITS, repeatOf, needsScreen, connectorIds, connectorAsks, isObj, kb, HHMM, SETTING_TYPES, type SettingField } from "@utopia/spec/src/format";
+import { majorOf, PERMISSION_V2, v2to1 } from "@utopia/spec/src/v1to2";
+import { v3to2 } from "@utopia/spec/src/deprecated";
+import { fileOf, follows, revOf, verify, type Signed } from "@utopia/spec/sign";
+import { NATIVE as NATIVES } from "./natives";
+/** The `data` tool family (packages/native/toolData.ts, ADR 0065 D1): built in, so not in the tool list (and with no tool list at all, a build without the tools package, a tool id cannot be judged); test/showcase-fitfood.test.tsx checks this equal to DATA_TOOLS. */
 const DATA_TOOL_IDS = new Set(["data.filter", "data.sort", "data.group", "data.join", "data.stats", "data.csv.parse", "data.csv.stringify"]);
-export { type Op, type UtopiaMeta, CATEGORIES, type Category, categoryOf, EXTRA_CATEGORIES, FIELD_TYPES, type FieldType, type Shape, ROLES, type Accepts, type UtopiaPackage, EVERY,  CATALOG_ID, UTOPIA_COMPONENTS, KIT_COMPONENTS, PERMISSIONS, type Permission, OPS, KEYS, DATA_OPS, DATA_VERSION, LEVEL, LIMITS, type Repeat, repeatOf, SCREEN, needsScreen, scheduleOf, schedules, connectorAsks, type SettingField } from "../../packages/spec/src/format";
+export { type Op, type UtopiaMeta, CATEGORIES, type Category, categoryOf, EXTRA_CATEGORIES, FIELD_TYPES, type FieldType, type Shape, ROLES, type Accepts, type UtopiaPackage, EVERY,  CATALOG_ID, UTOPIA_COMPONENTS, KIT_COMPONENTS, PERMISSIONS, type Permission, OPS, KEYS, DATA_OPS, DATA_VERSION, LEVEL, LIMITS, type Repeat, repeatOf, SCREEN, needsScreen, scheduleOf, schedules, connectorAsks, type SettingField } from "@utopia/spec/src/format";
 /** Op → the permission it needs (null: none), derived from the native registry (packages/native/registry.ts): each native says its own. */
 export const NATIVE = NATIVES as Record<string, Permission | null | undefined>;
 /** The host's gate for every native call: declared permission, and for fetch an https URL on a declared host. Null = allowed. */
@@ -153,9 +147,20 @@ export function acceptsOf(p: UtopiaPackage | null | undefined, key: string): Acc
 /** Parse + statically check a package. Throws with every problem found, so the AI can repair in one go. */
 /** `system`: one of Utopia's own apps (apps/system), the only packages that may use `sys.*` natives and read /$sys. */
 export function parsePackage(input: unknown, system = false, v1 = false): UtopiaPackage {
-  const problems = check(input, system, v1);
-  if (problems.length) throw new Error(problems.slice(0, 20).join("\n"));
-  return upgrade(input) as UtopiaPackage;
+  const { errors, pkg } = validatePackage(input, { system, v1 });
+  if (errors.length) throw new Error(errors.slice(0, 20).join("\n"));
+  return pkg as UtopiaPackage;
+}
+/**
+ * The one rule set (VAL-C): install (parsePackage), utopia-check, the catalog review and the SDK all ask here, so they cannot disagree.
+ * errors = check() (refuse install); warnings = lint() (install anyway, the catalog gate refuses), only when `lint` is set and there are no errors.
+ */
+export function validatePackage(input: unknown, o: { system?: boolean; v1?: boolean; lint?: boolean; provider?: (app: string) => UtopiaPackage | undefined; strict?: boolean } = {}): { errors: string[]; warnings: string[]; pkg: UtopiaPackage | undefined } {
+  const errors = check(input, o.system ?? false, o.v1 ?? false);
+  if (errors.length) return { errors, warnings: [], pkg: undefined };
+  let pkg: UtopiaPackage;
+  try { pkg = upgrade(input) as UtopiaPackage; } catch (e) { return { errors: [e instanceof Error ? e.message : "unreadable"], warnings: [], pkg: undefined }; }
+  return { errors, warnings: o.lint ? lint(pkg, o.provider, o.strict ?? false) : [], pkg };
 }
 /**
  * A file downloaded from a catalog: its signature and rev are taken on the file exactly as published (spec 1 or 2), before anything converts it.
@@ -211,7 +216,7 @@ function checkAll(file: unknown, system: boolean, v1: boolean): string[] {
   if (out.length) return out;
   if (deeper(p)) return [`the file is nested more than ${DEPTH} levels deep`]; // fuzzed: 5,000 levels passed check() and then overflowed the stack in rev() and signing
   const size = kb(p);
-  if (size > LIMITS.fileKB) return [`the file is ${size} KB; the limit is ${LIMITS.fileKB} KB`];
+  if (size > LIMITS.fileKB) return [`the file is ${size} KB; the limit is ${LIMITS.fileKB} KB: split the app, or load big starting data from a file at run time`];
 
   const processor = new MessageProcessor({ catalogs: [catalogFor(isObj(p.utopia) ? p.utopia : {}), notionCatalogSpec], limits: { componentsPerSurface: 400 } });
   out.push(...blocksProblems(p.utopia.blocks, utopiaCatalogSpec.components)); // component packs (renderer/blocks.ts), then expand each block into built-in components so the rest checks what renders
@@ -219,8 +224,7 @@ function checkAll(file: unknown, system: boolean, v1: boolean): string[] {
   const ids = processor.surfaceIds();
   if (!ids.length) out.push("no createSurface message");
   const actions = isObj(p.utopia.actions) ? p.utopia.actions : {};
-  const whole = p.messages.every(isObj), start = whole ? initialData(p) : {}, count = Object.keys(actions).length; // the starting data is inside the file, so the file limit already bounds it
-  if (count > LIMITS.actions) out.push(`${count} actions; the limit is ${LIMITS.actions}`);
+  const whole = p.messages.every(isObj), start = whole ? initialData(p) : {}; // the starting data is inside the file, so the file limit already bounds it
   (p.utopia.permissions ?? []).forEach((x) => PERMISSIONS.includes(x) || out.push(`unknown permission ${x}`));
   (p.utopia.uses ?? []).forEach((u) => String(u).includes("/") ? /^[a-z0-9][a-z0-9-]*\/[A-Za-z0-9_]+$/.test(String(u)) || out.push(`uses: "${u}" must look like "food/meals"`) : DATA_TOOL_IDS.has(String(u)) || !toolInfo().length || toolInfo().some((t) => t.id === u) || out.push(`uses: no tool "${u}" (a tool is like "pdf.merge"; another app's data is like "food/meals")`));
   (["reads", "writes", "subscribes"] as const).forEach((k) => (p.utopia[k] ?? []).forEach((t) => /^[a-z0-9][a-z0-9-]*\.([A-Za-z0-9_-]+|\*)$/.test(String(t)) || out.push(`${k}: "${t}" must be a topic like "food.meals" or "food.*"`)));
@@ -463,8 +467,17 @@ function a11y(p: UtopiaPackage): string[] {
 }
 
 /** Warnings for a package that passed check(): it installs and runs, but something looks like a mistake. AI repair gets them; the gate counts them. */
+/** Lists with starting rows that no `sample` names: kept as real content. utopia-check says so, in case they were meant as demo data. */
+export const rowLists = (p: UtopiaPackage): string[] =>
+  Object.entries(initialData(p)).filter(([k, v]) => !k.startsWith("$") && !(p.utopia.sample ?? []).includes(k) && Array.isArray(v) && v.length > 0 && v.every((r) => isObj(r) && typeof r.id === "string")).map(([k]) => k);
+export const unmarkedLists = (p: UtopiaPackage): string[] =>
+  rowLists(p).map((k) => `${k}: this list is kept as real content, rows and all; mark it sample (utopia.data.sample) if it is demo data`);
+
 export function lint(p: UtopiaPackage, provider?: (app: string) => UtopiaPackage | undefined, strict = false): string[] {
   const out: string[] = [], events = new Set<unknown>(), data = initialData(p);
+  const nAct = isObj(p.utopia.actions) ? Object.keys(p.utopia.actions).length : 0, nFn = isObj(p.utopia.functions) ? Object.keys(p.utopia.functions).length : 0; // a warning, never a refusal: a big real app still installs
+  if (nAct > LIMITS.actions) out.push(`${nAct} actions; past ${LIMITS.actions} the action list is hard to read: split the app into child apps`);
+  if (nFn > LIMITS.functions) out.push(`functions: ${nFn}; past ${LIMITS.functions} they are hard to read: fold similar ones together`);
   JSON.stringify(expandMessages(p.messages, blockMap(p.utopia.blocks)), (_, v) => (isObj(v) && isObj(v.event) && events.add(v.event.name), v)); // every component's event (an action, a Board's open…), blocks' too, at any depth
   (Array.isArray(p.utopia.schedule) ? p.utopia.schedule : []).forEach((s: unknown) => isObj(s) && events.add(s.run)); // a schedule triggers its run
   (Array.isArray(p.utopia.settings) ? p.utopia.settings : []).forEach((f: unknown) => isObj(f) && events.add(f.run)); // so does a changed option
@@ -564,6 +577,7 @@ export function lint(p: UtopiaPackage, provider?: (app: string) => UtopiaPackage
     if (own.length) out.push(`${d.component} ${d.id}: ${own.join(", ")} would restyle the platform's look; the theme sets type, spacing and corners (an app's own colour is its accent)`);
     if (d.component === "Text" && typeof d.color === "string" && !TEXT_ROLES.includes(d.color)) out.push(`Text ${d.id}: color "${d.color}" isn't a theme colour; use ${TEXT_ROLES.join(", ")}`);
   }
+  out.push(...unmarkedLists(p)); // kept as real content: said once, where every maker's check sees it
   const lists = p.utopia.lists;
   if (lists !== undefined && !isObj(lists)) out.push('lists: must look like {"<list key>": {"<field>": "<type>"}}');
   for (const [key, shape] of Object.entries(isObj(lists) ? lists : {})) {
@@ -610,7 +624,7 @@ export function lint(p: UtopiaPackage, provider?: (app: string) => UtopiaPackage
 function functionProblems(fns: unknown): string[] {
   if (fns === undefined) return [];
   if (!isObj(fns)) return ["functions: must be an object of name → {params, body}"];
-  const out = Object.keys(fns).length > LIMITS.functions ? [`functions: more than ${LIMITS.functions}`] : [];
+  const out: string[] = [];
   for (const [name, f] of Object.entries(fns)) {
     const at = `function ${name}`;
     if (!/^[A-Za-z_]\w*$/.test(name) || name in utopiaCatalogSpec.functions) out.push(`${at}: pick a plain name that isn't a built-in function`);
@@ -622,7 +636,7 @@ function functionProblems(fns: unknown): string[] {
 
 function checkOps(ops: unknown, at: string, ids: string[], perms: string[], out: string[], system = false, depth = 1) {
   if (!Array.isArray(ops)) return void out.push(`${at}: must be a list of ops`);
-  if (depth > LIMITS.depth) return void out.push(`${at}: ops nested more than ${LIMITS.depth} deep`);
+  if (depth > LIMITS.depth) return void out.push(`${at}: ops nested more than ${LIMITS.depth} deep: move the inner ops into their own action and call it`);
   ops.forEach((op, i) => {
     const kind = isObj(op) ? OPS.find((k) => k in op) : undefined;
     const where = `${at} op ${i}`;
@@ -648,51 +662,7 @@ function checkOps(ops: unknown, at: string, ids: string[], perms: string[], out:
   });
 }
 
-// ---- ADR 0068: one package format (manifest, ed25519 signature, plugin API) ----
+export * from "./manifest"; // ADR 0068: the package manifest, its signature and the plugin API (own file)
 
-/** The plugin API range this host runs (integer, separate from any package version). */
-export const PLUGIN_API = { min: 1, max: 1 };
-
-const b64 = (b: Uint8Array) => btoa(String.fromCharCode(...b));
-const unb64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-
-/** Problems with a manifest: schema, then semver ranges in `requires`. Empty means valid. */
-export function manifestProblems(input: unknown): string[] {
-  if (validateManifest(input)) {
-    const m = input as unknown as PackageManifest;
-    return [
-      ...Object.entries(m.requires ?? {}).filter(([, r]) => satisfies("0.0.0", r) === undefined).map(([id, r]) => `requires.${id}: bad range ${r}`),
-      ...(m.files.some((f) => f.path === m.entry) ? [] : [`entry ${m.entry} is not in files`]),
-    ];
-  }
-  return (validateManifest.errors ?? []).map((e) => `${e.instancePath || "/"} ${e.message}`);
-}
-
-/** The bytes that are signed: the canonical manifest without its signature. */
-export const manifestBytes = ({ signature: _, ...m }: PackageManifest): Uint8Array => new TextEncoder().encode(canon(m));
-
-/** Publisher id for a public key: its base64. */
-export const publisherId = (publicKey: Uint8Array): string => b64(publicKey);
-
-/** Signs a manifest (everything but `signature`); `publisher` is set to the key's id. */
-export function signManifest(m: Omit<PackageManifest, "signature" | "publisher">, secret: Uint8Array): PackageManifest {
-  const body = { ...m, publisher: publisherId(ed25519.getPublicKey(secret)) } as PackageManifest;
-  return { ...body, signature: b64(ed25519.sign(manifestBytes(body), secret)) };
-}
-
-/** True when the signature is valid and made by the key the manifest names as publisher. */
-export function verifyManifest(m: PackageManifest): boolean {
-  try { return ed25519.verify(unb64(m.signature), manifestBytes(m), unb64(m.publisher)); } catch { return false; }
-}
-
-/** Why a package may not be installed, or null. Unsigned packages pass only with `dev` (local source). */
-export function installRefusal(input: unknown, opts: { dev?: boolean; api?: { min: number; max: number } } = {}): string | null {
-  const api = opts.api ?? PLUGIN_API;
-  const bad = manifestProblems(input);
-  if (bad.length && !(opts.dev && typeof (input as { signature?: unknown })?.signature !== "string" && bad.every((p) => p.includes("signature") || p.includes("publisher")))) return `invalid manifest: ${bad[0]}`;
-  const m = input as PackageManifest;
-  if (m.pluginApi > api.max) return "update Utopia: this package needs a newer plugin API";
-  if (m.pluginApi < api.min) return "package targets a plugin API this Utopia no longer supports";
-  if (typeof m.signature !== "string" || !m.signature) return opts.dev ? null : "unsigned package";
-  return verifyManifest(m) ? null : "bad signature";
-}
+/** An app as a catalog lists it: the package, plus where to fetch it and who made it. */
+export type Listing = UtopiaPackage & { url?: string; by?: string };

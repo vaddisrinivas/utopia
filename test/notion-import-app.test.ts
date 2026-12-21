@@ -2,10 +2,10 @@
 // byte-equal and render; link/token import and the two exports run against a replayed API. No network.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { parsePackage } from "../packages/runtime/package";
-import { appsToNotion, notionToApps, type NotionExport } from "../packages/blocks/convert";
-import { PROPERTY_TYPES } from "../packages/blocks/notion";
-import { NotionApi, appsToNotionJson, archiveAll, exportToNotion, importFromNotion, parseNotionLink, readDatabase, searchNotion, type FetchLike } from "../packages/blocks/notionApi";
+import { parsePackage } from "@utopia/runtime/package";
+import { appsToNotion, notionToApps, type NotionExport } from "@utopia/blocks/convert";
+import { PROPERTY_TYPES } from "@utopia/blocks/notion";
+import { NotionApi, appsToNotionJson, archiveAll, exportToNotion, importFromNotion, parseNotionLink, readDatabase, searchNotion, type FetchLike } from "@utopia/blocks/notionApi";
 
 const dir = "test/fixtures/notion", names = readdirSync(dir).filter((f) => f.endsWith(".json"));
 const load = (n: string) => JSON.parse(readFileSync(`${dir}/${n}`, "utf8")) as NotionExport;

@@ -3,10 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const store = new Map<string, string>();
 vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) });
 const apps = new Map<string, any>();
-vi.mock("../packages/device/device", () => ({ library: { get: (id: string) => apps.get(id), all: () => [...apps.values()], install: (p: any) => void apps.set(p.utopia.id, p) } }));
-const { ask } = await import("../packages/ai/ai");
-const { acceptAssistant, setOwnLayer, ownLayer } = await import("../packages/ai/layers");
-const { tapped } = await import("../packages/ai/guard");
+vi.mock("@utopia/device/device", () => ({ library: { get: (id: string) => apps.get(id), all: () => [...apps.values()], install: (p: any) => void apps.set(p.utopia.id, p) } }));
+const { ask } = await import("@utopia/ai/ai");
+const { acceptAssistant, setOwnLayer, ownLayer } = await import("@utopia/ai/layers");
+const { tapped } = await import("@utopia/runtime/guard");
 
 // A mocked model that records the system text the real assembling path (ai.ask -> withLayers) hands it.
 const seen: string[] = [];

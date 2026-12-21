@@ -1,7 +1,7 @@
 // WR6: real agent runs: allow-list, daily budget, approvals to the Inbox, ledger history, and the tick that an `every` schedule fires.
 import { describe, expect, it } from "vitest";
-import { allows, due, runAgent, runAgentAll } from "../packages/runner/agents";
-import { makeLedger } from "../packages/runner/runs";
+import { allows, due, runAgent, runAgentAll } from "@utopia/runner/agents";
+import { makeLedger } from "@utopia/runner/runs";
 
 const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) }; };
 const agent = { name: "Mail triage", grants: "mail.read tasks.*", calls: 2, on: true, every: "Hourly" };
@@ -60,7 +60,7 @@ describe("A1: many tools, approvals on native, schedule tick", () => {
     expect(ledger.list()).toHaveLength(2);
   });
   it("native agent run holds a tapped tool for approval (needsApproval is wired)", async () => {
-    const { tapped } = await import("../packages/ai/guard");
+    const { tapped } = await import("@utopia/runtime/guard");
     expect(tapped("money.send")).toBe(true);
     const r = await runAgent({ name: "Pay", grants: "money.send", calls: 3, on: true }, {}, { ledger: makeLedger(mem()), needsApproval: tapped, exec });
     expect(r.text).toBe("Waiting for approval in the Inbox");

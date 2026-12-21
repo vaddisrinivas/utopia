@@ -52,7 +52,7 @@ npx utopia-check --why /total apps/jobs.utopia.json
 
 ## In your editor
 
-`packages/spec/bin/utopia-lsp.mts` is a language server (stdio) for `*.utopia.json`: completion and hover from the JSON Schema, the checker's errors and warnings on the thing they name, and go to definition from a button's event to its action and from a child id to its component. Point any editor with a generic LSP client at `npx tsx packages/spec/bin/utopia-lsp.mts --stdio`.
+`packages/tools/bin/utopia-lsp.mts` is a language server (stdio) for `*.utopia.json`: completion and hover from the JSON Schema, the checker's errors and warnings on the thing they name, and go to definition from a button's event to its action and from a child id to its component. Point any editor with a generic LSP client at `npx tsx packages/tools/bin/utopia-lsp.mts --stdio`.
 
 ## Spreadsheet to app
 

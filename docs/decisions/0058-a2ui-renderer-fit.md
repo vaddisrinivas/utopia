@@ -1,6 +1,6 @@
 # ADR 0058: Keep our A2UI renderer; revisit the engine only if a maintained one covers functions and Hermes
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
 
 ## Context

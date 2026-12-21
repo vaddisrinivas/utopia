@@ -4,7 +4,7 @@
 // its writes are signed with its own member key, so the other devices accept them only while it is an editor, and removing it ends it.
 // Every write goes through the same library.save and share round a phone uses, so merges, conflicts and history are the phone's.
 import { bytesToHex, randomBytes } from "@noble/ciphers/utils.js";
-import type { Json, JsonObject } from "../../src/a2ui/types";
+import type { Json, JsonObject } from "@utopia/a2ui/types";
 
 /** The part of the device library (packages/device/device.ts) the command uses. Tests pass the real one. */
 export type Lib = {

@@ -1,0 +1,42 @@
+{
+ "family": "game",
+ "id": "memory-match",
+ "name": "Memory Match",
+ "icon": "cards",
+ "color": "#0ea5e9",
+ "category": "Games",
+ "desc": "Flip cards and find the pairs in as few moves as you can.",
+ "item": "round",
+ "items": "rounds",
+ "fields": [
+  {
+   "key": "name",
+   "label": "Round",
+   "type": "text"
+  },
+  {
+   "key": "score",
+   "label": "Moves",
+   "type": "number",
+   "unit": "moves",
+   "min": 0
+  },
+  {
+   "key": "day",
+   "label": "Played",
+   "type": "date"
+  }
+ ],
+ "seed": [
+  {
+   "name": "Round",
+   "score": 24,
+   "day": "2026-12-12"
+  },
+  {
+   "name": "Round",
+   "score": 18,
+   "day": "2026-12-13"
+  }
+ ]
+}

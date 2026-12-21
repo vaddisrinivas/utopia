@@ -1,9 +1,9 @@
 // A generated app or edit never replaces a working one on its own: preview → validate → explain → approve → recover.
 // `review` is validate + explain (check() problems, what changed in words, what it newly asks for); `apply` is the only way in, after the
 // person approved: it keeps the old version in History first, whether or not the app's rev moved. `undoEdit` is the one-tap way back.
-import { changes } from "../runtime/about";
-import { library } from "../device/device";
-import { type UtopiaPackage, check, extraAsks } from "../runtime/package";
+import { changes } from "@utopia/runtime/about";
+import { library } from "@utopia/util/libraryPort";
+import { type UtopiaPackage, check, extraAsks } from "@utopia/runtime/package";
 
 export const WHY = "Before an AI edit";
 export type Review = { problems: string[]; changes: string[]; asks: string[]; replaces: boolean };

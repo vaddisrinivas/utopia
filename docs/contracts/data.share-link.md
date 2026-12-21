@@ -6,7 +6,7 @@
 | --- | --- |
 | id | `data.share-link` |
 | version | **1.0.0** |
-| owner | `packages/sync/shared.ts` |
+| owner | `packages/runtime/session/shared.ts` |
 | carried by | `utopia-share:` + this JSON, in a QR or a copied link |
 | schema | [1.0.0](data.share-link/1.0.0.schema.json) · [latest](data.share-link/latest.schema.json) · `https://apps.thetechcruise.com/contracts/data.share-link/1.0.0.schema.json` |
 | goldens | `contracts/goldens/data.share-link/` |

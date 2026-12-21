@@ -41,6 +41,10 @@ export function scoreApp(app: string, family: string, m: Matrix, text: string, p
   return { app, family, rivals: m.rivals.length, features: m.features.length, have: count("have"), config: count("config"), gap: count("gap"), used, score: m.features.length ? used / m.features.length : 0, preview };
 }
 
+/** The leader diff: features the rivals have that the app JSON does not use yet (gaps first), as `status name` lines. */
+export const missing = (m: Matrix, text: string): string[] =>
+  m.features.filter((f) => f.status === "gap" || !(f.uses ?? []).every((u) => cited(text, u))).sort((a, b) => Number(b.status === "gap") - Number(a.status === "gap")).map((f) => `${f.status} ${f.name}`);
+
 /** Top `n` by score, previews last. */
 export const pick = (scores: Score[], n = 5): Score[] => [...scores].sort((a, b) => Number(a.preview) - Number(b.preview) || b.score - a.score || a.app.localeCompare(b.app)).slice(0, n);
 
@@ -64,6 +68,12 @@ export function run(): string {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const app = process.argv[process.argv.indexOf("--diff") + 1];
+  if (process.argv.includes("--diff") && SHOWCASE_FAMILY[app]) {
+    const m = MatrixSchema.parse(JSON.parse(readFileSync(join(root, `catalog/families/${SHOWCASE_FAMILY[app]}.features.json`), "utf8")));
+    console.log(missing(m, readFileSync(join(root, `apps/${app}.utopia.json`), "utf8")).join("\n"));
+    process.exit(0);
+  }
   const out = run();
   if (process.argv.includes("--print")) console.log(out); else writeFileSync(join(root, "docs/research/flagship/scores.md"), out);
 }

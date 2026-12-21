@@ -1,6 +1,6 @@
-// The editor page's wire protocol (ADR 0092), version 1: JSON messages over postMessage between the app (src/renderer/richEditor.tsx) and the page (packages/editor/web.tsx). The page is an iframe on web and a WebView on
+// The editor page's wire protocol (ADR 0092), version 1: JSON messages over postMessage between the app (packages/core/richEditor.tsx) and the page (packages/editor/web.tsx). The page is an iframe on web and a WebView on
 // iOS and Android; both sides post the same shapes. The app parses the page's messages with `EditorToApp` (contract.ts). Adding a field or message is minor; changing a meaning bumps `V` and both sides refuse other versions.
-import type { Block } from "../blocks/notion";
+import type { Block } from "@utopia/blocks/notion";
 
 export type PageRef = { id: string; title: string };
 export const V = 1;

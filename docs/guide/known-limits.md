@@ -9,6 +9,7 @@ summary: What Utopia does not yet do or promise, stated plainly. Generated from 
 
 These are high level on purpose.
 
+- App limits, each with a reason: file 4096 KB (web IndexedDB has no 5 MB cap; the largest real app is 437 KB); bridge message 1024 KB; 1000 actions and 200 functions only warn in lint; ops and action calls 24 deep (measured: the runtime overflows its stack near 5000) (stops an action that calls itself); a script 2 s (it runs on the UI thread) and 64 KB of answer; a connector answer 25 MB (held whole in memory). Every refusal names the limit and what to do. Only raised, never lowered, so an installed app keeps installing.
 - Unsigned apps are not pinned to a publisher. Signing is optional, and the consent screen says when an app is unsigned.
 - Consent is per app. An update that stays within what you allowed does not ask again.
 - Secrets (AI key, sync code, connected accounts) are kept per platform. iPhone and Android: the Keychain or Keystore, this device only, unlocked only. Web: AES-GCM under a non-extractable key held in IndexedDB. A copied localStorage or disk image holds no plain value, but code running in the page can still ask the browser to decrypt. Where IndexedDB or WebCrypto is missing (some private modes, plain-http pages), the web build stores nothing: a secret lasts until the tab closes and Utopia says so. A plain copy an older version left in localStorage is still read, and is sealed the first start that can. The Mac app's Keychain ops exist, but nothing calls them yet: the Mac app uses the web build's storage.

@@ -3,8 +3,8 @@
 //   npx tsx scripts/levels.mts           write docs/reference/levels.md
 //   npx tsx scripts/levels.mts --check   exit 1 when it is out of date
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { actionOnce, expandActions, expandOnce, expandUI, LEVELS, levelName, stepOps } from "../packages/blocks/levels";
-import { toYaml } from "../packages/blocks/yaml";
+import { actionOnce, expandActions, expandOnce, expandUI, LEVELS, levelName, stepOps } from "@utopia/blocks/levels";
+import { toYaml } from "@utopia/blocks/yaml";
 
 type J = Record<string, any>;
 /** The one example of each action level; each is expanded to ops by docs() so it is known to work. */

@@ -108,3 +108,11 @@ targets/watch/Resources/apps/
 /targets/watch-widget/Info.plist
 modules/*/android/.cxx/
 public/editor/
+.cache/
+
+# local eval runs and the Serena index (eval/results has tracked files; this only ignores new ones)
+/eval/results/
+/.serena/
+
+# matrix run records (test/matrix.test.ts, docs/contributor/testing.md "Matrix"): local, one line per journey run
+/test-results/

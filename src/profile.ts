@@ -8,7 +8,7 @@ import { brandErrors, type Brand } from "./brandErrors";
 import { ROUTES } from "../packages/sync/routes";
 import { CAP_BUILD } from "../packages/capabilities";
 import { PERMISSIONS } from "../packages/spec/src/format";
-import type { Manifest } from "../packages/runtime/build";
+import type { Manifest } from "@utopia/net/build";
 
 export const PLATFORMS = ["android-apk", "android-aab", "mac-dmg", "ios", "web"] as const;
 /** The AI providers a build can include: a key's prefix picks one (ai.ts), `device` is the browser's own model, `custom` any server address. */

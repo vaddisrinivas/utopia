@@ -59,7 +59,7 @@ names a `tool` instead of a `path`:
 
 ## In: Utopia as an MCP server
 
-`packages/runner/mcp.ts` (the tools only; no JSON-RPC, so phones can run it in-app) and `packages/runner/mcpHttp.ts` (the SDK `Server` and `StreamableHTTPServerTransport`, stateless with JSON replies, behind a `node:http` listener: bearer check, 405 for non-POST, 413 over 1 MB, 400 on bad JSON, CORS) make a small MCP server that offers this device to an outside agent. It maps the registry to MCP:
+`packages/ai/mcp.ts` (the tools only; no JSON-RPC, so phones can run it in-app) and `packages/runner/mcpHttp.ts` (the SDK `Server` and `StreamableHTTPServerTransport`, stateless with JSON replies, behind a `node:http` listener: bearer check, 405 for non-POST, 413 over 1 MB, 400 on bad JSON, CORS) make a small MCP server that offers this device to an outside agent. It maps the registry to MCP:
 
 - **`list_apps`** — the apps this Utopia offers, each with its actions and their argument names/types (read of app lists).
 - **`read_app` `{ app }`** — one app's data (its lists).
@@ -111,5 +111,5 @@ tool/RPC errors, tools/list, validation, and a call forwarded through the real r
 
 - Servers that stream multiple messages per call, or need the GET stream (server→client requests): the client answers GET 405.
 - MCP `resources` and `prompts` (only `tools` so far), and server→client notifications.
-- Wiring `packages/runner/mcp.ts`'s deps to the live registry inside `scripts/runner.mts` (an after-landing step, like N7's push wiring):
+- Wiring `packages/ai/mcp.ts`'s deps to the live registry inside `scripts/runner.mts` (an after-landing step, like N7's push wiring):
   it needs the app's headless build so `packages/device/device.ts`/`registry.ts` resolve under Node.

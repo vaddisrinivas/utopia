@@ -6,12 +6,12 @@ import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import Ajv2020 from "ajv/dist/2020";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import { AppView } from "../src/renderer/AppView";
-import { Replay } from "../src/renderer/Replay";
+import { AppView } from "@utopia/core/AppView";
+import { Replay } from "@utopia/core/Replay";
 import { frames, type DemoTrack } from "../src/shell/demoTrack";
-import { REDUCE_MOTION_KEY } from "../src/renderer/theme";
-import { check, lint, parsePackage, surfaces } from "../packages/runtime/package";
-import { AppRuntime } from "../packages/runtime/runtime";
+import { REDUCE_MOTION_KEY } from "@utopia/theme/theme";
+import { check, lint, parsePackage, surfaces } from "@utopia/runtime/package";
+import { AppRuntime } from "@utopia/runtime/runtime";
 import { compile } from "../scripts/lib/catalog";
 import { fakeDevice } from "./fakeDevice";
 
@@ -142,6 +142,20 @@ describe("calls, party, car, presence", () => {
     expect(c.data().messages.at(-1)).toMatchObject({ text: "two lattes and a croissant", from: c.data().ui.me });
     await c.call("car_drive");
     expect(c.data().people.find((p) => p.id === c.data().ui.me)!.status).toBe("driving");
+  });
+  it("message search: typing in Search this room narrows the room's messages by text or sender, case-blind, and clearing it brings them all back", () => {
+    const t = make("live-hub"), ids = () => (t.rt.read("/view/msgs") as { id: string }[]).map((m) => m.id);
+    expect(ids()).toEqual(["m1", "m2", "m3", "m4"]);
+    t.rt.write("/ui/q", "DINNER");
+    expect(ids()).toEqual(["m1"]); // m2 only quotes the dinner message in replyTo; search covers text and from
+    t.rt.write("/ui/q", "cy");
+    expect(ids()).toEqual(["m3"]);
+    t.rt.write("/ui/q", "lake");
+    expect(ids()).toEqual(["m4"]);
+    t.rt.write("/ui/q", "game tonight");
+    expect(ids()).toEqual([]); // that message is in another room
+    t.rt.write("/ui/q", "");
+    expect(ids()).toEqual(["m1", "m2", "m3", "m4"]);
   });
   it("a game finishing posts to the family room", async () => {
     const t = make("live-hub");

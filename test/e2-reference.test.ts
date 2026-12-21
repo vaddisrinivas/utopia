@@ -4,7 +4,7 @@ import { compactReference } from "../eval/reference/compact";
 import { causeOf } from "../eval/reference/cause";
 import { PASS_SCORE, similarity } from "../eval/reference/score";
 import { readFileSync } from "node:fs";
-import { upgrade } from "../packages/runtime/package";
+import { upgrade } from "@utopia/runtime/package";
 
 const apps = loadApps(), by = (id: string) => apps.find((a) => a.id === id)!;
 describe("reference scorer", () => {
@@ -41,7 +41,7 @@ describe("reference set", () => {
   });
 });
 
-import { extractJson } from "../packages/ai/prompt";
+import { extractJson } from "@utopia/ai/prompt";
 describe("extractJson", () => {
   it("takes the first object when the reply has more braces after it", () => {
     expect(extractJson('Here:\n```json\n{"a":{"b":"}"}}\n```\nand {"c":1}')).toEqual({ a: { b: "}" } });

@@ -53,5 +53,6 @@
 "workspace": "its golden snapshot differs when made from a family (stats or screens change); carried whole until a family matches",
 "calm-sit-timer": "its golden differs when made from a family; carried whole",
 "fuel-log": "its golden differs when made from a family; carried whole",
-"marathon-plan": "its golden differs when made from a family; carried whole"
+"marathon-plan": "its golden differs when made from a family; carried whole",
+"club-dues": "its column headers (Amount, Paid on) differ from its field labels; carried whole"
 }

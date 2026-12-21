@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { compile } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
-import type { UtopiaPackage } from "../packages/runtime/package";
+import type { UtopiaPackage } from "@utopia/runtime/package";
 // @ts-expect-error tsx-only script path
 import { score, WEIGHTS } from "../scripts/score.mts";
 

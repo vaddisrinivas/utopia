@@ -2,14 +2,14 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import mappings from "./fixtures/accepts.json";
-import { forge } from "../packages/forge/forge";
-import { drop, dropTargets } from "../packages/device/home";
-import { runFlows, testFlow } from "../packages/runner/flows";
-import { acceptsOf, initialData, lint, type UtopiaPackage } from "../packages/runtime/package";
+import { forge } from "@utopia/ai/forge";
+import { drop, dropTargets } from "@utopia/device/home";
+import { runFlows, testFlow } from "@utopia/runner/flows";
+import { acceptsOf, initialData, lint, type UtopiaPackage } from "@utopia/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 
 const mem = vi.hoisted(() => ({ apps: new Map<string, unknown>(), data: new Map<string, unknown>() }));
-vi.mock("../packages/device/device", () => ({
+vi.mock("@utopia/device/device", () => ({
   library: { get: (id: string) => mem.apps.get(id) ?? null, all: () => [...mem.apps.values()], data: (id: string) => mem.data.get(id), save: (id: string, d: unknown) => void mem.data.set(id, d), flows: () => true, note: () => undefined },
   native: async () => undefined,
 }));
@@ -33,8 +33,8 @@ beforeEach(() => {
 describe("accepts in the file format", () => {
   it("lints clean when it names real lists and fields; anything else is a warning with the nearest name, never an install error", () => {
     const links = [{ id: "1", title: "A", url: "https://example.com/a" }];
-    expect(lint(make({ links, notes: [] }, { lists: { notes: { title: "text", body: "longtext" } }, accepts: { links: { text: "title", url: "url" }, notes: { text: "body" } } }))).toEqual([]);
-    const bad = make({ links, later: [] }, { accepts: { link: { text: "title" }, links: { text: "titel", colour: "red", url: 3, date: "url" }, later: { text: "anything" } } });
+    expect(lint(make({ links, notes: [] }, { sample: ["links"], lists: { notes: { title: "text", body: "longtext" } }, accepts: { links: { text: "title", url: "url" }, notes: { text: "body" } } }))).toEqual([]);
+    const bad = make({ links, later: [] }, { sample: ["links"], accepts: { link: { text: "title" }, links: { text: "titel", colour: "red", url: 3, date: "url" }, later: { text: "anything" } } });
     expect(lint(bad)).toEqual([
       'accepts link: no list "link" in lists or the starting data; did you mean links?',
       'accepts links: text is "titel", which links doesn\'t have; did you mean title?',

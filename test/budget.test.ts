@@ -4,8 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) } });
-const { checkBudget, resetBudgets } = await import("../packages/runtime/budget");
-const { perms, checkNative } = await import("../packages/runtime/perms");
+const { checkBudget, resetBudgets } = await import("@utopia/runtime/budget");
+const { perms, checkNative } = await import("@utopia/runtime/perms");
 
 const MIN = 6e4, DAY = 864e5, OVER = "is doing that too often";
 beforeEach(() => { store.clear(); resetBudgets(); });

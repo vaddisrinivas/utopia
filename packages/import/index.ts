@@ -1,20 +1,21 @@
 // Importers (N3): pure parsers turn an exported file into normalised rows, then those rows map onto a target list's fields by name.
 // The file picker and the Import screen live in shell/settings/import.tsx; nothing here touches storage.
 // TODO(N1): when shared types land, map the normalised keys below (title/text/done/due/created/priority/url/labels) to the shared type for each app instead of the app's own list fields.
-import type { JsonObject } from "../../src/a2ui";
-import { newId } from "../runtime/id";
-import { coerce, type UtopiaPackage } from "../runtime/package";
-import { columns, keepRaw } from "../blocks/csv";
-import { parseCsvRows } from "./csv";
+import type { JsonObject } from "@utopia/a2ui";
+import { newId } from "@utopia/util/id";
+import { coerce, type UtopiaPackage } from "@utopia/runtime/package";
+import { columns, keepRaw } from "./csvApp";
+import { parseCsvRows } from "@utopia/runtime/formats/csv";
 import { parseNotion, parseNotionBytes } from "./notion";
 import { parseYnab } from "./ynab";
 import { parseTodoist } from "./todoist";
 import { parseKeep } from "./keep";
 import { parseAppleNotes } from "./apple";
-import { FORMATS } from "./formats";
+import { FORMATS } from "@utopia/runtime/formats/formats";
 
 /** One item from an export, keyed by a normalised field name (below). Values are strings unless a parser knows a number/bool/array. */
-export type ImportRow = Record<string, unknown>;
+import type { ImportRow } from "@utopia/runtime/formats/formats";
+export type { ImportRow };
 
 /** A target field name (lower-cased) accepts a row key when it is that key or one of its aliases. */
 const ALIASES: Record<string, string[]> = {

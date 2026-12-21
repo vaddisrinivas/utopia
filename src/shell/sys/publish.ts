@@ -1,9 +1,9 @@
 import * as Clipboard from "expo-clipboard";
-import { toast } from "../../renderer/ui";
-import { myRelay } from "../../../packages/runtime/connectors";
-import { library } from "../../../packages/device/device";
-import { type Format, isPublished, link, setFormat, stateOf } from "../../../packages/sync/publish";
-import { typeOfList } from "../../../packages/blocks/types";
+import { toast } from "@utopia/core/ui";
+import { myRelay } from "@utopia/runtime/connectors";
+import { library } from "@utopia/device/device";
+import { type Format, isPublished, link, setFormat, stateOf } from "@utopia/sync/publish";
+import { typeOfList } from "@utopia/blocks/types";
 import { ops, provide, system } from "../capabilities";
 import { w } from "../strings/localize";
 import { tile, lazyApp } from "./kit";

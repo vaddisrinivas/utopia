@@ -1,8 +1,8 @@
 // The deterministic family shortlist: for the reference set's apps (the target's own variant left out), the true family is in the top 3.
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { families } from "../packages/ai/family";
-import { shortlist } from "../packages/ai/shortlist";
+import { families } from "@utopia/ai/family";
+import { shortlist } from "@utopia/ai/shortlist";
 import { loadApps } from "../eval/reference/pick";
 
 const items = JSON.parse(readFileSync("eval/reference/set.json", "utf8")).items as { id: string; prompt: string }[];

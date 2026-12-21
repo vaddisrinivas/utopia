@@ -4,8 +4,8 @@
 // Per run: valid?, model calls, lint warnings, quality score (score.mts), seconds, dollars (from token counts and PRICE, or OpenRouter's usage.cost).
 import { AsyncLocalStorage } from "node:async_hooks";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { client, generate, guided, type AI } from "../packages/ai/ai";
-import { lint, type UtopiaPackage } from "../packages/runtime/package";
+import { client, generate, guided, type AI } from "@utopia/ai/ai";
+import { lint, type UtopiaPackage } from "@utopia/runtime/package";
 import { score } from "./score.mts";
 
 const MODELS = process.argv.slice(2).length ? process.argv.slice(2) : [

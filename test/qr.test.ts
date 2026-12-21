@@ -1,4 +1,4 @@
-import { qrCollector, qrFrames } from "../packages/blocks/qr";
+import { qrCollector, qrFrames } from "@utopia/blocks/qr";
 
 describe("QR frames", () => {
   it("short text is one plain code", () => {

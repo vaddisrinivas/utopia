@@ -1,4 +1,4 @@
-// ADR 0079: src/renderer holds generic primitives only (text input with caret/selection/IME, virtualised list, drag and drop, clipboard, math/rich-text runs, rich editor, focus, gesture, media, AR/3D).
+// ADR 0079: packages/core holds generic primitives only (text input with caret/selection/IME, virtualised list, drag and drop, clipboard, math/rich-text runs, rich editor, focus, gesture, media, AR/3D).
 // A file for one app's feature (Notion, Notes, the demo player, Workspace…) belongs in the app's JSON or in packages/ or src/shell, never here. Adding a renderer file means adding it to ALLOWED below, with a reason in review.
 import { readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -10,10 +10,10 @@ const ALLOWED = new Set([
   "GameView.tsx",
   "Guard.tsx",
   "MotionBox.tsx",
-  "SkiaDraw.tsx",
   "Surface.tsx",
   "Tilt.tsx",
   "TimeGrid.tsx",
+  "package.json",
   "pads.tsx",
   "Timeline.tsx",
   "animate.tsx",
@@ -25,9 +25,10 @@ const ALLOWED = new Set([
   "emptyStats.ts", // one pure check: a stat row of only zero figures shows nothing (R86)
   "basicCatalog.tsx",
   "bigList.tsx",
-  "blocks.ts",
   "board.tsx",
   "embed.tsx", // one generic Embed: an app, a view of it, or a widget, in its own runtime (ADR 0079)
+  "host.ts", // the port through which the renderer reaches the shell (ADR 0096)
+  "mdView.tsx", // generic markdown text run, split out so markdown-it loads on first use, not at startup (PERF-A, ADR 0097)
   "gridlayout.tsx", // generic cells on a 4/8/12 column grid with select and drag; Home is JSON on it (ADR 0079)
   "capabilities.gen.ts",
   "cells.tsx", // property cells for the database views
@@ -37,7 +38,6 @@ const ALLOWED = new Set([
   "dnd.tsx",
   "docPage.tsx",
   "draw.tsx",
-  "dtcg.ts",
   "emojiGlyphs.ts",
   "form.tsx", // the add/edit form layout every generated app shares
   "frame.tsx", // Frame: runs a block of JSON components over a small model of the host data (the database page is one, ADR 0079)
@@ -65,11 +65,9 @@ const ALLOWED = new Set([
   "shellFrames.tsx",
   "suggest.tsx",
   "sysApp.tsx",
-  "theme.ts",
   "thumb3d.tsx",
   "tree.tsx",
   "trial.ts",
-  "trialStore.ts",
   "tvFocus.ts",
   "tvRoot.tsx",
   "ui.tsx",
@@ -82,8 +80,8 @@ const ALLOWED = new Set([
 ]);
 const APP_NAMED = /notion|notes?(?![a-z])|^note[A-Z]|demo|workspace|journal|habit|fitness|food|contacts?(?![a-z])|^tasks?(?![a-z])/i;
 
-describe("src/renderer", () => {
-  const files = readdirSync("src/renderer");
+describe("packages/core", () => {
+  const files = readdirSync("packages/core");
   it("holds no Notion- or app-named file", () => {
     expect(files.filter((f) => APP_NAMED.test(f))).toEqual([]);
   });

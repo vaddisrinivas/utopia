@@ -1,5 +1,5 @@
-import { lazyLib } from "../runtime/lazyLib";
-import type { A2uiFunction } from "../../src/a2ui";
+import { lazyLib } from "@utopia/util/lazyLib";
+import type { A2uiFunction } from "@utopia/a2ui";
 const bwip = lazyLib(() => import("bwip-js")); // 2 MB of encoders, loaded after Home or on first use (ADR 0063). Metro takes the browser build (metro.config.js): the react-native one needs a zlib package Hermes lacks
 /** Resolves when the barcode library is loaded (a screen that draws one waits for it, then draws). */
 export const barcodeReady = () => bwip.start().then(() => undefined);

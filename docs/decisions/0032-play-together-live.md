@@ -91,7 +91,7 @@ Constraints that already hold:
 
 ## Consequences
 
-- A `/signal` route on the relay, and one small module (`packages/blocks/live.ts`) with the code, the sealing, the protocol and the host and player sides. The browser's WebRTC is passed in, so tests run without one.
+- A `/signal` route on the relay, and one small module (`packages/sync/live.ts`) with the code, the sealing, the protocol and the host and player sides. The browser's WebRTC is passed in, so tests run without one.
 - The bridge gains `live.*` messages, the `window.utopia` shim gains `live`, and the sealed frame gains a host bar. Nothing else about a game changes.
 - A new contract, `game.live`, with goldens. The shim is not itself a contract, but its guide is updated.
 - The Board engine uses it first: the laptop shows the board and each phone plays a seat.

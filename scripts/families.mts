@@ -5,7 +5,7 @@
 //   npx tsx scripts/families.mts --check    every generated app is what its variant and template make now; nothing hand-made is touched (CI)
 //   npx tsx scripts/families.mts --report   writes catalog/families/coverage.md: per family, the rivals' features the template wires, and what it does not
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { FAMILIES, OTHER, byFamily } from "../packages/device/families";
+import { FAMILIES, OTHER, byFamily } from "@utopia/device/families";
 import { catalogApps } from "./lib/catalog";
 import { applied, build, covered, loadTemplate, MARK, matrix, provided, variantFiles, type Variant } from "./lib/familygen.mts";
 

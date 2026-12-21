@@ -1,10 +1,10 @@
-import { nm } from "../strings/localize";
+import { nm, said } from "../strings/localize";
 // What a system app module (src/shell/sys/<id>.ts) provides, and the helpers they share.
 import { Platform } from "react-native";
-import type { JsonObject } from "../../a2ui";
-import { library } from "../../../packages/device/device";
-import { resolveIcon } from "../../../packages/device/home";
-import type { UtopiaPackage } from "../../../packages/runtime/package";
+import type { JsonObject } from "@utopia/a2ui";
+import { library } from "@utopia/device/device";
+import { resolveIcon } from "@utopia/device/home";
+import type { UtopiaPackage } from "@utopia/runtime/package";
 import { pref } from "../commands";
 import { strings } from "../strings";
 export { lazyApp, type Lazy, type SysPkg } from "./lazyApp";
@@ -45,6 +45,6 @@ export const one = <T = object>(on: unknown, x: T = {} as T) => (on ? [x] : []);
 /** The first line of a failure as the banner list an op returns (`[]` when it worked). */
 export const banner = (e: unknown) => [{ msg: (e as Error).message.split("\n")[0] }];
 /** A failure as an op's one-line answer (the screen shows ✗ lines red). */
-export const fail = (e: unknown) => `✗ ${(e as Error).message}`;
+export const fail = (e: unknown) => `✗ ${said(e, false)}`;
 /** Runs an op that answers in words: a throw becomes its ✗ line. */
 export const safe = <A extends unknown[]>(f: (...a: A) => unknown) => async (...a: A) => { try { return await f(...a); } catch (e) { return fail(e); } };

@@ -1,1 +1,1 @@
-export { Tabbed } from "../renderer/shellFrames";
+export { Tabbed } from "@utopia/core/shellFrames";

@@ -3,10 +3,10 @@
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import { AppView } from "../src/renderer/AppView";
-import { check, lint, parsePackage, surfaces } from "../packages/runtime/package";
-import { AppRuntime } from "../packages/runtime/runtime";
-import { validateScene } from "../packages/scene";
+import { AppView } from "@utopia/core/AppView";
+import { check, lint, parsePackage, surfaces } from "@utopia/runtime/package";
+import { AppRuntime } from "@utopia/runtime/runtime";
+import { validateScene } from "@utopia/scene";
 import { fakeDevice } from "./fakeDevice";
 
 import "./sandbox";

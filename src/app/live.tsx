@@ -1,5 +1,5 @@
 import { Stack } from "expo-router";
-import { AppPage } from "../renderer/AppView";
+import { AppPage } from "@utopia/core/AppView";
 import { SysApp } from "../shell/sys";
 import { w } from "../shell/strings/localize";
 

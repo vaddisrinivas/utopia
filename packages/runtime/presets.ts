@@ -1,5 +1,5 @@
 import type { UtopiaPackage } from "./package";
-import { v1to2 } from "../../packages/spec/src/v1to2";
+import { v1to2 } from "@utopia/spec/src/v1to2";
 
 // A preset is a spec 2 app that is another app with changes: `{ "extends": "<base id>", "patch": [ ...JSON Patch ops ] }`, stored as apps/presets/<id>.preset.json.
 // The catalog expands it to the full file at load, so Discover, install, links, shares, sync and packs see the same app id and file as before:

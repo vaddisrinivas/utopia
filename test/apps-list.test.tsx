@@ -14,12 +14,12 @@ vi.doMock("expo-router", () => ({ router: { push, replace: vi.fn(), back: vi.fn(
 vi.doMock("react-native-safe-area-context", () => ({ SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 const disk = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k), clear: () => disk.clear(), key: (i: number) => [...disk.keys()][i] ?? null, get length() { return disk.size; } } });
-const { library } = await import("../packages/device/device");
+const { library } = await import("@utopia/device/device");
 const { SYSTEM } = await import("../src/shell/sys");
-const { AppRuntime } = await import("../packages/runtime/runtime");
+const { AppRuntime } = await import("@utopia/runtime/runtime");
 const { removeMany, resetMany } = await import("../src/shell/undo");
-const { stamp } = await import("../packages/runtime/appsettings");
-const { Toasts } = await import("../src/renderer/ui");
+const { stamp } = await import("@utopia/runtime/appsettings");
+const { Toasts } = await import("@utopia/core/ui");
 
 const make = (id: string, name: string): ReturnType<typeof parsePackage> => parsePackage({ name, description: "d", utopia: { v: 1, id }, messages: [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: "https://utopia.dev/catalog/v1", dataModel: { items: [] }, components: [{ id: "root", component: "Text", text: "x" }] } }] });
 const NAMES: [string, string][] = [["alpha", "Alpha"], ["beta", "Beta"], ["gamma", "Gamma"], ["wg-chess", "Chess saves"]];

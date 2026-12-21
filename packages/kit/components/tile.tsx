@@ -1,6 +1,6 @@
 // `"tile": true` on a Column in a fixed-width Button: pulls it back over the Button's padding, so the tile's left edge is the shelf's (core untouched).
 import { View } from "react-native";
-import { theme } from "../../../src/renderer/theme";
+import { theme } from "@utopia/theme/theme";
 import { defineLayout } from "../registry";
 
 defineLayout({

@@ -3,10 +3,10 @@
 // self-hosted relay (scripts/relay.mts) while every device is off. Rules: each firing is claimed in the store BEFORE it runs (restart never repeats it);
 // every capability goes through the agent gate (L41: unattended list, daily/monthly limits, audit); secrets are referenced by name ("$secret:NAME"),
 // resolved at the last moment, and scrubbed from everything that leaves (results, log, audit).
-import { verifyHook } from "../../runner/guard";
-import { agentGate } from "../../ai/safety";
+import { verifyHook } from "@utopia/net/guard";
+import { agentGate } from "../safety";
 import { start, type ActionPort, type Json, type Registry } from "../logic";
-import { createSandbox, type Json as WJson } from "../../wasm";
+import { createSandbox, type Json as WJson } from "@utopia/wasm";
 
 export type Trigger =
   | { kind: "time"; everyMs: number; from?: number } // fires once per slot of `everyMs` since `from` (default 0); a missed slot fires once, never a backlog

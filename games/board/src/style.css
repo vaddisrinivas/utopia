@@ -114,9 +114,9 @@ input.code { width: 100%; height: 54px; border-radius: 14px; border: 1px solid v
   .chip .sc { order: -1; font-size: 24px; margin: 0; line-height: 1; min-width: 0; }
   .chip .nm { max-width: 100%; font-size: 11px; text-align: center; }
   .chip .sub { display: none; }
-  #tools { position: absolute; right: 0; top: 78px; flex-direction: column; }
-  #status { top: calc(88px + var(--safe-t)); }
-  #toast { top: calc(130px + var(--safe-t)); }
+  #tools { justify-content: flex-end; }
+  #status { top: calc(112px + var(--safe-t)); }
+  #toast { top: calc(154px + var(--safe-t)); }
   .logo h1 { font-size: 34px; }
 }
 @media (max-height: 520px) { .card { padding: 14px; gap: 8px; } .crowns { display: none; } }
@@ -138,7 +138,7 @@ input.code { width: 100%; height: 54px; border-radius: 14px; border: 1px solid v
 
 /* classic games: the 2D board fits between the HUD and the bottom bar (a phone included); 3D has its own canvas */
 :root { --hud-h: 72px; --foot-h: 138px; }
-@media (max-width: 520px) { :root { --hud-h: 128px; } }
+@media (max-width: 520px) { :root { --hud-h: 140px; } }
 #c3 { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
 body.classic #c { display: none; }
 #board2d { position: absolute; left: 0; right: 0; top: calc(var(--hud-h) + var(--safe-t)); bottom: calc(var(--foot-h) + var(--safe-b)); display: grid; place-items: center; padding: 6px 10px; pointer-events: auto; }

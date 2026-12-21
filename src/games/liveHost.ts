@@ -1,9 +1,9 @@
 // The shell's side of "play together live" (docs/decisions/0032-play-together-live.md): it holds the host's room or the game's own place in another room, turns what happens
 // into events for the sealed game (`{ utopia: 1, live: { e, … } }`) and into the state the host bar shows. The game itself has no network: it only calls `Backend["live"]`.
-import { host as startHost, httpMail, join as joinRoom, type Guest, type GuestEvent, type Host, type HostEvent, type Player, type Mail, type Rtc } from "../../packages/blocks/live";
-import { make, newLiveCode, read, showCode } from "../../packages/sync/invite";
-import { keygen } from "../../packages/sync/sign";
-import { carrier } from "../../packages/sync/carrier";
+import { host as startHost, httpMail, join as joinRoom, type Guest, type GuestEvent, type Host, type HostEvent, type Player, type Mail, type Rtc } from "@utopia/sync/live";
+import { make, newLiveCode, read, showCode } from "@utopia/runtime/session/invite";
+import { keygen } from "@utopia/spec/sign";
+import { carrier } from "@utopia/runtime/session/carrier";
 import type { Backend } from "./bridge";
 
 /** What the host bar shows: the code and link to share, who is asking, who is in, and the last thing that went wrong. */

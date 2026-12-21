@@ -58,7 +58,8 @@ describe("the checker", () => {
 });
 
 describe("the system apps", () => {
-  it("declare every capability they use, and each one exists", () => {
+  it("declare every capability they use, and each one exists", async () => {
+    await Promise.all(Object.values(SYSTEM).map((s) => s.load?.())); // PERF3: system apps load on first open; read each one's package after it has
     for (const [id, sys] of Object.entries(SYSTEM)) {
       const caps = (sys.app as { utopia: { capabilities?: string[] } }).utopia.capabilities;
       if (!caps) continue; // not yet moved onto the registry

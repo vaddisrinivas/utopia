@@ -1,6 +1,6 @@
 // India (ADR 0077, IN1): a UPI pay link, a WhatsApp message link and a CSV of a list, as pure builders and as app functions.
 // Utopia moves no money and sends no message: the link opens the person's own UPI app or WhatsApp with everything filled in, and they press the button there.
-import type { A2uiFunction } from "../../src/a2ui";
+import type { A2uiFunction } from "@utopia/a2ui";
 import { toCsv } from "./csvText";
 
 const s = (v: unknown) => (v == null ? "" : String(v)).trim();

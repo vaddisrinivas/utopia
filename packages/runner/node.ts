@@ -2,11 +2,11 @@
 // with a `headless` surface, and drains its own job mailbox. Its device state lives in the runner's data file beside the rest (UTOPIA_STORE): treat that file like a device.
 // No new crypto and no new relay endpoint: this only wires devicekeys.ts, jobs.ts and queue.ts together.
 import { arch, cpus, hostname, platform, totalmem } from "node:os";
-import { ownCheck, publish, round, type Keep, type Rooms, type State } from "../sync/devicekeys";
-import type { DeviceDescriptor } from "../runtime/descriptor";
-import { mailOf } from "../sync/jobs";
-import { isNostr, nostrIo } from "../sync/nostr";
-import { httpIo } from "../sync/sync";
+import { ownCheck, publish, round, type Keep, type Rooms, type State } from "@utopia/sync/devicekeys";
+import type { DeviceDescriptor } from "@utopia/runtime/descriptor";
+import { mailOf } from "@utopia/sync/jobs";
+import { isNostr, nostrIo } from "@utopia/sync/nostr";
+import { httpIo } from "@utopia/runtime/session/sync";
 import { jobsPass } from "./queue";
 
 const KEY = "utopia:runner:ring";

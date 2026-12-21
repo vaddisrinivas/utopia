@@ -4,12 +4,12 @@ import { describe, expect, it, vi } from "vitest";
 import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { DEFAULTS, loadConfig } from "../packages/runner/config";
-import { fileStore } from "../packages/runner/store";
-import { EXPO_PUSH_URL, expoPush, logSender, pushNative } from "../packages/runner/push";
-import { makeRunner } from "../packages/runner/loop";
-import { makeLedger } from "../packages/runner/runs";
-import { health, serveHealth } from "../packages/runner/health";
+import { DEFAULTS, loadConfig } from "@utopia/runner/config";
+import { fileStore } from "@utopia/runner/store";
+import { EXPO_PUSH_URL, expoPush, logSender, pushNative } from "@utopia/runner/push";
+import { makeRunner } from "@utopia/runner/loop";
+import { makeLedger } from "@utopia/runner/runs";
+import { health, serveHealth } from "@utopia/runner/health";
 import { execFileSync } from "node:child_process";
 
 describe("config", () => {

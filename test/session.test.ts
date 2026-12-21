@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { type UtopiaPackage } from "../packages/runtime/package";
+import { type UtopiaPackage } from "@utopia/runtime/package";
 import { checkV1 as check } from "./support/v1";
-import { utopiaFunctions } from "../packages/runtime/functions";
-import { fold, ordered, roll, sessionProblems, shuffle, type Move, type SessionDef } from "../packages/sync/session";
+import { utopiaFunctions } from "@utopia/runtime/functions";
+import { fold, ordered, roll, sessionProblems, shuffle, type Move, type SessionDef } from "@utopia/runtime/session/session";
 
 const def: SessionDef = { rounds: 2, phases: [{ id: "write", turns: "each" }, { id: "vote", turns: "all" }, { id: "reveal", turns: "one" }] };
 const P = ["Ann", "Ben"];

@@ -1,7 +1,7 @@
 import app from "../../../apps/system/home.utopia.json";
-import { appColor, theme } from "../../renderer/theme";
-import { native } from "../../../packages/device/device";
-import { HOMES, bigWidgets, folderCover, folders, gridSize, homeBackground, homeStyle, setFolderCover, setHomeCustom, showLabels, type HomeCustom, type HomeStyle } from "../../../packages/device/home";
+import { appColor, theme } from "@utopia/theme/theme";
+import { native } from "@utopia/device/device";
+import { HOMES, bigWidgets, folderCover, folders, gridSize, homeBackground, homeStyle, setFolderCover, setHomeCustom, showLabels, type HomeCustom, type HomeStyle } from "@utopia/device/home";
 import { t } from "../strings";
 import type { Sys } from "./kit";
 

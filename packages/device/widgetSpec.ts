@@ -3,8 +3,8 @@
 // the quick-action path (quick.ts runQuick: same ops, same data store, no app launch). No model runs when a widget refreshes.
 import { z } from "zod";
 import examples from "./widgetExamples.json";
-import { WIDGET_SIZES, type WidgetButton, type WidgetDef } from "../spec/src/format";
-import type { AI } from "../ai/ai";
+import { WIDGET_SIZES, type WidgetButton, type WidgetDef } from "@utopia/spec/src/format";
+import type { AI } from "@utopia/ai/ai";
 import { addQuick, askOf, quick, runQuick } from "./quick";
 import { checkWidget, shareIn } from "./widgets";
 

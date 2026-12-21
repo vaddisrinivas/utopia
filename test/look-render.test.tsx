@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { figures } from "../src/renderer/money";
-import { prettyDates, when } from "../src/renderer/when";
+import { figures } from "@utopia/core/money";
+import { prettyDates, when } from "@utopia/core/when";
 
 describe("dates as people read them", () => {
   const now = new Date(2026, 11, 12, 9, 0); // Sat 12 Dec 2026
@@ -24,10 +24,10 @@ describe("the renderer's shared layout", () => {
   const React = require("react") as typeof import("react");
   const mount = async (components: object[], data: Record<string, unknown>, width = 1400) => {
     const { cleanup, render, screen } = await import("@testing-library/react");
-    const { A2uiSurface } = await import("../src/renderer/Surface");
-    const { utopiaRendererCatalog } = await import("../src/renderer/utopiaCatalog");
-    const { MessageProcessor } = await import("../src/a2ui");
-    const { CATALOG_ID, utopiaCatalogSpec } = await import("../packages/runtime/package");
+    const { A2uiSurface } = await import("@utopia/core/Surface");
+    const { utopiaRendererCatalog } = await import("@utopia/core/utopiaCatalog");
+    const { MessageProcessor } = await import("@utopia/a2ui");
+    const { CATALOG_ID, utopiaCatalogSpec } = await import("@utopia/runtime/package");
     const { Dimensions } = await import("react-native");
     Object.defineProperty(Dimensions, "get", { value: () => ({ width, height: 900, scale: 1, fontScale: 1 }), configurable: true });
     const processor = new MessageProcessor({ catalogs: [utopiaCatalogSpec] });

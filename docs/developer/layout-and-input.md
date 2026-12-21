@@ -12,3 +12,9 @@ summary: Responsive Row hints, structured paste, and the IME rule, for app autho
 - **Required and invalid fields** announce themselves: put a `required` check in `@checks` and the field is `aria-required`; when it fails it is `aria-invalid` and described by its error.
 
 The sidebar rail clips its own overflow (`overflow: "hidden"` in `NavSlot`), so landscape phones (844x390) have one scroller, the page body, not a document scroll plus an inner one.
+
+A `Column` (or any child of one) takes a numeric `padding` (space tokens, like `gap`): the app-frame error screens use it so their text never touches the screen edge.
+
+`/requests` is a short alias of `/settings/requests` (the `ALIAS` map in `src/app/+not-found.tsx`); add a line there for another short link to a settings section.
+
+Every one-line `<Pressable>` in `src` and `packages` carries a `role` and a label: `test/ratchets.json` (`pressableNoLabel`) only lets that count fall.

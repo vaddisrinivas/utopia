@@ -1,4 +1,4 @@
-// Rich text as Markdown, for any app (notes, journal, book notes): the pure half of the RichText and Sketch blocks (src/renderer/richtext.tsx).
+// Rich text as Markdown, for any app (notes, journal, book notes): the pure half of the RichText and Sketch blocks (packages/core/richtext.tsx).
 // No React here, so the functions apps call (linksTo) and the tests use it directly.
 
 /** A text selection: start and end offsets, start ≤ end. */

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { createMesh, type RtcCtor } from "../packages/net/rtc";
-import { MAX_PEERS, parseSignal, type SignalMsg } from "../packages/net/signal";
-import manifest from "../packages/capabilities/rtc/manifest";
+import { createMesh, type RtcCtor } from "@utopia/net/rtc";
+import { MAX_PEERS, parseSignal, type SignalMsg } from "@utopia/net/signal";
+import manifest from "@utopia/capabilities/rtc/manifest";
 
 // Loopback fake of RTCPeerConnection: connects two instances through a shared table, no network.
 const pcs = new Map<string, FakePc>();

@@ -1,7 +1,7 @@
 // E2E push (ADR 0069): sealed end to end, expired subscriptions pruned, quiet hours, web-only works with no APNs/FCM.
 import { bytesToHex } from "@noble/ciphers/utils.js";
 import { x25519 } from "@noble/curves/ed25519.js";
-import { deliver, openPush, quietNow, resolve, sealPush, type Device, type Transport } from "../packages/net/push";
+import { deliver, openPush, quietNow, resolve, sealPush, type Device, type Transport } from "@utopia/net/push";
 
 const priv = bytesToHex(x25519.utils.randomSecretKey()), id = bytesToHex(x25519.getPublicKey(Uint8Array.from(Buffer.from(priv, "hex"))));
 const web = (e: string) => ({ kind: "web" as const, endpoint: e, keys: { p256dh: "p", auth: "a" } });

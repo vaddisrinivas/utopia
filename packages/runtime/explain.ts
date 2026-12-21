@@ -1,6 +1,6 @@
 // Where a number comes from (docs/guide/explain.md): tap a total and see the rows that made it and the ones left out, what was filled in
 // by default, which lists and actions feed it, and a what-if on a copy that saves nothing. Read-only: it never writes an app's data.
-import { ROOT_SCOPE, evaluate, getAt, parsePointer, type JsonObject } from "../../src/a2ui";
+import { ROOT_SCOPE, evaluate, getAt, parsePointer, type JsonObject } from "@utopia/a2ui";
 import { utopiaCatalogSpec, type UtopiaPackage } from "./package";
 import { AppRuntime } from "./runtime";
 import { getConfig } from "./appsettingsConfig";

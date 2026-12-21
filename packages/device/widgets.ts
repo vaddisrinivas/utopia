@@ -1,13 +1,13 @@
 // Widgets (ADR 0060): an app's own (`utopia.widgets`, else one derived from its glance lines or Stat tiles), custom ones the person built or the
 // assistant wrote (a user document, never lost), the read grants a cross-app widget needs, and the isolated package a `Widget` draws.
-import { check, parsePackage, CATALOG_ID, type UtopiaPackage } from "../runtime/package";
+import { check, parsePackage, CATALOG_ID, type UtopiaPackage } from "@utopia/runtime/package";
 import { schemaUrl } from "../../src/brand";
-import { AppRuntime } from "../runtime/runtime";
-import { WIDGET_SIZES, type WidgetDef, type WidgetSize, type WidgetSource } from "../../packages/spec/src/format";
-import { getAt, parsePointer, setAt, type JsonObject } from "../../src/a2ui";
+import { AppRuntime } from "@utopia/runtime/runtime";
+import { WIDGET_SIZES, type WidgetDef, type WidgetSize, type WidgetSource } from "@utopia/spec/src/format";
+import { getAt, parsePointer, setAt, type JsonObject } from "@utopia/a2ui";
 import { library } from "./device";
 import { widget as lines } from "./home";
-import { prepare } from "../runtime/demoData";
+import { prepare } from "@utopia/runtime/demoData";
 
 export type { WidgetDef, WidgetSize, WidgetSource };
 /** Components a widget may use: display only, no embedding of pages, no scripts. */

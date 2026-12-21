@@ -3,7 +3,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Capability } from "../../packages/capabilities/types";
+import type { Capability } from "@utopia/capabilities/types";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const dir = join(root, "packages/capabilities");

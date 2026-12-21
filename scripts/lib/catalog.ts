@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import type { UtopiaPackage } from "../../packages/runtime/package";
-import { v2to1 } from "../../packages/spec/src/v1to2";
-import { withPresets, type Preset } from "../../packages/runtime/presets";
+import type { UtopiaPackage } from "@utopia/runtime/package";
+import { v2to1 } from "@utopia/spec/src/v1to2";
+import { withPresets, type Preset } from "@utopia/runtime/presets";
 
 /** The catalog as files: apps/*.utopia.json and apps/presets/*.preset.json, so tools and tests see presets expanded (id, file name, package). */
 export const presetFiles = (dir = "apps/presets"): { id: string; preset: Preset }[] =>

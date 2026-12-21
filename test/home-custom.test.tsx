@@ -3,7 +3,7 @@
 // fallbacks when nothing (or junk) is stored, the live notify to the home listeners, and the mirror of a background
 // colour into the appearance "wallpaper" accent key.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { WALLPAPER_ACCENT_KEY } from "../src/renderer/theme";
+import { WALLPAPER_ACCENT_KEY } from "@utopia/theme/theme";
 
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 vi.doMock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn() }, usePathname: () => "/", Stack: { Screen: () => null } }));
@@ -11,7 +11,7 @@ vi.doMock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn() }, u
 const disk = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k), clear: () => disk.clear() } });
 
-const home = await import("../packages/device/home");
+const home = await import("@utopia/device/home");
 const { homeCustom, setHomeCustom, gridSize, gridMetrics, showLabels, bigWidgets, homeBackground, folderCover, setFolderCover, onHome } = home;
 const KEY = "utopia:home-custom";
 

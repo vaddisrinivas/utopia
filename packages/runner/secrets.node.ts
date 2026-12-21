@@ -3,7 +3,7 @@
 // the file to protect like a device. Its path: UTOPIA_SECRETS, else secrets.json beside the store.
 import { chmodSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import type { Secret } from "../native/secrets";
+import type { Secret } from "@utopia/net/secrets";
 
 const path = () => process.env.UTOPIA_SECRETS ?? join(dirname(process.env.UTOPIA_STORE ?? "utopia-data/store.json"), "secrets.json");
 let mem: Record<string, string> | null = null;

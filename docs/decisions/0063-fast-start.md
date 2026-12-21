@@ -9,10 +9,10 @@ Measured on the production web build (`review/perf/before.md`): the entry script
 
 ## Decision
 
-1. **Render from what is on the device.** Start-up reads the local store and draws Home. Sync, the catalog, the tool pack, update checks and the service worker's own install run after Home is interactive (`afterHome` in `packages/runtime/lazyLib.ts`), skip the heavy ones on a saving or 2G/3G link, and use `netFetch`'s timeout and retry.
+1. **Render from what is on the device.** Start-up reads the local store and draws Home. Sync, the catalog, the tool pack, update checks and the service worker's own install run after Home is interactive (`afterHome` in `packages/util/lazyLib.ts`), skip the heavy ones on a saving or 2G/3G link, and use `netFetch`'s timeout and retry.
 2. **The page is stale-while-revalidate.** The service worker answers a navigation from its cache at once and refreshes the copy behind it; offline it is the only answer. A build installs every built file, so the whole app works offline after the first visit.
 3. **One door, resilient.** `netFetch` (ADR 0047) gets a timeout until headers arrive, retry with jitter for idempotent requests, and de-duplication of identical in-flight GETs. Nothing else changes about it: policy and the egress log run first.
-4. **Libraries load when used.** A library only one feature needs is imported through `packages/runtime/lazyLib.ts`: loaded in the background after Home, or at first use. A sync caller (an app formula) that meets it before it has loaded gets the function's own "empty" answer once, never a crash.
+4. **Libraries load when used.** A library only one feature needs is imported through `packages/util/lazyLib.ts`: loaded in the background after Home, or at first use. A sync caller (an app formula) that meets it before it has loaded gets the function's own "empty" answer once, never a crash.
 5. **A surface fills its host's height** (`flexGrow` on the arriving screen), so a weighted root (the sidebar) can pin its last row to the bottom with no navigation-specific code.
 
 ## Core changes (this ADR is the permission)

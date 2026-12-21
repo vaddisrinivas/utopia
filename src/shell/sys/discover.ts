@@ -1,39 +1,39 @@
 import { router } from "expo-router";
 import { Platform } from "react-native";
-import { scheduleText, whileOpen } from "../../../packages/runner/schedule";
-import curated from "../../../packages/device/curated.json";
-import { EMOJI_GLYPHS } from "../../renderer/emojiGlyphs";
-import { looksLikeGlyph } from "../../renderer/glyph";
-import { toast } from "../../renderer/ui";
-import { catalog as builtin } from "../../../packages/device/bundled";
-import { fromAny, library, pickPackage, type Listing } from "../../../packages/device/device";
-import { CATEGORIES, connectorAsks, schedules, type UtopiaPackage } from "../../../packages/runtime/package";
-import type { Pack } from "../../../packages/device/pack";
-import { rev } from "../../../packages/sync/sign";
-import { fits, hereDevices, label as fitLabel, notOnLine, targetsOf, wontWork } from "../../../packages/device/targets";
-import { why } from "../../../packages/runtime/why";
-import { byFamily, familyOf } from "../../../packages/device/families";
+import { scheduleText, whileOpen } from "@utopia/runner/schedule";
+import curated from "@utopia/device/curated.json";
+import { EMOJI_GLYPHS } from "@utopia/core/emojiGlyphs";
+import { looksLikeGlyph } from "@utopia/core/glyph";
+import { toast } from "@utopia/core/ui";
+import { catalog as builtin } from "@utopia/runtime/bundled";
+import { readSource, library, pickPackage, liveProbe, type Listing, type Probe } from "@utopia/device/device";
+import { CATEGORIES, connectorAsks, schedules, type UtopiaPackage } from "@utopia/runtime/package";
+import type { Pack } from "@utopia/native/pack";
+import { rev } from "@utopia/spec/sign";
+import { fits, hereDevices, label as fitLabel, notOnLine, targetsOf, wontWork } from "@utopia/runtime/targets";
+import { why } from "@utopia/runtime/why";
+import { byFamily, familyOf } from "@utopia/device/families";
 import { take } from "../incoming";
 import { installedGames, paste } from "../../games/store";
 import { ops, provide, system } from "../capabilities";
-import { details, fresh, getPack, isGame, links, packs, rank, ruleText, signedBy, told, WORKFLOWS, folderFor, type Entry } from "../../../packages/blocks/discover";
+import { details, fresh, getPack, isGame, links, packs, rank, ruleText, signedBy, told, WORKFLOWS, folderFor, type Entry } from "@utopia/native/discover";
 
-import { w as tw, nm } from "../strings/localize";
-import { netFetch } from "../../../packages/net/fetch";
+import { w as tw, nm, said } from "../strings/localize";
+import { refused } from "./doctor";
+import { netFetch } from "@utopia/net/fetch";
 import { lazyApp } from "./kit";
 const app = lazyApp("discover");
 const fetch = netFetch("shell");
 declare const require: { context(dir: string, deep: boolean, re: RegExp): { keys(): string[]; (k: string): unknown } };
 const BASE = process.env.EXPO_BASE_URL ?? "", web = Platform.OS === "web";
-const line = (e: unknown) => String((e as Error)?.message ?? e).split("\n")[0];
-const ICON = "shape-outline"; // an app or pack without its own icon, as on home
+const line = (e: unknown) => String((e as Error)?.message ?? e).split("\n")[0], ICON = "shape-outline"; // an app or pack without its own icon, as on home
 
 /** Games added here (not in any index), as listings, so they sit under Games with the catalog's. */
 const added = (): Listing[] => installedGames().map(({ id, entry }) => ({ name: entry.name, description: entry.description, utopia: { v: 1, id, icon: "gamepad-variant-outline", category: "Games", game: true }, messages: [] }) as unknown as Listing);
 // What the screen holds between ops: the catalog, packs and publisher (read on open), the open sheet, and a failure shown where it happened.
 let shipped: Listing[] = [], bundles: Pack[] = [], pub = "", loaded = false, seen = "";
 let about: { p: Listing; file?: UtopiaPackage; bad?: boolean } | null = null, pack: Pack | null = null, fail: { at: string; msg: string } | null = null;
-let pubAsk: Promise<string> | undefined;
+let pubAsk: Promise<string> | undefined, live: Probe | null = null;
 /** The fingerprint the web catalog's index says signs it (the index entries themselves carry none). */
 const indexPublisher = () => (pubAsk ??= !web ? Promise.resolve("") : fetch(`${BASE}/catalog/index.json`).then((r) => r.json()).then((j) => (typeof j?.publisher === "string" ? j.publisher : "")).catch(() => ""));
 /** Installed apps by revision: what tells Get, Open and Update apart. */
@@ -123,10 +123,10 @@ provide("discover", "Every app you can get, the built-in catalog plus your app s
     mine: all.flatMap(({ p }) => (mine.has(p.utopia.id) ? [{ id: p.utopia.id, label: label(p, mine) }] : [])),
     packs: bundles.length ? [{ list: bundles.map((k) => ({ id: k.id, name: tw(k.name), icon: mark(k.icon), description: tw(k.description ?? ""), count: tw("{length} apps", { length: k.apps.length }) })) }] : [],
     about: about ? [sheet(about)] : [], pack: pack ? [packSheet(pack)] : [],
-    fail: Object.fromEntries(["file", "link", "packs", "app"].map((at) => [at, say(at)])),
+    fail: Object.fromEntries(["file", "link", "packs", "app"].map((at) => [at, say(at)])), live: live ? [{ msg: live.msg, icon: live.ok ? "check-circle-outline" : "alert-circle-outline" }] : [], // the paste box's note under it
   };
 }, {
-  reset: () => void ((about = null), (pack = null), (fail = null)), // a sheet or a failed get from the last visit stays behind
+  reset: () => void ((about = null), (pack = null), (fail = null), (live = null)), // a sheet or a failed get from the last visit stays behind
   warm: () => (loaded ? undefined : Promise.all([builtin().then((s) => void (shipped = s)), packs().then((k) => void (bundles = k)), indexPublisher().then((x) => void (pub = x))]).then(() => void (loaded = true))),
 });
 ops("discover", {
@@ -175,11 +175,13 @@ ops("discover", {
     try {
       const text = String(a.link ?? "");
       if (/^\s*\{[\s\S]*"commit"/.test(text)) return void router.push({ pathname: "/game/[id]", params: { id: paste(text) } }); // "Add a game": a pasted JSON entry
-      take(await fromAny(text));
+      take(await readSource({ kind: "text", input: text }));
     } catch (e) {
-      fail = { at: "link", msg: /^This link|signed|publisher|^That address|^Not JSON|^That isn't a (usable )?game/.test((e as Error).message) ? (e as Error).message : tw("That isn't a Utopia app") };
+      refused({ text: String(a.link ?? ""), source: /^https?:\/\//i.test(String(a.link ?? "").trim()) ? String(a.link).trim() : undefined, error: e });
+      fail = { at: "link", msg: said(e) };
     }
   }],
+  checkLink: ["Check the paste box as you type: what Install would do, or what is wrong (offline for pasted text; an address is only recognised)", "link:string", async (a) => { const p = await liveProbe(String(a.link ?? "")); if (p !== undefined) live = p; }],
   scan: ["Open the QR scanner", "", () => router.push("/scan")],
 });
 export const discover = system("discover", app, () => ({ q: asked, was: asked, ...(askedCat && { cat: askedCat }) })); // a new search (from empty) goes back to All

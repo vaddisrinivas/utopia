@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FAMILIES, OTHER, byFamily, familyById, familyOf, waysOf } from "../packages/device/families";
+import { FAMILIES, OTHER, byFamily, familyById, familyOf, waysOf } from "@utopia/device/families";
 import { catalogApps, presetFiles } from "../scripts/lib/catalog";
 
 const app = (id: string, name = id, category?: string) => ({ name, utopia: { id, category } });

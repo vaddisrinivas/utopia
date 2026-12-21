@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { accept, ask, decline } from "../packages/sync/requests";
+import { accept, ask, decline } from "@utopia/sync/requests";
 
 const base = { title: "Dinner", time: "7pm" };
 const mk = (change: Record<string, unknown>) => ask({ id: "r1", app: "plans", record: "a", from: "sam", at: 1, base, change });

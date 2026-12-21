@@ -1,8 +1,8 @@
 // Per-app observability, off by default (ADR 0067): an app's person turns on logs, crashes or traces for ONE app; nothing is kept for an app
 // that isn't opted in. Everything stays on this device. `report` is the one-tap share: only what the stripped log lines contain (clean():
 // no values, no URLs), app id, build and the device's own scrubbed crash lines (scrub()), never data.
-import { build, clean, events, log } from "../device/log";
-import { crashes, scrub } from "../device/crash";
+import { build, clean, events, log } from "@utopia/net/log";
+import { crashes, scrub } from "@utopia/device/crash";
 
 export type Signal = "logs" | "crashes" | "traces";
 export type Trace = { at: number; app: string; name: string; ms: number };

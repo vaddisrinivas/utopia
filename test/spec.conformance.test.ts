@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, it } from "vitest";
-import { parsePackage } from "../packages/runtime/package";
+import { parsePackage } from "@utopia/runtime/package";
 // @ts-expect-error tsx-only script path
 const { build } = await import("../scripts/spec-docs.mts");
 

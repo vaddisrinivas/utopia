@@ -1,10 +1,10 @@
 // One invite and one session model (ADR 0043, 0044): old links and codes read as invites, a forged or expired one is refused, presence is never stored.
 import { describe, expect, it } from "vitest";
 import { sessionDoc, sessionInvite } from "../contracts/schemas";
-import { make, pack, read } from "../packages/sync/invite";
-import { docOf, logOf, presence } from "../packages/sync/session";
-import { joinShare, newShare, shareText } from "../packages/sync/shared";
-import { keygen } from "../packages/sync/sign";
+import { make, pack, read } from "@utopia/runtime/session/invite";
+import { docOf, logOf, presence } from "@utopia/runtime/session/session";
+import { joinShare, newShare, shareText } from "@utopia/runtime/session/shared";
+import { keygen } from "@utopia/spec/sign";
 
 const k = keygen(), base = { secret: k.secret, session: "s1", app: "chess", role: "player" as const, transport: "turn" as const, relay: "http://relay" };
 describe("one invite", () => {
@@ -34,7 +34,7 @@ describe("one invite", () => {
     const old = `utopia-share:${JSON.stringify({ relay: "http://relay", code: c.code, app: "groceries", owner: c.owner })}`;
     expect(read(old)).toMatchObject({ legacy: true, from: c.owner, transport: "eventual" });
     expect(joinShare(old)).toMatchObject({ code: c.code, owner: c.owner });
-    expect(() => joinShare(make({ ...base }).text)).toThrow("share link"); // a game invite is not a list's
+    expect(() => joinShare(make({ ...base }).text)).toThrow("live-play"); // a game invite is not a list's
     expect(read("utopia-live:http://r#ABCD-EFGH-JKMN")).toMatchObject({ legacy: true, session: "ABCDEFGHJKMN", relay: "http://r", transport: "realtime" });
     expect(read("ABCD-EFGH-JKMN").relay).toBeUndefined();
   });

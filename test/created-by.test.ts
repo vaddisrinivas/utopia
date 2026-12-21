@@ -1,7 +1,7 @@
 // A list that declares a `by` field remembers which action made each item.
 import { expect, it } from "vitest";
-import type { UtopiaPackage } from "../packages/runtime/package";
-import { AppRuntime } from "../packages/runtime/runtime";
+import type { UtopiaPackage } from "@utopia/runtime/package";
+import { AppRuntime } from "@utopia/runtime/runtime";
 
 const pkg = (lists: object) => ({ name: "T", description: "", utopia: { v: 1, id: "t", lists, actions: { quick: [{ add: "/items", item: { title: "a" } }], plan: [{ add: "/items", item: { title: "b" } }] } },
   messages: [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: "https://utopia.dev/catalog/v1", dataModel: { items: [] }, components: [{ id: "root", component: "Text", text: "x" }] } }] }) as unknown as UtopiaPackage;

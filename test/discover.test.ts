@@ -3,8 +3,8 @@
 // over a fixture index like the published one, with entries from other sources that lack a category, a score or a date; and the app sheet's links.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import type { Listing } from "../packages/device/device";
-import type { UtopiaPackage } from "../packages/runtime/package";
+import type { Listing } from "@utopia/device/device";
+import type { UtopiaPackage } from "@utopia/runtime/package";
 
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null, reloadAppAsync: vi.fn() }));
@@ -22,16 +22,16 @@ const INDEX = [
   app("odd", "Oddity", { category: "Gardening", score: "high", updated: "yesterday" }), // a newer Utopia's category, junk values
 ];
 // the fixture apps are the curated ones here; the real list is checked below
-vi.doMock("../packages/device/curated.json", () => ({ default: { ids: ["tea", "budget", "bills", "runs", "old", "bare", "odd"] } }));
-vi.doMock("../packages/device/bundled", () => ({ catalog: async () => INDEX }));
+vi.doMock("@utopia/device/curated.json", () => ({ default: { ids: ["tea", "budget", "bills", "runs", "old", "bare", "odd"] } }));
+vi.doMock("@utopia/runtime/bundled", () => ({ catalog: async () => INDEX }));
 await import("../src/shell/sys/shared"); // nav.go, which the Discover app declares, is a shared capability the shell loads once
 const { discover } = await import("../src/shell/sys/discover");
-const { fresh, links, rank } = await import("../packages/blocks/discover");
+const { fresh, links, rank } = await import("@utopia/native/discover");
 const { common } = await import("../src/shell/sys/kit");
-const { parsePackage, utopiaCatalogSpec } = await import("../packages/runtime/package");
-const { evaluate, ROOT_SCOPE } = await import("../src/a2ui");
-const { AppRuntime } = await import("../packages/runtime/runtime");
-const { WHY } = await import("../packages/runtime/why");
+const { parsePackage, utopiaCatalogSpec } = await import("@utopia/runtime/package");
+const { evaluate, ROOT_SCOPE } = await import("@utopia/a2ui");
+const { AppRuntime } = await import("@utopia/runtime/runtime");
+const { WHY } = await import("@utopia/runtime/why");
 
 /** The app as it opens, and what typing a search or picking a chip shows. */
 const open = async () => {

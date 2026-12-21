@@ -1,4 +1,4 @@
-import { flatten } from "./crdt";
+import { flatten } from "@utopia/runtime/session/crdt";
 
 /**
  * What state your data is in, for the indicator on an app and on Home and for Settings › Sync. Four states, one per app and one overall:

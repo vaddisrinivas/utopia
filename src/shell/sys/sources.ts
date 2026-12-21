@@ -1,4 +1,4 @@
-import { library } from "../../../packages/device/device";
+import { library } from "@utopia/device/device";
 import { t } from "../strings";
 import { ops, system } from "../capabilities";
 import { lazyApp } from "./kit";

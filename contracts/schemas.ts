@@ -2,11 +2,11 @@
 // (docs/contracts/<id>/<version>.schema.json); the `satisfies` lines tie a shape to the TypeScript type its owner file exports, so tsc fails when they drift.
 // Objects are loose (extra keys pass): a newer Utopia may add a field in a minor version and an older reader must not choke on it.
 import { z } from "zod";
-import type { Backup } from "../packages/sync/backup";
-import type { McpTool } from "../packages/runner/mcp";
-import type { Shown } from "../packages/ai/toolhost";
+import type { Backup } from "../packages/device/backup";
+import type { McpTool } from "../packages/ai/mcp";
+import type { Shown } from "../packages/runtime/toolhost";
 import type { RunLink } from "../packages/runtime/runlink";
-import type { Conflict } from "../packages/sync/crdt";
+import type { Conflict } from "../packages/runtime/session/crdt";
 import { gameEntry } from "../src/games/entry";
 import { readFileSync } from "node:fs";
 import { CAMERA_KINDS, ENVIRONMENTS, LIGHT_KINDS, NODE_KINDS, PRESETS } from "../packages/blocks/scene3d";

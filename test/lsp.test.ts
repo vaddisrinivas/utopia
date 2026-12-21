@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { complete, definition, diagnostics, hover, open } from "../packages/spec/src/lsp";
+import { complete, definition, diagnostics, hover, open } from "@utopia/tools/lsp";
 
 const jobs = readFileSync("apps/client-jobs.utopia.json", "utf8");
 const at = (text: string, needle: string, k = 1) => { const i = text.indexOf(needle) + k, before = text.slice(0, i).split("\n"); return { line: before.length - 1, character: before.at(-1)!.length }; };
@@ -35,7 +35,7 @@ describe("app-file language server (U071)", () => {
     expect(doc.getText(child!.range)).toBe('"add_c_t"');
   });
   it("speaks LSP over stdio: initialize, open, diagnostics", async () => {
-    const p = spawn("npx", ["tsx", "packages/spec/bin/utopia-lsp.mts", "--stdio"], { stdio: ["pipe", "pipe", "inherit"] });
+    const p = spawn("npx", ["tsx", "packages/tools/bin/utopia-lsp.mts", "--stdio"], { stdio: ["pipe", "pipe", "inherit"] });
     const send = (m: object) => { const s = JSON.stringify(m); p.stdin.write(`Content-Length: ${Buffer.byteLength(s)}\r\n\r\n${s}`); };
     let buf = "";
     const got = new Promise<any[]>((res) => { const seen: any[] = []; p.stdout.on("data", (c) => { buf += c; for (;;) { const h = /Content-Length: (\d+)\r\n\r\n/.exec(buf); if (!h || buf.length < h.index + h[0].length + +h[1]) break; const body = buf.slice(h.index + h[0].length, h.index + h[0].length + +h[1]); buf = buf.slice(h.index + h[0].length + +h[1]); seen.push(JSON.parse(body)); if (seen.some((m) => m.method === "textDocument/publishDiagnostics")) res(seen); } }); });

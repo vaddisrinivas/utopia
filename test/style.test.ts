@@ -5,13 +5,13 @@ import { describe, expect, it, vi } from "vitest";
 
 // The style rules below are the classic look's (ADR 0061: a fresh install is Calm glass, whose own rules test/design-language.test.ts holds).
 vi.hoisted(() => { const kept: Record<string, string> = { "utopia:look": "classic" }; Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => kept[k] ?? null, setItem: (k: string, v: string) => void (kept[k] = v), removeItem: (k: string) => void delete kept[k] } }); });
-import { ACCENTS, DENSITIES, FONTS, contrast, densityStep, palettes, pick, pickAccent, pickDensity, pickFont, readable, resolveAccent, theme, variants } from "../src/renderer/theme";
+import { ACCENTS, DENSITIES, FONTS, contrast, densityStep, palettes, pick, pickAccent, pickDensity, pickFont, readable, resolveAccent, theme, variants } from "@utopia/theme/theme";
 
 // The shell (screens, Settings sections and its kit) takes every colour, text size and corner radius from theme.ts,
-// so one scale holds and a palette swap (light mode) reaches everything. Apps render through the rest of src/renderer: its colours are checked too.
+// so one scale holds and a palette swap (light mode) reaches everything. Apps render through the rest of packages/core: its colours are checked too.
 const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(join(dir, e.name)) : /\.tsx?$/.test(e.name) ? [join(dir, e.name)] : []));
-const SHELL = [...files("src/app"), ...files("src/shell").filter((f) => !f.endsWith(".gen.ts")), "src/renderer/ui.tsx"]; // .gen.ts: generated page text (Help), not styles
-const RENDERER = files("src/renderer").filter((f) => !SHELL.includes(f) && f !== "src/renderer/theme.ts");
+const SHELL = [...files("src/app"), ...files("src/shell").filter((f) => !f.endsWith(".gen.ts")), "packages/core/ui.tsx"]; // .gen.ts: generated page text (Help), not styles
+const RENDERER = files("packages/core").filter((f) => !SHELL.includes(f) && f !== "packages/core/theme.ts");
 
 const RULES: [what: string, re: RegExp][] = [
   ["raw colour", /(?<![\w&/])#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})\b|\b(?:rgb|hsl)a?\(/i],
@@ -45,7 +45,7 @@ describe("shell style", () => {
   });
 
   it("renders apps in the palette's colours too", () => {
-    expect(RENDERER).toContain("src/renderer/kit.tsx");
+    expect(RENDERER).toContain("packages/core/kit.tsx");
     expect(scan(RENDERER, RULES.slice(0, 1))).toEqual([]);
   });
 

@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 import { AudioModule, RecordingPresets, createAudioPlayer, requestRecordingPermissionsAsync, setAudioModeAsync, type AudioRecorder } from "expo-audio";
 import * as Battery from "expo-battery";
 import * as Brightness from "expo-brightness";
@@ -7,17 +8,15 @@ import * as Localization from "expo-localization";
 import * as MediaLibrary from "expo-media-library";
 import * as Network from "expo-network";
 import * as Print from "expo-print";
-import { MarkdownIt } from "react-native-markdown-display";
-import * as Calendar from "expo-calendar/legacy";
 import { CameraView, Camera, type BarcodeType } from "expo-camera";
 import * as Clipboard from "expo-clipboard";
 import Constants from "expo-constants";
-import * as Contacts from "expo-contacts/legacy";
 import * as LocalAuth from "expo-local-authentication";
 import { ExpoSpeechRecognitionModule as STT } from "expo-speech-recognition";
 import * as DocumentPicker from "expo-document-picker";
 import { File, Paths } from "expo-file-system";
 import * as Haptics from "expo-haptics";
+import { HAPTIC_MS } from "@utopia/util/feel";
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
 import * as Notifications from "expo-notifications";
@@ -26,42 +25,43 @@ import * as Sharing from "expo-sharing";
 import * as Speech from "expo-speech";
 import { Alert, AppState, Linking, Platform, Share } from "react-native";
 import { requireOptionalNativeModule } from "expo-modules-core"; // what "expo" re-exports; unit tests can load this one
-import { webPasskey } from "./webPasskey";
-import { isLocked } from "../device/applock";
-import { setHardware } from "../runtime/descriptor";
+import { webPasskey } from "@utopia/sync/webPasskey";
+import { isLocked } from "@utopia/sync/applock";
+import { setHardware } from "@utopia/runtime/descriptor";
 import { speechTag } from "../../src/shell/strings";
 import { webHeading, webMotion } from "./webSensors";
-import { parsePackage, type UtopiaPackage } from "../runtime/package";
-import { v1to2 } from "../spec/src/v1to2";
-import { appYaml, parseText } from "../blocks/yaml";
-import { fullApp } from "../blocks/shortForm";
-import { fileName, fileOf, filesIn, folderFiles, readFile, sum, type Store } from "../sync/folder";
-import { gltfProblem } from "../blocks/scene3d";
-import { modelExt } from "../ai/text3d";
-import { openFolder } from "./store";
-import { homeStore } from "../sync/sealed";
-import { remind, when } from "./reminders";
-import { keepStorage } from "./persist";
-import { b64, unb64 } from "../blocks/base64";
-import { runTool, ToolStopped, type FileIO, type Shown } from "../ai/toolhost";
+import { parsePackage, type UtopiaPackage } from "@utopia/runtime/package";
+import { v1to2 } from "@utopia/spec/src/v1to2";
+import { appYaml, parseText } from "@utopia/blocks/yaml";
+import { fullApp } from "@utopia/blocks/shortForm";
+import { fileName, fileOf, folderFiles, readFile, sum } from "@utopia/sync/folder";
+import { gltfProblem } from "@utopia/blocks/scene3d";
+import { modelExt } from "@utopia/ai/text3d";
+import { openFolder } from "@utopia/sync/store";
+import { homeStore } from "@utopia/sync/sealed";
+import { remind } from "./reminders";
+import "./calendarContacts";
+import { b64, unb64 } from "@utopia/blocks/base64";
+import { runTool, ToolStopped, type FileIO, type Shown } from "@utopia/runtime/toolhost";
 import { w } from "../../src/shell/strings/localize";
-import { runConnector } from "../runtime/connectors";
+import { runConnector } from "@utopia/runtime/connectors";
 import { daysBack, healthConnect, healthKit, HEALTH_TYPES, type HealthType } from "./health";
 import { makePicture, type PictureArgs } from "./picture";
 import { ocrImage, search as searchMedia, thumbnail, type MediaItem } from "./media";
-import type { Solo } from "../device/solo"; // the runtime pieces load lazily in addToLauncher: solo.ts pulls the theme, which some node tests don't mock
+import type { Solo } from "@utopia/device/solo"; // the runtime pieces load lazily in addToLauncher: solo.ts pulls the theme, which some node tests don't mock
 import { link } from "../../src/brand";
-import { sendFile } from "./files";
-import { giveFile, showPlaying } from "./browser";
-import { desktop, desktopFile, fileUrl, onDesktop } from "./desktop";
-import { parseRule, ruleText, type Rule } from "../blocks/calendar";
-import { appData } from "../sync/drive";
-import { blobKey, fetchBlob, NO_HOME } from "../sync/blobs";
+import { sendFile } from "@utopia/sync/files";
+import { giveFile, showPlaying } from "@utopia/sync/browser";
+import { desktop, desktopFile, fileUrl, onDesktop } from "@utopia/sync/desktop";
+import { blobKey, fetchBlob, NO_HOME } from "@utopia/sync/blobs";
 import { defineNative, natives, type Call } from "./registry";
 
-import { library, raw } from "../device/device";
-import { isAndroid, isIOS, isWeb, pick } from "../device/platform";
-import { netFetch } from "../net/fetch";
+import { library } from "@utopia/util/libraryPort";
+import { setNative } from "@utopia/util/nativePort";
+import { MEDIA, doc, fresh, kept, mediaKey, named, sweep, blobHome } from "@utopia/device/mediaStore";
+export { kept, named, sweep, blobHome };
+import { isAndroid, isIOS, isWeb, pick } from "@utopia/util/platform";
+import { netFetch } from "@utopia/net/fetch";
 const fetch = netFetch("shell");
 export async function sharePackage(pkg: UtopiaPackage) {
   const json = appYaml(v1to2(pkg as never) as never), name = `${pkg.utopia.id}.utopia.yaml`; // YAML is the default file (ADR 0077); JSON is still read everywhere
@@ -106,50 +106,15 @@ async function keepPhoto(uri: string, app: string) {
 // Reminders show even while Utopia is open.
 // A mode that holds notifications back (modes.ts) lists them only: no banner, no sound, for apps it doesn't allow.
 if (!isWeb()) Notifications.setNotificationHandler({ handleNotification: async (n) => {
-  const r = n.request.content.data?.remind as { id?: string; urgency?: string } | undefined, calm = r?.id === "digest" && (await import("../ai/here")).working(); // the day's summary waits while you are working in an app
-  const loud = !calm && !(await import("../device/modes")).hushed(String(n.request.content.data?.app ?? ""), r?.urgency);
+  const r = n.request.content.data?.remind as { id?: string; urgency?: string } | undefined, calm = r?.id === "digest" && (await import("@utopia/ai/here")).working(); // the day's summary waits while you are working in an app
+  const loud = !calm && !(await import("@utopia/device/modes")).hushed(String(n.request.content.data?.app ?? ""), r?.urgency);
   return { shouldShowBanner: loud, shouldShowList: true, shouldPlaySound: loud, shouldSetBadge: false };
 } });
 const timeout = <T,>(p: Promise<T>, ms: number, msg: string) => Promise.race([p, new Promise<never>((_, no) => setTimeout(() => no(new Error(msg)), ms))]);
 /** A native choice sheet; resolves the picked index, or -1 on cancel. */
 const choose = (title: string, options: string[]) =>
   new Promise<number>((done) => Alert.alert(title, undefined, [...options.map((text, i) => ({ text, onPress: () => done(i) })), { text: "Cancel", style: "cancel" as const, onPress: () => done(-1) }], { cancelable: true, onDismiss: () => done(-1) }));
-// Media files (names in folder.ts): what an app picks or records is kept on this device and, up to 25 MB, named by its
-// bytes, f-<app>-<hash>.<ext>, so a connected folder gets a copy (library.syncFolder) and other devices fetch it on first use.
-// Phones keep it in their documents folder; the web inlines it in the app's data, or with keep:false (long audio) keeps it
-// in the browser's own storage. The relay never carries these files: the folder does, and while sync is on, the storage you
-// picked holds them sealed (blobs.ts).
-const MEDIA = "utopia.media"; // not "utopia-…": the service worker clears those on each release
 const MAX = 25 * 2 ** 20;
-const mediaKey = (id: string) => new URL(`/__media/${id}`, location.origin).href;
-const doc = (n: string) => new File(Paths.document, n);
-/** Kept in the last minute: maybe not in the app's saved data yet, so no clean-up touches it. */
-const fresh = new Map<string, number>();
-const mediaWeb = {
-  get: async (n: string) => {
-    const r = await (await caches.open(MEDIA)).match(mediaKey(n));
-    return r ? { bytes: new Uint8Array(await r.arrayBuffer()), mime: r.headers.get("content-type") ?? "" } : null;
-  },
-  put: async (n: string, b: Uint8Array, mime: string) => {
-    await (await caches.open(MEDIA)).put(mediaKey(n), new Response(b as Uint8Array<ArrayBuffer>, { headers: mime ? { "content-type": mime } : {} }));
-    void keepStorage(); // ask the browser to keep it when space runs low
-  },
-  /** A URL a player can open, or null when it isn't here: an object URL (revoke it when done). */
-  url: async (n: string) => {
-    const r = await (await caches.open(MEDIA)).match(mediaKey(n));
-    return r ? URL.createObjectURL(await r.blob()) : null;
-  },
-  drop: async (n: string) => void (await (await caches.open(MEDIA)).delete(mediaKey(n))),
-};
-const mediaPhone = {
-  get: async (n: string) => (doc(n).exists ? { bytes: await doc(n).bytes(), mime: doc(n).type ?? "" } : null),
-  put: async (n: string, b: Uint8Array, _mime: string) => doc(n).write(b),
-  url: async (n: string) => (doc(n).exists ? doc(n).uri : null),
-  drop: async (n: string) => void (doc(n).exists && doc(n).delete()),
-};
-/** This device's media files, by name. */
-const media = () => pick({ web: mediaWeb, native: mediaPhone });
-export const kept = { get: (n: string) => media().get(n), put: (n: string, b: Uint8Array, mime: string) => media().put(n, b, mime), url: (n: string) => media().url(n), drop: (n: string) => media().drop(n) };
 /**
  * Keeps a temp file (picked or recorded). `media` (keep:false) gives "media:<name>" on every platform and refuses files
  * over 25 MB; otherwise phones give the copy's file:// URI (named by its bytes; a bigger one stays on this device only,
@@ -173,32 +138,12 @@ async function keep(uri: string, ext: string, app: string, media = false): Promi
   fresh.set(n, Date.now());
   return media ? `media:${n}` : dest.uri;
 }
-/** Media files named here: app data and sync clashes; `all` adds History, which keeps this device's copy for a restore. */
-export const named = (all: boolean) => filesIn([library.ids().map((id) => [raw(id), all && library.history(id)]), library.conflicts()]); // sealed data lists its files
-/** Drops media files no data here names any more: from the store, given `rm`, and from this device unless History names them. Returns the names to check next round. */
-export async function sweep(names: Iterable<string>, rm?: (n: string) => Promise<void>) {
-  const data = named(false), next = [...data];
-  let all: Set<string> | undefined;
-  for (const n of names) {
-    if (data.has(n)) continue;
-    if (Date.now() - (fresh.get(n) ?? 0) < 60_000) next.push(n); // kept just now: maybe not saved yet
-    else await Promise.all([rm?.(n), !(all ??= named(true)).has(n) && kept.drop(n)]);
-  }
-  return next;
-}
-/** Where sealed media files go while sync is on: your Google account (when it is your sync), else OneDrive, Dropbox, then your folder (Drime, Drive, WebDAV too). */
-export async function blobHome(ask = false): Promise<Store | null> {
-  const c = library.syncConfig();
-  if (!c) return null;
-  const { openCloud } = await import("../sync/clouds"); // its sign-in code loads only here
-  return (c.relay === "google" && (await appData(ask).catch(() => null))) || openCloud("onedrive") || openCloud("dropbox") || (await openFolder(ask).catch(() => null));
-}
 /** A media file this device doesn't have yet, once, then kept here: sealed from your storage (sync on), else plain from the folder. */
 async function fetchFile(n: string) {
   const c = library.syncConfig(), home = await blobHome(true), s = await homeStore(await openFolder(true), library.vaultCode()).catch(() => null);
   if (!home && !s) throw new Error(NO_HOME);
   const b = (home && c && (await fetchBlob(home, blobKey(library.nearSpace()!.key), n).catch(() => null))) || (s && (await readFile(s, n)));
-  if (!b) throw new Error(`That file hasn't reached ${(home ?? s)!.name} yet. Sync the device that added it, then try again`);
+  if (!b) throw new UserError("That file hasn't reached {name} yet. Sync the device that added it, then try again", { name: (home ?? s)!.name });
   await kept.put(n, b, "");
   return (await kept.url(n))!;
 }
@@ -222,7 +167,7 @@ async function playable(uri: string) {
   if (n && !(!isWeb() && uri.startsWith("file:") && new File(uri).exists)) return (await kept.url(n)) ?? fetchFile(n); // another phone's file:// too
   if (!uri.startsWith("media:")) return uri;
   const hit = await caches.open(MEDIA).then((c) => c.match(mediaKey(uri.slice(6)))).catch(() => undefined);
-  if (!hit) throw new Error("That sound isn't on this device any more: add it again");
+  if (!hit) throw new UserError("That sound isn't on this device any more: add it again");
   return URL.createObjectURL(await hit.blob());
 }
 let recorder: AudioRecorder | null = null;
@@ -246,10 +191,10 @@ export const loopEndsAt = (a: Record<string, unknown>, now = new Date()) => {
   if (t <= now) t.setDate(t.getDate() + 1);
   return t.getTime();
 };
-/** The web's camera sheet (src/renderer/ScanSheet.tsx) answers `scan` here while it's mounted. */
+/** The web's camera sheet (packages/kit/ScanSheet.tsx) answers `scan` here while it's mounted. */
 export const webScan: { open?: (types: BarcodeType[]) => Promise<string | undefined> } = {};
 const need = async (ok: Promise<{ granted: boolean }>, what: string) => {
-  if (!(await ok).granted) throw new Error(`${what} is turned off for Utopia in Settings`);
+  if (!(await ok).granted) throw new UserError("{what} is turned off for Utopia in Settings", { what });
 };
 /** The one-time code in a text: a 4–10 character run of letters and digits with a digit in it (Google's rule for SMS User Consent), nearest a word like "code", digits first; "482 913" counts as one. */
 export function codeIn(text: string) {
@@ -257,20 +202,6 @@ export function codeIn(text: string) {
   const score = (m: RegExpMatchArray) => (key == null ? 0 : Math.abs(m.index! - key) * 2) + (/^\d+$/.test(m[0]) ? 0 : 1);
   return [...t.matchAll(/[A-Za-z0-9]+/g)].filter(([r]) => r.length >= 4 && r.length <= 10 && /\d/.test(r)).sort((a, b) => score(a) - score(b))[0]?.[0];
 }
-// The phone calendar's repeat (expo-calendar) and an RRULE, both ways: what one can say that the other can (no BYSETPOS on a phone).
-const FREQ = { DAILY: "daily", WEEKLY: "weekly", MONTHLY: "monthly", YEARLY: "yearly" } as Record<Rule["freq"], Calendar.Frequency>; // Calendar.Frequency's values, without reading it at load
-const recurrence = (rule: unknown): Calendar.RecurrenceRule | undefined => {
-  const r = parseRule(rule);
-  return r ? { frequency: FREQ[r.freq], interval: r.interval, ...(r.count ? { occurrence: r.count } : {}), ...(r.until ? { endDate: `${r.until}T23:59:59` } : {}),
-    ...(r.byday?.length ? { daysOfTheWeek: r.byday.map((b) => ({ dayOfTheWeek: b.d + 1, ...(b.n ? { weekNumber: b.n } : {}) })) } : {}), ...(r.bymonthday?.length ? { daysOfTheMonth: r.bymonthday } : {}), ...(r.bymonth?.length ? { monthsOfTheYear: r.bymonth } : {}) } : undefined;
-};
-const rrule = (x: Calendar.RecurrenceRule | null | undefined): string => {
-  const f = x && (Object.keys(FREQ) as (keyof typeof FREQ)[]).find((k) => FREQ[k] === x.frequency);
-  if (!x || !f) return "";
-  const r: Rule = { freq: f, interval: x.interval || 1, ...(x.occurrence ? { count: x.occurrence } : {}), ...(x.endDate ? { until: new Date(x.endDate).toISOString().slice(0, 10) } : {}),
-    ...(x.daysOfTheWeek?.length ? { byday: x.daysOfTheWeek.map((d) => ({ n: d.weekNumber ?? 0, d: d.dayOfTheWeek - 1 })) } : {}), ...(x.daysOfTheMonth?.length ? { bymonthday: x.daysOfTheMonth } : {}), ...(x.monthsOfTheYear?.length ? { bymonth: x.monthsOfTheYear.map(Number) } : {}) };
-  return ruleText(r);
-};
 const q = (o: Record<string, unknown>) => Object.entries(o).filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join("&");
 
 /** Tool files: data URLs on the web, real files on phones. */
@@ -285,11 +216,11 @@ const toolFiles: FileIO = {
 };
 
 let door = false; // registered on first use; capabilities.ts is imported lazily: a static import made a cycle (capabilities -> runner/headless -> device -> this file) that handed headless runs the real native() past test mocks
-export const toolDoor = async () => door || (door = true, (await import("../runtime/capabilities")).handle("tool.call", async ({ tool, input }, caller) => { // the one tool door: only a tool the caller's app lists in `uses` (or a built-in tool app), run in the tools' own sandbox: its inputs, files through toolFiles, no network
-  const { mayCall } = await import("../tools/uses"), no = mayCall(caller.id, tool);
+export const toolDoor = async () => door || (door = true, (await import("@utopia/runtime/capabilities")).handle("tool.call", async ({ tool, input }, caller) => { // the one tool door: only a tool the caller's app lists in `uses` (or a built-in tool app), run in the tools' own sandbox: its inputs, files through toolFiles, no network
+  const { mayCall } = await import("./toolUses"), no = mayCall(caller.id, tool);
   if (no) return { ok: false, code: "denied", text: no };
-  if ((await import("../tools/data")).isDataTool(tool)) { // the data family: pure functions on the rows given, nothing else
-    try { return { ok: true, value: (await import("../tools/data")).runDataTool(tool, input) }; } catch (e) { return { ok: false, code: "failed", text: (e as Error).message }; }
+  if ((await import("./toolData")).isDataTool(tool)) { // the data family: pure functions on the rows given, nothing else
+    try { return { ok: true, value: (await import("./toolData")).runDataTool(tool, input) }; } catch (e) { return { ok: false, code: "failed", text: (e as Error).message }; }
   }
   const run = runTool(tool, input, toolFiles);
   if (!run) return { ok: false, code: "failed", text: `No tool ${tool}` };
@@ -360,13 +291,13 @@ defineNative("tool", { run: async ({ a, app }: Call) => {
 { // a built-in tool (packages/tools, if Utopia has them): through the action engine as `tool.call` (ADR 0065), which lets only the tools the app lists in `uses` run
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); // two frames: "Running…" is on screen before heavy work holds the JS thread
   await toolDoor();
-  const r = await (await import("../runtime/capabilities")).execute<Shown>("tool.call", { tool: String(a.id), input: (a.input ?? {}) as Record<string, unknown> }, { kind: "app", id: app });
+  const r = await (await import("@utopia/runtime/capabilities")).execute<Shown>("tool.call", { tool: String(a.id), input: (a.input ?? {}) as Record<string, unknown> }, { kind: "app", id: app });
   return r.ok ? r.value : { ok: false, text: `⚠️ ${r.text}`, files: [] };
 }
 } });
 defineNative("publish", { run: async ({ a, app }: Call) => {
 // an event on the data channel, under the calling app's own id (channel.ts checks it)
-  return (await import("../sync/channel")).open(app).publish(String(a.event ?? ""), a.data);
+  return (await import("@utopia/sync/channel")).open(app).publish(String(a.event ?? ""), a.data);
 } });
 defineNative("connector", { run: async ({ a, app }: Call) => {
 // an outside service the app lists, on the account you connected (connectors.ts): never the token itself
@@ -381,7 +312,7 @@ defineNative("shareFile", { run: async ({ a, web }: Call) => {
   return void (await Sharing.shareAsync(f.uri, { mimeType: f.mime || undefined, dialogTitle: f.name }));
 }
 } });
-const BUZZ = { light: 15, medium: 30, heavy: 50, success: 40, warning: 60, error: 80, select: 8 } as const;
+const BUZZ = HAPTIC_MS;
 defineNative("haptic", { run: async ({ web, a }: Call) => {
   const kind = (typeof a.kind === "string" && a.kind in BUZZ ? a.kind : "light") as keyof typeof BUZZ, pattern = Array.isArray(a.pattern) ? (a.pattern as number[]) : null;
   if (web) return void navigator.vibrate?.(pattern ?? BUZZ[kind]);
@@ -417,25 +348,25 @@ defineNative("pickImage", { run: async ({ a, web, app }: Call) => {
 } });
 defineNative("location", { run: async () => {
 {
-  if ((await Location.requestForegroundPermissionsAsync()).status !== "granted") throw new Error("Location is turned off for Utopia in Settings");
+  if ((await Location.requestForegroundPermissionsAsync()).status !== "granted") throw new UserError("Location is turned off for Utopia in Settings");
   const pos = await timeout(Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), 15000, "No GPS fix").catch(() => Location.getLastKnownPositionAsync());
-  if (!pos) throw new Error("Couldn't find where you are. Try again outside or with Wi-Fi on.");
+  if (!pos) throw new UserError("Couldn't find where you are. Try again outside or with Wi-Fi on.");
   return { lat: +pos.coords.latitude.toFixed(5), lng: +pos.coords.longitude.toFixed(5) };
 }
 } });
 defineNative("heading", { run: async ({ web }: Call) => {
 {
   if (web) return webHeading();
-  if ((await Location.requestForegroundPermissionsAsync()).status !== "granted") throw new Error("Compass isn't available here");
+  if ((await Location.requestForegroundPermissionsAsync()).status !== "granted") throw new UserError("Compass isn't available here");
   const h = await timeout(Location.getHeadingAsync(), 8000, "No compass reading (no magnetometer?)").catch((e) => { throw new Error(e?.message || "This device has no compass"); });
   const deg = h.trueHeading >= 0 ? h.trueHeading : h.magHeading;
-  if (!(deg >= 0)) throw new Error("This device has no compass");
+  if (!(deg >= 0)) throw new UserError("This device has no compass");
   return Math.round(deg);
 }
 } });
 defineNative("dictate", { run: async ({ a }: Call) => {
 {
-  if (!STT.isRecognitionAvailable()) throw new Error("Speech recognition isn't available on this device");
+  if (!STT.isRecognitionAvailable()) throw new UserError("Speech recognition isn't available on this device");
   await need(STT.requestPermissionsAsync(), "Speech recognition");
   return new Promise((done, fail) => {
     let heard = "";
@@ -545,40 +476,14 @@ defineNative("loop", { run: async ({ a }: Call) => {
   });
 }
 } });
-defineNative("pickContact", { run: async ({ web }: Call) => {
-{
-  if (web) {
-    const nav = navigator as unknown as { contacts?: { select: (f: string[]) => Promise<{ name?: string[]; tel?: string[]; email?: string[] }[]> } };
-    if (!nav.contacts) throw new Error("Contact picking isn't available in this browser");
-    const [c] = await nav.contacts.select(["name", "tel", "email"]);
-    return c && { name: c.name?.[0] ?? "", phone: c.tel?.[0] ?? "", email: c.email?.[0] ?? "" };
-  }
-  const c = await Contacts.presentContactPickerAsync();
-  return c ? { name: c.name || [c.firstName, c.lastName].filter(Boolean).join(" "), phone: c.phoneNumbers?.[0]?.number ?? "", email: c.emails?.[0]?.email ?? "" } : undefined;
-}
-} });
-defineNative("addEvent", { run: async ({ a, text, web }: Call) => {
-{
-  const start = when(a.at ?? a.start ?? new Date().toISOString()), end = new Date(start.getTime() + (Number(a.minutes) || 60) * 6e4);
-  const title = String(a.title ?? "Event");
-  if (web) {
-    const t = (d: Date) => d.toISOString().replace(/[-:]|\.\d+/g, "");
-    const ics = `BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nUID:${Date.now()}@utopia\nDTSTAMP:${t(new Date())}\nDTSTART:${t(start)}\nDTEND:${t(end)}\nSUMMARY:${title}\nDESCRIPTION:${String(a.notes ?? "")}\nEND:VEVENT\nEND:VCALENDAR`;
-    Object.assign(document.createElement("a"), { href: `data:text/calendar,${encodeURIComponent(ics)}`, download: "event.ics" }).click();
-    return "added";
-  }
-  const r = await Calendar.createEventInCalendarAsync({ title, startDate: start, endDate: end, notes: a.notes ? String(a.notes) : undefined, location: a.place ? String(a.place) : undefined, allDay: a.allDay === true || undefined, timeZone: a.tz ? String(a.tz) : undefined, recurrenceRule: recurrence(a.rule) });
-  return r.action === "saved" ? "added" : undefined;
-}
-} });
 defineNative("unlock", { run: async ({ a, web }: Call) => {
 {
   if (web) {
     const r = await webPasskey();
     if (r !== "none") return r === "ok";
-    throw new Error("Face ID / fingerprint isn't set up on this device");
+    throw new UserError("Face ID / fingerprint isn't set up on this device");
   }
-  if (!(await LocalAuth.hasHardwareAsync()) || !(await LocalAuth.isEnrolledAsync())) throw new Error("Face ID / fingerprint isn't set up on this device");
+  if (!(await LocalAuth.hasHardwareAsync()) || !(await LocalAuth.isEnrolledAsync())) throw new UserError("Face ID / fingerprint isn't set up on this device");
   return (await LocalAuth.authenticateAsync({ promptMessage: String(a.reason ?? "Unlock") })).success;
 }
 } });
@@ -587,7 +492,7 @@ defineNative("scan", { run: async ({ web }: Call) => {
   const codes: BarcodeType[] = ["qr", "ean13", "ean8", "upc_a", "upc_e", "code128", "code39", "pdf417", "datamatrix"];
   await need(Camera.requestCameraPermissionsAsync(), "Camera");
   if (web) {
-    if (!webScan.open) throw new Error("Scanning needs the app's screen open");
+    if (!webScan.open) throw new UserError("Scanning needs the app's screen open");
     return webScan.open(codes);
   }
   return new Promise((done) => {
@@ -602,7 +507,7 @@ defineNative("scan", { run: async ({ web }: Call) => {
 defineNative("battery", { run: async ({ web }: Call) => {
 {
   const level = web ? (await (navigator as unknown as { getBattery?: () => Promise<{ level: number }> }).getBattery?.())?.level : await Battery.getBatteryLevelAsync();
-  if (level == null || level < 0) throw new Error("Battery level isn't available here");
+  if (level == null || level < 0) throw new UserError("Battery level isn't available here");
   return Math.round(level * 100);
 }
 } });
@@ -619,9 +524,9 @@ defineNative("fetch", { run: async ({ args, a, app }: Call) => {
 {
   const url = String(typeof args === "string" ? args : a.url);
   const r = await timeout(netFetch(app || "shell")(url, { headers: { accept: "application/json" } }), 15000, "The site didn't answer");
-  if (!r.ok) throw new Error(r.status === 404 ? "Not found" : `${new URL(url).hostname} said ${r.status}`);
+  if (!r.ok) throw r.status === 404 ? new UserError("Not found") : new UserError("{host} said {status}", { host: new URL(url).hostname, status: r.status });
   const body = await r.text();
-  if (body.length > 1_000_000) throw new Error("That reply is too big");
+  if (body.length > 1_000_000) throw new UserError("That reply is too big");
   try {
     return JSON.parse(body);
   } catch {
@@ -633,7 +538,8 @@ defineNative("pickFile", { run: async ({ a, text, web, app }: Call) => {
 {
   if (a.text === true) { // a text file's words, not a kept copy: {name: "", text} (.ics, .csv)
     const text = await pickText(Array.isArray(a.types) ? a.types.map(String) : ["*/*"]);
-    return text == null ? undefined : { name: "", text: text.slice(0, 1_000_000) };
+    if (text != null && text.length > 1_000_000) throw new UserError("That file is {size} MB; the limit is {limit} MB. Split it into smaller files, then try again.", { size: Math.ceil(text.length / 1e5) / 10, limit: 1 });
+    return text == null ? undefined : { name: "", text };
   }
   const r = await DocumentPicker.getDocumentAsync({ copyToCacheDirectory: true });
   if (r.canceled) return undefined;
@@ -649,25 +555,25 @@ defineNative("steps", { run: async ({ web }: Call) => {
   start.setHours(0, 0, 0, 0);
   if (isAndroid()) { // Android keeps step history in Health Connect
     const HC = require("react-native-health-connect") as typeof import("react-native-health-connect");
-    if (!(await HC.initialize())) throw new Error("Step counting needs Health Connect");
+    if (!(await HC.initialize())) throw new UserError("Step counting needs Health Connect");
     const steps = (l: { recordType: string }[]) => l.some((p) => p.recordType === "Steps");
     if (!steps(await HC.getGrantedPermissions()) && !steps(await HC.requestPermission([{ accessType: "read", recordType: "Steps" }]))) {
       HC.openHealthConnectSettings(); // Android won't ask twice: send the person to the switch
-      throw new Error("Turn on Steps for Utopia in Health Connect, then try again");
+      throw new UserError("Turn on Steps for Utopia in Health Connect, then try again");
     }
     return (await HC.aggregateRecord({ recordType: "Steps", timeRangeFilter: { operator: "between", startTime: start.toISOString(), endTime: new Date().toISOString() } })).COUNT_TOTAL ?? 0;
   }
-  if (web || !(await Pedometer.isAvailableAsync()) || !(await Pedometer.requestPermissionsAsync()).granted) throw new Error("Step counting isn't available on this device");
+  if (web || !(await Pedometer.isAvailableAsync()) || !(await Pedometer.requestPermissionsAsync()).granted) throw new UserError("Step counting isn't available on this device");
   return (await Pedometer.getStepCountAsync(start, new Date())).steps;
 }
 } });
 defineNative("health", { run: async ({ args, a }: Call) => {
 { // health.ts: per-day numbers, or workouts; phones and iPads only
   const type = String(typeof args === "string" ? args : a.type) as HealthType;
-  if (!HEALTH_TYPES.includes(type)) throw new Error(`Health data type must be one of ${HEALTH_TYPES.join(", ")}`);
+  if (!HEALTH_TYPES.includes(type)) throw new UserError("Health data type must be one of {types}", { types: HEALTH_TYPES.join(", ") });
   if (isAndroid()) return healthConnect(require("react-native-health-connect"), type, daysBack(a.days));
   if (isIOS()) return healthKit(require("@kingstinct/react-native-healthkit"), type, daysBack(a.days));
-  throw new Error("Health data isn't available here: only iPhone, iPad and Android phones have it");
+  throw new UserError("Health data isn't available here: only iPhone, iPad and Android phones have it");
 }
 } });
 defineNative("paste", { run: async () => {
@@ -677,7 +583,7 @@ for (const k of ["print", "pdf"]) defineNative(k, { run: async ({ kind, args, a,
 {
   // text or markdown (or html) → the system print sheet, or a PDF to share; the web prints, where "Save as PDF" is one tap
   const src = String(a.html ?? a.text ?? args ?? ""), title = a.title ? `<h1>${String(a.title)}</h1>` : "";
-  const html = `<html><body style="font: 15px -apple-system, Roboto, sans-serif; padding: 24px">${title}${/^\s*</.test(src) ? src : MarkdownIt({ linkify: true }).render(src)}</body></html>`;
+  const html = `<html><body style="font: 15px -apple-system, Roboto, sans-serif; padding: 24px">${title}${/^\s*</.test(src) ? src : (await import("react-native-markdown-display")).MarkdownIt({ linkify: true }).render(src)}</body></html>`;
   if (kind === "pdf" && web) { // the Mac app writes the PDF where the person chooses (null: they didn't)
     const saved = await onDesktop<string | null>("pdf", { html, title: a.title });
     if (saved !== undefined) return saved ?? undefined;
@@ -699,7 +605,7 @@ defineNative("awake", { run: async ({ args, a }: Call) => {
 } });
 defineNative("brightness", { run: async ({ args, a, web }: Call) => {
 {
-  if (web) throw new Error("Screen brightness needs the Utopia phone app");
+  if (web) throw new UserError("Screen brightness needs the Utopia phone app");
   if (args == null) return Math.round((await Brightness.getBrightnessAsync()) * 100);
   const level = Math.min(100, Math.max(0, Number(a.level ?? args)));
   await Brightness.setBrightnessAsync(level / 100);
@@ -726,7 +632,7 @@ defineNative("motion", { run: async ({ a, web }: Call) => {
   // tilt right now ({x, y, z} in g), or {"shake": seconds} → true once the phone is shaken, false if not in time
   const shake = Number(a.shake) || 0;
   if (web) return webMotion(shake);
-  if (!(await Accelerometer.isAvailableAsync())) throw new Error("This device has no motion sensor");
+  if (!(await Accelerometer.isAvailableAsync())) throw new UserError("This device has no motion sensor");
   Accelerometer.setUpdateInterval(80);
   return new Promise((done) => {
     const end = (v: unknown) => (sub.remove(), clearTimeout(t), done(v));
@@ -737,27 +643,16 @@ defineNative("motion", { run: async ({ a, web }: Call) => {
 } });
 defineNative("pressure", { run: async ({ web }: Call) => {
 {
-  if (web || !(await Barometer.isAvailableAsync())) throw new Error("This device has no barometer");
+  if (web || !(await Barometer.isAvailableAsync())) throw new UserError("This device has no barometer");
   return new Promise((done) => {
     const sub = Barometer.addListener(({ pressure }) => (sub.remove(), done({ hPa: +pressure.toFixed(1), altitude: Math.round(44330 * (1 - (pressure / 1013.25) ** 0.1903)) })));
   });
 }
 } });
-defineNative("events", { run: async ({ a, web }: Call) => {
-{
-  if (web) throw new Error("Reading your calendar needs the Utopia phone app");
-  if ((await Calendar.requestCalendarPermissionsAsync()).status !== "granted") throw new Error("Calendar is turned off for Utopia in Settings");
-  const ids = (await Calendar.getCalendarsAsync(Calendar.EntityTypes.EVENT)).map((x) => x.id);
-  const list = await Calendar.getEventsAsync(ids, new Date(Date.now() - (Number(a.back) || 0) * 864e5), new Date(Date.now() + (Number(a.days) || 7) * 864e5));
-  return list
-    .map((e) => ({ id: e.id, title: e.title, start: new Date(e.startDate).toISOString(), end: new Date(e.endDate).toISOString(), place: e.location ?? "", allDay: !!e.allDay, notes: e.notes ?? "", updated: e.lastModifiedDate ? new Date(e.lastModifiedDate).toISOString() : "", rule: rrule(e.recurrenceRule) }))
-    .sort((x, y) => x.start.localeCompare(y.start)).slice(0, Math.min(500, Number(a.max) || 50));
-}
-} });
 defineNative("address", { run: async ({ a, web }: Call) => {
 {
-  if (web) throw new Error("Street addresses need the Utopia phone app");
-  if ((await Location.requestForegroundPermissionsAsync()).status !== "granted") throw new Error("Location is turned off for Utopia in Settings");
+  if (web) throw new UserError("Street addresses need the Utopia phone app");
+  if ((await Location.requestForegroundPermissionsAsync()).status !== "granted") throw new UserError("Location is turned off for Utopia in Settings");
   const at = a.lat != null ? { latitude: Number(a.lat), longitude: Number(a.lng) } : (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced })).coords;
   const [p] = await Location.reverseGeocodeAsync(at);
   return p && { name: p.name ?? "", street: [p.streetNumber, p.street].filter(Boolean).join(" "), city: p.city ?? "", region: p.region ?? "", country: p.country ?? "", postal: p.postalCode ?? "", text: [p.name, p.city, p.country].filter(Boolean).join(", ") };
@@ -784,7 +679,7 @@ defineNative("savePhoto", { run: async ({ args, a, web }: Call) => {
     const saved = await onDesktop<string>("savePhoto", { data: b64(await (await fetch(uri)).arrayBuffer()) }); // Photos, through the Mac app
     return saved ?? void Object.assign(document.createElement("a"), { href: uri, download: "photo.jpg" }).click();
   }
-  if (!(await MediaLibrary.requestPermissionsAsync(true)).granted) throw new Error("Saving to Photos is turned off for Utopia in Settings");
+  if (!(await MediaLibrary.requestPermissionsAsync(true)).granted) throw new UserError("Saving to Photos is turned off for Utopia in Settings");
   await MediaLibrary.saveToLibraryAsync(uri);
   return "saved";
 }
@@ -804,22 +699,22 @@ defineNative("pickVideo", { run: async ({ a, web, app }: Call) => {
 defineNative("thumbnail", { run: async ({ args, a, web }: Call) => {
 { // media.ts: a small thumbnail for an attachment (pickImage/pickFile/folder). Web makes one with a canvas; phones keep the full-res file, which Image/Media renders downscaled.
   const uri = String(typeof args === "string" ? args : a.uri ?? "");
-  if (!uri) throw new Error("thumbnail needs an image uri");
+  if (!uri) throw new UserError("thumbnail needs an image uri");
   return web ? ((await onDesktop<string>("thumbnail", { data: b64(await (await fetch(uri)).arrayBuffer()), size: Number(a.size) || 256 })) ?? thumbnail(uri, Number(a.size) || 256)) : uri;
 }
 } });
 defineNative("ocr", { run: async ({ args, a, text, web }: Call) => {
 { // text from a photo, on the device: Apple Vision / ML Kit (expo-text-extractor) on phones, Vision through the Mac app, else the browser's own detector
   const uri = String(typeof args === "string" ? args : a.uri ?? "");
-  if (!uri) throw new Error("ocr needs an image uri");
+  if (!uri) throw new UserError("ocr needs an image uri");
   if (!web) {
     const ocr = requireOptionalNativeModule<{ isSupported: boolean; extractTextFromImage(uri: string): Promise<string[]> }>("ExpoTextExtractor"); // expo-text-extractor
-    if (!ocr?.isSupported) throw new Error("Reading text from photos isn't available in this Utopia build on this device");
+    if (!ocr?.isSupported) throw new UserError("Reading text from photos isn't available in this Utopia build on this device");
     return (await ocr.extractTextFromImage(uri)).join("\n");
   }
   const m = desktopApp() ? await desktop() : null;
   const text = m?.has("ocr") ? await m.call<string>("ocr", { data: b64(await (await fetch(uri)).arrayBuffer()) }) : await ocrImage(uri);
-  if (text === null) throw new Error("This browser can't read text from images");
+  if (text === null) throw new UserError("This browser can't read text from images");
   return text;
 }
 } });
@@ -837,20 +732,20 @@ defineNative("nfc", { run: async ({ a, web }: Call) => {
   const isUri = (s: string) => /^[a-z][a-z0-9+.-]*:\/\//i.test(s) || /^(mailto|tel|sms|geo):/i.test(s);
   if (web) {
     const R = (globalThis as unknown as { NDEFReader?: new () => { scan(): Promise<void>; write(m: unknown): Promise<void>; onreading: (e: { serialNumber: string; message: { records: { data: DataView }[] } }) => void } }).NDEFReader;
-    if (!R) throw new Error("NFC isn't available in this browser");
+    if (!R) throw new UserError("NFC isn't available in this browser");
     const r = new R();
     if (toWrite !== undefined) return void (await r.write(isUri(toWrite) ? { records: [{ recordType: "url", data: toWrite }] } : toWrite));
     await r.scan();
     return new Promise((done) => (r.onreading = (e) => done({ id: e.serialNumber, text: e.message.records[0] ? new TextDecoder().decode(e.message.records[0].data) : "" })));
   }
   const N = require("react-native-nfc-manager") as typeof import("react-native-nfc-manager");
-  if (!(await N.default.isSupported())) throw new Error("This phone has no NFC");
+  if (!(await N.default.isSupported())) throw new UserError("This phone has no NFC");
   await N.default.start();
   try {
     await N.default.requestTechnology(N.NfcTech.Ndef, { alertMessage: String(a.prompt ?? (toWrite !== undefined ? "Hold a tag to write it" : "Hold a tag near the phone")) });
     if (toWrite !== undefined) {
       const msg = N.Ndef.encodeMessage([isUri(toWrite) ? N.Ndef.uriRecord(toWrite) : N.Ndef.textRecord(toWrite)]);
-      if (!msg) throw new Error("Couldn't build that tag");
+      if (!msg) throw new UserError("Couldn't build that tag");
       await N.default.writeNdefMessage(msg);
       return "written";
     }
@@ -868,19 +763,19 @@ defineNative("smsCode", { run: async ({ a, text }: Call) => {
   const msg = await sms.receive(); // null: declined; it fails after 5 minutes without a text
   if (msg == null) return undefined;
   const code = codeIn(msg);
-  if (!code) throw new Error("That text has no code in it");
+  if (!code) throw new UserError("That text has no code in it");
   return code;
 }
 } });
 defineNative("settings", { run: async ({ web }: Call) => {
-  if (web) throw new Error("There are no device settings to open here. Use your browser's site settings");
+  if (web) throw new UserError("There are no device settings to open here. Use your browser's site settings");
   return void Linking.openSettings();
 } });
 defineNative("folder", { run: async () => {
 {
   // the person's own files in their Utopia folder → [{id, name, url}] for Media / Image
   const s = await openFolder(); // your own files: never sealed
-  if (!s) throw new Error("Connect a folder in Utopia Settings first");
+  if (!s) throw new UserError("Connect a folder in Utopia Settings first");
   return folderFiles(s);
 }
 } });
@@ -911,7 +806,7 @@ export async function addToLauncher(pkg: UtopiaPackage): Promise<Launch> {
   return addChildWeb(s); // web (and Windows/Mac browsers)
 }
 
-const childIcons = (s: Solo, draw: typeof import("../device/solo").drawIcon) => {
+const childIcons = (s: Solo, draw: typeof import("@utopia/device/solo").drawIcon) => {
   const png = (n: number, round?: boolean) => draw(s, n, round) ?? "";
   return [
     { src: png(192), sizes: "192x192", type: "image/png", purpose: "any" },
@@ -920,7 +815,7 @@ const childIcons = (s: Solo, draw: typeof import("../device/solo").drawIcon) => 
   ].filter((i) => i.src);
 };
 async function addChildWeb(s: Solo): Promise<Launch> {
-  const { childManifest, childManifestUrl, drawIcon } = await import("../device/solo");
+  const { childManifest, childManifestUrl, drawIcon } = await import("@utopia/device/solo");
   const base = process.env.EXPO_BASE_URL ?? "", root = `${location.origin}${base}/`;
   const m = childManifest(s, root, childIcons(s, drawIcon)), url = childManifestUrl(root, s.app);
   try { await (await caches.open(CHILD_CACHE)).put(url, new Response(JSON.stringify(m), { headers: { "content-type": "application/manifest+json" } })); } catch { /* no Cache API: the link below still carries the manifest */ }
@@ -944,7 +839,7 @@ async function addChildAndroid(s: Solo): Promise<Launch> {
     "This build doesn't include home-screen shortcuts yet — update Utopia to add them.",
     "Meanwhile, open Utopia as one app (Settings) and your launcher keeps it on the home screen.",
   ] };
-  const { androidShortcut } = await import("../device/solo");
+  const { androidShortcut } = await import("@utopia/device/solo");
   const ok = await mod.pinShortcut(androidShortcut(s)).catch(() => false);
   return ok
     ? { done: true, title: `Added ${s.name} to your Home Screen`, steps: ["Some launchers add a small Utopia badge — that's Android's rule."] }
@@ -996,3 +891,4 @@ const stopped = (e: ToolStopped) => {
     : e.why === "output" ? w("The tool was making more than {n} MB of files, so it was stopped.", { n })
     : w("The tool's text result was longer than {n} characters, so it was stopped.", { n });
 };
+setNative(native); // ai/chat.ts reaches the bridge through the port (ADR 0097)

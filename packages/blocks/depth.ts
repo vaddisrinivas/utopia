@@ -1,4 +1,4 @@
-// Card depth: how far a card tips toward the pointer or the phone's tilt. Pure, so tests read it; src/renderer/Tilt.tsx draws it.
+// Card depth: how far a card tips toward the pointer or the phone's tilt. Pure, so tests read it; packages/core/Tilt.tsx draws it.
 /** The most a card tips, in degrees: subtle. */
 export const MAX_TILT = 6;
 const clamp = (v: number) => Math.max(-MAX_TILT, Math.min(MAX_TILT, v)) + 0; // + 0: never -0

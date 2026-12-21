@@ -3,18 +3,18 @@
 //   npx tsx scripts/docs-ref.mts --check  exit 1 if either is out of date (test/docs.test.ts runs the same check)
 // Runs in `npm run catalog`, so the web build never ships a stale reference. A new native op, component, op, permission, trigger,
 // connector, shared type or app-file field with no line in docs/reference-text.yaml makes this script throw: describe it there and run it again.
-import { TYPE_DOC } from "../packages/runtime/typefns";
+import { TYPE_DOC } from "@utopia/runtime/typefns";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import yaml from "js-yaml";
 import { fileURLToPath } from "node:url";
-import { BASIC_COMPONENT_TYPES } from "../src/a2ui/catalog";
-import { CONNECTORS } from "../packages/connectors/index";
-import { EVERY, FIELD_TYPES, KEYS, KIT_COMPONENTS, LEVEL, LIMITS, NATIVE, OPS, PERMISSIONS, ROLES, SCREEN, UTOPIA_COMPONENTS, utopiaCatalogSpec } from "../packages/runtime/package";
-import { registerOps2_8 } from "../packages/native/registry";
-import { STARTERS } from "../packages/device/starters";
-import { TYPES } from "../packages/blocks/types";
-import type { Connector } from "../packages/runtime/connector";
+import { BASIC_COMPONENT_TYPES } from "@utopia/a2ui/catalog";
+import { CONNECTORS } from "@utopia/connectors";
+import { EVERY, FIELD_TYPES, KEYS, KIT_COMPONENTS, LEVEL, LIMITS, NATIVE, OPS, PERMISSIONS, ROLES, SCREEN, UTOPIA_COMPONENTS, utopiaCatalogSpec } from "@utopia/runtime/package";
+import { registerOps2_8 } from "@utopia/native/registry";
+import { STARTERS } from "@utopia/runtime/starters";
+import { TYPES } from "@utopia/blocks/types";
+import type { Connector } from "@utopia/runtime/connector";
 import { LANGUAGE } from "./language.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -88,7 +88,7 @@ ${(schema.$defs.utopia.properties.category.enum as string[]).join(", ")}.
 
 ## Limits
 
-${table(["Limit", "Value"], [["File size", `${LIMITS.fileKB} KB`], ["Starting data", `${LIMITS.dataKB} KB`], ["Actions", LIMITS.actions], ["Ops nested", `${LIMITS.depth} deep`]])}
+${table(["Limit", "Value"], [["File size", `${LIMITS.fileKB} KB`], ["Bridge message", `${LIMITS.bridgeKB} KB`], ["Actions", LIMITS.actions], ["Ops nested", `${LIMITS.depth} deep`]])}
 `);
 
 // ── Components ─────────────────────────────────────────────────────────────

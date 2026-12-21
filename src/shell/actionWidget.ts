@@ -4,8 +4,8 @@
 import { router } from "expo-router";
 import { AppState } from "react-native";
 import { addUserInteractionListener } from "expo-widgets";
-import { onQuick, quick, runTapped, withApps } from "../../packages/device/quick";
-import { tell } from "../../packages/native/reminders";
+import { onQuick, quick, runTapped, withApps } from "@utopia/device/quick";
+import { tell } from "@utopia/native/reminders";
 
 export type Tap = { k: string; at: number };
 export type ActionProps = { items: { key: string; label: string }[]; tapped: Tap[]; said: string };

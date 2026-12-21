@@ -1,4 +1,4 @@
-// The Game component (src/renderer/game.tsx) as data: its JSON contract, the fix-it checks, input mapping and the picture of one frame. The pure half: no React, no physics library,
+// The Game component (packages/core/game.tsx) as data: its JSON contract, the fix-it checks, input mapping and the picture of one frame. The pure half: no React, no physics library,
 // so check() and the app's tests load it cheaply. The engine (rules, physics, the fixed timestep) is game.ts. Apps never carry code (ADR 0021): a rule is an expression the shell's evaluator runs, and
 // only the functions in GAME_FUNCTIONS (plus the game's own `functions`) are callable.
 import { b64 } from "./base64";
@@ -34,7 +34,7 @@ type Level = { name?: string; entities?: EntityDef[]; values?: Obj; world?: Obj 
 export type GameDef = {
   seed?: number; world?: { w?: number; h?: number; background?: string; gravity?: [number, number]; walls?: boolean; camera?: { follow?: string; lerp?: number } };
   values?: Obj; entities?: EntityDef[]; templates?: Record<string, EntityDef>; levels?: Level[]; rules?: Rule[]; input?: Binding[];
-  sounds?: Record<string, Tone | { uri: string }>; functions?: Record<string, unknown>; preset?: "pairs" | "echo" | "board"; symbols?: string[]; cols?: number; rounds?: number; rows?: number; win?: number; players?: "bot" | "two"; bot?: "random" | "greedy"; marks?: string[];
+  sounds?: Record<string, Tone | { uri: string }>; functions?: Record<string, unknown>; preset?: "pairs" | "echo" | "board" | "tap"; symbols?: string[]; cols?: number; rounds?: number; rows?: number; win?: number; speed?: number; players?: "bot" | "two"; bot?: "random" | "greedy"; marks?: string[];
 };
 
 type Suggest = (key: string, known: readonly string[]) => string;

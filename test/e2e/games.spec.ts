@@ -273,7 +273,7 @@ async function pasteEntry(p: Page, text: string) {
   await p.goto(`${url}/discover`, { waitUntil: "networkidle" });
   await p.getByRole("button", { name: "Paste link" }).first().click();
   await p.getByLabel("Link to an app").fill(text);
-  await p.getByRole("button", { name: "Open", exact: true }).click();
+  await p.getByRole("button", { name: "Install", exact: true }).click();
   await p.waitForURL(/\/game\//);
 }
 const fromLocal = (hostile: string | null) => async (c: BrowserContext) => { // the game's source, served from here: nothing goes to GitHub

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { keepTrial, reset, revertTrial, startTrial, trialLeft } from "../src/renderer/trial";
-import { settleTrial } from "../src/renderer/trialStore";
+import { keepTrial, reset, revertTrial, startTrial, trialLeft } from "@utopia/core/trial";
+import { settleTrial } from "@utopia/theme/trialStore";
 
 const mem = (init: Record<string, string> = {}) => { const m = new Map(Object.entries(init)); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k), m }; };
 

@@ -1,11 +1,11 @@
 // Spec-first covers 3D, AR and game apps: each hand-written spec (no model) composes into an app that passes check(), opens and has the block.
 import { readdirSync, readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
-import { autofix } from "../packages/ai/autofix";
-import { compose, families, type Variant } from "../packages/ai/family";
-import { staticScore } from "../packages/ai/appEval";
-import { check } from "../packages/runtime/package";
-import { loadTypes } from "../packages/runtime/typefns";
+import { autofix } from "@utopia/ai/autofix";
+import { compose, families, type Variant } from "@utopia/ai/family";
+import { staticScore } from "@utopia/ai/appEval";
+import { check } from "@utopia/runtime/package";
+import { loadTypes } from "@utopia/runtime/typefns";
 
 const BLOCK: Record<string, string> = { scene: "Scene3D", ar: "ARScene", game: "Game" };
 const specs = Object.keys(BLOCK).flatMap((f) => readdirSync(`catalog/variants/${f}`).map((n) => JSON.parse(readFileSync(`catalog/variants/${f}/${n}`, "utf8")) as Variant));

@@ -29,6 +29,10 @@ if [ "$MODE" = --dry ]; then
   if [ $BAD = 0 ]; then
     if bash -c "${REL_CMD_mirror:-scripts/mirror.sh $BR}" >"$LOG/mirror.log" 2>&1; then stage PASS mirror-dry; else BAD=1; stage FAIL mirror-dry "$(tail -1 "$LOG/mirror.log" | cut -c1-120)"; fi
   else stage SKIP mirror-dry "earlier stage failed"; fi
+  # the publish job's site smoke, same script, against the built dist served locally (what a Cloudflare 403 can never hide)
+  if [ $BAD = 0 ]; then
+    if bash -c "${REL_CMD_smoke:-scripts/smoke-local.sh dist}" >"$LOG/smoke.log" 2>&1; then stage PASS smoke-site; else BAD=1; stage FAIL smoke-site "$(tail -1 "$LOG/smoke.log" | cut -c1-120)"; fi
+  fi
   [ $BAD = 0 ] && set_ dry_sha "$HEAD_SHA"
   printf '%s\n' "${SUM[@]}"; echo "STATUS: $([ $BAD = 0 ] && echo "dry PASS on ${HEAD_SHA:0:9}; run --go" || echo "dry FAIL; logs $LOG")"
   exit $BAD

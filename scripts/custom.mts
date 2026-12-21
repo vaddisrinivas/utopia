@@ -9,8 +9,8 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync,
 import { basename, join, relative } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { profileErrors, planOf, schemaText, summary, AI, NATIVES, PLATFORMS, type Plan, type Profile } from "../src/profile";
-import { ROUTES } from "../packages/sync/routes";
-import { fingerprint, keyOf, keygen, sign } from "../packages/sync/sign";
+import { ROUTES } from "@utopia/sync/routes";
+import { fingerprint, keyOf, keygen, sign } from "@utopia/spec/sign";
 
 type Brand = Parameters<typeof planOf>[1];
 export type Exec = (cmd: string, args: string[], env: Record<string, string>) => number;

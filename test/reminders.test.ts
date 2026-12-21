@@ -1,6 +1,6 @@
 // Reminders: replace by id, every repeat kind, cancel, the 64 the OS holds, Android's exact-alarm notice, and the web's catch-up after the tab was closed.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { lint, type UtopiaPackage } from "../packages/runtime/package";
+import { lint, type UtopiaPackage } from "@utopia/runtime/package";
 import { checkV1 as check } from "./support/v1";
 
 type Req = { identifier: string; content: { title: string; body: string }; trigger: Record<string, unknown> };
@@ -21,7 +21,7 @@ vi.mock("expo-notifications", () => ({
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) } });
 
-const R = () => import("../packages/native/reminders");
+const R = () => import("@utopia/native/reminders");
 const at = (day: number, h = 9, m = 0, month = 0) => new Date(2030, month, day, h, m).getTime(); // January 2030: the 7th is a Monday
 const notes: [string, string, number][] = [], full: Record<string, unknown>[] = [];
 let stop: (() => void) | undefined;

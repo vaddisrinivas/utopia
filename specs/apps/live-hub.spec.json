@@ -7,11 +7,7 @@
   "desc": "Chat with groups, replies, reactions and voice notes; calls; watch parties in sync; read-aloud and voice reply for the car; who is online.",
   "icon": "forum-outline",
   "color": "#0ea5e9",
-  "category": "Social",
-  "replaces": [
-   "live-hub-glance",
-   "live-hub-simple"
-  ]
+  "category": "Social"
  },
  "extras": {
   "computed": {
@@ -25,7 +21,14 @@
       "room": {
        "@path": "/ui/room"
       }
-     }
+     },
+     "search": {
+      "@path": "/ui/q"
+     },
+     "only": [
+      "text",
+      "from"
+     ]
     }
    },
    "/view/room": {
@@ -1734,17 +1737,9 @@
        "id": "t_chats",
        "component": "Column",
        "children": [
-        "ch_h",
         "ch_l",
-        "ch_n",
-        "ch_new"
+        "ch_n"
        ]
-      },
-      {
-       "id": "ch_h",
-       "component": "Text",
-       "text": "Talk to your people: pick a chat, or add a friend to start one.",
-       "variant": "caption"
       },
       {
        "id": "ch_l",
@@ -1813,26 +1808,11 @@
        "variant": "primary"
       },
       {
-       "id": "cl_e",
-       "component": "Text",
-       "text": "No calls yet. Calls you make or take land here; start one above.",
-       "variant": "caption",
-       "visible": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/calls"
-         }
-        }
-       }
-      },
-      {
        "id": "t_calls",
        "component": "Column",
        "children": [
         "cl_h",
         "cl_b",
-        "cl_e",
         "cl_l"
        ]
       },
@@ -1932,97 +1912,17 @@
        "tone": "good"
       },
       {
-       "id": "w_e",
-       "component": "Text",
-       "text": "Watch together: one person hosts a video and everyone's player stays in step. Add to the queue to start.",
-       "variant": "caption",
-       "visible": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/queue"
-         }
-        }
-       }
-      },
-      {
-       "id": "w_live",
+       "id": "t_party",
        "component": "Column",
        "children": [
         "w_h",
         "w_v",
         "w_s",
-        "w_c"
-       ],
-       "visible": {
-        "@call": "not",
-        "args": {
-         "value": {
-          "@call": "isEmpty",
-          "args": {
-           "value": {
-            "@path": "/view/party/title"
-           }
-          }
-         }
-        }
-       }
-      },
-      {
-       "id": "w_queue",
-       "component": "Column",
-       "children": [
+        "w_c",
         "w_q",
         "w_qs",
         "w_f",
         "w_m"
-       ],
-       "visible": {
-        "@call": "not",
-        "args": {
-         "value": {
-          "@call": "isEmpty",
-          "args": {
-           "value": {
-            "@path": "/queue"
-           }
-          }
-         }
-        }
-       }
-      },
-      {
-       "id": "w_inv_t",
-       "component": "Text",
-       "text": "Copy an invite"
-      },
-      {
-       "id": "w_inv",
-       "component": "Button",
-       "child": "w_inv_t",
-       "action": {
-        "event": {
-         "name": "copy_invite"
-        }
-       },
-       "variant": "primary",
-       "visible": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/queue"
-         }
-        }
-       }
-      },
-      {
-       "id": "t_party",
-       "component": "Column",
-       "children": [
-        "w_e",
-        "w_live",
-        "w_inv",
-        "w_queue"
        ]
       },
       {
@@ -2208,17 +2108,9 @@
        }
       },
       {
-       "id": "cr_e",
-       "component": "Text",
-       "text": "Car mode reads your latest message aloud and takes a spoken reply, hands free.",
-       "variant": "caption",
-       "visible": true
-      },
-      {
        "id": "t_car",
        "component": "Column",
        "children": [
-        "cr_e",
         "cr_h",
         "cr_l",
         "cr_r",
@@ -2241,20 +2133,7 @@
          "value": "Latest: ${/view/latest/from}: ${/view/latest/text}"
         }
        },
-       "variant": "h3",
-       "visible": {
-        "@call": "not",
-        "args": {
-         "value": {
-          "@call": "isEmpty",
-          "args": {
-           "value": {
-            "@path": "/view/latest/text"
-           }
-          }
-         }
-        }
-       }
+       "variant": "h3"
       },
       {
        "id": "cr_r_t",
@@ -2423,8 +2302,7 @@
         "event": {
          "name": "pick_friend"
         }
-       },
-       "variant": "primary"
+       }
       },
       {
        "id": "pp_paste_t",
@@ -2485,21 +2363,6 @@
         "@path": "/ui/invite"
        },
        "variant": "caption"
-      },
-      {
-       "id": "ch_new_t",
-       "component": "Text",
-       "text": "New chat"
-      },
-      {
-       "id": "ch_new",
-       "component": "Button",
-       "child": "ch_new_t",
-       "action": {
-        "event": {
-         "name": "pick_friend"
-        }
-       }
       }
      ],
      "dataModel": {
@@ -2666,6 +2529,7 @@
       "ui": {
        "me": "",
        "room": "g1",
+       "q": "",
        "draft": "",
        "reply": "",
        "heard": "",
@@ -2701,6 +2565,7 @@
        "component": "Column",
        "children": [
         "head",
+        "sq",
         "rep",
         "ml",
         "cmp",
@@ -2790,6 +2655,15 @@
        "variant": "borderless",
        "@accessibility": {
         "label": "Video call"
+       }
+      },
+      {
+       "id": "sq",
+       "component": "TextField",
+       "label": "Search this room",
+       "variant": "shortText",
+       "value": {
+        "@path": "/ui/q"
        }
       },
       {
@@ -3268,7 +3142,7 @@
       {
        "id": "t_loc",
        "component": "Button",
-       "child": "t_loc_r",
+       "child": "t_loc_i",
        "action": {
         "event": {
          "name": "share_location"
@@ -3287,7 +3161,7 @@
       {
        "id": "t_mic",
        "component": "Button",
-       "child": "t_mic_r",
+       "child": "t_mic_i",
        "action": {
         "event": {
          "name": "voice_toggle"
@@ -3306,7 +3180,7 @@
       {
        "id": "t_dict",
        "component": "Button",
-       "child": "t_dict_r",
+       "child": "t_dict_i",
        "action": {
         "event": {
          "name": "dictate_draft"
@@ -3325,7 +3199,7 @@
       {
        "id": "t_file",
        "component": "Button",
-       "child": "t_file_r",
+       "child": "t_file_i",
        "action": {
         "event": {
          "name": "attach_file"
@@ -3344,7 +3218,7 @@
       {
        "id": "t_vid",
        "component": "Button",
-       "child": "t_vid_r",
+       "child": "t_vid_i",
        "action": {
         "event": {
          "name": "attach_video"
@@ -3354,81 +3228,6 @@
        "@accessibility": {
         "label": "Attach a video"
        }
-      },
-      {
-       "id": "t_mic_r",
-       "component": "Row",
-       "children": [
-        "t_mic_i",
-        "t_mic_l"
-       ],
-       "align": "center"
-      },
-      {
-       "id": "t_mic_l",
-       "component": "Text",
-       "text": "Voice note",
-       "variant": "caption"
-      },
-      {
-       "id": "t_dict_r",
-       "component": "Row",
-       "children": [
-        "t_dict_i",
-        "t_dict_l"
-       ],
-       "align": "center"
-      },
-      {
-       "id": "t_dict_l",
-       "component": "Text",
-       "text": "Dictate",
-       "variant": "caption"
-      },
-      {
-       "id": "t_file_r",
-       "component": "Row",
-       "children": [
-        "t_file_i",
-        "t_file_l"
-       ],
-       "align": "center"
-      },
-      {
-       "id": "t_file_l",
-       "component": "Text",
-       "text": "File",
-       "variant": "caption"
-      },
-      {
-       "id": "t_vid_r",
-       "component": "Row",
-       "children": [
-        "t_vid_i",
-        "t_vid_l"
-       ],
-       "align": "center"
-      },
-      {
-       "id": "t_vid_l",
-       "component": "Text",
-       "text": "Video",
-       "variant": "caption"
-      },
-      {
-       "id": "t_loc_r",
-       "component": "Row",
-       "children": [
-        "t_loc_i",
-        "t_loc_l"
-       ],
-       "align": "center"
-      },
-      {
-       "id": "t_loc_l",
-       "component": "Text",
-       "text": "Location",
-       "variant": "caption"
       }
      ]
     }
@@ -3667,7 +3466,13 @@
    "utopia"
   ],
   "known": [
-   "action on_game_ended: no button triggers it"
+   "action on_game_ended: no button triggers it",
+   "people: this list is kept as real content, rows and all; mark it sample (utopia.data.sample) if it is demo data",
+   "rooms: this list is kept as real content, rows and all; mark it sample (utopia.data.sample) if it is demo data",
+   "messages: this list is kept as real content, rows and all; mark it sample (utopia.data.sample) if it is demo data",
+   "calls: this list is kept as real content, rows and all; mark it sample (utopia.data.sample) if it is demo data",
+   "party: this list is kept as real content, rows and all; mark it sample (utopia.data.sample) if it is demo data",
+   "queue: this list is kept as real content, rows and all; mark it sample (utopia.data.sample) if it is demo data"
   ]
  }
 }

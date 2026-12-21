@@ -31,6 +31,7 @@ function standalone(name) {
         state = next;
         bc.postMessage({ d });
       },
+      patch: async (k, v) => ((state = { ...state, [k]: v }), bc.postMessage({ d: { [k]: v } })),
       leave: async () => (bc?.close(), (code = state = null)),
       subscribe(fn, ms = 150) {
         let last = "", on = true;
@@ -45,7 +46,9 @@ function standalone(name) {
   };
 }
 
-const u = (name) => (sealed ? window.utopia : (window.utopia ??= standalone(name)));
+// The inlined utopia-game.js defines window.utopia everywhere but rejects outside the frame, so outside it the stand-in is ours, not `window.utopia ??=`.
+let local;
+const u = (name) => (sealed ? window.utopia : (local ??= standalone(name)));
 export const ok = (p) => p.catch(() => null);
 
 /** Who am I in a room? A random id for this visit; no account details ever reach a game. */
@@ -71,7 +74,8 @@ export function bridge(name) {
       stop = b.room.subscribe((r) => onChange((last = r?.state || {}), r), 600);
     },
     /** Write my part of the shared state (64 KB for everyone). The rest is kept as last seen; each player rewrites their own key, so nothing is lost. */
-    put: (value) => ok(b.room.set({ ...last, [me.id]: value })),
+    // The stand-in sends only my key (`patch`): rewriting `last` whole put other players' keys back stale over their newer ones.
+    put: (value) => ok(b.room.patch ? b.room.patch(me.id, value) : b.room.set({ ...last, [me.id]: value })),
     leave: () => (stop?.(), (last = {}), ok(b.room.leave())),
   };
 }

@@ -4607,6 +4607,7 @@
     "created": "date",
     "deleted": "date",
     "folder": "text",
+    "props": "text",
     "color": "text",
     "sketch": "longtext",
     "archived": "bool",
@@ -4682,6 +4683,15 @@
     "notes-quick-pad/images",
     "book-notes/notes",
     "book-notes/books"
+   ],
+   "sample": [
+    "pages",
+    "checks",
+    "views",
+    "tagset",
+    "templates",
+    "books",
+    "quotes"
    ],
    "widget": [
     {
@@ -7954,10 +7964,20 @@
        "id": "p_below",
        "component": "Row",
        "children": [
+        "fo_sp",
         "fo_att",
         "fo_lnk"
        ],
-       "justify": "start"
+       "justify": "start",
+       "maxWidth": 860,
+       "gap": 0
+      },
+      {
+       "id": "fo_sp",
+       "component": "Column",
+       "children": [],
+       "width": 36,
+       "only": "wide"
       }
      ]
     }
@@ -10809,6 +10829,7 @@
    "uses",
    "computed",
    "lists",
+   "sample",
    "widget",
    "contributes",
    "accepts",
@@ -10820,6 +10841,11 @@
    "description",
    "messages",
    "utopia"
+  ],
+  "known": [
+   "data: the JSON Schema keyword type, items can't be applied by this Utopia, so the app is refused rather than run without it",
+   "Row p_below: gap would restyle the platform's look; the theme sets type, spacing and corners (an app's own colour is its accent)",
+   "lists pages: props has an unknown type \"text (unsupported: type, items)\"; use text, longtext, number, choice, bool, date, image, url, id"
   ]
  }
 }

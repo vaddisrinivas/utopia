@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Utopia matrix journey",
+  "description": "One user journey, run by a runner per device column. It lists the feature rows it proves; a cell turns covered only from a run record, never from this file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "rows", "columns", "steps"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Unique; the file is test/journeys/<id>.json." },
+    "about": { "type": "string" },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Feature rows the journey proves: `<kind>:<id>` as in docs/reference/features.json (e.g. `command:share_app`), `kind:<kind>` for every row of a kind, `feature:<Name>` for a whole feature, `app:<id>` for every row a showcase app uses, or a bare row id."
+    },
+    "columns": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["phoneIos", "phoneAndroid", "tablet", "mac", "windows", "web", "watch", "androidTv", "car"] },
+      "description": "Device columns a runner exists for. A column a row supports natively or on the web but no journey declares stays pending and is reported undeclared."
+    },
+    "twoDevice": { "type": "boolean", "description": "The journey needs two devices (sync, invite, transfer)." },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["do"],
+        "properties": {
+          "do": { "enum": ["open", "tap", "scan", "type", "expect", "assertNotice"] },
+          "target": { "type": "string", "description": "A deep link, label or test id." },
+          "text": { "type": "string", "description": "Text to type, or text that must be visible." }
+        }
+      }
+    }
+  }
+}

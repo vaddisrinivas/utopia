@@ -3,17 +3,17 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import * as crdt from "../packages/sync/crdt";
-import { NATIVE, parsePackage, type UtopiaPackage } from "../packages/runtime/package";
+import * as crdt from "@utopia/runtime/session/crdt";
+import { NATIVE, parsePackage, type UtopiaPackage } from "@utopia/runtime/package";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 const secrets = new Map<string, string>();
-vi.doMock("../packages/native/secrets", () => ({ secret: (n: string) => secrets.get(n) ?? "", setSecret: (n: string, v: string) => void secrets.set(n, v) }));
-vi.doMock("../packages/native/store", () => ({ openFolder: async () => null }));
+vi.doMock("@utopia/net/secrets", () => ({ secret: (n: string) => secrets.get(n) ?? "", setSecret: (n: string, v: string) => void secrets.set(n, v) }));
+vi.doMock("@utopia/sync/store", () => ({ openFolder: async () => null }));
 const ls = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => ls.get(k) ?? null, setItem: (k: string, v: string) => void ls.set(k, v), removeItem: (k: string) => void ls.delete(k), clear: () => ls.clear() } });
-const { library } = await import("../packages/device/device");
+const { library } = await import("@utopia/device/device");
 
 // ---- an aged store: devices that edit, delete, sync and compact over years --------------------------------------------------------------------------
 type S = Record<string, any>;
@@ -136,7 +136,7 @@ describe("a sync round in flight", () => {
 // ---- permissions over time: granted, revoked, re-granted ---------------------------------------------------------------------------------------------
 const camera = Object.keys(NATIVE).find((k) => NATIVE[k] === "camera")!;
 describe("permissions over time", async () => {
-  const { perms, checkNative } = await import("../packages/runtime/perms");
+  const { perms, checkNative } = await import("@utopia/runtime/perms");
   const asks = (id: string, permissions: string[]) => { const p = app(id); p.utopia.permissions = ["share", ...permissions] as never; return p; /* habits shares: an app must declare what it uses */ };
 
   it("granted, switched off, switched on again: each state is clear and the data never moves", () => {
@@ -236,7 +236,7 @@ describe("partly loaded data", () => {
   });
 
   it("a truncated or damaged sync blob is refused with an error, at every cut, and the CRDT store is untouched", async () => {
-    const { seal, open } = await import("../packages/sync/sync");
+    const { seal, open } = await import("@utopia/runtime/session/sync");
     const key = new Uint8Array(32).fill(7), blob = seal(key, JSON.parse(JSON.stringify(crdt.wire(crdt.seed(BASE), T0))), "id", 1);
     const cuts = [0, 1, 5, 20, Math.floor(blob.length / 2), blob.length - 1];
     for (const n of cuts) expect(() => open(key, blob.slice(0, n), "id", 1)).toThrow();

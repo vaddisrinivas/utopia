@@ -3,7 +3,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { parsePackage } from "../packages/runtime/package";
+import { parsePackage } from "@utopia/runtime/package";
 
 for (const x of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(x, () => ({}));
 vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
@@ -13,9 +13,9 @@ Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
 const cred = { create: vi.fn(async () => ({ rawId: new Uint8Array([7, 7, 7]).buffer })), get: vi.fn(async () => ({})) };
 Object.defineProperty(navigator, "credentials", { value: cred, configurable: true });
 (globalThis as Record<string, unknown>).PublicKeyCredential = { isUserVerifyingPlatformAuthenticatorAvailable: async () => true };
-const { library } = await import("../packages/device/device");
-const { isShut, relock } = await import("../packages/device/applock");
-const { setPasskeyOn } = await import("../packages/native/webPasskey");
+const { library } = await import("@utopia/device/device");
+const { isShut, relock } = await import("@utopia/sync/applock");
+const { setPasskeyOn } = await import("@utopia/sync/webPasskey");
 const { LockedApp } = await import("../src/shell/LockedApp");
 
 const habits = parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8")));

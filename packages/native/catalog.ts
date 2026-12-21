@@ -3,5 +3,5 @@ import "./legacy";
 import "./ble";
 import "./serial";
 import "./background";
-import "../runner/agentsNative";
+import "./agentsNative";
 import "./ar";

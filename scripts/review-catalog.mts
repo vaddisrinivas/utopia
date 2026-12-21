@@ -2,8 +2,8 @@
 // npx tsx scripts/review-catalog.mts [--require-signoff]   (sign-offs: catalog/reviews.json {id: {rev, by, at}}; with the flag an app with no sign-off at its current rev is an error)
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { appFiles } from "./lib/catalog";
-import { reviewApp, signedOff, type Signoffs } from "../packages/runtime/review";
-import type { UtopiaPackage } from "../packages/runtime/package";
+import { reviewApp, signedOff, type Signoffs } from "@utopia/runtime/review";
+import type { UtopiaPackage } from "@utopia/runtime/package";
 
 const need = process.argv.includes("--require-signoff"), signoffs: Signoffs = existsSync("catalog/reviews.json") ? JSON.parse(readFileSync("catalog/reviews.json", "utf8")) : {};
 let errors = 0, warnings = 0;

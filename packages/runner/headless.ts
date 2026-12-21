@@ -1,31 +1,25 @@
-import { prepare, restoreDemo, withoutDemo } from "../runtime/demoData";
-import { ask } from "../ai/ai";
-import { smallAI } from "../ai/brain";
-import { checkBudget } from "../runtime/budget";
-import { library, native } from "../device/device";
-import { asksAny, open } from "../sync/channel";
-import { linked } from "../device/home";
-import { log } from "../device/log";
-import { needsScreen, ownData, SCREEN, type Op, type UtopiaPackage } from "../runtime/package";
-import { run, executeOn, type Caller } from "../runtime/capabilities";
+import { prepare, restoreDemo, withoutDemo } from "@utopia/runtime/demoData";
+import { ask } from "@utopia/ai/ai";
+import { smallAI } from "@utopia/ai/brain";
+import { checkBudget } from "@utopia/runtime/budget";
+import { library } from "@utopia/util/libraryPort";
+import { native } from "@utopia/device/device";
+import { open } from "@utopia/sync/channel";
+import { allowed, setHeadless, told, type Ran } from "@utopia/runtime/ran";
+import { linked } from "@utopia/device/home";
+import { log } from "@utopia/net/log";
+import { needsScreen, ownData, SCREEN, type Op, type UtopiaPackage } from "@utopia/runtime/package";
+import { run, executeOn, type Caller } from "@utopia/runtime/capabilities";
 import type { Adapter } from "../../spec/v3/storage";
-import { AppRuntime } from "../runtime/runtime";
+import { AppRuntime } from "@utopia/runtime/runtime";
 
 /**
  * One action of an installed app, run without its screen: a schedule (schedule.ts), and later a notification button, a link or a workflow step.
  * The gates its screen has (consent, declared permissions, your switches, call budgets), and natives that need the person there are refused.
  * All or nothing: a failure saves nothing, so the data stays as it was.
  */
-export type Ran = { ok: boolean; text: string };
-
-/** Whether an app may run without its screen: by the rule for opening it, it asks for nothing or you allowed it. */
-export const allowed = (pkg: UtopiaPackage) => library.granted(pkg.utopia.id) || (!pkg.utopia.permissions?.length && !asksAny(pkg.utopia));
-
-const ran = new Set<(id: string) => void>();
-/** A run saved an app's data: its open screen starts again from it, so the next tap doesn't save over the run. */
-export const onRan = (f: (id: string) => void) => (ran.add(f), () => void ran.delete(f));
-/** Something saved an app's data without its screen (a run, a workflow): tells its open screen. */
-export const told = (id: string) => ran.forEach((f) => f(id));
+export { allowed, onRan, told, type Ran };
+import { onRan } from "@utopia/runtime/ran";
 
 /** The store a running action's record changes are checked against (D1): changes are applied by the runtime on its own data, so this one only takes note. */
 const sink = { backend: "tinybase", get: async () => undefined, put: async () => undefined, del: async () => undefined, query: async () => ({ rows: [] }), aggregate: async () => 0, tx: async (f: (a: Adapter) => Promise<unknown>) => f(sink as unknown as Adapter), subscribe: () => () => undefined, close: async () => undefined } as unknown as Adapter;
@@ -65,3 +59,4 @@ export async function runHeadless(id: string, action: string, event: Record<stri
   told(id);
   return { ok: true, text: said || "Done" };
 }
+setHeadless(runHeadless); // runtime/capabilities.ts runs app actions through this port

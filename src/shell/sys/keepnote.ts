@@ -1,6 +1,6 @@
 // Safari tab only, once: the browser may clear Utopia's data after 7 days without a visit (apps/system/keepnote.utopia.json). Shown after the first-run welcome, never over it.
 import { Platform } from "react-native";
-import { KEEP_NOTE_KEY, isStandalone, showKeepNote, storageState } from "../../../packages/native/persist";
+import { KEEP_NOTE_KEY, isStandalone, showKeepNote, storageState } from "@utopia/sync/persist";
 import { ops, provide, system } from "../capabilities";
 import { introSeen } from "../introState";
 import { router } from "expo-router";

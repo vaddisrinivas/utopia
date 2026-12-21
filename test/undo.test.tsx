@@ -3,15 +3,15 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { parsePackage, type UtopiaPackage } from "../packages/runtime/package";
-import { keygen, sign } from "../packages/sync/sign";
+import { parsePackage, type UtopiaPackage } from "@utopia/runtime/package";
+import { keygen, sign } from "@utopia/spec/sign";
 
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
-const { library } = await import("../packages/device/device");
-const { startFlows } = await import("../packages/runner/flows");
-const { checkNative, perms } = await import("../packages/runtime/perms");
+const { library } = await import("@utopia/device/device");
+const { startFlows } = await import("@utopia/runner/flows");
+const { checkNative, perms } = await import("@utopia/runtime/perms");
 const { removeApp, resetData } = await import("../src/shell/undo");
-const { Menu, Toasts, toast, UNDO_MS } = await import("../src/renderer/ui");
+const { Menu, Toasts, toast, UNDO_MS } = await import("@utopia/core/ui");
 
 const load = (id: string) => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
 const state = (id: string) => ({ ids: library.ids(), pkg: library.get(id), data: library.data(id), granted: library.granted(id), signer: library.signer(id), history: library.history(id), denied: perms.denied(id), used: perms.week(id) });

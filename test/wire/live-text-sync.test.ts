@@ -8,14 +8,14 @@ const mem = (): Storage => { const m = new Map<string, string>(); return { getIt
 const pkg = parseV1({ name: "Notes", description: "d", utopia: { v: 1, id: "notes" }, messages: [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: "https://utopia.dev/catalog/v1", dataModel: { liveText: [] }, components: [{ id: "root", component: "Text", text: "x" }] } }] });
 
 it("an edit on device A shows on device B after the snapshot is applied and the sync is told", async () => {
-  const { library } = await import("../../packages/device/device");
-  const { liveText } = await import("../../packages/sync/text/bind");
+  const { library } = await import("@utopia/device/device");
+  const { liveText } = await import("@utopia/sync/text/bind");
   Object.defineProperty(globalThis, "localStorage", { configurable: true, value: mem() });
   library.install(pkg);
   const a = await liveText("notes", "ann", "plan");
   a.text.insert(0, "hello");
   await a.text.flush();
-  const snap = JSON.parse(JSON.stringify(library.snapshot(false)));
+  const snap = JSON.parse(JSON.stringify(library.snapshot()));
   Object.defineProperty(globalThis, "localStorage", { configurable: true, value: mem() }); // device B
   library.apply(snap);
   const b = await liveText("notes", "bob", "plan");

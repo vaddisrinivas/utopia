@@ -1,15 +1,27 @@
 // Runs before every test file (vitest.config.mts setupFiles): the common words of every language are loaded, so a test reads any table at once (the app loads one
 // language's words as it starts), and Skia's wasm, which only a browser can run, answers "not available" (Node would try to load the .wasm file as JavaScript).
-import { beforeAll, vi } from "vitest";
-import { net } from "../../packages/net/fetch";
-import { preloadLibs } from "../../packages/runtime/lazyLib";
+import { readFileSync } from "node:fs";
+import { beforeAll, expect, vi } from "vitest";
+import { net } from "@utopia/net/fetch";
+import { preloadLibs } from "@utopia/util/lazyLib";
+import { setLibrary } from "@utopia/util/libraryPort";
+import { setNative } from "@utopia/util/nativePort";
 import { loadAllSysApps } from "../../src/shell/sys/lazyApp";
 import { LANGUAGES, loadWords } from "../../src/shell/strings/tables";
 
 // The `expo` root: its entry starts Metro's hot reload in any window (jsdom), and expo 58.1's setupHMR imports "./hmr" without an extension, which
 // Node cannot load. Tests never hot-reload: they get expo-modules-core (what `expo` re-exports) with no native modules. A file's own vi.mock("expo") wins.
 vi.mock("expo", async () => ({ ...(await vi.importActual<object>("expo-modules-core")), requireOptionalNativeModule: () => null, reloadAppAsync: async () => undefined, isRunningInExpoGo: () => false }));
-vi.mock("../../packages/native/skiaReady", () => ({ skiaReady: () => Promise.reject(new Error("Skia needs a browser or a phone")) }));
+vi.mock("@utopia/native/skiaReady", () => ({ skiaReady: () => Promise.reject(new Error("Skia needs a browser or a phone")) }));
 await Promise.all(Object.keys(LANGUAGES).map(loadWords));
-beforeAll(() => Promise.all([preloadLibs(), loadAllSysApps()])); // and every system app's package (PERF3 loads them when first opened; test/sys-lazy.test.ts covers that) // libraries the app loads after Home (ADR 0063) are ready before a test calls them
+beforeAll(async () => { // a file that vi.mocks the device module gets that mock's library behind the port; the rest get the real one as device.ts loads (ADR 0097)
+  const f = expect.getState().testPath;
+  const text = f ? readFileSync(f, "utf8") : "";
+  if (/vi\.mock\(\s*["']@utopia\/runner\/headless["']/.test(text)) { // the same for an app action that runs headless: the file's own mock of it
+    const { setHeadless } = await import("@utopia/runtime/ran"), m = await import("@utopia/runner/headless"), pick = <K extends "allowed">(k: K) => { try { return m[k]; } catch { return undefined; } };
+    setHeadless(m.runHeadless, pick("allowed"));
+  }
+  if (/vi\.mock\(\s*["']@utopia\/device\/device["']/.test(text)) try { const d = await import("@utopia/device/device"); setLibrary(d.library); setNative(d.native); } catch { /* a mock with no `library` or `native`: the file does not use it */ }
+});
+beforeAll(() => Promise.all([preloadLibs(), loadAllSysApps(), import("../../src/shell/host")])); // the last installs the renderer host (ADR 0096) after the test file's own mocks, so its modules see them; // and every system app's package (PERF3 loads them when first opened; test/sys-lazy.test.ts covers that) // libraries the app loads after Home (ADR 0063) are ready before a test calls them
 net.retries = 0; // a failing request in a test fails once, at once (the retry is tested in test/net-resilience.test.ts)

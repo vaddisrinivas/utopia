@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { history, interrupted, runPipeline, type Step } from "../packages/runner/pipeline";
+import { history, interrupted, runPipeline, type Step } from "@utopia/runner/pipeline";
 
 const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) }; };
 const num = (v: unknown): v is number => typeof v === "number";

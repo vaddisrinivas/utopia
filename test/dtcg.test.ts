@@ -2,8 +2,8 @@
 import { readFileSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fromDtcg, toDtcg } from "../src/renderer/dtcg";
-import { installThemePack, themePackProblems, themePacks, type ThemePack } from "../src/renderer/theme";
+import { fromDtcg, toDtcg } from "@utopia/theme/dtcg";
+import { installThemePack, themePackProblems, themePacks, type ThemePack } from "@utopia/theme/theme";
 
 const pack: ThemePack & { id: string } = {
   id: "ocean", name: "Ocean", accent: "#0ea5a0", density: "compact", round: { sm: 4, md: 8, lg: 14 }, font: { family: "Georgia" },

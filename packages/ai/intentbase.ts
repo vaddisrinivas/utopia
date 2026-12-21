@@ -2,7 +2,7 @@
 // Pure: the caller passes the catalog (the eval reads apps/*.utopia.json); nothing here reads files or the hidden checklist.
 import type { Intent } from "./intent";
 import { tokens } from "./shortlist";
-import type { UtopiaPackage } from "../runtime/package";
+import type { UtopiaPackage } from "@utopia/runtime/package";
 
 type Obj = Record<string, any>;
 const words = (p: UtopiaPackage) => { const u = p.utopia as Obj; return tokens(`${p.name} ${p.description ?? ""} ${Object.entries(u.lists ?? {}).map(([l, f]) => `${l} ${Object.keys(f as Obj).join(" ")}`).join(" ")}`); };

@@ -1,7 +1,8 @@
 // Card and turn games as data (packages/blocks/gamePresets.ts): a memory-pairs game and a sequence-echo game that really play, through taps only.
 import { describe, expect, it } from "vitest";
-import { Game } from "../packages/blocks/game";
-import { gameProblems, type GameDef } from "../packages/blocks/gameDef";
+import { Game } from "@utopia/blocks/game";
+import { gameProblems, type GameDef } from "@utopia/blocks/gameDef";
+import "@utopia/runtime/functions"; // registers the functions the game engine reads through its port (ADR 0097)
 
 const tick = (g: Game, n = 1) => { for (let i = 0; i < n; i++) g.step(); };
 const tapAt = (g: Game, x: number, y: number) => { g.pulse("tap", [x, y]); tick(g); };
@@ -101,9 +102,28 @@ describe("preset board", () => {
 
 describe("preset game apps", () => {
   it.each(["memory-pairs", "sequence-echo", "tic-tac-toe"])("%s is a valid app (check) with one Game component", async (f) => {
-    const { check } = await import("../packages/runtime/package");
+    const { check } = await import("@utopia/runtime/package");
     const app = JSON.parse((await import("node:fs")).readFileSync(`test/fixtures/presets/${f}.utopia.json`, "utf8"));
     expect(check(app)).toEqual([]);
     expect(app.messages[0].createSurface.components.filter((c: { component: string }) => c.component === "Game")).toHaveLength(1);
+  });
+});
+
+describe("preset tap (whack-a-mole)", () => {
+  const def = { preset: "tap", cols: 3, win: 2, seed: 4 } as GameDef;
+  it("passes the check; tapping the mole scores and moves it; `win` hits win", () => {
+    expect(gameProblems(def)).toEqual([]);
+    const g = new Game(def); g.start(); tick(g);
+    const mole = () => thing(g, "mole");
+    tapAt(g, mole().x, mole().y);
+    expect(g.score).toBe(1);
+    tapAt(g, mole().x, mole().y);
+    expect(g.status).toBe("won");
+  });
+  it("a tap on an empty hole does not score", () => {
+    const g = new Game(def); g.start(); tick(g);
+    const m = thing(g, "mole"), far = m.x > 90 ? 30 : 150;
+    tapAt(g, far, m.y);
+    expect(g.score).toBe(0);
   });
 });

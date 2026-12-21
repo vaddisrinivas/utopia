@@ -1,9 +1,9 @@
 import { banner, lazyApp } from "./kit";
 import { router } from "expo-router";
 import { Dimensions } from "react-native";
-import { library } from "../../../packages/device/device";
-import { byRecord, compare, draft, fieldOf, marked, propose, recordOf, value, type Field } from "../../../packages/sync/conflicts";
-import type { Conflict } from "../../../packages/sync/crdt";
+import { library } from "@utopia/device/device";
+import { byRecord, compare, draft, fieldOf, marked, propose, recordOf, value, type Field } from "@utopia/sync/conflicts";
+import type { Conflict } from "@utopia/runtime/session/crdt";
 import { ops, provide, system } from "../capabilities";
 import { locale } from "../strings";
 import { w } from "../strings/localize";

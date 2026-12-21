@@ -1,6 +1,6 @@
 // Actionable hints for an app that passes check(): each has a stable code, what is missing and a one-line fix with an example.
 // Pure and generic (reads only the app itself, never a prompt or checklist). Shown by eval/agentic/validate.mts; reusable by the generator's repair loop.
-import type { UtopiaPackage } from "../runtime/package";
+import type { UtopiaPackage } from "@utopia/runtime/package";
 
 export type Diag = { code: string; fix: string };
 type Obj = Record<string, any>;

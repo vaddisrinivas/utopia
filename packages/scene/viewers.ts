@@ -2,7 +2,7 @@
 // the 2D fallback gets flat shapes seen from above. WebXR reads the scene directly (spatial.ts, audio.ts) through the same engine.
 import { worldPoses, type Entity, type Poses, type SceneDoc } from "./index";
 import { compose, IDENTITY, toEulerDeg, type Pose } from "./math";
-import type { Node3D, TrackedImage } from "../blocks/scene3d";
+import type { Node3D, TrackedImage } from "@utopia/blocks/scene3d";
 
 const KIND: Partial<Record<Entity["kind"], Node3D["kind"]>> = { model: "model", text: "text", shape: "box", group: "group" };
 export const root = (doc: SceneDoc, e: Entity): string | undefined => { for (let p = e.parent, n = 0; p && n < 99; n++) { const a = doc.anchors?.find((x) => x.id === p); if (a) return a.id; p = doc.entities.find((x) => x.id === p)?.parent; } return undefined; };

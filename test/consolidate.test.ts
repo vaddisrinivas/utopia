@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CATALOG_ID, type UtopiaPackage } from "../packages/runtime/package";
-import { mergeData, planMerge } from "../packages/ai/consolidate";
+import { CATALOG_ID, type UtopiaPackage } from "@utopia/runtime/package";
+import { mergeData, planMerge } from "@utopia/ai/consolidate";
 
 const app = (id: string, lists: object, data: object, actions: object = {}): UtopiaPackage => ({ name: id.toUpperCase(), description: id, utopia: { v: 1, id, lists, actions }, messages: [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: CATALOG_ID, dataModel: data, components: [{ id: "root", component: "Text", text: "x" }] } }] } as never);
 const a = app("todos", { Tasks: { title: "text", due: "date" } }, { Tasks: [{ id: "1", title: "Milk", due: "2026-01-01" }] }, { add: [] });

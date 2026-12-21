@@ -1,7 +1,7 @@
 import { Platform } from "react-native";
-import { TASK, backgroundRun } from "../../../packages/runner/background";
-import { GEOFENCE_TASK } from "../../../packages/native/geofence";
-import { library, native, registerPush } from "../../../packages/device/device";
+import { TASK, backgroundRun } from "@utopia/runner/background";
+import { GEOFENCE_TASK } from "@utopia/runner/geofence";
+import { library, native, registerPush } from "@utopia/device/device";
 import { link } from "../../brand";
 import { ops, provide, system } from "../capabilities";
 

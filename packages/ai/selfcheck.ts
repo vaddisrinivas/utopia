@@ -1,7 +1,7 @@
 // Self-check after an AI edit (MT1): what a rewrite of the whole file tends to get wrong, found by code so the repair round can say it.
 // Pure; no model. Parts are named the way the person would see them (list, action, relation, rule, state machine, schedule, share).
-import { changes } from "../runtime/about";
-import type { UtopiaPackage } from "../runtime/package";
+import { changes } from "@utopia/runtime/about";
+import type { UtopiaPackage } from "@utopia/runtime/package";
 
 type Obj = Record<string, any>;
 export { EDIT_RULES } from "./extract";

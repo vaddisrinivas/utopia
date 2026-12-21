@@ -1,6 +1,7 @@
 // A recipient asks for a change to a shared record without editing it (K18). The creator reviews; nothing is lost either way:
 // the request keeps what was asked and the record as the asker saw it, and accepting never overwrites a newer edit silently.
 import { z } from "zod";
+import { UserError } from "@utopia/util/say";
 
 export const Request = z.object({
   id: z.string(), app: z.string(), record: z.string(), from: z.string(), at: z.number(),
@@ -19,7 +20,7 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 /** A new open request; `change` is trimmed to fields that differ from `base`. */
 export function ask(r: { id: string; app: string; record: string; from: string; at: number; base: Rec; change: Rec; note?: string }): Request {
   const change = Object.fromEntries(Object.entries(r.change).filter(([k, v]) => !same(v, r.base[k])));
-  if (!Object.keys(change).length) throw new Error("Nothing to change");
+  if (!Object.keys(change).length) throw new UserError("Nothing to change");
   return Request.parse({ ...r, change, status: "open" });
 }
 
@@ -43,7 +44,7 @@ export function makeRequests(store: Pick<Storage, "getItem" | "setItem">): Reque
   const add = (r: Request) => { const all = list(); if (!all.some((x) => x.id === r.id)) put([...all, r]); return r; }; // idempotent by id: a retried delivery lists once
   const decide: Requests["decide"] = (id, ok, current) => {
     const all = list(), req = all.find((x) => x.id === id);
-    if (!req || (req.status !== "open" && req.status !== "conflict")) throw new Error("No open request");
+    if (!req || (req.status !== "open" && req.status !== "conflict")) throw new UserError("No open request");
     const out = ok ? accept(req, current) : { request: decline(req), record: current, clashes: [] as string[] };
     put(all.map((x) => (x.id === id ? out.request : x)));
     return out;

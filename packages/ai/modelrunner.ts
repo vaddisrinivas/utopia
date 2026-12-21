@@ -1,4 +1,4 @@
-import { loadFamily } from "./toolload";
+import { loadFamily } from "@utopia/runtime/toolload";
 
 /**
  * The model runner (ADR 0039): the one hardware piece models need. The shell holds only this interface and the choice of backend;

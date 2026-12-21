@@ -44,7 +44,7 @@ export function validate(text: string, id: string, orig: J): { ok: true; spec: J
   const r = gateOne(spec, orig);
   if (r.stage !== "pass") return { ok: false, error: `${r.stage}: ${r.why}` };
   const f = `${tmp}/${id}.utopia.json`; mkdirSync(tmp, { recursive: true }); writeFileSync(f, JSON.stringify(r.built));
-  for (const [name, cmd] of [["test-app", "scripts/test-app.mts"], ["utopia-check", "packages/spec/bin/utopia-check.mts"]] as const) {
+  for (const [name, cmd] of [["test-app", "scripts/test-app.mts"], ["utopia-check", "packages/tools/bin/utopia-check.mts"]] as const) {
     const p = spawnSync("npx", ["tsx", cmd, f], { encoding: "utf8", timeout: 60_000 });
     if (p.status !== 0) return { ok: false, error: `${name}: ${(p.stdout + p.stderr).trim().slice(-300)}` };
   }

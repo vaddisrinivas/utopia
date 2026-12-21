@@ -4,14 +4,16 @@ import { bytesToHex, hexToBytes, utf8ToBytes } from "@noble/hashes/utils.js";
 import { requireOptionalNativeModule } from "expo";
 import * as LocalAuth from "expo-local-authentication";
 import { Platform } from "react-native";
-import { renewPasskey, webPasskey, webPasskeyAvailable } from "../../packages/native/webPasskey";
+import { LOCK_KEY, lockedApp, readLock } from "@utopia/runtime/soloLock";
+export { lockedApp };
+import { renewPasskey, webPasskey, webPasskeyAvailable } from "@utopia/sync/webPasskey";
 
 /**
  * One app only: Utopia opens straight into it and shows nothing else; Settings changes it.
  * With an exit code, Settings opens only after Face ID / fingerprint / the phone's passcode or the code,
  * and on Android the screen is pinned too (modules/utopia-pin), so the phone stays in Utopia.
  */
-const KEY = "utopia:lock";
+const KEY = LOCK_KEY;
 // pin: the old unsalted sha256 hex, or the salted form (alg names the scheme so a later change can upgrade again)
 type Salted = { alg: "pbkdf2-sha256"; i: number; s: string; h: string };
 type Lock = { app: string; pin?: string | Salted };
@@ -27,17 +29,9 @@ const same = (a: string, b: string) => a.length === b.length && [...a].reduce((d
 /** Whether the code matches; false for a scheme this build doesn't know. */
 const matches = (pin: string, stored: string | Salted) =>
   typeof stored === "string" ? same(legacy(pin), stored) : stored.alg === "pbkdf2-sha256" && same(derive(pin, hexToBytes(stored.s), stored.i), stored.h);
-const read = (): Lock | null => {
-  try {
-    return JSON.parse(globalThis.localStorage.getItem(KEY) ?? "null");
-  } catch {
-    return null;
-  }
-};
+const read = (): Lock | null => readLock() as Lock | null;
 let passed = false; // the exit check was passed: Settings stays open until you're back in the app
 
-/** The one app Utopia shows, if any. */
-export const lockedApp = () => read()?.app ?? null;
 export const hasCode = () => !!read()?.pin;
 /** Settings may open: there's no exit code, or it was just passed. */
 export const settingsOpen = () => passed || !hasCode();

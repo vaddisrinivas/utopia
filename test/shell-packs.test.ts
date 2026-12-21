@@ -1,8 +1,8 @@
 // Themes, languages and app words as data, and features asked for by name instead of a version wall.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { evaluate, ROOT_SCOPE } from "../src/a2ui";
-import { AppRuntime } from "../packages/runtime/runtime";
-import { appStrings, CAPABILITIES, lacking, lint, utopiaCatalogSpec, type UtopiaPackage } from "../packages/runtime/package";
+import { evaluate, ROOT_SCOPE } from "@utopia/a2ui";
+import { AppRuntime } from "@utopia/runtime/runtime";
+import { appStrings, CAPABILITIES, lacking, lint, utopiaCatalogSpec, type UtopiaPackage } from "@utopia/runtime/package";
 import { checkV1 as check } from "./support/v1";
 
 let device: { languageCode: string | null }[] = [];
@@ -10,7 +10,7 @@ vi.doMock("expo-localization", () => ({ getLocales: () => device }));
 const disk = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k) } });
 const { installPack, languages, lang, removePack, rtl, setLang, t } = await import("../src/shell/strings");
-const { installThemePack, removeThemePack, themePackProblems, themePacks } = await import("../src/renderer/theme");
+const { installThemePack, removeThemePack, themePackProblems, themePacks } = await import("@utopia/theme/theme");
 
 beforeEach(() => (disk.clear(), (device = []), setLang(null)));
 

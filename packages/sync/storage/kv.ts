@@ -1,6 +1,6 @@
 import { clear, createStore, del, entries, get, set, setMany, type UseStore } from "idb-keyval";
 import { Platform } from "react-native";
-import { keepStorage } from "../../native/persist";
+import { keepStorage } from "../persist";
 
 /**
  * Where saved things live. Phones: expo-sqlite's localStorage (synchronous, no 5 MB cap), untouched here.
@@ -12,8 +12,8 @@ import { keepStorage } from "../../native/persist";
 const BIG = /^utopia:(pkg|data|history|gamefiles):|^utopia:(repo|syncBase|crdt|folderBase|inbox|conflicts|gone)$/;
 export const big = (k: string) => BIG.test(k);
 
-export { onSaveFailed, saveFailed } from "./failed"; // its own file: perms.ts and the relay need it without react-native
-import { saveFailed } from "./failed";
+export { onSaveFailed, saveFailed } from "@utopia/net/failed"; // its own file: perms.ts and the relay need it without react-native
+import { saveFailed } from "@utopia/net/failed";
 
 const changes = new Set<() => void>();
 let soon: ReturnType<typeof setTimeout> | undefined;
@@ -27,6 +27,7 @@ const keys = (s: Storage) => Array.from({ length: s.length }, (_, i) => s.key(i)
 export async function mirror(real: Storage, db: UseStore = createStore("utopia", "kv")): Promise<Storage> {
   let mem: Map<string, string> | null;
   try {
+    await globalThis.navigator?.locks?.request("utopia:storage", () => undefined); // saves the page before this one left behind land first: read what they wrote
     mem = new Map(await entries<string, string>(db));
     const old = keys(real).filter(big).map((k) => [k, real.getItem(k) ?? ""] as [string, string]);
     if (old.length) await setMany(old, db); // deleted from localStorage only once IndexedDB has them
@@ -49,7 +50,9 @@ export async function mirror(real: Storage, db: UseStore = createStore("utopia",
     const n = (d: number) => mine.set(k, (mine.get(k) ?? 0) + d);
     const run = () => (drops && failedOnce ? Promise.resolve() : op().then(() => tabs?.postMessage(k), (e) => { failedOnce = true; throw e; })).finally(() => n(-1)); // inside the lock: no one writes between
     n(1);
-    queue = queue.then(() => (locks ? locks.request("utopia:storage", run) : run()).catch(saveFailed)); // in order, so a delete knows whether the save before it landed; a failed write shows the banner
+    // In order, so a delete knows whether the save before it landed; a failed write shows the banner. With Web Locks the request is made now (the lock queue keeps the order), not after the save before it: a page left within moments has no later step left to make.
+    if (locks) void locks.request("utopia:storage", run).catch(saveFailed);
+    else queue = queue.then(() => run().catch(saveFailed));
   };
   // Read what IndexedDB holds now rather than trust a sent value: a message can arrive after a later write of ours.
   const heard = async (k: string | null) => {
@@ -93,7 +96,7 @@ export function openStorage(): Promise<void> | null {
   if (Platform.OS !== "web" || !globalThis.indexedDB || !(globalThis.localStorage instanceof Storage) || own?.configurable === false) return null;
   return mirror(globalThis.localStorage)
     .then((value) => void Object.defineProperty(globalThis, "localStorage", { configurable: true, value }))
-    .then(() => import("../../native/secrets.web")) // web only; decrypted before first render so secret() can stay synchronous
+    .then(() => import("@utopia/net/secrets.web")) // web only; decrypted before first render so secret() can stay synchronous
     .then((m) => m.openSecrets())
     .then((lost) => void (secretsLost = lost));
 }

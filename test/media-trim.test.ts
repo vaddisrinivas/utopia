@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mediaRender, mediaTrim, trimWav } from "../packages/capabilities/media/ops";
+import { mediaRender, mediaTrim, trimWav } from "@utopia/capabilities/media/ops";
 
 function wav(seconds: number, rate = 8000): Uint8Array {
   const n = seconds * rate * 2, b = new Uint8Array(44 + n), v = new DataView(b.buffer), s = (o: number, t: string) => b.set(new TextEncoder().encode(t), o);

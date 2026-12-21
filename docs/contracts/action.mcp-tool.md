@@ -6,7 +6,7 @@
 | --- | --- |
 | id | `action.mcp-tool` |
 | version | **1.0.0** |
-| owner | `packages/runner/mcp.ts` |
+| owner | `packages/ai/mcp.ts` |
 | carried by | tools/list of the MCP server: list_apps, read_app, publish, and <app>.<action> |
 | schema | [1.0.0](action.mcp-tool/1.0.0.schema.json) · [latest](action.mcp-tool/latest.schema.json) · `https://apps.thetechcruise.com/contracts/action.mcp-tool/1.0.0.schema.json` |
 | goldens | `contracts/goldens/action.mcp-tool/` |

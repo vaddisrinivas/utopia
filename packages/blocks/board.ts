@@ -1,7 +1,7 @@
 // A Board's data (the Board component, renderer/board.tsx): cards are one list in the app's data, their column a field of each card
 // and their order the list's order. Columns are a list too ({name, wip?, board?}); several boards share one card list by a `board`
 // field. Pure, so the renderer, tests and headless runs agree. Rules are workflow rules (flows.ts) run on the moved card: rules.ts.
-import { changed, setOf } from "../runtime/rules";
+import { changed, setOf } from "@utopia/util/rules";
 
 export type Card = Record<string, unknown> & { id?: unknown };
 export type Column = { id?: string; name: string; wip?: number | ""; board?: string };

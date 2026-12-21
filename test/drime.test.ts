@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
 import { load } from "js-yaml";
-import { BASE, drime } from "../packages/drime/client";
-import { drimeStore, drimeUser } from "../packages/drime/store";
-import { type Snapshot } from "../packages/sync/folder";
+import { BASE, drime } from "@utopia/drime/client";
+import { drimeStore, drimeUser } from "@utopia/drime/store";
+import { type Snapshot } from "@utopia/sync/folder";
 import { API, fake, type E } from "./fakes";
 import { syncFolder } from "./folderRound";
 
 const secrets = vi.hoisted(() => new Map<string, string>());
-vi.mock("../packages/native/secrets", () => ({ secret: (n: string) => secrets.get(n) ?? "", setSecret: (n: string, v: string) => void (v ? secrets.set(n, v) : secrets.delete(n)) }));
+vi.mock("@utopia/net/secrets", () => ({ secret: (n: string) => secrets.get(n) ?? "", setSecret: (n: string, v: string) => void (v ? secrets.set(n, v) : secrets.delete(n)) }));
 
 const app = (id: string) => ({ name: id, description: "", messages: [], utopia: { v: 1, id } }) as unknown as Snapshot["apps"][string];
 const snap = (ids: string[], data: Snapshot["data"] = {}): Snapshot => ({ order: ids, apps: Object.fromEntries(ids.map((i) => [i, app(i)])), data, grants: {} });
@@ -119,7 +119,7 @@ describe("Drime folder", () => {
     const local = new Map<string, string>();
     vi.stubGlobal("localStorage", { getItem: (k: string) => local.get(k) ?? null, setItem: (k: string, v: string) => void local.set(k, v), removeItem: (k: string) => void local.delete(k) });
     vi.stubGlobal("fetch", d.fetch);
-    const { connectDrime, drimeOn, forgetDrime, openDrime } = await import("../packages/sync/drime");
+    const { connectDrime, drimeOn, forgetDrime, openDrime } = await import("@utopia/sync/drime");
     expect([drimeOn(), await openDrime()]).toEqual([false, null]);
     await expect(connectDrime("  ")).rejects.toThrow("access token");
     await expect(connectDrime("wrong")).rejects.toThrow("401");

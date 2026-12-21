@@ -2,17 +2,17 @@
 // Every way an app or its data can change must show at once: install, update, remove, a save, Undo, sync, another tab, a new day.
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { JsonObject } from "../src/a2ui";
-import { initialData, parsePackage, type UtopiaPackage } from "../packages/runtime/package";
+import type { JsonObject } from "@utopia/a2ui";
+import { initialData, parsePackage, type UtopiaPackage } from "@utopia/runtime/package";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
-const { library } = await import("../packages/device/device");
-const { comingUp, find, installed, widget, widgetSnapshot } = await import("../packages/device/home");
+const { library } = await import("@utopia/device/device");
+const { comingUp, find, installed, widget, widgetSnapshot } = await import("@utopia/device/home");
 const { removeApp } = await import("../src/shell/undo");
-const { AppRuntime } = await import("../packages/runtime/runtime");
+const { AppRuntime } = await import("@utopia/runtime/runtime");
 
 const load = (id: string): UtopiaPackage => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
 const ids = () => installed().map((a) => a.utopia.id);

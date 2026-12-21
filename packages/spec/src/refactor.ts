@@ -1,5 +1,5 @@
 // App-file tools over plain JSON: a canonical order (stable generator output), rename refactors (action, component id, field) and the
-// static dataflow graph ("where does this number come from"). Pure; packages/spec/bin/utopia-check.mts is the CLI, packages/lsp the editor.
+// static dataflow graph ("where does this number come from"). Pure; packages/tools/bin/utopia-check.mts is the CLI, packages/lsp the editor.
 import { KEYS } from "./format";
 
 type J = Record<string, unknown>;

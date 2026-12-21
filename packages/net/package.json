@@ -1,0 +1,12 @@
+{
+  "name": "@utopia/net",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "@utopia/spec": "*",
+    "@utopia/util": "*"
+  },
+  "exports": {
+    "./*": "./*"
+  }
+}

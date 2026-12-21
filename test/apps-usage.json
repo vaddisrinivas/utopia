@@ -1,0 +1,368 @@
+{
+ "test/a11y.test.ts": "all",
+ "test/accepts.test.ts": "all",
+ "test/affected.test.ts": "none",
+ "test/agent-eval.test.ts": "all",
+ "test/agent.test.ts": [
+  "food",
+  "habits"
+ ],
+ "test/agentic-validate.test.tsx": "all",
+ "test/agents-studio.test.ts": [
+  "agents-studio"
+ ],
+ "test/ai-autofix.test.ts": [
+  "habits"
+ ],
+ "test/ai-feedback.test.ts": [
+  "habits"
+ ],
+ "test/ai-readable.test.ts": [
+  "habits"
+ ],
+ "test/aiedit.test.ts": [
+  "habits"
+ ],
+ "test/app-settings.test.tsx": "all",
+ "test/appRouteId.test.ts": [
+  "notes"
+ ],
+ "test/appframe.test.tsx": [
+  "habits"
+ ],
+ "test/applock-screen.test.tsx": [
+  "habits"
+ ],
+ "test/applock.test.ts": "all",
+ "test/apps-parity.test.ts": "none",
+ "test/apps-run.tsx": "all",
+ "test/apps-usage.test.ts": "all",
+ "test/arSceneDoc.test.tsx": [
+  "fitness"
+ ],
+ "test/backup.test.ts": "all",
+ "test/backupSlot.test.ts": [
+  "habits"
+ ],
+ "test/backups.test.ts": [
+  "habits"
+ ],
+ "test/bootstrap.test.tsx": [
+  "system/nav"
+ ],
+ "test/botcli.test.ts": "all",
+ "test/brand.test.ts": "none",
+ "test/budget-apps.test.ts": "all",
+ "test/calendar-app.test.ts": "all",
+ "test/capabilities.test.ts": "none",
+ "test/car.test.ts": [
+  "system/car"
+ ],
+ "test/child.test.tsx": "all",
+ "test/chrome.test.ts": [
+  "habits"
+ ],
+ "test/commands.test.ts": [
+  "habits"
+ ],
+ "test/conflicts.test.ts": [
+  "habits"
+ ],
+ "test/containment.test.ts": "all",
+ "test/contract-kit.test.ts": "none",
+ "test/contracts.conformance.test.ts": "all",
+ "test/contracts.test.ts": "none",
+ "test/core-guard.test.ts": [
+  "system/nav"
+ ],
+ "test/corpus.test.ts": "none",
+ "test/create-chatbot.test.tsx": [
+  "habits"
+ ],
+ "test/csv.test.ts": [
+  "habits"
+ ],
+ "test/custom-build.test.ts": "none",
+ "test/dataloss/concurrency.test.ts": "all",
+ "test/dataloss/crash.test.ts": "all",
+ "test/dataloss/destructive.test.ts": "all",
+ "test/dataloss/restore.test.ts": "all",
+ "test/dataloss/safety.test.ts": [
+  "habits"
+ ],
+ "test/demoData.test.ts": "all",
+ "test/demoTracks.test.tsx": "all",
+ "test/design-language.test.ts": "all",
+ "test/desktop-interaction.test.tsx": [
+  "notes"
+ ],
+ "test/device.test.ts": "all",
+ "test/discover.test.ts": "all",
+ "test/e1-eval-harness.test.ts": [
+  "client-jobs"
+ ],
+ "test/e2-reference.test.ts": "none",
+ "test/e2e/apps.spec.ts": "none",
+ "test/e2e/crawl.spec.ts": "all",
+ "test/e2e/fixtures.ts": "all",
+ "test/e2e/limits.spec.ts": [
+  "habits"
+ ],
+ "test/e2e/os.spec.ts": "none",
+ "test/e2e/party.spec.ts": [
+  "party-game"
+ ],
+ "test/e2e/shell.spec.ts": "none",
+ "test/e2e/shop.spec.ts": "all",
+ "test/e2e/workspace.spec.ts": "all",
+ "test/e2e/xr.spec.ts": "none",
+ "test/empty-next-action.test.ts": "all",
+ "test/eval-apps.test.tsx": "all",
+ "test/eval-batch.test.tsx": "none",
+ "test/eval-multiturn.test.ts": "none",
+ "test/eval-multiturn.test.tsx": "none",
+ "test/eval-reference.test.tsx": "none",
+ "test/familyFeatures.test.ts": "all",
+ "test/familyShell.test.tsx": [
+  "system/appframe"
+ ],
+ "test/fastpr.test.ts": "all",
+ "test/feedback-loop.test.ts": [
+  "feature-votes"
+ ],
+ "test/find.test.ts": "all",
+ "test/fitness.test.ts": "all",
+ "test/flows.test.ts": [
+  "workflows"
+ ],
+ "test/fold.test.ts": [
+  "habits"
+ ],
+ "test/food.test.ts": [
+  "food"
+ ],
+ "test/forge-variants.test.ts": "none",
+ "test/freeze.test.ts": "all",
+ "test/fuzz-regressions.test.ts": [
+  "notes"
+ ],
+ "test/fuzz.test.ts": "all",
+ "test/game.test.ts": "none",
+ "test/gen3.test.ts": "all",
+ "test/golden-run.ts": "none",
+ "test/gridlayout-buttons.test.tsx": [
+  "workspace-simple"
+ ],
+ "test/history.test.ts": [
+  "habits"
+ ],
+ "test/home-cache.test.ts": "all",
+ "test/home-folders.test.tsx": "all",
+ "test/home-layout.test.tsx": "all",
+ "test/home-page.test.tsx": "all",
+ "test/home-today-reach.test.ts": "all",
+ "test/hooks.test.ts": "all",
+ "test/household.test.ts": [
+  "household-os"
+ ],
+ "test/icon-override.test.tsx": [
+  "notes"
+ ],
+ "test/import.test.ts": "all",
+ "test/importers-n2.test.ts": "all",
+ "test/install-pipeline.test.ts": [
+  "notes"
+ ],
+ "test/install.test.ts": "all",
+ "test/journeys/journeys.test.ts": [
+  "habits"
+ ],
+ "test/keys.test.ts": "all",
+ "test/learning-lab.test.ts": "all",
+ "test/levels.test.ts": [
+  "client-jobs"
+ ],
+ "test/limits-install.test.ts": [
+  "habits"
+ ],
+ "test/limits.test.ts": [
+  "habits"
+ ],
+ "test/linked.test.ts": "all",
+ "test/lists.test.ts": [
+  "habits"
+ ],
+ "test/longlived.test.ts": [
+  "habits"
+ ],
+ "test/look.test.ts": "all",
+ "test/lowend-budget.test.ts": "all",
+ "test/lsp.test.ts": [
+  "client-jobs"
+ ],
+ "test/migrate.test.ts": "all",
+ "test/model.test.ts": [
+  "client-jobs",
+  "field-service",
+  "group-plan",
+  "side-quest"
+ ],
+ "test/modules.test.ts": [
+  "action-items"
+ ],
+ "test/money-flows.test.ts": "all",
+ "test/my-day.test.ts": "all",
+ "test/navbar.test.tsx": [
+  "system/nav"
+ ],
+ "test/not-found.test.tsx": [
+  "system/create",
+  "system/privacy"
+ ],
+ "test/note-md.test.ts": [
+  "notes"
+ ],
+ "test/notes-app.test.ts": "all",
+ "test/notes-templates-n3.test.ts": [
+  "notes"
+ ],
+ "test/one-home.test.ts": "all",
+ "test/pack-links.test.ts": "all",
+ "test/packs.test.ts": "none",
+ "test/pads.test.ts": "all",
+ "test/parity/replay.ts": [
+  "allowance-bank",
+  "book-notes",
+  "cold-outreach",
+  "deep-focus",
+  "family-board",
+  "fantasy-picks",
+  "fuel-log",
+  "gradebook",
+  "habits",
+  "hourly-rate",
+  "kid-bank",
+  "money",
+  "notes",
+  "player-stats",
+  "pushup-counter",
+  "recycling-log",
+  "split-bills",
+  "tap-sprint",
+  "tip-and-split",
+  "trip-pot",
+  "trip-split"
+ ],
+ "test/perf-budget.test.ts": "all",
+ "test/perf.test.tsx": [
+  "action-items"
+ ],
+ "test/permlint.test.ts": "none",
+ "test/perms.test.ts": [
+  "habits"
+ ],
+ "test/publish-kinds.test.ts": "all",
+ "test/quirk1-share.test.ts": "all",
+ "test/recovery.test.ts": "all",
+ "test/refactor.test.ts": "all",
+ "test/retired.test.ts": "all",
+ "test/review.test.ts": "none",
+ "test/richtext.test.tsx": "all",
+ "test/roundtrip.test.ts": "all",
+ "test/save-answer.test.tsx": "all",
+ "test/sceneContract.test.ts": [
+  "fitness"
+ ],
+ "test/schema.test.ts": "all",
+ "test/score.test.ts": [
+  "notes"
+ ],
+ "test/sdk.test.ts": [
+  "action-items",
+  "notes",
+  "system/nav"
+ ],
+ "test/secrets.test.ts": [
+  "notes"
+ ],
+ "test/selfcheck.test.ts": [
+  "client-jobs"
+ ],
+ "test/settings-tree.test.ts": "all",
+ "test/shared-library.test.ts": "all",
+ "test/shell-logic.test.ts": "none",
+ "test/short-form-lsp.test.ts": [
+  "client-jobs"
+ ],
+ "test/short-form.test.tsx": [
+  "client-jobs"
+ ],
+ "test/showcase-automations.test.tsx": "all",
+ "test/showcase-budget.test.tsx": "all",
+ "test/showcase-echo.test.tsx": "all",
+ "test/showcase-fitfood.test.tsx": "all",
+ "test/showcase-home-finder.test.tsx": "all",
+ "test/showcase-livehub.test.tsx": "all",
+ "test/showcase-media.test.tsx": "all",
+ "test/showcase-party.test.tsx": "all",
+ "test/showcase-sports.test.tsx": "all",
+ "test/showcase-workspace.test.tsx": "all",
+ "test/sign.test.ts": [
+  "habits"
+ ],
+ "test/size-code.test.ts": [
+  "habits"
+ ],
+ "test/solo.test.tsx": "all",
+ "test/spec-coverage.test.ts": "all",
+ "test/spec.conformance.test.ts": "all",
+ "test/split.test.ts": [
+  "split-bills"
+ ],
+ "test/sports-sim.test.ts": [
+  "ar-sports"
+ ],
+ "test/storage-backends.test.ts": [
+  "habits"
+ ],
+ "test/style.test.ts": "none",
+ "test/sw-offline.test.ts": "none",
+ "test/syncStatus.test.ts": [
+  "habits"
+ ],
+ "test/sys-apps-privacy-backup.test.tsx": "all",
+ "test/sys-lazy.test.ts": "all",
+ "test/sys-screens.test.tsx": [
+  "habits"
+ ],
+ "test/system-actions-reserved.test.ts": "all",
+ "test/system-apps.test.tsx": "none",
+ "test/targets.test.ts": "all",
+ "test/timeline.test.tsx": [
+  "studio-os"
+ ],
+ "test/travel.test.tsx": "all",
+ "test/undo.test.tsx": "all",
+ "test/untranslated.test.ts": "all",
+ "test/useApp-settle.test.tsx": "all",
+ "test/utopia.test.tsx": [
+  "habits"
+ ],
+ "test/v1to2.test.ts": "none",
+ "test/validate-package.test.ts": [
+  "notes"
+ ],
+ "test/watch-runtime.test.ts": "all",
+ "test/web-runtime-page.test.ts": [
+  "notes"
+ ],
+ "test/wire1.test.ts": "all",
+ "test/workspace-templates.test.tsx": "all",
+ "test/workspaces.test.ts": [
+  "system/workspaces"
+ ],
+ "test/wr2-wiring.test.ts": "all",
+ "test/wr3-library.test.ts": [
+  "habits"
+ ]
+}

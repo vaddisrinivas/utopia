@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { MetricsExport } from "../packages/metrics/schema";
-import { createMetrics, retention, type KV } from "../packages/metrics";
+import { MetricsExport } from "@utopia/metrics/schema";
+import { createMetrics, retention, type KV } from "@utopia/metrics";
 
 const mem = (): KV & { m: Map<string, string> } => { const m = new Map<string, string>(); return { m, get: (k) => m.get(k) ?? null, set: (k, v) => void m.set(k, v) }; };
 const at = (d: string) => () => new Date(`${d}T10:00:00Z`);
@@ -36,6 +36,14 @@ describe("opt-in metrics", () => {
     const m = createMetrics(mem(), at("2026-12-01"));
     m.enable(true); m.count("a"); m.clear();
     expect(m.export().counts).toEqual({});
+  });
+  it("clear returns an Undo that puts the counts back", () => {
+    const m = createMetrics(mem(), at("2026-12-01"));
+    m.enable(true); m.count("a"); m.count("a");
+    const undo = m.clear();
+    expect(m.export().counts).toEqual({});
+    undo();
+    expect(m.export().counts).toEqual({ a: 2 });
   });
   it("retention: share of first-seen days that return within 1 and 7 days", () => {
     const e = { format: "utopia-metrics", v: 1, from: "2026-12-01", to: "2026-12-10", counts: { a: 3 }, days: { "2026-12-01": { a: 1 }, "2026-12-02": { a: 1 }, "2026-12-08": { a: 1 } } } as const;

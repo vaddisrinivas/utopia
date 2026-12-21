@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const state = { config: null as unknown, folder: 0, rounds: 0, fail: false, hold: null as Promise<void> | null };
 let appChange: ((s: string) => void) | undefined;
 vi.mock("react-native", () => ({ AppState: { currentState: "active", addEventListener: (_: string, f: (s: string) => void) => ((appChange = f), { remove: () => (appChange = undefined) }) } }));
-vi.mock("../packages/device/device", () => ({ library: { syncConfig: () => state.config, folderAt: () => state.folder, sync: async () => { state.rounds++; await state.hold; if (state.fail) throw new Error("offline"); return true; } } }));
-const { wake, startSyncWake, reset } = await import("../packages/sync/syncWake");
+vi.mock("@utopia/device/device", () => ({ library: { syncConfig: () => state.config, folderAt: () => state.folder, sync: async () => { state.rounds++; await state.hold; if (state.fail) throw new Error("offline"); return true; } } }));
+const { wake, startSyncWake, reset } = await import("@utopia/sync/syncWake");
 
 beforeEach(() => { Object.assign(state, { config: { relay: "r", code: "c" }, folder: 0, rounds: 0, fail: false, hold: null }); reset(); });
 afterEach(() => (vi.useRealTimers(), vi.unstubAllGlobals()));

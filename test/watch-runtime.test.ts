@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import vm from "node:vm";
 import { beforeAll, describe, expect, it } from "vitest";
-import { parsePackage } from "../packages/runtime/package";
-import { appLetters } from "../packages/runtime/watchSync";
+import { parsePackage } from "@utopia/runtime/package";
+import { appLetters } from "@utopia/runtime/watchSync";
 
 /** ADR 0074: the watch runs an app on its own. The bundle that quickjs-ng runs on the watch is loaded here in a bare context holding only the host the watch gives it. */
 const out = join(mkdtempSync(join(tmpdir(), "watch-")), "runtime.js");

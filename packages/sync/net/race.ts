@@ -32,7 +32,7 @@ export const race: Race = async (routes, attempt, opts = {}) => {
 };
 
 /** Drop-in for `climb` (routes.ts): same `run` map, but all set-up routes start together; first that reports a round wins, others are not waited on. */
-import { has } from "../../runtime/build";
+import { has } from "@utopia/net/build";
 import type { Route as Name } from "../routes";
 export async function climbRace(order: Name[], run: Partial<Record<Name, () => Promise<boolean> | undefined>>, fail: (r: Name, e: unknown) => void = () => undefined): Promise<{ via?: Name; error?: unknown; tried: number }> {
   const live = order.filter((n) => has("sync", n) && run[n]);

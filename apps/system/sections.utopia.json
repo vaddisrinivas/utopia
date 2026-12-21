@@ -138,8 +138,11 @@
           {"id": "appsSection", "component": "Section", "title": "Apps", "children": ["appsCard"]},
           {"id": "appsCard", "component": "Card", "child": "appsList"},
           {"id": "appsList", "component": "List", "children": {"componentId": "appRow", "path": "/foundApps"}},
-          {"id": "none", "component": "Column", "children": {"componentId": "noneText", "path": "/noneRows"}},
+          {"id": "none", "component": "Column", "children": {"componentId": "noneBox", "path": "/noneRows"}},
+          {"id": "noneBox", "component": "Column", "children": ["noneText", "noneGo"]},
           {"id": "noneText", "component": "Text", "text": {"@call": "formatString", "args": {"value": "No settings match “${/q}”"}}, "variant": "caption"},
+          {"id": "noneGo", "component": "Button", "variant": "borderless", "child": "noneGoT", "action": {"event": {"name": "visit", "context": {"to": "/discover"}}}},
+          {"id": "noneGoT", "component": "Text", "text": "Find apps"},
           {
             "id": "row",
             "component": "Button",

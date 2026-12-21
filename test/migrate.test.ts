@@ -3,8 +3,8 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { adapterMigrations, applyStep, backupOf, confirmSynced, migrateData, migrateOnReceive, registerMigrationFn, type Spec } from "../packages/spec/src/migrate";
-import { DEPRECATED, deprecations, v2to3 } from "../packages/spec/src/deprecated";
+import { adapterMigrations, applyStep, backupOf, confirmSynced, migrateData, migrateOnReceive, registerMigrationFn, type Spec } from "@utopia/spec/src/migrate";
+import { DEPRECATED, deprecations, v2to3 } from "@utopia/spec/src/deprecated";
 import { appFiles } from "../scripts/lib/catalog";
 
 const json = (v: unknown) => JSON.parse(JSON.stringify(v));
@@ -103,9 +103,9 @@ describe("deprecations", () => {
     expect(deprecations({ spec: "3", "x-utopia-v1": {} })[0]).toMatch(/removed in 2\.9/);
   });
   it("utopia-check prints them and --upgrade says what it would do", () => {
-    const out = execFileSync("npx", ["tsx", "packages/spec/bin/utopia-check.mts", "--deprecations", "apps/action-items.utopia.json"], { encoding: "utf8" });
+    const out = execFileSync("npx", ["tsx", "packages/tools/bin/utopia-check.mts", "--deprecations", "apps/action-items.utopia.json"], { encoding: "utf8" });
     expect(out).toMatch(/: ok/);
     expect(out).toMatch(/warning: \/spec is deprecated since 2\.7.*removed in 2\.9/);
-    expect(execFileSync("npx", ["tsx", "packages/spec/bin/utopia-check.mts", "--upgrade", "apps/action-items.utopia.json"], { encoding: "utf8" })).toMatch(/spec 2 -> 3/);
+    expect(execFileSync("npx", ["tsx", "packages/tools/bin/utopia-check.mts", "--upgrade", "apps/action-items.utopia.json"], { encoding: "utf8" })).toMatch(/spec 2 -> 3/);
   }, 60_000);
 });

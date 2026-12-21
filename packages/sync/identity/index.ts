@@ -1,9 +1,9 @@
 import { bytesToHex, hexToBytes, randomBytes } from "@noble/curves/utils.js";
 import { hkdf } from "@noble/hashes/hkdf.js";
 import { sha256 } from "@noble/hashes/sha2.js";
-import { acceptInvite } from "../../runtime/perms";
+import { acceptInvite } from "@utopia/runtime/perms";
 import { openWithKey, sealToKey } from "../devicekeys";
-import { follows, keyOf, learn, moveNote, recoveryNote, sign, verify, type KeyNote } from "../sign";
+import { follows, keyOf, learn, moveNote, recoveryNote, sign, verify, type KeyNote } from "@utopia/spec/sign";
 
 /**
  * Identities (ADR 0069): one root seed per person makes any number of profiles (one per role or device), each with its own signing key.

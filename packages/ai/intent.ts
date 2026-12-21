@@ -3,8 +3,8 @@
 // `listed` shell family through withExtras, the same layer the catalog apps compile from, so the result passes check() by construction.
 import { z } from "zod";
 import type { J } from "./family";
-import { check, type UtopiaPackage } from "../runtime/package";
-import vocab from "../spec/vocabulary.json";
+import { check, type UtopiaPackage } from "@utopia/runtime/package";
+import vocab from "@utopia/spec/vocabulary.json";
 
 const S = z.string(), Key = S.describe("camelCase key");
 const Field = z.strictObject({ key: Key, label: S, type: z.enum(vocab.fieldTypes as [string, ...string[]]) as z.ZodType<"text" | "longtext" | "number" | "choice" | "bool" | "date">, options: z.array(S).describe("choices when type is choice, else []"), unit: S.describe('"$" or "min" after a number; "" if none') });
@@ -23,14 +23,14 @@ export const intentSchema = z.strictObject({
   schedules: z.array(z.strictObject({ entity: S, field: S.describe("date field that is due"), every: z.enum(["day", "week", "month"]), at: S.describe("HH:MM"), title: S })),
   shares: z.array(S).describe("entity keys other people may read, else []"),
   calcs: z.array(z.strictObject({ key: Key, label: S, kind: z.enum(["sum", "avg", "count", "max", "min"]), entity: S, field: S.describe("number field, \"\" for count") })),
-  game: z.strictObject({ kind: S.describe('"" unless a card or turn game: "pairs" (memory, match cards) or "echo" (repeat a growing sequence); any other game kind is reported unsupported'), symbols: z.array(S).describe("pairs: 2-12 symbols (emoji), echo: 2-6 pad labels, else []"), cols: z.number().describe("pairs: columns 2-6, else 0"), rounds: z.number().describe("echo: rounds 2-12, else 0") }),
+  game: z.strictObject({ kind: S.describe('"" unless a card or turn game: "pairs" (memory, match cards), "echo" (repeat a growing sequence) or "tap" (whack-a-mole: tap the mole, symbols[0] is its emoji); any other game kind is reported unsupported'), symbols: z.array(S).describe("pairs: 2-12 symbols (emoji), echo: 2-6 pad labels, else []"), cols: z.number().describe("pairs: columns 2-6, else 0"), rounds: z.number().describe("echo: rounds 2-12, tap: hits to win 1-99, else 0") }),
 });
 export type Intent = z.infer<typeof intentSchema>;
 export const intentJsonSchema = (): Record<string, unknown> => ({ type: "object", additionalProperties: false, required: ["intent"], properties: { intent: z.toJSONSchema(intentSchema) } });
 export const unwrapIntent = (raw: unknown): unknown => (raw && typeof raw === "object" && "intent" in raw ? (raw as { intent: unknown }).intent : raw);
 
 /** Game kinds that expand through packages/blocks/gamePresets.ts (GAME2); the preset logic lives there, not here. */
-export const PRESET_KINDS = ["pairs", "echo"];
+export const PRESET_KINDS = ["pairs", "echo", "tap"];
 const P = (path: string) => ({ "@path": path });
 const call = (fn: string, args: Record<string, unknown>) => ({ "@call": fn, args });
 const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
@@ -39,7 +39,7 @@ const MONEY = /price|cost|amount|total|budget|fee|rent|salary|spend|paid|owe|bal
 /** Why an intent cannot be built (coded, for the repair round). Empty = buildable. */
 export function intentProblems(i: Intent): string[] {
   const out: string[] = [];
-  if (i.game.kind) return PRESET_KINDS.includes(i.game.kind) ? [] : [`I-game: game kind "${i.game.kind}" has no preset yet (pairs, echo)`];
+  if (i.game.kind) return PRESET_KINDS.includes(i.game.kind) ? [] : [`I-game: game kind "${i.game.kind}" has no preset yet (pairs, echo, tap)`];
   if (!i.entities.length) return ["I-empty: no entities"];
   const ents = new Map(i.entities.map((e) => [e.key, e]));
   if (ents.size !== i.entities.length) out.push("I-dup: two entities share a key");
@@ -150,12 +150,12 @@ export const checkIntent = (i: Intent): string[] => { try { return check(compile
 
 /** A card or turn game: one Game component whose `game` is the preset (the engine does the rest), plus the score and the best kept in app data. */
 function compileGame(i: Intent): UtopiaPackage {
-  const g = i.game, pairs = g.kind === "pairs", better = pairs ? "lt" : "gt";
-  const game = pairs ? { preset: "pairs", symbols: g.symbols.slice(0, 12), cols: g.cols || 4, seed: 3 } : { preset: "echo", symbols: g.symbols.slice(0, 6), rounds: g.rounds || 6 };
-  const label = pairs ? "Moves" : "Rounds", home = { version: "1.0", createSurface: { surfaceId: "home", catalogId: "https://utopia.dev/catalog/v1", dataModel: { score: 0, best: 0 }, components: [
+  const g = i.game, pairs = g.kind === "pairs", tap = g.kind === "tap", better = pairs ? "lt" : "gt";
+  const game = pairs ? { preset: "pairs", symbols: g.symbols.slice(0, 12), cols: g.cols || 4, seed: 3 } : tap ? { preset: "tap", symbols: g.symbols.slice(0, 1), win: g.rounds || 10, seed: 3 } : { preset: "echo", symbols: g.symbols.slice(0, 6), rounds: g.rounds || 6 };
+  const label = pairs ? "Moves" : tap ? "Hits" : "Rounds", home = { version: "1.0", createSurface: { surfaceId: "home", catalogId: "https://utopia.dev/catalog/v1", dataModel: { score: 0, best: 0 }, components: [
     { id: "root", component: "Column", children: ["title", "play", "stats"] }, { id: "title", component: "Text", text: `# ${i.name}` },
     { id: "play", component: "Game", label: i.name, width: 240, score: P("/score"), onEnd: { event: { name: "end" } }, game },
-    { id: "stats", component: "Row", children: ["s1", "s2"] }, { id: "s1", component: "Stat", label, value: P("/score") }, { id: "s2", component: "Stat", label: pairs ? "Best (fewest moves)" : "Best (most rounds)", value: P("/best") }] } };
+    { id: "stats", component: "Row", children: ["s1", "s2"] }, { id: "s1", component: "Stat", label, value: P("/score") }, { id: "s2", component: "Stat", label: pairs ? "Best (fewest moves)" : tap ? "Best (most hits)" : "Best (most rounds)", value: P("/best") }] } };
   const end = [{ if: call("or", { values: [call("eq", { a: P("/best"), b: 0 }), call(better, { a: P("/$event/score"), b: P("/best") })] }), then: [{ set: "/best", to: P("/$event/score") }], else: [] }];
   return { name: i.name, description: i.desc, utopia: { v: 1, id: i.id, icon: i.icon, color: i.color, category: "Games", permissions: [], actions: { end }, lists: {} }, messages: [home] } as unknown as UtopiaPackage;
 }

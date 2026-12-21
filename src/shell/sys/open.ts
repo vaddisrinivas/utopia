@@ -1,14 +1,15 @@
 import * as Linking from "expo-linking";
 import { router } from "expo-router";
 import { Platform } from "react-native";
-import { askLines } from "../../../packages/sync/channel";
-import { counts, fromLink, incoming, library, receive, type Choice, type Shared } from "../../../packages/device/device";
-import { hereDevices, wontWork } from "../../../packages/device/targets";
-import { why } from "../../../packages/runtime/why";
+import { askLines } from "@utopia/sync/channel";
+import { counts, readSource, incoming, library, receive, type Choice, type Shared } from "@utopia/device/device";
+import { hereDevices, wontWork } from "@utopia/runtime/targets";
+import { why } from "@utopia/runtime/why";
 import { ops, provide, system } from "../capabilities";
 import { howToFix } from "../failure";
-import { heldFor } from "../incoming";
-import { w } from "../strings/localize";
+import { codeKind, heldFor, openCode } from "../incoming";
+import { said, w } from "../strings/localize";
+import { inviteIn, linkProblem } from "@utopia/runtime/onebox";
 import { one, tile, lazyApp } from "./kit";
 const app = lazyApp("open");
 
@@ -47,10 +48,11 @@ provide("open", "The app being opened (from a link, file, QR or Create), what it
   warm: async () => {
     if (cur.got || cur.error) return void advance();
     try {
-      cur.got = fromLink(Platform.OS === "web" ? globalThis.location.href : (await Linking.getInitialURL()) ?? "");
+      const url = Platform.OS === "web" ? globalThis.location.href : (await Linking.getInitialURL()) ?? "", here = inviteIn(url); const bad = linkProblem(url); if (bad) throw bad; if (/^(share|code|sync|live)$/.test(codeKind(here) ?? "")) return void (await openCode(here, "replace").catch((e: Error) => { cur.error = said(e, false); })); // error-ok: picks the code path; the sentence comes from said(e)
+      cur.got = await readSource({ kind: "link", input: here });
       advance();
     } catch (e) {
-      cur.error = /^This link/.test((e as Error).message) ? (e as Error).message : w("This link doesn't contain a valid Utopia app.");
+      cur.error = (e as { template?: string }).template || /^This link/.test((e as Error).message) ? said(e, false) : w("This link doesn't contain a valid Utopia app."); // a UserError (too big, ...) says its own limit and next step
     }
   },
 });

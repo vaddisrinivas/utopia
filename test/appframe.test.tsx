@@ -5,7 +5,8 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { readFileSync } from "node:fs";
 import { useEffect, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { parsePackage } from "../packages/runtime/package";
+import { parsePackage } from "@utopia/runtime/package";
+import { newShare } from "@utopia/runtime/session/shared";
 
 const nav = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), canGoBack: vi.fn(() => false), canDismiss: vi.fn(() => false), dismissAll: vi.fn() }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech", "expo-crypto"]) vi.doMock(m, () => ({}));
@@ -19,14 +20,14 @@ vi.doMock("expo-router", () => ({
 vi.doMock("react-native-safe-area-context", async () => { const { View } = await import("react-native"); return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }; });
 const disk = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k) } });
-const { library } = await import("../packages/device/device");
-const { lockTo, showAll } = await import("../packages/device/lock");
-const { stopSolo } = await import("../packages/device/solo");
-const { resumeOf, saveResume } = await import("../packages/device/resume");
-const { iconOverride } = await import("../packages/device/home");
+const { library } = await import("@utopia/device/device");
+const { lockTo, showAll } = await import("@utopia/device/lock");
+const { stopSolo } = await import("@utopia/device/solo");
+const { resumeOf, saveResume } = await import("@utopia/device/resume");
+const { iconOverride } = await import("@utopia/device/home");
 const { SysApp } = await import("../src/shell/sys");
 const { default: AppScreen } = await import("../src/app/app/[id]");
-const { Toasts } = await import("../src/renderer/ui");
+const { Toasts } = await import("@utopia/core/ui");
 
 const habits = parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8")));
 const settle = () => act(() => new Promise((r) => setTimeout(r, 20)));
@@ -49,11 +50,13 @@ describe("the ⋯ menu", () => {
   });
 
   it("QR code shows the link; Icon sets an emoji and Reset takes it away", async () => {
+    const asked = vi.spyOn(library, "share").mockImplementation(async (id) => { const c = newShare("nostr", id); library.setShare(id, c); return c; }); // Habits is too big for a camera: its QR carries the live-share link (no network here)
     render(<AppScreen />);
     await settle();
     press("App menu");
     press("QR code");
     await settle();
+    expect(asked).toHaveBeenCalledWith("habits", "", "");
     expect(screen.queryByRole("button", { name: "Share file" })).toBeNull(); // the QR view replaced the rows (the code itself is stubbed in tests)
     cleanup();
     render(<AppScreen />);

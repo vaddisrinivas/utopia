@@ -1,4 +1,4 @@
-import { verify, type Signature } from "./sign";
+import { verify, type Signature } from "@utopia/spec/sign";
 
 // Release channels for things fetched at runtime (tool pack, catalog), H089: a signed pointer file per channel names the version to use.
 // {channel, version, at, min?, deny?, signature}. `at` only goes forward, so an old pointer can't be replayed; `deny` lists versions to stop using

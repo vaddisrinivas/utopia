@@ -37,6 +37,7 @@
         {"op": "native", "name": "sys.create.send", "args": {"text": {"@path": "/sent"}}}
       ],
       "say": [{"op": "native", "name": "sys.create.send", "args": {"text": {"@path": "/$event/text"}}}],
+      "fill": [{"op": "add", "path": "/text", "value": {"@path": "/$event/text"}}],
       "install": [{"op": "native", "name": "sys.create.install"}],
       "cRemove": [{"op": "native", "name": "sys.create.confirmEdit", "args": {"kind": "remove", "arg": {"@path": "/$event/key"}}}],
       "cAdd": [{"op": "native", "name": "sys.create.confirmEdit", "args": {"kind": "add", "arg": {"@path": "/$event/key"}}}],
@@ -68,15 +69,16 @@
           {"id": "tHead", "component": "Text", "variant": "h2", "text": "Start from a template"},
           {"id": "pickNote", "component": "Column", "children": {"componentId": "pickNoteText", "path": "pickNote"}},
           {"id": "pickNoteText", "component": "Text", "variant": "caption", "text": "Pick what it is for. You get a ready app, not a copy."},
-          {"id": "families", "component": "Column", "children": {"componentId": "family", "path": "families"}},
+          {"id": "families", "component": "Row", "wrap": true, "children": {"componentId": "family", "path": "families"}},
           {
             "id": "family",
             "component": "Button",
             "variant": "borderless",
-            "child": "familyRow",
+            "child": "familyCard",
             "action": {"event": {"name": "family", "context": {"id": {"@path": "id"}}}}
           },
-          {"id": "familyRow", "component": "Row", "align": "stretch", "children": ["familyIcon", "familyLabel"]},
+          {"id": "familyCard", "component": "Card", "child": "familyRow"},
+          {"id": "familyRow", "component": "Row", "align": "center", "children": ["familyIcon", "familyLabel"]},
           {"id": "familyIcon", "component": "Glyph", "name": {"@path": "icon"}, "size": 22, "color": "accent"},
           {"id": "familyLabel", "component": "Text", "text": {"@path": "label"}},
           {"id": "blankBtn", "component": "Column", "children": {"componentId": "blankButton", "path": "pickNote"}},
@@ -116,7 +118,7 @@
           {"id": "appChange", "component": "Button", "child": "appChangeText", "action": {"event": {"name": "change", "context": {"id": {"@path": "id"}}}}},
           {"id": "appChangeText", "component": "Text", "text": "Change it with AI"},
           {"id": "gate", "component": "Column", "align": "center", "children": {"componentId": "gateCol", "path": "/$sys/create/gate"}},
-          {"id": "gateCol", "component": "Column", "align": "center", "children": ["gateIcon", "gateTitle", "gateNote", "gateKey", "gateDevice", "gateBot"]},
+          {"id": "gateCol", "component": "Column", "align": "center", "children": ["gateIcon", "gateTitle", "gateNote", "gateKey", "gateBot"]},
           {"id": "gateIcon", "component": "Glyph", "name": "creation", "size": 44, "color": "muted", "@accessibility": {"hidden": true}},
           {"id": "gateTitle", "component": "Text", "variant": "h2", "text": "Create an app"},
           {
@@ -124,17 +126,12 @@
             "component": "Text",
             "variant": "caption",
             "align": "center",
-            "text": "Use your own AI (a Claude, Gemini, OpenAI or OpenRouter key, or a server like LiteLLM or Ollama; set in Settings), or any chatbot you already use: copy the prompt, paste its reply here."
+            "text": "Add a key to describe an app (Settings > AI)"
           },
           {"id": "gateKey", "component": "Button", "variant": "primary", "child": "gateKeyText", "action": {"event": {"name": "key"}}},
           {"id": "gateKeyText", "component": "Text", "text": "Add a key"},
-          {"id": "gateDevice", "component": "Column", "align": "center", "children": {"componentId": "gateDeviceCol", "path": "device"}},
-          {"id": "gateDeviceCol", "component": "Column", "align": "center", "children": ["gateDeviceNote", "gateDeviceBtn"]},
-          {"id": "gateDeviceNote", "component": "Text", "variant": "caption", "align": "center", "text": {"@path": "note"}},
-          {"id": "gateDeviceBtn", "component": "Button", "child": "gateDeviceText", "action": {"event": {"name": "device"}}},
-          {"id": "gateDeviceText", "component": "Text", "text": "Use this device's AI"},
           {"id": "gateBot", "component": "Button", "child": "gateBotText", "action": {"event": {"name": "chatbot", "context": {"on": true}}}},
-          {"id": "gateBotText", "component": "Text", "text": "Use any chatbot"},
+          {"id": "gateBotText", "component": "Text", "text": "No key? Copy the prompt, paste it into any chatbot, then paste its reply here."},
           {"id": "bot", "component": "Column", "children": {"componentId": "botCol", "path": "/$sys/create/bot"}},
           {
             "id": "botCol",
@@ -160,7 +157,7 @@
             "id": "botNote",
             "component": "Text",
             "variant": "caption",
-            "text": "No key needed: copy the prompt, paste it into any chatbot, then paste its reply here."
+            "text": "Copy the prompt, paste it into any chatbot, then paste its reply here."
           },
           {
             "id": "idea",
@@ -181,7 +178,7 @@
             "action": {"event": {"name": "clear"}},
             "@accessibility": {"label": "The chatbot's reply"}
           },
-          {"id": "checkBtn", "component": "Button", "child": "checkText", "action": {"event": {"name": "check"}}},
+          {"id": "checkBtn", "component": "Button", "variant": "primary", "child": "checkText", "action": {"event": {"name": "check"}}},
           {"id": "checkText", "component": "Text", "text": "Check reply"},
           {"id": "message", "component": "Column", "children": {"componentId": "line", "path": "message"}},
           {"id": "errors", "component": "Column", "children": {"componentId": "problems", "path": "errors"}},
@@ -241,25 +238,25 @@
           {
             "id": "talkCol",
             "component": "Column",
-            "children": ["start", "said", "status", "error", "ask", "diff", "asks", "problem", "before", "preview", "composer", "install", "other"]
+            "children": ["start", "said", "status", "error", "errorKey", "ask", "diff", "asks", "problem", "before", "preview", "composerLate", "install", "other"]
           },
           {"id": "start", "component": "Column", "children": {"componentId": "startCol", "path": "start"}},
-          {"id": "startCol", "component": "Column", "children": ["startTitle", "startNote", "ideas"]},
+          {"id": "startCol", "component": "Column", "children": ["startTitle", "startNote", "composer", "ideas"]},
           {"id": "startTitle", "component": "Text", "variant": "h2", "text": {"@path": "title"}},
           {"id": "startNote", "component": "Text", "variant": "caption", "text": {"@path": "note"}},
-          {"id": "ideas", "component": "Column", "children": {"componentId": "idea1", "path": "ideas"}},
+          {"id": "ideas", "component": "Row", "wrap": true, "children": {"componentId": "idea1", "path": "ideas"}},
           {
             "id": "idea1",
             "component": "Button",
-            "variant": "borderless",
             "child": "idea1Text",
-            "action": {"event": {"name": "say", "context": {"text": {"@path": "text"}}}}
+            "action": {"event": {"name": "fill", "context": {"text": {"@path": "text"}}}}
           },
           {"id": "idea1Text", "component": "Text", "text": {"@path": "text"}},
           {"id": "said", "component": "Column", "align": "end", "children": {"componentId": "saidCard", "path": "said"}},
           {"id": "saidCard", "component": "Card", "child": "line"},
           {"id": "status", "component": "Column", "children": {"componentId": "cap", "path": "status"}},
           {"id": "error", "component": "Column", "children": {"componentId": "line", "path": "error"}},
+          {"id": "errorKey", "component": "Column", "children": {"componentId": "gateKey", "path": "errorKey"}},
           {"id": "diff", "component": "Column", "children": {"componentId": "cap", "path": "diff"}},
           {"id": "asks", "component": "Column", "children": {"componentId": "line", "path": "asks"}},
           {"id": "problem", "component": "Column", "children": {"componentId": "line", "path": "problem"}},
@@ -286,12 +283,12 @@
           {"id": "preview", "component": "Column", "children": {"componentId": "previewCol", "path": "preview"}},
           {"id": "previewCol", "component": "Column", "children": ["previewLabel", "previewApp"]},
           {"id": "previewLabel", "component": "Text", "variant": "caption", "text": {"@path": "with"}},
-          {"id": "composer", "component": "Row", "align": "end", "children": ["compose", "composeSend"]},
+          {"id": "composerLate", "component": "Column", "children": {"componentId": "composer", "path": "late"}},
+          {"id": "composer", "component": "Column", "children": ["compose", "composeSend"]},
           {
             "id": "compose",
             "component": "TextField",
             "variant": "longText",
-            "weight": 1,
             "placeholder": "Describe the app, or what to change",
             "value": {"@path": "/text"},
             "@accessibility": {"label": "Message"}
@@ -304,13 +301,12 @@
             "@accessibility": {"label": "Send"},
             "action": {"event": {"name": "send"}}
           },
-          {"id": "composeSendText", "component": "Glyph", "name": "arrow-up", "size": 20, "color": "white"},
+          {"id": "composeSendText", "component": "Text", "text": "Send"},
           {"id": "install", "component": "Column", "children": {"componentId": "installBtn", "path": "install"}},
           {"id": "other", "component": "Column", "children": {"componentId": "otherBtn", "path": "bot"}},
           {
             "id": "otherBtn",
             "component": "Button",
-            "variant": "borderless",
             "child": "otherText",
             "action": {"event": {"name": "chatbot", "context": {"on": true}}}
           },

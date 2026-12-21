@@ -1,17 +1,17 @@
+import { UserError } from "@utopia/util/say";
 // Your library as a folder: every app and its data is a plain JSON file, merged both ways with whatever the folder holds.
 // The folder can be anything that syncs: Google Drive, OneDrive, Dropbox or iCloud (via the system picker), a folder
 // rclone/Syncthing keeps in sync, or a WebDAV address (`rclone serve webdav gdrive:Utopia`, Nextcloud, Koofr…).
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
-import type { JsonObject } from "../../src/a2ui";
-import type { Lock } from "../device/applock";
-import { b64 } from "../blocks/base64";
-import { callConnector, type Connector, type Cred } from "../runtime/connector";
-import type { UtopiaPackage } from "../runtime/package";
+import type { JsonObject } from "@utopia/a2ui";
+import type { Lock } from "./applock";
+import { b64 } from "@utopia/blocks/base64";
+import { callConnector, type Connector, type Cred } from "@utopia/runtime/connector";
+import type { UtopiaPackage } from "@utopia/runtime/package";
 import type { MergeableStore } from "tinybase";
-import * as crdt from "./crdt";
-import type { Vault } from "./sync";
-import { netFetch } from "../net/fetch";
+import * as crdt from "@utopia/runtime/session/crdt";
+import { netFetch } from "@utopia/net/fetch";
 const fetch = netFetch("folder");
 
 /** signers are publisher pins (app id → key); folders group apps on the home screen; locks carry locked apps' keys wrapped by the sync key (applock.ts), their data sealed; older snapshots lack them. */
@@ -21,8 +21,6 @@ export type Snapshot = {
   /** Push from outside (N7): each device's Expo push token → its platform and when it last registered, so the always-on runner can reach a closed phone. Merges like any field; stale ones are pruned on read. */
   push?: Record<string, { platform: string; at: number }>;
   revoked?: Record<string, number>; // ADR 0047: withdrawn capability tokens (nonce: when the token would have ended); only grows
-  /** Your secrets and connector settings, each sealed with your sync code's key (vault.ts). */
-  vault?: Vault;
   /** Settings that follow you to every device: the language and digit style (device.ts PREFS). A key left out means "match the device". Absent in a snapshot from an older Utopia: keep yours. */
   prefs?: Record<string, string>;
   /** Workspace records (ADR 0062, ADR 0069): people, groups and devices, so every device checks the same rules. Absent in a snapshot from an older Utopia: keep yours. */
@@ -40,11 +38,8 @@ export const homeFolders = (x: unknown): HomeFolder[] => {
     return [{ id: f.id, name: (typeof f.name === "string" && Array.from(f.name.trim()).slice(0, 40).join("")) || "Folder", apps }];
   });
 };
-/** A folder, wherever it lives: text for the library's JSON, bytes for media files. */
-export type Store = {
-  name: string; list(): Promise<string[]>; read(n: string): Promise<string | null>; write(n: string, t: string): Promise<void>;
-  readBytes(n: string): Promise<Uint8Array | null>; writeBytes(n: string, b: Uint8Array, mime: string): Promise<void>; remove(n: string): Promise<void>; url(n: string): Promise<string>;
-};
+import type { Store } from "@utopia/drime/store";
+export type { Store };
 
 const APP = ".utopia.json", DATA = ".data.json", INDEX = "utopia.json";
 const ids = (names: string[], ext: string) => names.filter((n) => n.endsWith(ext)).map((n) => n.slice(0, -ext.length)).filter((id) => /^[a-z0-9][a-z0-9-]*$/.test(id)); // skips "x (1)" conflict copies
@@ -63,7 +58,7 @@ async function load(s: Store, base: unknown): Promise<Seen | null> {
   if (!names.includes(INDEX)) return null;
   const text = async (n: string) => {
     const t = await s.read(n);
-    if (t === null) throw new Error(`${n} is still uploading. Try again in a minute.`);
+    if (t === null) throw new UserError("{n} is still uploading. Try again in a minute.", { n });
     return t;
   };
   const index = JSON.parse(await text(INDEX)), sums: Sums | undefined = index?.sums, got: Sums = {}, last = (base ?? {}) as Partial<Snapshot>;
@@ -72,11 +67,11 @@ async function load(s: Store, base: unknown): Promise<Seen | null> {
     got[n] = hash(JSON.stringify(v));
     // a mismatch is an upload on its way, unless an older Utopia wrote the file (no final newline: it doesn't keep hashes)
     // or the index still holds what this device saw last time (the file changed after: by hand, or a round cut short before the index)
-    if (want && got[n] !== want && t.endsWith("\n") && (old === undefined || hash(JSON.stringify(old)) !== want)) throw new Error(`${n} is still uploading. Try again in a minute.`);
+    if (want && got[n] !== want && t.endsWith("\n") && (old === undefined || hash(JSON.stringify(old)) !== want)) throw new UserError("{n} is still uploading. Try again in a minute.", { n });
     return v;
   };
   const all = async (ext: string, old: Record<string, unknown> = {}) => Object.fromEntries(await Promise.all(ids(names, ext).map(async (id) => [id, await get(id + ext, old[id])] as const)));
-  const snap = { order: index?.order ?? [], grants: index?.grants ?? {}, signers: index?.signers, locks: index?.locks, folders: index?.folders, ...(index?.vault && { vault: index.vault }), apps: await all(APP, last.apps), data: await all(DATA, last.data) };
+  const snap = { order: index?.order ?? [], grants: index?.grants ?? {}, signers: index?.signers, locks: index?.locks, folders: index?.folders, apps: await all(APP, last.apps), data: await all(DATA, last.data) };
   return { snap, sums, got };
 }
 
@@ -98,7 +93,7 @@ async function save(s: Store, next: Snapshot, prev: Seen | null, wire: unknown, 
   for (const [id, p] of Object.entries(next.apps)) sums[id + APP] = await put(id + APP, p, prev?.snap.apps[id], prev?.got[id + APP]);
   for (const [id, d] of Object.entries(next.data)) sums[id + DATA] = await put(id + DATA, d, prev?.snap.data[id], prev?.got[id + DATA]);
   for (const id of Object.keys(prev?.snap.apps ?? {})) if (!next.apps[id]) await Promise.all([s.remove(id + APP), s.remove(id + DATA)]);
-  const head = (s: Snapshot, sums?: Sums) => ({ app: "Utopia", order: s.order, folders: s.folders, grants: s.grants, signers: s.signers, locks: s.locks, vault: s.vault, sums }); // vault: your secrets, each sealed with your code (vault.ts)
+  const head = (s: Snapshot, sums?: Sums) => ({ app: "Utopia", order: s.order, folders: s.folders, grants: s.grants, signers: s.signers, locks: s.locks, sums });
   sums[CRDT] = await put(CRDT, wire, was, prev?.got[CRDT]);
   await put(INDEX, head(next, Object.fromEntries(Object.entries(sums).sort(([x], [y]) => (x < y ? -1 : 1)))), prev && head(prev.snap, prev.sums)); // sorted: same bytes on every device
 }
@@ -111,7 +106,7 @@ const CRDT = "utopia.crdt.json"; // the merge's truth: the CRDT content (crdt.ts
 export async function syncFolder(s: Store, store: MergeableStore, base: unknown) {
   const theirs = await load(s, base), had = await s.read(CRDT);
   let content: unknown;
-  try { content = had && JSON.parse(had); } catch { throw new Error(`${CRDT} is still uploading. Try again in a minute.`); }
+  try { content = had && JSON.parse(had); } catch { throw new UserError("{n} is still uploading. Try again in a minute.", { n: CRDT }); }
   crdt.take(store, content || theirs?.snap || {});
   if (content && theirs && [undefined, hash(JSON.stringify(content))].includes(theirs.sums?.[CRDT])) { // the index doesn't know this content (an older Utopia wrote the files after it) or vouches for exactly it: what the files differ by (that Utopia, a hand edit) is taken in, as an edit now
     const was = crdt.load();
@@ -120,7 +115,7 @@ export async function syncFolder(s: Store, store: MergeableStore, base: unknown)
   }
   await save(s, crdt.snapshot(store) as Snapshot, theirs, crdt.wire(store), content);
 }
-const filed = ({ order, grants, signers, locks, folders, vault, apps, data }: Snapshot) => ({ order, grants, signers, locks, folders, vault, apps, data }); // what the files carry
+const filed = ({ order, grants, signers, locks, folders, apps, data }: Snapshot) => ({ order, grants, signers, locks, folders, apps, data }); // what the files carry
 
 // Media an app keeps (a sound, a recording, a phone's photo) is a plain file in the folder, f-<app>-<hash>.<ext>: named by
 // its bytes (sha256), so two devices adding the same file agree on one name. The app id is safe; no user text is ever in a name.
@@ -164,13 +159,13 @@ export const davStore = (base: string, user = "", pass = ""): Store => {
   const req = async (n: string, init: RequestInit = {}) => fetch(root + encodeURIComponent(n), { ...init, headers: { ...auth, ...(init.headers as object) } });
   const put = async (n: string, body: BodyInit, type: string) => {
     const r = await req(n, { method: "PUT", body, headers: { "content-type": type } });
-    if (!r.ok) throw new Error(`The folder said ${r.status}`);
+    if (!r.ok) throw new UserError("The folder said {status}", { status: r.status });
   };
   return {
     name: new URL(root).host,
     list: async () => {
       const r = await fetch(root, { method: "PROPFIND", headers: { ...auth, depth: "1" } });
-      if (!r.ok) throw new Error(`The folder said ${r.status}`);
+      if (!r.ok) throw new UserError("The folder said {status}", { status: r.status });
       return [...(await r.text()).matchAll(/<(?:\w+:)?href>([^<]+)<\//gi)].map((m) => decodeURIComponent(m[1].replace(/\/$/, "").split("/").pop() ?? "")).filter((n) => n && !root.endsWith(`/${n}/`));
     },
     read: async (n) => {

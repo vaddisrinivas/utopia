@@ -6,7 +6,7 @@
 | --- | --- |
 | id | `game.live` |
 | version | **1.0.0** |
-| owner | `packages/blocks/live.ts` |
+| owner | `packages/sync/live.ts` |
 | carried by | every message on a live-play data channel (ADR 0032): from a controller to the screen (btn, tap, pick, tilt, motion, hr, say, ping) and back (layout, players, tell, bye, pong); the shape a watch companion sends through its phone |
 | schema | [1.0.0](game.live/1.0.0.schema.json) · [latest](game.live/latest.schema.json) · `https://apps.thetechcruise.com/contracts/game.live/1.0.0.schema.json` |
 | goldens | `contracts/goldens/game.live/` |

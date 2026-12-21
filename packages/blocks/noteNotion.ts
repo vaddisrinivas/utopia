@@ -5,7 +5,7 @@ import type { NotionExport, ViewSpec } from "./convert";
 import type { Block, Database, Page, RichText } from "./notion";
 import { mdToBlocks, blocksToMd } from "./noteMd";
 import { VIEW_TYPES, type View, type ViewType } from "./notionEdit";
-import { newId } from "../runtime/id";
+import { newId } from "@utopia/util/id";
 
 type Row = Record<string, unknown> & { id: string; title?: string; icon?: string; children?: Block[]; body?: string; trashed?: boolean };
 const titleOf = (p: Page) => plainOf(((Object.values(p.properties).find((v) => v.type === "title") as { title?: RichText } | undefined)?.title) ?? []);

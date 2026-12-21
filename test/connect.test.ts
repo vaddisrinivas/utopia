@@ -1,9 +1,9 @@
 // "Any web service and any storage" as configuration: request signing, files, pages, retries, mapping, streams, connector-backed storage, the sync ladder.
 import { describe, expect, it } from "vitest";
-import { callConnector, connectorProblems, sign, streamConnector, type Connector } from "../packages/runtime/connector";
-import { connectorStore, openDav } from "../packages/sync/folder";
-import { fetchBlob, putBlobs, blobKey } from "../packages/sync/blobs";
-import { climb, routeList } from "../packages/sync/routes";
+import { callConnector, connectorProblems, sign, streamConnector, type Connector } from "@utopia/runtime/connector";
+import { connectorStore, openDav } from "@utopia/sync/folder";
+import { fetchBlob, putBlobs, blobKey } from "@utopia/sync/blobs";
+import { climb, routeList } from "@utopia/sync/routes";
 
 type Call = { url: string; method: string; headers: Record<string, string>; body?: unknown };
 /** A fake network: each answer from `serve`, every request kept. */
@@ -160,7 +160,7 @@ describe("connector-backed storage", () => {
   it("carries sealed media like any Store", async () => {
     objects.clear();
     const s = connectorStore(store, cred, net(server).f), key = blobKey(new Uint8Array(32).fill(7));
-    const { fileName, sum } = await import("../packages/sync/folder");
+    const { fileName, sum } = await import("@utopia/sync/folder");
     const bytes = new Uint8Array([5, 5, 5, 6]), n = fileName("notes", sum(bytes), "png");
     expect((await putBlobs(s, key, [n], async () => ({ bytes }))).stuck).toEqual([]);
     expect(await fetchBlob(s, key, n)).toEqual(bytes);

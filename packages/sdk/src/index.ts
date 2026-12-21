@@ -1,7 +1,7 @@
 // Utopia SDK (ADR 0067): typed TypeScript that compiles to the app JSON. The JSON stays the contract; nothing here runs at open time.
-import { CATALOG_ID } from "../../spec/src/format";
-import { KIT_COMPONENTS, UTOPIA_COMPONENTS } from "../../spec/src/language.gen";
-import type { Import, Module } from "../../spec/src/modules";
+import { CATALOG_ID } from "@utopia/spec/src/format";
+import { KIT_COMPONENTS, UTOPIA_COMPONENTS } from "@utopia/spec/src/language.gen";
+import type { Import, Module } from "@utopia/spec/src/modules";
 
 export type Json = Record<string, unknown>;
 export type Utopia = { id: string; [key: string]: unknown };

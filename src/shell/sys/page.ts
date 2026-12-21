@@ -2,11 +2,11 @@
 // The page itself is packages/device/page.ts; every change is a function from a page to a page (packages/blocks/page.ts), so each has Undo for the editing session.
 import { router } from "expo-router";
 import { Linking } from "react-native";
-import { SPAN, did, fresh, insert, move, redo, remove, resize, undo, type Block, type Hist, type Page, type Size } from "../../../packages/blocks/page";
-import { library } from "../../../packages/device/device";
-import { page, templates } from "../../../packages/device/page";
-import { offers } from "../../../packages/device/widgets";
-import { newId } from "../../../packages/runtime/id";
+import { SPAN, did, fresh, insert, move, redo, remove, resize, undo, type Block, type Hist, type Page, type Size } from "@utopia/blocks/page";
+import { library } from "@utopia/device/device";
+import { page, templates } from "@utopia/device/page";
+import { offers } from "@utopia/device/widgets";
+import { newId } from "@utopia/util/id";
 import { ops, provide } from "../capabilities";
 import { w } from "../strings/localize";
 

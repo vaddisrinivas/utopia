@@ -6,7 +6,8 @@ import { hmac } from "@noble/hashes/hmac.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { equalBytes } from "@noble/ciphers/utils.js";
 import { bytesToHex, hexToBytes, randomBytes } from "@noble/hashes/utils.js";
-import { open, seal, type Io } from "./sync";
+import { open, seal, type Io } from "@utopia/runtime/session/sync";
+import { UserError } from "@utopia/util/say";
 
 type Json = unknown;
 /** One message each way on a connection (JSON lines on the socket). `recv` rejects when the other side goes. */
@@ -68,7 +69,7 @@ export async function acceptPair(ch: Chan, name: string, ask: Ask): Promise<{ re
   const h = await want(ch, "hello"), sk = x25519.utils.randomSecretKey(), pk = x25519.getPublicKey(sk);
   ch.send({ t: "pk", pk: bytesToHex(pk), n: name });
   const theirs = hexToBytes(String((await want(ch, "reveal")).pk));
-  if (bytesToHex(sha256(theirs)) !== h.c) throw new Error("The other device changed its key mid-pairing: not paired");
+  if (bytesToHex(sha256(theirs)) !== h.c) throw new UserError("The other device changed its key mid-pairing: not paired");
   const shared = x25519.getSharedSecret(sk, theirs);
   if (!(await ask(String(h.n ?? "Your device"), sas(shared, theirs, pk)))) return ch.send({ t: "no" }), null;
   ch.send({ t: "ok" });
@@ -86,7 +87,7 @@ const who = (s: Space, m: Msg) => { try { const w = open(s.key, String(m.who)); 
 export async function lanIo(ch: Chan, s: Space, me: string): Promise<{ io: Io; peer: string }> {
   ch.send({ t: "who", who: seal(s.key, me) });
   const peer = who(s, await want(ch, "who"));
-  if (!peer) throw new Error("That device has another sync code");
+  if (!peer) throw new UserError("That device has another sync code");
   const io: Io = {
     async get() {
       ch.send({ t: "get" });
@@ -120,7 +121,7 @@ export async function serve(ch: Chan, s: Space, side: Side, start = (randomBytes
     } else if (m.t === "put") {
       let theirs: Json;
       try {
-        if (m.rev !== rev || !served) throw new Error("moved on");
+        if (m.rev !== rev || !served) throw new UserError("moved on");
         theirs = open(s.key, String(m.blob), s.id, rev + 1);
       } catch {
         ch.send({ t: "put", ok: false });

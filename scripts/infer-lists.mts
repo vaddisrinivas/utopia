@@ -1,8 +1,8 @@
 // One-off (C3): declare `utopia.lists` in apps/ where every starting item agrees on every field's type.
 // `npx tsx scripts/infer-lists.mts` prints what it would do; `--write` writes the files back in their own style.
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { initialData, lint, typeOf, type Shape, type UtopiaPackage } from "../packages/runtime/package";
-import { v1to2, v2to1 } from "../packages/spec/src/v1to2";
+import { initialData, lint, typeOf, type Shape, type UtopiaPackage } from "@utopia/runtime/package";
+import { v1to2, v2to1 } from "@utopia/spec/src/v1to2";
 import { styled } from "./lib/style";
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);

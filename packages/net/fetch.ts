@@ -1,7 +1,7 @@
 // The one way out (ADR 0047): every request the shell, runtime, runner and native code makes goes through `netFetch`.
 // Policy runs first (build limits, admin lists); each call, allowed or not, appends an egress.entry: a host, never a path, query or body.
 // The log is local, capped and never synced. ESLint forbids a bare `fetch` anywhere else.
-import { allowedFor, type Gate } from "../runtime/policy";
+import { allowedFor, type Gate } from "./egress";
 
 export type EgressEntry = { at: number; app: string; caller: { kind: "app" | "flow" | "ai" | "mcp" | "link" | "guest" | "job"; id: string }; host: string; method: string; out: number; in: number; status?: number; allowed: boolean; via?: string; why?: string };
 type Opts = { kind?: EgressEntry["caller"]["kind"]; gate?: Gate; via?: string; real?: typeof fetch };

@@ -1,6 +1,6 @@
-import vocab from "../../packages/spec/vocabulary.json";
-import type { Spec } from "../../packages/ai/specfirst";
-import { families } from "../../packages/ai/family";
+import vocab from "@utopia/spec/vocabulary.json";
+import type { Spec } from "@utopia/ai/specfirst";
+import { families } from "@utopia/ai/family";
 export const rng = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 export const randomSpec = (r: () => number): Spec => {
   const pick = <T,>(a: readonly T[]) => a[Math.floor(r() * a.length)], fams = families().filter((f) => !["game", "ar", "scene", "play"].includes(f));

@@ -1,5 +1,5 @@
 // The assistant that runs the app (chat.tsx): an AI SDK tool loop on this device; nothing in between. Its brain is this device's model
-// first, your cloud key when needed (brain.ts). Its tools are the MCP server's (packages/runner/mcp.ts: list apps, read one, every app action),
+// first, your cloud key when needed (brain.ts). Its tools are the MCP server's (packages/ai/mcp.ts: list apps, read one, every app action),
 // your MCP servers', search, edit_list, and every shell command (src/shell/commands.ts: what you can do by hand in Utopia). Each request
 // sends only the tools its words find (rank, search.ts) plus a few always there; more_tools adds others mid-request. Risky steps (a
 // destructive command, an action that clears or deletes, removing an item) wait for a tap; a change keeps the app's version first, so
@@ -8,33 +8,33 @@ import { createAnthropic } from "@ai-sdk/anthropic";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { jsonSchema, stepCountIs, tool, ToolLoopAgent, type LanguageModel, type ToolSet } from "ai";
 import { fetch as streamingFetch } from "expo/fetch";
-import { netFetch } from "../net/fetch";
+import { netFetch } from "@utopia/net/fetch";
 import { Platform } from "react-native";
-import { makeMcpServer, workspaceAgent } from "../../packages/runner/mcp";
+import { makeMcpServer, workspaceAgent } from "./mcp";
 import { COMMANDS, command, commandOf, schemaOf } from "../../src/shell/commands";
 import { replyIn } from "../../src/shell/strings";
 import { DEVICE, known } from "./ai";
-import { isShut } from "../device/applock";
+import { isShut } from "@utopia/runtime/shut";
 import { brain, type Brain } from "./brain";
-import { overBudget, stuck } from "../runtime/budget";
-import { appsFor, myServers, runAs } from "../runtime/connectors";
-import { library } from "../device/device";
-import { explainValue, oddRows, sourceLines, sources, whatIf } from "../runtime/explain";
+import { overBudget, stuck } from "@utopia/runtime/budget";
+import { appsFor, myServers, runAs } from "@utopia/runtime/connectors";
+import { library } from "@utopia/util/libraryPort";
+import { explainValue, oddRows, sourceLines, sources, whatIf } from "@utopia/runtime/explain";
 import { hereText } from "./here";
 import { extraSkillIndex, readAnySkill, withLayers } from "./layers";
-import { AppRuntime } from "../runtime/runtime";
-import type { JsonObject } from "../../src/a2ui/types";
-import { risky, run } from "../runtime/capabilities";
-import { actions } from "../runtime/registry";
-import { describeApp, open as openDescribed } from "../forge/describe";
+import { AppRuntime } from "@utopia/runtime/runtime";
+import type { JsonObject } from "@utopia/a2ui/types";
+import { risky, run } from "@utopia/runtime/capabilities";
+import { actions } from "@utopia/runtime/registry";
+import { describeApp, open as openDescribed } from "./describe";
 import { deviceModel } from "./deviceModel";
-import { buildIndex, rank, searchIndex } from "../runtime/search";
+import { buildIndex, rank, searchIndex } from "@utopia/runtime/search";
 import { PROMPT, leanTools, prepare } from "./freehand";
-import { agentGate, audit } from "./safety";
-import { asData, DATA_RULE, tapped } from "./guard";
+import { agentGate, audit } from "@utopia/runtime/safety";
+import { asData, DATA_RULE, tapped } from "@utopia/runtime/guard";
 import { genScreen } from "./genui";
 import { LAYERS, readSkill, skillIndex } from "./skills";
-import { prepare as prepareData, startData } from "../runtime/demoData";
+import { prepare as prepareData, startData } from "@utopia/runtime/demoData";
 
 /** The same AI from Settings as an AI SDK model (here, not in ai.ts, so the AI SDK loads with the chat only), for the assistant's tool loop. Phones stream through expo/fetch. Null for none or the browser's own model. */
 export function languageModel(key = "", model = "", url = ""): LanguageModel | null {

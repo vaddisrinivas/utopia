@@ -1,10 +1,11 @@
 import * as Clipboard from "expo-clipboard";
-import { toast } from "../../renderer/ui";
-import { auto, crashes, destination, forget, report as crashReport, send } from "../../../packages/device/crash";
-import { about } from "../../../packages/runtime/build";
-import { library } from "../../../packages/device/device";
-import { CONTRACTS } from "../../../packages/runtime/contracts.gen";
-import { diagnostics as report, events } from "../../../packages/device/log";
+import { toast } from "@utopia/core/ui";
+import { auto, crashes, destination, forget, report as crashReport, send } from "@utopia/device/crash";
+import { about } from "@utopia/net/build";
+import { library } from "@utopia/device/device";
+import { CONTRACTS } from "@utopia/runtime/contracts.gen";
+import { diagnostics as report, events } from "@utopia/device/log";
+import { saveDiagnostics } from "@utopia/device/diagFile";
 import { command } from "../commands";
 import { ops, provide, system } from "../capabilities";
 
@@ -41,6 +42,7 @@ provide("diagnostics", "The last failures and runs, this build's contracts and c
 }, { reset: () => void (open = "") });
 ops("diagnostics", {
   copy: ["Copy the diagnostics: app ids, versions and the build, never data or secrets", "", () => Clipboard.setStringAsync(report(library.all().map((p) => ({ id: p.utopia.id, rev: p.utopia.rev }))))],
+  save: ["Save the diagnostics as a file with no content in it, to share by hand", "", () => saveDiagnostics(library.all().map((p) => ({ id: p.utopia.id, rev: p.utopia.rev })))],
   refresh: ["Read the lists again", "", () => undefined],
   read: ["Open or close one crash report to read what would be sent", "id:string", (a) => void (open = open === a.id ? "" : String(a.id))],
   auto: ["Turn automatic sending of crash reports on or off", "", () => run("crash_auto_send", { on: !auto() })],

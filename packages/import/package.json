@@ -1,0 +1,16 @@
+{
+  "name": "@utopia/import",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "@utopia/a2ui": "*",
+    "@utopia/ai": "*",
+    "@utopia/blocks": "*",
+    "@utopia/runtime": "*",
+    "@utopia/util": "*"
+  },
+  "exports": {
+    ".": "./index.ts",
+    "./*": "./*"
+  }
+}

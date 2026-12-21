@@ -1,12 +1,12 @@
-import type { A2uiFunction } from "../../src/a2ui";
-import type { Block } from "../blocks/notion";
-import { notionDb, type RowSpec } from "../blocks/notionRows";
-import { buttonsOf, press, runDaily } from "../blocks/notionAct";
-import { linked, reminders, stats, tick, widgetRows, type Linked } from "../blocks/notionLink";
-import { w } from "./say";
-import { dbDerive, dbFilter, dbSorts, dbTable, dbViews } from "../blocks/dbPage";
-import { newId } from "./id";
-import { syncMake, syncPaste, syncSources } from "../blocks/notionSync";
+import type { A2uiFunction } from "@utopia/a2ui";
+import type { Block } from "@utopia/blocks/notion";
+import { notionDb, type RowSpec } from "@utopia/blocks/notionRows";
+import { buttonsOf, press, runDaily } from "@utopia/blocks/notionAct";
+import { linked, reminders, stats, tick, widgetRows, type Linked } from "@utopia/blocks/notionLink";
+import { w } from "@utopia/util/say";
+import { dbDerive, dbFilter, dbSorts, dbTable, dbViews } from "@utopia/blocks/dbPage";
+import { newId } from "@utopia/util/id";
+import { syncMake, syncPaste, syncSources } from "@utopia/blocks/notionSync";
 
 const list = (v: unknown) => (Array.isArray(v) ? v : []);
 const at = (v: unknown) => (typeof v === "string" && v ? Date.parse(v) || Date.now() : Date.now());

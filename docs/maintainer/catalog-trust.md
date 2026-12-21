@@ -10,7 +10,7 @@ A **source** is a list of apps at an https URL. A source is only a list: it cann
 
 - Only https links. The first signed index a device sees from a source pins that source to its key; a later index signed by another key, or unsigned, or older (`at` goes back), is refused and the last good list stays (`library.refresh`).
 - Apps in an unsigned source still ask before they install, and show "Not signed" with the permissions they want.
-- An administrator can allow only named sources with a managed policy (`sources`, `packages/runtime/policy.ts`).
+- An administrator can allow only named sources with a managed policy (`sources`, `packages/net/egress.ts`).
 - Before adding one: who runs it, what key it is pinned to (Settings › App sources shows the fingerprint), and whether you trust that publisher with the permissions its apps ask for.
 
 ## The Utopia catalog

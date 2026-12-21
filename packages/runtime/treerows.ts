@@ -1,4 +1,4 @@
-import type { A2uiFunction } from "../../src/a2ui";
+import type { A2uiFunction } from "@utopia/a2ui";
 
 // Nested rows (subtasks, outlines, folders, sub-categories): a flat list with a parent field, read in outline order.
 type Row = Record<string, unknown>;

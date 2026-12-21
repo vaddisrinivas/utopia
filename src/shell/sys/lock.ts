@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { Platform } from "react-native";
-import { passkeyOn, setPasskeyOn, webPasskeySupported } from "../../../packages/native/webPasskey";
-import { hasCode, lockedApp, lockTo, showAll } from "../../../packages/device/lock";
+import { passkeyOn, setPasskeyOn, webPasskeySupported } from "@utopia/sync/webPasskey";
+import { hasCode, lockedApp, lockTo, showAll } from "@utopia/device/lock";
 import { apps, lazyApp } from "./kit";
 import { ops, provide, system } from "../capabilities";
 import { reset } from "./nav";

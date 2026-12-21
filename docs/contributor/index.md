@@ -36,7 +36,9 @@ Native builds: `npm run ios`, `npm run android`. `ios/` and `android/` are gener
 | [Hooks](hooks.md) | Git and Claude Code hooks that stop wasted work |
 | [What Utopia owns vs uses](ownership.md) | The core versus libraries |
 | [Feature checklist](feature-checklist.md) | What a feature must have before it lands: tests, strings, privacy, maintenance cost |
+| [Home](home.md) | What Home shows, where each part comes from, and the audit of what was removed |
 | [Testing](testing.md) | Unit tests, app tests, goldens, browser e2e, device checks |
+| [Settings map](settings.md) | Where every setting lives, its scope, and how the one box finds it |
 | [Decisions](../decisions/index.md) | Why things are the way they are |
 | [Design notes](../design/core-2k.md) | The long form behind features, starting with the core budget |
 

@@ -1,7 +1,7 @@
 import { router } from "expo-router";
-import { toast } from "../../renderer/ui";
-import { trustKey } from "../../../packages/device/quick";
-import { names, voice, type VoiceAsk, type VoiceDone } from "../../../packages/device/voice";
+import { toast } from "@utopia/core/ui";
+import { trustKey } from "@utopia/device/quick";
+import { names, voice, type VoiceAsk, type VoiceDone } from "@utopia/device/voice";
 import { ops, provide, system } from "../capabilities";
 import { w } from "../strings/localize";
 import { lazyApp } from "./kit";

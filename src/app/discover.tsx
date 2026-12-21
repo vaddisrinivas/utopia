@@ -1,6 +1,6 @@
 import { Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
-import { AppPage } from "../renderer/AppView";
+import { AppPage } from "@utopia/core/AppView";
 import { SysApp } from "../shell/sys";
 import { opening, stale } from "../shell/sys/discover";
 

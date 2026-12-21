@@ -1,10 +1,10 @@
 // The installed apps as a collection (shared capability `library`): rows with size and last use for lists, and the ops that change several apps at once.
 // Settings › Apps and an app's own settings use it; removing and clearing keep an Undo in the toast (undo.ts).
-import { toast } from "../../renderer/ui";
+import { toast } from "@utopia/core/ui";
 import { isGameApp } from "../../games/entry";
-import { openedAt } from "../../../packages/runtime/appsettings";
-import { library } from "../../../packages/device/device";
-import { people } from "../../../packages/sync/shared";
+import { openedAt } from "@utopia/runtime/appsettings";
+import { library } from "@utopia/device/device";
+import { people } from "@utopia/runtime/session/shared";
 import { ops, provide } from "../capabilities";
 import { nm, w } from "../strings/localize";
 import { removeMany, resetMany } from "../undo";

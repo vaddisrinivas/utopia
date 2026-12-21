@@ -1,19 +1,19 @@
 // Generated apps and edits: review, explicit approval, history kept first, one-tap undo.
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { parsePackage } from "../packages/runtime/package";
+import { parsePackage } from "@utopia/runtime/package";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 vi.mock("expo-router", () => ({ router: { push: vi.fn() } }));
-vi.mock("../packages/device/lock", () => ({ lockedApp: () => null }));
-vi.mock("../packages/device/bundled", () => ({ catalog: async () => [] }));
+vi.mock("@utopia/device/lock", () => ({ lockedApp: () => null }));
+vi.mock("@utopia/runtime/bundled", () => ({ catalog: async () => [] }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
-vi.doMock("../packages/native/secrets", () => ({ secret: () => "", setSecret: () => undefined }));
+vi.doMock("@utopia/net/secrets", () => ({ secret: () => "", setSecret: () => undefined }));
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
-const { library } = await import("../packages/device/device");
+const { library } = await import("@utopia/device/device");
 
-const { apply, freshId, review, undoEdit, WHY } = await import("../packages/ai/aiedit");
+const { apply, freshId, review, undoEdit, WHY } = await import("@utopia/ai/aiedit");
 const base = () => parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8")));
 const edit = (over: Record<string, unknown>) => { const b = base(); return { ...b, utopia: { ...b.utopia, ...over } }; };
 

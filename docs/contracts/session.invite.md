@@ -6,7 +6,7 @@
 | --- | --- |
 | id | `session.invite` |
 | version | **1.0.0** |
-| owner | `packages/sync/invite.ts` |
+| owner | `packages/runtime/session/invite.ts` |
 | carried by | a QR, short code, link or nearby advertisement, sealed with the code |
 | schema | [1.0.0](session.invite/1.0.0.schema.json) · [latest](session.invite/latest.schema.json) · `https://apps.thetechcruise.com/contracts/session.invite/1.0.0.schema.json` |
 | goldens | `contracts/goldens/session.invite/` |

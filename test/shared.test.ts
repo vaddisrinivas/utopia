@@ -5,10 +5,11 @@ import { join } from "node:path";
 import { ed25519 } from "@noble/curves/ed25519.js";
 import { bytesToHex, hexToBytes } from "@noble/curves/utils.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { can, type Members } from "../packages/sync/session";
-import { Closed, joinShare, newShare, people, rotate, sendRequest, shareText, slice, syncShare, within, type Share, type Slice } from "../packages/sync/shared";
-import { moveCard } from "../packages/blocks/board";
-import { seal, space } from "../packages/sync/sync";
+import { can, type Members } from "@utopia/runtime/session/session";
+import { Closed, handOver, joinShare, newShare, people, rotate, sendRequest, shareText, slice, syncShare, within, type Share, type Slice } from "@utopia/runtime/session/shared";
+import { moveCard } from "@utopia/blocks/board";
+import { seal, space } from "@utopia/runtime/session/sync";
+import { keyOf } from "@utopia/spec/sign";
 
 const pkg = { name: "Groceries", utopia: { id: "groceries" } };
 const lib = (items: { id: string; t: string }[], extra = {}) => ({
@@ -186,6 +187,26 @@ describe("through the relay", () => {
     b.mine.data!.groceries = { items: [{ id: "5", t: "Jam" }, { id: "4", t: "Tea" }, { id: "1", t: "Milk" }] };
     await round(b);
     expect(items(await round(owner))).toEqual(["Jam", "Tea", "Milk"]); // b still edits on the new code
+  });
+
+  it("the owner hands the share to an editor: everyone follows, the new owner signs, the old owner stays an editor (HAND1)", async () => {
+    const [owner, a, b] = await shared("editor", "viewer");
+    await round(owner);
+    const old = { code: owner.c.code, owner: owner.c.owner };
+    owner.c = await handOver(owner.c, { ...owner.mine, members: owner.base.members }, a.c.me);
+    expect(owner.c).toMatchObject({ role: "editor", owner: keyOf(a.c.key) });
+    expect(owner.c.code).not.toBe(old.code);
+    await round(a); // the new owner follows the signed close, then signs the roster
+    expect(a.c).toMatchObject({ role: "owner", owner: keyOf(a.c.key), code: owner.c.code });
+    expect(items(await round(b))).toEqual(["Milk"]);
+    expect(b.c).toMatchObject({ role: "viewer", owner: keyOf(a.c.key), code: owner.c.code });
+    await round(a);
+    expect(Object.fromEntries(Object.entries(a.base.members!).map(([k, m]) => [k, m.role]))).toEqual({ [a.c.me]: "owner", [owner.c.me]: "editor", [b.c.me]: "viewer" });
+    a.mine.data!.groceries = { items: [{ id: "2", t: "Eggs" }, { id: "1", t: "Milk" }] };
+    await round(a);
+    expect(items(await round(owner))).toEqual(["Eggs", "Milk"]); // the old owner reads and writes as an editor under the new owner
+    await expect(handOver(owner.c, owner.base, a.c.me)).rejects.toThrow("Only the owner");
+    await expect(handOver(a.c, a.base, a.c.me)).rejects.toThrow("another person");
   });
 
   it("someone leaves: the owner drops them on its next round", async () => {

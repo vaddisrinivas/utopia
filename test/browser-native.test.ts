@@ -1,6 +1,6 @@
-// The browser standard APIs behind the web and headset ops (packages/native/browser.ts): each is used when present, and the next best thing when not.
+// The browser standard APIs behind the web and headset ops (packages/sync/browser.ts): each is used when present, and the next best thing when not.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { giveFile, showPlaying } from "../packages/native/browser";
+import { giveFile, showPlaying } from "@utopia/sync/browser";
 
 const uri = `data:text/plain;base64,${btoa("hi")}`;
 const g = globalThis as unknown as Record<string, unknown>;

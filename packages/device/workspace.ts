@@ -1,8 +1,8 @@
 // Workspaces on this device (ADR 0062): which one is open, the list, and which apps belong to which. Personal is the default and has no record:
 // it holds every app no other workspace claims, so everything that exists today is in it and nothing moves or is lost. Other workspaces are
 // records in perms.ts (they travel in the sync snapshot, ADR 0069); the one open is per device.
-import { newId } from "../runtime/id";
-import { workspaces, type Workspace } from "../runtime/perms";
+import { newId } from "@utopia/util/id";
+import { workspaces, type Workspace } from "@utopia/runtime/perms";
 
 export const PERSONAL = "personal";
 const CUR = "utopia:wsCurrent", ls = () => globalThis.localStorage;

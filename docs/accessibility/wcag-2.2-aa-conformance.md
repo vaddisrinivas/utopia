@@ -18,7 +18,7 @@ Method: automated (axe-core via `test/e2e/gate.spec.ts` and `scripts/a11y-system
 | 1.3.5 Input purpose | Manual | autocomplete tokens on forms not audited. |
 | 1.4.1 Use of colour | Manual | |
 | 1.4.3 Contrast (minimum) | Pass (light) | axe `color-contrast`: 0 failures, all system screens, phone+desktop, light. Dark mode and looks (glass/bento/spatial): not run in this pass. |
-| 1.4.4 Resize text | Pass (review) | `utopia:textScale` small..largest in `src/renderer/theme.ts`; browser zoom to 200% unverified. |
+| 1.4.4 Resize text | Pass (review) | `utopia:textScale` small..largest in `packages/theme/theme.ts`; browser zoom to 200% unverified. |
 | 1.4.10 Reflow | Manual | Phone width 390 renders without horizontal scroll on audited screens (gate overflow flag); 320 px not run. |
 | 1.4.11 Non-text contrast | Manual | |
 | 1.4.12 Text spacing | Manual | |
@@ -26,7 +26,7 @@ Method: automated (axe-core via `test/e2e/gate.spec.ts` and `scripts/a11y-system
 | 2.1.1 Keyboard | Partial | Gate taps every control; keyboard-only path through list rows exists (`basicCatalog.tsx` Tab handling). Full keyboard walk: manual. |
 | 2.1.2 No keyboard trap | Manual | |
 | 2.1.4 Character key shortcuts | Manual | `src/shell/keys.web.ts` shortcuts must be off or remappable: check. |
-| 2.2.1 / 2.2.2 Timing, pause | Manual | Animated kit parts honour reduced motion (`src/renderer/motion.ts`). |
+| 2.2.1 / 2.2.2 Timing, pause | Manual | Animated kit parts honour reduced motion (`packages/core/motion.ts`). |
 | 2.3.1 Three flashes | Pass (review) | No flashing content in shell. Games: author responsibility. |
 | 2.4.1 Bypass blocks | Pass (A1) | Skip-to-content link (`src/shell/skipLink.web.ts`): first Tab stop on web, moves focus into the `main` landmark; 44 px target, 15 languages. Verified in the browser. |
 | 2.4.2 Page titled | Manual | |

@@ -16,7 +16,7 @@ Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
 Object.defineProperty(globalThis, "indexedDB", { configurable: true, value: {} });
 Object.defineProperty(globalThis, "crypto", { configurable: true, value: webcrypto });
 
-const launch = async () => (vi.resetModules(), await import("../packages/native/secrets.web"));
+const launch = async () => (vi.resetModules(), await import("@utopia/net/secrets.web"));
 // Waits for the write-behind to finish: every encryption it started, then the tick its IndexedDB write needs (a fixed delay was flaky on a loaded machine).
 const sealing: Promise<unknown>[] = [], encrypt = webcrypto.subtle.encrypt.bind(webcrypto.subtle);
 webcrypto.subtle.encrypt = ((...a: Parameters<typeof encrypt>) => { const p = encrypt(...a); sealing.push(p); return p; }) as typeof encrypt;
@@ -108,7 +108,7 @@ describe("web secrets", () => {
     const warned = vi.fn();
     local.set("utopia:dav", "old-plain");
     const s = await launch();
-    (await import("../packages/sync/storage")).onSaveFailed(warned);
+    (await import("@utopia/sync/storage")).onSaveFailed(warned);
     expect(await s.openSecrets()).toBe(false);
     expect(s.takeSecretsUnsealed()).toBe(true);
     expect(s.takeSecretsUnsealed()).toBe(false); // once

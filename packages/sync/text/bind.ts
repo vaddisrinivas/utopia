@@ -1,7 +1,7 @@
 // Live text over sync (RELEASE-2.7 L49, ADR 0069): each Yjs update is one row in the app's own list, so it travels with the library like any other data (merged by id, never
 // overwritten), and a finished sync (or another tab's save) applies the rows this device lacks. `Y.applyUpdate` is idempotent, so a row seen twice is harmless.
 import type { Adapter } from "../../../spec/v3/storage";
-import { library } from "../../device/device";
+import { library } from "@utopia/util/libraryPort";
 import { LiveText } from "./index";
 
 type Row = { id: string; doc: string; u: string };

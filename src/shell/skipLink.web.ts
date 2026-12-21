@@ -1,4 +1,4 @@
-import { theme } from "../renderer/theme";
+import { theme } from "@utopia/theme/theme";
 import { t } from "./strings";
 
 /** Skip to content (WCAG 2.4.1): the first Tab stop, hidden until focused, moves focus into the `main` landmark. */

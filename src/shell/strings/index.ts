@@ -1,9 +1,9 @@
 import * as Localization from "expo-localization";
-import { pluralCategory } from "../../a2ui/functions";
+import { pluralCategory } from "@utopia/a2ui/functions";
 import { en, type Str, type StringKey } from "./en";
 import { packProblems } from "./check";
 import { LANGUAGES, loadWords } from "./tables";
-import { onConfig, writeConfig } from "../../../packages/runtime/appsettingsConfig";
+import { onConfig, writeConfig } from "@utopia/runtime/appsettingsConfig";
 
 export { LANGUAGES,  } from "./tables";
 export type { StringKey } from "./en";
@@ -107,8 +107,6 @@ export const locale = () => {
 };
 /** A date or time in the person's language (dates in Telugu, AM/PM as Intl words it, native digits if chosen). Nothing for an unset or bad date. */
 const fmtDate = (d: Date | number | string | undefined, o: Intl.DateTimeFormatOptions = {}) => { const x = d === undefined ? undefined : new Date(d); return x && !Number.isNaN(x.getTime()) ? x.toLocaleDateString(locale(), o) : ""; };
-const fmtTime = (d: Date | number = new Date(), o: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" }) => new Date(d).toLocaleTimeString(locale(), o);
-const fmtBoth = (d: Date | number) => new Date(d).toLocaleString(locale());
 /** "3 hours ago" in the person's language (Intl.RelativeTimeFormat; English words where the engine lacks it). */
 export const ago = (at: number) => {
   const s = Math.round((at - Date.now()) / 1000), a = Math.abs(s);

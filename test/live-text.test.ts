@@ -2,8 +2,8 @@
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { describe, expect, it } from "vitest";
-import { LiveText } from "../packages/sync/text";
-import { filesAdapter, memoryFs } from "../packages/sync/storage/index";
+import { LiveText } from "@utopia/sync/text";
+import { filesAdapter, memoryFs } from "@utopia/sync/storage";
 
 const pair = () => { const a = new LiveText("ana"), b = new LiveText("bo"); a.onUpdate(b.apply); b.onUpdate(a.apply); return [a, b] as const; };
 const edits = () => { try { return JSON.parse(readFileSync(`${homedir()}/.cache/utopia-2.7/text-edits.json`, "utf8")) as { site: string; pos: number; ins: string }[]; } catch { return null; } };

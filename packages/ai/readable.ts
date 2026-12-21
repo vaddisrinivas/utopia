@@ -1,7 +1,7 @@
 // AI-readable everything (RELEASE-2.7 §16, ADR 0065): "what can this app do" as data (the `apps.describe` capability), a skill file per app for outside agents,
 // and /llms.txt for the web build. One source: the app's own JSON and the action registry. No values from the person's data ever appear here.
-import { initialData, shapeOf, type UtopiaPackage } from "../runtime/package";
-import type { Action } from "../runtime/registry";
+import { initialData, shapeOf, type UtopiaPackage } from "@utopia/runtime/package";
+import type { Action } from "@utopia/runtime/registry";
 
 export type AppCard = {
   id: string; name: string; about: string;

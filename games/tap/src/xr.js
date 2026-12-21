@@ -80,7 +80,7 @@ export function setupXR(o) {
         rot.setFromAxisAngle(UP, Math.atan2(f.x, f.z));
       }
       if (a === "move") ((placing = true), (world.visible = false), say(TIPS.place), o.release());
-      if (a === "exit") session?.end();
+      if (a === "exit") return session?.end(); // the end handler resets the pose; applying the old one after it left the page shrunk
       applyPose();
     }),
   );

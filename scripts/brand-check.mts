@@ -3,8 +3,9 @@
 // A fork runs it after fork:init (and CI on every push) to catch a place that would still ship as someone else's app.
 import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { appIds, missingApps, type BundleApps } from "./bundle-apps.mts";
 
-const b = JSON.parse(readFileSync("brand.json", "utf8")) as { id: string; macId: string; domain: string; repo: string; scheme: string };
+const b = JSON.parse(readFileSync("brand.json", "utf8")) as { id: string; macId: string; domain: string; repo: string; scheme: string; bundle?: BundleApps };
 const CODE = /\.(m?ts|tsx|m?js|json|swift|sh|ya?ml|kt|java|gradle|plist|xml)$/;
 const SKIP = [/^brand\.json$/, /^docs\//, /^test\//, /^apps\//, /^specs\/apps\//, /^bootstrap\//, /^templates\//, /^contracts\/goldens\/app\.file\//, /^packages\/spec\/goldens\//, /^games\//, /^catalog\//, /^public\/catalog\//, /^packages\/tools\//, /\.gen\.ts$/, /^package-lock\.json$/, /^contracts\/index\.json$/, /^contracts\/goldens\/build\.brand\//, /^scripts\/brand-check\.mts$/, /^graphify-out\//];
 const needles = [b.id, b.macId, b.domain, b.repo, `${b.scheme}://`].filter(Boolean);
@@ -12,6 +13,11 @@ const comment = (line: string) => /^\s*(\/\/|\*|\/\*|#|<!--)/.test(line);
 
 const files = execSync("git ls-files", { encoding: "utf8" }).split("\n").filter((f) => CODE.test(f) && !SKIP.some((r) => r.test(f)));
 const hits: string[] = [];
+const missing = missingApps(b.bundle, appIds());
+if (missing.length) {
+  console.error(`brand:check: brand.json names apps that are not in apps/:\n${missing.join("\n")}`);
+  process.exit(1);
+}
 for (const f of files) {
   let text: string;
   try {

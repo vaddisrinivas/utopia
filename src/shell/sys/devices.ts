@@ -1,6 +1,6 @@
-import { defaultRelay } from "../../../packages/device/bundle";
-import { library, whoAmI } from "../../../packages/device/device";
-import { approveDevice, asks, devices as descriptors, info, recovery, recoverWith, removeDevice, rooms, turnOn } from "../../../packages/sync/devicesync";
+import { defaultRelay } from "@utopia/device/bundle";
+import { library, whoAmI } from "@utopia/device/device";
+import { approveDevice, asks, devices as descriptors, info, recovery, recoverWith, removeDevice, rooms, turnOn } from "@utopia/sync/devicesync";
 import { ops, provide, system } from "../capabilities";
 import { locale } from "../strings";
 import { w } from "../strings/localize";

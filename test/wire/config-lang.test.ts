@@ -7,7 +7,7 @@ beforeEach(() => { m.clear(); (globalThis as { localStorage: unknown }).localSto
 
 it("setLang lands in the config doc and config.write of lang changes lang() and look reads through", async () => {
   const { lang, setLang, setDigits } = await import("../../src/shell/strings");
-  const { execute } = await import("../../packages/runtime/capabilities");
+  const { execute } = await import("@utopia/runtime/capabilities");
   setLang("te");
   expect(await execute("config.read", { app: "settings", key: "lang" }, { kind: "app", id: "x" })).toMatchObject({ ok: true, value: "te" });
   expect(JSON.parse(m.get("utopia:config")!).lang).toBe("te");

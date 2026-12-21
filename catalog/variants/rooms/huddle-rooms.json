@@ -69,5 +69,8 @@
  ],
  "with": [
   "carousel"
+ ],
+ "replaces": [
+  "watch-rooms"
  ]
 }

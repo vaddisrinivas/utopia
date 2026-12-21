@@ -1,7 +1,7 @@
 // CONV3 safety bar: splitting the family `glance` part (widget/home/shortcuts) from `voiceadd` (dictate button, microphone) must not change what any app is granted or asked for.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { lint } from "../packages/runtime/package";
+import { lint } from "@utopia/runtime/package";
 
 const part = (id: string) => JSON.parse(readFileSync(`catalog/parts/${id}.json`, "utf8"));
 describe("glance / voiceadd split", () => {

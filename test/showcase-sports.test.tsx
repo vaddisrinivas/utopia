@@ -5,11 +5,11 @@
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { existsSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import { AppView } from "../src/renderer/AppView";
-import { check, lint, parsePackage, surfaces } from "../packages/runtime/package";
-import { AppRuntime } from "../packages/runtime/runtime";
-import { registerTools } from "../packages/ai/toolhost";
-import toolList from "../packages/tools/list.json";
+import { AppView } from "@utopia/core/AppView";
+import { check, lint, parsePackage, surfaces } from "@utopia/runtime/package";
+import { AppRuntime } from "@utopia/runtime/runtime";
+import { registerTools } from "@utopia/runtime/toolhost";
+import toolList from "@utopia/tools/list.json";
 import { compile } from "../scripts/lib/catalog";
 import { fakeDevice } from "./fakeDevice";
 

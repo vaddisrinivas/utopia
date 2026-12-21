@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { lazyLib, Loading, preloadLibs, slowLink } from "../packages/runtime/lazyLib";
-import { barcode, barcodeReady } from "../packages/blocks/barcode";
+import { lazyLib, Loading, preloadLibs, slowLink } from "@utopia/util/lazyLib";
+import { barcode, barcodeReady } from "@utopia/blocks/barcode";
 
 // ADR 0063: a library loads on use; a sync caller that comes first gets Loading once, then the library.
 describe("lazyLib", () => {

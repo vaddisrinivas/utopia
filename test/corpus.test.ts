@@ -7,10 +7,10 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error tsx-only script path
 import { runCases } from "../scripts/devkit.mts";
-import * as crdt from "../packages/sync/crdt";
-import { check, initialData, type UtopiaPackage } from "../packages/runtime/package";
-import { openFor, space2 } from "../packages/sync/sync";
-import { parseText } from "../packages/blocks/yaml";
+import * as crdt from "@utopia/runtime/session/crdt";
+import { check, initialData, type UtopiaPackage } from "@utopia/runtime/package";
+import { openFor, space2 } from "@utopia/runtime/session/sync";
+import { parseText } from "@utopia/blocks/yaml";
 
 const apps = readdirSync("test/corpus/apps").filter((f) => f.endsWith(".utopia.json")).sort();
 const blobs = readdirSync("test/corpus/blobs").filter((f) => f.endsWith(".json")).sort();

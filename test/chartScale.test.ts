@@ -1,6 +1,6 @@
 // Chart ticks, short date labels, heatmap month labels and the Vega theme.
 import { describe, expect, it } from "vitest";
-import { monthLabels, niceTicks, shortDate, vegaTheme } from "../src/renderer/chartScale";
+import { monthLabels, niceTicks, shortDate, vegaTheme } from "@utopia/core/chartScale";
 
 describe("niceTicks", () => {
   it.each([[90, 100, 25, 4], [100, 100, 25, 4], [45, 50, 10, 5], [7, 8, 2, 4], [1234, 1250, 250, 5], [0.9, 1, 0.25, 4]])("%s: top %s, step %s, %s sections", (max, top, step, sections) => {

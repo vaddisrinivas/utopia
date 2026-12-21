@@ -6,11 +6,11 @@ for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-cam
 const mem = (): Storage => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) } as never; };
 
 it("a workspace made on one device is enforced on another after a sync", async () => {
-  const { library } = await import("../../packages/device/device");
-  const { workspaces, workspaceDeny } = await import("../../packages/runtime/perms");
+  const { library } = await import("@utopia/device/device");
+  const { workspaces, workspaceDeny } = await import("@utopia/runtime/perms");
   Object.defineProperty(globalThis, "localStorage", { configurable: true, value: mem() });
   workspaces.set({ id: "fam", owner: "o", groups: { kids: ["data.read", "!data.write"] }, people: { kid: ["kids"] }, devices: { d1: { person: "kid" } } });
-  const snap = JSON.parse(JSON.stringify(library.snapshot(false)));
+  const snap = JSON.parse(JSON.stringify(library.snapshot()));
   expect(snap.workspaces.fam.owner).toBe("o");
   Object.defineProperty(globalThis, "localStorage", { configurable: true, value: mem() }); // the second device
   expect(workspaceDeny({ kind: "device", id: "d1", workspace: "fam" }, "data.write")).toBeNull(); // no record yet: not gated

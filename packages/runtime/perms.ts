@@ -1,11 +1,11 @@
-import { CAP_NAME } from "../capabilities";
+import { CAP_NAME } from "@utopia/capabilities";
 import { NATIVE, type Permission } from "./package";
-import { permAllowed } from "./policy";
-import { w } from "./say";
-import { saveFailed } from "../sync/storage/failed";
-import { canon, keygen, keyOf } from "../sync/sign";
-import { auditLog } from "../ai/safety";
-import { holds as holdsInvite, sign as signInvite } from "../sync/invite";
+import { permAllowed } from "@utopia/net/egress";
+import { w } from "@utopia/util/say";
+import { saveFailed } from "@utopia/net/failed";
+import { canon, keygen, keyOf } from "@utopia/spec/sign";
+import { auditLog } from "./safety";
+import { holds as holdsInvite, sign as signInvite } from "./session/invite";
 
 // Per-device, never in a sync snapshot or backup (like consent): which declared permissions you switched off per app, and a value-free use log.
 const ls = () => globalThis.localStorage, LOG = "utopia:uselog", MAX = 500, WEEK = 7 * 86_400_000;

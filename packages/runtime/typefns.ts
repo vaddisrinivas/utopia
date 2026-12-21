@@ -1,4 +1,4 @@
-import { ExpressionError, type A2uiFunction } from "../../src/a2ui";
+import { ExpressionError, type A2uiFunction } from "@utopia/a2ui";
 import type DecimalT from "decimal.js";
 import type { PhoneNumber } from "libphonenumber-js/min";
 

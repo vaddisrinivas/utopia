@@ -1,11 +1,14 @@
 // The one box (home, sidebar, /find): what a typed line finds, in the order it is shown.
 import type { UtopiaPackage } from "./package";
-import type { find } from "../device/home";
 import type { Shelf as Folder } from "../../src/shell/Folders";
-import { read } from "../sync/invite";
+import { read, shortOf } from "./session/invite";
+import { UserError } from "@utopia/util/say";
 import { fold, searchApps } from "./search";
+import { findCode } from "@utopia/runtime/session/findcode";
+export { findCode }; // re-exported so shell callers take one import (src must not grow)
 
-export type DataHit = ReturnType<typeof find>["hits"][number];
+/** A match inside an app's list (device/home.ts `find`). */
+export type DataHit = { app: UtopiaPackage; key: string; text: string; id?: string };
 export type Hit =
   | { kind: "app"; app: UtopiaPackage } // installed: opens
   | { kind: "folder"; folder: Folder } // a home folder, by name: opens its menu
@@ -14,7 +17,7 @@ export type Hit =
   | { kind: "ask" } // hand the text to the assistant
   | { kind: "create" } // hand the text to Create
   | { kind: "go"; to: string; icon: string; label: string } // a suggestion on the empty box
-  | { kind: "code"; code: "share" | "sync" | "app" | "live" }; // a pasted Utopia code: join the share, pair sync, or take in the app
+  | { kind: "code"; code: "share" | "sync" | "app" | "live" | "code" }; // a pasted Utopia code: join the share, pair sync, or take in the app
 
 const WORD = /[\s\p{P}]+/u;
 /** Apps by name, then by what they say they are for; best first. An exact name, a name that starts with it, a word that does, any part of it (any script), then description and category, then typo-tolerant. */
@@ -29,21 +32,33 @@ export function matchApps<T extends UtopiaPackage>(apps: T[], q: string, max = 8
   return [...new Set([...sure, ...(searchApps(apps, q) as T[])])].slice(0, max);
 }
 
-/** Every row of the box, in order: Apps, Get, In your apps, then Ask and Create with the text. Enter takes the first. */
-export function boxHits(q: string, o: { apps: UtopiaPackage[]; store: UtopiaPackage[]; data: DataHit[]; folders?: Folder[]; ask: boolean; create: boolean }): Hit[] {
+/** Every row of the box, in order: Apps, Get, In your apps, Settings and Add actions (go), then Ask and Create with the text. Enter takes the first. */
+export function boxHits(q: string, o: { apps: UtopiaPackage[]; store: UtopiaPackage[]; data: DataHit[]; folders?: Folder[]; go?: Hit[]; ask: boolean; create: boolean }): Hit[] {
   if (!q.trim()) return [];
   const code = codeOf(q);
   if (code) return [{ kind: "code", code }]; // a pasted code is only ever that
   const mine = matchApps(o.apps, q), got = matchApps(o.store, q, 4).filter((p) => !o.apps.some((a) => a.utopia.id === p.utopia.id));
   return [
-    ...mine.map((app) => ({ kind: "app", app }) as Hit), ...(o.folders ?? []).filter((f) => fold(f.name).includes(fold(q.trim()))).map((folder) => ({ kind: "folder", folder }) as Hit), ...got.map((app) => ({ kind: "get", app }) as Hit), ...o.data.map((hit) => ({ kind: "data", hit }) as Hit),
+    ...mine.map((app) => ({ kind: "app", app }) as Hit), ...(o.folders ?? []).filter((f) => fold(f.name).includes(fold(q.trim()))).map((folder) => ({ kind: "folder", folder }) as Hit), ...got.map((app) => ({ kind: "get", app }) as Hit), ...o.data.map((hit) => ({ kind: "data", hit }) as Hit), ...(o.go ?? []),
     ...(o.ask ? [{ kind: "ask" } as Hit] : []), ...(o.create ? [{ kind: "create" } as Hit] : []),
   ];
 }
 
 /** A pasted share link, sync pairing, live-play link or code, or app link (same rules as the scanner). */
-export const codeOf = (q: string): "share" | "sync" | "app" | "live" | null => {
-  const x = q.trim();
+export const codeOf = (q: string): "share" | "sync" | "app" | "live" | "code" | null => {
+  const x = findCode(q)?.code ?? q.trim(); // a code inside a sentence counts (findcode.ts)
+  if (/(^|#)[A-Za-z0-9]{4}-[A-Za-z0-9]{4}$/.test(x) && shortOf(x)) return "code"; // ABCD-EFGH (the dash keeps an 8-letter word a search), or its https link // error-ok: returns a code kind, not a sentence
   if (x.startsWith("utopia-sync:")) return "sync";
-  try { return read(x, 0).transport === "realtime" ? "live" : "share"; } catch { return /^utopia-(share|invite):/.test(x) ? "share" : /^https?:\/\/\S+\/open#\S+$/.test(x) ? "app" : null; } // (now 0: an expired invite is still an invite; joining says it expired)
+  try { return read(x, 0).transport === "realtime" ? "live" : "share"; } catch { return /^utopia-(share|invite):/.test(x) ? "share" : /^https?:\/\/\S+\/open#\S+$/.test(x) ? "app" : null; } // (now 0: an expired invite is still an invite; joining says it expired) // error-ok: returns a code kind, not a sentence
+};
+
+/** A link from a chat app carries the invite after `#` on /join or /open: that is the code. */
+export const inviteIn = (url: string) => /#(utopia-(?:invite|share|sync|live|ws):.+)$/.exec(url)?.[1] ?? url;
+
+/** What is wrong with a /join link before anything is tried: no code after `#`, or something that is not a Utopia code. Null when the code looks right (or the link is not /join). */
+export const linkProblem = (url: string): UserError | null => {
+  const m = /^[^#]*\/join\/?(?:\?[^#]*)?(?:#(.*))?$/.exec(url.trim());
+  if (!m) return null;
+  if (!m[1]) return new UserError("This link needs its code: ask the sender to send the whole link again, or paste it into the box in Utopia.");
+  return /^utopia-(invite|share|sync|live|ws):/.test(m[1]) ? null : new UserError("Couldn't find a Utopia link or app code in this link: ask the sender for a new one, or paste it into the box in Utopia."); // error-ok: one UserError per cause, not a collapse
 };

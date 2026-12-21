@@ -2,12 +2,12 @@
 // A list declares one with utopia.types ("items": "task"); shapeOf and acceptsOf then read the common fields and share-sheet roles
 // from here, so any Task-producing app interoperates with any Task-consuming app without a private agreement. Add one: a JSON file
 // in packages/types/ (id, label, fields, optional accepts), then list it below.
-import type { Accepts, Shape, UtopiaPackage } from "../runtime/package";
-import contact from "../../packages/types/contact.json";
-import event from "../../packages/types/event.json";
-import note from "../../packages/types/note.json";
-import place from "../../packages/types/place.json";
-import task from "../../packages/types/task.json";
+import type { Accepts, Shape, UtopiaPackage } from "@utopia/spec/src/format";
+import contact from "@utopia/types/contact.json";
+import event from "@utopia/types/event.json";
+import note from "@utopia/types/note.json";
+import place from "@utopia/types/place.json";
+import task from "@utopia/types/task.json";
 
 /** One shared type: its fields (a Shape) and, optionally, the share-sheet/workflow roles a consumer's list inherits. */
 export type TypeDef = { id: string; label: string; fields: Shape; accepts?: Accepts };

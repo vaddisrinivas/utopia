@@ -2,8 +2,8 @@
 // sent, the codec checks it, and the live session's sink takes it. Listening starts when a live session does and stops when it ends, so
 // outside one nothing is read and heart rate is dropped. No module (web, tests, a build without a watch): nothing happens.
 import { requireOptionalNativeModule } from "expo";
-import { decodeAsk, decodeWatch, watchDone, watchGlance, watchLayout, watchSession, type WatchAsk, type WatchMessage } from "../../packages/device/watch";
-import type { Glance } from "../../packages/device/glance";
+import { decodeAsk, decodeWatch, watchDone, watchGlance, watchLayout, watchSession, type WatchAsk, type WatchMessage } from "@utopia/device/watch";
+import type { Glance } from "@utopia/device/glance";
 
 type Native = { send(json: string): void; addListener(e: "message", f: (m: { json: string }) => void): { remove(): void } };
 const mod = requireOptionalNativeModule<Native>("UtopiaWatch");

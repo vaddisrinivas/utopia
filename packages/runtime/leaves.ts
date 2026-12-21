@@ -1,4 +1,4 @@
-import { PERMISSIONS } from "../../packages/spec/src/format";
+import { PERMISSIONS } from "@utopia/spec/src/format";
 
 /** What leaves this device, per feature (H083): one table the Privacy screen shows and docs/guide/privacy.md mirrors. `perm` ties a row to the permission that gates it (a test checks each is real). */
 export type Flow = { feature: string; leaves: string; to: string; perm?: (typeof PERMISSIONS)[number]; when: string };

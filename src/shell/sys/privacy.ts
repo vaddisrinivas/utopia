@@ -1,16 +1,16 @@
 import "./nav";
 import * as Clipboard from "expo-clipboard";
-import { toast } from "../../renderer/ui";
-import { appPrivacy, connCalls, connCsv, forgetCalls } from "../../../packages/runtime/connectors";
-import { library } from "../../../packages/device/device";
+import { toast } from "@utopia/core/ui";
+import { appPrivacy, connCalls, connCsv, forgetCalls } from "@utopia/runtime/connectors";
+import { library } from "@utopia/device/device";
 import { isGameApp } from "../../games/entry";
-import { relockMin, setRelockMin } from "../../../packages/device/applock";
-import { FLOWS } from "../../../packages/runtime/leaves";
-import { clearEgress, egressByDay } from "../../../packages/net/fetch";
-import { managed } from "../../../packages/runtime/policy";
-import { auditCsv, perms, usedThisWeek } from "../../../packages/runtime/perms";
-import { createMetrics } from "../../../packages/metrics";
-import { exportBackup } from "../../../packages/sync/backup";
+import { relockMin, setRelockMin } from "@utopia/sync/applock";
+import { FLOWS } from "@utopia/runtime/leaves";
+import { clearEgress, egressByDay } from "@utopia/net/fetch";
+import { managed } from "@utopia/net/egress";
+import { auditCsv, perms, usedThisWeek } from "@utopia/runtime/perms";
+import { createMetrics } from "@utopia/metrics";
+import { exportBackup } from "@utopia/device/backup";
 import { removeMany, tell } from "../undo";
 import { ops, provide, system } from "../capabilities";
 
@@ -63,7 +63,7 @@ ops("privacy", {
   copyAudit: ["Copy the permission audit as CSV", "", () => Clipboard.setStringAsync(auditCsv()).then(() => toast(w("Copied")))],
   metricsToggle: ["Turn usage counts on or off (off by default; counts stay on this device)", "", () => { const m = metrics(); m.enable(!m.enabled()); toast(w(m.enabled() ? "Usage counts on" : "Usage counts off")); }],
   copyMetrics: ["Copy the usage counts as a file text to send yourself; nothing is sent for you", "", () => Clipboard.setStringAsync(JSON.stringify(metrics().export(), null, 2)).then(() => toast(w("Copied")))],
-  clearMetrics: ["Delete the usage counts", "", () => (metrics().clear(), toast(w("Usage counts cleared")))],
+  clearMetrics: ["Delete the usage counts", "", () => toast(w("Usage counts cleared"), metrics().clear())],
   forgetAll: ["Clear every app's call log", "", () => (forgetCalls(), clearEgress(), toast(w("Call logs cleared")))],
 });
 export const privacy = system("privacy", app);

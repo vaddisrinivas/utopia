@@ -3,7 +3,7 @@
 // or `leave_mode`, so time, place, Wi-Fi, Bluetooth, charging and the OS's own focus are the engine's triggers (osModes.ts adds
 // the new ones); an iPhone Focus maps straight to a mode (fromFocus). Mode definitions travel to your other devices (vault.ts);
 // which one is on stays per device.
-import { newId } from "../runtime/id";
+import { newId } from "@utopia/util/id";
 import { library } from "./device";
 import { osState, startOsModes, tellModes, type OsState } from "./osModes";
 

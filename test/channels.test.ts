@@ -1,7 +1,7 @@
 // Channel pointers (H089): signed, replay-proof, with a deny list and a minimum.
 import { describe, expect, it } from "vitest";
-import { choose, older, stillAllowed, type Pointer } from "../packages/sync/channels";
-import { keygen, sign } from "../packages/sync/sign";
+import { choose, older, stillAllowed, type Pointer } from "@utopia/sync/channels";
+import { keygen, sign } from "@utopia/spec/sign";
 
 const k = keygen(), other = keygen();
 const ptr = (o: Partial<Pointer> = {}, secret = k.secret) => sign({ channel: "stable", version: "1.4.0", at: 10, ...o } as Pointer, secret);

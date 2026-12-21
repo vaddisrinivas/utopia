@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AppView } from "../src/renderer/AppView";
-import { CATALOG_ID } from "../packages/runtime/package";
+import { AppView } from "@utopia/core/AppView";
+import { CATALOG_ID } from "@utopia/runtime/package";
 import { parseV1 as parsePackage } from "./support/v1";
-import { AppRuntime } from "../packages/runtime/runtime";
+import { AppRuntime } from "@utopia/runtime/runtime";
 
 const { destroy, loadAnimation } = vi.hoisted(() => { const destroy = vi.fn(); return { destroy, loadAnimation: vi.fn(() => ({ destroy })) }; });
 vi.mock("lottie-web/build/player/lottie_light", () => ({ default: { loadAnimation } }));

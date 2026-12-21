@@ -6,7 +6,7 @@
 | --- | --- |
 | id | `device.descriptor` |
 | version | **1.0.0** |
-| owner | `packages/device/targets.ts` |
+| owner | `packages/runtime/targets.ts` |
 | carried by | what a device publishes to its sessions and sync: roles, surface families, compute, screen, input, sensors |
 | schema | [1.0.0](device.descriptor/1.0.0.schema.json) · [latest](device.descriptor/latest.schema.json) · `https://apps.thetechcruise.com/contracts/device.descriptor/1.0.0.schema.json` |
 | goldens | `contracts/goldens/device.descriptor/` |

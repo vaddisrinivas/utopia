@@ -1,7 +1,7 @@
 // Quick add: one line becomes the fields a list has (dates by chrono-node; tags, people, priority, amounts and repeats by a few marks).
 import { describe, expect, it } from "vitest";
-import { parseText, parseQuick } from "../packages/device/quickadd";
-import { utopiaFunctions as U } from "../packages/runtime/functions";
+import { parseText, parseQuick } from "@utopia/util/quickadd";
+import { utopiaFunctions as U } from "@utopia/runtime/functions";
 
 const now = new Date(2026, 11, 14, 9, 0); // Monday 14 December 2026, 09:00
 

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { incremental } from "../packages/capabilities/compute/incremental";
-import { chunks, consume, window } from "../packages/capabilities/compute/stream";
-import { pool } from "../packages/capabilities/compute/pool";
-import { gpuMap } from "../packages/capabilities/compute/gpu";
-import { registerCompute } from "../packages/capabilities/compute/register";
-import { clear } from "../packages/runtime/capabilities";
+import { incremental } from "@utopia/capabilities/compute/incremental";
+import { chunks, consume, window } from "@utopia/capabilities/compute/stream";
+import { pool } from "@utopia/capabilities/compute/pool";
+import { gpuMap } from "@utopia/capabilities/compute/gpu";
+import { registerCompute } from "@utopia/capabilities/compute/register";
+import { clear, offer } from "@utopia/runtime/capabilities";
 
 describe("compute building blocks", () => {
   it("incremental recomputes only changed rows", () => {
@@ -40,8 +40,8 @@ describe("compute building blocks", () => {
     expect((await gpuMap("double", d, { map: async () => Float32Array.from([9]) })).on).toBe("gpu");
   });
   it("registers as capabilities", async () => {
-    clear(); const p = registerCompute();
-    const { run } = await import("../packages/runtime/capabilities");
+    clear(); const p = registerCompute(offer);
+    const { run } = await import("@utopia/runtime/capabilities");
     const r = await run({ cap: "compute.run", args: { job: "sum", input: [1, 2, 3] }, caller: { kind: "app", id: "x" } });
     expect(r.value).toBe(6);
     p.stop(); clear();

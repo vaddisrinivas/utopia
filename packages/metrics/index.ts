@@ -28,7 +28,7 @@ export function createMetrics(kv: KV, now: () => Date = () => new Date()) {
       d[name] = (d[name] ?? 0) + 1;
       save(s);
     },
-    clear() { const s = load(); s.days = {}; save(s); },
+    clear() { const s = load(), was = s.days; s.days = {}; save(s); return () => { const c = load(); c.days = was; save(c); }; },
     export(): MetricsExport {
       const { days } = load(), keys = Object.keys(days).sort(), counts: Record<string, number> = {};
       for (const d of Object.values(days)) for (const [n, c] of Object.entries(d)) counts[n] = (counts[n] ?? 0) + c;

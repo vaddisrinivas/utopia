@@ -2,12 +2,12 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { appFiles } from "../scripts/lib/catalog";
-import { EMOJI_GLYPHS } from "../src/renderer/emojiGlyphs";
-import { canonical, GLYPH_ALIASES } from "../src/renderer/glyphNames";
-import tokens from "../packages/spec/v2/theme.tokens.json";
-import { SECTION_ICONS } from "../src/renderer/chrome";
-import { tidy } from "../src/renderer/look";
-import { contrast, lookPalette, lookSets, LOOKS, type LookId, type Mode } from "../src/renderer/theme";
+import { EMOJI_GLYPHS } from "@utopia/core/emojiGlyphs";
+import { canonical, GLYPH_ALIASES } from "@utopia/core/glyphNames";
+import tokens from "@utopia/spec/v2/theme.tokens.json";
+import { SECTION_ICONS } from "@utopia/core/chrome";
+import { tidy } from "@utopia/core/look";
+import { contrast, lookPalette, lookSets, LOOKS, type LookId, type Mode } from "@utopia/theme/theme";
 
 // ADR 0053, one design language: the look lives in the tokens file and the renderer; an app file names an accent (`utopia.color`) and an icon, nothing else.
 // Apps and the shell fail here when they carry their own colour, text size, icon source or an emoji used as a mark.
@@ -78,12 +78,12 @@ describe("the icon set", () => {
     for (const [from, to] of Object.entries(GLYPH_ALIASES)) expect(to in MDI, `${from} → ${to}`).toBe(true);
   });
   it("is the only source of icons: nothing but glyph.tsx imports an icon font", () => {
-    const hits = [...files("src"), ...files("packages")].filter((f) => !f.includes("node_modules") && f !== "src/renderer/glyph.tsx" && /@expo\/vector-icons/.test(readFileSync(f, "utf8")));
+    const hits = [...files("src"), ...files("packages")].filter((f) => !f.includes("node_modules") && f !== "packages/core/glyph.tsx" && /@expo\/vector-icons/.test(readFileSync(f, "utf8")));
     expect(hits).toEqual([]);
   });
   it("every icon name written in the shell and the renderer is in the set", () => {
     const RE = [/\bglyph\(\s*"([^"]+)"/g, /\bicon[=:]\s*"([^"]+)"/g, /\bglyph:\s*"([^"]+)"/g, /icon\s*\?\?\s*"([^"]+)"/g];
-    const bad = [...files("src"), ...files("packages/forge")].filter((f) => !f.endsWith(".gen.ts") && !f.includes("/strings/") && f !== "src/renderer/glyphNames.ts").flatMap((f) => {
+    const bad = [...files("src"), ...files("packages/forge")].filter((f) => !f.endsWith(".gen.ts") && !f.includes("/strings/") && f !== "packages/core/glyphNames.ts").flatMap((f) => {
       const s = readFileSync(f, "utf8");
       return RE.flatMap((re) => [...s.matchAll(re)].map((m) => m[1]).filter((n) => /^[a-z][a-z0-9:-]*$/i.test(n) && !isName(n)).map((n) => `${f}: ${n}`));
     });
@@ -108,7 +108,7 @@ describe("polish patterns hold", () => {
   const code = (f: string) => readFileSync(f, "utf8").split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join("\n");
   it("no platform emoji is drawn as a mark in the renderer's board, note toolbar, blocks, Discover or flow pickers", () => {
     const EMOJI = /\p{Extended_Pictographic}/u;
-    for (const f of ["src/renderer/board.tsx", "src/renderer/richtext.tsx", "src/renderer/blocks.ts", "src/shell/sys/discover.ts", "packages/runner/flows.ts", "src/renderer/chrome.tsx"]) {
+    for (const f of ["packages/core/board.tsx", "packages/core/richtext.tsx", "packages/spec/src/blocks.ts", "src/shell/sys/discover.ts", "packages/runner/flows.ts", "packages/core/chrome.tsx"]) {
       const hit = code(f).split("\n").filter((l) => EMOJI.test(l.replace(/"(☑|•|❝|🔗|📷|↶)"|✏|(?<=raw\.startsWith\(")✏/gu, "").replace(/\/\/.*$/, "")) && !/TOOL_ICONS|LEAD_MARK|startsWith\("✏"\)|tw\("(✏|👁)/u.test(l));
       expect(hit, f).toEqual([]);
     }
@@ -117,7 +117,7 @@ describe("polish patterns hold", () => {
     expect(readFileSync("packages/runner/flows.ts", "utf8")).not.toMatch(/label: `\$\{p\.utopia\.icon/);
   });
   it("a row's tap is the whole row: a collection draws no Edit or Open button of its own", () => {
-    const src = readFileSync("src/renderer/Collection.tsx", "utf8");
+    const src = readFileSync("packages/core/Collection.tsx", "utf8");
     expect(src).not.toMatch(/<Btn small kind="primary"/); // the old per-row button
     expect(src).toMatch(/chevron-right/);
   });
@@ -147,7 +147,7 @@ describe("polish patterns hold", () => {
     const acts = cs.filter((c) => /^g[mfg]?[a-z]?(Go|Home|Discover|History)$/.test(c.id) && c.component === "Button") as { id: string; component: string; variant?: string }[];
     expect(acts.filter((c) => c.variant === "primary").length).toBe(3); // one "Try again" each
     expect(acts.filter((c) => c.variant !== "primary").every((c) => c.variant === "borderless")).toBe(true); // and at most a quiet way out (Home, Discover, History), never a second filled button
-    expect(readFileSync("src/renderer/basicCatalog.tsx", "utf8")).toMatch(/<Empty compact icon=/);
+    expect(readFileSync("packages/core/basicCatalog.tsx", "utf8")).toMatch(/<Empty compact icon=/);
   });
 });
 
@@ -155,7 +155,7 @@ describe("polish patterns hold", () => {
 describe("D5 patterns hold", () => {
   const read = (f: string) => readFileSync(f, "utf8");
   it("the header's back and home are a plain icon button, not an outlined circle", () => {
-    expect(read("src/renderer/ui.tsx")).toMatch(/export const HeadBtn[^]*?<IconBtn icon=\{icon\}/);
+    expect(read("packages/core/ui.tsx")).toMatch(/export const HeadBtn[^]*?<IconBtn icon=\{icon\}/);
   });
   it("a focus ring shows only for the keyboard (:focus-visible), never after a tap or a click", () => {
     const css = read("src/shell/tvKeys.web.ts");
@@ -163,10 +163,10 @@ describe("D5 patterns hold", () => {
     expect(css).toMatch(/:focus-visible\{outline:\$\{theme\.focus\.ring\}px/);
   });
   it("buttons that are buttons, and swatches, wrap in a row: no bordered strip round bordered chips, no chip cut at the screen edge", () => {
-    expect(read("src/renderer/basicCatalog.tsx")).toMatch(/variant === "borderless" && node\.kind\(node\.def\(id\)\?\.child\) !== "Glyph"\)\) return <View style=\{\[node\.style, s\.row, s\.wrap/);
+    expect(read("packages/core/basicCatalog.tsx")).toMatch(/variant === "borderless" && node\.kind\(node\.def\(id\)\?\.child\) !== "Glyph"\)\) return <View style=\{\[node\.style, s\.row, s\.wrap/);
   });
   it("a title with its notes under it sits close, and a heading is bold at the one section size", () => {
-    const src = read("src/renderer/basicCatalog.tsx");
+    const src = read("packages/core/basicCatalog.tsx");
     expect(src).toMatch(/pair && \{ gap: theme\.space\(0\.5\) \}/);
     expect(src).toMatch(/h3: \{ fontSize: theme\.font\.h3, fontWeight: theme\.look\.type\.weight\.title/);
     for (const f of readdirSync("apps/system").filter((x) => x.endsWith(".json"))) {
@@ -188,7 +188,7 @@ describe("D5 patterns hold", () => {
     expect(read("src/shell/sys/navbar.ts")).toMatch(/path === href \|\| \(deep && path\.startsWith\(`\$\{href\}\/`\)\)/); // the navigation system app (the sidebar draws it)
   });
   it("a table with no rows draws no header, and Home's second group of apps has a heading like the first", () => {
-    expect(read("src/renderer/Collection.tsx")).toMatch(/const body = wide && \(rows\.length \|\| grid\) \? \(/); // an editable grid keeps its head for Add row
+    expect(read("packages/core/Collection.tsx")).toMatch(/const body = wide && \(rows\.length \|\| grid\) \? \(/); // an editable grid keeps its head for Add row
     expect(read("apps/system/start.utopia.json")).toMatch(/"id": "gridBody", "component": "Section", "title": "Apps"/);
   });
   it("no system screen writes an icon's name as text (\"weather-sunset My Day\"): an icon is drawn", () => {
@@ -201,21 +201,20 @@ describe("D6 patterns hold", () => {
   const read = (f: string) => readFileSync(f, "utf8");
   type Comp = { id: string; component: string; children?: unknown; width?: number; rows?: number; weight?: number; wide?: boolean; variant?: string; direction?: string; title?: string; text?: unknown };
   const comps = (f: string) => (JSON.parse(read(`apps/system/${f}.utopia.json`)) as { messages: { createSurface: { components: Comp[] } }[] }).messages[0].createSurface.components;
-  it("a wide Home is a dashboard in one column (APPFIX1) and uses the wide page; a grid of tiles never caps its rows, so it fills the columns that fit", () => {
+  it("a wide Home is one body in two columns (HOME1) and uses the wide page; a grid of tiles never caps its rows, so it fills the columns that fit", () => {
     const cs = comps("start"), by = (id: string) => cs.find((c) => c.id === id)!;
     expect(by("root").wide).toBe(true);
-    expect(by("wideCols").component).toBe("Column"); // one column: the sections stack, nothing runs past the page
-    expect(by("wideCols").children).toEqual(["wideMain", "wideMid", "wideSide"]);
+    expect(by("homeBody").component).toBe("Row"); // HOME1: one body, two columns on a wide page
+    expect(by("homeBody").children).toEqual(["colA", "colB"]);
     for (const c of cs.filter((x) => x.component === "List" && x.direction === "horizontal" && typeof x.children === "object" && !Array.isArray(x.children))) {
       const item = by(String((c.children as { componentId: string }).componentId));
       if (item?.width !== undefined) expect(c.rows, `${c.id} caps its rows`).toBeUndefined();
     }
-    expect(read("src/renderer/utopiaCatalog.tsx")).toMatch(/def\.wide === true \? theme\.page\.wide/);
-    expect(read("src/shell/sys/library.ts")).toMatch(/DASHBOARD = 1100/);
+    expect(read("packages/core/utopiaCatalog.tsx")).toMatch(/def\.wide === true \? theme\.page\.wide/);
   });
-  it("a fresh install's wide Home is never empty: glances, what is coming, where you left off, a getting-started card and suggested apps", () => {
+  it("Home keeps every section (HOME1): pinned, recent, what is coming, the apps' own cards and the apps", () => {
     const ids = new Set(comps("start").map((c) => c.id));
-    for (const id of ["glanceSec", "wSoonSec", "wRecentSec", "wStart", "wSuggestSec"]) expect(ids.has(id), id).toBe(true);
+    for (const id of ["favsSec", "recentSec", "soonSec", "cardsSec", "gridAll", "indexAll"]) expect(ids.has(id), id).toBe(true);
   });
   it("tab-root screens draw no Home button on a phone (the bottom tabs are Home); a page that cannot go back keeps it", () => {
     expect(read("src/app/_layout.tsx")).toMatch(/headerLeft: navigation\.canGoBack\(\) \|\| rail \|\| tabs \? undefined/);

@@ -1,9 +1,6 @@
-import type { ServerMessage } from "../../../src/a2ui";
-import type { Connector } from "../../runtime/connector";
-import type { ComponentPack } from "../../../src/renderer/blocks";
-import type { Contributes } from "../../runtime/contributes";
-import type { Model } from "../../runtime/model";
-import type { SessionDef } from "../../sync/session";
+import type { ServerMessage } from "@utopia/a2ui";
+import type { Connector, Contributes, Model, SessionDef } from "./parts";
+import type { ComponentPack } from "./blocks";
 
 
 /**
@@ -56,7 +53,7 @@ export type UtopiaMeta = {
   /** words the app shows, by language then key: { "en": { "hi": "Hello" }, "de": { "hi": "Hallo" } }; read with ${t(key: 'hi')} in the device's language, English if it has none */
   strings?: Record<string, Record<string, string>>;
   permissions?: Permission[];
-  /** where the app works best: devices it runs on, input it uses, orientation, and where it is best. Left out, Utopia works it out from the building blocks the app uses (packages/device/targets.ts); what is set here wins. Never blocks install. */
+  /** where the app works best: devices it runs on, input it uses, orientation, and where it is best. Left out, Utopia works it out from the building blocks the app uses (packages/runtime/targets.ts); what is set here wins. Never blocks install. */
   targets?: Targets;
   /** System apps only (ADR 0036): the shell capabilities it uses; see src/shell/capabilities.ts. */
   capabilities?: string[];
@@ -70,6 +67,8 @@ export type UtopiaMeta = {
   blocks?: (string | ComponentPack)[];
   /** top-level data keys other apps may read (only with the person's consent) */
   shares?: string[];
+  /** top-level lists whose starting rows are sample data (cleared on a fresh install; the rest are real content) */
+  sample?: string[];
   /** "<app-id>/<key>" of other apps' shared data, mounted read-only at /$apps/<app-id>/<key> */
   uses?: string[];
   /** channel topics (channel.ts) this app reads besides its own: "food.meals", "food.*", "settings.theme"; asked for at install */
@@ -162,7 +161,7 @@ export const PERMISSIONS = ["ai", "share", "camera", "location", "notify", "web"
 export type Permission = (typeof PERMISSIONS)[number];
 /** Every key the format allows: the `utopia` block's, then each op's own parameters. lint() flags any other (so AI repair fixes typos and the catalog gate refuses them) but install doesn't: an older Utopia must still open a newer app. A new field starts here. */
 export const KEYS: Record<"utopia" | "schedule" | (typeof OPS)[number], readonly string[]> = {
-  utopia: ["v", "id", "icon", "color", "category", "rev", "permissions", "actions", "hosts", "connectors", "blocks", "shares", "uses", "reads", "writes", "subscribes", "computed", "widget", "widgets", "contributes", "lists", "model", "types", "needs", "wants", "replaces", "strings", "accepts", "dataVersion", "migrations", "schedule", "functions", "settings", "about", "assistant", "session", "targets", "keys"],
+  utopia: ["v", "id", "icon", "color", "category", "rev", "permissions", "actions", "hosts", "connectors", "blocks", "shares", "sample", "uses", "reads", "writes", "subscribes", "computed", "widget", "widgets", "contributes", "lists", "model", "types", "needs", "wants", "replaces", "strings", "accepts", "dataVersion", "migrations", "schedule", "functions", "settings", "about", "assistant", "session", "targets", "keys"],
   schedule: ["run", "every", "at", "days"],
   ...OP_KEYS,
 };
@@ -170,8 +169,10 @@ export const KEYS: Record<"utopia" | "schedule" | (typeof OPS)[number], readonly
 export const DATA_VERSION = "$version";
 /** The old format level. `needs: <number>` above it still refuses an app; new features are asked for by name (CAPABILITIES) and never raise it. */
 export const LEVEL = 1;
-/** Hard limits. fileKB bounds the whole file, starting data included (a 427 KB Telugu text app is real); dataKB is only the bridge message cap. */
-export const LIMITS = { fileKB: 512, dataKB: 200, actions: 200, depth: 8, scriptMs: 2000, scriptKB: 64, functions: 50 } as const;
+/** Limits, each with its reason; raised, never lowered (an installed app must keep installing). Refused: fileKB 4096: the whole file, starting data included (the largest real app is 437 KB, a Telugu text); the web store is IndexedDB (packages/sync/storage/kv.ts, no 5 MB cap, held in memory), phones use sqlite; measured size check + parse 7 ms at 4 MB. bridgeKB: one page-to-app bridge message, parsed whole. depth 24: nested ops and actions calling actions, a recursion guard; measured (test/limits.test.ts) the runtime handles 1000 nested ops in 41 ms and overflows the stack by 5000, so 24 keeps 40x headroom; each op level adds 2 JSON levels, so 24 also fits the file nesting guard (64 levels). scriptMs: a script runs on the UI thread, so it must end before the screen freezes. scriptKB: a script's answer is written into the app's data. Only lint-warned, never refused: actions 1000 and functions 200 (readability). */
+export const LIMITS = { fileKB: 4096, bridgeKB: 1024, actions: 1000, depth: 24, scriptMs: 2000, scriptKB: 64, functions: 200, gameSaveKB: 1024, roomKB: 64, hookKB: 64, reviewKB: 640, modelKB: 25600 } as const;
+/** Byte limits outside the app file, same table so none hides in a module. gameSaveKB: one save slot per game, JSON. roomKB: a game room's shared state, JSON. hookKB: one inbound webhook body. reviewKB: the review size cap, sized for a flagship folding several apps (Fitness, about 600 KB). modelKB: one 3D model file the scene block loads. */
+export const bytesOf = (kb: number) => kb * 1024;
 /** A reminder's `repeat` (notify): day, week, month, year, or weekdays like ["mon","thu"] (→ [1, 4]). Anything else: undefined, so it fires once. */
 export type Repeat = "day" | "week" | "month" | "year" | number[];
 const WEEKDAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];

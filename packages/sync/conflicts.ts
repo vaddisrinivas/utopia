@@ -1,9 +1,9 @@
 import { diffWordsWithSpace } from "diff";
-import { isSealed, toStore, unseal } from "../device/applock";
-import { smallAI } from "../ai/brain";
-import type { Conflict } from "./crdt";
-import { extractJson } from "../ai/extract";
-import { w } from "../runtime/say";
+import { isSealed, toStore, unseal } from "./applock";
+import { smallAI } from "@utopia/ai/brain";
+import type { Conflict } from "@utopia/runtime/session/crdt";
+import { extractJson } from "@utopia/ai/extract";
+import { w } from "@utopia/util/say";
 
 /**
  * Showing two versions of one record, and the ways a person settles them (crdt.ts keeps both; device.ts `settle` writes the choice).

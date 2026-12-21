@@ -1,8 +1,8 @@
 import type { ComponentType } from "react";
 import { listed, SECTION_META, type SectionMeta } from "./catalog";
-import { contributing } from "../../../packages/device/home";
-import { settingsOf } from "../../../packages/runtime/contributes";
-import { hidden } from "../../../packages/device/bundle";
+import { contributing } from "@utopia/device/home";
+import { settingsOf } from "@utopia/runtime/contributes";
+import { hidden } from "@utopia/device/bundle";
 import { system } from "../sys";
 
 /** What each section gets: `say` shows a toast; `changed` redraws every section after one changes what others show (a sync brings apps). */

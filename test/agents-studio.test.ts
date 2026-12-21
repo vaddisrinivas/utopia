@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { compile } from "../scripts/lib/catalog";
-import { AppRuntime } from "../packages/runtime/runtime";
+import { AppRuntime } from "@utopia/runtime/runtime";
 
 const file = JSON.parse(readFileSync("apps/agents-studio.utopia.json", "utf8"));
 describe("agents studio", () => {

@@ -2,12 +2,12 @@
 // Apps stay flat lists of fields; this reads what each part is and lays them out, so no app needs its own form layout.
 import { type ReactNode } from "react";
 import { Pressable, View, useWindowDimensions } from "react-native";
-import { isWeb } from "../../device/platform";
-import { glyph } from "../../../src/renderer/kit";
-import { FormLabel, InForm } from "../../../src/renderer/form";
-import { RichText } from "../../../src/renderer/richtext";
-import type { NodeApi } from "../../../src/renderer/Surface";
-import { theme } from "../../../src/renderer/theme";
+import { isWeb } from "@utopia/util/platform";
+import { glyph } from "@utopia/core/kit";
+import { FormLabel, InForm } from "@utopia/core/form";
+import { RichText } from "@utopia/core/richtext";
+import type { NodeApi } from "@utopia/core/Surface";
+import { theme } from "@utopia/theme/theme";
 import { w as tw } from "../../../src/shell/strings/localize";
 import { defineLayout } from "../registry";
 

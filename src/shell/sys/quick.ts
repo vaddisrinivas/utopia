@@ -2,10 +2,10 @@
 import { Platform } from "react-native";
 import { requireOptionalNativeModule } from "expo";
 import * as Clipboard from "expo-clipboard";
-import { actions } from "../../../packages/runtime/registry";
-import { addQuick, linkOf, quick, quickable, removeQuick, runQuick } from "../../../packages/device/quick";
-import { SHELL, type VoiceAsk } from "../../../packages/device/voice";
-import { toast } from "../../renderer/ui";
+import { actions } from "@utopia/runtime/registry";
+import { addQuick, linkOf, quick, quickable, removeQuick, runQuick } from "@utopia/device/quick";
+import { SHELL, type VoiceAsk } from "@utopia/device/voice";
+import { toast } from "@utopia/core/ui";
 import { ops, provide, system } from "../capabilities";
 import { COMMANDS } from "../commands";
 import { w } from "../strings/localize";

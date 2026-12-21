@@ -2,8 +2,8 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MessageProcessor } from "../src/a2ui";
-import { A2uiSurface } from "../src/renderer/Surface";
+import { MessageProcessor } from "@utopia/a2ui";
+import { A2uiSurface } from "@utopia/core/Surface";
 vi.mock("expo", async () => ({ ...(await vi.importActual<object>("expo-modules-core")), requireOptionalNativeModule: () => null, requireNativeView: () => () => null, reloadAppAsync: async () => undefined, isRunningInExpoGo: () => false })); // the iOS renderer path reaches expo-clipboard, which asks expo for a native view
 afterEach(cleanup);
 
@@ -21,8 +21,8 @@ const form = (photo: string) => [
   ...btn("save", "Save", "save", "primary"), ...btn("cancel", "Cancel", "cancel", "borderless"),
 ];
 async function mount(photo: string, surfaceId = "add") {
-  const { utopiaRendererCatalog } = await import("../src/renderer/utopiaCatalog");
-  const { CATALOG_ID, utopiaCatalogSpec } = await import("../packages/runtime/package");
+  const { utopiaRendererCatalog } = await import("@utopia/core/utopiaCatalog");
+  const { CATALOG_ID, utopiaCatalogSpec } = await import("@utopia/runtime/package");
   const processor = new MessageProcessor({ catalogs: [utopiaCatalogSpec] });
   processor.process([{ version: "1.0", createSurface: { surfaceId, catalogId: CATALOG_ID, components: form(photo), dataModel: { draft: { name: "", body: "", photo } } } }]);
   return render(createElement(A2uiSurface, { processor, surfaceId, catalogs: [utopiaRendererCatalog] }));
@@ -51,8 +51,8 @@ describe("shared add/edit form", () => {
     expect(screen.queryByText("Remove photo")).not.toBeNull();
   });
   it("a picker with no options still shows, and a stored 0 reads as the placeholder", async () => {
-    const { utopiaRendererCatalog } = await import("../src/renderer/utopiaCatalog");
-    const { CATALOG_ID, utopiaCatalogSpec } = await import("../packages/runtime/package");
+    const { utopiaRendererCatalog } = await import("@utopia/core/utopiaCatalog");
+    const { CATALOG_ID, utopiaCatalogSpec } = await import("@utopia/runtime/package");
     const processor = new MessageProcessor({ catalogs: [utopiaCatalogSpec] });
     processor.process([{ version: "1.0", createSurface: { surfaceId: "s", catalogId: CATALOG_ID, dataModel: { d: { n: 0, c: [] } }, components: [
       { id: "root", component: "Column", children: ["pick", "amt"] },

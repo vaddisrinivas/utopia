@@ -10,7 +10,7 @@ import {
   parseScreenFile,
   resolveAction,
   type EvalContext,
-} from "../src/a2ui";
+} from "@utopia/a2ui";
 
 const v = "1.0" as const;
 const create = (extra: Record<string, unknown> = {}) => ({

@@ -3,10 +3,10 @@
 import { readFileSync } from "node:fs";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeAll, afterAll, describe, expect, it, vi } from "vitest";
-import { AppView } from "../src/renderer/AppView";
-import { lint, surfaces, type UtopiaPackage } from "../packages/runtime/package";
+import { AppView } from "@utopia/core/AppView";
+import { lint, surfaces, type UtopiaPackage } from "@utopia/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
-import { AppRuntime } from "../packages/runtime/runtime";
+import { AppRuntime } from "@utopia/runtime/runtime";
 import { fakeDevice } from "./fakeDevice";
 
 const load = (id: string) => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));

@@ -1,11 +1,11 @@
 // The data channel's walls (channel.ts): a hostile app tries every way past them, and each fails.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { UtopiaPackage } from "../packages/runtime/package";
+import type { UtopiaPackage } from "@utopia/runtime/package";
 
 const dev = vi.hoisted(() => ({ apps: new Map<string, unknown>(), datas: new Map<string, unknown>(), grants: new Set<string>(), saved: new Set<(id: string, b: unknown, a: unknown) => void>(), ran: [] as unknown[][] }));
 const store = vi.hoisted(() => new Map<string, string>());
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) } });
-vi.mock("../packages/device/device", () => ({
+vi.mock("@utopia/device/device", () => ({
   library: {
     get: (id: string) => dev.apps.get(id) ?? null,
     granted: (id: string) => dev.grants.has(id),
@@ -14,9 +14,9 @@ vi.mock("../packages/device/device", () => ({
     onSave: (f: (id: string, b: unknown, a: unknown) => void) => (dev.saved.add(f), () => void dev.saved.delete(f)),
   },
 }));
-vi.mock("../packages/runner/headless", () => ({ runHeadless: async (...a: unknown[]) => (dev.ran.push(a.slice(0, 3).filter((x) => x !== undefined)), { ok: true, text: "Done" }) }));
-const { open, can, inbound, ran, startChannel, USER, Denied } = await import("../packages/sync/channel");
-const { links } = await import("../packages/runtime/perms");
+vi.mock("@utopia/runner/headless", () => ({ runHeadless: async (...a: unknown[]) => (dev.ran.push(a.slice(0, 3).filter((x) => x !== undefined)), { ok: true, text: "Done" }) }));
+const { open, can, inbound, ran, startChannel, USER, Denied } = await import("@utopia/sync/channel");
+const { links } = await import("@utopia/runtime/perms");
 
 const app = (id: string, utopia: Record<string, unknown> = {}, data: Record<string, unknown> = {}) =>
   ({ name: id, description: "", utopia: { v: 1, id, ...utopia }, messages: [{ version: "1.0", createSurface: { surfaceId: "s", catalogId: "x", dataModel: data, components: [] } }] }) as unknown as UtopiaPackage;

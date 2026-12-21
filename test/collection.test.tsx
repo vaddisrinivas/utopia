@@ -3,8 +3,8 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MessageProcessor } from "../src/a2ui";
-import { collections } from "../packages/forge/collection";
+import { MessageProcessor } from "@utopia/a2ui";
+import { collections } from "@utopia/forge/collection";
 
 const win = vi.hoisted(() => ({ width: 1200 }));
 vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), useWindowDimensions: () => ({ width: win.width, height: 800, scale: 1, fontScale: 1 }) }));
@@ -15,9 +15,9 @@ const ROWS = [{ id: "a", name: "Alpha", price: "10.5", mine: true }, { id: "b", 
 const EDIT = { label: "Edit", visible: { "@path": "mine" }, a11y: { "@call": "concat", args: { values: ["Edit ", { "@path": "name" }] } }, action: ev("edit") };
 const mount = async (list: Record<string, unknown>, width = 1200, data: unknown = ROWS) => {
   win.width = width;
-  const { A2uiSurface } = await import("../src/renderer/Surface");
-  const { utopiaRendererCatalog } = await import("../src/renderer/utopiaCatalog");
-  const { CATALOG_ID, utopiaCatalogSpec } = await import("../packages/runtime/package");
+  const { A2uiSurface } = await import("@utopia/core/Surface");
+  const { utopiaRendererCatalog } = await import("@utopia/core/utopiaCatalog");
+  const { CATALOG_ID, utopiaCatalogSpec } = await import("@utopia/runtime/package");
   const components = [{ id: "root", component: "List", children: { path: "/rows" }, item: { title: "name", meta: [{ field: "price", label: "Price" }] }, ...list }];
   const processor = new MessageProcessor({ catalogs: [utopiaCatalogSpec] });
   const errors = processor.process([{ version: "1.0", createSurface: { surfaceId: "s", catalogId: CATALOG_ID, components, dataModel: { rows: data } } }]);
@@ -112,9 +112,9 @@ describe("the collection renderer", () => {
 describe("Escape in a list with a selection", () => {
   it("clears the selection and says it handled the key, so the global Escape doesn't also go back", async () => {
     win.width = 1200;
-    const { A2uiSurface } = await import("../src/renderer/Surface");
-    const { utopiaRendererCatalog } = await import("../src/renderer/utopiaCatalog");
-    const { CATALOG_ID, utopiaCatalogSpec } = await import("../packages/runtime/package");
+    const { A2uiSurface } = await import("@utopia/core/Surface");
+    const { utopiaRendererCatalog } = await import("@utopia/core/utopiaCatalog");
+    const { CATALOG_ID, utopiaCatalogSpec } = await import("@utopia/runtime/package");
     const components = [{ id: "root", component: "List", children: { componentId: "row", path: "/rows" }, select: { "@path": "/picked" } }, { id: "row", component: "Text", text: { "@path": "name" } }];
     const processor = new MessageProcessor({ catalogs: [utopiaCatalogSpec] });
     processor.process([{ version: "1.0", createSurface: { surfaceId: "s", catalogId: CATALOG_ID, components, dataModel: { rows: ROWS, picked: ["a"] } } }]);

@@ -1,4 +1,4 @@
-// events { days, back, max } → the calendar's events; addEvent { title, at, minutes, place, notes, allDay } → "added" (EventKit, after macOS asks once).
+// events { days, back, max } → the calendar's events; addEvent { title, at, minutes, place, notes, allDay, repeat } → "added"; repeat is { freq: daily|weekly|monthly|yearly, interval, count, until, days: [1 Sun..7 Sat] } and events returns it as rule ("FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE;COUNT=5") (EventKit, after macOS asks once).
 import EventKit
 import Foundation
 
@@ -15,6 +15,49 @@ enum Cal {
   }
 }
 
+/// A repeat rule as plain data: parsed from the page's `repeat`, written as an RRULE-style string, and turned into EventKit's rule. No EventKit state, so check.swift tests it with fakes.
+struct RepeatRule: Equatable {
+  static let freqs = ["daily", "weekly", "monthly", "yearly"], days = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"]
+  var freq: String, interval = 1, count: Int? = nil, until: Date? = nil, days: [Int] = []
+
+  static func parse(_ v: Any?) throws -> RepeatRule? {
+    guard let a = v as? [String: Any] else { return nil }
+    guard let f = (a["freq"] as? String)?.lowercased(), freqs.contains(f) else { throw Refused(why: "repeat.freq must be daily, weekly, monthly or yearly") }
+    let n = Int((a["interval"] as? Double) ?? 1)
+    if n < 1 { throw Refused(why: "repeat.interval must be 1 or more") }
+    var r = RepeatRule(freq: f, interval: n)
+    if let c = a["count"] as? Double { r.count = Int(c); if r.count! < 1 { throw Refused(why: "repeat.count must be 1 or more") } }
+    if a["until"] != nil { r.until = Cal.date(a["until"]) }
+    if r.count != nil && r.until != nil { throw Refused(why: "repeat takes count or until, not both") }
+    r.days = ((a["days"] as? [Double]) ?? []).map { Int($0) }
+    if r.days.contains(where: { $0 < 1 || $0 > 7 }) { throw Refused(why: "repeat.days are 1 (Sunday) to 7 (Saturday)") }
+    return r
+  }
+
+  var text: String {
+    var p = ["FREQ=\(freq.uppercased())"]
+    if interval > 1 { p.append("INTERVAL=\(interval)") }
+    if !days.isEmpty { p.append("BYDAY=" + days.sorted().map { RepeatRule.days[$0 - 1] }.joined(separator: ",")) }
+    if let c = count { p.append("COUNT=\(c)") }
+    if let u = until { p.append("UNTIL=\(Int(u.timeIntervalSince1970))") }
+    return p.joined(separator: ";")
+  }
+
+  var ek: EKRecurrenceRule {
+    let f: EKRecurrenceFrequency = freq == "daily" ? .daily : freq == "weekly" ? .weekly : freq == "monthly" ? .monthly : .yearly
+    let end = count.map { EKRecurrenceEnd(occurrenceCount: $0) } ?? until.map { EKRecurrenceEnd(end: $0) }
+    return EKRecurrenceRule(recurrenceWith: f, interval: interval, daysOfTheWeek: days.isEmpty ? nil : days.compactMap { EKWeekday(rawValue: $0).map { EKRecurrenceDayOfWeek($0) } }, daysOfTheMonth: nil, monthsOfTheYear: nil, weeksOfTheYear: nil, daysOfTheYear: nil, setPositions: nil, end: end)
+  }
+
+  init(freq: String, interval: Int = 1) { self.freq = freq; self.interval = interval }
+  init(_ e: EKRecurrenceRule) {
+    self.init(freq: ["daily", "weekly", "monthly", "yearly"][min(3, e.frequency.rawValue)], interval: e.interval)
+    count = e.recurrenceEnd.flatMap { $0.occurrenceCount > 0 ? $0.occurrenceCount : nil }
+    until = e.recurrenceEnd?.endDate
+    days = (e.daysOfTheWeek ?? []).map { $0.dayOfTheWeek.rawValue }
+  }
+}
+
 enum Events: MacOp {
   static let name = "events"
   static func run(_ a: [String: Any], _ ctx: Ctx) async throws -> Any? {
@@ -24,7 +67,7 @@ enum Events: MacOp {
     let list = Cal.store.events(matching: Cal.store.predicateForEvents(withStart: from, end: to, calendars: nil)).sorted { $0.startDate < $1.startDate }.prefix(min(500, Int((a["max"] as? Double) ?? 50)))
     return list.map { e in
       ["id": e.eventIdentifier ?? "", "title": e.title ?? "", "start": iso.string(from: e.startDate), "end": iso.string(from: e.endDate), "place": e.location ?? "", "allDay": e.isAllDay,
-       "notes": e.notes ?? "", "updated": e.lastModifiedDate.map { iso.string(from: $0) } ?? "", "rule": ""] as [String: Any]
+       "notes": e.notes ?? "", "updated": e.lastModifiedDate.map { iso.string(from: $0) } ?? "", "rule": e.recurrenceRules?.first.map { RepeatRule($0).text } ?? ""] as [String: Any]
     }
   }
 }
@@ -32,6 +75,7 @@ enum Events: MacOp {
 enum AddEvent: MacOp {
   static let name = "addEvent"
   static func run(_ a: [String: Any], _ ctx: Ctx) async throws -> Any? {
+    let rule = try RepeatRule.parse(a["repeat"])
     try await Cal.allowed()
     let e = EKEvent(eventStore: Cal.store)
     e.title = a["title"] as? String ?? "Event"
@@ -40,6 +84,7 @@ enum AddEvent: MacOp {
     e.isAllDay = a["allDay"] as? Bool ?? false
     e.location = a["place"] as? String
     e.notes = a["notes"] as? String
+    if let rule { e.addRecurrenceRule(rule.ek) }
     e.calendar = Cal.store.defaultCalendarForNewEvents
     try Cal.store.save(e, span: .thisEvent)
     return "added"

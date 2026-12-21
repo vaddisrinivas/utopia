@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { compile } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
-import { canonical, graph, parseRename, rename, whereFrom } from "../packages/spec/src/refactor";
-import { lint } from "../packages/runtime/package";
+import { canonical, graph, parseRename, rename, whereFrom } from "@utopia/spec/src/refactor";
+import { lint } from "@utopia/runtime/package";
 import { checkV1 as check } from "./support/v1";
 
 const app = (id: string) => compile(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));

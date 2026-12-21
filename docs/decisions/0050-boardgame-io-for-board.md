@@ -1,6 +1,6 @@
 # ADR 0050: Keep the Board engine; do not adopt boardgame.io
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
 
 ## Context

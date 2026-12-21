@@ -65,6 +65,7 @@
       }
     },
     "actions": {
+      "goTo": [{"op": "native", "name": "sys.nav.go", "args": {"to": "/discover"}}],
       "toggle": [
         {
           "op": "add",
@@ -246,8 +247,11 @@
           },
           {"id": "askNo", "component": "Button", "child": "askNoText", "action": {"event": {"name": "cancel"}}},
           {"id": "askNoText", "component": "Text", "text": "Cancel"},
-          {"id": "none", "component": "Column", "children": {"componentId": "noneText", "path": "/noneRows"}},
-          {"id": "noneText", "component": "Text", "text": {"@call": "formatString", "args": {"value": "No app matches “${/q}”."}}, "variant": "caption"}
+          {"id": "none", "component": "Column", "children": {"componentId": "noneBox", "path": "/noneRows"}},
+          {"id": "noneBox", "component": "Column", "children": ["noneText", "noneGo"]},
+          {"id": "noneText", "component": "Text", "text": {"@call": "formatString", "args": {"value": "No app matches “${/q}”."}}, "variant": "caption"},
+          {"id": "noneGo", "component": "Button", "variant": "borderless", "child": "noneGoT", "action": {"event": {"name": "goTo"}}},
+          {"id": "noneGoT", "component": "Text", "text": "Find more apps"}
         ]
       }
     }

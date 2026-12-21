@@ -1,11 +1,11 @@
 // Extension slots (contributes.slots/fills) and per-app opt-in logs/traces with the stripped report (ADR 0067).
 import { beforeEach, describe, expect, it } from "vitest";
-import { contributesProblems, slotItems } from "../packages/runtime/contributes";
-import type { UtopiaPackage } from "../packages/runtime/package";
+import { contributesProblems, slotItems } from "@utopia/runtime/contributes";
+import type { UtopiaPackage } from "@utopia/runtime/package";
 
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) } });
-const { enabled, note, report, setEnabled, trace, traces } = await import("../packages/obs");
+const { enabled, note, report, setEnabled, trace, traces } = await import("@utopia/obs");
 const pkg = (id: string, contributes: unknown) => ({ name: id, description: "", utopia: { v: 1, id, contributes } }) as unknown as UtopiaPackage;
 beforeEach(() => store.clear());
 

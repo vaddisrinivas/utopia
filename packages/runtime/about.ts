@@ -1,4 +1,4 @@
-import type { About, UtopiaPackage } from "../../packages/spec/src/format";
+import type { About, UtopiaPackage } from "@utopia/spec/src/format";
 
 /** What an app says about itself (utopia.about): shown on its page, kept through every edit; the assistant and updates are held to it. */
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);

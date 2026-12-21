@@ -1,0 +1,12 @@
+{
+  "name": "@utopia/editor",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "@utopia/blocks": "*",
+    "@utopia/util": "*"
+  },
+  "exports": {
+    "./*": "./*"
+  }
+}

@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 // Local services (U047): a home server, a printer, a relay on the LAN. A URL passes only if the person named its host (or range) and it is a private address:
 // no internet host, no loopback, no cloud metadata address, no credentials in the URL, and no tricks (decimal, octal or hex IPs, dotted names that resolve elsewhere).
 export type Allow = string; // "192.168.1.20", "192.168.1.20:8080", "192.168.1.0/24", "nas.local"
@@ -19,13 +20,13 @@ const cidr = (ip: number[], net: string): boolean => {
 /** Does `raw` name a service the person allowed? Returns the normalised URL, or throws why not. `allow` entries are host, host:port or an IPv4 CIDR (/8 to /32). */
 export function lanUrl(raw: string, allow: Allow[]): URL {
   let u: URL;
-  try { u = new URL(raw); } catch { throw new Error("not a URL"); }
-  if (u.protocol !== "http:" && u.protocol !== "https:") throw new Error("only http and https");
-  if (u.username || u.password) throw new Error("no credentials in the URL");
+  try { u = new URL(raw); } catch { throw new UserError("not a URL"); }
+  if (u.protocol !== "http:" && u.protocol !== "https:") throw new UserError("only http and https");
+  if (u.username || u.password) throw new UserError("no credentials in the URL");
   const host = u.hostname.toLowerCase(); // the URL parser has already turned 2130706433, 0x7f.1 and 0177.0.0.1 into dotted decimal
-  if (!isPrivate(host)) throw new Error("not a private network address");
+  if (!isPrivate(host)) throw new UserError("not a private network address");
   const port = u.port || (u.protocol === "https:" ? "443" : "80"), ip = v4(host);
   const ok = allow.some((a) => (a.includes("/") ? !!ip && cidr(ip, a) : a.toLowerCase() === host || a.toLowerCase() === `${host}:${port}`));
-  if (!ok) throw new Error("this address isn't on your list of local services");
+  if (!ok) throw new UserError("this address isn't on your list of local services");
   return u;
 }

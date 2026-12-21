@@ -1,11 +1,11 @@
-import { flowRuns, heldFlows, revokeFlow, testFlow, type Flow } from "../../../packages/runner/flows";
-import { approve, held, reviewLines, standing } from "../../../packages/runner/guard";
-import { scheduleText, whileOpen } from "../../../packages/runner/schedule";
-import { summary } from "../../../packages/runner/trace";
-import { library } from "../../../packages/device/device";
-import { schedules } from "../../../packages/runtime/package";
-import { links } from "../../../packages/runtime/perms";
-import { callable, linksOn } from "../../../packages/runtime/runlink";
+import { flowRuns, heldFlows, revokeFlow, testFlow, type Flow } from "@utopia/runner/flows";
+import { approve, held, reviewLines, standing } from "@utopia/net/guard";
+import { scheduleText, whileOpen } from "@utopia/runner/schedule";
+import { summary } from "@utopia/runner/trace";
+import { library } from "@utopia/device/device";
+import { schedules } from "@utopia/runtime/package";
+import { links } from "@utopia/runtime/perms";
+import { callable, linksOn } from "@utopia/runtime/runlink";
 import { one, tile, lazyApp } from "./kit";
 import { ops, provide, system } from "../capabilities";
 

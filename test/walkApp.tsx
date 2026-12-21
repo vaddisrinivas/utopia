@@ -1,10 +1,10 @@
 // The T2 walk, shared: open every screen of an app and press every button on it, then say what went wrong (nothing, if it works).
 import { act, fireEvent, render } from "@testing-library/react";
 import { expect } from "vitest";
-import { AppView } from "../src/renderer/AppView";
-import { surfaces, type parsePackage } from "../packages/runtime/package";
-import { AppRuntime } from "../packages/runtime/runtime";
-import { loadTypes } from "../packages/runtime/typefns";
+import { AppView } from "@utopia/core/AppView";
+import { surfaces, type parsePackage } from "@utopia/runtime/package";
+import { AppRuntime } from "@utopia/runtime/runtime";
+import { loadTypes } from "@utopia/runtime/typefns";
 import { fakeDevice } from "./fakeDevice";
 import "./stubs/layout";
 

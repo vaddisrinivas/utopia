@@ -94,7 +94,7 @@ The tool pack's index (`public/toolpack/index.json`) carries a signed policy the
 
 - `scripts/index-sign.mts <index> --deny-tool id` (or `--deny-family name`, `--deny-catalog app-id`) switches that tool, family or catalog app off on every device that loads the index. `--allow-all` clears the list.
 - `--min-app 2.3.0` makes older apps refuse the pack and say to update.
-- A second signer: put their public key in `packages/tools/catalog.json` as `"keys": [...]` and set `"need": 2`. After the primary signs, the second person runs `UTOPIA_KEY=<their key file> npx tsx scripts/index-sign.mts <index> --cosign` on their own device. The app loads the index only when `need` distinct pinned keys signed. Any policy edit drops all signatures, so sign first, then cosign.
+- A second signer: put their public key in `packages/runtime/toolcatalog.json` as `"keys": [...]` and set `"need": 2`. After the primary signs, the second person runs `UTOPIA_KEY=<their key file> npx tsx scripts/index-sign.mts <index> --cosign` on their own device. The app loads the index only when `need` distinct pinned keys signed. Any policy edit drops all signatures, so sign first, then cosign.
 - Mirrors: list extra origins in `brand.json` `"mirrors"`. They serve the same files; the signature and sha256 are checked whichever origin answered.
 
 ## Where it works

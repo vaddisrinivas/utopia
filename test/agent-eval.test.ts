@@ -5,16 +5,16 @@
 // Writes docs/roadmap/agent-eval.md (git-excluded) with the table. Approvals are tapped by the harness and counted.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { describe, it, vi } from "vitest";
-import { parsePackage, type UtopiaPackage } from "../packages/runtime/package";
+import { parsePackage, type UtopiaPackage } from "@utopia/runtime/package";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 vi.mock("expo-router", () => ({ router: { push: vi.fn() } }));
-vi.mock("../packages/device/lock", () => ({ lockedApp: () => null }));
+vi.mock("@utopia/device/lock", () => ({ lockedApp: () => null }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
-vi.doMock("../packages/native/secrets", () => ({ secret: () => "", setSecret: () => undefined }));
+vi.doMock("@utopia/net/secrets", () => ({ secret: () => "", setSecret: () => undefined }));
 const pkg = (id: string): UtopiaPackage => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
 const CATALOG = ["book-notes", "gift-ideas", "fit-workout-streak", "healthy-recipes"].map(pkg);
-vi.doMock("../packages/device/bundled", () => ({ catalog: async () => CATALOG }));
+vi.doMock("@utopia/runtime/bundled", () => ({ catalog: async () => CATALOG }));
 // a mock MCP server the assistant may use: an issue tracker
 const calls: { op: string; args: unknown }[] = [];
 const TRACKER = { id: "tracker", name: "Tracker", ops: {
@@ -22,18 +22,18 @@ const TRACKER = { id: "tracker", name: "Tracker", ops: {
   create_issue: { about: "Open an issue", input: { type: "object", properties: { title: { type: "string" }, label: { type: "string" } }, required: ["title"] } },
   close_issue: { about: "Close an issue by number", input: { type: "object", properties: { number: { type: "number" } }, required: ["number"] } },
 } };
-vi.doMock("../packages/runtime/connectors", () => ({
+vi.doMock("@utopia/runtime/connectors", () => ({
   myServers: () => [TRACKER], appsFor: () => ["assistant"],
   runAs: async (_a: string, _u: unknown, op: string, args: unknown) => (calls.push({ op, args }), op === "list_issues" ? [{ number: 12, title: "Login page is slow", label: "bug" }, { number: 15, title: "Add dark mode", label: "feature" }, { number: 18, title: "Crash on save", label: "bug" }] : { ok: true }),
 }));
-vi.doMock("../packages/ai/ai", async (orig) => ({ ...(await orig<object>()), generate: async (_ai: unknown, d: string) => ({ ...pkg("habits"), name: `Made: ${d.slice(0, 30)}`, utopia: { ...pkg("habits").utopia, id: "made-app" } }) }));
+vi.doMock("@utopia/ai/ai", async (orig) => ({ ...(await orig<object>()), generate: async (_ai: unknown, d: string) => ({ ...pkg("habits"), name: `Made: ${d.slice(0, 30)}`, utopia: { ...pkg("habits").utopia, id: "made-app" } }) }));
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
-const { library } = await import("../packages/device/device");
-const { assistant, languageModel } = await import("../packages/ai/agent");
-const { meter } = await import("../packages/ai/freehand");
-const { registerTools } = await import("../packages/ai/toolhost");
-const { runJs } = await import("../packages/tools/chef-g-p-jsrun");
+const { library } = await import("@utopia/device/device");
+const { assistant, languageModel } = await import("@utopia/ai/agent");
+const { meter } = await import("@utopia/ai/freehand");
+const { registerTools } = await import("@utopia/runtime/toolhost");
+const { runJs } = await import("@utopia/tools/chef-g-p-jsrun");
 registerTools({ apps: () => [], group: () => undefined, run: () => null, js: (code, globals, busy) => runJs(code, { globals, busy }) });
 
 /** The person's apps: twenty, with a little data in some. */

@@ -1,13 +1,13 @@
 // Incoming webhooks (docs/design/connectors.md): an outside service posts JSON to `<your relay>/hook/<id>`; the relay seals it
 // to this device's key (hookbox.ts) and queues it a short while; Workflows drains the queue on each check and fires `when: "webhook"` rules.
-import { myRelay } from "../runtime/connectors";
-import { hookIdOf, lockOf, newHook, openBox } from "./hookbox";
-import { secret, setSecret } from "../native/secrets";
+import { myRelay } from "@utopia/runtime/connectors";
+import { hookIdOf, lockOf, newHook, openBox } from "@utopia/net/hookbox";
+import { secret, setSecret } from "@utopia/net/secrets";
 import { randomBytes } from "@noble/ciphers/utils.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
-import { log } from "../device/log";
-import { MAX_HOOK, verifyHook } from "./guard";
-import { netFetch } from "../net/fetch";
+import { log } from "@utopia/net/log";
+import { MAX_HOOK, verifyHook } from "@utopia/net/guard";
+import { netFetch } from "@utopia/net/fetch";
 const fetch = netFetch("hooks", { gate: "relays" });
 
 type Hook = { priv: string; k: string; s?: string }; // `s`: the secret a poster signs with (new hooks have one; older ones accept unsigned posts)

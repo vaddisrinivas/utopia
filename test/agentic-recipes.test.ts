@@ -1,9 +1,9 @@
 // The recipes the agentic maker reads: every JSON example passes the product checker and raises no hint.
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
-import { diagnose } from "../packages/ai/diagnose";
-import { check, upgrade } from "../packages/runtime/package";
-import { loadTypes } from "../packages/runtime/typefns";
+import { diagnose } from "@utopia/ai/diagnose";
+import { check, upgrade } from "@utopia/runtime/package";
+import { loadTypes } from "@utopia/runtime/typefns";
 
 const blocks = [...readFileSync("eval/agentic/recipes.md", "utf8").matchAll(/```json\n([\s\S]*?)```/g)].map((m) => JSON.parse(m[1]));
 beforeAll(async () => { await loadTypes(); });

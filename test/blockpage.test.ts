@@ -1,6 +1,6 @@
 // Home's page of blocks (ADR 0060): grid placement per class, editing and Undo, templates without loss.
 import { describe, expect, it } from "vitest";
-import * as P from "../packages/blocks/page";
+import * as P from "@utopia/blocks/page";
 
 let n = 0;
 const newId = () => `n${++n}`;
@@ -73,9 +73,9 @@ describe("catalog", () => {
     const store = new Map<string, string>();
     globalThis.localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) } as never;
     const { vi } = await import("vitest");
-    vi.doMock("../packages/device/device", () => ({ library: { all: () => [], get: () => undefined, pinned: () => [], syncSoon: () => undefined, data: () => undefined } }));
-    vi.doMock("../packages/device/home", () => ({ widget: () => null, onHome: () => () => undefined }));
-    const M = await import("../packages/device/page"), W = await import("../packages/device/widgets");
+    vi.doMock("@utopia/device/device", () => ({ library: { all: () => [], get: () => undefined, pinned: () => [], syncSoon: () => undefined, data: () => undefined } }));
+    vi.doMock("@utopia/device/home", () => ({ widget: () => null, onHome: () => () => undefined }));
+    const M = await import("@utopia/device/page"), W = await import("@utopia/device/widgets");
     expect(M.widgetCatalog).toHaveLength(10);
     for (const c of M.widgetCatalog) expect(M.verifyCatalog(c), c.widget.id).toMatchObject({ ok: true });
     const c = M.widgetCatalog[0];

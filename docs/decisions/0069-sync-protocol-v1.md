@@ -5,7 +5,7 @@
 
 ## Context
 
-Sync today (`packages/sync/sync.ts`, `routes.ts`, `nostr.ts`, `crdt.ts`, `blobs.ts`) works but has no version handshake: an old and a new device can only fail or guess. Routes (nearby, relay, Nostr, cloud, runner) are tried in order. Text merges as whole values, files are sealed per name and stored in one provider, and there is no deprecation policy.
+Sync today (`packages/runtime/session/sync.ts`, `routes.ts`, `nostr.ts`, `crdt.ts`, `blobs.ts`) works but has no version handshake: an old and a new device can only fail or guess. Routes (nearby, relay, Nostr, cloud, runner) are tried in order. Text merges as whole values, files are sealed per name and stored in one provider, and there is no deprecation policy.
 
 ## Decision
 

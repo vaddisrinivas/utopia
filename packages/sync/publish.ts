@@ -3,13 +3,13 @@
 // serves them as a web page, an RSS feed, an ICS calendar (event lists) and a JSON link. The data only ever goes outward: anyone with
 // the link can read it, nobody can write back, and revoking removes it from the relay.
 import { bytesToHex, randomBytes } from "@noble/ciphers/utils.js";
-import { myRelay } from "../runtime/connectors";
-import { library } from "../device/device";
+import { myRelay } from "@utopia/runtime/connectors";
+import { library } from "@utopia/util/libraryPort";
 import type { Format, Formats, Published } from "./feed";
-import { lockOf } from "../../packages/runner/hookbox";
-import { shapeOf } from "../runtime/package";
-import { typeOfList } from "../blocks/types";
-import { netFetch } from "../net/fetch";
+import { lockOf } from "@utopia/net/hookbox";
+import { shapeOf } from "@utopia/runtime/package";
+import { typeOfList } from "@utopia/blocks/types";
+import { netFetch } from "@utopia/net/fetch";
 const fetch = netFetch("publish");
 
 export type { Format } from "./feed";

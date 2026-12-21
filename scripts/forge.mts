@@ -3,10 +3,10 @@
 // --rebuild: re-forge existing apps after forge changes, but only those still exactly as forge made them (`--was` drops what the change added, to compare).
 import { execSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { check, initialData, lint, type UtopiaPackage } from "../packages/runtime/package";
-import { forge, variantsOf, type Spec } from "../packages/forge/forge";
-import { forgePlay, playVariants, type PlaySpec } from "../packages/forge/play";
-import { v1to2, v2to1 } from "../packages/spec/src/v1to2";
+import { check, initialData, lint, type UtopiaPackage } from "@utopia/runtime/package";
+import { forge, variantsOf, type Spec } from "@utopia/ai/forge";
+import { forgePlay, playVariants, type PlaySpec } from "@utopia/forge/play";
+import { v1to2, v2to1 } from "@utopia/spec/src/v1to2";
 import { schemaUrl } from "../src/brand";
 
 

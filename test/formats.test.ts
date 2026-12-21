@@ -1,8 +1,8 @@
 // Interchange formats: every format reads a small real-shaped file and writes rows back that read the same (round trip).
 import { describe, expect, it } from "vitest";
-import { FORMATS, readFile, writeFile } from "../packages/import/formats";
-import { SOURCES } from "../packages/import";
-import { utopiaFunctions as U } from "../packages/runtime/functions";
+import { FORMATS, readFile, writeFile } from "@utopia/runtime/formats/formats";
+import { SOURCES } from "@utopia/import";
+import { utopiaFunctions as U } from "@utopia/runtime/functions";
 
 const strip = (l: Record<string, unknown>[], ...drop: string[]) => l.map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => !drop.includes(k))));
 const trip = (f: string, text: string, ...drop: string[]) => { const a = readFile(f, text), b = readFile(f, writeFile(f, a)); return [strip(a, ...drop), strip(b, ...drop)]; };

@@ -1,12 +1,12 @@
 // Shared capabilities (ADR 0036): registered once, used by many system apps. `settings.set` is every look/language pref; `nav.go` opens a screen;
 // `library.*` act on installed apps (lists, app settings); `people` is one app's share state.
-import { EINK_KEY, HIGH_CONTRAST_KEY, DEFAULT_LOOK, LOOK_KEY, REDUCE_MOTION_KEY, TARGET_SIZE_KEY, TEXT_SCALE_KEY, THEME_KEY, THEME_PACK_KEY, ACCENT_KEY, DENSITY_KEY, FONT_KEY } from "../../renderer/theme";
+import { EINK_KEY, HIGH_CONTRAST_KEY, DEFAULT_LOOK, LOOK_KEY, REDUCE_MOTION_KEY, TARGET_SIZE_KEY, TEXT_SCALE_KEY, THEME_KEY, THEME_PACK_KEY, ACCENT_KEY, DENSITY_KEY, FONT_KEY } from "@utopia/theme/theme";
 import { LANG_KEY } from "../strings";
 import { command } from "../commands";
 import "./nav";
 import { ops } from "../capabilities";
 import { choose, pills } from "./kit";
-import { accept, ask, decline, Request } from "../../../packages/sync/requests";
+import { accept, ask, decline, Request } from "@utopia/sync/requests";
 
 const PREFS: Record<string, [key: string, fallback: string]> = {
   mode: [THEME_KEY, "system"], accent: [ACCENT_KEY, "default"], density: [DENSITY_KEY, "comfortable"], font: [FONT_KEY, "system"], pack: [THEME_PACK_KEY, "none"], look: [LOOK_KEY, DEFAULT_LOOK],
@@ -37,9 +37,9 @@ ops("settings", {
 ops("requests", {
   ask: ["A recipient asks the creator to change a shared record (id app record from base change note?); it is sent to the creator over the share's own relay", "id:string app:string record:string from:string base:any change:any note?:string", async (a) => {
     const req = ask({ id: String(a.id), app: String(a.app), record: String(a.record), from: String(a.from), at: Date.now(), base: a.base as Record<string, unknown>, change: a.change as Record<string, unknown>, note: a.note as string | undefined });
-    const { library } = await import("../../../packages/device/device"), share = library.shareOf(req.app);
-    if (share && share.role !== "owner") await (await import("../../../packages/sync/shared")).sendRequest(share, req);
-    else if (share) (await import("../../../packages/sync/requests")).makeRequests(globalThis.localStorage).add(req); // the creator asking on their own share: straight to their list
+    const { library } = await import("@utopia/device/device"), share = library.shareOf(req.app);
+    if (share && share.role !== "owner") await (await import("@utopia/runtime/session/shared")).sendRequest(share, req);
+    else if (share) (await import("@utopia/sync/requests")).makeRequests(globalThis.localStorage).add(req); // the creator asking on their own share: straight to their list
     return req;
   }],
   review: ["Creator accepts or declines a request against the current record; a newer edit is never overwritten (status conflict)", "request:any current:any accept:boolean", (a) => {

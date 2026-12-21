@@ -1,9 +1,9 @@
 // Family templates → apps. A family template (catalog/families/<family>.template.json) lists parts (catalog/parts/*.json);
 // a variant (catalog/variants/<family>/<id>.json) names one app: fields, seed, accent. compose() lays every part that fits the
 // variant's fields into one spec-1 package (the shape forge writes), and the caller turns it into a spec-2 file. Pure and deterministic.
-import { neededPerms, type UtopiaPackage } from "../runtime/package";
+import { neededPerms, type UtopiaPackage } from "@utopia/runtime/package";
 import { catalog } from "./family.gen";
-import vocab from "../spec/vocabulary.json";
+import vocab from "@utopia/spec/vocabulary.json";
 
 
 /** A made-up clip outline for a Waveform until an app has real peaks. */

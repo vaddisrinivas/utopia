@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
-import { Sheet } from "../src/renderer/ui";
+import { Sheet } from "@utopia/core/ui";
 
 afterEach(cleanup);
 

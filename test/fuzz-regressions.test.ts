@@ -1,8 +1,8 @@
 // Crashes and hangs the fuzzer (test/fuzz.test.ts) found in crafted files, kept as plain cases: SECURITY.md counts each as a vulnerability.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { check, parsePackage } from "../packages/runtime/package";
-import { rev } from "../packages/sync/sign";
+import { check, parsePackage } from "@utopia/runtime/package";
+import { rev } from "@utopia/spec/sign";
 
 const notes = () => JSON.parse(readFileSync("apps/notes.utopia.json", "utf8"));
 const with_ = (patch: (p: any) => void) => { const p = notes(); patch(p); return p; };

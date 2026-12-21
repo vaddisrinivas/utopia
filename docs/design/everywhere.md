@@ -10,7 +10,7 @@ Goal: whatever devices are *yours* hold the same apps, data, connected accounts 
 
 ## What travels
 
-One CRDT store (`packages/sync/crdt.ts`, TinyBase `MergeableStore`), built from the library: apps, data, grants, folders, locks, push tokens, plus `vault`: your secrets and connector settings, each sealed separately with the code's key (so a folder, Drive or backup holding the content sees only ciphertext):
+One CRDT store (`packages/runtime/session/crdt.ts`, TinyBase `MergeableStore`), built from the library: apps, data, grants, folders, locks, push tokens, plus `vault`: your secrets and connector settings, each sealed separately with the code's key (so a folder, Drive or backup holding the content sees only ciphertext):
 
 - secrets: AI key, connected accounts (`conn`), WebDAV, Drime, webhook key, shared-app codes, your Google OAuth client (`google`)
 - settings: AI server and model, which apps may use each account
@@ -49,7 +49,7 @@ The blob is `TAG + nonce + ciphertext`, AES-GCM, with `"spaceId:rev"` as additio
 
 Media files (`f-<app>-<hash>.<ext>`, folder.ts) never ride the relay. While sync is on, `blobs.ts` seals each with a key from the space key (`blobKey`), AES-GCM with the file name as additional data, and puts it in the storage you picked (`blobHome` in device.ts: your Google account's app folder when that is the relay, then OneDrive, Dropbox, then the folder, Drime, Drive or WebDAV) as `u-<HMAC(key, name)>.bin`: the same name on every device, so one copy serves all, and meaningless to the store. Uploads go before the data naming them; a device fetches a file on first use and checks its bytes against its name; files no data names are swept. Cap 25 MB. No store: the fetch says where to set one.
 
-Phase 2: Trystero (WebRTC, found through public Nostr/BitTorrent signalling) sends changes straight between devices that are open at the same time; a tailnet is just another route. Every route carries the same sealed CRDT content, and merges are idempotent, so more routes only means sooner.
+Phase 2: Trystero (WebRTC, found through public Nostr/BitTorrent signalling) sends changes straight between devices that are open at the same time; a tailnet is just another route. Every route carries the same sealed CRDT content, and merges are idempotent, so more routes only means sooner. `packages/sync/peers.ts` is that route: a `Mesh` port (Trystero adapter `trysteroMesh`, loaded only where live sync is on) with two lanes per peer carrying nearby.ts `lanIo`/`serve`, so the code proof and sealed blobs are the relay's. A synced passkey gives the same sync code on each device (`prfCode`), and an NFC tag carries the code's https link (`toNdef`/`fromNdef`). Not wired yet: `npm i trystero` and a Settings switch.
 
 ## Nearby (phase 2, phones and the Mac app)
 

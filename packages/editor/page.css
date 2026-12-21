@@ -11,7 +11,11 @@ html,body{margin:0;background:transparent;color:var(--text);font:17px/1.55 var(-
 .bn-block-group .bn-block-group .bn-block-outer::before{border-left:0!important}.bn-editor table{border-collapse:collapse}.bn-editor td,.bn-editor th{border:1px solid var(--border)!important}
 .callout{display:flex;gap:10px;background:var(--raised);border-radius:6px;padding:10px 12px;width:100%}.callout .kids{flex:1}
 .opaque{margin:2px 0;border:1px solid var(--border);border-radius:6px;padding:8px;overflow:auto;width:100%;box-sizing:border-box}.opaque .card{color:var(--muted);font-size:14px}
+.opaque .lc{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.opaque .lc .card{flex:1;min-width:0;overflow-wrap:anywhere}.opaque .lc a{color:var(--text);font-size:14px}
 .opaque svg{width:100%;background:var(--raised);border-radius:6px;touch-action:none;cursor:crosshair}.opaque .stroke{stroke:var(--text);stroke-width:6;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .opaque button{border:0;background:none;color:var(--muted);cursor:pointer;min-height:28px}
 .bn-editor,.bn-editor [data-content-type]{color:var(--text)}.bn-editor .tableWrapper{overflow-x:auto}
-@media(max-width:600px){.bn-editor{padding:4px 8px 120px}}
+/* Block menu: show every colour row (no inner scroll), and a transparent bridge so the pointer can cross the gap between panels without closing the submenu. */
+[class*=Menu-dropdown]{max-height:none!important;overflow:visible!important}[class*=Menu-dropdown]::before{content:"";position:absolute;inset:-8px -14px}
+@media(max-width:600px){.bn-editor{padding:4px 16px 120px}}
+.bn-editor [data-content-type=image],.bn-editor [data-content-type=file]{margin-top:44px}

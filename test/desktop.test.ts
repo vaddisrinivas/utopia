@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const SHIM = readFileSync("desktop/mac/shim.js", "utf8");
 const g = globalThis as Record<string, unknown>;
-const load = async () => (vi.resetModules(), (await import("../packages/native/desktop")).desktop);
+const load = async () => (vi.resetModules(), (await import("@utopia/sync/desktop")).desktop);
 
 /** A page in the Mac app: WebKit's handler (postMessage returns a promise) with the shim run on top. */
 function page(answer: (m: { op: string; args: object }) => unknown) {
@@ -70,7 +70,7 @@ describe("mac()", () => {
 });
 
 describe("onDesktop and desktopFile (the ops that pick, record and save through the Mac app)", () => {
-  const loadOn = async () => (vi.resetModules(), await import("../packages/native/desktop"));
+  const loadOn = async () => (vi.resetModules(), await import("@utopia/sync/desktop"));
   it("undefined with no Mac app or no such op, so the caller uses the browser's way", async () => {
     expect(await (await loadOn()).onDesktop("pickImage")).toBeUndefined();
     page((m) => (m.op === "ping" ? { version: "1", ops: ["ping"] } : 1));

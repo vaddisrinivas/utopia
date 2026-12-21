@@ -2,7 +2,7 @@
 // with the guided fallback, guided = the spec way) and scored: check(), lint, runs, scripted actions, checklist coverage (structural first, an LLM judge only
 // for the rest, with its reasons kept), repairs, tokens, time, cost. Pure and browser-safe: scripts/eval-apps.mts (Node, via test/eval-apps.test.tsx) and
 // the web page /eval (src/app/eval.tsx) both use it. Prompts carry no personal data and results no keys.
-import { SPEC_PROMPT } from "../../packages/forge/forge";
+import { SPEC_PROMPT } from "./forge";
 import tier1 from "../../eval/apps/tier1.json";
 import tier2 from "../../eval/apps/tier2.json";
 import tier3 from "../../eval/apps/tier3.json";
@@ -14,9 +14,9 @@ import heldout from "../../eval/apps/heldout12.json";
 import { generate, guided, Talk, type AI } from "./ai";
 import { generateFromIntent } from "./intentgen";
 import type { Intent } from "./intent";
-import { surfaces, type UtopiaPackage } from "../runtime/package";
+import { surfaces, type UtopiaPackage } from "@utopia/runtime/package";
 import { extractJson } from "./extract";
-import type { RuntimeHost } from "../runtime/runtime";
+import type { RuntimeHost } from "@utopia/runtime/runtime";
 import { metaOf, staticScore, type Obj, type Static } from "./staticscore";
 export { staticScore };
 

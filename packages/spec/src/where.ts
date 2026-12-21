@@ -10,6 +10,6 @@ export function locate<T>(message: string, at: (...p: string[]) => T | undefined
   if (list) return at("utopia", "data", "schema", "properties", list) ?? at("utopia", "data", "model", list) ?? at("utopia", "data", "types", list);
   const key = m(/^utopia: unknown key "([^"]+)"/);
   if (key) return at("utopia", key);
-  const top = m(/^(computed|widget|schedule|migrations|strings|permissions|needs|wants|shares|uses|hosts|connectors|dataVersion)\b/);
+  const top = m(/^(computed|widget|schedule|migrations|strings|permissions|needs|wants|shares|sample|uses|hosts|connectors|dataVersion)\b/);
   return top ? at("utopia", top) ?? at("utopia", "data", top) ?? at("utopia", "triggers", top) ?? at("utopia", "permissions", top) : undefined;
 }

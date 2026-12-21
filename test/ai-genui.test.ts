@@ -1,7 +1,7 @@
 // AI1 · generative UI: the assistant's A2UI screen is validated against the catalog; links and functions are refused; buttons stay inside the agent's grants.
 import { describe, expect, it } from "vitest";
-import { BASIC_CATALOG_ID } from "../src/a2ui";
-import { genAction, genScreen } from "../packages/ai/genui";
+import { BASIC_CATALOG_ID } from "@utopia/a2ui";
+import { genAction, genScreen } from "@utopia/ai/genui";
 
 const screen = (components: object[]) => ({ name: "Budget", description: "", messages: [{ version: "1.0", createSurface: { surfaceId: "s", catalogId: BASIC_CATALOG_ID, components } }] });
 const ok = [{ id: "root", component: "Column", children: ["t", "b"] }, { id: "t", component: "Text", text: "Left: 120" }, { id: "b", component: "Button", child: "t", action: { event: { name: "notes.add" } } }];

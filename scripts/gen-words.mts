@@ -1,14 +1,24 @@
 // gen:words: lanes edit src/shell/strings/words/en.json only; this adds the missing words to the other language files.
-//   Usage: tsx scripts/gen-words.mts [--check] [--translate [--model <deployment>]] [--dir <words dir>] [--sidecar <file>]
+//   Usage: tsx scripts/gen-words.mts [--check] [--translate [--model <deployment>]] [--apply <drafts.json>] [--dir <words dir>] [--sidecar <file>]
 //   Input : <dir>/en.json (array of English words) and <dir>/<lang>.json (object English word -> translation), every lang file except en and more.
 //   Output: each lang file gets the missing words appended in en.json order (existing keys keep their order and values; one key per line, as the files are);
 //           the sidecar (default src/shell/strings/untranslated-words.json) maps lang -> words still carrying the English copy that this tool added.
+//   --apply: <drafts.json> is {lang: {English word: hand-written translation}}; it replaces only values still equal to the English word, keeps {placeholders}, and lists the words in the machine-draft sidecar (src/shell/strings/machine-draft-words.json) until a native speaker signs off.
 //   --check: change nothing, exit 1 if any word is missing.  --translate: one batched call to the eval Azure provider (EVAL_AZURE_* env, deployment = --model or EVAL_AZURE_MODEL); off by default.
 import { existsSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import type { AI } from "../packages/ai/ai";
+import type { AI } from "@utopia/ai/ai";
 
 export type Words = Record<string, string>;
+/** The {placeholders} and ${expressions} of a string: a draft must carry exactly the same ones. */
+const slots = (s: string): string => (s.match(/\$\{[^}]*\}|\{\w+\}/g) ?? []).sort().join("\u0000");
+
+/** Drafts for words still carrying the English copy; a draft with other placeholders or an empty value is dropped. */
+export const applyDrafts = (lang: Words, draft: Words = {}): { next: Words; applied: string[] } => {
+  const applied = Object.keys(draft).filter((w) => lang[w] === w && typeof draft[w] === "string" && draft[w].trim() && draft[w] !== w && slots(draft[w]) === slots(w));
+  return { next: { ...lang, ...Object.fromEntries(applied.map((w) => [w, draft[w]])) }, applied };
+};
+
 export type Sidecar = Record<string, string[]>;
 
 /** The words `en` has and `lang` lacks, in en order. */
@@ -35,7 +45,7 @@ export async function translateAll(ai: AI, need: Record<string, string[]>): Prom
   return out;
 }
 
-export async function run(dir: string, sidecarPath: string, opts: { check?: boolean; ai?: AI } = {}): Promise<{ added: Record<string, number>; untranslated: Sidecar }> {
+export async function run(dir: string, sidecarPath: string, opts: { check?: boolean; ai?: AI; drafts?: Record<string, Words> } = {}): Promise<{ added: Record<string, number>; untranslated: Sidecar }> {
   const en: string[] = JSON.parse(readFileSync(`${dir}/en.json`, "utf8"));
   const langs = readdirSync(dir).filter((f) => f.endsWith(".json") && !["en.json", "more.json"].includes(f)).map((f) => f.slice(0, -5)).sort();
   const files = Object.fromEntries(langs.map((l) => [l, JSON.parse(readFileSync(`${dir}/${l}.json`, "utf8")) as Words]));
@@ -45,14 +55,17 @@ export async function run(dir: string, sidecarPath: string, opts: { check?: bool
   const old: Sidecar = existsSync(sidecarPath) ? JSON.parse(readFileSync(sidecarPath, "utf8")) : {};
   if (opts.check) return { added, untranslated: old };
   const tr = opts.ai ? await translateAll(opts.ai, need) : {};
-  const untranslated: Sidecar = {};
+  const untranslated: Sidecar = {}, draftPath = sidecarPath.replace("untranslated-words", "machine-draft-words");
+  const drafted: Sidecar = existsSync(draftPath) ? JSON.parse(readFileSync(draftPath, "utf8")) : {};
   for (const l of langs) {
-    const { next, added: a } = fill(en, files[l], tr[l]);
-    if (a.length) { const tmp = `${dir}/${l}.json.tmp`; writeFileSync(tmp, serialize(next)); renameSync(tmp, `${dir}/${l}.json`); }
+    const d = applyDrafts(files[l], opts.drafts?.[l]), { next, added: a } = fill(en, d.next, tr[l]);
+    if (d.applied.length) drafted[l] = [...new Set([...(drafted[l] ?? []), ...d.applied])];
+    if (a.length || d.applied.length) { const tmp = `${dir}/${l}.json.tmp`; writeFileSync(tmp, serialize(next)); renameSync(tmp, `${dir}/${l}.json`); }
     // still English: this run's additions with no translation, plus earlier ones whose value is still the English copy
     const left = [...(old[l] ?? []).filter((w) => next[w] === w), ...a.filter((w) => !tr[l]?.[w])];
     if (left.length) untranslated[l] = [...new Set(left)];
   }
+  if (opts.drafts) writeFileSync(draftPath, `${JSON.stringify(drafted, null, 1)}\n`);
   if (total || Object.keys(old).length) writeFileSync(sidecarPath, `${JSON.stringify(untranslated, null, 1)}\n`);
   return { added, untranslated };
 }
@@ -67,7 +80,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     if (!cfg || !model) { console.error("--translate needs EVAL_AZURE_BASE, EVAL_AZURE_API_KEY and --model <deployment> (or EVAL_AZURE_MODEL)"); process.exit(2); }
     ai = azureAI(cfg, model);
   }
-  const r = await run(dir, sidecar, { check: argv.includes("--check"), ai });
+  const r = await run(dir, sidecar, { check: argv.includes("--check"), ai, drafts: get("apply") ? JSON.parse(readFileSync(get("apply")!, "utf8")) : undefined });
   const n = Object.values(r.added).reduce((a, b) => a + b, 0);
   console.log(`${argv.includes("--check") ? "missing" : "added"} ${n} words across ${Object.values(r.added).filter(Boolean).length} languages`);
   if (argv.includes("--check") && n) process.exit(1);

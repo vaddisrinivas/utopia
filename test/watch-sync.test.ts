@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { acked, appLetters, assemble, LETTER, mergeData, outLetters, outbox, patched, diff, readSync, syncLetter, syncStatus, takeData, wipes } from "../packages/runtime/watchSync";
+import { acked, appLetters, assemble, LETTER, mergeData, outLetters, outbox, patched, diff, readSync, syncLetter, syncStatus, takeData, wipes } from "@utopia/runtime/watchSync";
 
 /** ADR 0074, ADR 0069: how a watch and its phone join an app's data, queue what is unsent, and carry an app file in parts. */
 const row = (id: string, o: object = {}) => ({ id, name: id, done: false, streak: 0, ...o });
@@ -97,7 +97,7 @@ describe("the phone's end", () => {
     return { backups, io: { data: () => d, save: (_: string, x: Record<string, unknown>) => { d = x; saved.push(x); }, get: s.get, set: s.set, keep: (c: unknown[]) => void found.push(...c), backup: () => void backups.push(1) }, saved, found, now: () => d, s };
   };
   it("joins the watch's data into the phone's, and keeps the watch's value of a field both changed as an open conflict", async () => {
-    const { fromWatch } = await import("../packages/device/watchsync");
+    const { fromWatch } = await import("@utopia/device/watchsync");
     const was = { habits: [row("a"), row("b")] }, p = phone(was);
     expect(fromWatch(p.io, "habits", JSON.stringify(was), 1)).toBe(false); // the first exchange: the same
     p.io.save("habits", { habits: [row("a", { name: "Run" }), row("b")] }); // the phone renames a
@@ -108,7 +108,7 @@ describe("the phone's end", () => {
     expect(p.found).toEqual([{ app: "habits", path: "habits/habits/a/name", other: "Walk", keep: "Run", gone: false, at: 7 }]);
   });
   it("keeps a copy before the watch empties a table, so it can be restored", async () => {
-    const { fromWatch } = await import("../packages/device/watchsync");
+    const { fromWatch } = await import("@utopia/device/watchsync");
     const was = { habits: [row("a"), row("b")] }, p = phone(was);
     fromWatch(p.io, "habits", JSON.stringify(was), 1);
     fromWatch(p.io, "habits", JSON.stringify({ habits: [] }), 2); // the watch deleted both
@@ -116,13 +116,13 @@ describe("the phone's end", () => {
     expect(p.backups).toHaveLength(1);
   });
   it("ignores a letter for an app the phone has no data for, and damaged text", async () => {
-    const { fromWatch } = await import("../packages/device/watchsync");
+    const { fromWatch } = await import("@utopia/device/watchsync");
     const p = phone(undefined);
     expect(fromWatch(p.io, "x", "{}")).toBe(false);
     expect(fromWatch(phone({ a: 1 }).io, "x", "nope")).toBe(false);
   });
   it("delivers an app file once per version", async () => {
-    const { toDeliver } = await import("../packages/device/watchsync");
+    const { toDeliver } = await import("@utopia/device/watchsync");
     const a = { id: "x", file: JSON.stringify({ n: 1 }) };
     const first = toDeliver({}, [a]);
     expect(first.map((d) => d[0])).toEqual(["x"]);

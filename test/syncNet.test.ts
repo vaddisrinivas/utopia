@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { answer, forward, negotiate, readEnvelope, withoutDropped } from "../packages/sync/net/negotiate";
-import { byRtt, forgetRtt, race } from "../packages/sync/net/race";
+import { answer, forward, negotiate, readEnvelope, withoutDropped } from "@utopia/sync/net/negotiate";
+import { byRtt, forgetRtt, race } from "@utopia/sync/net/race";
 import type { Route } from "../spec/v3/sync";
 
 const rt = (kind: Route["kind"], id = "a"): Route => ({ kind, id, send: async () => {}, onMessage: () => () => {}, close() {} });
@@ -51,7 +51,7 @@ describe("negotiate (ADR 0069)", () => {
   });
 });
 
-import { climbRace } from "../packages/sync/net/race";
+import { climbRace } from "@utopia/sync/net/race";
 describe("climbRace", () => {
   it("first route to finish a round wins", async () => {
     const r = await climbRace(["relay", "nostr"], { relay: async () => { await new Promise((x) => setTimeout(x, 50)); return true; }, nostr: async () => true });

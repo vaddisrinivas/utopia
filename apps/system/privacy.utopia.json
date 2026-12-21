@@ -22,6 +22,7 @@
     ],
     "icon": "shield",
     "actions": {
+      "goTo": [{"op": "native", "name": "sys.nav.go", "args": {"to": "/discover"}}],
       "relock": [
         {
           "op": "native",
@@ -110,8 +111,11 @@
           {"id": "relockSub", "component": "Text", "variant": "caption", "text": "this long in the background"},
           {"id": "relockBtn", "component": "Button", "child": "relockText", "action": {"event": {"name": "relock"}}, "@accessibility": {"label": "Minutes before locked apps lock again"}},
           {"id": "relockText", "component": "Text", "text": {"@path": "/$sys/privacy/relock"}},
-          {"id": "empty", "component": "Column", "children": {"componentId": "emptyText", "path": "/$sys/privacy/empty"}},
+          {"id": "empty", "component": "Column", "children": {"componentId": "emptyBox", "path": "/$sys/privacy/empty"}},
+          {"id": "emptyBox", "component": "Column", "children": ["emptyText", "emptyGo"]},
           {"id": "emptyText", "component": "Text", "variant": "caption", "text": "No apps installed."},
+          {"id": "emptyGo", "component": "Button", "variant": "borderless", "child": "emptyGoT", "action": {"event": {"name": "goTo"}}},
+          {"id": "emptyGoT", "component": "Text", "text": "Find apps"},
           {"id": "list", "component": "Column", "children": {"componentId": "app", "path": "/$sys/privacy/list"}},
           {"id": "app", "component": "Card", "child": "open"},
           {

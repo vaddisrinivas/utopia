@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { breaksFor, lint, readsOf, sharedChanges, type UtopiaPackage } from "../packages/runtime/package";
+import { breaksFor, lint, readsOf, sharedChanges, type UtopiaPackage } from "@utopia/runtime/package";
 
 const pkg = (id: string, meta: object, dataModel: object, components: object[] = [{ id: "root", component: "Text", text: "x" }], name = id): UtopiaPackage =>
   ({ name, description: "", utopia: { v: 1, id, ...meta }, messages: [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: "https://utopia.dev/catalog/v1", dataModel, components } }] }) as unknown as UtopiaPackage;

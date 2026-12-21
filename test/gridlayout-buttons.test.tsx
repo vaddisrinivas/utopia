@@ -9,9 +9,9 @@ class RO { constructor(private cb: (e: unknown[]) => void) {} observe(t: Element
 Object.defineProperty(HTMLElement.prototype, "offsetWidth", { configurable: true, get: () => 400 });
 Object.defineProperty(HTMLElement.prototype, "offsetHeight", { configurable: true, get: () => 200 });
 // the renderer reads the size mocks above when it loads, so it is imported after them
-const { AppView } = await import("../src/renderer/AppView");
-const { parsePackage } = await import("../packages/runtime/package");
-const { AppRuntime } = await import("../packages/runtime/runtime");
+const { AppView } = await import("@utopia/core/AppView");
+const { parsePackage } = await import("@utopia/runtime/package");
+const { AppRuntime } = await import("@utopia/runtime/runtime");
 const base = JSON.parse(readFileSync("apps/workspace-simple.utopia.json", "utf8")); // a valid app; its first screen is swapped for a one-cell grid of buttons
 base.messages = [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: "https://utopia.dev/catalog/v1", dataModel: { tasks: [{ id: "a", title: "Go" }] }, components: [
   { id: "root", component: "Column", children: ["g"] },

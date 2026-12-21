@@ -1,4 +1,4 @@
-import { soloApp } from "../../packages/device/solo";
+import { soloApp } from "@utopia/device/solo";
 
 const KEY = "utopia:intro"; // this device has seen it
 

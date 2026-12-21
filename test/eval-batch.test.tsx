@@ -7,9 +7,9 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { execSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import heldout from "../eval/apps/heldout12.json";
-import { PROMPTS, runOne, type Mode, type Prompt, type Run } from "../packages/ai/appEval";
-import { claudeBody, client, generate, guided, type AI } from "../packages/ai/ai";
-import { loadTypes } from "../packages/runtime/typefns";
+import { PROMPTS, runOne, type Mode, type Prompt, type Run } from "@utopia/ai/appEval";
+import { claudeBody, client, generate, guided, type AI } from "@utopia/ai/ai";
+import { loadTypes } from "@utopia/runtime/typefns";
 import { fakeDevice } from "./fakeDevice";
 import { dom } from "./support/evalDom";
 

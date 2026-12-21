@@ -4,15 +4,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { bytesToHex } from "@noble/hashes/utils.js";
 
 const m = vi.hoisted(() => ({ files: new Map<string, string>() }));
-vi.mock("../packages/sync/drive", async (real) => ({
+vi.mock("@utopia/runtime/session/drive", async (real) => ({
   ...(await real<object>()),
   appData: async () => ({ name: "Google Drive", read: async (n: string) => m.files.get(n) ?? null, write: async (n: string, t: string) => void m.files.set(n, t) }),
 }));
 const g = globalThis as Record<string, unknown>, cred = { create: vi.fn(), get: vi.fn() };
 Object.defineProperty(globalThis, "navigator", { value: { credentials: cred }, configurable: true });
 g.location = { hostname: "apps.example.test" };
-const { prfKey, passkeyPrf } = await import("../packages/native/webPasskey");
-const { googleOpens, googleIo, lockWithPasskey, unlockWithPasskey } = await import("../packages/sync/google");
+const { prfKey, passkeyPrf } = await import("@utopia/sync/webPasskey");
+const { googleOpens, googleIo, lockWithPasskey, unlockWithPasskey } = await import("@utopia/sync/google");
 const { syncOnce } = await import("./folderRound");
 
 const OUT = new Uint8Array(32).fill(7); // what the passkey's PRF gives for Utopia's salt: the same on every device it syncs to

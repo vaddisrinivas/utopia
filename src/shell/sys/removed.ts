@@ -1,4 +1,4 @@
-import { library } from "../../../packages/device/device";
+import { library } from "@utopia/device/device";
 import { ops, provide, system } from "../capabilities";
 import { locale } from "../strings";
 import { w } from "../strings/localize";

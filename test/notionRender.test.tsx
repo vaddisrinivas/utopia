@@ -3,11 +3,11 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MessageProcessor } from "../src/a2ui";
-import type { Block, Database, Page, RichText } from "../packages/blocks/notion";
-import { NOTION_CATALOG_ID, NOTION_COMPONENT_TYPES } from "../packages/blocks/notionCatalog";
-import { databaseToA2ui, toA2ui } from "../packages/blocks/toA2ui";
-import { aggregate, rowsOf } from "../packages/blocks/notionView";
+import { MessageProcessor } from "@utopia/a2ui";
+import type { Block, Database, Page, RichText } from "@utopia/blocks/notion";
+import { NOTION_CATALOG_ID, NOTION_COMPONENT_TYPES } from "@utopia/blocks/notionCatalog";
+import { databaseToA2ui, toA2ui } from "@utopia/blocks/toA2ui";
+import { aggregate, rowsOf } from "@utopia/blocks/notionView";
 import "./stubs/layout";
 afterEach(cleanup);
 const open = vi.hoisted(() => vi.fn());
@@ -27,9 +27,9 @@ const BLOCKS: Block[] = [
   { ...base("b12"), type: "synced_block", synced_block: { synced_from: { block_id: "zz" } } },
 ];
 const mount = async (components: unknown[], dataModel: unknown = {}) => {
-  const { A2uiSurface } = await import("../src/renderer/Surface");
-  const { utopiaRendererCatalog } = await import("../src/renderer/utopiaCatalog");
-  const { utopiaCatalogSpec } = await import("../packages/runtime/package");
+  const { A2uiSurface } = await import("@utopia/core/Surface");
+  const { utopiaRendererCatalog } = await import("@utopia/core/utopiaCatalog");
+  const { utopiaCatalogSpec } = await import("@utopia/runtime/package");
   const spec = { ...utopiaCatalogSpec, id: NOTION_CATALOG_ID, components: new Set([...utopiaCatalogSpec.components, ...NOTION_COMPONENT_TYPES]) };
   const processor = new MessageProcessor({ catalogs: [spec] }), onAction = vi.fn();
   const errors = processor.process([{ version: "1.0", createSurface: { surfaceId: "s", catalogId: NOTION_CATALOG_ID, components, dataModel } }] as never);

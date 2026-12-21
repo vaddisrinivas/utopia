@@ -1,15 +1,16 @@
 const tools = import("../../packages/tools/register"); // the built-in tools, a chunk of their own; leave this line (and `tools.then` in start) out for a Utopia without them
 import "expo-sqlite/localStorage/install"; // first: theme.ts reads the saved light/dark choice as it loads
+import "../shell/host"; // installs the renderer host (ADR 0096), before the renderer loads
 import { getRandomValues } from "expo-crypto";
 import { router, Stack, usePathname, useRootNavigationState, type ErrorBoundaryProps, DefaultTheme, ThemeProvider } from "expo-router";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { AppState, I18nManager, Platform, StyleSheet, View } from "react-native";
-import { ScanSheet } from "../../packages/native/ScanSheet";
-import { Btn, H, HeadBtn, Muted, page, Row, toast, Toasts } from "../renderer/ui";
+import { ScanSheet } from "@utopia/kit/ScanSheet";
+import { Btn, H, HeadBtn, Muted, page, Row, toast, Toasts } from "@utopia/core/ui";
 import { StatusBar } from "expo-status-bar";
 import { setBackgroundColorAsync } from "expo-system-ui";
-import { theme } from "../renderer/theme";
-import { loadStarters } from "../../packages/device/bundled";
+import { theme } from "@utopia/theme/theme";
+import { loadStarters } from "@utopia/runtime/bundled";
 import { hiddenRoute, starterIds } from "../../packages/device/bundle";
 import { firstRun } from "../../packages/device/firstRun";
 import { library } from "../../packages/device/device";
@@ -18,10 +19,10 @@ import { startFlows } from "../../packages/runner/flows";
 import { visited } from "../../packages/device/resume";
 import { startButtons, startReminders } from "../../packages/native/reminders";
 import { startPushTaps } from "../../packages/native/pushTaps";
-import { rev } from "../../packages/sync/sign";
+import { rev } from "@utopia/spec/sign";
 import { startQuickActions } from "../../packages/native/quickActions";
 import { ShareRoot } from "../../packages/native/share";
-import { refreshToolApps, toolApps, ToolsView } from "../../packages/ai/toolhost";
+import { refreshToolApps, toolApps, ToolsView } from "../../packages/runtime/toolhost";
 import { lockedApp, relock, repin, settingsOpen } from "../../packages/device/lock";
 import { installable } from "../../packages/native/pwa";
 import { closeShell, shellOpen, showAsOne, solo, soloLive, soloRoute, wear } from "../../packages/device/solo";
@@ -33,7 +34,7 @@ import { NavSlot, useRail, useTabs } from "../shell/NavSlot";
 import { installKeys } from "../shell/keys";
 import { installSkipLink } from "../shell/skipLink";
 import { installTV, TVRoot } from "../shell/tvKeys";
-import { isTV } from "../../packages/device/tv";
+import { isTV } from "@utopia/util/tv";
 import { startWidget } from "../../packages/native/widget";
 import { startVoice } from "../shell/voice";
 import { startSyncWake } from "../../packages/sync/syncWake";
@@ -41,10 +42,10 @@ import { useCar } from "../shell/car";
 import { SysApp } from "../shell/sys";
 import { startModes } from "../../packages/device/modes";
 import { startNearby, stopNearby } from "../../packages/sync/nearbyHere";
-import { hook } from "../../packages/runtime/say";
+import { hook } from "@utopia/util/say";
 import { lang, langVersion, locale, onLang, refreshLang, rtl, t } from "../shell/strings";
 import { catchCrashes, record } from "../../packages/device/crash";
-import { afterHome } from "../../packages/runtime/lazyLib";
+import { afterHome } from "@utopia/util/lazyLib";
 
 import { nm, w } from "../shell/strings/localize";
 hook.w = w; // the runtime and runner say their texts through the shell words
@@ -70,9 +71,9 @@ function start() {
     if ((fresh && starterIds().includes(p.utopia.id)) || (have && rev(have) !== rev(p) && !library.signer(p.utopia.id))) library.install(p); // a copy pinned to a publisher updates from its source instead
   } });
   if (fresh) void firstRun(); // a fork's brand.json: its own starters, AI server, one-app or kiosk mode
-  void tools.then(() => { refreshToolApps(library); if (toolApps().length) afterHome(() => void import("../../packages/ai/toolload").then((m) => m.preloadTools()), { heavy: true }); }); // built-in tools update with the app; after Home, on a good link: fetch the tools once so they work offline (ADR 0063)
+  void tools.then(() => { refreshToolApps(library); if (toolApps().length) afterHome(() => void import("../../packages/runtime/toolload").then((m) => m.preloadTools()), { heavy: true }); }); // built-in tools update with the app; after Home, on a good link: fetch the tools once so they work offline (ADR 0063)
   if (takeSecretsLost()) library.note({ app: "utopia", title: w("Saved keys were cleared"), body: w("This browser's site data was cleared, so the AI key and logins are gone. Enter them again in Settings.") }); // never the values
-  if (Platform.OS === "web") void import("../../packages/native/secrets.web").then((m) => m.takeSecretsUnsealed() && library.note({ app: "utopia", title: w("Keys can't be saved in this browser"), body: w("This browser has no secure storage (IndexedDB or WebCrypto), so keys and logins last only until you close the tab. Use a current browser, or the app, to keep them.") }));
+  if (Platform.OS === "web") void import("@utopia/net/secrets.web").then((m) => m.takeSecretsUnsealed() && library.note({ app: "utopia", title: w("Keys can't be saved in this browser"), body: w("This browser has no secure storage (IndexedDB or WebCrypto), so keys and logins last only until you close the tab. Use a current browser, or the app, to keep them.") }));
   startModes(); // Modes: the OS triggers for workflows (Wi-Fi, Bluetooth, focus), and an iPhone Focus switching a mode
   startFlows(); // workflows run on every save, across apps you opted in
   startWidget(); // the phone's home-screen widget: pinned apps' numbers

@@ -1,6 +1,6 @@
 // Workflow safety: approval of what a workflow needs (changes re-ask), irreversible steps, budgets, signed and replay-proof webhooks.
 import { beforeEach, describe, expect, it } from "vitest";
-import { Meter, adopt, allow, approve, fingerprint, held, irreversible, needs, resetBudgets, reviewLines, revoke, signHook, standing, standings, verifyHook } from "../packages/runner/guard";
+import { Meter, adopt, allow, approve, fingerprint, held, irreversible, needs, resetBudgets, reviewLines, revoke, signHook, standing, standings, verifyHook } from "@utopia/net/guard";
 
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) } });

@@ -1,6 +1,6 @@
 // Offline proof of the Azure request shape the eval sends (eval/provider.ts): no network, fetch is mocked.
 import { describe, expect, it, vi } from "vitest";
-import { summarize, summaryMarkdown, type Run } from "../packages/ai/appEval";
+import { summarize, summaryMarkdown, type Run } from "@utopia/ai/appEval";
 import { AZURE_DEFAULT_API_VERSION, azureAI, azureFromEnv, azureUrl, resolveJudge } from "../eval/provider";
 
 const cfg = { base: "https://res.openai.azure.com", key: "k-test", apiVersion: "2025-04-01-preview" };

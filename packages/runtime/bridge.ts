@@ -1,5 +1,7 @@
 import { LIMITS } from "./package";
 import type { AppRuntime } from "./runtime";
+import { parseJson } from "@utopia/util/json";
+import { UserError } from "@utopia/util/say";
 
 /**
  * The bridge between an app and a page it carries itself (Embed with `html`): the page reads and writes the app's data and runs its
@@ -22,17 +24,21 @@ const CSP = "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style
 export const bridgedPage = (html: string) => `<meta http-equiv="Content-Security-Policy" content="${CSP}"><script>${CLIENT}</script>${html}`;
 
 /** Pages the shell carries for apps to embed (`Embed {asset: "blocks"}`), loaded only when one is shown: an app file stays small (512 KB) and the page works offline. */
-export const ASSETS: Record<string, () => Promise<string>> = { blocks: () => import("../blocks/workflows/page.gen").then((m) => m.default) };
+export const ASSETS: Record<string, () => Promise<string>> = { blocks: () => import("@utopia/blocks/workflows/page.gen").then((m) => m.default) };
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
-const KB = LIMITS.dataKB * 1024;
+const KB = LIMITS.bridgeKB * 1024;
 /** Handles one message from the page; the reply as a string, or null when it isn't a bridge message at all. */
 export async function answer(rt: Bridged | null, raw: unknown): Promise<string | null> {
   let m: unknown = raw;
-  try { if (typeof raw === "string") m = raw.length > KB ? null : JSON.parse(raw); } catch { return null; }
+  if (typeof raw === "string" && raw.length > KB) { // too big to parse: answer the page by its id (read from the start, where the client puts it) so its promise settles
+    const id = /^\{"utopia":1,"id":(\d+),/.exec(raw.slice(0, 64))?.[1];
+    return id ? JSON.stringify({ utopia: 1, id: Number(id), ok: false, error: new UserError("This is too big to send at once: {mb} MB; the limit is {max} MB. Save photos and recordings as files, or split the data into smaller saves", { mb: (raw.length / 2 ** 20).toFixed(1), max: LIMITS.bridgeKB / 1024 }).message }) : null;
+  }
+  try { if (typeof raw === "string") m = parseJson(raw); } catch { return null; }
   if (!isObj(m) || m.utopia !== 1 || typeof m.id !== "number") return null;
   try {
-    if (!rt) throw new Error("this page isn't connected to an app");
+    if (!rt) throw new UserError("this page isn't connected to an app");
     const s = (k: string) => String(m[k]);
     const value = m.op === "get" ? rt.read(s("path"))
       : m.op === "set" ? (rt.write(s("path"), m.value ?? null), null)

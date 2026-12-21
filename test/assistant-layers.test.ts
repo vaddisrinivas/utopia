@@ -3,10 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const store = new Map<string, string>();
 vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) });
 const apps = new Map<string, unknown>();
-vi.mock("../packages/device/device", () => ({ library: { get: (id: string) => apps.get(id), all: () => [...apps.values()] } }));
-const { withLayers, acceptAssistant, extraSkillIndex, readAnySkill, clean, CAP, notesLine } = await import("../packages/ai/layers");
-const { tapped } = await import("../packages/ai/guard");
-const { writeConfig } = await import("../packages/runtime/appsettingsConfig");
+vi.mock("@utopia/device/device", () => ({ library: { get: (id: string) => apps.get(id), all: () => [...apps.values()] } }));
+const { withLayers, acceptAssistant, extraSkillIndex, readAnySkill, clean, CAP, notesLine } = await import("@utopia/ai/layers");
+const { tapped } = await import("@utopia/runtime/guard");
+const { writeConfig } = await import("@utopia/runtime/appsettingsConfig");
 
 const SYS = "SYSTEM TEXT";
 const app = (assistant: unknown) => apps.set("x", { utopia: { id: "x", assistant } });

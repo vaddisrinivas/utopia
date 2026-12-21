@@ -8,7 +8,7 @@ vi.mock("expo-quick-actions", () => ({ initial: { id: "/inbox", title: "Inbox", 
 vi.mock("../src/shell/commands", () => ({ COMMANDS: [{ id: "open", run }] }));
 vi.mock("react-native", () => ({ Platform: { OS: "ios" } }));
 
-const { PLACES, startQuickActions } = await import("../packages/native/quickActions");
+const { PLACES, startQuickActions } = await import("@utopia/native/quickActions");
 
 describe("quick actions", () => {
   it("lists the places on the icon, with iOS's system icons, and opens the one that launched the app", async () => {

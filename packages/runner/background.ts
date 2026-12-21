@@ -1,7 +1,7 @@
 import { Platform } from "react-native";
 import { runInBackground } from "./flows";
-import { log } from "../device/log";
-import { openStorage } from "../sync/storage";
+import { log } from "@utopia/net/log";
+import { openStorage } from "@utopia/sync/storage";
 
 /**
  * Runs while Utopia is closed, phones only: apps' schedules, workflows' time (and other outside) rules and an automatic backup that is due, when the system wakes Utopia.
@@ -18,9 +18,9 @@ type Native = {
 export async function backgroundRun(now = Date.now()) {
   try {
     await openStorage();
-    await import("../device/modes").then((m) => m.catchUpFocus()).catch(() => undefined); // an iPhone Focus that changed while closed (modes.ts); also registers the OS triggers (osModes.ts)
+    await import("@utopia/device/modes").then((m) => m.catchUpFocus()).catch(() => undefined); // an iPhone Focus that changed while closed (modes.ts); also registers the OS triggers (osModes.ts)
     await runInBackground(now);
-    await import("../sync/backups").then((b) => b.autoBackup(now)).catch(() => undefined); // a backup that can't run doesn't fail the rest (autoBackup notes why)
+    await import("@utopia/device/backups").then((b) => b.autoBackup(now)).catch(() => undefined); // a backup that can't run doesn't fail the rest (autoBackup notes why)
     return true;
   } catch (e) {
     log("", "workflow", `a background run failed: ${String(e)}`);

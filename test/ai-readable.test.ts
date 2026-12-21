@@ -1,8 +1,8 @@
 // AI1 · AI-readable: llms.txt, a skill file per app, and apps.describe ("what can this app do").
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { describeApp, llmsTxt, skillFile } from "../packages/ai/readable";
-import { parsePackage } from "../packages/runtime/package";
+import { describeApp, llmsTxt, skillFile } from "@utopia/ai/readable";
+import { parsePackage } from "@utopia/runtime/package";
 
 const habits = parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8")));
 const acts = Object.keys(habits.utopia.actions ?? {}).map((action) => ({ app: "habits", appName: "Habits", action, name: action, args: [{ name: "x", type: "text" as const }] }));

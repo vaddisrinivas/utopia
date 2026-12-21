@@ -2,17 +2,17 @@
 // that stand in for one that can't open. The route (src/app/app/[id]) and useApp pass `?id=`, `part` (head, menu, bar, gate) and what they know:
 // locked / one (Utopia is locked to it, or shown as it), run (it is running), here (this is its own screen), open (the menu starts open), picked / note, gate.
 import { router } from "expo-router";
-import { appColor, theme } from "../../renderer/theme";
-import { WHY } from "../../../packages/ai/aiedit";
-import { canLockHere, isLocked } from "../../../packages/device/applock";
-import { library } from "../../../packages/device/device";
-import { archived, iconOverride } from "../../../packages/device/home";
-import { canUseFace, hasCode, pass } from "../../../packages/device/lock";
-import { endResume } from "../../../packages/device/resume";
-import { people } from "../../../packages/sync/shared";
-import { openShell, tint } from "../../../packages/device/solo";
-import { hereDevices, wontWork } from "../../../packages/device/targets";
-import { runChrome } from "../../renderer/chrome";
+import { appColor, theme } from "@utopia/theme/theme";
+import { WHY } from "@utopia/ai/aiedit";
+import { canLockHere, isLocked } from "@utopia/sync/applock";
+import { library } from "@utopia/device/device";
+import { archived, iconOverride } from "@utopia/device/home";
+import { canUseFace, hasCode, pass } from "@utopia/device/lock";
+import { endResume } from "@utopia/device/resume";
+import { people } from "@utopia/runtime/session/shared";
+import { openShell, tint } from "@utopia/device/solo";
+import { hereDevices, wontWork } from "@utopia/runtime/targets";
+import { runChrome } from "@utopia/core/chrome";
 import { ops, provide, system } from "../capabilities";
 import { demoState, dismissAsk, loadSample, startDemo, startFresh } from "../demo";
 import { t } from "../strings";

@@ -34,5 +34,5 @@ WoT TD and Matter describe things on a network with a controller, not a person's
 
 ## Consequences
 
-`targets` (devices, input, orientation, bestOn) stays; its `devices` keep meaning "where it works", and gains `surfaces`. `packages/device/targets.ts` becomes one reader of descriptors. No runtime change yet.
+`targets` (devices, input, orientation, bestOn) stays; its `devices` keep meaning "where it works", and gains `surfaces`. `packages/runtime/targets.ts` becomes one reader of descriptors. No runtime change yet.
 Descriptors are kept in the device ring and are as trusted as ring membership: the ring's MAC covers them, there is no separate signature.

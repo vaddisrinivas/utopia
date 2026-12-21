@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { net, netFetch } from "../packages/net/fetch";
+import { net, netFetch } from "@utopia/net/fetch";
 
 // ADR 0063: a slow or flaky network ends, retries with jitter, and asks once.
 const ok = (body = "x") => new Response(body, { status: 200, headers: { "content-type": "text/plain" } });

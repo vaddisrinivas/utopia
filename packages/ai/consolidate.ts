@@ -1,6 +1,6 @@
 // Merging one app into another (U085): the plan a mapping screen shows (what goes where, what clashes), then the merged data. Pure; the screen and the undo
 // (library.keep before saving) are the shell's. The plan is plain data the person edits: change a list's `to`, a field's `to`, or set `skip`.
-import { shapeOf, initialData, type UtopiaPackage } from "../runtime/package";
+import { shapeOf, initialData, type UtopiaPackage } from "@utopia/runtime/package";
 
 type Row = Record<string, unknown>;
 const isObj = (v: unknown): v is Row => !!v && typeof v === "object" && !Array.isArray(v);

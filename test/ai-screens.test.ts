@@ -5,14 +5,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { BASIC_CATALOG_ID, type ScreenFile } from "../src/a2ui";
-import { screenApp, genScreen } from "../packages/ai/genui";
-import { inbox } from "../packages/ai/inbox";
-import { audit } from "../packages/ai/safety";
-import { library } from "../packages/device/device";
-import { agents, workspaces } from "../packages/runtime/perms";
+import { BASIC_CATALOG_ID, type ScreenFile } from "@utopia/a2ui";
+import { screenApp, genScreen } from "@utopia/ai/genui";
+import { inbox } from "@utopia/ai/inbox";
+import { audit } from "@utopia/runtime/safety";
+import { library } from "@utopia/device/device";
+import { agents, workspaces } from "@utopia/runtime/perms";
 
-vi.mock("../src/renderer/ui", () => ({ toast: vi.fn() }));
+vi.mock("@utopia/core/ui", () => ({ toast: vi.fn() }));
 vi.mock("expo-clipboard", () => ({ setStringAsync: async () => true }));
 const { agentRows, waitingRows, newToken } = await import("../src/shell/sys/agents");
 const { registered } = await import("../src/shell/capabilities");
@@ -70,7 +70,7 @@ describe("show_screen in chat", () => {
     expect(genScreen({ ...screen, messages: [] }, ["*"]).ok).toBe(false);
   });
   it("the renderer's own runtime takes it: the surface is there and nothing is refused", async () => {
-    const { AppRuntime } = await import("../packages/runtime/runtime");
+    const { AppRuntime } = await import("@utopia/runtime/runtime");
     const rt = new AppRuntime(JSON.parse(screenApp(screen)), undefined, { save: () => undefined, toast: () => undefined });
     expect(rt.errors).toEqual([]);
     expect(rt.processor.getSurface(rt.current)?.components.t).toMatchObject({ text: "Left: 120" });

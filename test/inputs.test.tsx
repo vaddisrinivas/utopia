@@ -4,9 +4,9 @@ import { createElement } from "react";
 import Module from "node:module";
 import { AccessibilityInfo, Platform } from "react-native";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BASIC_CATALOG_ID, MessageProcessor, basicCatalogSpec } from "../src/a2ui";
-import { A2uiSurface } from "../src/renderer/Surface";
-import { lint, type UtopiaPackage } from "../packages/runtime/package";
+import { BASIC_CATALOG_ID, MessageProcessor, basicCatalogSpec } from "@utopia/a2ui";
+import { A2uiSurface } from "@utopia/core/Surface";
+import { lint, type UtopiaPackage } from "@utopia/runtime/package";
 vi.mock("expo", async () => ({ ...(await vi.importActual<object>("expo-modules-core")), requireOptionalNativeModule: () => null, requireNativeView: () => () => null, reloadAppAsync: async () => undefined, isRunningInExpoGo: () => false })); // the iOS renderer path reaches expo-clipboard, which asks expo for a native view
 
 // The native picker, mocked: records its props so a test can answer it.
@@ -19,7 +19,7 @@ M._load = (r, ...a) => (r === "@react-native-community/datetimepicker" ? { defau
 afterEach(() => { cleanup(); Platform.OS = "web"; picked.props = null; vi.resetModules(); });
 
 async function mount(components: unknown[], data: Record<string, unknown> = {}) {
-  const { basicRendererCatalog } = await import("../src/renderer/basicCatalog");
+  const { basicRendererCatalog } = await import("@utopia/core/basicCatalog");
   const processor = new MessageProcessor({ catalogs: [basicCatalogSpec] });
   processor.process([{ version: "1.0", createSurface: { surfaceId: "s", catalogId: BASIC_CATALOG_ID, components, dataModel: data } }]);
   render(createElement(A2uiSurface, { processor, surfaceId: "s", catalogs: [basicRendererCatalog] }));
@@ -49,7 +49,7 @@ describe("TextField variant props per platform", () => {
     it(os, async () => {
       Platform.OS = os;
       Object.assign(AccessibilityInfo, { isReduceTransparencyEnabled: async () => false, addEventListener: () => ({ remove() {} }) }); // react-native-web has neither; panel.tsx asks both on iOS
-      const { FIELD_PROPS } = await import("../src/renderer/basicCatalog");
+      const { FIELD_PROPS } = await import("@utopia/core/basicCatalog");
       expect(FIELD_PROPS.code).toMatchObject({ keyboardType: "number-pad", autoComplete: otp, textContentType: "oneTimeCode", autoCapitalize: "none" });
       expect(FIELD_PROPS.email).toMatchObject({ keyboardType: "email-address", autoComplete: "email", textContentType: "emailAddress", autoCapitalize: "none" });
       expect(FIELD_PROPS.phone).toMatchObject({ keyboardType: "phone-pad", autoComplete: "tel", textContentType: "telephoneNumber" });

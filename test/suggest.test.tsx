@@ -2,11 +2,11 @@
 // field-suggest: a TextField with `suggest` is an ARIA combobox over a listbox of the values already used.
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { AppView } from "../src/renderer/AppView";
-import { suggestions } from "../packages/blocks/suggest";
-import { CATALOG_ID } from "../packages/runtime/package";
+import { AppView } from "@utopia/core/AppView";
+import { suggestions } from "@utopia/blocks/suggest";
+import { CATALOG_ID } from "@utopia/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
-import { AppRuntime } from "../packages/runtime/runtime";
+import { AppRuntime } from "@utopia/runtime/runtime";
 
 afterEach(cleanup);
 const ROWS = [{ id: "1", payee: "Costco" }, { id: "2", payee: "Corner Cafe" }, { id: "3", payee: "costco" }, { id: "4", payee: "Whole Foods" }, { id: "5", payee: "Chipotle", tags: ["lunch", "food"] }];

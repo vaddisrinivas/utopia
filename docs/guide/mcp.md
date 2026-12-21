@@ -60,7 +60,7 @@ An MCP connector looks like this:
 
 ## Let an agent use your apps
 
-Utopia ships a small MCP server, `packages/runner/mcp.ts`. It offers an outside agent:
+Utopia ships a small MCP server, `packages/ai/mcp.ts`. It offers an outside agent:
 
 - **list_apps**: the apps you allowed, with their actions.
 - **read_app**: one app's data.
@@ -78,6 +78,10 @@ The server lives in the [always-on runner](runner.md), not in the relay. The rel
 
 The server is written and tested, but the runner does not start it yet. The repo's design note lists connecting it to the runner as a later step. Until then there is no switch for this in Utopia's settings. Do not rely on it.
 
+### A2A
+
+The same tools are also offered as an A2A (Agent2Agent) agent card and `message/send` call (`packages/ai/a2a.ts`, ADR 0102). It uses the MCP server's consent, grants and budget, so it cannot reach more. Like the MCP server it is not started by the runner yet; no streaming or task lookup.
+
 ## Where it works
 
 | Web | Mac app | iPhone / iPad | Android |
@@ -88,4 +92,4 @@ Utopia as an MCP server runs only on a computer you leave on (the runner), not o
 
 ## Versions
 
-The tools Utopia offers over MCP carry a semver, reported as the server's `version` in `initialize` (`MCP_SCHEMA_VERSION` in `packages/runner/mcp.ts`). A new tool or optional argument is a minor bump; removing or retyping one is a major bump. `test/mcp.test.ts` snapshots the fixed tools' schemas, so changing one without updating the snapshot (and the version) fails CI.
+The tools Utopia offers over MCP carry a semver, reported as the server's `version` in `initialize` (`MCP_SCHEMA_VERSION` in `packages/ai/mcp.ts`). A new tool or optional argument is a minor bump; removing or retyping one is a major bump. `test/mcp.test.ts` snapshots the fixed tools' schemas, so changing one without updating the snapshot (and the version) fails CI.

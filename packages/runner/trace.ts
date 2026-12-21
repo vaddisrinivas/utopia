@@ -1,5 +1,5 @@
 // What a workflow run did, step by step, and why it took the branch it took (docs/guide/workflows.md): kept on the run in Your data.
-import type { JsonObject } from "../../src/a2ui";
+import type { JsonObject } from "@utopia/a2ui";
 
 /** One step of a run: done, failed (with the reason) or skipped (never reached). */
 export type StepRec = { n: number; label: string; status: "done" | "failed" | "skipped"; text?: string };

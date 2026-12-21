@@ -5,18 +5,18 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { disk, fresh, secrets } from "./env";
-import { parsePackage } from "../../packages/runtime/package";
+import { parsePackage } from "@utopia/runtime/package";
 
 // A phone: the device check passes, and keys live in the Keychain (secrets, from env.ts).
 vi.doMock("react-native", () => ({ Platform: { OS: "ios" }, Alert: {}, AppState: { addEventListener: () => ({ remove() {} }) }, Linking: {}, Share: {} }));
 vi.doMock("expo-local-authentication", () => ({ getEnrolledLevelAsync: async () => 2, authenticateAsync: async () => ({ success: true }) }));
 vi.doMock("expo-notifications", () => ({ setNotificationHandler() {} }));
 const hold = vi.hoisted(() => ({ url: "https://relay.example.test" }));
-vi.doMock("../../packages/runtime/connectors", () => ({ myRelay: () => hold.url }));
-const { library } = await import("../../packages/device/device");
-const { isLocked, relock, unlock } = await import("../../packages/device/applock");
+vi.doMock("@utopia/runtime/connectors", () => ({ myRelay: () => hold.url }));
+const { library } = await import("@utopia/device/device");
+const { isLocked, relock, unlock } = await import("@utopia/sync/applock");
 const { removeApp, resetData } = await import("../../src/shell/undo");
-const { isPublished, revoke, setFormat, stateOf } = await import("../../packages/sync/publish");
+const { isPublished, revoke, setFormat, stateOf } = await import("@utopia/sync/publish");
 library.syncSoon = (() => undefined) as never;
 const app = () => parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8")));
 const MINE = { habits: [{ id: "a", name: "Run" }] };
@@ -92,7 +92,7 @@ describe("3. no destructive step without a verified recovery copy", () => {
   });
   it("a sync that drops an app (removed on another device) keeps it when the recovery copy fails", () => {
     const ok = full();
-    expect(() => library.apply({ ...library.snapshot(false), order: [], apps: {}, data: {} })).toThrow();
+    expect(() => library.apply({ ...library.snapshot(), order: [], apps: {}, data: {} })).toThrow();
     ok();
     expect(library.get("habits")).not.toBeNull();
     expect(library.data("habits")).toEqual(MINE);

@@ -2,7 +2,7 @@
 // child process. Whoever starts the process is the owner unless `agent` scopes it to one agent member's grants. Node only.
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
-import { makeMcpServer, type McpAgent, type McpDeps } from "./mcp";
+import { makeMcpServer, type McpAgent, type McpDeps } from "@utopia/ai/mcp";
 import { sdk } from "./mcpHttp";
 
 /** Serve the tools on `transport` (default: this process's stdin/stdout). Returns a function that closes it. */

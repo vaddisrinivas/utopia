@@ -3,11 +3,11 @@ import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 import { stringify } from "yaml";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { sum, type Store } from "../packages/sync/folder";
-import { gate, lint } from "../packages/runtime/package";
+import { sum, type Store } from "@utopia/sync/folder";
+import { gate, lint } from "@utopia/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
-import { v1to2 } from "../packages/spec/src/v1to2";
-import { AppRuntime } from "../packages/runtime/runtime";
+import { v1to2 } from "@utopia/spec/src/v1to2";
+import { AppRuntime } from "@utopia/runtime/runtime";
 import { fakeDevice } from "./fakeDevice";
 
 const tomorrow = () => new Date(Date.now() + 864e5).toLocaleDateString("en-CA");
@@ -104,7 +104,7 @@ describe("people, notes, dates and codes use the phone too", () => {
 
 describe("the code in a text", () => {
   it("is 4–10 letters and digits with a digit, nearest a word like code, digits first", async () => {
-    const { codeIn } = await import("../packages/device/device");
+    const { codeIn } = await import("@utopia/device/device");
     expect(codeIn("Your code is 482913")).toBe("482913");
     expect(codeIn("482913 is your verification code. Call 5550100 if this wasn't you")).toBe("482913");
     expect(codeIn("Call 5550100 if this wasn't you. Code: 4829")).toBe("4829");
@@ -171,7 +171,7 @@ vi.mock("expo-speech-recognition", () => {
 vi.mock("expo-notifications", () => ({ setNotificationHandler: () => {}, requestPermissionsAsync: async () => ({ granted: true }), scheduleNotificationAsync: m.schedule, getAllScheduledNotificationsAsync: async () => [], cancelScheduledNotificationAsync: async () => {}, getExactAlarmPermissionsAsync: async () => ({ granted: true }), SchedulableTriggerInputTypes: { DATE: "date", DAILY: "daily" } }));
 vi.mock("expo-image-picker", () => ({ requestCameraPermissionsAsync: async () => ({ granted: true }), launchCameraAsync: async () => ({ canceled: false, assets: [{ uri: "file:///cache/pick.jpg" }] }), launchImageLibraryAsync: async () => ({ canceled: true }) }));
 // a phone's files in memory, by URI; the folder the library syncs with (null: none connected); the file picker
-const disk = vi.hoisted(() => ({ fs: new Map<string, Uint8Array>(), folder: null as null | import("../packages/sync/folder").Store, pick: vi.fn() }));
+const disk = vi.hoisted(() => ({ fs: new Map<string, Uint8Array>(), folder: null as null | import("@utopia/sync/folder").Store, pick: vi.fn() }));
 vi.mock("expo-file-system", async () => {
   const { createHash } = await import("node:crypto");
   const at = (u: string) => disk.fs.get(u) ?? Promise.reject(new Error(`no file ${u}`));
@@ -187,8 +187,8 @@ vi.mock("expo-file-system", async () => {
     copy = async (to: { uri: string }) => (m.copy(to), void disk.fs.set(to.uri, await at(this.uri)));
   } };
 });
-vi.mock("../packages/native/store", () => ({ openFolder: async () => disk.folder }));
-vi.mock("../packages/sync/clouds", () => ({ openCloud: () => null })); // OneDrive/Dropbox: none connected here
+vi.mock("@utopia/sync/store", () => ({ openFolder: async () => disk.folder }));
+vi.mock("@utopia/sync/clouds", () => ({ openCloud: () => null })); // OneDrive/Dropbox: none connected here
 vi.mock("expo-sharing", () => ({}));
 vi.mock("expo-document-picker", () => ({ getDocumentAsync: disk.pick }));
 // modules/utopia-sms: resolves the approved text, null when declined (null module: a build without it)
@@ -203,11 +203,11 @@ describe("native bridge", () => {
     Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v), removeItem: (k: string) => void kept.delete(k) } });
     ["file:///cache/pick.jpg", "file:///cache/rec.m4a"].forEach((u) => disk.fs.set(u, new TextEncoder().encode(u))); // what the camera and the recorder left
   });
-  const load = () => import("../packages/device/device").then((d) => d.native);
+  const load = () => import("@utopia/device/device").then((d) => d.native);
 
   it("links carry an app and its data, compressed, and old links still open", async () => {
     os.OS = "ios";
-    const { linkFor, fromLink } = await import("../packages/device/device");
+    const { linkFor, fromLink } = await import("@utopia/device/device");
     const pkg = parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8")));
     const data = { habits: [{ id: "a", name: "Run", done: true }] };
     expect(linkFor(pkg).length).toBeLessThan(JSON.stringify(pkg).length / 2);
@@ -302,7 +302,7 @@ describe("native bridge", () => {
   });
 
   it("loops stop after a while or at a clock time; with no sound they only wait", async () => {
-    const { native, minutesOf, loopEndsAt } = await import("../packages/device/device");
+    const { native, minutesOf, loopEndsAt } = await import("@utopia/device/device");
     expect(["90", "45m", "1h", "2hr", "1h30m", "1h 30", "1.5h", "1h2", "soon"].map(minutesOf)).toEqual([90, 45, 60, 120, 90, 90, 90, 62, 0]);
     const at = new Date("2030-01-01T22:00:00");
     expect(loopEndsAt({ for: "2h" }, at)).toBe(+new Date("2030-01-02T00:00:00"));
@@ -372,7 +372,7 @@ describe("native bridge", () => {
     vi.useRealTimers();
     await expect(native("steps", undefined)).rejects.toThrow(/isn't available/);
     // scan: the in-page camera sheet answers while it's mounted (packages/native/ScanSheet.tsx)
-    const { webScan } = await import("../packages/device/device");
+    const { webScan } = await import("@utopia/device/device");
     await expect(native("scan", undefined)).rejects.toThrow(/screen open/);
     webScan.open = async (types) => (types.includes("qr") && types.includes("ean13") ? "https://example.com/x" : undefined);
     expect(await native("scan", undefined)).toBe("https://example.com/x");
@@ -386,8 +386,8 @@ describe("workflows move new items between apps you opted in", () => {
   const load = (id: string) => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
   it("adds to the target app, notes it in the inbox, respects opt-in, and stops loops", async () => {
     os.OS = "ios";
-    const { library } = await import("../packages/device/device");
-    const { startFlows } = await import("../packages/runner/flows");
+    const { library } = await import("@utopia/device/device");
+    const { startFlows } = await import("@utopia/runner/flows");
     const m = new Map<string, string>();
     Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k), clear: () => m.clear() } });
     const notes = load("notes"), money = load("money");
@@ -397,7 +397,7 @@ describe("workflows move new items between apps you opted in", () => {
       { id: "f2", name: "Loop", on: "notes/pages", then: "money/expenses", item: { amount: "1" } },
     ] } as never);
     const stop = startFlows();
-    const before = library.data("notes")?.pages ?? (await import("../packages/runtime/package")).initialData(notes).pages;
+    const before = library.data("notes")?.pages ?? (await import("@utopia/runtime/package")).initialData(notes).pages;
     const add = () => library.save("money", { ...(library.data("money") ?? {}), expenses: [...((library.data("money")?.expenses as unknown[]) ?? []), { id: `e${Math.random()}`, amount: 12, note: "lunch" }] } as never);
     add();
     expect(library.data("notes")).toBeUndefined(); // nobody opted in yet
@@ -415,8 +415,8 @@ describe("workflows move new items between apps you opted in", () => {
 
 describe("home: widgets and things shared from other apps", () => {
   it("computes an app's widget without opening it, and drops a shared link into a list shaped like its items", async () => {
-    const { library } = await import("../packages/device/device");
-    const { widget, drop, dropTargets } = await import("../packages/device/home");
+    const { library } = await import("@utopia/device/device");
+    const { widget, drop, dropTargets } = await import("@utopia/device/home");
     const load = (id: string) => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
     const money = load("money"), notes = load("notes");
     [money, notes].forEach((p) => library.install(p));
@@ -437,8 +437,8 @@ describe("workflow runs are recorded, testable, and ignore synced items", () => 
     os.OS = "ios";
     const mem = new Map<string, string>();
     Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k), clear: () => mem.clear() } });
-    const { library } = await import("../packages/device/device");
-    const flows = await import("../packages/runner/flows");
+    const { library } = await import("@utopia/device/device");
+    const flows = await import("@utopia/runner/flows");
     [load("notes"), load("money")].forEach((p) => library.install(p));
     library.save("workflows", { flows: [{ id: "f1", name: "Spend → note", on: "money/expenses", then: "notes/pages", item: { title: "Spent {amount}" } }] } as never);
     library.setFlows("money", true);
@@ -497,7 +497,7 @@ describe("saving the same data again", () => {
     os.OS = "ios";
     const mem = new Map<string, string>(), ls = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
     Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k), clear: () => mem.clear() } });
-    const { library } = await import("../packages/device/device");
+    const { library } = await import("@utopia/device/device");
     library.save("notes", { pages: [{ id: "a" }] });
     const seen: string[] = [], off = library.onSave((id) => seen.push(id)), sync = vi.spyOn(library, "syncSoon");
     library.save("notes", { pages: [{ id: "a" }] });
@@ -534,7 +534,7 @@ describe("media files travel through the folder", () => {
     const ls = new Map<string, string>(), store = { getItem: (k: string) => ls.get(k) ?? null, setItem: (k: string, v: string) => void ls.set(k, v), removeItem: (k: string) => void ls.delete(k), clear: () => ls.clear() };
     ls.set("utopia:storePlain", "1"); // these tests look at the folder's bytes: readable files (sealing is in storage-backends.test)
     vi.resetModules();
-    const mod = await import("../packages/device/device");
+    const mod = await import("@utopia/device/device");
     vi.spyOn(mod.library, "syncSoon").mockImplementation(() => undefined as never); // rounds run when the test says
     return async (step: (d: typeof mod) => Promise<void>) => {
       os.OS = platform;
@@ -742,8 +742,8 @@ describe("media files travel through the folder", () => {
 describe("a phone's full disk", () => {
   it("doesn't throw at whoever saved: it reaches the listener that shows the banner", async () => {
     os.OS = "ios";
-    const { library } = await import("../packages/device/device");
-    const { onSaveFailed } = await import("../packages/sync/storage");
+    const { library } = await import("@utopia/device/device");
+    const { onSaveFailed } = await import("@utopia/sync/storage");
     const ls = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
     Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: () => null, setItem: () => { throw new Error("database or disk is full"); }, removeItem: () => {} } });
     const seen: unknown[] = [], off = onSaveFailed((e) => seen.push(e));
@@ -756,7 +756,7 @@ describe("a phone's full disk", () => {
 
 describe("battery and network for workflow triggers", () => {
   it("reads the battery on a phone and in a browser with the Battery API, and says null without it; the network from the browser", async () => {
-    const { power, net, onPower, onNet } = await import("../packages/device/device");
+    const { power, net, onPower, onNet } = await import("@utopia/device/device");
     os.OS = "ios";
     expect(await power()).toEqual({ level: 42, charging: true }); // full and plugged in
     os.OS = "web";

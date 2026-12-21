@@ -2,7 +2,7 @@
 // Desktop keyboard shortcuts: Cmd on a Mac and Ctrl elsewhere, never while typing (Escape and ⌘K aside), 1-9 in the sidebar's order, off in one-app mode.
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { parsePackage } from "../packages/runtime/package";
+import { parsePackage } from "@utopia/runtime/package";
 
 const go = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), canGoBack: vi.fn(() => true) }));
 vi.doMock("expo-router", () => ({ router: go }));
@@ -10,11 +10,11 @@ vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 const disk = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k) } });
-const { library } = await import("../packages/device/device");
+const { library } = await import("@utopia/device/device");
 const { installKeys, shortcuts } = await import("../src/shell/keys");
 const { railIds } = await import("../src/shell/Folders");
-const { newFolder, toggleOpen } = await import("../packages/device/home");
-const { lockTo, showAll } = await import("../packages/device/lock");
+const { newFolder, toggleOpen } = await import("@utopia/device/home");
+const { lockTo, showAll } = await import("@utopia/device/lock");
 
 const load = (id: string) => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
 const platform = (p: string) => Object.defineProperty(navigator, "platform", { configurable: true, value: p });

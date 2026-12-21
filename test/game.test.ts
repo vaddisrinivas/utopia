@@ -1,9 +1,9 @@
 // The Game kit (packages/blocks/game.ts, gameDef.ts): rules, collisions (real planck), scoring, input mapping, the fixed timestep, the fix-it errors the assistant repairs from, and that game JSON can't run code.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { DT, Game } from "../packages/blocks/game";
-import { frameCmds, gameProblems, gesture, toneUri, type GameDef } from "../packages/blocks/gameDef";
-import { check } from "../packages/runtime/package";
+import { DT, Game } from "@utopia/blocks/game";
+import { frameCmds, gameProblems, gesture, toneUri, type GameDef } from "@utopia/blocks/gameDef";
+import { check } from "@utopia/runtime/package";
 // @ts-expect-error tsx-only script path
 import { runCases } from "../scripts/devkit.mts";
 

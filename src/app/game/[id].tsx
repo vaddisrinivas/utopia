@@ -1,13 +1,13 @@
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo } from "react";
 import { View } from "react-native";
-import { AppPage } from "../../renderer/AppView";
-import { theme } from "../../renderer/theme";
+import { AppPage } from "@utopia/core/AppView";
+import { theme } from "@utopia/theme/theme";
 import { bridge } from "../../games/bridge";
 import Frame from "../../games/Frame.dom";
 import { frameDoc } from "../../games/sandbox";
 import { whoAmI } from "../../../packages/device/device";
-import { isWeb } from "../../../packages/device/platform";
+import { isWeb } from "@utopia/util/platform";
 import { SysApp } from "../../shell/sys";
 import { w } from "../../shell/strings/localize";
 import { allowFor, backendFor, filesOf, gameOf, liveStun, relay } from "../../games/store";

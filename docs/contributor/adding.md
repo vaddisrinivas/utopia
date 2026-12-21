@@ -10,7 +10,7 @@ The Utopia and kit components and the ops are defined once, in [`packages/spec/l
 
 **A component**
 1. One entry under `components:` in `language.yaml`: `group` (`utopia` or `kit`) and `doc`.
-2. The handler: the presenter in `src/renderer/` (`utopiaCatalog.tsx` for Utopia's own, `kit.tsx` for a library-backed one), a few lines over a library where you can.
+2. The handler: the presenter in `packages/core/` (`utopiaCatalog.tsx` for Utopia's own, `kit.tsx` for a library-backed one), a few lines over a library where you can.
 3. `npm run docs` (generates; then `npm run check`). Use it in the showcase app so `test/apps.test.tsx` renders it. A button with only an icon needs a label; `lint()` warns.
 
 **An op** (an action step; add one only when no combination works)
@@ -22,7 +22,7 @@ Basic A2UI components (Text, Row, Button…) are the A2UI spec's: describe them 
 
 ## A component without touching core (ADR 0091)
 
-Anything that is not a new primitive goes in `packages/kit/`, never in `src/renderer/`.
+Anything that is not a new primitive goes in `packages/kit/`, never in `packages/core/`.
 
 1. `packages/kit/components/hello.tsx`:
    ```tsx
@@ -38,7 +38,7 @@ Anything that is not a new primitive goes in `packages/kit/`, never in `src/rend
 
 ## A component without touching core (ADR 0091)
 
-Anything that is not a new primitive goes in `packages/kit/`, never in `src/renderer/`.
+Anything that is not a new primitive goes in `packages/kit/`, never in `packages/core/`.
 
 1. `packages/kit/components/hello.tsx`:
    ```tsx
@@ -61,7 +61,7 @@ A block that is more than one component (a game kit, AR, 3D) is one folder, [`pa
 4. `npx tsx scripts/language.mts && npx tsx scripts/skills.mts` (or `npm run docs`). That writes the component list, permission and screen lists, the schema's permission list, the registry and the renderer spread. Never edit `*.gen.ts`.
 5. Still by hand: a native op's own module and its line in `packages/native/catalog.ts`, the plugin entry in `app.json`, the reference text for a native or permission in `docs/reference-text.yaml`, and a contract if it has one. Then `npm run contracts:check`.
 
-Blocks not yet in a folder still live in `language.yaml`, `prompt.ts` and `src/renderer/`; both styles work together.
+Blocks not yet in a folder still live in `language.yaml`, `prompt.ts` and `packages/core/`; both styles work together.
 
 ## A native op (a device feature)
 
@@ -93,3 +93,13 @@ One file: `apps/<id>.utopia.json`, or one line in `specs/` for forge. See [CONTR
 ## A decision record
 
 Big choice? Copy a record in [decisions](../decisions/index.md) and add a row.
+
+## Errors a person reads
+
+Throw `new UserError("That address said {status}", { status })` (packages/util/say.ts), never a template literal. The shell shows it with `said(e)` (src/shell/strings/localize.ts), which renders it through `w()`; add the English to `words/en.json` and run `scripts/gen-words.mts`. Other errors show their own first line, never a stock sentence that hides the cause.
+
+`scripts/error-taxonomy.mts` counts the error sites that hide their cause (raw `throw new Error("sentence")`, a `catch` that swaps the caught error for a fixed sentence, a regex that folds several causes into one) into `docs/error-taxonomy.json`. `test/error-taxonomy.test.ts` fails on any new one, with file:line. Fix it with `UserError`, or mark an internal error `// error-ok: <reason>`. When you convert sites, run `node scripts/error-taxonomy.mts --write` so the baseline shrinks.
+
+## App graph
+
+`node scripts/app-graph.mjs` lists apps nothing else names (dead) and groups of apps with the same data-model keys and action names (fold candidates); it changes nothing. A group is only a candidate: fold two apps only when their variants differ in wording and seed rows alone (same family, same fields). Name the old id in the survivor's `"replaces"` in `catalog/variants/<family>/<id>.json`, delete the old variant and app, and run `npx tsx scripts/families.mts --generate --only=<id>`; saved data, grants and links move to the survivor. Apps with a `specs/apps/` file are pinned in `test/golden/levels.json`, so folding one needs the owner's golden edit. `test/contract-kit.test.ts` runs check, install-keeps-rows, first-open, offline and version over every app.

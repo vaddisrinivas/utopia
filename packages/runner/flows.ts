@@ -1,24 +1,26 @@
 // @ts-expect-error json-logic-js ships no types
 import jsonLogic from "json-logic-js";
-import { ROOT_SCOPE, evaluate, toBoolean, type Json, type JsonObject } from "../../src/a2ui";
-import { inbound, open, startChannel, USER, type Msg } from "../sync/channel";
-import { accountOf, builtIn, parseTarget, runAs, watchOnce, workflowTargets } from "../runtime/connectors";
-import { library, native, net, onNet, onPower, power } from "../device/device";
-import { drainCrossings, syncPlaces } from "../native/geofence";
-import { run as runCap } from "../runtime/capabilities";
+import { ROOT_SCOPE, evaluate, toBoolean, type Json, type JsonObject } from "@utopia/a2ui";
+import { inbound, open, startChannel, USER, type Msg } from "@utopia/sync/channel";
+import { accountOf, builtIn, parseTarget, runAs, watchOnce, workflowTargets } from "@utopia/runtime/connectors";
+import { library } from "@utopia/util/libraryPort";
+import { native, net, onNet, onPower, power } from "@utopia/device/device";
+import { drainCrossings, syncPlaces } from "./geofence";
+import { run as runCap } from "@utopia/runtime/capabilities";
 import { told } from "./headless";
-import { newId } from "../runtime/id";
-import { log } from "../device/log";
-import { cast, changed, fill, stamp } from "../runtime/rules";
-import { acceptsOf, initialData, needsScreen, scheduleOf, utopiaCatalogSpec } from "../runtime/package";
+import { newId } from "@utopia/util/id";
+import { log } from "@utopia/net/log";
+import { cast, changed, fill, stamp } from "@utopia/util/rules";
+import { acceptsOf, initialData, needsScreen, scheduleOf, utopiaCatalogSpec } from "@utopia/runtime/package";
 import { actionName, lastDue, runDue, startSchedules } from "./schedule";
 import { applyYaml, flowsYaml, fromAutomation, isAutomation } from "./automation";
 import { drainHooks, hookAddress } from "./webhooks";
 import { makeLedger } from "./runs";
-import { runDeviceJobs } from "../runtime/jobs/device";
-import { Meter, adopt, allow, approve, held, irreversible, needs, revoke, standing } from "./guard";
+import { runDeviceJobs } from "@utopia/runtime/jobs/device";
+import { Meter, adopt, allow, approve, held, irreversible, needs, revoke, standing } from "@utopia/net/guard";
 import { firstRun, explain, finish, labelOf, newTrace, retry, type Trace } from "./trace";
-import { netFetch } from "../net/fetch";
+import { netFetch } from "@utopia/net/fetch";
+import { OS_WHENS } from "@utopia/device/osModes";
 const fetch = netFetch("flow", { kind: "flow" });
 
 /**
@@ -343,6 +345,7 @@ export type When = {
 };
 const whens: Record<string, When> = {};
 export const addWhen = (k: string, w: When) => void (whens[k] = w);
+Object.entries(OS_WHENS).forEach(([k, w]) => addWhen(k, w)); // wifi, bluetooth, focus (device/osModes.ts)
 const NOTED = "utopia:flowWhen"; // an outside trigger's templates can also use {date} and {time} when it fired (stamp)
 const noted = (): Record<string, unknown> => {
   try {
@@ -632,7 +635,7 @@ export async function draftFlow(ai: { reply: (m: { role: "user"; content: string
     "Leave out what you don't need. {field} is the item's field; {steps.N.field} is step N's output. Other actions: speak, set_field (data: the item's new fields), command, connector.",
     `Lists (entity_id and add_item's target are app/list): ${lists.join(", ") || "none"}. Actions for run_action: ${acts.join(", ") || "none"}.`,
   ].join("\n"));
-  const { extractJson } = await import("../ai/prompt"), f = extractJson(text) as Flow | null;
+  const { extractJson } = await import("@utopia/ai/prompt"), f = extractJson(text) as Flow | null;
   if (!f || typeof f !== "object" || Array.isArray(f)) throw new Error("The AI didn't make a rule from that: try saying it another way.");
   return { ...f, id: newId(), device: deviceId(), enabled: true };
 }

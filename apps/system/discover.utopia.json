@@ -16,6 +16,7 @@
       "discover.file",
       "discover.paste",
       "discover.scan",
+      "discover.checkLink",
       "nav.go"
     ],
     "icon": "compass",
@@ -137,22 +138,6 @@
       }
     },
     "actions": {
-      "typed": [
-        {
-          "op": "if",
-          "when": {
-            "@call": "and",
-            "args": {
-              "values": [
-                {"@call": "isEmpty", "args": {"value": {"@path": "/was"}}},
-                {"@call": "not", "args": {"value": {"@call": "isEmpty", "args": {"value": {"@path": "/q"}}}}}
-              ]
-            }
-          },
-          "then": [{"op": "add", "path": "/cat", "value": "All"}]
-        },
-        {"op": "add", "path": "/was", "value": {"@path": "/q"}}
-      ],
       "pick": [
         {"op": "native", "name": "sys.discover.pick", "args": {"id": {"@path": "/$event/id"}}, "into": "/sheet"},
         {
@@ -169,6 +154,7 @@
       "file": [{"op": "native", "name": "sys.discover.file"}],
       "link": [{"op": "toggle", "path": "/linkOn"}],
       "paste": [{"op": "native", "name": "sys.discover.paste", "args": {"link": {"@path": "/link"}}}],
+      "checkLink": [{"op": "native", "name": "sys.discover.checkLink", "args": {"link": {"@path": "/link"}}}],
       "scan": [{"op": "native", "name": "sys.discover.scan"}],
       "make": [{"op": "native", "name": "sys.nav.go", "args": {"to": "/create"}}],
       "packs": [{"op": "toggle", "path": "/packsOn"}]
@@ -185,15 +171,7 @@
           {
             "id": "root",
             "component": "Page",
-            "children": ["search", "tools", "packsRow", "fileFail", "linkRow", "linkFail", "filters", "results", "appFail"]
-          },
-          {
-            "id": "search",
-            "component": "TextField",
-            "placeholder": "Search apps",
-            "value": {"@path": "/q"},
-            "action": {"event": {"name": "typed"}},
-            "@accessibility": {"label": "Search apps"}
+            "children": ["tools", "packsRow", "fileFail", "linkRow", "liveNote", "linkFail", "filters", "results", "appFail"]
           },
           {"id": "tools", "component": "List", "direction": "horizontal", "children": ["makeBtn", "fileBtn", "linkBtn", "scanBtn", "toolsBtn", "packsBtn"]},
           {"id": "makeBtn", "component": "Button", "child": "makeBtnRow", "action": {"event": {"name": "make"}}},
@@ -235,10 +213,15 @@
             "weight": 1,
             "placeholder": "A link, a file address, or an app pasted as JSON or YAML",
             "value": {"@path": "/link"},
+            "action": {"event": {"name": "checkLink"}},
             "@accessibility": {"label": "Link to an app"}
           },
           {"id": "pasteBtn", "component": "Button", "variant": "primary", "child": "pasteText", "action": {"event": {"name": "paste"}}},
-          {"id": "pasteText", "component": "Text", "text": "Open"},
+          {"id": "pasteText", "component": "Text", "text": "Install"},
+          {"id": "liveNote", "component": "Column", "children": {"componentId": "liveRow", "path": "/$sys/discover/live"}},
+          {"id": "liveRow", "component": "Row", "children": ["liveIcon", "liveText"]},
+          {"id": "liveIcon", "component": "Icon", "name": {"@path": "icon"}},
+          {"id": "liveText", "component": "Text", "weight": 1, "text": {"@path": "msg"}},
           {"id": "linkFail", "component": "Column", "children": {"componentId": "banner", "path": "/$sys/discover/fail/link"}},
           {
             "id": "chips",

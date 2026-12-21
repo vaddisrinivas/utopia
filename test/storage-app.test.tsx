@@ -8,9 +8,11 @@ const push = vi.fn();
 vi.doMock("expo-router", () => ({ router: { push, replace: vi.fn(), canDismiss: () => false } }));
 const { storage } = await import("../src/shell/sys/storage");
 const { common } = await import("../src/shell/sys/kit");
-const { parsePackage } = await import("../packages/runtime/package");
-const { AppRuntime } = await import("../packages/runtime/runtime");
-const { library } = await import("../packages/device/device");
+const { parsePackage } = await import("@utopia/runtime/package");
+const { AppRuntime } = await import("@utopia/runtime/runtime");
+const { library } = await import("@utopia/device/device");
+const { asLink } = await import("@utopia/runtime/session/findcode");
+const { BRAND } = await import("../src/brand");
 
 it("shows each place's panel and runs the relay's ops", async () => {
   const rt = new AppRuntime(parsePackage(storage.app, true), undefined, {
@@ -47,7 +49,7 @@ it("shows each place's panel and runs the relay's ops", async () => {
   expect(d().code).toMatch(/^\w{4}(-\w{4})+$/);
   expect(d().canPair).toHaveLength(1);
   await act("pair");
-  expect(d().pairText).toBe(`utopia-sync:${JSON.stringify({ relay: "http://pi:8787", code: d().code })}`);
+  expect(d().pairText).toBe(asLink(`utopia-sync:${JSON.stringify({ relay: "http://pi:8787", code: d().code })}`, BRAND.domain)); // LNK-C: the pairing code is an https link
   await act("dav");
   expect(d().fstate).toBe("Not connected");
   await rt.run([{ set: "/dav", to: "not a url" }], {});

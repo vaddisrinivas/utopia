@@ -1,6 +1,7 @@
 // Bank statements (budget apps): CSV with a column map or a saved/known layout, OFX/QFX, QIF → one row shape; duplicates against
 // what is already there; payee → category rules, learned from past edits; month sums for reports. Pure: apps call these as functions.
 import Papa from "papaparse";
+import { hash32 } from "@utopia/util/hash";
 
 /** CSV rows by papaparse: the delimiter is detected, so semicolon and tab exports from European banks read too. */
 const parseCsv = (text: string): string[][] => Papa.parse<string[]>(text.replace(/^\uFEFF/, ""), { skipEmptyLines: "greedy" }).data;
@@ -41,7 +42,7 @@ const isQif = (s: string) => /^\s*!(Type|Account|Option)/im.test(s) || /^\^\s*$/
 export const statementKind = (text: string): "ofx" | "qif" | "csv" => (isOfx(text) ? "ofx" : isQif(text) ? "qif" : "csv");
 
 /** FNV-1a, 8 hex: a short stable id from a line's own text. */
-const hash = (s: string) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(16).padStart(8, "0"); };
+const hash = (s: string) => hash32(s).toString(16).padStart(8, "0");
 /** Refs for lines without a bank id: same date, amount and payee get #1, #2 in file order, so two real coffees stay two. */
 const withRefs = (rows: Omit<Txn, "ref">[], tag: string): Txn[] => {
   const seen = new Map<string, number>();

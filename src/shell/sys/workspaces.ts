@@ -1,8 +1,8 @@
 // Workspaces (ADR 0062): the switcher on Home and Settings › Workspaces (apps/system/workspaces.utopia.json). Reads and acts through
 // packages/device/workspace.ts; `workspace.current|list|switch` are what Notes (the Notion app) reads to draw its own switcher.
-import { library } from "../../../packages/device/device";
-import { PERSONAL, assign, create, current, holds, leave, nameOf, open, others, rename } from "../../../packages/device/workspace";
-import { toast } from "../../renderer/ui";
+import { library } from "@utopia/device/device";
+import { PERSONAL, assign, create, current, holds, leave, nameOf, open, others, rename } from "@utopia/device/workspace";
+import { toast } from "@utopia/core/ui";
 import { ops, provide, system } from "../capabilities";
 import { nm, w } from "../strings/localize";
 import { agentRows, newToken } from "./agents";

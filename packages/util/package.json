@@ -1,0 +1,11 @@
+{
+  "name": "@utopia/util",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": "./*"
+  },
+  "dependencies": {
+    "@utopia/a2ui": "*"
+  }
+}

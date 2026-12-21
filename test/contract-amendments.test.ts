@@ -3,7 +3,7 @@ import { Ajv2020 } from "ajv/dist/2020.js";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { WHERE_OPS, type Where } from "../spec/v3/storage";
-import { tinybaseAdapter } from "../packages/sync/storage";
+import { tinybaseAdapter } from "@utopia/sync/storage";
 
 const load = (p: string) => JSON.parse(readFileSync(p, "utf8"));
 const app3 = load("spec/v3/app.schema.json");
@@ -41,8 +41,8 @@ describe("amend 3: contributes.slots / fills (ADR 0067)", () => {
   const v1 = load("packages/spec/utopia-v1.schema.json");
   const contributes = (c: unknown) => ok({ ...v1.$defs.utopia.properties.contributes, $defs: v1.$defs }, c);
   it("schema agrees with contributesProblems", async () => {
-    const { contributesProblems } = await import("../packages/runtime/contributes");
-    const { FIELD_TYPES } = await import("../packages/runtime/package");
+    const { contributesProblems } = await import("@utopia/runtime/contributes");
+    const { FIELD_TYPES } = await import("@utopia/runtime/package");
     const cases: unknown[] = [
       { slots: { cards: { label: "Cards", fields: { title: "text" }, max: 5 } }, fills: { "notes.cards": [{ title: "x" }] } },
       { slots: { Bad: { fields: { title: "text" } } } },
@@ -62,7 +62,7 @@ describe("amend 4: migration steps schema (ADR 0066)", () => {
     { do: "split", from: "/name", to: ["/first", "/last"], by: " " }, { do: "fn", name: "upgrade", args: { k: 1 } },
   ];
   it("accepts every Step the migrator runs, refuses the rest, and the data schema can reference it", async () => {
-    const { applyStep } = await import("../packages/spec/src/migrate");
+    const { applyStep } = await import("@utopia/spec/src/migrate");
     expect(ok(mig, { "2": steps })).toBe(true);
     for (const bad of [{ do: "drop", path: "/a" }, { do: "rename", from: "a", to: "/b" }, { do: "split", from: "/a", to: ["/b"] }, { do: "rename", from: "/a" }]) expect(ok(mig, { "2": [bad] })).toBe(false);
     expect(ok(mig, { "0": [] })).toBe(false);
@@ -87,7 +87,7 @@ describe("amend 5: uses accepts tool ids (ADR 0065)", () => {
     expect(uses(["Bad Id"])).toBe(false);
     expect(uses(["food/"])).toBe(false);
     expect(uses(["pdf."])).toBe(false);
-    const list: { id: string }[] = (await import("../packages/tools/list.json")).default;
+    const list: { id: string }[] = (await import("@utopia/tools/list.json")).default;
     expect(list.some((t) => t.id === "pdf.from-markdown")).toBe(true);
   });
 });
@@ -98,15 +98,15 @@ describe("amend 6: Notion extras on spec 3 components (ADR 0073)", () => {
     expect(ok(app3, comp({ notion: { type: "paragraph" }, childrenIn: "payload", variant: "heading_1" }))).toBe(true);
     expect(ok(app3, comp({ childrenIn: "elsewhere" }))).toBe(false);
     expect(ok(app3, comp({ notion: "x" }))).toBe(false);
-    const { NOTION_CATALOG_ID } = await import("../packages/blocks/notionCatalog");
+    const { NOTION_CATALOG_ID } = await import("@utopia/blocks/notionCatalog");
     expect(NOTION_CATALOG_ID).toBe("https://apps.thetechcruise.com/contracts/a2ui/notion/v1/catalog.json");
     expect(readFileSync("docs/decisions/0073-notion-a2ui.md", "utf8")).toContain(NOTION_CATALOG_ID);
   });
 });
 
 describe("CA2 amendments (ADR 0073, ADR 0074, ADR 0065)", async () => {
-  const { check, CATEGORIES } = await import("../packages/runtime/package");
-  const { NOTION_CATALOG_ID } = await import("../packages/blocks/notionCatalog");
+  const { check, CATEGORIES } = await import("@utopia/runtime/package");
+  const { NOTION_CATALOG_ID } = await import("@utopia/blocks/notionCatalog");
   const base = (over: Record<string, unknown> = {}, catalogId = "https://utopia.dev/catalog/v1", component = "Column") => ({
     spec: "2", name: "T", description: "t",
     utopia: { v: 1, id: "t", icon: "x", color: "#000000", category: "Tools", ...over },

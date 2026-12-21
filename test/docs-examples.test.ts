@@ -3,8 +3,8 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { checkV1 as check } from "./support/v1";
-import { connectorProblems } from "../packages/runtime/connector";
-import { themePackProblems } from "../src/renderer/theme";
+import { connectorProblems } from "@utopia/runtime/connector";
+import { themePackProblems } from "@utopia/theme/theme";
 
 const md = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(`${d}/${f}`).isDirectory() ? md(`${d}/${f}`) : f.endsWith(".md") ? [`${d}/${f}`] : []));
 const blocks = md("docs").flatMap((f) => [...readFileSync(f, "utf8").matchAll(/```json\n([\s\S]*?)```/g)].map((m) => ({ f, text: m[1] })));

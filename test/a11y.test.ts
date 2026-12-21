@@ -1,6 +1,6 @@
 import { catalogApps } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
-import { KEYS, LEVEL, lint, type UtopiaPackage } from "../packages/runtime/package";
+import { KEYS, LEVEL, lint, type UtopiaPackage } from "@utopia/runtime/package";
 import { checkV1 as check } from "./support/v1";
 
 const app = (components: unknown[], utopia: Record<string, unknown> = {}) =>

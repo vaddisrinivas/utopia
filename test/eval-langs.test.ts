@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { runLangs } from "../eval/langs/run";
 import { LANGUAGES } from "../src/shell/strings/tables";
 import { PromptFile, file, langGaps, langMarkdown, langOf, langPrompts, langRows } from "../eval/langs/langs";
-import type { Run } from "../packages/ai/appEval";
+import type { Run } from "@utopia/ai/appEval";
 
 const run = (prompt: string, pass: boolean, coverage = pass ? 1 : 0.4): Run => ({ prompt, tier: 1, mode: "guided", ok: true, calls: 1, repairs: 0, ms: 1, inTok: 0, outTok: 0, usd: 0, verdicts: [], coverage, pass });
 

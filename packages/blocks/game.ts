@@ -1,9 +1,9 @@
 // The Game engine behind the Game component (docs/guide/games.md): entities, rules, input, 2D physics (planck.js, pure JS, runs on Hermes) and a fixed timestep.
-// Rules are expressions run by the shell's own evaluator (src/a2ui/expressions.ts) with an allowlist of functions: no eval, no `new Function`, no scripts (ADR 0021).
+// Rules are expressions run by the shell's own evaluator (packages/a2ui/expressions.ts) with an allowlist of functions: no eval, no `new Function`, no scripts (ADR 0021).
 // Deterministic: the same game, seed and input give the same ticks, so a replay (or a second device) comes out the same. Nothing here touches React, the clock or the screen.
 import { Box, Circle, Edge, Vec2, World, type Body } from "planck";
-import { basicFunctions, evaluate, ExpressionError, ROOT_SCOPE, toBoolean, type A2uiFunction } from "../../src/a2ui";
-import { appFunctions, utopiaFunctions } from "../runtime/functions";
+import { basicFunctions, evaluate, ExpressionError, ROOT_SCOPE, toBoolean, type A2uiFunction } from "@utopia/a2ui";
+import { gameFns } from "./gameFns";
 import { expandPreset } from "./gamePresets";
 import { GAME_FUNCTIONS, isObj, LIMITS, type Binding, type Effect, type EntityDef, type Frame, type GameDef, type Rule, type Sprite } from "./gameDef";
 
@@ -18,7 +18,6 @@ export type Thing = { id: string; tags: string[]; sprite: Sprite; x: number; y: 
 
 const num = (v: unknown, d = 0) => (typeof v === "number" && Number.isFinite(v) ? v : Number.isFinite(Number(v)) && v !== null && v !== "" && v !== undefined && typeof v !== "object" ? Number(v) : d);
 const fn = (run: (a: Record<string, number>) => number | boolean): A2uiFunction => ({ returnType: "any", run: (args) => run(Object.fromEntries(Object.entries(args).map(([k, v]) => [k, num(v)]))) });
-const BASE: Record<string, A2uiFunction> = { ...basicFunctions, ...utopiaFunctions };
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
 const AXIS = /^(tilt:|pad:axis:)/, PRESS = /^(tap|swipe:|key:|pad:button:|drag$)/;
 
@@ -61,6 +60,7 @@ export class Game {
       lo: fn(({ a, b }) => Math.min(a, b)), hi: fn(({ a, b }) => Math.max(a, b)),
       rand: fn(() => this.random()), randInt: fn(({ min, max }) => Math.floor(min + this.random() * (max - min + 1))),
     };
+    const { utopiaFunctions, appFunctions } = gameFns<A2uiFunction>(), BASE: Record<string, A2uiFunction> = { ...basicFunctions, ...utopiaFunctions };
     const base = { ...Object.fromEntries(GAME_FUNCTIONS.filter((k) => k in BASE).map((k) => [k, BASE[k]])), ...own };
     this.fns = { ...base, ...appFunctions(def.functions, base) };
     this.restart();

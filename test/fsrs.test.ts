@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { fsrs, fsrsNext } from "../packages/blocks/fsrs";
-import { utopiaFunctions as U } from "../packages/runtime/functions";
+import { fsrs, fsrsNext } from "@utopia/blocks/fsrs";
+import { utopiaFunctions as U } from "@utopia/runtime/functions";
 
 const t0 = new Date("2026-12-14T09:00:00Z");
 

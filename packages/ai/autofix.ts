@@ -1,7 +1,7 @@
 // Deterministic repairs before check(): what a model gets wrong in the same few ways, fixed by code instead of another model call.
 // Each fix is logged in `fixes` (shown in the eval rows and the repair prompt). Pure; works on the runtime shape generate() keeps.
-import { lint, neededPerms, PERMISSIONS, upgrade, type UtopiaPackage } from "../runtime/package";
-import { HHMM } from "../spec/src/format";
+import { lint, neededPerms, PERMISSIONS, upgrade, type UtopiaPackage } from "@utopia/runtime/package";
+import { HHMM } from "@utopia/spec/src/format";
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.isArray(v);

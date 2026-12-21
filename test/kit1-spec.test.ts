@@ -1,12 +1,12 @@
 // KIT1: the spec is made valid by construction: components from field types, required fields, derived actions, one vocabulary, plain-words errors.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import vocab from "../packages/spec/vocabulary.json";
-import schema from "../packages/spec/app-spec.schema.json";
-import { check } from "../packages/runtime/package";
-import { complete, compose, families, loadTemplate, missingOps, type Variant } from "../packages/ai/family";
-import { specSchemaFor, toVariant, type Spec } from "../packages/ai/specfirst";
-import { explainSpec } from "../packages/ai/specmsg";
+import vocab from "@utopia/spec/vocabulary.json";
+import schema from "@utopia/spec/app-spec.schema.json";
+import { check } from "@utopia/runtime/package";
+import { complete, compose, families, loadTemplate, missingOps, type Variant } from "@utopia/ai/family";
+import { specSchemaFor, toVariant, type Spec } from "@utopia/ai/specfirst";
+import { explainSpec } from "@utopia/ai/specmsg";
 import { sameField } from "../eval/reference/score";
 
 const variants: Variant[] = readdirSync("catalog/variants").flatMap((f) => readdirSync(`catalog/variants/${f}`).filter((x) => x.endsWith(".json")).map((x) => JSON.parse(readFileSync(`catalog/variants/${f}/${x}`, "utf8"))));

@@ -2,8 +2,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { v2to3, v3to2 } from "../packages/spec/src/deprecated";
-import { parsePackage } from "../packages/runtime/package";
+import { v2to3, v3to2 } from "@utopia/spec/src/deprecated";
+import { parsePackage } from "@utopia/runtime/package";
 import { appFiles } from "../scripts/lib/catalog";
 
 const root = join(__dirname, "..");

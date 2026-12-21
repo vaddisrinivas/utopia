@@ -3,13 +3,13 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Text } from "react-native";
-import { BASIC_CATALOG_ID, MessageProcessor, basicCatalogSpec } from "../src/a2ui";
-import { A2uiSurface, type RendererCatalog } from "../src/renderer/Surface";
-import { basicRendererCatalog } from "../src/renderer/basicCatalog";
-import { shows, withMotion } from "../src/renderer/animate";
-import { defineComponent, components, layouts, renderers } from "../packages/kit";
-import { theme } from "../src/renderer/theme";
-import tokens from "../packages/spec/v2/theme.tokens.json";
+import { BASIC_CATALOG_ID, MessageProcessor, basicCatalogSpec } from "@utopia/a2ui";
+import { A2uiSurface, type RendererCatalog } from "@utopia/core/Surface";
+import { basicRendererCatalog } from "@utopia/core/basicCatalog";
+import { shows, withMotion } from "@utopia/core/animate";
+import { defineComponent, components, layouts, renderers } from "@utopia/kit";
+import { theme } from "@utopia/theme/theme";
+import tokens from "@utopia/spec/v2/theme.tokens.json";
 vi.mock("expo", async () => ({ ...(await vi.importActual<object>("expo-modules-core")), requireOptionalNativeModule: () => null, reloadAppAsync: async () => undefined, isRunningInExpoGo: () => false }));
 
 afterEach(cleanup);
@@ -69,7 +69,7 @@ describe("kit component definitions (one definition)", () => {
     const { mkdtempSync, writeFileSync } = await import("node:fs");
     const { join } = await import("node:path");
     const { tmpdir } = await import("node:os");
-    const { kitMetas } = await import("../packages/kit/pure");
+    const { kitMetas } = await import("@utopia/kit/pure");
     const dir = mkdtempSync(join(tmpdir(), "kit-"));
     writeFileSync(join(dir, "Hello.component.json"), JSON.stringify({ name: "Hello", doc: "Says hello.", props: { type: "object", properties: { who: { type: "string" } } } }));
     expect(kitMetas(dir).map((m) => m.name)).toEqual(["Hello"]);
@@ -77,7 +77,7 @@ describe("kit component definitions (one definition)", () => {
     expect(() => kitMetas(dir)).toThrow(/Bad.component.json/);
   });
   it("every definition in packages/kit/components is registered with the same props", async () => {
-    const { kitMetas } = await import("../packages/kit/pure");
+    const { kitMetas } = await import("@utopia/kit/pure");
     for (const m of kitMetas()) expect(components[m.name]?.props, m.name).toEqual(m.props);
   });
 });
@@ -87,7 +87,7 @@ describe("theme pack overrides a size token", () => {
     const store: Record<string, string> = { "utopia:themePacks": JSON.stringify({ roomy: { name: "Roomy", space: { cell: 128, form: 800 } } }), "utopia:themePack": "roomy" };
     vi.stubGlobal("localStorage", { getItem: (k: string) => store[k] ?? null, setItem: () => undefined, removeItem: () => undefined });
     vi.resetModules();
-    const t = await import("../src/renderer/theme");
+    const t = await import("@utopia/theme/theme");
     expect(t.theme.page.cell).toBe(128);
     expect(t.theme.page.form).toBe(800);
     expect(t.themePackProblems({ id: "x", name: "x", space: { cell: 5 } }).join()).toMatch(/space/);

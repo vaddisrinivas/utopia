@@ -2,9 +2,9 @@
 // missed any pulls what it lacks. An in-memory relay with the real relay's rules (scripts/relay.mts) and faults: lost replies, failed uploads,
 // a relay that reorders, repeats or drops what it holds, rolls back, or asks for a snapshot.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import * as crdt from "../packages/sync/crdt";
-import { DELTA_N, diff, openDelta, sealDelta, TAGD } from "../packages/sync/deltas";
-import { openFor, seal, space, space2, syncCrdt, type Io, type Pulled } from "../packages/sync/sync";
+import * as crdt from "@utopia/runtime/session/crdt";
+import { DELTA_N, diff, openDelta, sealDelta, TAGD } from "@utopia/runtime/session/deltas";
+import { openFor, seal, space, space2, syncCrdt, type Io, type Pulled } from "@utopia/runtime/session/sync";
 
 type S = Record<string, any>;
 beforeEach(() => void vi.useFakeTimers({ toFake: ["Date"], now: 1_800_000_000_000 }));

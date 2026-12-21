@@ -18,7 +18,7 @@ An override holds **one** of `image` / `glyph` / `emoji` (checked in that order)
 beside `utopia:folders` and the home style — the per-device home layout — not in `utopia:pkg:<id>` or `utopia:data:<id>`,
 so reinstalling or updating the app keeps the icon. Clearing an override deletes the entry (back to the app's own icon).
 
-> The sync snapshot and backup (`packages/device/device.ts`, `packages/sync/backup.ts`) are owned elsewhere and do not yet carry
+> The sync snapshot and backup (`packages/device/device.ts`, `packages/device/backup.ts`) are owned elsewhere and do not yet carry
 > `utopia:icons`, so an override is this-device-only for now. Adding the key to `snapshot()`/`apply()` and the backup
 > payload (next to `folders`) would make it sync and restore like folders — a one-line add in each, left to those owners.
 

@@ -1,6 +1,6 @@
 # ADR 0031: Tap, the engine for one-touch games
 
-- Status: Proposed (lane `tap-engine`; the owner accepts it with the release)
+- Status: Accepted (lane `tap-engine`; the owner accepts it with the release)
 - Date: 2026-12-12
 - Builds on: [ADR 0028](0028-games-as-json-on-engines.md)
 

@@ -1,5 +1,5 @@
 // ADR 0077 §5: seed rows are demo data. Tagged `$demo: true`, loaded only when a demo is kept or the person asks for sample data; "start fresh" deletes only tagged rows.
-import type { JsonObject } from "../../src/a2ui";
+import type { JsonObject } from "@utopia/a2ui";
 import { initialData, surfaces, type UtopiaPackage } from "./package";
 
 /** Root marker: this app's data has been through the demo tagging (a fresh start, or an existing install's seed rows tagged once). */
@@ -8,20 +8,20 @@ const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 
 const isRows = (v: unknown): v is Record<string, unknown>[] => Array.isArray(v) && v.length > 0 && v.every((r) => isObj(r) && typeof r.id === "string");
 export const isDemo = (r: unknown) => isObj(r) && r.$demo === true;
 
-/** The app's seed: each top-level list its starting data begins with rows in. */
+/** The app's seed: each top-level list it names in `sample` that its starting data has rows in. Any other list is real content and installs with its rows. */
 export const seedLists = (pkg: UtopiaPackage): Record<string, Record<string, unknown>[]> =>
-  Object.fromEntries(Object.entries(initialData(pkg)).filter(([k, v]) => !k.startsWith("$") && isRows(v)) as [string, Record<string, unknown>[]][]);
+  Object.fromEntries(Object.entries(initialData(pkg)).filter(([k, v]) => !k.startsWith("$") && (pkg.utopia.sample ?? []).includes(k) && isRows(v)) as [string, Record<string, unknown>[]][]);
 export const hasSeed = (pkg: UtopiaPackage) => Object.keys(seedLists(pkg)).length > 0;
 const tag = (r: Record<string, unknown>) => ({ ...r, $demo: true });
 
-/** What a fresh install starts with: the seed lists empty, nothing demo in it. */
+/** What a fresh install starts with: the seed rows, tagged demo, so the app opens non-empty; "start fresh" deletes only those. */
 export function startData(pkg: UtopiaPackage): JsonObject {
   const d = { ...initialData(pkg), [TAGGED]: true } as JsonObject;
-  for (const k of Object.keys(seedLists(pkg))) d[k] = [];
+  for (const [k, seed] of Object.entries(seedLists(pkg))) d[k] = seed.map(tag) as never;
   return d;
 }
 
-/** Saved data before the app opens: none → a real-empty start; data from before tagging → its untouched seed rows tagged (an edited row, or one the person added, never is). */
+/** Saved data before the app opens: none → the tagged seed; data from before tagging → its untouched seed rows tagged (an edited row, or one the person added, never is). */
 export function prepare(pkg: UtopiaPackage, saved: JsonObject | undefined): JsonObject | undefined {
   if (!hasSeed(pkg) || saved?.[TAGGED]) return saved;
   if (!saved || !Object.keys(saved).some((k) => !k.startsWith("$"))) return startData(pkg); // never saved (or saved nothing but bookkeeping)

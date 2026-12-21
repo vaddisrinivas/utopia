@@ -2,11 +2,11 @@
 // the generated reference and the bundle are current, and every link between pages lands on a page.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { CONNECTORS } from "../packages/connectors/index";
-import { NATIVE, PERMISSIONS } from "../packages/runtime/package";
+import { CONNECTORS } from "@utopia/connectors";
+import { NATIVE, PERMISSIONS } from "@utopia/runtime/package";
 import { HELP } from "../src/shell/docs/help";
 import { docHref, resolveLink, searchDocs } from "../src/shell/docs/links";
-import type { DocPage } from "../packages/docs/content.gen";
+import type { DocPage } from "@utopia/docs/content.gen";
 import { SECTION_META } from "../src/shell/settings/catalog";
 // @ts-expect-error tsx-only script path
 import { pages, parse, stale } from "../scripts/docs-ref.mts";

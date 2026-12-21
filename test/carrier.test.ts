@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { carrier, needOf } from "../packages/sync/carrier";
-import { docOf } from "../packages/sync/session";
+import { carrier, needOf } from "@utopia/runtime/session/carrier";
+import { docOf } from "@utopia/runtime/session/session";
 
 const all = { relay: true, rtc: true, nearby: true };
 describe("carrier by need (ADR 0045)", () => {

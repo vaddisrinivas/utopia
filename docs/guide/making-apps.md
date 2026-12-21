@@ -83,6 +83,20 @@ Your AI provider bills you. Utopia limits how fast apps can use device features,
 
 An app that goes over is told it is "doing that too often". Utopia does not show a running cost. Check your provider's dashboard.
 
+### Size and run limits
+
+Each refusal names the limit, your size and what to do. Limits are only ever raised, so an installed app keeps installing. A custom build can only tighten them (`limits` in a profile).
+
+| What | Limit | When it is hit |
+| --- | --- | --- |
+| App file, starting data included | 4 MB | opening or sharing a file, link or address; split the app, or share a backup |
+| One message from an embedded page | 1 MB | the page is told "too big to send at once"; save photos and recordings as files, or split the data |
+| Photo or recording file | 25 MB each (larger files are sent in chunks) | travels through your Storage, never through the relay |
+| A script's answer | 64 KB, 2 s | return a summary, not the whole list |
+| Actions calling actions, nested ops | 24 deep | an action that calls itself |
+| Steps in one action run | 5000, 4 s | a loop over a very long list: work in smaller batches |
+| Actions in one app, functions in one app | 1000, 200 | only a warning in lint, not a refusal: split the app if it keeps growing |
+
 ## Where it works
 
 | Web | Mac app | iPhone / iPad | Android |

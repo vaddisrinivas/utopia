@@ -2,9 +2,9 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { Ajv2020 } from "ajv/dist/2020.js";
-import { check } from "../../runtime/package";
-import { checkLogic } from "../../runtime/logic/check";
-import { moduleProblems, type Lib } from "../../spec/src/modules";
+import { validatePackage } from "@utopia/runtime/package";
+import { checkLogic } from "@utopia/runtime/logic/check";
+import { moduleProblems, type Lib } from "@utopia/spec/src/modules";
 
 const V3 = ["modules", "imports", "logic", "components", "slots", "uses", "demo"];
 const schemaUrl = new URL("../../../spec/v3/app.schema.json", import.meta.url);
@@ -19,5 +19,5 @@ export function validateFile(file: Record<string, unknown>, libs: Lib[] = []): s
     out.push(...moduleProblems(file, libs), ...checkLogic(file.logic));
     file = { ...Object.fromEntries(Object.entries(file).filter(([k]) => !V3.includes(k))), spec: "2" };
   }
-  return [...out, ...check(file)];
+  return [...out, ...validatePackage(file).errors];
 }

@@ -1,7 +1,7 @@
 // Sign-in on expo-auth-session (packages/runtime/oauth.ts): the library does PKCE and the code trade; we map its answer to a Cred.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Connector } from "../packages/runtime/connector";
-import { signIn } from "../packages/runtime/oauth";
+import type { Connector } from "@utopia/runtime/connector";
+import { signIn } from "@utopia/runtime/oauth";
 
 const req = vi.hoisted(() => ({ cfg: undefined as Record<string, unknown> | undefined, result: { type: "success", params: { code: "c1" } } as Record<string, unknown>, trade: vi.fn(), disc: undefined as unknown }));
 vi.mock("expo-auth-session", () => ({

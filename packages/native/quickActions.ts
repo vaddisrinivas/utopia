@@ -1,7 +1,7 @@
 // Home-screen quick actions (long-press Utopia's icon): UIApplicationShortcutItem on iOS and iPadOS, ShortcutManager on Android, through expo-quick-actions (MIT).
 // The same places as the web app's shortcuts (public/manifest.webmanifest) and the Mac Dock menu; each runs the shell's `open` command (src/shell/commands.ts).
 import * as QuickActions from "expo-quick-actions";
-import { osName } from "../device/platform";
+import { osName } from "@utopia/util/platform";
 import { t, type StringKey } from "../../src/shell/strings";
 
 /** [title key, screen, iOS system icon] */

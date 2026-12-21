@@ -1,7 +1,8 @@
 // SC4: the three sports as games (real planck): a flick that aims right scores, a weak or wild one does not, and a game is the same every run.
 import { describe, expect, it } from "vitest";
-import { Game } from "../packages/blocks/game";
+import { Game } from "@utopia/blocks/game";
 import { readFileSync } from "node:fs";
+import "@utopia/runtime/functions"; // registers the functions the game engine reads through its port (ADR 0097)
 
 type Surf = { createSurface: { surfaceId: string; components: { component: string; game?: object }[] } };
 const def = (id: string) => () => (JSON.parse(readFileSync("apps/ar-sports.utopia.json", "utf8")).messages as Surf[]).find((m) => m.createSurface.surfaceId === id)!.createSurface.components.find((c) => c.component === "Game")!.game!;

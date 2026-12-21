@@ -86,7 +86,7 @@ for (const [label, viewport] of [["mobile", { width: 375, height: 812 }], ["desk
     await p.goto(`${url}/discover`, { waitUntil: "load" }); // a person pastes the app's JSON into Discover's link box
     await p.getByRole("button", { name: "Paste link" }).click();
     await p.locator("input,textarea").last().fill(readFileSync("apps/party-game.utopia.json", "utf8"));
-    await p.getByRole("button", { name: "Open", exact: true }).click();
+    await p.getByRole("button", { name: "Install", exact: true }).click();
     await p.getByRole("button", { name: "Allow & open" }).click({ timeout: 8000 }).catch(() => undefined);
     await sample(p); // a fresh app opens empty (ADR 0077)
     await p.getByRole("button", { name: "Host a party" }).waitFor();

@@ -1,11 +1,11 @@
 // Chat answers: "Make this an app" builds the idea and the Create route; "Save as a note" lists only allowed apps' lists that take text and drops into the chosen one.
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { parsePackage, type UtopiaPackage } from "../packages/runtime/package";
+import { parsePackage, type UtopiaPackage } from "@utopia/runtime/package";
 
 const mem = vi.hoisted(() => ({ apps: new Map<string, unknown>(), data: new Map<string, unknown>(), allowed: new Set<string>() }));
 vi.mock("expo-router", () => ({ router: { push: vi.fn() } }));
-vi.mock("../packages/device/device", () => ({
+vi.mock("@utopia/device/device", () => ({
   library: { get: (id: string) => mem.apps.get(id) ?? null, all: () => [...mem.apps.values()], data: (id: string) => mem.data.get(id), save: (id: string, d: unknown) => void mem.data.set(id, d), granted: (id: string) => mem.allowed.has(id), usage: () => ({}), note: () => undefined },
   native: async () => undefined,
 }));

@@ -7,6 +7,7 @@ import { execSync } from "node:child_process";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 // @ts-expect-error -- tsx runs this; the import names the .ts file like the other scripts
+import { appIds, missingApps } from "./bundle-apps.mts";
 import { brandErrors, HIDEABLE, schemaUrlOf, type Brand } from "../src/brandErrors.ts";
 
 const FILE = "brand.json";
@@ -76,9 +77,7 @@ const brand: Brand & { $comment?: string } = {
   pushProjectId: push,
   ...(Object.keys(bundle).length && { bundle }),
 };
-const apps = new Set(execSync("ls apps", { encoding: "utf8" }).split("\n").map((f) => f.replace(/\.utopia\.json$/, "")));
-const missing = [...(brand.bundle?.starters ?? []), brand.bundle?.solo, brand.bundle?.lock].filter((x): x is string => !!x && !apps.has(x));
-const bad = [...brandErrors(brand), ...missing.map((x) => `bundle: no app "${x}" in apps/`)];
+const bad = [...brandErrors(brand), ...missingApps(brand.bundle, appIds())];
 if (bad.length) {
   console.error(`\nNot saved, ${FILE} would be wrong:\n- ${bad.join("\n- ")}`);
   process.exit(1);

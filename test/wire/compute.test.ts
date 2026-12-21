@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from "vitest";
-import { clear, execute, offered } from "../../packages/runtime/capabilities";
+import { clear, execute, offered } from "@utopia/runtime/capabilities";
 
 afterEach(() => clear());
 it("an app can call compute.run and compute.gpu without anyone registering them first (ADR 0065)", async () => {

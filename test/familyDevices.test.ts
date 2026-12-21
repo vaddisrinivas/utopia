@@ -52,14 +52,14 @@ describe("apps say what will not work (FAM2)", () => {
     expect(notOnOf("tasks")).toEqual({});
   });
   it("targets.notOn validates and car is a device", async () => {
-    const { targetProblems } = await import("../packages/spec/src/format");
+    const { targetProblems } = await import("@utopia/spec/src/format");
     expect(targetProblems({ devices: ["car"], notOn: { watch: "too small" } })).toEqual([]);
     expect(targetProblems({ notOn: { fridge: "x" } }).join()).toMatch(/fridge/);
     expect(targetProblems({ notOn: { watch: 3 } }).join()).toMatch(/say why/);
   });
   it("the Discover line names the devices", async () => {
     vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
-    const { notOnLine } = await import("../packages/device/targets");
+    const { notOnLine } = await import("@utopia/runtime/targets");
     expect(notOnLine({ notOn: { watch: "a", car: "b" } })).toMatch(/watch and car/);
     expect(notOnLine({})).toBe("");
   });

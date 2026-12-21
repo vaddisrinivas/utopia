@@ -1,10 +1,10 @@
 // First run of a fork's build (brand.json "bundle", docs/guide/fork.md): its starters, AI server, and one-app or kiosk mode.
 import { router } from "expo-router";
 import { BRAND } from "../../src/brand";
-import { catalog, loadStarters } from "./bundled";
+import { catalog, loadStarters } from "@utopia/runtime/bundled";
 import { library, readPackage, type Listing } from "./device";
 import { lockTo } from "./lock";
-import type { UtopiaPackage } from "../runtime/package";
+import type { UtopiaPackage } from "@utopia/runtime/package";
 import { showAsOne } from "./solo";
 
 const b = BRAND.bundle ?? {};

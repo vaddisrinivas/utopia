@@ -161,15 +161,17 @@ for (const [w, h] of [[390, 844], [844, 390], [1440, 900]] as const) for (const 
     const { page } = await person({ viewport: { width: w, height: h }, colorScheme: scheme });
     await page.goto(`${url}/`, { waitUntil: "networkidle" });
     await page.goto(`${url}/discover`, { waitUntil: "networkidle" });
-    const search = page.getByLabel("Search apps", { exact: true });
-    await expect(search).toBeVisible();
+    await expect(page.getByLabel("Search apps", { exact: true })).toHaveCount(0); // one global input: Discover carries no second search field
     await page.screenshot({ path: join(discShots, `${w}x${h}-${scheme}.png`) });
     const dup = await page.evaluate(() => { const seen = new Map<string, number>(); document.querySelectorAll("button,[role=button],input,[role=textbox]").forEach((e) => { const n = (e.getAttribute("aria-label") || (e as HTMLElement).innerText || "").trim(); if (n) seen.set(n, (seen.get(n) ?? 0) + 1); }); return [...seen].filter(([, c]) => c > 1).map(([n]) => n); });
     check("no duplicate accessible names", dup.length === 0, dup.join(" | "));
     const f = await layoutFaults(page);
     check("document scroll equals viewport (no second scroller)", f.scrollers <= 1, JSON.stringify(f));
+    await page.goto(`${url}/find`, { waitUntil: "networkidle" }); // the one global input (sidebar "Search, ask or make", ⌘K)
+    const search = page.getByLabel("Search your apps", { exact: true });
+    await expect(search).toBeVisible();
     await search.fill("zzzqqq");
-    check("a search with no match says so", await page.getByText("No apps match.").first().isVisible({ timeout: 4000 }).catch(() => false));
+    check("a search with no match says so (no app row; Ask and Create offer the line)", await page.getByRole("button", { name: /^Ask Utopia: .zzzqqq./ }).first().isVisible({ timeout: 4000 }).catch(() => false) && await page.getByRole("button", { name: /^Create an app: .zzzqqq./ }).first().isVisible().catch(() => false));
     await search.fill("");
     await page.screenshot({ path: join(discShots, `${w}x${h}-${scheme}-after.png`) });
   });
@@ -183,11 +185,16 @@ for (const [w, h] of [[390, 844], [844, 390], [1440, 900]] as const) {
     const { page } = await person({ viewport: { width: w, height: h } });
     await page.goto(`${url}/`, { waitUntil: "networkidle" });
     await page.goto(`${url}/discover`, { waitUntil: "networkidle" });
-    const search = page.getByLabel("Search apps", { exact: true });
-    await expect(search).toBeVisible();
+    await expect(page.getByLabel("Search apps", { exact: true })).toHaveCount(0); // one global input: Discover carries no second search field
     const names = () => page.evaluate(() => [...document.querySelectorAll("button,[role=button]")].map((e) => (e as HTMLElement).innerText.replace(/\s+/g, " ").trim()).filter((t) => /\s(Get|Open|Update)$/.test(t))); // app cards only
     check("Make an app and Packs are on the screen", await page.getByRole("button", { name: "Make an app" }).first().isVisible() && await page.getByRole("button", { name: "Packs" }).first().isVisible());
     const all = (await names()).length; // the fixed Discover list, before a search
+    await page.screenshot({ path: join(discShots2, `${w}x${h}-front.png`) });
+    const seen = await page.evaluate(() => [...document.querySelectorAll("button,[role=button]")].filter((e) => /\s(Get|Open|Update)$/.test((e as HTMLElement).innerText.replace(/\s+/g, " ").trim())).filter((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.top <= innerHeight - 60; }).length);
+    check("DISC3: at least two app cards show (60px or more) without scrolling", seen >= 2, `${seen} visible`);
+    await page.goto(`${url}/find`, { waitUntil: "networkidle" }); // the one global input (sidebar "Search, ask or make", ⌘K); the app search lives here now
+    const search = page.getByLabel("Search your apps", { exact: true });
+    await expect(search).toBeVisible();
     await search.fill("Kid Bank");
     await page.waitForTimeout(800);
     const hits = await names();
@@ -196,17 +203,16 @@ for (const [w, h] of [[390, 844], [844, 390], [1440, 900]] as const) {
     await page.waitForTimeout(800);
     const money = await names();
     check("DISC3: a search that is a category word ('Money') matches names and descriptions, not the whole list", money.length < all, `${money.length} of ${all}`);
-    await search.fill("");
-    await page.waitForTimeout(500);
-    await page.screenshot({ path: join(discShots2, `${w}x${h}-front.png`) });
-    const seen = await page.evaluate(() => [...document.querySelectorAll("button,[role=button]")].filter((e) => /\s(Get|Open|Update)$/.test((e as HTMLElement).innerText.replace(/\s+/g, " ").trim())).filter((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.top <= innerHeight - 60; }).length);
-    check("DISC3: at least two app cards show (60px or more) without scrolling", seen >= 2, `${seen} visible`);
     await search.fill("Kid Bank");
     await page.waitForTimeout(800);
     await page.screenshot({ path: join(discShots2, `${w}x${h}-search.png`) });
+    await search.press("Enter"); // Enter takes the first row: the app is found by name and opens
+    await page.waitForURL(/\/app\//, { timeout: 8000 }).catch(() => undefined);
+    check("Enter in the global box opens the found app", /\/app\//.test(page.url()), page.url());
+    await page.goto(`${url}/discover?q=Kid%20Bank`, { waitUntil: "networkidle" }); // Discover still opens narrowed to a query
     await page.getByRole("button", { name: /Kid Bank/ }).first().click();
     await page.waitForTimeout(800);
-    check("tapping a card opens the app sheet (Get/Open and Close shown)", await page.getByRole("button", { name: /^(Get|Open|Close)/ }).count() > 0 && !(await page.getByLabel("Search apps", { exact: true }).isVisible()));
+    check("tapping a card opens the app sheet (Get/Open and Close shown)", await page.getByRole("button", { name: /^(Get|Open|Close)/ }).count() > 0 && await page.getByLabel("Search apps", { exact: true }).count() === 0);
     await page.goto(`${url}/discover`, { waitUntil: "networkidle" });
     const before = (await names()).length;
     await page.getByRole("button", { name: /^All/ }).first().click();

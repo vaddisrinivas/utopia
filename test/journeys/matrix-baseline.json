@@ -1,0 +1,15 @@
+{
+ "note": "The pending ratchet (scripts/matrix.mts): pending cells per column may only fall. Rewrite with `npx tsx scripts/features.mts --write-matrix-baseline` after a lower count.",
+ "pending": 7860,
+ "perColumn": {
+  "phoneIos": 1010,
+  "phoneAndroid": 1015,
+  "tablet": 999,
+  "mac": 1004,
+  "windows": 1001,
+  "web": 1013,
+  "watch": 250,
+  "androidTv": 897,
+  "car": 671
+ }
+}

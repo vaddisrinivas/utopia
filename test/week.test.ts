@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
-import { fiscalYear, isWeekend, sinceWeekStart, weekend, weekStart } from "../src/renderer/week";
+import { fiscalYear, isWeekend, sinceWeekStart, weekend, weekStart } from "@utopia/core/week";
 
 afterEach(() => localStorage.clear());
 const d = (s: string) => new Date(`${s}T12:00`);

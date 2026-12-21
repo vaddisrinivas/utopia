@@ -6,7 +6,8 @@
 // The native module also tells JS at once when one changes while Utopia runs; closed, the background run checks them (background.ts).
 import { PermissionsAndroid, Platform } from "react-native";
 import { requireOptionalNativeModule } from "expo-modules-core";
-import { addWhen, type Flow } from "../../packages/runner/flows";
+/** The part of a Workflows rule these triggers read (runner/flows.ts `Flow` has more). */
+type Flow = { on?: string; is?: string; [k: string]: unknown };
 
 /** What modules/utopia-modes reads: Android's interruption filter, or the mode an iPhone Focus picked ("" when its Focus is off); connected Bluetooth names. */
 export type OsState = { focus: string; mode?: string; at?: number; bluetooth: string[] };
@@ -49,9 +50,12 @@ export const focusHolds = (f: Flow, s: OsState) => {
 };
 export const btHolds = (f: Flow, s: OsState) => !!f.is && s.bluetooth.some((n) => n.toLowerCase().includes(f.is!.toLowerCase()));
 
-addWhen("wifi", { read: () => ssid(), test: (f, name: string, was: boolean | undefined) => edge(f, !!f.is && same(name, f.is), was), listen: onWifi });
-addWhen("bluetooth", { read: () => osState(), test: (f, s: OsState, was: boolean | undefined) => edge(f, btHolds(f, s), was), listen: onOs });
-addWhen("focus", { read: () => osState(), test: (f, s: OsState, was: boolean | undefined) => edge(f, focusHolds(f, s), was), listen: onOs });
+/** The OS triggers flows.ts registers with `addWhen` (the runner sits above this file, so it does the registering). */
+export const OS_WHENS = {
+  wifi: { read: () => ssid(), test: (f: Flow, name: string, was: boolean | undefined) => edge(f, !!f.is && same(name, f.is), was), listen: onWifi },
+  bluetooth: { read: () => osState(), test: (f: Flow, s: OsState, was: boolean | undefined) => edge(f, btHolds(f, s), was), listen: onOs },
+  focus: { read: () => osState(), test: (f: Flow, s: OsState, was: boolean | undefined) => edge(f, focusHolds(f, s), was), listen: onOs },
+};
 
 /** While Utopia runs: an iPhone Focus that picked a mode (or ended) switches it (modes.ts fromFocus), on start and on each change. */
 export function startOsModes(follow: (s: OsState) => void) {

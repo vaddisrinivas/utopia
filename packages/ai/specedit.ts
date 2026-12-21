@@ -5,7 +5,7 @@ import { families, specSchema, toVariant, type Spec } from "./specfirst";
 import { compose } from "./family";
 import { shortlist } from "./shortlist";
 import { autofix } from "./autofix";
-import { check, type UtopiaPackage } from "../runtime/package";
+import { check, type UtopiaPackage } from "@utopia/runtime/package";
 import { extractJson } from "./extract";
 import type { AI } from "./ai";
 

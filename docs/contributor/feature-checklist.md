@@ -17,3 +17,11 @@ Back to the [contributor guide](index.md). Use it before a feature lands. The [d
 
 - Measure outcomes the user asked for, never attention or time in app.
 - Remove nothing a user relied on without a decision record.
+
+## Agreement of checker, installer and renderer
+
+- `npx tsx scripts/agree.mts` runs every committed app through `check()` (install and `utopia-check`) and the v2 schema (catalog gate) and prints each disagreement; the only allowed ones are the INTENDED rewrites in that script (system apps' `sys.*` natives, extra `@accessibility` keys, nav's `data.layout`). `test/agree.test.ts` fails on any other, and on a catalog component with no renderer.
+
+## Import doctor
+
+When a road in (paste, address, file) refuses something, `/doctor` shows what was read, the rule that refused it and the fixes that apply; `diagnose` in `packages/device/doctor.ts` is a pure function of the text, source and error (test/doctor.test.ts has one scenario per cause).

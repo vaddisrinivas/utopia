@@ -1,6 +1,6 @@
 // Requests (K18): what people you share with asked you to change. Accept applies it unless the record moved since (then it stays a conflict you see); decline keeps the request.
-import { makeRequests, type Request } from "../../../packages/sync/requests";
-import { library } from "../../../packages/device/device";
+import { makeRequests, type Request } from "@utopia/sync/requests";
+import { library } from "@utopia/device/device";
 import { ops, provide, system } from "../capabilities";
 import { w } from "../strings/localize";
 import { banner, lazyApp } from "./kit";

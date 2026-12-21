@@ -4,7 +4,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MessageProcessor } from "../src/a2ui";
+import { MessageProcessor } from "@utopia/a2ui";
 
 const car = vi.hoisted(() => ({ on: false, width: 390 }));
 vi.mock("../src/shell/car", () => ({ readCar: () => ({ car: car.on, restricted: false, passenger: false }) }));
@@ -13,9 +13,9 @@ afterEach(() => { vi.unstubAllGlobals(); cleanup(); vi.resetModules(); car.on = 
 
 const rows = [{ id: "a", name: "Alpha", note: "SUBTEXT" }];
 async function mount() {
-  const { A2uiSurface } = await import("../src/renderer/Surface");
-  const { utopiaRendererCatalog } = await import("../src/renderer/utopiaCatalog");
-  const { CATALOG_ID, utopiaCatalogSpec } = await import("../packages/runtime/package");
+  const { A2uiSurface } = await import("@utopia/core/Surface");
+  const { utopiaRendererCatalog } = await import("@utopia/core/utopiaCatalog");
+  const { CATALOG_ID, utopiaCatalogSpec } = await import("@utopia/runtime/package");
   const processor = new MessageProcessor({ catalogs: [utopiaCatalogSpec] });
   processor.process([{ version: "1.0", createSurface: { surfaceId: "s", catalogId: CATALOG_ID, components: [{ id: "root", component: "List", children: { path: "/rows" }, item: { title: "name", meta: [{ field: "note", label: "Note" }] } }], dataModel: { rows } } }]);
   render(createElement(A2uiSurface, { processor, surfaceId: "s", catalogs: [utopiaRendererCatalog], onAction: vi.fn() }));
@@ -26,7 +26,7 @@ describe("FAM3 shell", () => {
     for (const [width, want] of [[360, 48], [1280, 44]] as const) {
       vi.resetModules();
       vi.stubGlobal("innerWidth", width);
-      expect((await import("../src/renderer/theme")).theme.minTarget).toBe(want);
+      expect((await import("@utopia/theme/theme")).theme.minTarget).toBe(want);
     }
   });
   it("a car shows the sub text no more than a watch does; a desktop shows it", async () => {

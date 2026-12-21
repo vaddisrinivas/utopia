@@ -130,3 +130,19 @@ test("wide: a fresh profile's sidebar lists the starter apps without a reload", 
   await p.getByLabel("Habits", { exact: true }).first().waitFor({ timeout: 8000 }).catch(() => {});
   check("wide fresh: sidebar lists Habits and Food", (await Promise.all(["Habits", "Food"].map((n) => labelled(p, n)))).every(Boolean));
 });
+
+test("home journey: search and Add on top, find an app by typing its name, open it", async ({ person }) => {
+  const p = (await person({ viewport: { width: 390, height: 844 } })).page;
+  await p.goto(url, { waitUntil: "networkidle" });
+  const add = p.getByRole("button", { name: "Get more apps" }), search = p.getByRole("button", { name: /^Search your apps/ });
+  await add.first().waitFor({ timeout: 15000 });
+  check("home: one Add entry and one search entry on a phone", (await add.count()) === 1 && (await search.count()) === 1);
+  check("home: the old 'Get more' tile and 'New workspace' button are gone", (await p.getByRole("button", { name: /^(Get more|New workspace)$/ }).count()) === 0);
+  await search.click();
+  await p.waitForURL(/\/find/);
+  await p.locator('input[aria-label="Search your apps"]').last().fill("Habits");
+  await p.keyboard.press("Enter"); // the first row opens
+  await p.waitForURL(/\/app\/habits/);
+  await allow(p);
+  check("home journey: typing Habits and Enter opens the app", path(p).startsWith("/app/habits"));
+});

@@ -2,11 +2,11 @@
 // ADR 0047: capability tokens: signed, scoped, expiring, revocable, narrowing only; checked in run().
 import { assert, constantFrom, integer, option, property, uniqueArray } from "fast-check";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { keygen } from "../packages/sync/sign";
-import { DAY, MAX_TTL, mint, revoke, revoked, verify } from "../packages/sync/tokens";
+import { keygen } from "@utopia/spec/sign";
+import { DAY, MAX_TTL, mint, revoke, revoked, verify } from "@utopia/spec/tokens";
 
-vi.mock("../packages/runner/headless", () => ({ runHeadless: async () => ({ ok: true, text: "done" }) }));
-const { run, offer, clear } = await import("../packages/runtime/capabilities");
+vi.mock("@utopia/runner/headless", () => ({ runHeadless: async () => ({ ok: true, text: "done" }) }));
+const { run, offer, clear } = await import("@utopia/runtime/capabilities");
 const owner = keygen(), guest = keygen(), other = keygen(), stranger = keygen(), T0 = 1_700_000_000_000, roots = [owner.key];
 beforeEach(() => localStorage.clear());
 const ok = (t: string, now = T0 + 1) => verify(t, { roots, now });

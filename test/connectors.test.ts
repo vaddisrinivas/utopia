@@ -1,20 +1,20 @@
 // Connectors (docs/design/connectors.md): outside services as data, called on your account, only where you allowed it.
 import { readFileSync, readdirSync } from "node:fs";
-import { CONNECTORS as BUILT_IN } from "../packages/connectors";
+import { CONNECTORS as BUILT_IN } from "@utopia/connectors";
 import { CONNECTORS } from "./fixtures/connectors";
 // @ts-expect-error tsx-only script path
 import { fromOpenApi } from "../scripts/connector.mts";
-import { accountOf, accounts, allowApp, myServers, setBuiltIns, serverId, setServer, usesOf, appsFor, builtIn, callConnector, connCalls, connectorProblems, cred, forgetCalls, parseTarget, runAs, runConnector, setCred, workflowTargets, type Connector } from "../packages/runtime/connectors";
-import { runFlows, targets, testFlow } from "../packages/runner/flows";
-import { parsePack, ruleApps } from "../packages/device/pack";
-import { asksMore, connectorAsks, extraAsks, gate, lint, neededPerms, type UtopiaPackage } from "../packages/runtime/package";
+import { accountOf, accounts, allowApp, myServers, setBuiltIns, serverId, setServer, usesOf, appsFor, builtIn, callConnector, connCalls, connectorProblems, cred, forgetCalls, parseTarget, runAs, runConnector, setCred, workflowTargets, type Connector } from "@utopia/runtime/connectors";
+import { runFlows, targets, testFlow } from "@utopia/runner/flows";
+import { parsePack, ruleApps } from "@utopia/native/pack";
+import { asksMore, connectorAsks, extraAsks, gate, lint, neededPerms, type UtopiaPackage } from "@utopia/runtime/package";
 import { checkV1 as check } from "./support/v1";
 
 const secrets = vi.hoisted(() => new Map<string, string>());
-vi.mock("../packages/native/secrets", () => ({ secret: (n: string) => secrets.get(n) ?? "", setSecret: (n: string, v: string) => void (v ? secrets.set(n, v) : secrets.delete(n)) }));
-vi.mock("../packages/sync/drive", () => ({ googleAccess: async (client: string) => `google-for-${client}`, forgetGoogle: () => undefined }));
+vi.mock("@utopia/net/secrets", () => ({ secret: (n: string) => secrets.get(n) ?? "", setSecret: (n: string, v: string) => void (v ? secrets.set(n, v) : secrets.delete(n)) }));
+vi.mock("@utopia/runtime/session/drive", () => ({ googleAccess: async (client: string) => `google-for-${client}`, forgetGoogle: () => undefined }));
 const mem = vi.hoisted(() => ({ apps: new Map<string, unknown>(), data: new Map<string, unknown>(), notes: [] as { app: string; title: string; body: string }[] }));
-vi.mock("../packages/device/device", () => ({
+vi.mock("@utopia/device/device", () => ({
   library: { get: (id: string) => mem.apps.get(id) ?? null, all: () => [...mem.apps.values()], data: (id: string) => mem.data.get(id), save: (id: string, d: unknown) => void mem.data.set(id, d), flows: () => true, note: (n: { app: string; title: string; body: string }) => void mem.notes.push(n) },
   native: async () => undefined,
 }));
@@ -47,7 +47,7 @@ const make = (id: string, connectors: unknown, extra: Record<string, unknown> = 
 describe("built-in connectors", () => {
   it("there are none: MCP servers you add (and an app's own) are the connectors", async () => {
     expect(BUILT_IN).toEqual({});
-    expect(readdirSync("packages/connectors").filter((f) => f.endsWith(".json"))).toEqual([]);
+    expect(readdirSync("packages/connectors").filter((f) => f.endsWith(".json") && f !== "package.json")).toEqual([]);
     for (const c of Object.values(CONNECTORS)) expect(connectorProblems(c)).toEqual([]); // the old ones, kept as REST test data
   });
 
@@ -93,8 +93,10 @@ describe("a call", () => {
     await expect(callConnector(mine, "me", {}, { token: "k" }, fake)).rejects.toMatchObject({ status: 401, message: "Shelf said 401: API token is invalid." });
     answer = () => Response.json({ errors: [{ message: "Field 'x' doesn't exist" }] }, { status: 400 });
     await expect(callConnector(mine, "me", {}, { token: "k" }, fake)).rejects.toThrow("Shelf said 400: Field 'x' doesn't exist");
-    answer = () => new Response("x".repeat(1_000_001));
-    await expect(callConnector(mine, "me", {}, { token: "k" }, fake)).rejects.toThrow("too big");
+    answer = () => new Response("x".repeat(2_000_000)); // over the old 1,000,000-char cap: now fine
+    await expect(callConnector(mine, "me", {}, { token: "k" }, fake)).resolves.toBeDefined();
+    answer = () => new Response("x".repeat(25 * 2 ** 20 + 1));
+    await expect(callConnector(mine, "me", {}, { token: "k" }, fake)).rejects.toThrow(/too big \(25\.0 MB; the limit is 25 MB\)/);
     answer = () => new Response("pong");
     expect(await callConnector(mine, "me", {}, { token: "k" }, fake)).toBe("pong");
     await expect(callConnector(mine, "nope", {}, { token: "k" }, fake)).rejects.toThrow("Shelf has no nope");

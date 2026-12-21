@@ -6,7 +6,9 @@ import budget from "../scripts/bundle-budgets.json";
 
 // ADR 0063: what a visit downloads before Home draws has a ceiling, and the libraries one feature uses stay out of it. Needs a web build (`npm run build:web`); with none the checks are skipped (CI builds first).
 const js = "dist/_expo/static/js/web";
-describe.skipIf(!existsSync("dist/index.html"))("startup bundle", () => {
+// Asserted, not skipped: a missing build is a failure. The shards exclude this file (ci.yml); the coverage job and nightly build dist first.
+if (!existsSync("dist/index.html")) throw new Error("build first: npm run build:web (dist/index.html is missing)");
+describe("startup bundle", () => {
   const entry = () => readFileSync(`${js}/${readdirSync(js).find((f) => f.startsWith("entry-"))!}`, "utf8");
   it("stays inside scripts/bundle-budgets.json", () => expect(over(measure("dist"), budget as Sizes)).toEqual([]));
   it("keeps ical.js, the tools list and the starter apps out of the entry JS (BLAZE2): each is its own chunk", () => {

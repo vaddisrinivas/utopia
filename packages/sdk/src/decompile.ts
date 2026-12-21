@@ -1,5 +1,5 @@
 // JSON app file -> SDK source: how an existing app moves to TypeScript (`npx tsx packages/sdk/bin/decompile.mts app.utopia.json > app.ts`). compile(result) equals the file.
-import { CATALOG_ID } from "../../spec/src/format";
+import { CATALOG_ID } from "@utopia/spec/src/format";
 import { ui } from "./index";
 
 const lit = (v: unknown) => JSON.stringify(v);

@@ -22,6 +22,11 @@ const engines = (name: string): Project[] => [
   ...(process.env.E2E_FIREFOX ? [{ ...suite(`${name}:firefox`, { browserName: "firefox" }), testMatch: `${name}.spec.ts` }] : []),
 ];
 
+/** The matrix's web columns (test/e2e/journeys.spec.ts): the viewport classes, each in Chromium and (not on macOS, as `engines`) WebKit. Run with `npm run matrix:web`. */
+const matrixWeb = (["web-phone", "web-tablet", "web-desktop"] as const).flatMap((device) =>
+  [["chromium", "chromium"], ...(process.platform === "darwin" ? [] : [["webkit", "webkit"] as const])].map(([name, browserName]) => ({ ...suite(`matrix:${device}:${name}`, { browserName: browserName as "chromium", device }), testMatch: "journeys.spec.ts" })),
+);
+
 export default defineConfig({
   testDir: "test/e2e",
   outputDir: "review/e2e",
@@ -37,9 +42,10 @@ export default defineConfig({
     { command: "npx tsx scripts/relay.mts 8787", port: 8787, reuseExistingServer: true, env: { RELAY_RATE: "6000", RELAY_DIR: mkdtempSync(join(tmpdir(), "utopia-e2e-relay-")) } },
   ],
   projects: [
-    suite("crawl"), suite("echo"), suite("csp"), suite("gallery"), suite("gate"), suite("os"), suite("offline"), suite("device"), suite("shell"), suite("tabs"), suite("parity"), suite("screens"), suite("langqa"),
-    ...engines("share"), ...engines("onebox"), ...engines("apps"),
-    suite("appsettings"), suite("assistant"), suite("livehub"), suite("demo"), suite("demotracks"), suite("automations"), suite("describe"), suite("firstrun"), suite("workspace"), suite("sc1"), suite("homefinder", { launchOptions: { args: GL } }), suite("agents"), suite("notes"), suite("use"), suite("scan"), suite("board", { channel: "chromium" }), suite("live", { launchOptions: { args: ["--disable-features=WebRtcHideLocalIpsWithMdns", ...GL] } }), suite("party", { launchOptions: { args: ["--disable-features=WebRtcHideLocalIpsWithMdns", ...GL] } }),
+    suite("crawl"), suite("limits"), suite("echo"), suite("csp"), suite("gallery"), suite("gate"), suite("os"), suite("offline"), suite("device"), suite("shell"), suite("settle"), suite("tabs"), suite("parity"), suite("screens"), suite("langqa"), suite("popup"),
+    ...matrixWeb, ...engines("share"), ...engines("onebox"), ...engines("apps"),
+    suite("appsettings"), suite("settingsia"), suite("assistant"), suite("livehub"), suite("demo"), suite("demotracks"), suite("automations"), suite("describe"), suite("firstrun"), suite("workspace"), suite("sharejourney"), suite("sc1"), suite("homelayout"), suite("create-layout"),suite("homefinder", { launchOptions: { args: GL } }), suite("agents"), suite("notes"), suite("use"), suite("scan"), suite("board", { channel: "chromium" }), suite("live", { launchOptions: { args: ["--disable-features=WebRtcHideLocalIpsWithMdns", ...GL] } }), suite("party", { launchOptions: { args: ["--disable-features=WebRtcHideLocalIpsWithMdns", ...GL] } }),
+    suite("notes-props"),
     suite("tap", { launchOptions: { args: GL } }), suite("engines", { launchOptions: { args: GL } }), suite("xr", { launchOptions: { args: GL } }),
     ...["chromium", "webkit", "firefox"].map((b) => ({ ...suite(`games:${b}`, { browserName: b as "chromium" }), testMatch: "games.spec.ts" })), // needs the games catalog in the build (see the top of games.spec.ts)
   ],

@@ -1,10 +1,10 @@
 // Web storage: big keys in IndexedDB behind an in-memory mirror, a one-time move out of localStorage, failed saves reaching a listener, and tabs kept in step.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const idb = vi.hoisted(() => ({ m: new Map<string, string>(), broken: false, full: false }));
+const idb = vi.hoisted(() => ({ m: new Map<string, string>(), broken: false, full: false, slow: false }));
 vi.mock("idb-keyval", () => {
   const open = () => (idb.broken ? Promise.reject(new Error("no IndexedDB")) : Promise.resolve());
-  const put = (k: string, v: string) => (idb.full ? Promise.reject(Object.assign(new Error("The quota has been exceeded."), { name: "QuotaExceededError" })) : Promise.resolve(void idb.m.set(k, v)));
+  const put = (k: string, v: string) => (idb.full ? Promise.reject(Object.assign(new Error("The quota has been exceeded."), { name: "QuotaExceededError" })) : (idb.slow ? new Promise<void>((r) => setTimeout(r, 20)) : Promise.resolve()).then(() => void idb.m.set(k, v)));
   return {
     createStore: () => () => undefined,
     entries: () => open().then(() => [...idb.m]),
@@ -15,7 +15,8 @@ vi.mock("idb-keyval", () => {
     clear: () => Promise.resolve(idb.m.clear()),
   };
 });
-const { big, mirror, onChanged, onSaveFailed, saveFailed, storageUsed } = await import("../packages/sync/storage");
+const { UserError } = await import("@utopia/util/say");
+const { big, mirror, onChanged, onSaveFailed, saveFailed, storageUsed } = await import("@utopia/sync/storage");
 
 /** BroadcastChannel between mirrors in one process: never back to the sender, a task later, or held to arrive late. */
 let open: Channel[] = [], held: (() => void)[] | null = null;
@@ -60,7 +61,7 @@ const tick = () => new Promise((r) => setTimeout(r));
 const settle = () => new Promise((r) => setTimeout(r, 80)); // past the 50 ms that gathers a burst of changes into one reload
 
 beforeEach(() => {
-  Object.assign(idb, { m: new Map(), broken: false, full: false });
+  Object.assign(idb, { m: new Map(), broken: false, full: false, slow: false });
   open = [];
   held = null;
   vi.stubGlobal("BroadcastChannel", Channel);
@@ -155,7 +156,8 @@ describe("a failed save reaches the banner", () => {
     expect(s.getItem("utopia:data:big")).toHaveLength(100); // still in memory for this session
     await tick();
     expect(seen).toHaveLength(1);
-    expect((seen[0] as Error).name).toBe("QuotaExceededError");
+    expect(seen[0]).toBeInstanceOf(UserError); // QUOTA1: a full quota reaches the banner as a UserError that says what to do
+    expect((seen[0] as Error).message).toMatch(/Storage is full/);
     off();
   });
 
@@ -176,6 +178,24 @@ describe("a failed save reaches the banner", () => {
     saveFailed(new Error("again"));
     expect(seen).toHaveLength(2);
     off();
+  });
+});
+
+describe("a page left right after a save", () => {
+  it("the next page reads the save (TIMING1): a slow IndexedDB write is waited for, not read around", async () => {
+    const real = local();
+    const a = await mirror(real);
+    idb.slow = true;
+    a.setItem("utopia:data:habits", '{"habits":[1]}'); // tap Add, navigate at once
+    const b = await mirror(real); // the next page start
+    expect(b.getItem("utopia:data:habits")).toBe('{"habits":[1]}');
+  });
+  it("several saves in a row all reach IndexedDB in order", async () => {
+    const a = await mirror(local());
+    idb.slow = true;
+    a.setItem("utopia:data:x", "1"); a.setItem("utopia:data:x", "2"); a.removeItem("utopia:data:y");
+    await settle();
+    expect(idb.m.get("utopia:data:x")).toBe("2");
   });
 });
 

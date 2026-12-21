@@ -1,4 +1,4 @@
-import type { A2uiFunction } from "../../src/a2ui";
+import type { A2uiFunction } from "@utopia/a2ui";
 
 // One item's history, read from the app's History (restore.ts keeps the last versions of each app and its data).
 type Row = Record<string, unknown>;

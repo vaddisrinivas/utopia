@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { AppView } from "../src/renderer/AppView";
-import { CATALOG_ID, KIT_COMPONENTS } from "../packages/runtime/package";
+import { AppView } from "@utopia/core/AppView";
+import { CATALOG_ID, KIT_COMPONENTS } from "@utopia/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
-import { AppRuntime } from "../packages/runtime/runtime";
-import { MAX_TILT, deviceTilt, pointerTilt } from "../packages/blocks/depth";
-import { MAX_POINTS, plot3dProblems, plotScene, type PlotColors, type PlotOptions } from "../packages/blocks/plot3d";
-import { REDUCE_MOTION_KEY, themePackProblems } from "../src/renderer/theme";
+import { AppRuntime } from "@utopia/runtime/runtime";
+import { MAX_TILT, deviceTilt, pointerTilt } from "@utopia/blocks/depth";
+import { MAX_POINTS, plot3dProblems, plotScene, type PlotColors, type PlotOptions } from "@utopia/blocks/plot3d";
+import { REDUCE_MOTION_KEY, themePackProblems } from "@utopia/theme/theme";
 
 afterEach(() => { cleanup(); localStorage.clear(); });
 const colors: PlotColors = { accent: "#3d6fff", text: "#ffffff", muted: "#999999", border: "#444444", raised: "#222222", series: ["#111111", "#222222", "#333333"] };

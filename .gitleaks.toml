@@ -8,6 +8,7 @@ description = "Tool test vectors and throwaway test keys"
 paths = [
   '''src/utopia/tools/.*\.ts''',
   '''packages/tools/.*\.(ts|json)''',            # the tools moved here (test vectors, catalog samples)
+  '''packages/runtime/toolcatalog\.json''',     # tool-name to pack map (names like security.password, never values); LIBPORT moved it here
   '''public/tools/openpgp\.min\.mjs''',          # the OpenPGP library's own "BEGIN PRIVATE KEY" armour strings
   '''test/(crash|log|secrets\.web)\.test\.ts''', # fake secrets these tests prove are redacted
 ]

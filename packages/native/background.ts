@@ -8,9 +8,9 @@ type Periodic = { periodicSync?: { register(tag: string, o: { minInterval: numbe
 const wake = async () => void (await (globalThis.navigator?.serviceWorker?.ready as Promise<Periodic> | undefined)?.then((r) => r.periodicSync?.register("utopia-schedule", { minInterval: 3_600_000 })).catch(() => undefined));
 
 defineNative("background", { permission: "background", run: async ({ a, app }: Call) => {
-  const { asked, ask, scheduleText } = await import("../runner/schedule");
+  const { asked, ask, scheduleText } = await import("@utopia/runner/schedule");
   if (a.run == null) return asked(app).map(scheduleText);
-  const run = String(a.run), { library } = await import("../device/device"), { needsScreen } = await import("../runtime/package");
+  const run = String(a.run), { library } = await import("@utopia/device/device"), { needsScreen } = await import("@utopia/runtime/package");
   const ops = library.get(app)?.utopia.actions?.[run];
   if (!a.off && !Array.isArray(ops)) throw new Error(`This app has no action ${run}`);
   const screen = a.off ? undefined : needsScreen(ops);

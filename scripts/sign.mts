@@ -1,8 +1,8 @@
 // Publish a signed app source: tsx scripts/sign.mts out/repo.json apps/*.utopia.json
 // The secret key lives in .utopia-key (made on first run, never committed). Devices pin your key per app.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { check } from "../packages/runtime/package";
-import { fingerprint, keygen, sign } from "../packages/sync/sign";
+import { check } from "@utopia/runtime/package";
+import { fingerprint, keygen, sign } from "@utopia/spec/sign";
 
 const [out, ...files] = process.argv.slice(2);
 if (!existsSync(".utopia-key")) writeFileSync(".utopia-key", keygen().secret, { mode: 0o600 });

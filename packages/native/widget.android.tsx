@@ -5,13 +5,13 @@ import { Button, Checkbox, Column, Image, LazyColumn, LinearProgressIndicator, R
 import { background, cornerRadius, fillMaxSize, fillMaxWidth, height, padding, weight } from "@expo/ui/jetpack-compose/modifiers";
 import { addUserInteractionListener, createWidget, type WidgetEnvironment } from "expo-widgets";
 import { Appearance, AppState, Linking } from "react-native";
-import { library } from "../device/device";
+import { library } from "@utopia/util/libraryPort";
 import { withPictures } from "./widgetPics";
-import { onHome, widgetSnapshot, type WidgetSnapshot } from "../device/home";
-import { palettes, theme } from "../../src/renderer/theme";
+import { onHome, widgetSnapshot, type WidgetSnapshot } from "@utopia/device/home";
+import { palettes, theme } from "@utopia/theme/theme";
 import { link } from "../../src/brand";
 import { requireOptionalNativeModule } from "expo";
-import { widgetsSnapshot, type WidgetsSnapshot } from "../device/widgetNodes";
+import { widgetsSnapshot, type WidgetsSnapshot } from "@utopia/device/widgetNodes";
 import { NAME, quickKey, startActions, type ActionProps, type Tap } from "../../src/shell/actionWidget";
 
 /** The shell's colours, text sizes and radius: the widget can't read theme.ts, so they ride in its props (iOS passes `look` the same way). */

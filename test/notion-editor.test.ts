@@ -1,9 +1,9 @@
 // R5 (ADR 0073 §7, ADR 0070): the block editor's model and the database edits: slash, markdown shortcuts, Enter/Backspace/Tab, drag, numbering, undo groups, mentions, keys.
 import { describe, expect, it } from "vitest";
-import * as E from "../packages/blocks/editor";
-import * as D from "../packages/blocks/notionEdit";
-import { rowsOf } from "../packages/blocks/notionView";
-import type { Block, Database, Page } from "../packages/blocks/notion";
+import * as E from "@utopia/blocks/editor";
+import * as D from "@utopia/blocks/notionEdit";
+import { rowsOf } from "@utopia/blocks/notionView";
+import type { Block, Database, Page } from "@utopia/blocks/notion";
 
 const p = (id: string, text: string, type = "paragraph"): Block => ({ ...E.make(type, text), id });
 

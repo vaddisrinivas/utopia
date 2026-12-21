@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 // Scene3D's system AR viewer ("View in your room") and VR: the checks, what opens where (and the plain notes where nothing can), the 25 MB cap, and the targets a VR scene gets.
 import { describe, expect, it, vi } from "vitest";
-import type { UtopiaPackage } from "../packages/runtime/package";
-import { MAX_MODEL_BYTES, NO_VIEWER, openInRoom, parseScene, roomView, sceneProblems, srcBlocked, vrNote } from "../packages/blocks/scene3d";
+import type { UtopiaPackage } from "@utopia/runtime/package";
+import { MAX_MODEL_BYTES, NO_VIEWER, openInRoom, parseScene, roomView, sceneProblems, srcBlocked, vrNote } from "@utopia/blocks/scene3d";
 
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null, reloadAppAsync: vi.fn() }));
@@ -92,7 +92,7 @@ describe("VR comfort and targets", () => {
     expect(vrNote(true)).toMatch(/Reduce motion is on/);
   });
   it("gives a scene the headset unless it says vr: false", async () => {
-    const { derive, label } = await import("../packages/device/targets");
+    const { derive, label } = await import("@utopia/runtime/targets");
     expect(derive(pkg([{ component: "Scene3D", nodes: [] }])).devices).toEqual(["phone", "tablet", "desktop", "web", "headset"]);
     const vr = derive(pkg([{ component: "Scene3D", vr: true, nodes: [] }]));
     expect(vr.devices).toEqual(["phone", "tablet", "desktop", "web", "headset"]);
@@ -100,11 +100,11 @@ describe("VR comfort and targets", () => {
     expect(derive(pkg([{ component: "Scene3D", vr: false, nodes: [] }])).devices).not.toContain("headset");
   });
   it("drops the headset when another block does not run on one", async () => {
-    const { derive } = await import("../packages/device/targets");
+    const { derive } = await import("@utopia/runtime/targets");
     expect(derive(pkg([{ component: "Scene3D", vr: true, nodes: [] }, { component: "ARScene", nodes: [] }])).devices).toEqual(["phone", "tablet", "desktop", "web", "headset"]);
   });
   it("names the AR viewer and VR in the block's fallback note", async () => {
-    const { capOf } = await import("../packages/capabilities");
+    const { capOf } = await import("@utopia/capabilities");
     expect(capOf("Scene3D")?.fallback).toMatch(/View in your room.*iPhone.*Android.*WebXR.*cardboard/);
   });
 });

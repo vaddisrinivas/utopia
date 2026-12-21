@@ -2,12 +2,12 @@
 // Headless, self-hostable (the owner's Raspberry Pi — see packages/runner/README.md). It keeps a phone's background path running with no
 // phone: app schedules come due, `when: connector` rules poll, `when: webhook` rules drain the relay, and firing rules push.
 // It drives the device code (background.ts → flows.ts), never a copy of it. Config comes from env / a JSON file, empty by default.
-import { loadConfig } from "../packages/runner/config";
-import { health, serveHealth } from "../packages/runner/health";
-import { makeRunner } from "../packages/runner/loop";
-import { nodeJobs, pair } from "../packages/runner/node";
-import { expoPush, pushNative } from "../packages/runner/push";
-import { fileStore } from "../packages/runner/store";
+import { loadConfig } from "@utopia/runner/config";
+import { health, serveHealth } from "@utopia/runner/health";
+import { makeRunner } from "@utopia/runner/loop";
+import { nodeJobs, pair } from "@utopia/runner/node";
+import { expoPush, pushNative } from "@utopia/runner/push";
+import { fileStore } from "@utopia/runner/store";
 
 const config = loadConfig();
 const log = (l: string) => console.log(l);
@@ -36,8 +36,8 @@ void toPush; // wired as the headless `native` so a firing rule reaches the phon
  */
 async function background(): Promise<(now: number) => Promise<unknown>> {
   try {
-    await import("../packages/runner/node-register.mjs");
-    const { backgroundRun } = (await import("../packages/runner/background")) as { backgroundRun: (now: number) => Promise<boolean> };
+    await import("@utopia/runner/node-register");
+    const { backgroundRun } = (await import("@utopia/runner/background")) as { backgroundRun: (now: number) => Promise<boolean> };
     return async (now) => { if (!(await backgroundRun(now))) throw new Error("the background run failed (the app log has why)"); };
   } catch (e) {
     log(`[runner] device background path not loadable here (${e instanceof Error ? e.message : String(e)}).`);

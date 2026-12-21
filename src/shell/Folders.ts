@@ -1,11 +1,11 @@
 // Folders as the homes and the sidebar show them (the sidebar is navbar.utopia.json): yours (home.ts), then Tools, worked out from the built-in tools you have.
 // Tools is never stored, so it doesn't sync as a folder: each device groups its own tools, and filing one in your own folder takes it out.
 import { t as tr } from "./strings";
-import type { HomeFolder } from "../../packages/sync/folder";
-import { library } from "../../packages/device/device";
-import { folders, installed, opened } from "../../packages/device/home";
-import type { UtopiaPackage } from "../../packages/runtime/package";
-import { toolGroup as hostGroup } from "../../packages/ai/toolhost";
+import type { HomeFolder } from "@utopia/sync/folder";
+import { library } from "@utopia/device/device";
+import { folders, installed, opened } from "@utopia/device/home";
+import type { UtopiaPackage } from "@utopia/runtime/package";
+import { toolGroup as hostGroup } from "@utopia/runtime/toolhost";
 
 /** The Tools folder's id: a stored folder's id is hex (newId), so it can't be one. */
 export const TOOLS_ID = ":tools";

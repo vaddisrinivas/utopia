@@ -2,8 +2,8 @@
 // sends the whole app's data as a `sync` letter when it changes; the phone joins it into its own copy cell by cell (watchSync.ts: both devices' edits stay, a field both
 // changed keeps the phone's value here and the watch's own is kept as an open conflict, so the library's conflict screen settles it) and sends its own copy back.
 // Which apps a watch carries: the apps that say `targets.devices` has "watch", delivered once per version as `app` letters. Pure, with the device's store passed in.
-import { acked, appLetters, mergeData, outLetters, outbox, revOf, takeData, wipes, type Clash } from "../runtime/watchSync";
-import type { Conflict } from "../sync/crdt";
+import { acked, appLetters, mergeData, outLetters, outbox, revOf, takeData, wipes, type Clash } from "@utopia/runtime/watchSync";
+import type { Conflict } from "@utopia/runtime/session/crdt";
 
 type Json = unknown;
 type Obj = Record<string, Json>;

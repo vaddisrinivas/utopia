@@ -4,9 +4,9 @@ import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { ed25519 } from "@noble/curves/ed25519.js";
 import { bytesToHex, hexToBytes } from "@noble/curves/utils.js";
-import { catalogFile, parsePackage } from "../packages/runtime/package";
-import { v1to2, v2to1 } from "../packages/spec/src/v1to2";
-import { admit, canon, follows, keygen, keyOf, learn, moveNote, recoveryNote, rev, revOf, ring, sign, stolen, verify, type Signed } from "../packages/sync/sign";
+import { catalogFile, parsePackage } from "@utopia/runtime/package";
+import { v1to2, v2to1 } from "@utopia/spec/src/v1to2";
+import { admit, canon, follows, keygen, keyOf, learn, moveNote, recoveryNote, rev, revOf, ring, sign, stolen, verify, type Signed } from "@utopia/spec/sign";
 
 const app = (): Signed => JSON.parse(readFileSync("apps/habits.utopia.json", "utf8"));
 

@@ -2,19 +2,19 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mem = vi.hoisted(() => ({ inbox: [] as { app: string; title: string; body?: string; at: number; info?: true }[], pinned: [] as string[], data: new Map<string, Record<string, unknown>>(), apps: [] as { name: string; utopia: { id: string; icon?: string } }[] }));
-vi.mock("../packages/device/home", () => ({
+vi.mock("@utopia/device/home", () => ({
   day: () => "2026-12-10",
   installed: () => mem.apps,
   lists: (p: { utopia: { id: string } }) => Object.entries(mem.data.get(p.utopia.id) ?? {}).filter(([, v]) => Array.isArray(v)),
   widget: (p: { utopia: { id: string } }) => (p.utopia.id === "water" ? { stats: [{ label: "glasses", value: "3", pct: 0.5 }] } : null),
 }));
-vi.mock("../packages/device/device", () => ({ library: { pinned: () => mem.pinned, inbox: () => mem.inbox } }));
-vi.mock("../packages/runtime/registry", () => ({ risky: (a: string) => /^(delete|remove|clear)/.test(a) }));
+vi.mock("@utopia/device/device", () => ({ library: { pinned: () => mem.pinned, inbox: () => mem.inbox } }));
+vi.mock("@utopia/runtime/registry", () => ({ risky: (a: string) => /^(delete|remove|clear)/.test(a) }));
 vi.mock("../src/brand", () => ({ BRAND: { name: "Utopia" }, schemaUrl: () => "https://example.com/contracts/app.file/v2.schema.json" }));
-vi.mock("../packages/device/voice", () => ({
+vi.mock("@utopia/device/voice", () => ({
   voiceIndex: () => ({ v: 1, apps: mem.apps.filter((p) => p.utopia.id !== "vault").map((p) => ({ id: p.utopia.id, name: p.name, actions: p.utopia.id === "water" ? [{ id: "water_up", name: "Water up", args: [] }, { id: "log", name: "Log", args: ["ml"] }, { id: "clear_log", name: "Clear log", args: [] }] : [] })) }),
 }));
-const { glance } = await import("../packages/device/glance");
+const { glance } = await import("@utopia/device/glance");
 
 beforeEach(() => {
   mem.pinned = [];

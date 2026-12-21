@@ -5,8 +5,8 @@
 // The hash is of the original file's exact JSON (key order too, which the screens print), so "nothing was lost" stays provable after the original is gone.
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { canonical, expand, presetOf } from "../packages/runtime/presets";
-import type { UtopiaPackage } from "../packages/runtime/package";
+import { canonical, expand, presetOf } from "@utopia/runtime/presets";
+import type { UtopiaPackage } from "@utopia/runtime/package";
 import { fullFiles, presetFiles } from "./lib/catalog";
 
 const HASHES = "test/fixtures/preset-originals.json";

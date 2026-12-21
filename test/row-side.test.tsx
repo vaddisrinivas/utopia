@@ -2,7 +2,7 @@
 // A list row with a control beside it (Settings › Modes: Turn on) never nests a button in a button; the whole row still opens on a tap.
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Btn, Row } from "../src/renderer/ui";
+import { Btn, Row } from "@utopia/core/ui";
 
 afterEach(cleanup);
 

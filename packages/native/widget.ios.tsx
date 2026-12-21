@@ -4,12 +4,12 @@ import { Button, HStack, Image, Link, ProgressView, Spacer, Text, VStack } from 
 import { aspectRatio, buttonStyle, containerBackground, font, foregroundStyle, frame, lineLimit, minimumScaleFactor, resizable, tint, widgetURL } from "@expo/ui/swift-ui/modifiers";
 import { createWidget, type WidgetEnvironment } from "expo-widgets";
 import { AppState } from "react-native";
-import { library } from "../device/device";
+import { library } from "@utopia/util/libraryPort";
 import { withPictures } from "./widgetPics";
-import { widgetsSnapshot, type WidgetsSnapshot } from "../device/widgetNodes";
-import { page } from "../device/page";
-import { onHome, widgetSnapshot, type WidgetSnapshot } from "../device/home";
-import { palettes } from "../../src/renderer/theme";
+import { widgetsSnapshot, type WidgetsSnapshot } from "@utopia/device/widgetNodes";
+import { page } from "@utopia/device/page";
+import { onHome, widgetSnapshot, type WidgetSnapshot } from "@utopia/device/home";
+import { palettes } from "@utopia/theme/theme";
 import { link } from "../../src/brand";
 import { NAME, quickKey, startActions, type ActionProps, type Tap } from "../../src/shell/actionWidget";
 

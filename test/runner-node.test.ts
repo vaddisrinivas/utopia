@@ -3,10 +3,10 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { approve, enable, requests, round, type Keep, type State } from "../packages/sync/devicekeys";
-import { mailOf, nodes, receive, send } from "../packages/sync/jobs";
-import { fileStore } from "../packages/runner/store";
-import { nodeJobs, pair, rooms } from "../packages/runner/node";
+import { approve, enable, requests, round, type Keep, type State } from "@utopia/sync/devicekeys";
+import { mailOf, nodes, receive, send } from "@utopia/sync/jobs";
+import { fileStore } from "@utopia/runner/store";
+import { nodeJobs, pair, rooms } from "@utopia/runner/node";
 
 process.env.RELAY_DIR = mkdtempSync(join(tmpdir(), "relay-node-"));
 // @ts-expect-error tsx-only script path

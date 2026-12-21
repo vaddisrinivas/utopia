@@ -8,7 +8,7 @@
 /src/utopia/conflict*.ts @vaddisrinivas
 /packages/sync/backup*.ts   @vaddisrinivas
 /packages/sync/storage*.ts  @vaddisrinivas
-/packages/sync/sign*.ts     @vaddisrinivas
+/packages/spec/sign*.ts     @vaddisrinivas
 /packages/device/applock*.ts  @vaddisrinivas
 /packages/device/lock*.ts     @vaddisrinivas
 /packages/sync/vault*.ts    @vaddisrinivas

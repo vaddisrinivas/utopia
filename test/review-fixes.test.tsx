@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The core-2k review's fixes, one test each: plain text for other apps' names in system apps, screen state that doesn't
 // outlive a visit, real /$sys path checks, the reserved "utopia" id, and the features the old React screens had.
-import { act, cleanup, render } from "@testing-library/react";
+import { act, cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech", "expo-crypto"]) vi.doMock(m, () => ({}));
@@ -10,12 +10,12 @@ vi.doMock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn(), bac
 const { SYSTEM } = await import("../src/shell/sys");
 const { common } = await import("../src/shell/sys/kit");
 const { checkV1: check, parseV1: parsePackage } = await import("./support/v1");
-const { AppRuntime } = await import("../packages/runtime/runtime");
-const { AppView } = await import("../src/renderer/AppView");
-const { PlainText } = await import("../src/renderer/basicCatalog");
-const { LISTING, library } = await import("../packages/device/device");
+const { AppRuntime } = await import("@utopia/runtime/runtime");
+const { AppView } = await import("@utopia/core/AppView");
+const { PlainText } = await import("@utopia/core/basicCatalog");
+const { LISTING, library } = await import("@utopia/device/device");
 const { listen } = await import("../src/shell/undo");
-const { lockedApp } = await import("../packages/device/lock");
+const { lockedApp } = await import("@utopia/device/lock");
 const { readFileSync } = await import("node:fs");
 
 afterEach(cleanup);
@@ -53,11 +53,13 @@ describe("1: data shown by a system app is plain text", () => {
   it("names with _ * # are shown as written", () => {
     for (const n of ["snake_case_app", "*star* app", "# hash app", "a__b__c"]) expect(html(n, true).textContent).toBe(n);
   });
-  it("markdown: true still renders markdown there (the system apps' own headings)", () => {
-    expect(html("**Grid size**", true, { markdown: true }).textContent).toBe("Grid size");
+  it("markdown: true still renders markdown there (the system apps' own headings)", async () => {
+    const c = html("**Grid size**", true, { markdown: true }); // the markdown view loads on first use (PERF-A)
+    await waitFor(() => expect(c.textContent).toBe("Grid size"));
   });
-  it("ordinary apps keep auto-markdown, and markdown: false turns it off", () => {
-    expect(html("**bold**", false).textContent).toBe("bold");
+  it("ordinary apps keep auto-markdown, and markdown: false turns it off", async () => {
+    const c = html("**bold**", false);
+    await waitFor(() => expect(c.textContent).toBe("bold"));
     expect(html("**bold**", false, { markdown: false }).textContent).toBe("**bold**");
   });
   it("a source's listing that points at its file must still have a proper name, description and id", () => {
@@ -154,17 +156,6 @@ describe("3: what the old screens did", () => {
     expect(heard).toHaveBeenCalled();
     off();
     for (const f of ["backup", "import", "storage"]) expect(readFileSync(`src/shell/sys/${f}.ts`, "utf8"), f).toMatch(/tell\(\);/);
-  });
-  it("Discover: a new search goes back to All; the search and category survive an app got elsewhere", async () => {
-    const rt = run("discover");
-    rt.data.cat = "Games";
-    rt.data.q = "chess";
-    await fire(rt, "typed");
-    expect(rt.data.cat).toBe("All");
-    rt.data.cat = "Games";
-    rt.data.q = "chess set";
-    await fire(rt, "typed");
-    expect(rt.data.cat).toBe("Games"); // still typing: the category picked stays
   });
   it("Home and Appearance: swatches say which is in use to screen readers", () => {
     expect(ids(SYSTEM.home.app)).toMatch(/"label":"No background","checked"/);

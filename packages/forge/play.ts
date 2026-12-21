@@ -2,9 +2,9 @@
 // A story or quest is content (scenes and choices, clues), so one spec is a whole app; the screens, sessions, history and export are shared here.
 //   story: branching scenes whose choices set flags that change later scenes and choices (a story, a mystery, interactive training), with an authoring mode.
 //   quest: clues found by QR code, typed code or photo, shared progress and per-person contributions, some clues locked behind others.
-import type { SessionDef } from "../sync/session";
-import { presetOf, type Preset } from "../runtime/presets";
-import { neededPerms, type UtopiaPackage } from "../runtime/package";
+import type { SessionDef } from "@utopia/runtime/session/session";
+import { presetOf, type Preset } from "@utopia/runtime/presets";
+import { neededPerms, type UtopiaPackage } from "@utopia/runtime/package";
 import { collections } from "./collection";
 
 type Scene = { id: string; title: string; text: string; alt?: string; altIf?: string; choices?: { label: string; to: string; gives?: string; needs?: string }[] };
@@ -214,7 +214,7 @@ export function forgePlay(spec: PlaySpec): UtopiaPackage {
     name: s.name, description: s.desc,
     utopia: {
       v: 1, id: s.id, icon: s.icon, color: s.color, category: s.category, permissions: ["share", ...(story || party ? [] : ["camera"])] as never,
-      session: SESSION[s.play], computed: computed as never, actions: actions as never,
+      sample: party ? ["prompts"] : story ? ["scenes", "choices"] : ["clues"], session: SESSION[s.play], computed: computed as never, actions: actions as never,
       lists: { sessions: { name: "text", seed: "id", players: "text" }, moves: { sid: "id", n: "number", by: "text", type: "text", data: "longtext" },
         ...(party ? { prompts: { text: "text" } } : story ? { scenes: { title: "text", text: "longtext", alt: "longtext", altIf: "text" }, choices: { scene: "id", label: "text", to: "id", gives: "text", needs: "text" } } : { clues: { title: "text", hint: "text", code: "text", needs: "text", points: "number" } }) },
     },

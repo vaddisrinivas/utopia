@@ -1,8 +1,8 @@
 // Shared capability `nav`: opening Utopia's own screens. No other imports, so any system app can load it first.
 import { router } from "expo-router";
 import { ops } from "../capabilities";
-import { toast } from "../../renderer/ui";
-import { library, type Listing } from "../../../packages/device/device";
+import { toast } from "@utopia/core/ui";
+import { library, type Listing } from "@utopia/device/device";
 import { nm, w } from "../strings/localize";
 
 /** Drop every screen over the first, then replace it with `to`: a fresh start at that route. */

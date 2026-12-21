@@ -6947,6 +6947,18 @@
      }
     ]
    },
+   "sample": [
+    "expenses",
+    "budgets",
+    "bills",
+    "goals",
+    "accounts",
+    "deposits",
+    "people",
+    "rates",
+    "worthlog",
+    "templates"
+   ],
    "widget": [
     {
      "label": "Spent this month",
@@ -6998,7 +7010,6 @@
         "head",
         "setup",
         "grid",
-        "charts",
         "recent_card"
        ],
        "align": "stretch"
@@ -7248,7 +7259,9 @@
         "stats",
         "status",
         "quick_h",
-        "quick"
+        "quick",
+        "cat_card",
+        "trend_card"
        ]
       },
       {
@@ -8067,15 +8080,6 @@
          "else": "○  Add an account"
         }
        }
-      },
-      {
-       "id": "charts",
-       "component": "Row",
-       "children": [
-        "cat_card",
-        "trend_card"
-       ],
-       "stackBelow": "medium"
       },
       {
        "id": "cat_card",
@@ -13378,7 +13382,8 @@
        "item": {
         "view": "rt"
        },
-       "tap": false
+       "tap": false,
+       "cards": false
       },
       {
        "id": "rt",
@@ -16569,6 +16574,7 @@
    "lists",
    "dataVersion",
    "migrations",
+   "sample",
    "widget",
    "accepts",
    "schedule"

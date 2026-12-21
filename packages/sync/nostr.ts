@@ -4,11 +4,13 @@
 // public key, a random id and ciphertext.
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, hexToBytes } from "@noble/hashes/utils.js";
+import { sha256hex } from "@utopia/util/hash";
 import { finalizeEvent, getPublicKey, type Event } from "nostr-tools/pure";
 import { SimplePool } from "nostr-tools/pool";
-import { b64, unb64 } from "../blocks/base64";
-import { relayAllowed } from "../runtime/policy";
-import type { Io } from "./sync";
+import { b64, unb64 } from "@utopia/blocks/base64";
+import { relayAllowed } from "@utopia/net/egress";
+import type { Io } from "@utopia/runtime/session/sync";
+import { UserError } from "@utopia/util/say";
 
 /** Free public relays that take NIP-78 app data up to tens of KB (checked 2026-12). One that's down is skipped; any one holding the newest copy is enough. */
 const RELAYS = ["wss://nos.lol", "wss://relay.primal.net", "wss://relay.snort.social", "wss://offchain.pub"];
@@ -25,7 +27,7 @@ const head = (e: Event): Head | null => {
     return null;
   }
 };
-const hash = (b64s: string) => bytesToHex(sha256(new TextEncoder().encode(b64s))).slice(0, 32);
+const hash = (b64s: string) => sha256hex(b64s).slice(0, 32);
 
 export { isNostr } from "./nostrRoute";
 const relaysOf = (relay: string) => (relay.startsWith("nostr:") ? relay.slice(6).split(",").map((r) => r.trim()).filter(Boolean) : RELAYS);
@@ -33,7 +35,7 @@ const relaysOf = (relay: string) => (relay.startsWith("nostr:") ? relay.slice(6)
 export function nostrIo(relay: string, s: { id: string; key: Uint8Array }, pool: Pool = (shared ??= new SimplePool()), wait = 1500): Io {
   const relays = relaysOf(relay).filter(relayAllowed), sk = sha256(new Uint8Array([...s.key, 2])), author = getPublicKey(sk);
   const q = (d: string[]) => pool.querySync(relays, { kinds: [KIND], authors: [author], "#d": d }, { maxWait: 6000 });
-  if (!relays.length) throw new Error("This build allows none of these relays");
+  if (!relays.length) throw new UserError("This build allows none of these relays");
   let last = 0; // created_at of the newest head seen: a replacement must be later
   let top: Event | undefined; // the newest head's own event, for `again`
   const newest = async () => {
@@ -61,7 +63,7 @@ export function nostrIo(relay: string, s: { id: string; key: Uint8Array }, pool:
   };
   const send = async (e: Event) => {
     const ok = (await Promise.allSettled(pool.publish(relays, e))).filter((r) => r.status === "fulfilled").length;
-    if (!ok) throw new Error("No Nostr relay took the sync: check your connection");
+    if (!ok) throw new UserError("No Nostr relay took the sync: check your connection");
   };
   return {
     async get() {
@@ -73,7 +75,7 @@ export function nostrIo(relay: string, s: { id: string; key: Uint8Array }, pool:
         const parts = new Map(found.map((e) => [e.tags.find((t) => t[0] === "d")?.[1], e.content]));
         b = Array.from({ length: h.n }, (_, i) => parts.get(`${s.id}:${h.rev}:${i}`) ?? "").join("");
       }
-      if (!b || hash(b) !== h.h) throw new Error("The newest sync hasn't reached every relay yet: try again in a moment");
+      if (!b || hash(b) !== h.h) throw new UserError("The newest sync hasn't reached every relay yet: try again in a moment");
       if (top) again([...found, top]);
       const m = mine();
       return { rev: h.rev, blob: bytesToHex(unb64(b)), ...(m && m.rev === h.rev && m.h !== h.h && { fork: true }) };

@@ -4,7 +4,7 @@ import { compile } from "../scripts/lib/catalog";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SYSTEM, userPrompt } from "../packages/ai/prompt";
+import { SYSTEM, userPrompt } from "@utopia/ai/prompt";
 
 const copied: string[] = [];
 vi.doMock("expo-clipboard", () => ({ setStringAsync: async (t: string) => void copied.push(t) }));
@@ -23,13 +23,13 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 const { SysApp } = await import("../src/shell/sys");
 const { parseReply } = await import("../src/shell/create/reply");
-const { Toasts } = await import("../src/renderer/ui");
+const { Toasts } = await import("@utopia/core/ui");
 const habits = compile(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8")));
 
 const setup = async () => {
   take.mockClear();
   render(<><SysApp id="create" params={{ d: "an app" }} /><Toasts /></>); // no key: Create offers any chatbot
-  fireEvent.click(screen.getByRole("button", { name: "Use any chatbot" }));
+  fireEvent.click(screen.getByRole("button", { name: /^No key\? Copy the prompt/ }));
   await screen.findByLabelText("Your idea");
   return take;
 };

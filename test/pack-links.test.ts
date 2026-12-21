@@ -1,23 +1,23 @@
 // The six packs (packs/home, money, health, work, travel, kids): Get each one, allow its apps, and see each link carry the other app's values.
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { initialData, parsePackage, type UtopiaPackage } from "../packages/runtime/package";
-import { parsePack, type Pack } from "../packages/device/pack";
-import { AppRuntime } from "../packages/runtime/runtime";
+import { initialData, parsePackage, type UtopiaPackage } from "@utopia/runtime/package";
+import { parsePack, type Pack } from "@utopia/native/pack";
+import { AppRuntime } from "@utopia/runtime/runtime";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 // Discover's module (src/shell/sys/discover.ts) brings the screen's own imports along: they aren't what these tests use
 vi.doMock("expo-router", () => ({ router: { push: vi.fn() } }));
-vi.doMock("../src/renderer/ui", () => ({ toast: vi.fn() }));
+vi.doMock("@utopia/core/ui", () => ({ toast: vi.fn() }));
 vi.doMock("../src/shell/incoming", () => ({ take: vi.fn() }));
 vi.doMock("../src/shell/sys/kit", () => ({ seeded: (a: unknown) => a, apps: () => [], tile: () => ({}) }));
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, String(v)), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
-const { library } = await import("../packages/device/device");
-const { linked, widget } = await import("../packages/device/home");
-const { getPack } = await import("../packages/blocks/discover");
-const { testFlow } = await import("../packages/runner/flows");
+const { library } = await import("@utopia/device/device");
+const { linked, widget } = await import("@utopia/device/home");
+const { getPack } = await import("@utopia/native/discover");
+const { testFlow } = await import("@utopia/runner/flows");
 
 type Row = Record<string, unknown>;
 const load = (id: string): UtopiaPackage => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));

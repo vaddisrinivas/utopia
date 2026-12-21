@@ -1,11 +1,11 @@
 // Going back to a time: History keeps each app (file and data) just before it changes, so the state at a time is the oldest kept version from then on.
 // A backup works the same way: both are a `Backup`, shown as what would change before anything is applied. Applying is restoreApp (backup.ts):
 // the current state goes to History first, the restore is an ordinary save that syncs, and one tap in History undoes it. Conflicts are separate and stay.
-import type { JsonObject } from "../../src/a2ui";
-import { isSealed } from "./applock";
-import { restoreApp, type Backup } from "../sync/backup";
+import type { JsonObject } from "@utopia/a2ui";
+import { isSealed } from "@utopia/sync/applock";
+import { restoreApp, type Backup } from "./backup";
 import { library } from "./device";
-import { ownData } from "../runtime/package";
+import { ownData } from "@utopia/runtime/package";
 
 /** The times History can take you back to, newest first (each app keeps its last 5 versions). */
 export const moments = () => [...new Set(library.ids().flatMap((id) => library.history(id).map((k) => k.at)))].sort((a, b) => b - a);

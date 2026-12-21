@@ -2,8 +2,8 @@
 // npx playwright test --project=<any> shop
 import { readFileSync } from "node:fs";
 import { check, test } from "./fixtures";
-import { check as validate, type UtopiaPackage } from "../../packages/runtime/package";
-import { v2to1 } from "../../packages/spec/src/v1to2";
+import { check as validate, type UtopiaPackage } from "@utopia/runtime/package";
+import { v2to1 } from "@utopia/spec/src/v1to2";
 
 for (const id of ["shop-orders", "shop-service-desk"]) {
   test(`${id}: valid package with seed rows and a demo`, () => {

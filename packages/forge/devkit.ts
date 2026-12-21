@@ -1,11 +1,11 @@
 // Devkit (ADR 0067): state inspector with time travel, hot reload, debugger, editor schemas. Pure: the CLI/shell wire it to files and the screen.
 // Reuses the SDK (compile, problems, validateFile) and the runtime's explain; builds and checks stay in sdk/bin/build.mts and utopia-check.
-import { compile, problems, type AppDef, type AppFile } from "../sdk/src/index";
-import { validateFile } from "../sdk/src/validate";
-import type { Lib } from "../spec/src/modules";
-import { v2to1 } from "../spec/src/v1to2";
-import { explainValue, sources, whatIf } from "../runtime/explain";
-import type { UtopiaPackage } from "../runtime/package";
+import { compile, problems, type AppDef, type AppFile } from "@utopia/sdk/src";
+import { validateFile } from "@utopia/sdk/src/validate";
+import type { Lib } from "@utopia/spec/src/modules";
+import { v2to1 } from "@utopia/spec/src/v1to2";
+import { explainValue, sources, whatIf } from "@utopia/runtime/explain";
+import type { UtopiaPackage } from "@utopia/runtime/package";
 
 type Data = Record<string, unknown>;
 export type Change = { path: string; before: unknown; after: unknown };

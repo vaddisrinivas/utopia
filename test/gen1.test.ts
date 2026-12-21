@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { guideFor, unmet } from "../packages/ai/guide";
-import { SYSTEM } from "../packages/ai/prompt";
+import { guideFor, unmet } from "@utopia/ai/guide";
+import { SYSTEM } from "@utopia/ai/prompt";
 
 describe("GEN1: relations, rules and games reach the model as data", () => {
   it("a relation or stage request gets the Data model section, and so leaves the list-only spec path", () => {

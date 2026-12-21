@@ -10,11 +10,11 @@ vi.mock("expo", () => ({ requireOptionalNativeModule: () => null, reloadAppAsync
 vi.doMock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn(), back: vi.fn(), canDismiss: () => false } }));
 const disk = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k), clear: () => disk.clear(), key: (i: number) => [...disk.keys()][i] ?? null, get length() { return disk.size; } } });
-const { library } = await import("../packages/device/device");
+const { library } = await import("@utopia/device/device");
 const { SYSTEM } = await import("../src/shell/sys");
 const { describe: describeAll } = await import("../src/shell/capabilities");
-const { workspaces } = await import("../packages/runtime/perms");
-const { PERSONAL, current } = await import("../packages/device/workspace");
+const { workspaces } = await import("@utopia/runtime/perms");
+const { PERSONAL, current } = await import("@utopia/device/workspace");
 
 const make = (id: string, name: string) => parsePackage({ name, description: "d", utopia: { v: 1, id }, messages: [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: "https://utopia.dev/catalog/v1", dataModel: { items: [] }, components: [{ id: "root", component: "Text", text: "x" }] } }] });
 const run = (n: string, a: Record<string, unknown> = {}) => SYSTEM.workspaces.run!(n, a);

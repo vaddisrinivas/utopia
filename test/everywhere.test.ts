@@ -2,15 +2,15 @@
 // your own Google client JSON (drive.ts). docs/design/everywhere.md
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Event, Filter } from "nostr-tools";
-import { newCode, seal, space, type Vault } from "../packages/sync/sync";
+import { newCode, seal, space, type Vault } from "@utopia/runtime/session/sync";
 import { mergeSnapshots, syncOnce } from "./folderRound";
-import { vaultIn, vaultOut } from "../packages/sync/vault";
-import { nostrIo, type Pool } from "../packages/sync/nostr";
-import { myGoogleClient, parseGoogleClient, setGoogleClient } from "../packages/sync/drive";
-import { secret, setSecret } from "../packages/native/secrets";
+import { vaultIn, vaultOut } from "@utopia/sync/vault";
+import { nostrIo, type Pool } from "@utopia/sync/nostr";
+import { myGoogleClient, parseGoogleClient, setGoogleClient } from "@utopia/runtime/session/drive";
+import { secret, setSecret } from "@utopia/net/secrets";
 
 // Secrets follow `device(n)`: a stand-in keeping them in that device's storage (the real web one keeps them in memory or sealed).
-vi.mock("../packages/native/secrets", () => ({ secret: (n: string) => globalThis.localStorage.getItem(`utopia:${n}`) ?? "", setSecret: (n: string, v: string) => (v ? globalThis.localStorage.setItem(`utopia:${n}`, v) : globalThis.localStorage.removeItem(`utopia:${n}`)) }));
+vi.mock("@utopia/net/secrets", () => ({ secret: (n: string) => globalThis.localStorage.getItem(`utopia:${n}`) ?? "", setSecret: (n: string, v: string) => (v ? globalThis.localStorage.setItem(`utopia:${n}`, v) : globalThis.localStorage.removeItem(`utopia:${n}`)) }));
 
 /** One device's storage: swap `device(n)` to act as another device. */
 const stores = new Map<string, Map<string, string>>();
@@ -56,42 +56,17 @@ describe("vault", () => {
     expect(vaultOut(key)).toEqual(vaultOut(key));
   });
 
-  it("the newer change wins per entry, and a removal travels", async () => {
-    device("phone");
-    setSecret("key", "old");
-    setSecret("dav", "dav-pass");
-    const first = vaultOut(key);
-    device("mac");
-    vaultIn(first, key);
-    await new Promise((r) => setTimeout(r, 5));
-    setSecret("key", "new-on-mac");
-    const mac = vaultOut(key);
-    device("phone");
-    await new Promise((r) => setTimeout(r, 5));
-    setSecret("dav", "");
-    const phone = vaultOut(key);
-    const merged = (mergeSnapshots({}, { vault: phone }, { vault: mac }) as { vault: Vault }).vault;
-    expect(merged).toEqual(mergeSnapshots({}, { vault: mac }, { vault: phone }) && (mergeSnapshots({}, { vault: mac }, { vault: phone }) as { vault: Vault }).vault); // both devices agree
-    vaultIn(merged, key);
-    expect(secret("key")).toBe("new-on-mac");
-    expect(secret("dav")).toBe("");
-  });
-
-  it("joining your devices: what they hold wins over what this one had under its own code", () => {
+  it("two devices' vaults never merge: the merge drops them (ADR 0097)", () => {
     device("phone");
     setSecret("key", "phone-key");
-    const shared = vaultOut(key);
-    device("tablet");
-    const own = space(newCode()).key;
-    setSecret("key", "tablet-key");
-    setSecret("hook", "tablet-only");
-    vaultOut(own); // the tablet's first code
-    const rejoined = vaultOut(key); // it scanned the phone's code
-    expect(rejoined["s:key"].at).toBe(0);
-    vaultIn((mergeSnapshots({}, { vault: rejoined }, { vault: shared }) as { vault: Vault }).vault, key);
-    expect(secret("key")).toBe("phone-key");
-    expect(secret("hook")).toBe("tablet-only"); // and the tablet's own still travels
-    expect(vaultOut(key)["s:hook"]).toBeTruthy();
+    const phone = vaultOut(key);
+    device("mac");
+    setSecret("key", "mac-key");
+    const mac = vaultOut(key);
+    const merged = mergeSnapshots({}, { vault: phone, order: ["a"] }, { vault: mac }) as Record<string, unknown>;
+    expect("vault" in merged).toBe(false);
+    expect(merged.order).toEqual(["a"]);
+    expect(secret("key")).toBe("mac-key"); // nothing local is touched
   });
 
   it("another code's vault is ignored", () => {

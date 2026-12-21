@@ -1,12 +1,13 @@
-import { toast } from "../../renderer/ui";
+import { toast } from "@utopia/core/ui";
 import { tell } from "../undo";
-import { library } from "../../../packages/device/device";
-import { csvLists, parseImport, withItems } from "../../../packages/blocks/csv";
-import { toImport, SOURCES, type Import, type ImportRow, type Source } from "../../../packages/import";
-import { pickBytes, pickText } from "../../../packages/native/files";
+import { library } from "@utopia/device/device";
+import { csvLists, parseImport, withItems } from "@utopia/import/csvApp";
+import { toImport, SOURCES, type Import, type ImportRow, type Source } from "@utopia/import";
+import { pickBytes, pickText } from "@utopia/sync/files";
 import { ops, provide, system } from "../capabilities";
 
 import { w } from "../strings/localize";
+import { refused } from "./doctor";
 import { lazyApp } from "./kit";
 const app = lazyApp("import");
 const SHOWN = 4;
@@ -87,7 +88,7 @@ ops("import", {
       library.save(id, withItems(library.data(id), list, items, "append"));
       toast(w("Added {rows} in {list}", { rows: many(items.length), list }));
       tell();
-    } catch (e) { toast((e as Error).message || w("That file couldn't be read.")); }
+    } catch (e) { refused({ error: e }); toast((e as Error).message || w("That file couldn't be read.")); }
   }],
 });
 export const imports = system("import", app);

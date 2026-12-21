@@ -6,12 +6,13 @@ import { router } from "expo-router";
 import { screenApp } from "./genui";
 import { assistant, asking, lastBrain, reversible, type Changed } from "./agent";
 import { cloudAlways, cloudSet, probeDevice } from "./brain";
-import { library, native } from "../device/device";
+import { library } from "@utopia/util/libraryPort";
+import { native } from "@utopia/util/nativePort";
 import { meter, meterText, type Meter } from "./freehand";
-import { addSpend, spendOf, spendText } from "./spend";
+import { addSpend, spendOf, spendText } from "@utopia/runtime/spend";
 import { howToFix } from "../../src/shell/failure";
 import { createRoute, noteTargets, saveNote } from "../../src/shell/saveAnswer";
-import { toast } from "../../src/renderer/ui";
+import { toast } from "@utopia/util/toast";
 import { tell } from "../../src/shell/undo";
 import { w } from "../../src/shell/strings/localize";
 

@@ -1,7 +1,7 @@
 // Acceptance (RELEASE-2.7, no-key AI): with no key a browser still answers, the model loads once, errors are plain words.
 import { afterEach, expect, it, vi } from "vitest";
-import { deviceAI, onDevice } from "../packages/ai/ai";
-import { setWebLLMLoader, WEBLLM_MODEL } from "../packages/ai/webllm";
+import { deviceAI, onDevice } from "@utopia/ai/ai";
+import { setWebLLMLoader, WEBLLM_MODEL } from "@utopia/ai/webllm";
 
 const fake = (text: string) => { const create = vi.fn(async () => ({ choices: [{ message: { content: text } }] })); const load = vi.fn(async () => ({ chat: { completions: { create } } })); return { create, load }; };
 afterEach(() => vi.unstubAllGlobals());

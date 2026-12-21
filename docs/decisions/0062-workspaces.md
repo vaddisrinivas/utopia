@@ -5,7 +5,7 @@
 
 ## Context
 
-Utopia runs apps, games and 3D/AR/VR experiences on many devices, for many people and groups. The pieces exist but each has its own model and screens: the device ring (devices that trust each other), runners as compute nodes (`scripts/runner.mts pair`), share members, guest passes and invites, one roster and log per shared session (`packages/sync/session.ts`), game rooms, and the relay / Nostr network. There is no single answer to "who can use what", and Settings and Home are not organised around it. Similar products converge on the same two ideas: a container you can be in several of (Notion and Slack workspaces, Apple Family Sharing, Google Home homes, Tailscale tailnets) and one permission model (Tailscale's grants, Apple's family roles).
+Utopia runs apps, games and 3D/AR/VR experiences on many devices, for many people and groups. The pieces exist but each has its own model and screens: the device ring (devices that trust each other), runners as compute nodes (`scripts/runner.mts pair`), share members, guest passes and invites, one roster and log per shared session (`packages/runtime/session/session.ts`), game rooms, and the relay / Nostr network. There is no single answer to "who can use what", and Settings and Home are not organised around it. Similar products converge on the same two ideas: a container you can be in several of (Notion and Slack workspaces, Apple Family Sharing, Google Home homes, Tailscale tailnets) and one permission model (Tailscale's grants, Apple's family roles).
 
 ## Decision
 

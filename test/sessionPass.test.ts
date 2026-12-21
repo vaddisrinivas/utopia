@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 // ADR 0043/0044/0047, finished: guests get a pass when the owner lets them in; it is limited to their role; the owner's own devices' passes verify; an invite's uses are counted.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { approve, enable, publish, requests, roots, round, signer, type Keep, type Rooms, type State } from "../packages/sync/devicekeys";
-import { make, read, spend } from "../packages/sync/invite";
-import { joinShare, newShare, passOf, passes, sessionId, shareText } from "../packages/sync/shared";
-import { keygen, keyOf } from "../packages/sync/sign";
-import { DAY, mint, revoke, trust } from "../packages/sync/tokens";
+import { approve, enable, publish, requests, roots, round, signer, type Keep, type Rooms, type State } from "@utopia/sync/devicekeys";
+import { make, read, spend } from "@utopia/runtime/session/invite";
+import { joinShare, newShare, passOf, passes, sessionId, shareText } from "@utopia/runtime/session/shared";
+import { keygen, keyOf } from "@utopia/spec/sign";
+import { DAY, mint, revoke, trust } from "@utopia/spec/tokens";
 
-vi.mock("../packages/runner/headless", () => ({ runHeadless: async () => ({ ok: true, text: "done" }) }));
-const { run } = await import("../packages/runtime/capabilities");
+vi.mock("@utopia/runner/headless", () => ({ runHeadless: async () => ({ ok: true, text: "done" }) }));
+const { run } = await import("@utopia/runtime/capabilities");
 const T0 = 1_800_000_000_000;
 beforeEach(() => { localStorage.clear(); vi.useFakeTimers({ toFake: ["Date"], now: T0 }); trust.roots = () => []; });
 

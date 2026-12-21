@@ -1,6 +1,6 @@
 // The approval inbox (RELEASE-2.7 §16, ADR 0065): a step an agent may not take unattended (send, delete, pay, share, publish) waits here for a person's
 // tap instead of failing. Approve runs it once, as the person's own yes; reject drops it. Per device, newest first, the last 100, args kept as given.
-import { audit, type Entry } from "./safety";
+import { audit, type Entry } from "@utopia/runtime/safety";
 
 export type Held = { id: string; who: string; cap: string; args: unknown; at: number; status: "waiting" | "done" | "failed" | "rejected"; text?: string };
 const KEY = "utopia:approvals", MAX = 100, ls = () => globalThis.localStorage;

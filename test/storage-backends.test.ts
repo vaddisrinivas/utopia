@@ -2,26 +2,26 @@
 // ciphertext there by default, an older plain folder is moved to sealed without losing a file, and "keep files readable" moves it back.
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { parsePackage } from "../packages/runtime/package";
-import type { Snapshot, Store } from "../packages/sync/folder";
+import { parsePackage } from "@utopia/runtime/package";
+import type { Snapshot, Store } from "@utopia/sync/folder";
 import { drive, fake } from "./fakes";
 import { syncFolder } from "./folderRound";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech", "expo-crypto"]) vi.doMock(m, () => ({}));
 const secrets = new Map<string, string>();
-vi.doMock("../packages/native/secrets", () => ({ secret: (n: string) => secrets.get(n) ?? "", setSecret: (n: string, v: string) => void secrets.set(n, v) }));
+vi.doMock("@utopia/net/secrets", () => ({ secret: (n: string) => secrets.get(n) ?? "", setSecret: (n: string, v: string) => void secrets.set(n, v) }));
 let folderStore: Store | null = null;
-vi.doMock("../packages/native/store", () => ({ openFolder: async () => folderStore }));
+vi.doMock("@utopia/sync/store", () => ({ openFolder: async () => folderStore }));
 const ls = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => ls.get(k) ?? null, setItem: (k: string, v: string) => void ls.set(k, v), removeItem: (k: string) => void ls.delete(k), clear: () => ls.clear() } });
-const { library } = await import("../packages/device/device");
-const { makeBackup, backupText } = await import("../packages/sync/backup");
-const { backupNow, backupTo, readBackup, listBackups, setPlan, plan } = await import("../packages/sync/backups");
-const { davStore, putFiles, readFile, fileName, sum } = await import("../packages/sync/folder");
-const { drimeStore } = await import("../packages/drime/store");
-const { driveStore } = await import("../packages/sync/drive");
-const { convert, homeStore, setReadable, sealedStore, storeKey } = await import("../packages/sync/sealed");
+const { library } = await import("@utopia/device/device");
+const { makeBackup, backupText } = await import("@utopia/device/backup");
+const { backupNow, backupTo, readBackup, listBackups, setPlan, plan } = await import("@utopia/device/backups");
+const { davStore, putFiles, readFile, fileName, sum } = await import("@utopia/sync/folder");
+const { drimeStore } = await import("@utopia/drime/store");
+const { driveStore } = await import("@utopia/runtime/session/drive");
+const { convert, homeStore, setReadable, sealedStore, storeKey } = await import("@utopia/sync/sealed");
 
 const SECRET = "Secret plan: tell nobody";
 /** Where the raw (what the service really holds) bytes can be looked at: each backend's files as text. */
@@ -78,7 +78,7 @@ describe.each(BACKENDS)("$name", ({ make }) => {
     expect(await listBackups(s)).toEqual([name]);
     library.ids().forEach(library.remove); // a wiped device
     expect(library.ids()).toEqual([]);
-    const { restoreBackup } = await import("../packages/sync/backup");
+    const { restoreBackup } = await import("@utopia/device/backup");
     restoreBackup(await readBackup(s, name), "replace");
     expect(state()).toEqual(before);
   });
@@ -128,8 +128,8 @@ describe.each(BACKENDS)("$name", ({ make }) => {
 
 describe("backups", () => {
   it("a sealed backup in the v2 key opens, and one sealed under the old v1 key still does", async () => {
-    const { backupText: text, parseBackup } = await import("../packages/sync/backup");
-    const { seal, space } = await import("../packages/sync/sync");
+    const { backupText: text, parseBackup } = await import("@utopia/device/backup");
+    const { seal, space } = await import("@utopia/runtime/session/sync");
     const { sha256 } = await import("@noble/hashes/sha2.js");
     const f = JSON.parse(text(true));
     expect(f.k).toBe(2);
@@ -147,7 +147,7 @@ describe("backups", () => {
   });
 
   it("restores one app as it was at a time, undoably", async () => {
-    const { store } = memory(), s = (await homeStore(store, code()))!, { restoreApp } = await import("../packages/sync/backup");
+    const { store } = memory(), s = (await homeStore(store, code()))!, { restoreApp } = await import("@utopia/device/backup");
     const name = await backupTo(s, backupText(), 10, new Date(2026, 11, 1));
     library.save("habits", { habits: [{ id: "a", name: "changed later" }] });
     restoreApp(await readBackup(s, name), "habits");

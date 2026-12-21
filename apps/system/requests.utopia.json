@@ -5,9 +5,10 @@
   "description": "Changes people you share with asked you to make. Nothing changes until you accept.",
   "utopia": {
     "id": "sys-requests",
-    "capabilities": ["requests", "requests.accept", "requests.decline"],
+    "capabilities": ["requests", "requests.accept", "requests.decline", "nav.go"],
     "icon": "inbox-arrow-down-outline",
     "actions": {
+      "goTo": [{"op": "native", "name": "sys.nav.go", "args": {"to": "/"}}],
       "accept": [{"op": "native", "name": "sys.requests.accept", "args": {"id": {"@path": "/$event/id"}}, "into": "/error"}],
       "decline": [{"op": "native", "name": "sys.requests.decline", "args": {"id": {"@path": "/$event/id"}}, "into": "/error"}]
     }
@@ -26,9 +27,11 @@
           {"id": "banner", "component": "Card", "child": "bannerText", "@accessibility": {"live": "assertive"}},
           {"id": "bannerText", "component": "Text", "text": {"@path": "msg"}},
           {"id": "empty", "component": "Column", "children": {"componentId": "emptyBox", "path": "/$sys/requests/empty"}},
-          {"id": "emptyBox", "component": "Column", "align": "center", "children": ["emptyIcon", "emptyText"]},
+          {"id": "emptyBox", "component": "Column", "align": "center", "children": ["emptyIcon", "emptyText", "emptyGo"]},
           {"id": "emptyIcon", "component": "Glyph", "name": "check-circle-outline", "size": 44, "color": "muted", "@accessibility": {"hidden": true}},
           {"id": "emptyText", "component": "Text", "variant": "caption", "align": "center", "text": "No requests."},
+          {"id": "emptyGo", "component": "Button", "variant": "borderless", "child": "emptyGoT", "action": {"event": {"name": "goTo"}}},
+          {"id": "emptyGoT", "component": "Text", "text": "Open Home"},
           {
             "id": "open",
             "component": "List",

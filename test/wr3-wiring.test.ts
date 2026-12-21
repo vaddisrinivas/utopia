@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { natives } from "../packages/native/registry";
-import { wireMedia } from "../packages/device/mediaNative";
-import { createMetrics } from "../packages/metrics";
-import { newShare } from "../packages/sync/shared";
+import { natives } from "@utopia/native/registry";
+import { wireMedia } from "@utopia/native/mediaNative";
+import { createMetrics } from "@utopia/metrics";
+import { newShare } from "@utopia/runtime/session/shared";
 
 const wav = () => { const n = 16000, b = new Uint8Array(44 + n), v = new DataView(b.buffer), s = (o: number, t: string) => b.set(new TextEncoder().encode(t), o);
   s(0, "RIFF"); v.setUint32(4, 36 + n, true); s(8, "WAVE"); s(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);

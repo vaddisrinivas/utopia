@@ -1,0 +1,70 @@
+// Share journeys (QUIRK1), at phone and desktop size: what an owner reports by hand is checked here. The link and the QR are one real https URL (a camera opens it),
+// a QR is read back from its pixels, and a short code carries a share through the relay into the one box. share.spec.ts covers the live-share conversation between four
+// people; it never asked what the link or the QR said, and the app's own "Share link" was only matched with /^https?:\/\/\S+\/open#/ (any host, so a localhost link passed).
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import jsQR from "jsqr";
+import type { Page } from "@playwright/test";
+import { allowIfAsked, check, relay, sample, step, test, url } from "./fixtures";
+import { httpMail } from "../../packages/sync/live";
+import { putShort } from "../../packages/sync/shortcode";
+
+const { PNG } = createRequire(`${process.cwd()}/`)("pngjs") as { PNG: { sync: { read(b: Buffer): { data: Uint8Array; width: number; height: number } } } }; // comes with Playwright
+const APP = "group-expenses", SIZES = [{ name: "phone 390x844", width: 390, height: 844 }, { name: "desktop 1280x800", width: 1280, height: 800 }];
+const DOMAIN = (JSON.parse(readFileSync("brand.json", "utf8")) as { domain: string }).domain;
+const clip = (p: Page) => p.evaluate(() => (window as unknown as { __clip?: string }).__clip ?? "");
+const openApp = async (p: Page) => { await p.goto(`${url}/app/${APP}`, { waitUntil: "networkidle" }); await allowIfAsked(p, 1500); await sample(p); };
+const menu = async (p: Page, item: string) => { await p.getByRole("button", { name: "App menu" }).click(); await p.getByText(item, { exact: true }).click(); };
+/** The text a QR on screen says, read from its pixels the way a camera would. */
+const readQr = async (p: Page) => {
+  const box = p.locator("svg").filter({ has: p.locator("path") }).last(), png = PNG.sync.read(await box.screenshot());
+  return jsQR(new Uint8ClampedArray(png.data), png.width, png.height)?.data ?? "";
+};
+/** The address the camera opens, on this test's own server instead of the public one. */
+const local = (u: string) => u.replace(`https://${DOMAIN}`, url);
+
+for (const size of SIZES) {
+  test.describe(size.name, () => {
+    test("share link: a real https address that opens the app on the other side", async ({ person }) => {
+      const a = await person({ label: "owner", clip: true, viewport: size }), b = await person({ label: "friend", viewport: size });
+      await openApp(a.page);
+      await menu(a.page, "Share link");
+      const link = await clip(a.page);
+      check("the link is https on the public web base", link.startsWith(`https://${DOMAIN}/open#`), link.slice(0, 50));
+      await step("the friend opens the link and lands on the app", async () => {
+        await b.page.goto(local(link), { waitUntil: "networkidle" });
+        await allowIfAsked(b.page, 3000);
+        await b.page.getByRole("heading", { name: "Group Expenses", level: 1 }).or(b.page.getByText("Group Expenses").first()).first().waitFor({ timeout: 15000 });
+      });
+    });
+
+    test("QR code: a camera reads a well-formed https address", async ({ person }) => {
+      const a = await person({ label: "owner", clip: true, viewport: size });
+      await openApp(a.page);
+      await menu(a.page, "QR code");
+      const text = await readQr(a.page);
+      check("the QR says an https address on the public web base", /^https:\/\/\S+$/.test(text) && text.startsWith(`https://${DOMAIN}/open#`), text.slice(0, 60));
+    });
+
+    test("short code: typed into the one box, it joins the share it stands for", async ({ person }) => {
+      const a = await person({ label: "owner", clip: true, viewport: size }), b = await person({ label: "friend", viewport: size });
+      await openApp(a.page);
+      await a.page.getByRole("button", { name: "App menu" }).click();
+      await a.page.getByRole("dialog").getByRole("button", { name: "Settings", exact: true }).click();
+      await a.page.getByLabel("Relay URL").fill(relay);
+      await a.page.getByRole("button", { name: "Start sharing" }).click();
+      await a.page.getByRole("button", { name: "Copy link" }).click();
+      const invite = (await clip(a.page)).replace(/^https?:\/\/[^#]+#/, "");
+      const code = await putShort((c) => httpMail(relay, `short/${c}`, undefined, 0), [invite]); // what the share sheet does for a code
+      await b.page.goto(url, { waitUntil: "networkidle" });
+      await b.page.getByRole("button", { name: /^(Search your apps, get one, ask Utopia, or make an app|Search, ask or make)$/ }).first().click();
+      await b.page.getByLabel("Search your apps", { exact: true }).fill(`${code.slice(0, 4)}-${code.slice(4)}`.toLowerCase());
+      await b.page.getByRole("button", { name: /^Join with this share code/ }).waitFor();
+      await b.page.keyboard.press("Enter");
+      await b.page.waitForURL(new RegExp(`/app/${APP}`), { timeout: 20000 });
+    });
+
+    // The one share sheet for a workspace and for Personal is not built yet (the code is: packages/device/shareScope.ts, tested in test/quirk1-share.test.ts).
+    test.fixme("workspace and Personal share from the share sheet, and the other side opens the right screen", async () => {});
+  });
+}

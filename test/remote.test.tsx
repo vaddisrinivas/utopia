@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createElement } from "react";
 import { Linking } from "react-native";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AppView } from "../src/renderer/AppView";
-import { CATALOG_ID } from "../packages/runtime/package";
+import { AppView } from "@utopia/core/AppView";
+import { CATALOG_ID } from "@utopia/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
-import { AppRuntime } from "../packages/runtime/runtime";
+import { AppRuntime } from "@utopia/runtime/runtime";
 
 // Every UI library aliases to test/stubs/ui.tsx, so one mock covers them: images become <img src>, video/WebView tagged
 // boxes, and markdown exposes its image rule and link handler.
@@ -96,14 +96,14 @@ describe("remote content obeys the app's hosts", () => {
     expect(srcs()).toEqual([OK]);
     expect(screen.getByText("BR")).toBeTruthy(); // blocked: initials instead
   });
-  it("Markdown images", () => {
+  it("Markdown images", async () => {
     show(["example.org"], [{ component: "Markdown", text: `![a](${OK}) ![b](${NO}) ![c](media://x/y.png)` }]);
-    expect(srcs()).toEqual([OK, "media://x/y.png"]);
+    await waitFor(() => expect(srcs()).toEqual([OK, "media://x/y.png"])); // the markdown view loads on first use (PERF-A)
   });
-  it("Markdown links open only web, mail and phone links, like openUrl", () => {
+  it("Markdown links open only web, mail and phone links, like openUrl", async () => {
     const open = vi.spyOn(Linking, "openURL").mockResolvedValue(undefined as never);
     show([], [{ component: "Markdown", text: "[web](https://anywhere.example.net/) [mail](mailto:a@b.co) [bad](javascript:alert(1)) [file](file:///etc/passwd)" }]);
-    for (const l of ["web", "mail", "bad", "file"]) fireEvent.click(screen.getByText(l));
+    for (const l of ["web", "mail", "bad", "file"]) fireEvent.click(await screen.findByText(l));
     expect(open.mock.calls.map((c) => c[0])).toEqual(["https://anywhere.example.net/", "mailto:a@b.co"]);
   });
 });

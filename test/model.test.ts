@@ -1,12 +1,12 @@
 // The app data model (utopia.model): relations, delete rules, unique fields, cross-field checks, drafts, process states, missing values.
 import { compile } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
-import { evaluate, ROOT_SCOPE } from "../src/a2ui";
-import { CATALOG_ID, coerce, lint, utopiaCatalogSpec, type UtopiaPackage } from "../packages/runtime/package";
+import { evaluate, ROOT_SCOPE } from "@utopia/a2ui";
+import { CATALOG_ID, coerce, lint, utopiaCatalogSpec, type UtopiaPackage } from "@utopia/runtime/package";
 import { checkV1 as check } from "./support/v1";
-import { AppRuntime } from "../packages/runtime/runtime";
+import { AppRuntime } from "@utopia/runtime/runtime";
 import { readFileSync } from "node:fs";
-import { csvLists, exportCsv, parseImport } from "../packages/blocks/csv";
+import { csvLists, exportCsv, parseImport } from "@utopia/import/csvApp";
 
 type O = Record<string, any>;
 const base = (): O => ({
@@ -219,7 +219,7 @@ describe("the Clients & Jobs starter", () => {
     expect(toasts.at(-1)).toBe("Fix the marked fields first");
     expect((rt.data.jobs as O[]).length).toBe(2);
     rt.data = { ...rt.data, draft: { ...(rt.data.draft as O), j: { title: "Mural", client: "c1", date: "2026-12-10", due: "2026-12-01" } } };
-    expect(JSON.stringify((await import("../src/a2ui")).evaluate({ "@call": "recordErrors", args: { of: "jobs", value: (rt.data.draft as O).j } }, { data: rt.data, scope: (await import("../src/a2ui")).ROOT_SCOPE, functions: utopiaCatalogSpec.functions }))).toMatch(/Due can't be before the job day/);
+    expect(JSON.stringify((await import("@utopia/a2ui")).evaluate({ "@call": "recordErrors", args: { of: "jobs", value: (rt.data.draft as O).j } }, { data: rt.data, scope: (await import("@utopia/a2ui")).ROOT_SCOPE, functions: utopiaCatalogSpec.functions }))).toMatch(/Due can't be before the job day/);
     await run("saveClient"); // the draft client is blank
     expect(toasts.at(-1)).toBe("Fix the marked fields first");
     rt.data = { ...rt.data, draft: { ...(rt.data.draft as O), c: { name: "Cedar", email: " HELLO@alder.example ", ref: "00417" } } };

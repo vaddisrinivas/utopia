@@ -1,6 +1,6 @@
 // ADR 0066: remote backend. Same Adapter, served by another device or a runner over the relay: one JSON request, one JSON reply.
 // Local-first: every write lands in a local cache first and goes out when it can; offline, writes queue (in order) and `flush()` sends them.
-import { b64, unb64 } from "../../blocks/base64";
+import { b64, unb64 } from "@utopia/blocks/base64";
 import type { Adapter, Agg, Doc, Page, Query, Schema, Where } from "../../../spec/v3/storage";
 import { Base } from "./base";
 import type { Rich } from "./relations";

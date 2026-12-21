@@ -8,7 +8,7 @@ import { cases, main as genTest, sample } from "../scripts/gen-test.mts";
 // @ts-expect-error tsx-only script path
 import { plan } from "../scripts/gen-family.mts";
 // @ts-expect-error tsx-only script path
-import { fill, missing, run, serialize, translateAll } from "../scripts/gen-words.mts";
+import { applyDrafts, fill, missing, run, serialize, translateAll } from "../scripts/gen-words.mts";
 
 const dirs: string[] = [];
 const tmp = () => { const d = mkdtempSync(join(tmpdir(), "gen-test-")); dirs.push(d); return d; };
@@ -62,6 +62,12 @@ describe("gen:words", () => {
     expect(Object.entries(next)).toEqual([["Two", "Zwei"], ["Extra", "Zusatz"], ["One", "One"], ["Three", "Three"]]);
     expect(added).toEqual(["One", "Three"]);
     expect(fill(en, next).added).toEqual([]);
+  });
+  it("applies drafts only over the English copy and only with the same placeholders", () => {
+    const lang = { Hi: "Hi", "Save {n}": "Save {n}", Done: "Fertig", Same: "Same" };
+    const { next, applied } = applyDrafts(lang, { Hi: "Hallo", "Save {n}": "Speichern", Done: "Erledigt", Same: "Same" });
+    expect(applied).toEqual(["Hi"]);
+    expect(next).toEqual({ ...lang, Hi: "Hallo" });
   });
   const setup = () => {
     const d = tmp();

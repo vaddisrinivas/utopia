@@ -3,23 +3,23 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MessageProcessor } from "../src/a2ui";
+import { MessageProcessor } from "@utopia/a2ui";
 
 const mem = vi.hoisted(() => {
   const money = (shareable: boolean) => ({ name: "Money", description: "", messages: [], utopia: { id: "money", actions: { pay: [{ op: "toast", message: "paid" }] }, widgets: [{ id: "cash", title: "Cash", sizes: ["s", "m"], shareable, actions: ["pay"], components: [{ id: "root", component: "Column", children: ["b", "p"] }, { id: "b", component: "Stat", label: "Balance", value: { "@path": "/balance" } }, { id: "p", component: "Button", child: "pt", action: { event: { name: "pay", context: {} } } }, { id: "pt", component: "Text", text: "Pay" }] }] } });
   return { apps: {} as Record<string, unknown>, money, run: vi.fn(async () => ({ ok: true, text: "" })) };
 });
-vi.mock("../packages/device/device", () => ({ library: { get: (id: string) => mem.apps[id], all: () => Object.values(mem.apps), data: (id: string) => (id === "money" ? { balance: 120 } : undefined) } }));
-vi.mock("../packages/device/home", () => ({ widget: () => null }));
-vi.mock("../packages/runtime/capabilities", () => ({ run: mem.run }));
+vi.mock("@utopia/device/device", () => ({ library: { get: (id: string) => mem.apps[id], all: () => Object.values(mem.apps), data: (id: string) => (id === "money" ? { balance: 120 } : undefined) } }));
+vi.mock("@utopia/device/home", () => ({ widget: () => null }));
+vi.mock("@utopia/runtime/capabilities", () => ({ run: mem.run }));
 vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), useWindowDimensions: () => ({ width: 400, height: 800, scale: 1, fontScale: 1 }) }));
 afterEach(cleanup);
 
 const mount = async (host: string, widget = "cash", app = "money") => {
-  const { A2uiSurface } = await import("../src/renderer/Surface");
-  const { utopiaRendererCatalog } = await import("../src/renderer/utopiaCatalog");
-  const { WidgetHost, embedRenderer } = await import("../src/renderer/embed");
-  const { CATALOG_ID, utopiaCatalogSpec } = await import("../packages/runtime/package");
+  const { A2uiSurface } = await import("@utopia/core/Surface");
+  const { utopiaRendererCatalog } = await import("@utopia/core/utopiaCatalog");
+  const { WidgetHost, embedRenderer } = await import("@utopia/core/embed");
+  const { CATALOG_ID, utopiaCatalogSpec } = await import("@utopia/runtime/package");
   const cats: never[] = [];
   const cat = { ...utopiaRendererCatalog, components: { ...utopiaRendererCatalog.components, Embed: embedRenderer(() => cats, utopiaRendererCatalog.components.Embed!) } };
   cats.push(cat as never);
@@ -59,7 +59,7 @@ describe("Embed widget", () => {
   });
   it("a custom widget reads another app only after the person allowed it", async () => {
     mem.apps = { money: mem.money(false) };
-    const W = await import("../packages/device/widgets");
+    const W = await import("@utopia/device/widgets");
     const w = W.build({ title: "Cash", id: "cash2", sources: [{ app: "money", paths: ["/balance"] }], layout: "stat" });
     W.grants.set("cash2", "money", true);
     W.custom.save(w);

@@ -12,11 +12,7 @@ const crossing = (glob: string[], bad: RegExp) => files(glob).flatMap((f) => imp
 
 describe("boundaries", () => {
   it("the spec package depends on nothing of the shell, apps or games", () => {
-    const known = [
-      // check() and the checker's helpers still live in the shell; moving them into packages/spec empties this list
-      "packages/spec/src/format.ts -> src/a2ui", "packages/spec/src/format.ts -> src/renderer/blocks",
-    ];
-    expect(crossing(["packages/spec/**/*.ts", "packages/spec/**/*.mts"], /^(src|apps|games)\//)).toEqual(known);
+    expect(crossing(["packages/spec/**/*.ts", "packages/spec/**/*.mts"], /^(src|apps|games)\//)).toEqual([]); // the list emptied with ADR 0098: a2ui is @utopia/a2ui, the block packs moved into spec
   });
 
   it("the shell bundles no app but its system apps, starters and the games catalog", () => {

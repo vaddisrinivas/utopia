@@ -4,16 +4,16 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
-import { MessageProcessor } from "../src/a2ui";
-import { NOTION_CATALOG_ID, NOTION_COMPONENT_TYPES } from "../packages/blocks/notionCatalog";
+import { MessageProcessor } from "@utopia/a2ui";
+import { NOTION_CATALOG_ID, NOTION_COMPONENT_TYPES } from "@utopia/blocks/notionCatalog";
 import "./stubs/layout";
 afterEach(cleanup);
 Element.prototype.scrollTo = function (this: Element, o?: ScrollToOptions | number) { if (o && typeof o === "object") { this.scrollTop = o.top ?? this.scrollTop; this.dispatchEvent(new Event("scroll")); } } as never;
 
 const mount = async (components: unknown[], dataModel: unknown) => {
-  const { A2uiSurface } = await import("../src/renderer/Surface");
-  const { utopiaRendererCatalog } = await import("../src/renderer/utopiaCatalog");
-  const { utopiaCatalogSpec } = await import("../packages/runtime/package");
+  const { A2uiSurface } = await import("@utopia/core/Surface");
+  const { utopiaRendererCatalog } = await import("@utopia/core/utopiaCatalog");
+  const { utopiaCatalogSpec } = await import("@utopia/runtime/package");
   const spec = { ...utopiaCatalogSpec, id: NOTION_CATALOG_ID, components: new Set([...utopiaCatalogSpec.components, ...NOTION_COMPONENT_TYPES]) };
   const processor = new MessageProcessor({ catalogs: [spec] });
   const errors = processor.process([{ version: "1.0", createSurface: { surfaceId: "s", catalogId: NOTION_CATALOG_ID, components, dataModel } }] as never);

@@ -1,17 +1,17 @@
 // Games on this device (docs/decisions/0026-sealed-web-games.md): the pinned files (kept in the device's big-key storage, never in synced app data), what the person agreed to,
 // and one backend per game that gives its bridge saves, scores and rooms through hidden apps, so sync, backup and conflict handling work unchanged.
 import { randomBytes } from "@noble/hashes/utils.js";
-import { b64, unb64 } from "../../packages/blocks/base64";
-import { defaultRelay } from "../../packages/device/bundle";
-import { library, read, whoAmI, write } from "../../packages/device/device";
-import { admit, type Signed } from "../../packages/sync/sign";
-import { append, type SessionEvent } from "../../packages/sync/session";
-import { joinShare, shareText } from "../../packages/sync/shared";
+import { b64, unb64 } from "@utopia/blocks/base64";
+import { defaultRelay } from "@utopia/device/bundle";
+import { library, read, whoAmI, write } from "@utopia/device/device";
+import { admit, type Signed } from "@utopia/spec/sign";
+import { append, type SessionEvent } from "@utopia/runtime/session/session";
+import { joinShare, shareText } from "@utopia/runtime/session/shared";
 import { ROOM_MAX, ROOM_PEOPLE, type Backend, type Json } from "./bridge";
 import { gameId, hex, MAX_BYTES, parseEntry, type GameEntry } from "./entry";
 import { allowOf, verifyFiles, type Needs } from "./sandbox";
-import type { UtopiaPackage } from "../../packages/spec/src/format";
-import { netFetch } from "../../packages/net/fetch";
+import type { UtopiaPackage } from "@utopia/spec/src/format";
+import { netFetch } from "@utopia/net/fetch";
 const fetch = netFetch("games");
 
 type Saved = { entry: GameEntry; files: Record<string, string>; reviewed: boolean; signer: string; at: number };

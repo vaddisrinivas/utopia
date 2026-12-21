@@ -1,6 +1,6 @@
 // Phones as hands: the layout each phone gets is a valid controller layout (the game.live contract), marks every tile where it is, and lets only the seat to move tap.
 import { describe, expect, it } from "vitest";
-import { layoutSchema } from "../../../packages/blocks/live";
+import { layoutSchema } from "@utopia/sync/live";
 import { applyMove, compile, newGame, seatToMove } from "../src/rules.js";
 import { handLayout, spots } from "../src/hands.js";
 import beacon from "../games/beacon-isles.board.json";

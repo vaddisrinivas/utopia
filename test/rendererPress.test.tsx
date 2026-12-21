@@ -3,9 +3,9 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { readdirSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BASIC_CATALOG_ID, MessageProcessor, basicCatalogSpec } from "../src/a2ui";
-import { A2uiSurface } from "../src/renderer/Surface";
-import { basicRendererCatalog } from "../src/renderer/basicCatalog";
+import { BASIC_CATALOG_ID, MessageProcessor, basicCatalogSpec } from "@utopia/a2ui";
+import { A2uiSurface } from "@utopia/core/Surface";
+import { basicRendererCatalog } from "@utopia/core/basicCatalog";
 vi.mock("expo", async () => ({ ...(await vi.importActual<object>("expo-modules-core")), requireOptionalNativeModule: () => null, reloadAppAsync: async () => undefined, isRunningInExpoGo: () => false }));
 
 afterEach(cleanup);
@@ -43,9 +43,9 @@ describe("clamped Text inside a Button", () => {
 });
 
 describe("renderer and device code", () => {
-  const files = readdirSync("src/renderer").filter((f) => /\.tsx?$/.test(f));
+  const files = readdirSync("packages/core").filter((f) => /\.tsx?$/.test(f));
   it("imports no device module directly (registry ops only)", () => {
-    const bad = files.filter((f) => /(?:from\s+|import\(\s*)["'](?:expo-(?:audio|sensors|image-picker|file-system|asset|camera|location|haptics|contacts|calendar|notifications|battery|brightness|media-library)|react-native-(?:ble-plx|vision-camera|sensors|haptic-feedback))["']/.test(readFileSync(`src/renderer/${f}`, "utf8")));
+    const bad = files.filter((f) => /(?:from\s+|import\(\s*)["'](?:expo-(?:audio|sensors|image-picker|file-system|asset|camera|location|haptics|contacts|calendar|notifications|battery|brightness|media-library)|react-native-(?:ble-plx|vision-camera|sensors|haptic-feedback))["']/.test(readFileSync(`packages/core/${f}`, "utf8")));
     expect(bad).toEqual([]);
   });
 });

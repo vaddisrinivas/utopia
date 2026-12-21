@@ -1,7 +1,7 @@
 import { Platform } from "react-native";
-import { contrast, theme } from "../../src/renderer/theme";
-import { textMark } from "../blocks/mark";
-import type { UtopiaPackage } from "../runtime/package";
+import { contrast, theme } from "@utopia/theme/theme";
+import { textMark } from "@utopia/blocks/mark";
+import type { UtopiaPackage } from "@utopia/runtime/package";
 import { BRAND, link } from "../../src/brand";
 
 /**

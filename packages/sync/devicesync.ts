@@ -1,8 +1,9 @@
-import { secret, setSecret } from "../../packages/native/secrets";
+import { secret, setSecret } from "@utopia/net/secrets";
 import { approve, enable, ownCheck, requests, retire, revoke, round, addRecovery, recover, devices as listed, descriptors, publish, roots as ringRoots, signer as ringSigner, hasRecovery, status, type Keep, type Rooms, type State } from "./devicekeys";
-import { thisDevice } from "../runtime/descriptor";
+import { thisDevice } from "@utopia/runtime/descriptor";
 import { isNostr, nostrIo } from "./nostrRoute";
-import { httpIo, setRoot, space, space2 } from "./sync";
+import { httpIo, setRoot, space, space2 } from "@utopia/runtime/session/sync";
+import { UserError } from "@utopia/util/say";
 
 /** Device keys wired to this device's secrets and the relay in use (devicekeys.ts has the rules). Nothing here runs for a device that never turned them on. */
 const keep: Keep = {
@@ -12,7 +13,7 @@ const keep: Keep = {
 type Cfg = { relay: string; code: string };
 /** Where the device list lives: the relay or Nostr. Your Google account and folders carry one blob each, so they stay on the code alone. */
 export const rooms = (relay: string, log = false): Rooms | null => (relay === "google" || !relay ? null : (s) => (isNostr(relay) ? nostrIo(relay, s) : httpIo(relay, s.id, log))); // the device list is plain blobs; the library's own spaces keep their delta log
-const need = (c: Cfg | null) => { const r = c && rooms(c.relay); if (!c || !r) throw new Error("Device keys need sync through a relay or Nostr"); return r; };
+const need = (c: Cfg | null) => { const r = c && rooms(c.relay); if (!c || !r) throw new UserError("Device keys need sync through a relay or Nostr"); return r; };
 /** A copy of this device's library store before any key change: nothing below touches it, but a key change never goes ahead without one. */
 function snapshot() {
   try { const v = ls()?.getItem("utopia:crdt"); if (v) ls().setItem("utopia:crdt:beforeKeys", v); } catch { /* a full disk: the store itself is untouched */ }
@@ -35,8 +36,8 @@ export async function follow(c: Cfg, name: string): Promise<void> {
   if (!st) ls()?.setItem(ASKED, String(Date.now()));
   apply(c.code);
   if (s === "on") await publish(keep, r, thisDevice()).catch(() => false); // say what this device is (a no-op unless its facts changed)
-  if (s === "waiting") throw new Error("Waiting for one of your devices to approve this one: open Settings › Devices there");
-  if (s === "revoked") throw new Error("This device was removed from your devices. Your data stays here; to sync again, join with the recovery key or ask for a new approval");
+  if (s === "waiting") throw new UserError("Waiting for one of your devices to approve this one: open Settings › Devices there");
+  if (s === "revoked") throw new UserError("This device was removed from your devices. Your data stays here; to sync again, join with the recovery key or ask for a new approval");
 }
 /** Turns device keys on: sync once (so nothing is behind), make the ring, sync into the new space, then overwrite the old code-derived copy. */
 export async function turnOn(c: Cfg | null, name: string, sync: () => Promise<unknown>) {
@@ -56,7 +57,7 @@ export const removeDevice = (c: Cfg | null, id: string) => (snapshot(), revoke(k
 export const recovery = (c: Cfg | null) => addRecovery(keep, need(c));
 export const recoverWith = async (relay: string, text: string, name: string) => {
   const r = rooms(relay);
-  if (!r) throw new Error("Device keys need sync through a relay or Nostr");
+  if (!r) throw new UserError("Device keys need sync through a relay or Nostr");
   snapshot();
   const code = await recover(keep, text, r, name);
   apply(code);

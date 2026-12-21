@@ -7,16 +7,16 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { check, parsePackage } from "../packages/runtime/package";
-import { appYaml, parseText } from "../packages/blocks/yaml";
-import { expand, fullApp, infer, isShort } from "../packages/blocks/shortForm";
+import { check, parsePackage } from "@utopia/runtime/package";
+import { appYaml, parseText } from "@utopia/blocks/yaml";
+import { expand, fullApp, infer, isShort } from "@utopia/blocks/shortForm";
 import { walk } from "./walkApp";
 afterEach(cleanup);
 
 type J = Record<string, any>;
 const EXAMPLES = ["habits", "kirana-khata", "tuition-fees"], file = (id: string) => `templates/short/${id}.utopia.yaml`;
 const read = (id: string) => parseText(readFileSync(file(id), "utf8")) as J;
-const checkCli = (...a: string[]) => spawnSync("npx", ["tsx", "packages/spec/bin/utopia-check.mts", ...a], { encoding: "utf8" });
+const checkCli = (...a: string[]) => spawnSync("npx", ["tsx", "packages/tools/bin/utopia-check.mts", ...a], { encoding: "utf8" });
 
 describe("short form: three real apps in at most 60 lines of YAML each", () => {
   for (const id of EXAMPLES) {

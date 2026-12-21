@@ -6,7 +6,7 @@
 | --- | --- |
 | id | `data.backup.sealed` |
 | version | **1.0.0** |
-| owner | `packages/sync/backup.ts` |
+| owner | `packages/device/backup.ts` |
 | carried by | the same backup with its content sealed by the sync key |
 | schema | [1.0.0](data.backup.sealed/1.0.0.schema.json) · [latest](data.backup.sealed/latest.schema.json) · `https://apps.thetechcruise.com/contracts/data.backup.sealed/1.0.0.schema.json` |
 | goldens | `contracts/goldens/data.backup.sealed/` |

@@ -1,6 +1,6 @@
 import "./watchIntl";
-import { ROOT_SCOPE, evaluate, resolvePath, toBoolean, toDisplayString, type EvalContext, type JsonObject } from "../../src/a2ui";
-import { blockMap, expandMessages } from "../../src/renderer/blocks";
+import { ROOT_SCOPE, evaluate, resolvePath, toBoolean, toDisplayString, type EvalContext, type JsonObject } from "@utopia/a2ui";
+import { blockMap, expandMessages } from "@utopia/spec/src/blocks";
 import { AppRuntime } from "./runtime";
 import type { UtopiaPackage } from "./package";
 import { acked, assemble, mergeData, outbox, outLetters, syncStatus, takeData, wipes } from "./watchSync";

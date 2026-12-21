@@ -5,10 +5,10 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import { MessageProcessor } from "../src/a2ui";
-import { NOTION_CATALOG_ID, NOTION_COMPONENT_TYPES } from "../packages/blocks/notionCatalog";
-import { propText } from "../packages/blocks/notionView";
-import { cellText, fmtDate, fmtWhen } from "../src/renderer/cells";
+import { MessageProcessor } from "@utopia/a2ui";
+import { NOTION_CATALOG_ID, NOTION_COMPONENT_TYPES } from "@utopia/blocks/notionCatalog";
+import { propText } from "@utopia/blocks/notionView";
+import { cellText, fmtDate, fmtWhen } from "@utopia/core/cells";
 import "./stubs/layout";
 afterEach(cleanup);
 
@@ -27,9 +27,9 @@ const tasks = {
     "Created by": { type: "created_by", created_by: { object: "user", id: "u1", name: "Asha" } }, Tags: { type: "multi_select", multi_select: [{ name: "urgent" }] } } }],
 };
 const mount = async () => {
-  const { A2uiSurface } = await import("../src/renderer/Surface");
-  const { utopiaRendererCatalog } = await import("../src/renderer/utopiaCatalog");
-  const { utopiaCatalogSpec } = await import("../packages/runtime/package");
+  const { A2uiSurface } = await import("@utopia/core/Surface");
+  const { utopiaRendererCatalog } = await import("@utopia/core/utopiaCatalog");
+  const { utopiaCatalogSpec } = await import("@utopia/runtime/package");
   const spec = { ...utopiaCatalogSpec, id: NOTION_CATALOG_ID, components: new Set([...utopiaCatalogSpec.components, ...NOTION_COMPONENT_TYPES]) };
   const processor = new MessageProcessor({ catalogs: [spec] });
   processor.process([{ version: "1.0", createSurface: { surfaceId: "s", catalogId: NOTION_CATALOG_ID, components: [{ id: "root", component: "TableView", database: { path: "/notion/databases/tasks" } }], dataModel: { notion: { databases: { tasks, projects } } } } }] as never);
@@ -70,9 +70,9 @@ describe("the saved Tasks and Projects workspace", () => {
   it("renders its Tasks table without raw ISO dates or bare relation counts", async () => {
     const x = JSON.parse(readFileSync("test/fixtures/notion/tasks-projects.json", "utf8")) as { databases: { database: { id: string; properties: Record<string, { type: string }> }; rows: unknown[] }[] };
     const withRelation = x.databases.find((d) => Object.values(d.database.properties).some((p) => p.type === "relation"))!, dbs = Object.fromEntries(x.databases.map((d) => [d.database.id, { schema: d.database, rows: d.rows }]));
-    const { A2uiSurface } = await import("../src/renderer/Surface");
-    const { utopiaRendererCatalog } = await import("../src/renderer/utopiaCatalog");
-    const { utopiaCatalogSpec } = await import("../packages/runtime/package");
+    const { A2uiSurface } = await import("@utopia/core/Surface");
+    const { utopiaRendererCatalog } = await import("@utopia/core/utopiaCatalog");
+    const { utopiaCatalogSpec } = await import("@utopia/runtime/package");
     const spec = { ...utopiaCatalogSpec, id: NOTION_CATALOG_ID, components: new Set([...utopiaCatalogSpec.components, ...NOTION_COMPONENT_TYPES]) };
     const processor = new MessageProcessor({ catalogs: [spec] });
     processor.process([{ version: "1.0", createSurface: { surfaceId: "s", catalogId: NOTION_CATALOG_ID, components: [{ id: "root", component: "TableView", database: { path: `/notion/databases/${withRelation.database.id}` } }], dataModel: { notion: { databases: dbs } } } }] as never);

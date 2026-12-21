@@ -1,6 +1,6 @@
 // A widget as the plain nodes the OS widgets and the watch draw (ADR 0060): text, stat, ring, list (check rows), chart. Pure: the widget's JSON and the data it may read in, nodes out.
-import { getAt, parsePointer, type JsonObject } from "../../src/a2ui";
-import type { WidgetDef } from "../../packages/spec/src/format";
+import { getAt, parsePointer, type JsonObject } from "@utopia/a2ui";
+import type { WidgetDef } from "@utopia/spec/src/format";
 
 export type Node =
   | { t: "text"; text: string }

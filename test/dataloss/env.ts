@@ -6,7 +6,7 @@ for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-cam
 vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
 vi.doMock("expo-router", () => ({ router: { push() {}, replace() {}, back() {}, canDismiss: () => false } }));
 export const secrets = new Map<string, string>();
-vi.doMock("../../packages/native/secrets", () => ({ secret: (n: string) => secrets.get(n) ?? "", setSecret: (n: string, v: string) => void secrets.set(n, v) }));
+vi.doMock("@utopia/net/secrets", () => ({ secret: (n: string) => secrets.get(n) ?? "", setSecret: (n: string, v: string) => void secrets.set(n, v) }));
 
 /** What a failure looks like: `quota` (the disk is full: only writes fail), `dead` (power cut: everything fails from then on, until `restart`). */
 export const disk = { store: new Map<string, string>(), writes: 0, failAt: 0, mode: "none" as "none" | "quota" | "dead" | "denied", dead: false, log: [] as string[] };

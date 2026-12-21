@@ -6,7 +6,7 @@
 | --- | --- |
 | id | `app.video-bind` |
 | version | **1.0.0** |
-| owner | `src/renderer/kit.tsx` |
+| owner | `packages/core/kit.tsx` |
 | carried by | the `Video` component of an app file |
 | schema | [1.0.0](app.video-bind/1.0.0.schema.json) · [latest](app.video-bind/latest.schema.json) · `https://apps.thetechcruise.com/contracts/app.video-bind/1.0.0.schema.json` |
 | goldens | `contracts/goldens/app.video-bind/` |

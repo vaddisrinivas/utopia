@@ -115,9 +115,9 @@ test("four people share one app", async ({ person }) => {
   await po.getByRole("button", { name: "Start sharing" }).click();
   await po.getByRole("button", { name: "Copy link" }).click();
   const link = await po.evaluate(() => (window as unknown as { __clip: string }).__clip);
-  check("the owner starts sharing: one signed, sealed invite link (ADR 0044; the relay is inside the seal, not readable)", typeof link === "string" && /^utopia-invite:[0-9A-Za-z-]{12,14}~[0-9a-f]+$/.test(link), JSON.stringify(link)?.slice(0, 200));
+  check("the owner starts sharing: one signed, sealed invite link (ADR 0044; the relay is inside the seal, not readable)", typeof link === "string" && /^(https:\/\/[^#]+\/open#)?utopia-invite:[0-9A-Za-z-]{12,14}~[0-9a-f]+$/.test(link), JSON.stringify(link)?.slice(0, 200));
   await closeShare(po);
-  const code1 = link.slice("utopia-invite:".length); // the whole sealed invite: a new key after a removal changes it
+  const code1 = link.slice(link.indexOf("utopia-invite:") + "utopia-invite:".length); // the whole sealed invite: a new key after a removal changes it
 
   // 2. B and C paste the link into the one box; D uses Settings → Storage → All your devices → More
   await step("B joins from the one box", () => joinByBox(pb, link));
@@ -180,7 +180,7 @@ test("four people share one app", async ({ person }) => {
   // the new key is made after "Removed" shows: copy again until the link is the new one (a copy made mid-rekey copies nothing or the old link)
   const clipNow = () => po.evaluate(() => (window as unknown as { __clip?: string }).__clip);
   const rekeyed = await poll(async () => { await po.getByRole("button", { name: "Copy link" }).click(); const c = await clipNow(); return typeof c === "string" && c !== link; }, 15000);
-  const code2 = ((await clipNow()) ?? "").slice("utopia-invite:".length);
+  const code2 = ((await clipNow()) ?? "").replace(/^.*utopia-invite:/, "");
   check("removing C moves the share to a new code", rekeyed && !!code2 && code2 !== code1);
   await closeShare(po);
   await addExpense(pb, "After removal B");

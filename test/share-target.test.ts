@@ -1,9 +1,9 @@
 // Share into Utopia: the web manifest's share target and file handler, the service worker that takes a shared file, and where a shared thing goes.
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { isAppFile } from "../packages/device/home";
+import { isAppFile } from "@utopia/device/home";
 
-vi.mock("../packages/device/device", () => ({ library: {} })); // routing needs no storage
+vi.mock("@utopia/device/device", () => ({ library: {} })); // routing needs no storage
 
 const manifest = JSON.parse(readFileSync("public/manifest.webmanifest", "utf8"));
 const app = JSON.parse(readFileSync("app.json", "utf8")).expo;

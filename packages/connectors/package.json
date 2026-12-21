@@ -1,0 +1,12 @@
+{
+  "name": "@utopia/connectors",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "@utopia/runtime": "*"
+  },
+  "exports": {
+    ".": "./index.ts",
+    "./*": "./*"
+  }
+}

@@ -254,6 +254,11 @@
    "description",
    "messages",
    "utopia"
+  ],
+  "known": [
+   "people: this list is kept as real content, rows and all; mark it sample (utopia.data.sample) if it is demo data",
+   "rooms: this list is kept as real content, rows and all; mark it sample (utopia.data.sample) if it is demo data",
+   "messages: this list is kept as real content, rows and all; mark it sample (utopia.data.sample) if it is demo data"
   ]
  }
 }

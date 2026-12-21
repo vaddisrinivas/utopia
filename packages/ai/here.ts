@@ -1,7 +1,7 @@
 // Where the person is, for the assistant: the screen, the app on it, and a form they have started. It reads this so an answer aims at finishing the job
 // (fill the form, finish the task) instead of opening something new. Nothing leaves the device but what the AI request already carries, and field values only
 // when the person has typed them into a draft.
-import { library } from "../device/device";
+import { library } from "@utopia/util/libraryPort";
 
 export type Here = { path: string; app?: string; stack?: string[]; draft?: Record<string, unknown> }; // stack: the screens the app is on (resume.ts)
 const HOME: Here = { path: "/" };

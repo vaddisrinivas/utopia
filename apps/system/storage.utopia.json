@@ -37,6 +37,7 @@
     ],
     "icon": "content-save-outline",
     "data": {
+      "sample": ["deviceMode", "folderMode", "googleMode", "relayMode"],
       "computed": {
         "/deviceOn": {"@call": "filter", "args": {"list": {"@path": "/deviceMode"}, "where": {"id": {"@path": "/pick"}}}},
         "/relayOn": {"@call": "filter", "args": {"list": {"@path": "/relayMode"}, "where": {"id": {"@path": "/pick"}}}},

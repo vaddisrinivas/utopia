@@ -1,12 +1,12 @@
 // KIT2: the shortlisted schema reaches every provider in the shape it accepts; random specs are played (add, edit, run), not only checked.
 import { describe, expect, it } from "vitest";
-import { client, type AI } from "../packages/ai/ai";
-import { families } from "../packages/ai/family";
-import { specFirst, specSchemaFor, toVariant, unwrapSpec } from "../packages/ai/specfirst";
-import { compose } from "../packages/ai/family";
-import { explainSpec, closest } from "../packages/ai/specmsg";
-import { staticScore } from "../packages/ai/appEval";
-import { loadTypes } from "../packages/runtime/typefns";
+import { client, type AI } from "@utopia/ai/ai";
+import { families } from "@utopia/ai/family";
+import { specFirst, specSchemaFor, toVariant, unwrapSpec } from "@utopia/ai/specfirst";
+import { compose } from "@utopia/ai/family";
+import { explainSpec, closest } from "@utopia/ai/specmsg";
+import { staticScore } from "@utopia/ai/appEval";
+import { loadTypes } from "@utopia/runtime/typefns";
 import { fakeDevice } from "./fakeDevice";
 import { randomSpec, rng } from "./support/kitSpecs";
 

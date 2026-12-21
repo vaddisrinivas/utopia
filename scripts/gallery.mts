@@ -4,11 +4,11 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from "node:path";
 import { build } from "esbuild";
 import QRCode from "qrcode";
-import { openHash } from "../packages/device/link";
-import { parseText, toYaml } from "../packages/blocks/yaml";
-import { previewHtml, run } from "../packages/blocks/playground";
-import { shortOf } from "../packages/blocks/shortForm";
-import { extract, whyNot, type Blueprint } from "../packages/blocks/workspaceTemplate";
+import { openHash } from "@utopia/device/link";
+import { parseText, toYaml } from "@utopia/blocks/yaml";
+import { previewHtml, run } from "@utopia/blocks/playground";
+import { shortOf } from "@utopia/blocks/shortForm";
+import { extract, whyNot, type Blueprint } from "@utopia/blocks/workspaceTemplate";
 
 type J = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 export type Item = { slug: string; kind: "short" | "workspace" | "app"; name: string; about: string; category: string; yaml?: string; bp?: Blueprint; open: string; /** an old id now served by a Workspace template: a page that redirects there, no card */ to?: string };

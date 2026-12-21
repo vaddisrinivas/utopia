@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { describe, expect, it } from "vitest";
 import type { Adapter, Doc, Placement, Schema } from "../spec/v3/storage";
-import { crossApp, expoFs, filesAdapter, memoryFs, mixedAdapter, remoteAdapter, serveAdapter, sqliteAdapter, tinybaseAdapter, type Expo, type Rich, type Req } from "../packages/sync/storage/index";
+import { crossApp, expoFs, filesAdapter, memoryFs, mixedAdapter, remoteAdapter, serveAdapter, sqliteAdapter, tinybaseAdapter, type Expo, type Rich, type Req } from "@utopia/sync/storage";
 
 const db = () => new DatabaseSync(":memory:");
 const wrap = (d: DatabaseSync) => ({ execAsync: async (s: string) => void d.exec(s), runAsync: async (s: string, p: unknown[]) => void d.prepare(s).run(...(p as never[])), getAllAsync: async <T,>(s: string, p: unknown[]) => d.prepare(s).all(...(p as never[])) as T[] });

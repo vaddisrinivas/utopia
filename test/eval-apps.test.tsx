@@ -1,20 +1,20 @@
 // @vitest-environment jsdom
 // The app-maker benchmark's Node side (packages/ai/appEval.ts has the logic). With no EVAL_ARGS it is the dry run CI does: one prompt per tier, both modes,
 // mocked models, no network. `npm run eval:apps -- --model <id> --tier <n>` (scripts/eval-apps.mts) sets EVAL_ARGS and runs it for real.
-import { loadTypes } from "../packages/runtime/typefns";
+import { loadTypes } from "@utopia/runtime/typefns";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { v2to1 } from "../packages/spec/src/v1to2";
-import { appToIntent, nearest } from "../packages/ai/intentbase";
+import { v2to1 } from "@utopia/spec/src/v1to2";
+import { appToIntent, nearest } from "@utopia/ai/intentbase";
 import { compile } from "../scripts/lib/catalog";
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { AppView } from "../src/renderer/AppView";
-import { client, deviceAI, type AI } from "../packages/ai/ai";
+import { AppView } from "@utopia/core/AppView";
+import { client, deviceAI, type AI } from "@utopia/ai/ai";
 import { azureAI, azureFromEnv, type Provider } from "../eval/provider";
-import { JUDGE_SCHEMA, PROMPTS, TIERS, leaderboard, markdown, mock, runOne, structural, type Meter, type Mode, type Run, type Scorecard } from "../packages/ai/appEval";
-import { surfaces, type UtopiaPackage } from "../packages/runtime/package";
+import { JUDGE_SCHEMA, PROMPTS, TIERS, leaderboard, markdown, mock, runOne, structural, type Meter, type Mode, type Run, type Scorecard } from "@utopia/ai/appEval";
+import { surfaces, type UtopiaPackage } from "@utopia/runtime/package";
 import { parseV1 as parsePackage } from "./support/v1";
-import { AppRuntime } from "../packages/runtime/runtime";
+import { AppRuntime } from "@utopia/runtime/runtime";
 import { fakeDevice } from "./fakeDevice";
 import { dom } from "./support/evalDom";
 

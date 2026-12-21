@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { expect, it, vi } from "vitest";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" } }));
-vi.mock("../packages/device/device", () => ({ read: vi.fn(), write: vi.fn() })); // the device's storage pulls in Expo's runtime, which a plain node test can't load
+vi.mock("@utopia/device/device", () => ({ read: vi.fn(), write: vi.fn() })); // the device's storage pulls in Expo's runtime, which a plain node test can't load
 vi.mock("../src/games/store", () => ({ backendFor: vi.fn() }));
 const { entryUrl } = await import("../src/games/hub");
 const { ENGINES } = await import("../games/catalog");

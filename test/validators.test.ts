@@ -6,8 +6,8 @@ import { describe, expect, it } from "vitest";
 import * as pre from "../packages/validators.gen.js";
 import { SCHEMAS, build } from "../scripts/validators-build.mjs";
 import { ed25519 } from "@noble/curves/ed25519.js";
-import { manifestProblems, signManifest } from "../packages/runtime/package";
-import { validateScene } from "../packages/scene";
+import { manifestProblems, signManifest } from "@utopia/runtime/package";
+import { validateScene } from "@utopia/scene";
 
 const read = (p: string) => JSON.parse(readFileSync(p, "utf8"));
 const goldens: [string, unknown][] = readdirSync("contracts/goldens").flatMap((id) => readdirSync(`contracts/goldens/${id}`).filter((v) => /^\d/.test(v)).flatMap((v) => readdirSync(`contracts/goldens/${id}/${v}`).map((f) => [`${id}@${v}/${f}`, read(`contracts/goldens/${id}/${v}/${f}`)] as [string, unknown])));

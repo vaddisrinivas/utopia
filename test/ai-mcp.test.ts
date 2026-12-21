@@ -4,12 +4,12 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { makeMcpServer, workspaceAgent, type McpDeps } from "../packages/runner/mcp";
-import { serveMcp } from "../packages/runner/mcpStdio";
-import { agents, grantAllows, workspaceDeny, workspaces } from "../packages/runtime/perms";
-import { auditLog, undoLast } from "../packages/ai/safety";
-import { inbox } from "../packages/ai/inbox";
-import type { Action } from "../packages/runtime/registry";
+import { makeMcpServer, workspaceAgent, type McpDeps } from "@utopia/ai/mcp";
+import { serveMcp } from "@utopia/runner/mcpStdio";
+import { agents, grantAllows, workspaceDeny, workspaces } from "@utopia/runtime/perms";
+import { auditLog, undoLast } from "@utopia/runtime/safety";
+import { inbox } from "@utopia/ai/inbox";
+import type { Action } from "@utopia/runtime/registry";
 
 const act = (app: string, action: string): Action => ({ app, appName: app, action, name: action, args: [] });
 const ACTIONS = { notes: [act("notes", "add"), act("notes", "send"), act("notes", "remove")], money: [act("money", "add")] };

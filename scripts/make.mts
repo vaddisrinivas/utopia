@@ -1,8 +1,8 @@
 // Usage: tsx scripts/make.mts "app description" [...more] → apps/<id>.utopia.json (OPENAI_API_KEY, else Microsoft Foundry creds, from env)
 import { AnthropicFoundry } from "@anthropic-ai/foundry-sdk";
 import { writeFileSync } from "node:fs";
-import { MODEL, client, generate, type AI } from "../packages/ai/ai";
-import { v1to2 } from "../packages/spec/src/v1to2";
+import { MODEL, client, generate, type AI } from "@utopia/ai/ai";
+import { v1to2 } from "@utopia/spec/src/v1to2";
 import { schemaUrl } from "../src/brand";
 
 /** Foundry has no browser path, so the script brings its own SDK. */

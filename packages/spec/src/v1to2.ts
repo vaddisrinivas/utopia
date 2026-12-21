@@ -134,7 +134,7 @@ const ROWS: Row[] = [
   ["functions", "", "functions", mapVals((m) => safe(m, macroOut, macroIn)), mapVals(macroIn)],
   ["lists", "data", "schema", listsOut, listsIn],
   ["settings", "data", "settings", mapArr(settingOut), mapArr(settingIn)],
-  ["computed", "data", "computed"], ["model", "data", "model"], ["types", "data", "types"], ["dataVersion", "data", "version"], ["shares", "data", "shares"], ["uses", "data", "uses"],
+  ["computed", "data", "computed"], ["model", "data", "model"], ["types", "data", "types"], ["dataVersion", "data", "version"], ["shares", "data", "shares"], ["sample", "data", "sample"], ["uses", "data", "uses"],
   ["migrations", "data", "migrations", mapVals(steps), mapVals(unsteps)],
   ["permissions", "permissions", "grants", grantOut, grantIn],
   ["hosts", "permissions", "hosts"], ["connectors", "permissions", "connectors"], ["reads", "permissions", "reads"], ["writes", "permissions", "writes"],

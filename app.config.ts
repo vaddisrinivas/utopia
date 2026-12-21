@@ -21,9 +21,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     ...config,
     name: b.name,
     slug: b.slug,
-    scheme: [b.scheme, b.id], // the app id too: Google sends phones back to it after sign-in (packages/sync/googleNative.ts)
-    ios: { ...config.ios, bundleIdentifier: b.id },
-    android: { ...config.android, package: b.id, ...(filters && { intentFilters: filters }) },
+    scheme: [b.scheme, b.id], // the app id too: Google sends phones back to it after sign-in (packages/runtime/session/googleNative.ts)
+    ios: { ...config.ios, bundleIdentifier: b.id, associatedDomains: [`applinks:${b.domain}`] }, // a share link (https://<domain>/open#…) opens the app where installed
+    android: { ...config.android, package: b.id, intentFilters: [...(filters ?? []), { action: "VIEW", autoVerify: true, category: ["BROWSABLE", "DEFAULT"], data: [{ scheme: "https", host: b.domain, pathPrefix: "/open" }] }] },
     plugins,
     extra: {
       ...config.extra,

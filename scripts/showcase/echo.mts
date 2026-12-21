@@ -5,7 +5,7 @@
 import { F, P, btn, col, fmt, iconBtn, row, screen, stat, surface, text, type J } from "./kit.mts";
 import { writeFileSync } from "node:fs";
 import { schemaUrl } from "../../src/brand";
-import { toneUri } from "../../packages/blocks/gameDef";
+import { toneUri } from "@utopia/blocks/gameDef";
 
 export const TILE = 28, COLS = 12, ROWS = 16;
 /** # stone, P start, X exit, o shard, w wraith, . floor. Every map is checked: same size, exit and shards reachable (test/showcase-echo.test.ts). */

@@ -1,6 +1,6 @@
 // The widgets placed on the OS screens, as nodes (nodes.ts): a widget as the plain nodes the OS widgets and the watch draw (ADR 0060): text, stat, ring, list (check rows), chart. Read from the widget's own JSON and the data it is
 // allowed to read (grants), written to the App Group / Glance snapshot; no app code ever runs in the widget process.
-import type { JsonObject } from "../../src/a2ui";
+import type { JsonObject } from "@utopia/a2ui";
 import { nodesOf, type Node } from "./nodes";
 import { link } from "../../src/brand";
 import { page } from "./page";

@@ -1,6 +1,6 @@
 // Tool limits: a hanging tool is stopped on time, a memory-hungry one is stopped on bytes, and a stopped tool can't keep reading or writing.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { registerTools, runTool, ToolStopped, TOOL_LIMITS, type FileIO, type Shown } from "../packages/ai/toolhost";
+import { registerTools, runTool, ToolStopped, TOOL_LIMITS, type FileIO, type Shown } from "@utopia/runtime/toolhost";
 
 const ok: Shown = { ok: true, text: "done", files: [] };
 const io: FileIO = { read: async () => new Uint8Array(10), write: async (f) => `mem:${f.name}` };

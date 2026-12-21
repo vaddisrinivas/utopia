@@ -3,8 +3,8 @@
 // at the end the value in place, an open conflict, or was knowingly replaced by someone who was looking at it.
 import fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import * as crdt from "../../packages/sync/crdt";
-import { seal, space, syncCrdt, type Io } from "../../packages/sync/sync";
+import * as crdt from "@utopia/runtime/session/crdt";
+import { seal, space, syncCrdt, type Io } from "@utopia/runtime/session/sync";
 
 type S = Record<string, any>;
 const DAY = 864e5, T0 = 1_700_000_000_000, CELLS = ["title", "a", "b"], SP = space("dataloss-model");
@@ -173,7 +173,7 @@ describe("model: no edit is lost through a faulty relay, wrong clocks and compac
 
   it("a blob sealed for another revision does not open (a relay cannot reorder or splice)", () => {
     const blob = seal(SP.key, { crdt: {} }, SP.id, 3, true);
-    return expect(import("../../packages/sync/sync").then((m) => m.open(SP.key, blob, SP.id, 4))).rejects.toThrow();
+    return expect(import("@utopia/runtime/session/sync").then((m) => m.open(SP.key, blob, SP.id, 4))).rejects.toThrow();
   });
 });
 

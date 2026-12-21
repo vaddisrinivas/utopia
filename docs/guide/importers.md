@@ -95,7 +95,7 @@ Other budget tools in both apps:
 
 ## More formats, in and out
 
-One registry (`packages/import/formats.ts`) reads and writes the files other apps use: vCard (`.vcf`), iCalendar (`.ics`), GPX, FIT, Markdown with front matter (Obsidian, Bear), Trello and Linear JSON, Anki text, Goodreads and Letterboxd CSV, and schema.org Recipe (JSON-LD, or a web page that holds it). The readable ones are in Settings → Import. An app uses them with two functions: `readFile(format, text)` gives rows to `add` to a list, and `writeFile(format, list)` gives the file's text (base64 for FIT, which is binary). `fileFormats` lists the ids as picker options. FIT is read and written as one track (position, altitude, time); Markdown keeps one note per document, several joined by a form-feed line.
+One registry (`packages/runtime/formats/formats.ts`) reads and writes the files other apps use: vCard (`.vcf`), iCalendar (`.ics`), GPX, FIT, Markdown with front matter (Obsidian, Bear), Trello and Linear JSON, Anki text, Goodreads and Letterboxd CSV, and schema.org Recipe (JSON-LD, or a web page that holds it). The readable ones are in Settings → Import. An app uses them with two functions: `readFile(format, text)` gives rows to `add` to a list, and `writeFile(format, list)` gives the file's text (base64 for FIT, which is binary). `fileFormats` lists the ids as picker options. FIT is read and written as one track (position, altitude, time); Markdown keeps one note per document, several joined by a form-feed line.
 
 ## Undo
 

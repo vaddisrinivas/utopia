@@ -7,9 +7,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const plat = vi.hoisted(() => ({ OS: "web" as string }));
 
-vi.mock("../packages/runtime/runtime", () => ({ AppRuntime: class {} }));
-vi.mock("../packages/runner/headless", () => ({ allowed: () => true, runHeadless: async () => ({ ok: true, text: "Done" }) }));
-vi.mock("../packages/device/lock", () => ({ lockedApp: () => null }));
+vi.mock("@utopia/runtime/runtime", () => ({ AppRuntime: class {} }));
+vi.mock("@utopia/runner/headless", () => ({ allowed: () => true, runHeadless: async () => ({ ok: true, text: "Done" }) }));
+vi.mock("@utopia/device/lock", () => ({ lockedApp: () => null }));
 vi.mock("react-native", () => ({ Platform: plat, AppState: { addEventListener: () => ({ remove() {} }) }, Share: {}, Linking: { openURL: vi.fn() }, Alert: {} }));
 vi.mock("expo-notifications", () => ({ setNotificationHandler: vi.fn() }));
 vi.mock("expo-constants", () => ({ default: { expoConfig: { extra: {} } } }));
@@ -35,8 +35,8 @@ vi.mock("react-native-markdown-display", () => ({ MarkdownIt: () => ({}) }));
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, String(v)), removeItem: (k: string) => void store.delete(k) } });
 
-const { native } = await import("../packages/device/device");
-const { runLink } = await import("../packages/runtime/runlink");
+const { native } = await import("@utopia/device/device");
+const { runLink } = await import("@utopia/runtime/runlink");
 
 const calls: unknown[] = [];
 beforeEach(() => {

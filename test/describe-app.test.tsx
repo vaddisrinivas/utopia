@@ -3,14 +3,14 @@
 // Five sample descriptions each pass check(), the golden walk's invariants (screens, actions, data round trip, expressions) and every button.
 import { cleanup } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-vi.mock("../packages/device/device", async (orig) => {
-  const real = await orig<typeof import("../packages/device/device")>(), { fakeDevice } = await import("./fakeDevice");
+vi.mock("@utopia/device/device", async (orig) => {
+  const real = await orig<typeof import("@utopia/device/device")>(), { fakeDevice } = await import("./fakeDevice");
   return { ...real, native: (kind: string, args: unknown, app = "") => { const p = real.library.get(app); return fakeDevice(p?.utopia.permissions, p?.utopia.hosts, {}, p?.utopia.connectors).native(kind, args); } };
 });
-import { check } from "../packages/runtime/package";
-import { build, describeApp, open } from "../packages/forge/describe";
+import { check } from "@utopia/runtime/package";
+import { build, describeApp, open } from "@utopia/ai/describe";
 import { frames } from "../src/shell/demoTrack";
-import type { AI } from "../packages/ai/ai";
+import type { AI } from "@utopia/ai/ai";
 import { SAMPLES } from "./fixtures/describe-replies";
 import { walk } from "./walkApp";
 afterEach(cleanup);
@@ -27,13 +27,13 @@ describe("five descriptions become apps", () => {
     localStorage.clear();
     const d = await describeApp(model(s.reply), s.say);
     expect(check(d.app)).toEqual([]);
-    const { loadTypes } = await import("../packages/runtime/typefns"); await loadTypes(d.pkg);
+    const { loadTypes } = await import("@utopia/runtime/typefns"); await loadTypes(d.pkg);
     const { golden } = await import("./golden/harness"), { pinned } = await import("./golden/pin"), unpin = pinned();
     try { const t = await golden(d.pkg, (id) => (id === d.pkg.utopia.id ? d.pkg : undefined), { screens: 0, nodes: 0, actions: 0, headless: 0, expressions: 0 }); expect(invariants(t), t.split("\n").filter((l) => /errors=|failed|^open/.test(l)).join("\n")).toEqual([]); } finally { unpin(); }
     expect(await walk(d.pkg)).toBeGreaterThan(5);
     expect(d.track.steps.length).toBeGreaterThan(4);
     expect(frames({ ...d.track, version: 1 } as never, false).length).toBe(d.track.steps.length);
-    const { library } = await import("../packages/device/device");
+    const { library } = await import("@utopia/device/device");
     expect(open(d, (p) => library.install(p))).toBe(`/app/${d.pkg.utopia.id}`);
     expect(library.get(d.pkg.utopia.id)?.name).toBe(d.pkg.name);
   }, 120_000);

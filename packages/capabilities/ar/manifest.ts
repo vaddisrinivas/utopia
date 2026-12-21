@@ -1,4 +1,4 @@
-import { arProblems, srcOk } from "../../blocks/scene3d";
+import { arProblems, srcOk } from "@utopia/blocks/scene3d";
 import { defineCapability } from "../types";
 
 export default defineCapability({
@@ -14,7 +14,7 @@ export default defineCapability({
       check: (def, { meta }) => arProblems(def, meta),
     },
   },
-  renderer: { from: "src/renderer/ar", export: "AR" },
+  renderer: { from: "packages/core/ar", export: "AR" },
   permissions: { ar: { name: "the camera for augmented reality", why: "Camera for augmented reality" } },
   screenNatives: ["arStart"],
   gate: (meta, kind, args) => { // models the AR scene loads: the app's own files, or https on a declared host

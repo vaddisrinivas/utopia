@@ -116,10 +116,10 @@ for (const g of games) {
 
 for (const g of games) for (const size of [{ width: 375, height: 667 }, { width: 1440, height: 900 }]) {
   test(`${g.id}: the 2D board fits ${size.width} px wide and clears the HUD`, async () => {
-    test.fixme(size.width === 375, "fails on master: at 375 px the HUD's bottom edge is below the board's top edge (games/board/src)");
-    const ctx = await browser.newContext({ viewport: size }), pf = await open(ctx, `game=${g.id}&auto=pass&n=2&view=2d`, size);
-    const fit = await pf.evaluate(() => { const s = document.querySelector("#board2d svg")!.getBoundingClientRect(), hud = document.getElementById("hud")!.getBoundingClientRect(); return s.left >= -1 && s.right <= innerWidth + 1 && s.bottom <= innerHeight + 1 && s.top >= hud.bottom - 2; });
-    check(`${g.id}: the 2D board fits ${size.width} px wide and clears the HUD`, fit);
+        const ctx = await browser.newContext({ viewport: size }), pf = await open(ctx, `game=${g.id}&auto=pass&n=2&view=2d`, size);
+    const fit = await pf.evaluate(() => { const s = document.querySelector("#board2d svg")!.getBoundingClientRect(), hud = document.getElementById("hud")!.getBoundingClientRect(); return { ok: s.left >= -1 && s.right <= innerWidth + 1 && s.bottom <= innerHeight + 1 && s.top >= hud.bottom - 2, svg: [s.left, s.top, s.right, s.bottom], hudBottom: hud.bottom, iw: innerWidth, ih: innerHeight }; });
+    check(`${g.id}: the 2D board fits ${size.width} px wide and clears the HUD`, fit.ok, JSON.stringify(fit));
+    if (process.env.SHOTS && g.id === "chess") await pf.screenshot({ path: `docs/roadmap/reports/shots/E2E1-board-${size.width}.png` });
     await ctx.close();
   });
 }

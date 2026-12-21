@@ -1,9 +1,9 @@
 import { w } from "./strings/localize";
 import { router } from "expo-router";
-import { lockedApp } from "../../packages/device/lock";
-import { soloApp } from "../../packages/device/solo";
+import { lockedApp } from "@utopia/device/lock";
+import { soloApp } from "@utopia/device/solo";
 import { railIds } from "./Folders";
-import { composing } from "../renderer/ime";
+import { composing } from "@utopia/core/ime";
 
 type Nav = { userAgentData?: { platform?: string } };
 const mac = () => /mac|iphone|ipad/i.test((navigator as Nav).userAgentData?.platform ?? navigator.platform ?? "");

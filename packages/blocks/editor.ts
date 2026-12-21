@@ -1,7 +1,7 @@
 // The block model the Notes editor (packages/editor, Tiptap) and the converters share (ADR 0073 §7, ADR 0079): Notion rich_text helpers, a fresh block, list marks and the `/` menu's items.
 // Editing itself (Enter, Backspace, Tab, drag, undo, markdown shortcuts) is Tiptap's; packages/blocks/tiptapDoc.ts turns its document into these blocks.
 import type { Annotations, Block, RichText, RichTextItem } from "./notion";
-import { newId } from "../runtime/id";
+import { newId } from "@utopia/util/id";
 
 export type Id = string;
 const pay = (b: Block) => (b as unknown as Record<string, Record<string, unknown>>)[b.type] ?? {};

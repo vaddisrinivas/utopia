@@ -8,10 +8,10 @@ vi.doMock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn(), bac
 const { SYSTEM } = await import("../src/shell/sys");
 const { addRequest } = await import("../src/shell/sys/requests");
 const { common } = await import("../src/shell/sys/kit");
-const { parsePackage } = await import("../packages/runtime/package");
-const { AppRuntime } = await import("../packages/runtime/runtime");
-const { library } = await import("../packages/device/device");
-const { ask } = await import("../packages/sync/requests");
+const { parsePackage } = await import("@utopia/runtime/package");
+const { AppRuntime } = await import("@utopia/runtime/runtime");
+const { library } = await import("@utopia/device/device");
+const { ask } = await import("@utopia/sync/requests");
 
 type R = { id: string; title: string; sub: string }[];
 const screen = () => {

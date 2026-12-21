@@ -1,6 +1,6 @@
 // What floats over every screen (ADR 0076): a save that failed says so instead of vanishing (tap to dismiss), and a small Offline chip (ADR 0063: never a page; everything keeps
 // working from this device, changes wait here and go when the network is back). The words and look are apps/system/banner.utopia.json; the frame that floats it is renderer/shellHost.
-import { onSaveFailed } from "../../../packages/sync/storage";
+import { onSaveFailed } from "@utopia/sync/storage";
 import { ops, provide, system } from "../capabilities";
 import { w } from "../strings/localize";
 import { one, lazyApp } from "./kit";

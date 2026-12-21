@@ -1,13 +1,14 @@
 // Connectors: outside services as data (docs/design/connectors.md). An app or a Workflow names an op ("notion.search");
 // the host fills it, signs it with the account you connected, and sends it to that service only. Apps never see a token.
-import { has } from "./build";
+import { has } from "@utopia/net/build";
 import { callConnector, callSignedIn, connectorProblems, type Connector, type Cred } from "./connector";
-import { googleAccess } from "../sync/drive";
-import { secret, setSecret } from "../../packages/native/secrets";
-import { hostAllowed, relayAllowed } from "./policy";
-import { w } from "./say";
-import type { Role } from "../sync/session";
-import { netFetch } from "../net/fetch";
+import { googleAccess } from "./session/drive";
+import { secret, setSecret } from "@utopia/net/secrets";
+import { hostAllowed, relayAllowed } from "@utopia/net/egress";
+import { w } from "@utopia/util/say";
+import type { Role } from "./session/session";
+import { BUILT_INS } from "./builtins";
+import { netFetch } from "@utopia/net/fetch";
 const fetch = netFetch("connector");
 
 const hostOf = (u: string) => { try { return new URL(u).host; } catch { return u; } };
@@ -92,7 +93,7 @@ export function appPrivacy(id: string, reads: Record<string, number>, calls: Con
 
 // The built-in connectors (packages/connectors): loaded the first time one is needed. A Utopia without that package has none.
 let builtins: Promise<Record<string, Connector>> | undefined;
-let load = () => import("../../packages/connectors").then((m) => m.CONNECTORS as Record<string, Connector>, (): Record<string, Connector> => ({}));
+let load = async () => BUILT_INS;
 export const builtIn = () => (builtins ??= load().then((b) => (known = b)));
 let known: Record<string, Connector> = {}; // what builtIn() gave, for the Workflows picker (synchronous)
 /** Tests: a fixed set of built-ins. */

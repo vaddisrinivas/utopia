@@ -1,10 +1,10 @@
 // Generative UI (RELEASE-2.7 §16, ADR 0065): the assistant answers with an A2UI screen (a form, a dashboard, a quick answer). Nothing it makes runs as code:
 // the screen is checked against the basic catalog by the A2UI processor, outside links and pictures are refused (no way to send data out through a URL),
 // and every button may only fire an event named for a capability the agent is granted (a risky one still waits for the person's tap).
-import { basicCatalogSpec, MessageProcessor, parseScreenFile, type ComponentDef, type ScreenFile } from "../../src/a2ui";
-import { CATALOG_ID } from "../runtime/package";
-import { grantAllows } from "../runtime/perms";
-import { tapped } from "./guard";
+import { basicCatalogSpec, MessageProcessor, parseScreenFile, type ComponentDef, type ScreenFile } from "@utopia/a2ui";
+import { CATALOG_ID } from "@utopia/runtime/package";
+import { grantAllows } from "@utopia/runtime/perms";
+import { tapped } from "@utopia/runtime/guard";
 
 const MAX_BYTES = 100_000, URLISH = /^\s*(https?:|\/\/|data:text|javascript:)/i;
 export type Screen = { ok: true; screen: ScreenFile; actions: string[] } | { ok: false; text: string };

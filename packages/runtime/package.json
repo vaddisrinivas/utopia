@@ -1,0 +1,19 @@
+{
+  "name": "@utopia/runtime",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "@utopia/a2ui": "*",
+    "@utopia/blocks": "*",
+    "@utopia/capabilities": "*",
+    "@utopia/drime": "*",
+    "@utopia/native": "*",
+    "@utopia/net": "*",
+    "@utopia/spec": "*",
+    "@utopia/util": "*",
+    "@utopia/wasm": "*"
+  },
+  "exports": {
+    "./*": "./*"
+  }
+}

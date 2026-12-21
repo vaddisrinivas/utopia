@@ -6,7 +6,7 @@
 //   npx tsx scripts/to-templates.mts --report   print the classification and clusters
 // Old app files are never touched; the alias map is where an old id is marked as a template.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { build, expand, extract, genericOf, optionsOf, shapeDistance, shapeOf, templateId, templateName, viewsOf, whyNot, type Blueprint } from "../packages/blocks/workspaceTemplate";
+import { build, expand, extract, genericOf, optionsOf, shapeDistance, shapeOf, templateId, templateName, viewsOf, whyNot, type Blueprint } from "@utopia/blocks/workspaceTemplate";
 
 const OUT = "templates/workspace", argv = process.argv.slice(2), check = argv.includes("--check"), report = argv.includes("--report");
 const SMALL_MERGE = 6; // a template of three apps or fewer joins a bigger one within this many kinds

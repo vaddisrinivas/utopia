@@ -1,11 +1,12 @@
 // An app file in the person's language: its labels, titles, toasts and empty states, never its data or logic.
 // Common words come from the shipped tables (words/<lang>.json); the rest from "Translate this app", which asks the person's own AI once and keeps the answer on this device.
-import type { AI } from "../../../packages/ai/ai";
-import type { UtopiaPackage } from "../../../packages/runtime/package";
-import { extractJson } from "../../../packages/ai/extract";
+import type { AI } from "@utopia/ai/ai";
+import type { UtopiaPackage } from "@utopia/runtime/package";
+import { extractJson } from "@utopia/ai/extract";
 import { lang, langName } from ".";
 import { LANGUAGES, type Words } from "./tables";
 import { w, word } from "./word";
+import { UserError } from "@utopia/util/say";
 export { w, word }; // the word lookup lives in ./word so the sealed DOM components can import it without this file's AI/package graph (PERF3)
 
 /** Keys whose literal strings people read. Values, ids, paths, icon names and option `value`s are never touched. */
@@ -77,3 +78,9 @@ export async function translateApp(ai: AI, pkg: UtopiaPackage, l = lang()): Prom
 
 /** An app's name in the current language (its own name when no word is known); `or` when it has none. */
 export const nm = (p?: { name?: string } | null, or = ""): string => (p?.name ? word(p.name) : or);
+/** What a person reads for a thrown error: a UserError in their language; anything else is its own first line (`why` names what failed, "Couldn't add that: <line>"), never a stock line that hides the cause. */
+export const said = (e: unknown, why = true): string => {
+  if (e instanceof UserError) return w(e.template, e.values);
+  const line = String((e as Error)?.message ?? e).split("\n")[0];
+  return why ? w("Couldn't add that: {why}", { why: line }) : line;
+};

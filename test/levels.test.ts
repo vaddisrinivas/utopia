@@ -6,11 +6,11 @@ import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { actionLevel, actionOnce, expandActions, expandApp, expandOnce, expandUI, flowsOf, LEVELS, levelOf, stepOps } from "../packages/blocks/levels";
-import { fullApp } from "../packages/blocks/shortForm";
-import { parseText } from "../packages/blocks/yaml";
-import { check, parsePackage } from "../packages/runtime/package";
-import { diagnostics, open } from "../packages/spec/src/lsp";
+import { actionLevel, actionOnce, expandActions, expandApp, expandOnce, expandUI, flowsOf, LEVELS, levelOf, stepOps } from "@utopia/blocks/levels";
+import { fullApp } from "@utopia/blocks/shortForm";
+import { parseText } from "@utopia/blocks/yaml";
+import { check, parsePackage } from "@utopia/runtime/package";
+import { diagnostics, open } from "@utopia/tools/lsp";
 // @ts-expect-error tsx-only script paths (.mts imports)
 import { docs, ACTION_LEVELS } from "../scripts/levels.mts";
 // @ts-expect-error tsx-only script path
@@ -158,7 +158,7 @@ describe("errors name the level and the path", () => {
     expect(d[0].range.start.line).toBe(line);
     const f = join(mkdtempSync(join(tmpdir(), "lv-")), "t.utopia.yaml");
     writeFileSync(f, text);
-    const out = spawnSync("npx", ["tsx", "packages/spec/bin/utopia-check.mts", f], { encoding: "utf8" }).stdout;
+    const out = spawnSync("npx", ["tsx", "packages/tools/bin/utopia-check.mts", f], { encoding: "utf8" }).stdout;
     expect(out).toContain(`t.utopia.yaml:${line + 1}:`);
     expect(out).toMatch(/level 4 \(Page\) Dashboard/);
   }, 60_000);

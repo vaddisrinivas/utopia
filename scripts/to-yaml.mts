@@ -6,9 +6,9 @@
 // Short form is only written when expand(short) equals the app byte for byte, so nothing is lost.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
-import { parseText, appYaml, toYaml } from "../packages/blocks/yaml";
-import { expand, shortOf } from "../packages/blocks/shortForm";
-import { extract, whyNot } from "../packages/blocks/workspaceTemplate";
+import { parseText, appYaml, toYaml } from "@utopia/blocks/yaml";
+import { expand, shortOf } from "@utopia/blocks/shortForm";
+import { extract, whyNot } from "@utopia/blocks/workspaceTemplate";
 
 const argv = process.argv.slice(2), check = argv.includes("--check"), count = argv.includes("--count");
 const short = (app: Record<string, unknown>): Record<string, unknown> | undefined => {

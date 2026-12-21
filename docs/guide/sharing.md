@@ -22,7 +22,13 @@ Sending someone an app file is different. That is covered in [Making apps](makin
 4. Optionally type **Your name**. The others see it next to your device code. It defaults to this device's name.
 5. Tap **Start sharing**.
 
-You are now the owner. **People** shows a **QR** code and a **Copy link** button. The link starts with `utopia-share:`. Only send it to people you want to share with.
+You are now the owner. **People** shows a **QR** code and a **Copy link** button. **Copy link** and the QR give an `https://<your domain>/open#utopia-invite:...` link: tap it and Utopia joins the share. The invite sits after the `#`, which browsers never send to a server. The old `utopia-invite:` text still works when pasted. You can paste a whole message: Utopia finds the first Utopia link or code in it (invite, share, sync pairing, live play, workspace), even with words, line breaks or a trailing full stop around it. If there is none, it says "I couldn't find a Utopia link in that text" and tells you to ask the sender to copy the link again (`packages/runtime/session/findcode.ts`). Only send it to people you want to share with.
+
+Every code kind has this one https form, on `/open#` or `/join#`: invite, share, sync pairing, live play and workspace codes. A share with no relay, or one being re-keyed after you remove someone, shows no link and a one-line reason instead of a dead **Copy link**.
+
+To give a share to someone else, the owner hands it over to a member (`library.handOver`): the share moves to a new code that member owns, everyone follows on their next sync, and you stay on as an editor. There is no People button for it yet.
+
+A **relay** is the server in the middle that passes sealed data between devices; it can't read it. An invite carries the relay's address, so sharing needs one. If a join says "This invite has no relay", ask the sender to set one in **People** and send a new link.
 
 Everything about who is in lives on that one section: invite with the QR or link, see who is in and their roles, approve a join, remove someone, leave, stop sharing and **Sync now**. The menu's **Share** only sends the app itself (link, QR, file, or with your data), never your live data.
 
@@ -146,3 +152,9 @@ What it does not do:
 
 ## Shared team board (Workspace Together)
 The shared Workspace board shows tasks per person and lets any member add a task. Each task's owner can edit and delete it; teammates can edit it but not delete it, and a refused delete comes back as a conflict you can review (ADR 0088).
+
+## Share codes, links and QR codes
+
+A share link is always a real `https://<your domain>/open#…` address, so a phone's normal camera can scan its QR, open the website, and the app (or the installed Utopia app, through its https app link) takes the share in. A QR for an app whose link is too long for a camera holds a short code link instead.
+
+A share code is 8 letters and numbers like `ABCD-EFGH` (no 0, O, 1 or I; capitals, spaces and dashes don't matter). It stands for the invites of one app, a workspace or Personal. The invites sit on the relay sealed with a key made from the code, so the relay learns nothing; the code works once and for two hours, and a wrong or used code says so. Type it in the one box, or scan the QR or open the link: all take the same road in. It is 40 bits, which is enough because it is only guessable online, one try per request, under the relay's per-IP rate limit and the two-hour life. Codes need a relay address (Settings, Sync); the stored share format is unchanged.

@@ -1,6 +1,6 @@
 // Notion export → rows. A database exports as CSV (one row per record); a page exports as Markdown (one row). Pure.
 import { strFromU8, unzipSync } from "fflate";
-import { parseCsvRows } from "./csv";
+import { parseCsvRows } from "@utopia/runtime/formats/csv";
 import type { ImportRow } from ".";
 
 /** A `# Title` heading, then optional `Key: value` property lines, then the body. Matches Notion's Markdown page export. */

@@ -1,0 +1,113 @@
+{
+  "_doc": "Counts only fall. pattern = JS regex per line; scope = git pathspecs; excludes = regexes on the path. Lower count when a lane lands; the test fails on any difference.",
+  "fetch": {
+    "pattern": "(?<![\\w$.])fetch\\(",
+    "scope": [
+      "src",
+      "packages"
+    ],
+    "excludes": [
+      "^packages/net/"
+    ],
+    "count": 60,
+    "why": "network goes through packages/net netFetch (a name ending in Fetch does not match); lowered by NET-C"
+  },
+  "console": {
+    "pattern": "console\\.(log|warn|error)\\b",
+    "scope": [
+      "src",
+      "packages"
+    ],
+    "excludes": [],
+    "count": 34,
+    "why": "one logger; lowered by DIAG1"
+  },
+  "mathRandom": {
+    "pattern": "Math\\.random\\(",
+    "scope": [
+      "src",
+      "packages"
+    ],
+    "excludes": [],
+    "count": 17,
+    "why": "ids and jitter from one helper; lowered by DIAG1"
+  },
+  "randomUUID": {
+    "pattern": "\\brandomUUID\\(",
+    "scope": [
+      "src",
+      "packages"
+    ],
+    "excludes": [],
+    "count": 2,
+    "why": "one id helper (no helper exists yet); lowered by DIAG1"
+  },
+  "toLocale": {
+    "pattern": "\\.toLocale(Date|Time|String|LowerCase|UpperCase)?\\(",
+    "scope": [
+      "src",
+      "packages"
+    ],
+    "excludes": [],
+    "count": 19,
+    "why": "formatting through one formatter; lowered by FMT-C"
+  },
+  "processEnv": {
+    "pattern": "process\\.env\\b",
+    "scope": [
+      "src",
+      "packages"
+    ],
+    "excludes": [
+      "^packages/runner/config\\.ts$"
+    ],
+    "count": 24,
+    "why": "env read once in the config file; lowered by ENV-C"
+  },
+  "localStorage": {
+    "pattern": "\\blocalStorage\\b",
+    "scope": [
+      "src",
+      "packages"
+    ],
+    "excludes": [],
+    "count": 207,
+    "why": "storage through one adapter; lowered by STO-C"
+  },
+  "byteCapLiterals": {
+    "pattern": "1024 \\* 1024|1_000_000|4_000_000|2_000_000|640 \\* 1024|\\b(1|4|2)000000\\b",
+    "scope": [
+      "src",
+      "packages"
+    ],
+    "excludes": [],
+    "count": 6,
+    "why": "caps live in the one limits table with a reason; lowered by LIMITS2"
+  },
+  "throwNewError": {
+    "pattern": "throw new Error\\(",
+    "scope": [
+      "src/shell",
+      "packages/device",
+      "packages/sync",
+      "packages/runtime"
+    ],
+    "excludes": [],
+    "count": 255,
+    "why": "typed errors; count only, TAX1 owns the taxonomy; lowered by ERR2"
+  },
+  "pressableNoLabel": {
+    "pattern": "<Pressable\\s+(?!.*(role=|accessibilityRole|aria-label|accessibilityLabel|\\{\\.\\.\\.))\\S",
+    "scope": ["src", "packages"],
+    "excludes": [],
+    "count": 2,
+    "why": "a one-line Pressable names itself (role + label) for a screen reader; lowered by A11Y1"
+  },
+  "jsonParse": {
+    "pattern": "JSON\\.parse\\(",
+    "scope": ["src", "packages"],
+    "excludes": [],
+    "count": 265,
+    "why": "untrusted text is parsed through one checked parser (size cap, typed error); lowered by PARSE-C"
+  }
+}

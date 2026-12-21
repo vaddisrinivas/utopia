@@ -3,21 +3,21 @@
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { CATALOG_ID, type UtopiaPackage } from "../packages/runtime/package";
+import { CATALOG_ID, type UtopiaPackage } from "@utopia/runtime/package";
 
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, Linking: {}, Share: {}, AppState: { addEventListener: () => ({ remove() {} }) } }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 
-const { library } = await import("../packages/device/device");
-const { runHeadless } = await import("../packages/runner/headless");
-const { AppRuntime } = await import("../packages/runtime/runtime");
-const { execute, executeOn } = await import("../packages/runtime/capabilities");
-const { auditLog } = await import("../packages/ai/safety");
-const { DATA_TOOLS, runDataTool, percentile } = await import("../packages/tools/data");
-const { v2to3, dataStep } = await import("../packages/spec/src/deprecated");
-const { registerTools } = await import("../packages/ai/toolhost");
+const { library } = await import("@utopia/device/device");
+const { runHeadless } = await import("@utopia/runner/headless");
+const { AppRuntime } = await import("@utopia/runtime/runtime");
+const { execute, executeOn } = await import("@utopia/runtime/capabilities");
+const { auditLog } = await import("@utopia/runtime/safety");
+const { DATA_TOOLS, runDataTool, percentile } = await import("@utopia/native/toolData");
+const { v2to3, dataStep } = await import("@utopia/spec/src/deprecated");
+const { registerTools } = await import("@utopia/runtime/toolhost");
 
 const actions = {
   add: [{ add: "/items", item: { id: "n1", name: "milk" } }, { inc: "/count" }],
@@ -47,7 +47,7 @@ describe("record changes through data.write", () => {
     expect(data()).toMatchObject({ items: [{ id: "a", name: "oat" }, { id: "n1", name: "milk" }], count: 1 });
   });
   it("an agent job's record write is audited, and refused unless the person allowed it", async () => {
-    const { writeConfig } = await import("../packages/runtime/appsettingsConfig");
+    const { writeConfig } = await import("@utopia/runtime/appsettingsConfig");
     const job = { kind: "job", id: "nightly" } as const;
     writeConfig("agent.unattended", ["shop.*"]);
     expect(await runHeadless("shop", "add", {}, job)).toMatchObject({ ok: false, text: expect.stringMatching(/needs your OK/) }); // data.write is not allowed unattended yet
@@ -119,7 +119,7 @@ describe("data tools", () => {
     library.install({ ...app(), utopia: { ...app().utopia, id: "lister", uses: ["data.filter"] } } as never);
     library.install({ ...app(), utopia: { ...app().utopia, id: "plain" } } as never);
     const args = { tool: "data.filter", input: { rows: [{ a: 1 }, { a: 2 }], where: { a: 2 } } };
-    await (await import("../packages/native/device")).toolDoor(); // the tool door tool.call goes through
+    await (await import("@utopia/native/device")).toolDoor(); // the tool door tool.call goes through
     expect(await execute("tool.call", args, { kind: "app", id: "lister" })).toEqual({ ok: true, value: [{ a: 2 }] });
     expect(await execute("tool.call", args, { kind: "app", id: "plain" })).toMatchObject({ ok: false, code: "denied" });
   });
@@ -168,19 +168,19 @@ describe("codemod: a hand-written filter becomes the data tool", () => {
 const n = () => (((data() ?? {}).items as unknown[]) ?? [{}]).length; // nothing saved yet: the one starting row
 describe("watch and TV asks", () => {
   it("an ask that runs an action reaches data.write with the device as caller: a paired device may, a stranger may not", async () => {
-    const { workspaces } = await import("../packages/runtime/perms");
+    const { workspaces } = await import("@utopia/runtime/perms");
     workspaces.set({ id: "fam", owner: "me", groups: { adults: ["*"] }, people: { me: ["adults"] }, devices: { wrist: { person: "me" } } });
     expect(await runHeadless("shop", "add", {}, { kind: "device", id: "stranger", workspace: "fam" })).toMatchObject({ ok: false, text: expect.stringMatching(/not in this workspace/i) });
     expect(n()).toBe(1);
     expect(await runHeadless("shop", "add", {}, { kind: "device", id: "wrist", workspace: "fam" })).toMatchObject({ ok: true });
     expect(n()).toBe(2);
-    const { voice } = await import("../packages/device/voice"); // the watch's own ask: the wrist is a device caller
+    const { voice } = await import("@utopia/device/voice"); // the watch's own ask: the wrist is a device caller
     expect(await voice({ do: "run", app: "shop", action: "add" }, true, undefined, false, "watch")).toMatchObject({ ok: true });
     expect(n()).toBe(3);
   });
   it("a replayed mailbox ask (same id) is answered once, so it applies once", async () => {
-    const { once } = await import("../packages/device/watch");
-    const { voice } = await import("../packages/device/voice");
+    const { once } = await import("@utopia/device/watch");
+    const { voice } = await import("@utopia/device/voice");
     const wrist = once(async ({ id: _id, ...a }) => (await voice(a, true, undefined, false, "watch")).text);
     const ask = { id: "m-1", do: "run" as const, app: "shop", action: "add" };
     await wrist(ask); expect(await wrist(ask)).toBe("");

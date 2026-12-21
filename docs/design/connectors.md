@@ -115,7 +115,7 @@ A Workflows rule can start from outside Utopia as well as from a save (`packages
 
 ## Incoming webhooks (`/hook/<id>`)
 
-`packages/runner/webhooks.ts` and `packages/runner/hookbox.ts`. The Workflows editor's **A webhook arrives** shows the address,
+`packages/runner/webhooks.ts` and `packages/net/hookbox.ts`. The Workflows editor's **A webhook arrives** shows the address,
 `<relay>/hook/<id>`, with a copy button (none without a sync relay).
 
 - The id is an X25519 public key; its private key and a random drain key stay on the device (secret `hook`). The first

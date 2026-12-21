@@ -9,7 +9,7 @@ Utopia speaks MCP in two directions (since 2026-12-08): an app uses any MCP serv
 
 ## Decision
 
-Use `@modelcontextprotocol/sdk`: the client runs through Utopia's own send/relay path (so the permission gate and the call log still apply), and the server runs over `node:http` (`packages/runner/mcp.ts`) behind a bearer gate. MCP servers you add are the connectors; the nine built-in connectors were removed (2026-12-09). Design: [MCP, both ways](../design/mcp.md).
+Use `@modelcontextprotocol/sdk`: the client runs through Utopia's own send/relay path (so the permission gate and the call log still apply), and the server runs over `node:http` (`packages/ai/mcp.ts`) behind a bearer gate. MCP servers you add are the connectors; the nine built-in connectors were removed (2026-12-09). Design: [MCP, both ways](../design/mcp.md).
 
 ## Why
 

@@ -2,15 +2,15 @@
 // The schemas stay in step with check() and lint(): every app (spec 2) passes the v2 schema and check(), the schema's lists are the code's
 // (packages/spec/utopia-v1.schema.json holds the shared definitions the v2 parts point at), and files check() refuses for their shape the schema refuses too.
 import { catalogV2 } from "../scripts/lib/catalog";
-import { v1to2 } from "../packages/spec/src/v1to2";
-import { validatorV2 } from "../packages/spec/src/validate";
+import { v1to2 } from "@utopia/spec/src/v1to2";
+import { validatorV2 } from "@utopia/spec/src/validate";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
-import toolList from "../packages/tools/list.json";
-import { registerTools } from "../packages/ai/toolhost";
+import toolList from "@utopia/tools/list.json";
+import { registerTools } from "@utopia/runtime/toolhost";
 import { CONNECTORS } from "./fixtures/connectors";
-import { CATEGORIES, EVERY, FIELD_TYPES, KEYS, NATIVE, OPS, PERMISSIONS, ROLES, DATA_OPS, check } from "../packages/runtime/package";
+import { CATEGORIES, EVERY, FIELD_TYPES, KEYS, NATIVE, OPS, PERMISSIONS, ROLES, DATA_OPS, check } from "@utopia/runtime/package";
 
 type S = Record<string, any>;
 registerTools({ apps: () => [], group: () => undefined, run: () => null, info: () => toolList as never }); // like utopia-check: `uses` may name a tool
@@ -93,7 +93,7 @@ describe("the app schemas", () => {
   });
 
   it("utopia-check prints check() and lint() and fails on errors", () => {
-    const run = (f: string) => { try { return { out: execFileSync("npx", ["tsx", "packages/spec/bin/utopia-check.mts", f], { encoding: "utf8" }), code: 0 }; } catch (e) { return { out: String((e as S).stdout), code: (e as S).status }; } };
+    const run = (f: string) => { try { return { out: execFileSync("npx", ["tsx", "packages/tools/bin/utopia-check.mts", f], { encoding: "utf8" }), code: 0 }; } catch (e) { return { out: String((e as S).stdout), code: (e as S).status }; } };
     const ok = run(`apps/${readdirSync("apps").find((f) => f.endsWith(".utopia.json"))}`);
     expect(ok.code).toBe(0);
     expect(ok.out).toMatch(/: ok/);

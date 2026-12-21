@@ -3,11 +3,11 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { disk, fresh, restart, torn } from "./env";
-import { parsePackage } from "../../packages/runtime/package";
+import { parsePackage } from "@utopia/runtime/package";
 
-const { library } = await import("../../packages/device/device");
-const crdt = await import("../../packages/sync/crdt");
-const { makeBackup, parseBackup, restoreBackup } = await import("../../packages/sync/backup");
+const { library } = await import("@utopia/device/device");
+const crdt = await import("@utopia/runtime/session/crdt");
+const { makeBackup, parseBackup, restoreBackup } = await import("@utopia/device/backup");
 const app = (f: string) => parsePackage(JSON.parse(readFileSync(`apps/${f}.utopia.json`, "utf8")));
 const OLD = { habits: [{ id: "a", name: "Run" }] }, NEW = { habits: [{ id: "a", name: "Run" }, { id: "b", name: "Swim" }] };
 const setup = () => { fresh(); library.install(app("habits")); library.grant("habits"); library.save("habits", OLD); };

@@ -5,10 +5,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const store = new Map<string, string>();
 vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) });
 const ran = vi.hoisted(() => [] as unknown[]);
-vi.mock("../packages/device/device", () => ({ library: { get: (id: string) => ({ name: id, description: "", messages: [], utopia: { id } }), all: () => [], data: () => ({}) } }));
-vi.mock("../packages/device/quick", () => ({ askOf: (a: string, t?: string, args?: object) => ({ a, t, args }), runQuick: async (q: { ask: unknown }) => (ran.push(q.ask), { ok: true, text: "done" }) }));
-const S = await import("../packages/device/widgetSpec");
-const W = await import("../packages/device/widgets");
+vi.mock("@utopia/device/device", () => ({ library: { get: (id: string) => ({ name: id, description: "", messages: [], utopia: { id } }), all: () => [], data: () => ({}) } }));
+vi.mock("@utopia/device/quick", () => ({ askOf: (a: string, t?: string, args?: object) => ({ a, t, args }), runQuick: async (q: { ask: unknown }) => (ran.push(q.ask), { ok: true, text: "done" }) }));
+const S = await import("@utopia/device/widgetSpec");
+const W = await import("@utopia/device/widgets");
 
 const spec = (o: object = {}) => S.WidgetSpec.parse({ title: "Water", kind: "counter", reads: [{ app: "water", path: "/glasses" }], ...o });
 beforeEach(() => { store.clear(); ran.length = 0; });
@@ -98,7 +98,7 @@ describe("share", () => {
 
 describe("phone widget data", () => {
   it("counts opt-in AI calls per widget per day, and the cap holds", async () => {
-    const { aiUse } = await import("../packages/device/aiBudget");
+    const { aiUse } = await import("@utopia/device/aiBudget");
     const d1 = Date.UTC(2026, 11, 17, 10), d2 = Date.UTC(2026, 11, 18, 10);
     expect([aiUse.take("w", 2, d1), aiUse.take("w", 2, d1), aiUse.take("w", 2, d1)]).toEqual([true, true, false]);
     expect(aiUse.left("w", 2, d1)).toBe(0);

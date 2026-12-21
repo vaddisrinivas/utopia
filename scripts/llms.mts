@@ -2,8 +2,8 @@
 // dist/skills/<app>/SKILL.md (a skill file per app: what it holds and can do). Read from the app files in apps/; no person's data is involved.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { describeApp, llmsTxt, skillFile } from "../packages/ai/readable";
-import { parsePackage } from "../packages/runtime/package";
+import { describeApp, llmsTxt, skillFile } from "@utopia/ai/readable";
+import { parsePackage } from "@utopia/runtime/package";
 
 const dist = process.argv[2] ?? "dist", brand = JSON.parse(readFileSync("brand.json", "utf8")) as { name: string; domain?: string };
 const apps = readdirSync("apps").filter((f) => f.endsWith(".utopia.json")).sort().flatMap((f) => {

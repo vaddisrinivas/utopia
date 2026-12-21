@@ -3,8 +3,8 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { append, type SessionEvent } from "../../packages/sync/session";
-import { joinShare, newShare, passes, passOf, shareText, slice, syncShare, within, type Share, type Slice } from "../../packages/sync/shared";
+import { append, type SessionEvent } from "@utopia/runtime/session/session";
+import { joinShare, newShare, passes, passOf, shareText, slice, syncShare, within, type Share, type Slice } from "@utopia/runtime/session/shared";
 
 const lib = (data: unknown) => ({ order: ["room"], apps: { room: { name: "Room", utopia: { id: "room" } } }, data: { room: data }, signers: {} });
 describe("a room is one session through the relay", () => {

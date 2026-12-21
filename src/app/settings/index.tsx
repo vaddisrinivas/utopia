@@ -1,5 +1,5 @@
 import { Stack } from "expo-router";
-import { AppPage } from "../../renderer/AppView";
+import { AppPage } from "@utopia/core/AppView";
 import { SettingsFrame, useSplit } from "../../shell/settings/Frame";
 import { SysApp } from "../../shell/sys";
 import { t } from "../../shell/strings";

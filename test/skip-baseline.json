@@ -1,0 +1,80 @@
+[
+  {
+    "file": "test/first-class.test.ts",
+    "count": 1,
+    "class": "lane",
+    "reason": "matrix regen check is off in the lane loop (LANE_CHECK); runs in CI"
+  },
+  {
+    "file": "test/capabilities.test.ts",
+    "count": 1,
+    "class": "lane",
+    "reason": "capability regen check is off in the lane loop; runs in CI"
+  },
+  {
+    "file": "test/language.test.ts",
+    "count": 1,
+    "class": "lane",
+    "reason": "generated-language check is off in the lane loop; runs in CI"
+  },
+  {
+    "file": "test/features.test.ts",
+    "count": 1,
+    "class": "lane",
+    "reason": "features map check is off in the lane loop; runs in CI"
+  },
+  {
+    "file": "test/matrix.test.ts",
+    "count": 1,
+    "class": "env",
+    "reason": "strict declared-by-a-journey-column check runs only with UTOPIA_MATRIX_STRICT=1"
+  },
+  {
+    "file": "test/parity.test.ts",
+    "count": 1,
+    "class": "env",
+    "reason": "replays one locale only (en-US)"
+  },
+  {
+    "file": "test/perf-budget.test.ts",
+    "count": 1,
+    "class": "env",
+    "reason": "not under coverage: instrumented code is slower than budgets; shards check it"
+  },
+  {
+    "file": "test/toolcontract.test.ts",
+    "count": 1,
+    "class": "env",
+    "reason": "needs the built tools pack; CI lays it down and throws if missing"
+  },
+  {
+    "file": "test/search.test.ts",
+    "count": 1,
+    "class": "env",
+    "reason": "needs a local 100k-item fixture in ~/.cache"
+  },
+  {
+    "file": "test/storage-rich.test.ts",
+    "count": 1,
+    "class": "env",
+    "reason": "needs a local 100k-item fixture in ~/.cache"
+  },
+  {
+    "file": "test/eval-batch.test.tsx",
+    "count": 1,
+    "class": "env",
+    "reason": "needs an eval config (model eval, not CI)"
+  },
+  {
+    "file": "test/agent-eval.test.ts",
+    "count": 2,
+    "class": "env",
+    "reason": "model eval modes; live run needs network and credentials"
+  },
+  {
+    "file": "test/check-slot.test.ts",
+    "count": 1,
+    "class": "env",
+    "reason": "needs the pueue binary on PATH"
+  }
+]

@@ -1,9 +1,9 @@
 // Your Google account as where your devices meet (docs/guide/storage.md): the sealed snapshot in Drive's hidden app folder,
 // sealed with your sync code as everywhere else. A passkey (opt-in) unlocks that code on a new device: the code sealed under
 // the passkey's PRF key sits next to it in Google, the key itself never does.
-import { appData, storeIo } from "./drive";
-import { open, openFor, seal, space2 } from "./sync";
-import { passkeyPrf } from "../../packages/native/webPasskey";
+import { appData, storeIo } from "@utopia/runtime/session/drive";
+import { open, openFor, seal, space2 } from "@utopia/runtime/session/sync";
+import { passkeyPrf } from "./webPasskey";
 import type { Store } from "./folder";
 
 const SYNC = "utopia-sync.json", KEYS = "utopia-keys.json";

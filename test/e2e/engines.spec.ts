@@ -190,7 +190,6 @@ test("play move", async () => {
 
 // =========================================================== AR on an emulated Android phone: reticle, place, interact
 test("ar stack", async () => {
-  test.fixme(true, "fails on master too: the AR button is gone from the page (old engines-check timed out or errored here)");
   const { ctx, p } = await arPlaced("stack", "game=gemfall&play=1&seed=7"), pos0 = await worldPos(p, "stack");
   check("stack AR: real-size on a table (a 22 cm well)", Math.abs((await arScale(p, "stack")) * 10 - 0.22) < 0.05);
   const x0 = await eng(p, (E) => E.core().cur.x);
@@ -219,7 +218,7 @@ test("ar stack", async () => {
   check("stack AR: Move hides it again until the next tap", !(await p.evaluate(`window.__eng.v3().world.visible`)));
   await select(p);
   await p.waitForFunction(`window.__eng.v3().world.visible`);
-  await overlayTap(p, "done");
+  await overlayTap(p, "exit");
   check("stack AR: Done keeps it in place", await p.evaluate(`window.__eng.v3().world.visible`));
   await ctx.close();
 });
@@ -242,8 +241,7 @@ test("ar build", async () => {
   await ctx.close();
 });
 test("ar move", async () => {
-  test.fixme(true, "fails on master too: the emulator's room swallows the AR button tap and the click times out (old engines-check timed out or errored here)");
-  const { ctx, p } = await arPlaced("move", "game=pulse-run&view=3d");
+  const { ctx, p } = await arPlaced("move", "game=pulse-run&view=3d&play=1");
   await p.waitForFunction(`window.__eng.playing()`);
   check("move AR: the run starts once the stage is placed", (await eng(p, (E) => E.arOn())) === true);
   await eng(p, (E) => { E.hold(true); const r = E.run(); r.window = { perfect: 5000, good: 10000 }; E.skipTo(r.notes[0].at - 0.5); });
@@ -280,7 +278,6 @@ test("vr", async () => {
 
 // =========================================================== rooms: two players on the same page origin share storage and a channel
 test("room", async () => {
-  test.fixme(true, "fails on master too: the invite button never shows (old engines-check timed out or errored here)");
   const ctx = await context(null), a = await open(ctx, "stack", "game=rubble-race"), b = await open(ctx, "stack", "game=rubble-race");
   await eng(a, (E) => E.menu());
   await a.click("[data-a=host]");

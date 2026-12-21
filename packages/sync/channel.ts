@@ -9,14 +9,14 @@
 // action (`writes: ["tasks.add"]`), each grant switchable off in Settings. Settings are read-only unless granted. The shell (and the
 // AI, through shell commands, which confirm destructive ones) acts as the user.
 import mitt from "mitt";
-import type { JsonObject } from "../../src/a2ui";
-import { library } from "../device/device";
-import { log } from "../device/log";
-import { asks } from "../runtime/package";
-export { asks, asksAny } from "../runtime/package";
-import { links } from "../runtime/perms";
-import { w } from "../runtime/say";
-import { startData } from "../runtime/demoData";
+import type { JsonObject } from "@utopia/a2ui";
+import { library } from "@utopia/util/libraryPort";
+import { log } from "@utopia/net/log";
+import { asks } from "@utopia/runtime/package";
+export { asks, asksAny } from "@utopia/runtime/package";
+import { links } from "@utopia/runtime/perms";
+import { w } from "@utopia/util/say";
+import { startData } from "@utopia/runtime/demoData";
 
 export type Msg = { topic: string; from: string; data: unknown; before?: unknown };
 export type Verb = "read" | "write" | "publish" | "subscribe" | "call";
@@ -118,7 +118,7 @@ export function open(app: string) {
     call: async (topic: string, event: Record<string, unknown> = {}) => {
       deny(app, "call", topic);
       const [o, action] = split(topic);
-      return (await import("../runtime/capabilities")).run({ cap: `${o}.${action}`, args: event, caller: { kind: "app", id: app } }); // declared in `writes`, checked above
+      return (await import("@utopia/runtime/capabilities")).run({ cap: `${o}.${action}`, args: event, caller: { kind: "app", id: app } }); // declared in `writes`, checked above
     },
     /** Other apps' granted lists, as a screen mounts them at /$apps/<app>/<key>. */
     linked: (): JsonObject => {

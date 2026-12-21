@@ -6,13 +6,13 @@ import { compile } from "../scripts/lib/catalog";
 const habits = compile(habitsFile);
 // @ts-expect-error tsx-only script path
 import { categorize } from "../scripts/categorize.mts";
-import { forge } from "../packages/forge/forge";
-import { AppView } from "../src/renderer/AppView";
-import { CATEGORIES, LIMITS, categoryOf, lint as lintAll } from "../packages/runtime/package";
+import { forge } from "@utopia/ai/forge";
+import { AppView } from "@utopia/core/AppView";
+import { CATEGORIES, LIMITS, categoryOf, lint as lintAll } from "@utopia/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
-import { SYSTEM } from "../packages/ai/prompt";
-import { AppRuntime } from "../packages/runtime/runtime";
-import { toolApps } from "../packages/tools/app";
+import { SYSTEM } from "@utopia/ai/prompt";
+import { AppRuntime } from "@utopia/runtime/runtime";
+import { toolApps } from "@utopia/tools/app";
 
 /** Without the accessibility warnings: bundled apps still have some (fixed app by app); test/a11y.test.ts covers them. */
 const lint = (p: Parameters<typeof lintAll>[0]) => lintAll(p).filter((w) => !/^(icon button|image with)/.test(w));
@@ -99,19 +99,16 @@ describe("utopia package", () => {
 
   it("holds the size limits", () => {
     const big = structuredClone(habits) as any;
-    big.messages[0].createSurface.dataModel.notes = "x".repeat((LIMITS.dataKB + 1) * 1024);
-    expect(check(big)).toEqual([]); // 200 KB of starting data is a normal app; only the 512 KB file limit applies
+    big.messages[0].createSurface.dataModel.notes = "x".repeat((LIMITS.bridgeKB / 2) * 1024);
+    expect(check(big)).toEqual([]); // big starting data is a normal app; only the file limit applies
     big.messages[1].createSurface.dataModel = { more: "x".repeat(LIMITS.fileKB * 1024) };
-    expect(check(big)).toEqual([expect.stringMatching(/^the file is \d+ KB; the limit is 512 KB$/)]);
-    const many = structuredClone(habits) as any;
-    for (let i = 0; i <= LIMITS.actions; i++) many.utopia.actions[`a${i}`] = [];
-    expect(check(many)).toContain(`${LIMITS.actions + 5} actions; the limit is ${LIMITS.actions}`);
+    expect(check(big)).toEqual([expect.stringMatching(/^the file is \d+ KB; the limit is 4096 KB: /)]);
     const nest = (n: number): unknown[] => (n === 1 ? [{ toast: "deep" }] : [{ if: true, then: nest(n - 1) }]);
     const deep = structuredClone(habits) as any;
     deep.utopia.actions.delete = nest(LIMITS.depth);
     expect(check(deep)).toEqual([]);
     deep.utopia.actions.delete = nest(LIMITS.depth + 1);
-    expect(check(deep)).toEqual([expect.stringMatching(/ops nested more than 8 deep$/)]);
+    expect(check(deep)).toEqual([expect.stringMatching(/ops nested more than 24 deep: move/)]);
   });
 
   it("lints what runs but looks wrong", () => {

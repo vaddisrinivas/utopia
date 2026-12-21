@@ -11,7 +11,7 @@ Method: rivals (WhatsApp, Signal, Telegram, Discord, Google Meet) judged on feat
 | Voice and video calls, presence, location share | WhatsApp, Signal, Meet | Has | |
 | Watch party | Discord, Meet | Has | |
 | Unsend own message | WhatsApp, Signal, Telegram, Discord | Has (K23) | `unsend` action leaves a `kind: "deleted"` tombstone |
-| Message search | all | Needs | listed, not built |
+| Message search | all | Has (MSG1) | "Search this room" field filters the room by text or sender (`/ui/q`) |
 | Edit sent message | Telegram, Discord, Signal | Has (K23) | `edit_msg` replaces text with the draft |
 | End-to-end encryption claim | Signal, WhatsApp | Needs | depends on relay design, out of lane |
 

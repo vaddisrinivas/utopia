@@ -36,7 +36,7 @@ Most useful to [contributors](../contributor/index.md) and [maintainers](../main
 | [0028](0028-games-as-json-on-engines.md) | Games are JSON, played on a few shared engines | Accepted | 2026-12-12 |
 | [0029](0029-app-settings-in-one-place.md) | Every app's settings in one place | Accepted | 2026-12-12 |
 | [0030](0030-one-file-every-device.md) | One app file, a layout for every device | Accepted | 2026-12-12 |
-| [0031](0031-tap-engine.md) | Tap, the engine for one-touch games | Proposed | 2026-12-12 |
+| [0031](0031-tap-engine.md) | Tap, the engine for one-touch games | Accepted | 2026-12-12 |
 | [0032](0032-play-together-live.md) | Play together live, device to device | Accepted | 2026-12-12 |
 | [0033](0033-watch-companions.md) | Watch companions are controllers and heart-rate senders, through the phone | Accepted | 2026-12-12 |
 | [0034](0034-tv.md) | TV: a remote drives everything, and the TV is the big screen | Accepted | 2026-12-12 |
@@ -53,17 +53,17 @@ Most useful to [contributors](../contributor/index.md) and [maintainers](../main
 | [0045](0045-transport-by-need.md) | Transport by need: the app declares, the shell picks | Accepted | 2026-12-14 |
 | [0046](0046-portable-jobs.md) | Portable jobs: a CloudEvents envelope around a pipeline run | Accepted | 2026-12-14 |
 | [0047](0047-capability-tokens-and-egress.md) | Capability tokens for guests, sessions and devices, and one egress log | Accepted | 2026-12-14 |
-| [0048](0048-one-definition-of-the-app-format.md) | One definition of the app format, one published address | Proposed | 2026-12-14 |
-| [0049](0049-one-3d-ar-vr-engine.md) | One 3D, AR and VR engine: three.js, WebXR and the system viewers | Proposed | 2026-12-14 |
-| [0050](0050-boardgame-io-for-board.md) | Keep the Board engine; do not adopt boardgame.io | Proposed | 2026-12-14 |
-| [0051](0051-docs-site-on-a-library.md) | Public docs site on a library (Starlight), not built yet | Proposed | 2026-12-14 |
-| [0052](0052-arcade-engines-on-a-library.md) | Keep the arcade runtimes; do not adopt Phaser or Kaplay | Proposed | 2026-12-14 |
-| [0053](0053-one-design-language.md) | One design language: tokens, one icon set, navigation by size | Proposed | 2026-12-14 |
-| [0054](0054-tauri-for-windows-and-linux.md) | Tauri 2 for the Windows and Linux app; the Mac stays on its Swift shell | Proposed | 2026-12-14 |
-| [0055](0055-react-native-tvos.md) | Apple TV and Android TV from react-native-tvos, in a TV build only | Proposed | 2026-12-14 |
-| [0056](0056-native-headsets.md) | Native headsets: the phone builds as windows, immersive scenes through each OS's own scene API | Proposed | 2026-12-14 |
+| [0048](0048-one-definition-of-the-app-format.md) | One definition of the app format, one published address | Accepted | 2026-12-14 |
+| [0049](0049-one-3d-ar-vr-engine.md) | One 3D, AR and VR engine: three.js, WebXR and the system viewers | Accepted | 2026-12-14 |
+| [0050](0050-boardgame-io-for-board.md) | Keep the Board engine; do not adopt boardgame.io | Accepted | 2026-12-14 |
+| [0051](0051-docs-site-on-a-library.md) | Public docs site on a library (Starlight), not built yet | Accepted | 2026-12-14 |
+| [0052](0052-arcade-engines-on-a-library.md) | Keep the arcade runtimes; do not adopt Phaser or Kaplay | Accepted | 2026-12-14 |
+| [0053](0053-one-design-language.md) | One design language: tokens, one icon set, navigation by size | Accepted | 2026-12-14 |
+| [0054](0054-tauri-for-windows-and-linux.md) | Tauri 2 for the Windows and Linux app; the Mac stays on its Swift shell | Accepted | 2026-12-14 |
+| [0055](0055-react-native-tvos.md) | Apple TV and Android TV from react-native-tvos, in a TV build only | Accepted | 2026-12-14 |
+| [0056](0056-native-headsets.md) | Native headsets: the phone builds as windows, immersive scenes through each OS's own scene API | Accepted | 2026-12-14 |
 | [0057](0057-the-watch-on-its-own.md) | The watch is a product: native parts, its own workouts, and a mailbox for when the phone is away | Accepted | 2026-12-14 |
-| [0058](0058-a2ui-renderer-fit.md) | Keep our A2UI renderer; revisit the engine only if a maintained one covers functions and Hermes | Proposed | 2026-12-14 |
+| [0058](0058-a2ui-renderer-fit.md) | Keep our A2UI renderer; revisit the engine only if a maintained one covers functions and Hermes | Accepted | 2026-12-14 |
 | [0059](0059-core-freeze.md) | Freeze the core: the renderer, boot and the native ops never change for a feature | Accepted | 2026-12-14 |
 | [0060](0060-widgets.md) | Widgets: one small surface plus data sources, and Home as a page of blocks | Accepted | 2026-12-14 |
 | [0061](0061-three-looks.md) | Three looks as token sets: Calm glass, Bento, Spatial cards | Accepted | 2026-12-14 |
@@ -100,6 +100,16 @@ Most useful to [contributors](../contributor/index.md) and [maintainers](../main
 | [0093](0093-app-replaces-alias.md) | An app can replace older apps by id (fold duplicates without losing data) | Accepted | 2026-12-18 |
 | [0094](0094-freeze-honours-core-allow.md) | After v2.7.0 a core change is allowed iff an owner core-allow entry covers it | Accepted | 2026-12-19 |
 | [0095](0095-editable-ai-layers.md) | The AI gets append-only prompt and skill layers: the person's (config) and the app's (utopia.assistant, off until accepted) | Accepted | 2026-12-19 |
+| [0096](0096-renderer-host-port.md) | The renderer reaches the shell only through one host port | Accepted | 2026-12-19 |
+| [0097](0097-workspace-packages.md) | Packages become npm workspaces with public surfaces; core becomes @utopia/core | Accepted | 2026-12-20 |
+| [0098](0098-core-into-packages.md) | Core becomes two packages, @utopia/a2ui and @utopia/core | Accepted | 2026-12-20 |
+| [0099](0099-device-features-port.md) | Device features: port lane/n1-device-features onto the package layout | Proposed | 2026-12-20 |
+| [0100](0100-caldav-carddav-ical.md) | CalDAV, CardDAV and iCal reuse what exists; CardDAV is a connector, not a block | Proposed | 2026-12-20 |
+| [0101](0101-semantic-memory.md) | Semantic memory is ADR 0066's embedder interface; a real model plugs in | Proposed | 2026-12-20 |
+| [0102](0102-a2a-server.md) | Utopia speaks A2A (Agent2Agent) as a server, over the MCP server's tools | Proposed | 2026-12-20 |
+| [0103](0103-voice-camera-everywhere.md) | Voice and camera everywhere are capabilities, not per-app code | Proposed | 2026-12-20 |
+| [0104](0104-local-ops-load-dr-monitoring.md) | Load tests, disaster recovery and monitoring are three small local scripts, not hosted services | Proposed | 2026-12-20 |
+| [0105](0105-shared-compute-federation-shared-ar.md) | Shared compute, federation and multi-person AR: reuse the relay, rooms and scene format; one small AR slice | Proposed | 2026-12-20 |
 
 ## Writing a new one
 

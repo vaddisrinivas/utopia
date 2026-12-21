@@ -4,11 +4,11 @@
 // one still opens the confirm screen. Kept per device (`utopia:quick`), like reminders; never synced.
 import { link } from "../../src/brand";
 import type { Command } from "../../src/shell/commands";
-import { contributors, shortcutsOf } from "../runtime/contributes";
+import { contributors, shortcutsOf, type Quick } from "@utopia/runtime/contributes";
 import { library } from "./device";
 import { names, SHELL, voice, type VoiceAsk, type VoiceDone } from "./voice";
 
-export type Quick = { key: string; label: string; ask: VoiceAsk; phrase?: string };
+export type { Quick };
 const KEY = "utopia:quick", TRUST = "utopia:quickKey", RAN = "utopia:quickRan";
 const ls = () => globalThis.localStorage;
 const hear = new Set<() => void>();

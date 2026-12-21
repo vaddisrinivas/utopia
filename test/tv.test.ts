@@ -2,8 +2,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { Platform } from "react-native";
-import { isTV, isTVOS, nearest, type Box } from "../packages/device/tv";
-import { asKey, canHost, hostRoom, registerHost, REMOTE_LAYOUT } from "../packages/device/tvRoom";
+import { isTV, isTVOS, nearest, type Box } from "@utopia/util/tv";
+import { asKey, canHost, hostRoom, registerHost, REMOTE_LAYOUT } from "@utopia/device/tvRoom";
 
 const box = (x: number, y: number, w = 100, h = 60): Box => ({ x, y, w, h });
 // a grid of three by two tiles: ids 0 1 2 / 3 4 5

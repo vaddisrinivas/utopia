@@ -1,21 +1,23 @@
-import { basicFunctions, evaluate, ExpressionError, ROOT_SCOPE, toBoolean, type A2uiFunction, type EvalContext } from "../../src/a2ui";
+import { basicFunctions, evaluate, ExpressionError, ROOT_SCOPE, toBoolean, type A2uiFunction, type EvalContext } from "@utopia/a2ui";
 import { flat, impact, isSet, missing, numbers, problems, type Errors, type Model } from "./model";
-import { linksTo } from "../blocks/richtext";
-import { ageOfMoney, BANK_PRESETS, categorize, markDupes, monthly, parseStatement, payee, rollover, statementColumns, targets, upsert, worthTrend, type BankMap } from "../blocks/bank";
-import { newId } from "./id";
-import * as Cal from "../blocks/calendar";
+import { linksTo } from "@utopia/blocks/richtext";
+import { ageOfMoney, BANK_PRESETS, categorize, markDupes, monthly, parseStatement, payee, rollover, statementColumns, targets, upsert, worthTrend, type BankMap } from "@utopia/blocks/bank";
+import { newId } from "@utopia/util/id";
+import { localDay } from "@utopia/util/date";
+import { setGameFns } from "@utopia/blocks/gameFns";
+import * as Cal from "@utopia/blocks/calendar";
 import { typeFunctions } from "./typefns";
-import { transliterate } from "../blocks/translit";
-import { sessionFunctions } from "../sync/session";
+import { transliterate } from "@utopia/blocks/translit";
+import { sessionFunctions } from "./session/session";
 import { interchangeFunctions } from "./interchange";
-import { quickAddFunctions } from "../device/quickadd";
+import { quickAddFunctions } from "@utopia/util/quickadd";
 import { treeFunctions } from "./treerows";
 import { viewFunctions } from "./views";
 import { notionRowFunctions } from "./notionrows";
-import { fsrsFunctions } from "../blocks/fsrs";
+import { fsrsFunctions } from "@utopia/blocks/fsrs";
 import { historyFunctions } from "./itemhistory";
-import { barcodeFunctions } from "../blocks/barcode";
-import { indiaFunctions } from "../blocks/india";
+import { barcodeFunctions } from "@utopia/blocks/barcode";
+import { indiaFunctions } from "@utopia/blocks/india";
 
 /** Utopia functions: data math for apps, on top of the A2UI basic functions. Pure, JSON in → JSON out. */
 type Row = Record<string, unknown>;
@@ -32,7 +34,6 @@ const matches = (r: Row, where: unknown, search: unknown, below?: unknown, above
   (!search || JSON.stringify(Array.isArray(only) ? only.map((k) => r[String(k)]) : Object.values(r)).toLowerCase().includes(String(search).toLowerCase()));
 const day = (v: unknown) => new Date(typeof v === "string" || typeof v === "number" ? v : Date.now());
 
-const localDay = (ms: number) => new Date(ms - new Date(ms).getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 
 // Dates in local time. A bare "YYYY-MM-DD" is local midnight and gives a bare date back; anything else keeps its clock time.
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]; // same words as a reminder's repeat (package.ts; not imported: it imports this file)
@@ -296,3 +297,4 @@ export function appFunctions(defs: unknown, base: Readonly<Record<string, A2uiFu
   }
   return out;
 }
+setGameFns({ utopiaFunctions, appFunctions }); // the game engine in blocks reads them through its port

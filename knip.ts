@@ -10,18 +10,21 @@ const config: KnipConfig = {
         "src/app/**/*.{ts,tsx}",
         "scripts/**/*.{mts,mjs,ts,js}",
         "test/**/*.{ts,tsx}",
-        "packages/*/*.{ts,tsx}",
         "desktop/**/*.js",
         "targets/*/expo-target.config.js",
-        "packages/runner/stub.cjs",
-        "packages/blocks/workflows/editor.ts",
         "vitest.mutation.config.mts"
       ]
     },
+    "packages/*": {
+      "entry": [
+        "*.{ts,tsx,cjs}"
+      ]
+    },
     "packages/tools": {
+      "ignoreDependencies": ["@utopia/ai", "@utopia/device", "@utopia/sync"],
       "entry": [
         "*.{ts,tsx}",
-        "**/*.{ts,tsx}"
+        "**/*.{ts,tsx,mts}"
       ]
     }
   },
@@ -31,7 +34,8 @@ const config: KnipConfig = {
     "scripts/tv-off.cjs",
     "games/**",
     "src/games/utopia-game.js",
-    "spec/v3/**"
+    "spec/v3/**",
+    "scripts/build-tools.mts"
   ],
   "ignoreDependencies": [
     "@react-native-ai/apple",
@@ -52,14 +56,16 @@ const config: KnipConfig = {
     "js-yaml",
     "jsonpath-plus",
     "tslib",
-    "zxing-wasm"
+    "zxing-wasm",
+    "jsqr"
   ],
   "ignoreUnresolved": [
     "scripts/fast-fix.sh"
   ],
   "ignoreBinaries": [
     "ffmpeg",
-    "adb"
+    "adb",
+    "pueue"
   ],
   "rules": {
     "exports": "warn",

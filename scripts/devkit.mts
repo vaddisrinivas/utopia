@@ -7,12 +7,12 @@
 //     run step: "actionName" or { "action": "name", "event"?: { … } } — the `/$event/…` an action reads
 //     expect:  JSON pointer → the value that path must deep-equal after the run
 import { existsSync, readFileSync } from "node:fs";
-import { getAt, parsePointer } from "../src/a2ui/pointer";
-import { A2UI_VERSION, type JsonObject } from "../src/a2ui/types";
-import { CAPABILITIES, check, LEVEL, lacking, lint, parsePackage, type UtopiaPackage } from "../packages/runtime/package";
-import { parseText } from "../packages/blocks/yaml";
-import { majorOf, v2to1 } from "../packages/spec/src/v1to2";
-import { AppRuntime } from "../packages/runtime/runtime";
+import { getAt, parsePointer } from "@utopia/a2ui/pointer";
+import { A2UI_VERSION, type JsonObject } from "@utopia/a2ui/types";
+import { CAPABILITIES, LEVEL, lacking, parsePackage, validatePackage, type UtopiaPackage } from "@utopia/runtime/package";
+import { parseText } from "@utopia/blocks/yaml";
+import { majorOf, v2to1 } from "@utopia/spec/src/v1to2";
+import { AppRuntime } from "@utopia/runtime/runtime";
 
 export type RunStep = string | { action: string; event?: Record<string, unknown> };
 export type AppTest = { name?: string; data?: JsonObject; run?: RunStep[]; expect?: Record<string, unknown> };
@@ -36,11 +36,9 @@ export function loadApp(file: string): unknown {
 
 /** The same check()+lint() split validate.mts prints: errors refuse install, warnings install but the catalog gate refuses. */
 export function validate(input: unknown, appsDir = "apps"): { errors: string[]; warnings: string[] } {
-  const errors = check(input);
-  if (errors.length) return { errors, warnings: [] };
-  const p = compiled(input as UtopiaPackage);
   const provider = (id: string) => { const f = [appsDir, "games"].map((d) => `${d}/${id}.utopia.json`).find((x) => existsSync(x)); return f ? compiled(JSON.parse(readFileSync(f, "utf8")) as UtopiaPackage) : undefined; }; // an app may read a game's list too
-  return { errors, warnings: lint(p, provider) };
+  const { errors, warnings } = validatePackage(input, { lint: true, provider });
+  return { errors, warnings };
 }
 
 export type CaseResult = { kind: "example" | "test"; name: string; ok: boolean; problems: string[] };

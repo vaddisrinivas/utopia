@@ -3,8 +3,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MessageProcessor } from "../src/a2ui";
-import { cardColumns } from "../src/renderer/layout";
+import { MessageProcessor } from "@utopia/a2ui";
+import { cardColumns } from "@utopia/core/layout";
 
 const win = vi.hoisted(() => ({ width: 400 }));
 vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), useWindowDimensions: () => ({ width: win.width, height: 800, scale: 1, fontScale: 1 }) }));
@@ -13,9 +13,9 @@ afterEach(cleanup);
 const APPS = ["Alpha", "Bravo", "Charlie", "Delta", "Echo"].map((name, i) => ({ id: `a${i}`, name }));
 const mount = async (list: Record<string, unknown>, width: number) => {
   win.width = width;
-  const { A2uiSurface } = await import("../src/renderer/Surface");
-  const { utopiaRendererCatalog } = await import("../src/renderer/utopiaCatalog");
-  const { CATALOG_ID, utopiaCatalogSpec } = await import("../packages/runtime/package");
+  const { A2uiSurface } = await import("@utopia/core/Surface");
+  const { utopiaRendererCatalog } = await import("@utopia/core/utopiaCatalog");
+  const { CATALOG_ID, utopiaCatalogSpec } = await import("@utopia/runtime/package");
   const components = [
     { id: "root", component: "Page", children: ["sec"] },
     { id: "sec", component: "Section", title: "Games", action: { event: { name: "seeAll", context: { id: "games" } } }, children: ["list"] },
@@ -79,9 +79,9 @@ describe("Page and Section", () => {
   });
   it("a Section without an action has no See all", async () => {
     win.width = 1440;
-    const { A2uiSurface } = await import("../src/renderer/Surface");
-    const { utopiaRendererCatalog } = await import("../src/renderer/utopiaCatalog");
-    const { CATALOG_ID, utopiaCatalogSpec } = await import("../packages/runtime/package");
+    const { A2uiSurface } = await import("@utopia/core/Surface");
+    const { utopiaRendererCatalog } = await import("@utopia/core/utopiaCatalog");
+    const { CATALOG_ID, utopiaCatalogSpec } = await import("@utopia/runtime/package");
     const processor = new MessageProcessor({ catalogs: [utopiaCatalogSpec] });
     processor.process([{ version: "1.0", createSurface: { surfaceId: "s", catalogId: CATALOG_ID, components: [{ id: "root", component: "Section", title: "Packs", children: ["t"] }, { id: "t", component: "Text", text: "x" }], dataModel: {} } }]);
     render(createElement(A2uiSurface, { processor, surfaceId: "s", catalogs: [utopiaRendererCatalog], onAction: () => undefined }));
@@ -92,9 +92,9 @@ describe("Page and Section", () => {
 
 describe("a List with select and keys", () => {
   const picked = async () => {
-    const { A2uiSurface } = await import("../src/renderer/Surface");
-    const { utopiaRendererCatalog } = await import("../src/renderer/utopiaCatalog");
-    const { CATALOG_ID, utopiaCatalogSpec } = await import("../packages/runtime/package");
+    const { A2uiSurface } = await import("@utopia/core/Surface");
+    const { utopiaRendererCatalog } = await import("@utopia/core/utopiaCatalog");
+    const { CATALOG_ID, utopiaCatalogSpec } = await import("@utopia/runtime/package");
     const components = [
       { id: "root", component: "List", keys: true, select: { "@path": "/chosen" }, children: { componentId: "card", path: "/apps" } },
       { id: "card", component: "Button", child: "name", action: { event: { name: "pick", context: { id: { "@path": "id" } } } } },

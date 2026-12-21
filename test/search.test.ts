@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { ShardedSearch, backfill, follow, memoryPersist } from "../packages/search";
-import { remote, serve, type Port } from "../packages/search/worker";
-import { tinybaseAdapter } from "../packages/sync/storage";
+import { ShardedSearch, backfill, follow, memoryPersist } from "@utopia/search";
+import { remote, serve, type Port } from "@utopia/search/worker";
+import { tinybaseAdapter } from "@utopia/sync/storage";
 
 const F = ["title", "body"];
 describe("search (ADR 0066)", () => {

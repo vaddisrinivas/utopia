@@ -2,7 +2,7 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { blockedAddress } from "../packages/runtime/connector";
+import { blockedAddress } from "@utopia/runtime/connector";
 
 const answers = vi.hoisted(() => ({ list: [] as { address: string; family: number }[] }));
 vi.mock("node:dns", async (orig) => ({ ...(await orig<typeof import("node:dns")>()), promises: { lookup: async () => answers.list } }));

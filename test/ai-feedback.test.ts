@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { feedback } from "../packages/ai/feedback";
+import { feedback } from "@utopia/ai/feedback";
 
 describe("repair feedback", () => {
   it("adds the allowed values to a problem that did not list them", () => {
@@ -17,9 +17,9 @@ describe("repair feedback", () => {
   });
 });
 
-import { generate, type AI } from "../packages/ai/ai";
+import { generate, type AI } from "@utopia/ai/ai";
 import habits from "../apps/habits.utopia.json";
-import { v2to1 } from "../packages/spec/src/v1to2";
+import { v2to1 } from "@utopia/spec/src/v1to2";
 
 describe("generate with autofix and a probe", () => {
   const app = () => { const a = structuredClone(v2to1(habits as never)) as never as { utopia: Record<string, unknown> }; a.utopia.permissions = ["camera"]; return a; };

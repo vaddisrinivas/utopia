@@ -5,12 +5,12 @@ import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import Ajv2020 from "ajv/dist/2020";
 import { readFileSync, statSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import { AppView } from "../src/renderer/AppView";
-import { Replay } from "../src/renderer/Replay";
+import { AppView } from "@utopia/core/AppView";
+import { Replay } from "@utopia/core/Replay";
 import { frames, type DemoTrack } from "../src/shell/demoTrack";
-import { REDUCE_MOTION_KEY } from "../src/renderer/theme";
-import { check, lint, parsePackage, surfaces } from "../packages/runtime/package";
-import { AppRuntime } from "../packages/runtime/runtime";
+import { REDUCE_MOTION_KEY } from "@utopia/theme/theme";
+import { check, lint, parsePackage, surfaces } from "@utopia/runtime/package";
+import { AppRuntime } from "@utopia/runtime/runtime";
 import { compile } from "../scripts/lib/catalog";
 import { fakeDevice } from "./fakeDevice";
 

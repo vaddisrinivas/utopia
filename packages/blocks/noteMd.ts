@@ -3,7 +3,7 @@
 // [[wiki links]] stay as written. blocksToMd is its inverse: blocksToMd(mdToBlocks(t)) reads as t (blank lines between blocks are the one thing that is normalised).
 import type { Annotations, Block, RichText } from "./notion";
 import { make, mention, plainOf, run, textOf } from "./editor";
-import { newId } from "../runtime/id";
+import { newId } from "@utopia/util/id";
 
 const NO: Annotations = { bold: false, italic: false, strikethrough: false, underline: false, code: false, color: "default" };
 

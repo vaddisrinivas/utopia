@@ -1,11 +1,11 @@
 # ADR 0054: Tauri 2 for the Windows and Linux app; the Mac stays on its Swift shell
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
 
 ## Context
 
-Windows and Linux have had no app: the web build installed as a PWA. The [first-class matrix](../reference/first-class.md) counted that as 0 native cells on both columns, against the 58 the Mac app has through `desktop/mac`. The owner rule (UTOPIA.md item 8) is the platform's own API wherever one exists. So: what is the one shell for the two desktops, built once, that keeps the web export as the renderer (the Mac wrapper does the same) and answers the Mac's ops so the page keeps one adapter (`packages/native/desktop.ts`)?
+Windows and Linux have had no app: the web build installed as a PWA. The [first-class matrix](../reference/first-class.md) counted that as 0 native cells on both columns, against the 58 the Mac app has through `desktop/mac`. The owner rule (UTOPIA.md item 8) is the platform's own API wherever one exists. So: what is the one shell for the two desktops, built once, that keeps the web export as the renderer (the Mac wrapper does the same) and answers the Mac's ops so the page keeps one adapter (`packages/sync/desktop.ts`)?
 
 ## Decision
 

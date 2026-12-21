@@ -49,7 +49,7 @@ const schemaOf = () => ({
   queue: notionList({ name: ["string", "title"], caption: ["string", "rich_text"], image: ["string", "url"], url: ["string", "url"] }),
 });
 const SEED = { people: PEOPLE, rooms: ROOMS, messages: MESSAGES, calls: CALLS, party: PARTY, queue: QUEUE };
-const UI = { me: "", room: "g1", draft: "", reply: "", heard: "", rec: "", recording: false, pf: {}, pv: {}, pasted: "", dev: {}, loc: {}, c: {}, net: {}, bat: 0, found: [], mute: false, cam: true, sent: 0, call: "c1", invite: "utopia-live:hub-demo", status: "online" };
+const UI = { me: "", room: "g1", q: "", draft: "", reply: "", heard: "", rec: "", recording: false, pf: {}, pv: {}, pasted: "", dev: {}, loc: {}, c: {}, net: {}, bat: 0, found: [], mute: false, cam: true, sent: 0, call: "c1", invite: "utopia-live:hub-demo", status: "online" };
 
 // ---- parts shared by the screens
 const post = (kind: string, text: J, media: J = "") => ({ op: "append", path: "/messages", item: { room: P("/ui/room"), from: P("/ui/me"), text, replyTo: P("/ui/reply"), kind, media, up: 0, heart: 0 } });
@@ -65,9 +65,10 @@ const msgRow = (): J[] => flat(
   btn("m_rp", "Reply", "reply_to", {}, { text: P("text") }), btn("m_pl", "Play", "play_voice", { visible: kindIs("voice") }, { uri: P("media") }),
   btn("m_sh", "Share", "share_media", {}, { uri: P("media") }), btn("m_ed", "Edit to draft", "edit_msg", { visible: F("eq", { a: P("from"), b: P("/ui/me") }) }, { id: P("id") }), btn("m_un", "Unsend", "unsend", { visible: F("eq", { a: P("from"), b: P("/ui/me") }) }, { id: P("id") }),
 );
-const chatScreen = (): J => surface("chat", ["head", "rep", "ml", "cmp", "tools"],
+const chatScreen = (): J => surface("chat", ["head", "sq", "rep", "ml", "cmp", "tools"],
   row("head", ["b_back", "ttl", "b_vo", "b_vi"]), iconBtn("b_back", "arrow-left", "back", "Back"), text("ttl", fsx("# ${/view/room/name}"), { weight: 1 }),
   iconBtn("b_vo", "phone", "call_start", "Voice call", { action: { event: { name: "call_start", context: { kind: "voice" } } } }), iconBtn("b_vi", "video", "call_start", "Video call", { action: { event: { name: "call_start", context: { kind: "video" } } } }),
+  field("sq", "Search this room", "/ui/q", "shortText"),
   row("rep", ["rep_t", "rep_x"], { visible: has("/ui/reply") }), text("rep_t", fsx("Replying to: ${/ui/reply}"), { variant: "caption", weight: 1 }), iconBtn("rep_x", "close", "reply_to", "Cancel reply", { action: { event: { name: "reply_to", context: { text: "" } } } }),
   list("ml", "/view/msgs", "m_row", { weight: 1 }), msgRow(),
   row("cmp", ["c_f", "c_send"]), field("c_f", "Message", "/ui/draft", "shortText", { weight: 1, action: { event: { name: "send" } } }), btn("c_send", "Send", "send", { variant: "primary" }),
@@ -138,7 +139,7 @@ const actions = (): Record<string, J[]> => ({
   on_game_ended: [{ op: "append", path: "/messages", item: { room: "g1", from: "Game", text: "The party game just finished", replyTo: "", kind: "text", media: "", up: 0, heart: 0 } }],
 });
 const computed = (): Record<string, J> => ({
-  "/view/msgs": F("filter", { list: P("/messages"), where: { room: P("/ui/room") } }),
+  "/view/msgs": F("filter", { list: P("/messages"), where: { room: P("/ui/room") }, search: P("/ui/q"), only: ["text", "from"] }), // search is empty until the person types in "Search this room"
   "/view/room": F("first", { value: F("filter", { list: P("/rooms"), where: { id: P("/ui/room") } }) }),
   "/view/latest": F("first", { value: F("sort", { list: P("/messages"), by: "at", desc: true }) }),
   "/view/unread": F("sum", { list: P("/rooms"), field: "unread" }),

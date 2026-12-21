@@ -14,12 +14,12 @@ const PROPS = /^(label|title|placeholder|accessibilityLabel|caption|hint|subtitl
 const strip = (s: string) => { let p = ""; while (p !== s) { p = s; s = s.replace(/\$\{[^{}]*\}|\{\w+\}/g, ""); } return s.replace(/\x27[^\x27]*\x27/g, "").replace(/^https?:.*/, "").replace(/\bPDF\b/g, ""); };
 const BRAND = /^(Utopia|Face ID|Wi-?Fi|PDF|QR|AI|Nostr|Google|Drive|OK|CSV|JSON|URL|MCP|GPS|NFC)$/;
 // debug/developer screens whose words stay English on purpose
-const DEV = /(debug|Debug|ErrorBoundary|renderer\/draw)/;
+const DEV = /(debug|Debug|ErrorBoundary|core\/draw)/;
 
 describe("no English literal reaches the screen unwrapped", () => {
-  it("JSX text and label-like props in src/app, src/shell, src/renderer", () => {
+  it("JSX text and label-like props in src/app, src/shell, packages/core", () => {
     const left: string[] = [];
-    for (const f of ["src/app", "src/shell", "src/renderer"].flatMap(files).filter((f) => !DEV.test(f))) {
+    for (const f of ["src/app", "src/shell", "packages/core"].flatMap(files).filter((f) => !DEV.test(f))) {
       const src = readFileSync(f, "utf8");
       const sf = ts.createSourceFile(f, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
       const flag = (n: ts.Node, s: string) => { if (/\p{L}{3}/u.test(s) && !BRAND.test(s.trim()) && !/^[\w./:#@-]+$/.test(s.trim())) left.push(`${f}:${sf.getLineAndCharacterOfPosition(n.getStart()).line + 1} ${s.trim().slice(0, 60)}`); };

@@ -1,14 +1,15 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import habits from "../apps/habits.utopia.json";
-import { forge } from "../packages/forge/forge";
-import { lint, shapeOf, typeOf, type UtopiaPackage } from "../packages/runtime/package";
+import { forge } from "@utopia/ai/forge";
+import { lint, shapeOf, typeOf, type UtopiaPackage } from "@utopia/runtime/package";
 import { checkV1 as check } from "./support/v1";
 
 const make = (dataModel: Record<string, unknown>, lists?: unknown) =>
   ({
     name: "L", description: "",
-    utopia: { v: 1, id: "l", ...(lists === undefined ? {} : { lists }) },
+    utopia: { v: 1, id: "l", sample: Object.keys(dataModel), // these fixtures test list shapes, not the real-content warning
+      ...(lists === undefined ? {} : { lists }) },
     messages: [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: "https://utopia.dev/catalog/v1", dataModel, components: [{ id: "root", component: "Text", text: "x" }] } }],
   }) as unknown as UtopiaPackage;
 const items = [

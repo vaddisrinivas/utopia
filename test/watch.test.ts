@@ -1,6 +1,6 @@
 // The watch codec and its one adapter (packages/device/watch.ts, src/shell/watch.ts; docs/decisions/0033-watch-companions.md).
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { decodeAsk, decodeWatch, watchDone, watchGlance, watchLayout, watchSession } from "../packages/device/watch";
+import { decodeAsk, decodeWatch, watchDone, watchGlance, watchLayout, watchSession } from "@utopia/device/watch";
 
 const mod = vi.hoisted(() => ({ sent: [] as string[], listener: null as null | ((m: { json: string }) => void), removed: 0 }));
 vi.mock("expo", () => ({

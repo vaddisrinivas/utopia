@@ -1,4 +1,4 @@
-import { saveFailed } from "../sync/storage";
+import { saveFailed } from "@utopia/net/failed";
 
 // Call budgets per app: a sliding window per app and kind, in memory (a reload resets it). Only `ask` also has a daily cap,
 // kept as bare timestamps under one key (never prompts) so a reload can't reset it.

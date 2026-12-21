@@ -118,6 +118,7 @@ Spec 2 keeps the keys below in their parts: `lists`, `settings`, `computed`, `mo
 | `connectors` | array | Outside services it calls with the `connector` native: one of your MCP servers by key (`mcp-<name>`) or its own connector. See [Connectors](connectors.md). |
 | `blocks` | array | Component packs it uses: a built-in pack id (`layout`) or its own pack inline. |
 | `shares` | array | Top-level lists other apps may read, with your consent. |
+| `sample` | array | Top-level lists whose starting rows are sample data (a fresh install starts them empty). A list not named here is real content and keeps its rows. |
 | `uses` | array | Other apps' shared lists it reads (`app/list`), mounted read-only at `/$apps/app/list`. The older form of `reads`. |
 | `reads` | array | Data-channel topics it reads besides its own (`food.meals`, `food.*`, `settings.theme`). The other app must share the list. Asked for at install; mounted read-only at `/$apps/app/list`. |
 | `writes` | array | Other apps' actions it may run (`tasks.add`), or a setting it may change (`settings.theme`). An app never writes another app's data directly. Asked for at install; each can be switched off. |
@@ -230,7 +231,7 @@ Home, Food, Money, Health, Fitness, Work, Study, Travel, Family, Hobbies, Social
 
 | Limit | Value |
 | --- | --- |
-| File size | 512 KB |
-| Starting data | 200 KB |
-| Actions | 200 |
-| Ops nested | 8 deep |
+| File size | 4096 KB |
+| Bridge message | 1024 KB |
+| Actions | 1000 |
+| Ops nested | 24 deep |

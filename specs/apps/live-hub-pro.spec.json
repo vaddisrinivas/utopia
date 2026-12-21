@@ -21,7 +21,14 @@
       "room": {
        "@path": "/ui/room"
       }
-     }
+     },
+     "search": {
+      "@path": "/ui/q"
+     },
+     "only": [
+      "text",
+      "from"
+     ]
     }
    },
    "/view/room": {
@@ -1093,6 +1100,7 @@
       "ui": {
        "me": "",
        "room": "g1",
+       "q": "",
        "draft": "",
        "reply": "",
        "heard": "",
@@ -1135,6 +1143,11 @@
    "description",
    "messages",
    "utopia"
+  ],
+  "known": [
+   "people: this list is kept as real content, rows and all; mark it sample (utopia.data.sample) if it is demo data",
+   "rooms: this list is kept as real content, rows and all; mark it sample (utopia.data.sample) if it is demo data",
+   "messages: this list is kept as real content, rows and all; mark it sample (utopia.data.sample) if it is demo data"
   ]
  }
 }

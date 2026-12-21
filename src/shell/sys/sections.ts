@@ -1,19 +1,20 @@
 // Settings' landing (`/settings`): the sections the shell profile shows, grouped by category, plus the rows installed apps add (contributes.settings). Search is the app's own.
-import { hidden } from "../../../packages/device/bundle";
-import { contributing } from "../../../packages/device/home";
-import { settingsOf } from "../../../packages/runtime/contributes";
+import { hidden } from "@utopia/device/bundle";
+import { contributing } from "@utopia/device/home";
+import { settingsOf } from "@utopia/runtime/contributes";
 import { ops, provide, system } from "../capabilities";
-import { byCategory, listed, search, type Category } from "../settings/catalog";
-import { theme, DEFAULT_LOOK } from "../../renderer/theme";
+import { ACTIONS, byCategory, listed, search, type Category } from "../settings/catalog";
+import { theme, DEFAULT_LOOK } from "@utopia/theme/theme";
 import expo from "../../../app.json";
-import { ago } from "../../renderer/asof";
-import { library, whoAmI } from "../../../packages/device/device";
-import { isLocked } from "../../../packages/device/applock";
-import { plan } from "../../../packages/sync/backups";
-import { myServers } from "../../../packages/runtime/connectors";
-import { info } from "../../../packages/sync/devicesync";
-import { lockedApp } from "../../../packages/device/lock";
-import { diag } from "../../../packages/sync/syncStatus";
+import { ago } from "@utopia/core/asof";
+import { library, whoAmI } from "@utopia/device/device";
+import { current, nameOf } from "@utopia/device/workspace";
+import { isLocked } from "@utopia/sync/applock";
+import { plan } from "@utopia/device/backups";
+import { myServers } from "@utopia/runtime/connectors";
+import { info } from "@utopia/sync/devicesync";
+import { lockedApp } from "@utopia/device/lock";
+import { diag } from "@utopia/sync/syncStatus";
 import { lang, langName, locale, t, type StringKey } from "../strings";
 import { now } from "./shared";
 import { w, word } from "../strings/localize";
@@ -27,19 +28,23 @@ const join = (...x: (string | false | undefined)[]) => x.filter(Boolean).join(" 
 /** Each group's one line is its live state (never the group's own name or a list of its sections): ADR 0053, docs/design/settings.md. */
 const NOW: Record<Category, () => string> = {
   you: () => { const c = library.syncConfig(), k = c ? info(c).devices.length : 0; return join(whoAmI(), k > 1 && n(k, "{n} device", "{n} devices")); },
+  workspaces: () => nameOf(current(), w("Personal")),
   look: () => join(t(theme.mode === "dark" ? "appearance.dark" : "appearance.light"), theme.look.id !== DEFAULT_LOOK && t(`appearance.look.${theme.look.id}` as StringKey), langName(lang())),
   access: () => join(now("scale") !== "default" && w("{size} text", { size: t(`accessibility.scale.${now("scale")}` as StringKey) }), now("contrast") === "on" && w("High contrast"), now("eink") === "on" && w("E-ink")) || w("Standard text and contrast"),
   privacy: () => lockedApp() ? w("One app only") : (k => k ? n(k, "{n} locked app", "{n} locked apps") : w("Nothing locked"))(library.all().filter((a) => isLocked(a.utopia.id)).length),
-  sync: () => { const c = library.syncConfig(), at = diag().ok; return join(!c && !library.folderAt() ? w("Sync is off") : at ? w("Synced {when}", { when: ago(at, locale()) }) : w("Not synced yet"), plan().every !== "off" ? w("backup on") : w("backup off")); },
+  sync: () => { const c = library.syncConfig(), at = diag().ok; return join(!c && !library.folderAt() ? w("Sync is off") : at ? w("Synced {when}", { when: ago(at, locale()) }) : w("Not synced yet"), plan().last ? w("Backed up {when}", { when: ago(plan().last!.at, locale()) }) : plan().every !== "off" ? w("backup on") : w("backup off")); },
   apps: () => n(library.all().length, "{n} app", "{n} apps"),
   assistant: () => join(library.ai()?.name ?? w("No AI yet"), (k => k > 0 && n(k, "{n} connection", "{n} connections"))(myServers().length)),
   about: () => w("Version {v}", { v: expo.expo.version }),
 };
+const SCOPE = { device: () => w("This device"), account: () => w("Your account"), workspace: () => w("This workspace"), app: () => w("Per app") };
 /** The groups (level 1) with the sections under each (level 2), in the open language; what the landing, a group's page and the wide sidebar all draw. */
+const all = () => listed(settingsOf(contributing()), hidden);
 export const settingsGroups = () => {
-  const all = listed(settingsOf(contributing()), hidden);
-  return byCategory(all).map((g) => ({ id: g.id, icon: g.icon, title: t(g.title), sub: NOW[g.id](), to: `/settings/g/${g.id}`, items: g.items.map((e) => ({ id: e.id, icon: e.icon, title: word(e.title), sub: word(e.summary), to: e.href ?? `/settings/${e.id}`, keywords: e.keywords })) }));
+  return byCategory(all()).map((g) => ({ id: g.id, icon: g.icon, title: t(g.title), sub: NOW[g.id](), to: `/settings/g/${g.id}`, items: g.items.map((e) => ({ id: e.id, icon: e.icon, title: word(e.title), sub: join(word(e.summary), e.scope && SCOPE[e.scope]()), to: e.href ?? `/settings/${e.id}`, keywords: e.keywords })) }));
 };
+/** What the one box lists for a typed line: the settings (any section, any group) and the Add / Find / Scan actions, each once, from the same table as the groups. */
+export const settingsHits = (line: string) => search([...all().map((e) => ({ ...e, to: e.href ?? `/settings/${e.id}` })), ...ACTIONS], line).slice(0, 5).map((x) => ({ kind: "go" as const, to: x.to, icon: x.icon, label: word(x.title) }));
 provide("sections", "Settings in three levels: the groups (icon, heading, one line of state, where they open), the sections of the group named by ?group= and every section flat, narrowed to the typed line (whole words, accents and case ignored)", (p) => {
   const groups = settingsGroups();
   return { groups: p?.group ? [] : groups.map(({ items: _, ...g }) => g), items: groups.find((g) => g.id === p?.group)?.items ?? [], logo: p?.group === "about" ? [{ url: `/brand/logo-write${theme.mode === "dark" ? "-dark" : ""}.svg` }] : [], flat: search(groups.flatMap((g) => g.items), q) };

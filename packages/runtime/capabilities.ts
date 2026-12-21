@@ -1,19 +1,19 @@
 import { z } from "zod";
-import { PERMISSIONS } from "../../packages/spec/src/format";
-import { irreversible } from "../../packages/runner/guard";
-import { JSON_TYPE } from "../../packages/runner/mcp";
-import { type Ran, runHeadless } from "../../packages/runner/headless"; // each uses the other only inside functions
+import { PERMISSIONS } from "@utopia/spec/src/format";
+import { irreversible } from "@utopia/net/guard";
+import { runHeadless, type Ran } from "./ran";
 import { checkBudget } from "./budget";
 import { checkNative, refused, workspaceDeny } from "./perms";
-import { permAllowed } from "./policy";
-import { allows, trust, verify } from "../sync/tokens";
+import { permAllowed } from "@utopia/net/egress";
+import { allows, trust, verify } from "@utopia/spec/tokens";
 import { gate, type UtopiaMeta } from "./package";
-import type { Action } from "./registry";
+import type { Action, ArgType } from "./registry";
 import { CORE_CAPABILITIES, type Caller as V3Caller, type Result, type Run } from "../../spec/v3/capability";
 import type { Adapter, Resolve } from "../../spec/v3/storage";
 import { readConfig, writeConfig } from "./appsettingsConfig";
-import { agentGate } from "../ai/safety";
-import { tapped } from "../ai/guard";
+import { agentGate } from "./safety";
+import { tapped } from "./guard";
+import { UserError } from "@utopia/util/say";
 
 // Plugin capabilities (L1, H063): a plugin (a tool pack, an extension) adds abilities only through typed, permission-checked interfaces: never generated
 // or loaded JS acting on its own, never a call the host did not register. The host registers each capability once: its id, the permission it needs and a
@@ -60,10 +60,12 @@ export async function call(m: Manifest, agreed: readonly string[], held: readonl
 }
 let computeReady: Promise<unknown> | undefined;
 /** ADR 0065: compute.* is offered the first time something asks for it (the pool starts only then). */
-const lazyCompute = (cap: string) => (cap.startsWith("compute.") && !registry.has(cap) ? (computeReady ??= import("../capabilities/compute/register").then((m) => { if (!registry.has("compute.run")) m.registerCompute(); })) : undefined);
+const lazyCompute = (cap: string) => (cap.startsWith("compute.") && !registry.has(cap) ? (computeReady ??= import("@utopia/capabilities/compute/register").then((m) => { if (!registry.has("compute.run")) m.registerCompute(offer); })) : undefined);
 export const clear = () => { registry.clear(); computeReady = undefined; };
 
 /** Who is asking: an app (its own screen, or another app that declared the call), a workflow, the AI assistant, an outside MCP client, a run link (or voice), a guest, or a job (a schedule). A grant to one kind is no grant to another; per-app grants read as `app`. */
+/** A registry arg type → a JSON Schema type (best effort; most land as strings). */
+export const JSON_TYPE: Record<ArgType, string> = { text: "string", longtext: "string", number: "number", choice: "string", bool: "boolean", date: "string", image: "string", url: "string", id: "string" };
 export type Caller = { kind: "app" | "flow" | "ai" | "mcp" | "link" | "guest" | "session" | "job" | "device"; id: string; workspace?: string };
 /** What `run` hands back: the headless result of an action, plus a plugin's or a native's value. */
 export type Done = Ran & { value?: unknown };
@@ -146,11 +148,11 @@ const CORE: Record<string, Core> = {
   "data.delete": { writes: true, run: async (a, ad) => { await ad.del(a.collection, a.id); return { id: a.id }; } },
   "data.query": { writes: false, run: (a, ad) => ad.query(a.collection, { where: a.where, orderBy: a.orderBy, limit: a.limit, cursor: a.cursor }) },
   "data.aggregate": { writes: false, run: (a, ad) => ad.aggregate(a.collection, a.where, { op: a.op, field: a.field, groupBy: a.groupBy }) },
-  "file.read": { writes: false, run: async (a, ad) => { if (!ad.readFile) throw new Error("this store keeps no files"); return ad.readFile(a.ref, a.range); } },
+  "file.read": { writes: false, run: async (a, ad) => { if (!ad.readFile) throw new UserError("this store keeps no files"); return ad.readFile(a.ref, a.range); } },
 };
 const fail = (code: Extract<Result, { ok: false }>["code"], text: string, debug?: string): Result<never> => ({ ok: false, code, text, ...(debug ? { debug } : {}) });
 
-// A package adds a handler for a built-in name (ADR 0065): `tool.call` is the tools package's (packages/tools/uses.ts). Args are checked first; no handler, no capability.
+// A package adds a handler for a built-in name (ADR 0065): `tool.call` is the tools package's (packages/native/toolUses.ts). Args are checked first; no handler, no capability.
 const hooks = new Map<string, (args: never, caller: V3Caller) => Promise<unknown>>();
 export const handle = <A extends keyof typeof CORE_CAPABILITIES>(cap: A, fn: (args: z.infer<(typeof CORE_CAPABILITIES)[A]>, caller: V3Caller) => Promise<unknown>) => void hooks.set(cap, fn as never);
 

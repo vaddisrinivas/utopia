@@ -1,7 +1,7 @@
 // K10: native engine stand-in (Metro swaps engine.ts for engine.native.ts) must run on the JSI binding, not throw.
 import { afterEach, describe, expect, it } from "vitest";
-import { createEngine } from "../packages/wasm/engine.native";
-import type { NativeBinding } from "../packages/wasm/native";
+import { createEngine } from "@utopia/wasm/engine.native";
+import type { NativeBinding } from "@utopia/wasm/native";
 
 const g = globalThis as { __utopiaSandbox?: NativeBinding };
 const fake = (): NativeBinding => {

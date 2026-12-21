@@ -2,8 +2,8 @@
 import { describe, expect, it } from "vitest";
 import { runScript } from "./helpers/inProcess";
 import { LANGUAGE } from "../scripts/language.mjs";
-import { DATA_OPS, KEYS, KIT_COMPONENTS, OPS, UTOPIA_COMPONENTS } from "../packages/spec/src/format";
-import { utopiaCatalogSpec } from "../packages/runtime/package";
+import { DATA_OPS, KEYS, KIT_COMPONENTS, OPS, UTOPIA_COMPONENTS } from "@utopia/spec/src/format";
+import { utopiaCatalogSpec } from "@utopia/runtime/package";
 
 describe("language.yaml", () => {
   it.skipIf(!!process.env.LANE_CHECK)("the generated files are current (run npx tsx scripts/language.mts)", async () => {

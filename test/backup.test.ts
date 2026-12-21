@@ -1,19 +1,19 @@
 // Backup: export everything, wipe, import: the same library; and no secret ever in the file.
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { keygen, sign } from "../packages/sync/sign";
-import { parsePackage, type UtopiaPackage } from "../packages/runtime/package";
+import { keygen, sign } from "@utopia/spec/sign";
+import { parsePackage, type UtopiaPackage } from "@utopia/runtime/package";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 const secrets = new Map<string, string>();
-vi.doMock("../packages/native/secrets", () => ({ secret: (n: string) => secrets.get(n) ?? "", setSecret: (n: string, v: string) => void secrets.set(n, v) }));
+vi.doMock("@utopia/net/secrets", () => ({ secret: (n: string) => secrets.get(n) ?? "", setSecret: (n: string, v: string) => void secrets.set(n, v) }));
 
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
-const { library } = await import("../packages/device/device");
-const { makeBackup, parseBackup, preview, restoreBackup, backupName } = await import("../packages/sync/backup");
-const { folders, newFolder } = await import("../packages/device/home");
+const { library } = await import("@utopia/device/device");
+const { makeBackup, parseBackup, preview, restoreBackup, backupName } = await import("@utopia/device/backup");
+const { folders, newFolder } = await import("@utopia/device/home");
 
 const app = (f: string): UtopiaPackage => parsePackage(JSON.parse(readFileSync(`apps/${f}.utopia.json`, "utf8")));
 const mine = { habits: [{ id: "a", name: "Run" }, { id: "b", name: "Read" }] };
@@ -77,15 +77,14 @@ describe("backup", () => {
     expect(library.history("notes")[0]).toMatchObject({ why: "Before an import" }); // survives the removal
   });
 
-  it("never holds a secret in the clear, the sync code, History or sync bookkeeping: secrets ride sealed in vault", () => {
+  it("never holds a secret in the clear, the sync code, History or sync bookkeeping: no secret rides in the file, sealed or not (ADR 0097)", () => {
     secrets.set("key", "sk-ant-SECRET-KEY");
     secrets.set("sync", JSON.stringify({ relay: "https://relay.example", code: "SECRET-SYNC-CODE" }));
     secrets.set("dav", JSON.stringify({ url: "https://dav.example/", user: "u", pass: "SECRET-DAV-PASS" }));
     library.install({ ...app("habits"), description: "v2" });
     const text = JSON.stringify(makeBackup());
     for (const s of ["SECRET-KEY", "SECRET-SYNC-CODE", "SECRET-DAV-PASS", "relay.example", "dav.example"]) expect(text).not.toContain(s);
-    expect(Object.keys(makeBackup()).sort()).toEqual(["apps", "at", "data", "folders", "grants", "home", "order", "pinned", "utopia", "v", "vault"]);
-    expect(Object.keys(makeBackup().vault!).sort()).toEqual(["s:dav", "s:key"]); // never s:sync
+    expect(Object.keys(makeBackup()).sort()).toEqual(["apps", "at", "data", "folders", "grants", "home", "order", "pinned", "utopia", "v"]); // no `vault`: keys and logins stay on the device
     expect(text).not.toContain("Before an update");
   });
 

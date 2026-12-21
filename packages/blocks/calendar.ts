@@ -11,7 +11,7 @@ import type RealICAL from "ical.js";
 import { ICAL } from "./ical";
 import { RRule, Weekday, type Options } from "rrule";
 
-import { locale } from "../runtime/say";
+import { locale } from "@utopia/util/say";
 type Row = Record<string, unknown>;
 const isObj = (v: unknown): v is Row => !!v && typeof v === "object" && !Array.isArray(v);
 const str = (v: unknown) => (v == null ? "" : String(v));

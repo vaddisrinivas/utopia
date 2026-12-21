@@ -3,14 +3,14 @@ import { describe, expect, it, vi } from "vitest";
 import "./env";
 
 let shut = true, wrongKey = false;
-vi.doMock("../../packages/device/applock", async (orig) => ({
-  ...(await orig<typeof import("../../packages/device/applock")>()),
+vi.doMock("@utopia/sync/applock", async (orig) => ({
+  ...(await orig<typeof import("@utopia/sync/applock")>()),
   unseal: (_id: string, v: { $sealed: string }) => { if (shut) throw new Error("locked"); if (wrongKey) throw new Error("Sealed under another key"); return JSON.parse(Buffer.from(v.$sealed, "hex").toString()); },
   toStore: (_id: string, v: unknown) => ({ $sealed: Buffer.from(JSON.stringify(v)).toString("hex"), $k: "k" }),
 }));
-vi.doMock("../../packages/ai/brain", () => ({ smallAI: () => { throw new Error("an AI must never be asked about a locked app"); } }));
-const crdt = await import("../../packages/sync/crdt");
-const { compare, draft, propose, value } = await import("../../packages/sync/conflicts");
+vi.doMock("@utopia/ai/brain", () => ({ smallAI: () => { throw new Error("an AI must never be asked about a locked app"); } }));
+const crdt = await import("@utopia/runtime/session/crdt");
+const { compare, draft, propose, value } = await import("@utopia/sync/conflicts");
 const seal = (v: unknown) => ({ $sealed: Buffer.from(JSON.stringify(v)).toString("hex"), $k: "k" }); // (opaque, like the real thing)
 const BASE = { data: { n: seal({ title: "T" }) } };
 

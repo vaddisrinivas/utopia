@@ -1,8 +1,8 @@
 // CSV per list: export then import gives the same items (new ids); unknown columns are skipped and listed.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { csvLists, exportCsv, parseImport, withItems } from "../packages/blocks/csv";
-import { parsePackage } from "../packages/runtime/package";
+import { csvLists, exportCsv, parseImport, withItems } from "@utopia/import/csvApp";
+import { parsePackage } from "@utopia/runtime/package";
 
 const habits = parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8")));
 const tricky = [{ id: "a", name: 'Run, "fast"\nthen stretch', done: true, streak: 1200 }, { id: "b", name: " Read ", done: false, streak: 0 }];

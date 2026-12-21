@@ -1,7 +1,7 @@
 // Bytes for the hardware natives (Bluetooth, serial): an app sends `hex` or `text` and gets `{hex, text}` back.
-export const hexOf = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+import { hex } from "@utopia/util/hash";
 /** What arrived, in both forms: `hex` always, `text` as UTF-8 (unreadable bytes become �). */
-export const heard = (b: Uint8Array) => ({ hex: hexOf(b), text: new TextDecoder().decode(b) });
+export const heard = (b: Uint8Array) => ({ hex: hex(b), text: new TextDecoder().decode(b) });
 /** The bytes an app wants sent: `hex` ("0a1b"), else `text`. */
 export function bytesOf(a: Record<string, unknown>): Uint8Array {
   if (typeof a.hex === "string") {

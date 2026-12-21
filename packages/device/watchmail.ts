@@ -5,8 +5,8 @@
 import { hmac } from "@noble/hashes/hmac.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, hexToBytes, randomBytes } from "@noble/hashes/utils.js";
-import { newKey, openWithKey, sealToKey } from "../sync/devicekeys";
-import { roomOf } from "../blocks/live";
+import { newKey, openWithKey, sealToKey } from "@utopia/sync/devicekeys";
+import { roomOf } from "@utopia/sync/live";
 import { decodeAsk, type WatchAsk } from "./watch";
 
 /** What the phone keeps for one paired watch: the watch's public key, the phone's own key for this pairing, and the ask key. */

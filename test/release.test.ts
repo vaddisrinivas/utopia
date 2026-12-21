@@ -1,5 +1,5 @@
 // Store-ready builds (README "Store-ready builds", docs/STORE-CHECKLIST.md): local only, signed only when the owner's values are set.
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
 const SCRIPTS = ["scripts/release-android.sh", "scripts/release-ios.sh", "scripts/mac.sh"];
@@ -55,5 +55,45 @@ describe("release signing", () => {
     expect(wf).toMatch(/\[ -z "\$KS" \][\s\S]*exit 1/);
     expect(wf).not.toMatch(/debug key \(fine/);
     expect(readFileSync("plugins/wear/build.gradle", "utf8")).not.toMatch(/signingConfigs\.debug.*release/);
+  });
+});
+
+describe("site smoke (scripts/smoke-release.sh site)", () => {
+  const serve = async (handler: (u: string) => [number, string, Record<string, string>?]) => {
+    const { createServer } = await import("node:http");
+    const srv = createServer((q, r) => { const [c, b, h] = handler(q.url ?? "/"); r.writeHead(c, h); r.end(b); });
+    await new Promise<void>((done) => srv.listen(0, "127.0.0.1", done));
+    return { url: `http://127.0.0.1:${(srv.address() as { port: number }).port}`, close: () => srv.close() };
+  };
+  const smoke = (url: string, env: Record<string, string> = {}) => new Promise<{ status: number | null; out: string }>((res) => { // async: the server lives in this process
+    const c = spawn("bash", ["scripts/smoke-release.sh", "site", url], { env: { ...process.env, SMOKE_WAIT: "0", ...env } }); let out = "";
+    c.stdout.on("data", (d: Buffer) => (out += d)); c.stderr.on("data", (d: Buffer) => (out += d)); c.on("close", (status) => res({ status, out }));
+  });
+  it("passes against a healthy site", async () => {
+    const s = await serve((u) => [200, u.includes("toolpack") ? '{"families":[]}' : "x"]);
+    try { expect((await smoke(s.url)).status).toBe(0); } finally { s.close(); }
+  });
+  it("a Cloudflare 403 and a real 500 fail with different messages", async () => {
+    const cf = await serve(() => [403, "no", { server: "cloudflare" }]), bad = await serve(() => [500, "boom"]);
+    try {
+      const a = await smoke(cf.url), b = await smoke(bad.url);
+      expect(a.status).toBe(1); expect(a.out).toMatch(/Cloudflare: bot protection blocking the runner, NOT an outage/);
+      expect(b.status).toBe(1); expect(b.out).toMatch(/real failure/); expect(b.out).not.toMatch(/Cloudflare/);
+    } finally { cf.close(); bad.close(); }
+  });
+  it("tries each origin ip until one answers (first dead, second serves)", async () => {
+    const s = await serve((u) => [200, u.includes("toolpack") ? '{"families":[]}' : "x"]);
+    try {
+      const r = await smoke(s.url.replace("127.0.0.1", "smoke.test"), { SMOKE_ORIGIN_IPS: "127.0.0.2 127.0.0.1", SMOKE_CONNECT_TIMEOUT: "1" });
+      expect(r.status).toBe(0); expect(r.out).toMatch(/origin 127\.0\.0\.2 did not answer/);
+    } finally { s.close(); }
+  });
+  it("a site without the tool pack index fails", async () => {
+    const s = await serve((u) => [200, u.includes("toolpack") ? "{}" : "x"]);
+    try { const r = await smoke(s.url); expect(r.status).toBe(1); expect(r.out).toMatch(/not an index/); } finally { s.close(); }
+  });
+  it("the workflow passes the origin ip and the optional header secret, never a value", () => {
+    const wf = readFileSync(".github/workflows/release.yml", "utf8");
+    expect(wf).toMatch(/SMOKE_ORIGIN_HOST=.*github\.io/); expect(wf).toContain("secrets.SMOKE_HEADER");
   });
 });

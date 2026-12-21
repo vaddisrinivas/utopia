@@ -1,7 +1,7 @@
 // The Games hub's logic (src/app/games.tsx): every game of every engine in games/catalog.ts, each game's best score and unfinished game
 // (read from its engine's save slot), the pins on the home screen, and opening a game in its engine.
 import { ENGINES, type CatalogGame, type Engine } from "../../games/catalog";
-import { read, write } from "../../packages/device/device";
+import { read, write } from "@utopia/device/device";
 import { gameId } from "./entry";
 import { backendFor } from "./store";
 

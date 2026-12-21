@@ -1,9 +1,9 @@
 // ADR 0062 / ADR 0069: workspace grants on capability calls, and invite links.
 import { beforeEach, describe, expect, it } from "vitest";
-import { acceptInvite, inviteLink, workspaceDeny, workspaces, type Workspace } from "../packages/runtime/perms";
-import { execute, useStorage, clear } from "../packages/runtime/capabilities";
-import { keygen } from "../packages/sync/sign";
-import { guardRows } from "../packages/sync/shared";
+import { acceptInvite, inviteLink, workspaceDeny, workspaces, type Workspace } from "@utopia/runtime/perms";
+import { execute, useStorage, clear } from "@utopia/runtime/capabilities";
+import { keygen } from "@utopia/spec/sign";
+import { guardRows } from "@utopia/runtime/session/shared";
 
 const owner = keygen(), admin = keygen();
 const ws = (): Workspace => ({ id: "fam", owner: owner.key, groups: { adults: ["*"], kids: ["data.read", "data.query", "!data.write"], admin: ["*"], guests: ["data.*", "!data.write"] }, people: { mum: ["adults"], kid: ["kids"], adm: ["admin"], [admin.key]: ["admin"] }, devices: { d1: { person: "kid" }, d2: { person: "mum" }, d3: { person: "mum", only: ["data.read"] } } });

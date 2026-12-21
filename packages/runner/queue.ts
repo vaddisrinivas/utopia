@@ -1,10 +1,12 @@
 // The runner's job queue (ADR 0046): jobs other devices sent (packages/sync/jobs.ts) wait here, saved in the runner's store, so a restart loses none.
 // claim → run (the action engine, caller `job`) → ack. A failure retries later with a backoff; after `max` tries it goes to the dead letter list,
 // which the runner's health shows and a person can retry. The same idempotencykey is one job: a second delivery runs nothing.
-import type { Json } from "../../src/a2ui/types";
-import type { State } from "../sync/devicekeys";
-import { receive, reply, type Envelope } from "../sync/jobs";
-import type { Mail } from "../blocks/live";
+import type { Json } from "@utopia/a2ui/types";
+import { log } from "@utopia/net/log";
+import { allows, trust, verify } from "@utopia/spec/tokens";
+import type { State } from "@utopia/sync/devicekeys";
+import { receive, reply, type Envelope } from "@utopia/sync/jobs";
+import type { Mail } from "@utopia/sync/live";
 import { history, runPipeline, type Step } from "./pipeline";
 import { retry } from "./trace";
 
@@ -18,20 +20,30 @@ export type Opts = {
   reply?: (env: Envelope, result: Json) => Promise<void>;
   /** Tries before dead letter (a job may ask for fewer or more, up to 10), and the waits between tries. */
   max?: number; backoff?: number[]; waits?: number[];
+  /** Keys that may start a chain of capability tokens (default: `trust.roots`). A job whose `data.token` is missing, bad or doesn't cover its cap is refused (ADR 0047). */
+  roots?: () => readonly string[]; refused?: (env: Envelope, why: string) => void;
+  /** Tokens are enforced only when roots are set or this is true; with neither, tokenless jobs are queued and `warn` hears it once. */
+  requireJobToken?: boolean; warn?: (msg: string) => void;
 };
 const KEY = "utopia:jobs", KEEP = 200;
 
 export function makeQueue(o: Opts) {
   const now = o.now ?? Date.now, backoff = o.backoff ?? [30_000, 120_000, 600_000], MAX = o.max ?? 4;
+  let warned = false;
   const items = (): Item[] => { try { return JSON.parse(o.store.getItem(KEY) ?? "[]"); } catch { return []; } };
   const save = (all: Item[]) => o.store.setItem(KEY, JSON.stringify([...all.filter((i) => i.status !== "done"), ...all.filter((i) => i.status === "done").slice(-KEEP)]));
   const put = (it: Item) => save([...items().filter((i) => i.key !== it.key), it]);
-  const exec: Exec = o.exec ?? (async (j) => (await import("../runtime/capabilities")).run({ cap: j.cap, args: j.args, caller: { kind: "job", id: j.from } }));
+  const exec: Exec = o.exec ?? (async (j) => (await import("@utopia/runtime/capabilities")).run({ cap: j.cap, args: j.args, caller: { kind: "job", id: j.from } }));
 
   /** Takes a job in. A key seen before adds nothing (a done job's answer is sent again if the first reply didn't go). Returns whether it was new. */
   function accept(env: Envelope): boolean {
     if (items().some((i) => i.key === env.idempotencykey)) return false;
-    // TODO(ADR 0047, tokens lane): check the job's capability token here (packages/sync/tokens.ts) before it is queued; refuse one that doesn't cover env.data.cap.
+    const d = env.data as { cap?: string; token?: string } | null, roots = (o.roots ?? trust.roots)();
+    if (!o.requireJobToken && !roots.length) { if (!warned) { warned = true; (o.warn ?? ((m: string) => log("runner", "workflow", m)))("[runner] no trusted roots set: queueing jobs without a capability token"); } }
+    else {
+      const v = typeof d?.token === "string" ? verify(d.token, { roots, now: now() }) : null, why = !v ? "no capability token" : !v.ok ? v.text : allows(v, String(d?.cap ?? ""));
+      if (why) { o.refused?.(env, why); return false; }
+    }
     put({ key: env.idempotencykey, env, status: "queued", attempt: 0, max: Math.min(10, env.maxattempts ?? MAX), due: 0, runId: `job-${env.idempotencykey}` });
     return true;
   }
@@ -76,7 +88,7 @@ export const pipelineExec = (pipes: Record<string, Step<never, unknown>[]>, stor
 /** The runner's job pass: fetch this device's mailbox, queue what is genuine, run what is due, send the answers back sealed. Refused letters go to `log`. */
 export function jobsPass(st: () => State | null, mail: () => Mail | null, store: Opts["store"], o: Omit<Opts, "store" | "reply"> & { log?: (l: string) => void } = {}) {
   let after = 0;
-  const q = makeQueue({ ...o, store, reply: async (env, result) => { const s = st(), m = mail(); if (!s || !m) throw new Error("no device keys yet"); await reply(s, m, env, result); } });
+  const q = makeQueue({ warn: o.log, refused: (e, why) => o.log?.(`[runner] refused a job from ${e.source}: ${why}`), ...o, store, reply: async (env, result) => { const s = st(), m = mail(); if (!s || !m) throw new Error("no device keys yet"); await reply(s, m, env, result); } });
   const pass = async (now = Date.now()) => {
     const s = st(), m = mail();
     if (!s || !m) return;

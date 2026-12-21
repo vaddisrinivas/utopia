@@ -2,11 +2,11 @@
 import { act, cleanup, render, renderHook, waitFor } from "@testing-library/react";
 import { AccessibilityInfo } from "react-native";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AppView } from "../src/renderer/AppView";
-import { useReduceMotion } from "../src/renderer/motion";
-import { CATALOG_ID } from "../packages/runtime/package";
+import { AppView } from "@utopia/core/AppView";
+import { useReduceMotion } from "@utopia/core/motion";
+import { CATALOG_ID } from "@utopia/runtime/package";
 import { parseV1 as parsePackage } from "./support/v1";
-import { AppRuntime } from "../packages/runtime/runtime";
+import { AppRuntime } from "@utopia/runtime/runtime";
 vi.mock("expo", async () => ({ ...(await vi.importActual<object>("expo-modules-core")), requireOptionalNativeModule: () => null, reloadAppAsync: async () => undefined, isRunningInExpoGo: () => false })); // Home's widgets reach the device library, whose lock imports expo; its entry starts Metro's hot reload in a window
 
 const { loadAnimation } = vi.hoisted(() => { const destroy = vi.fn(); return { destroy, loadAnimation: vi.fn(() => ({ destroy })) }; });

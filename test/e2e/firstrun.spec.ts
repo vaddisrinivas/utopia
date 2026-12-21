@@ -2,7 +2,7 @@
 import { mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { check, step, test, url } from "./fixtures";
+import { allowIfAsked, check, step, test, url } from "./fixtures";
 
 const shots = join(homedir(), ".cache/utopia-shots/L38");
 mkdirSync(shots, { recursive: true });
@@ -30,6 +30,17 @@ for (const [n, id] of [[2, "money"], [3, "habits"], [4, "my-day"], [7, "food"], 
     });
   });
 }
+
+test("cold /app/daily-journal (no session, no Home first) renders the app, not a blank screen", async ({ person }) => {
+  const { page } = await person({ viewport: { width: 390, height: 844 } });
+  await page.goto(`${url}/app/daily-journal`, { waitUntil: "networkidle" });
+  await allowIfAsked(page, 8000);
+  await step("the journal shows a first action", async () => {
+    await page.getByRole("button", { name: /new|write|entry|today/i }).first().waitFor({ timeout: 8000 });
+    await page.screenshot({ path: join(shots, "11-cold-daily-journal-390.png") });
+  });
+  check("the page has content", (await page.locator("body").innerText()).trim().length > 20);
+});
 
 test("What's new shows once after an update", async ({ person }) => {
   const { page } = await person({ init: `try { localStorage.removeItem("utopia:whatsnew"); } catch {}`, viewport: { width: 1000, height: 900 } });

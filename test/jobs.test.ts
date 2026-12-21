@@ -1,10 +1,10 @@
 // ADR 0065 durable triggers + server functions: acceptance. A person can (1) have a time trigger fire a workflow once, even across a restart,
 // (2) have a webhook with a bad signature refused, (3) have a server job run with every device off under the agent limits, (4) never see a secret in output or audit.
 import { beforeEach, describe, expect, it } from "vitest";
-import { dispatch, fire, secretNames, type Deps, type Job } from "../packages/runtime/jobs";
-import { agentGate, auditLog } from "../packages/ai/safety";
-import { writeConfig } from "../packages/runtime/appsettingsConfig";
-import { signHook } from "../packages/runner/guard";
+import { dispatch, fire, secretNames, type Deps, type Job } from "@utopia/runtime/jobs";
+import { agentGate, auditLog } from "@utopia/runtime/safety";
+import { writeConfig } from "@utopia/runtime/appsettingsConfig";
+import { signHook } from "@utopia/net/guard";
 
 const SECRET = "s3cr3t-value-123";
 let disk: Map<string, string>, calls: { cap: string; args: unknown }[], logs: string[];

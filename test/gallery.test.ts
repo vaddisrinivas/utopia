@@ -4,9 +4,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { inflateSync } from "fflate";
-import { run } from "../packages/blocks/playground";
-import { fromLink } from "../packages/device/device";
-import { unb64 } from "../packages/blocks/base64";
+import { run } from "@utopia/blocks/playground";
+import { fromLink } from "@utopia/device/device";
+import { unb64 } from "@utopia/blocks/base64";
 
 const out = mkdtempSync(join(tmpdir(), "gallery-"));
 const files = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(join(d, e.name)) : [join(d, e.name)]));

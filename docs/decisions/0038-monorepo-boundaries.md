@@ -34,3 +34,5 @@ Rules, enforced by lint and knip in CI: no import from shell into `apps/` or `ga
 
 - The tools branch stops importing core files directly (the `csvCell` case); shared helpers move to the spec package or the tool kit.
 - Tests that read `apps/` are allowed (they are the apps' tests), but shell source isn't.
+
+Amended by [ADR 0097](0097-workspace-packages.md).

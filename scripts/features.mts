@@ -2,18 +2,22 @@
 // eight device classes and which of the 10 locked showcase apps use it. Built on scripts/first-class.mts (its cells are reused, not recomputed).
 // Sources: packages/spec/v2/capabilities.json (capability families and their ops), the component and native-op lists, OS surfaces (first-class), the workflow
 // triggers (packages/runner/flows.ts) and an app's own triggers, the action ops (packages/spec/src/language.gen.ts), connector presets (src/shell/sys/mcp-presets.json),
-// Settings sections (src/shell/settings/catalog.ts) with their screens' controls (apps/system/*.utopia.json), the config keys (`utopia:*`, the runner config),
+// Settings sections (src/shell/settings/map.json) with their screens' controls (apps/system/*.utopia.json), the config keys (`utopia:*`, the runner config),
 // shell commands (src/shell/commands.ts), keyboard shortcuts (keys.web.ts, utopia.keys) and voice (packages/device/voice.ts, src/shell/voice.ts).
 //   npx tsx scripts/features.mts              write docs/reference/features.md and .json
 //   npx tsx scripts/features.mts --check      exit 1 when either is out of date
+//   npx tsx scripts/features.mts --matrix     print the proof matrix (rows x columns: covered, n/a, pending; scripts/matrix.mts)
+//   npx tsx scripts/features.mts --write-matrix-baseline   lock the pending count (test/journeys/matrix-baseline.json, hand-ratcheted)
 //   npx tsx scripts/features.mts --coverage   print the features no showcase app uses; exit 1 when any (F1 turns this into a gate)
+// @ts-expect-error tsx-only script path (a .mts import)
+import { BASELINE, DEVICES, baselineOf, line, loadJourneys, loadRecords, proofOf, summarize, type Device, type RowProof } from "./matrix.mts";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { OP_V2 } from "../packages/spec/src/language.gen";
-import { MANIFESTS } from "../packages/capabilities/registry.gen";
-import { BASIC_COMPONENT_TYPES } from "../src/a2ui/catalog";
-import { KIT_COMPONENTS, NATIVE, UTOPIA_COMPONENTS } from "../packages/runtime/package";
+import { OP_V2 } from "@utopia/spec/src/language.gen";
+import { MANIFESTS } from "@utopia/capabilities/registry.gen";
+import { BASIC_COMPONENT_TYPES } from "@utopia/a2ui/catalog";
+import { KIT_COMPONENTS, NATIVE, UTOPIA_COMPONENTS } from "@utopia/runtime/package";
 // @ts-expect-error tsx-only script path (a .mts import)
 import { COLUMNS, FINE, build, columnOf, type Cell, type Entry, type Fine, type Row as FcRow } from "./first-class.mts";
 
@@ -22,8 +26,8 @@ const read = (p: string) => readFileSync(join(root, p), "utf8");
 const json = <T,>(p: string) => JSON.parse(read(p)) as T;
 
 // ---- the eight device classes (columns of first-class's fine platforms) --------------------------------------------------------------------------------------
-export const DEVICES = ["phoneIos", "phoneAndroid", "tablet", "mac", "windows", "web", "watch", "androidTv", "car"] as const;
-export type Device = (typeof DEVICES)[number];
+export { DEVICES };
+export type { Device };
 export type Cells = Record<Device, Cell>;
 const DEVICE_LABEL: Record<Device, string> = { phoneIos: "iPhone", phoneAndroid: "Android", tablet: "Tablet", mac: "Mac", windows: "Windows", web: "Web", watch: "Watch", androidTv: "Android TV", car: "Car" };
 const fineOf = (fine: Record<Fine, Entry>): Cells => {
@@ -61,13 +65,13 @@ function usage(): Record<string, Used> {
 }
 
 // ---- the tree -----------------------------------------------------------------------------------------------------------------------------------------------
-export type Node = { feature: string; sub: string; leaf?: string; kind: string; id: string; about: string; values?: string[]; params?: string[]; devices: Cells; usedBy: string[] };
+export type Node = { feature: string; sub: string; leaf?: string; kind: string; id: string; about: string; values?: string[]; params?: string[]; devices: Cells; usedBy: string[] } & Partial<RowProof>;
 type Draft = Omit<Node, "usedBy"> & { used?: (u: Used) => boolean };
 const one = (s: string) => (/^(.{20,160}?[.:;])(\s|$)/.exec(s.trim())?.[1] ?? s.trim().slice(0, 160)).replace(/\s+/g, " ");
 const strs = (s: string) => [...s.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
 
 /** Names a TS constant holds: an array of strings, or an object's keys, found in src/ (a const that is not a literal gives nothing). */
-const SRC = ["src/renderer/theme.ts", "src/renderer/week.ts", "src/shell/strings/index.ts", "src/renderer/trial.ts", "src/shell/commands.ts"].map(read).join("\n");
+const SRC = ["packages/theme/theme.ts", "packages/core/week.ts", "src/shell/strings/index.ts", "packages/core/trial.ts", "src/shell/commands.ts"].map(read).join("\n");
 function constVals(name: string): string[] {
   const arr = new RegExp(`const ${name}\\b[^=\\n]*=\\s*\\[([^\\]]*)\\]`).exec(SRC);
   if (arr) return strs(arr[1]);
@@ -123,7 +127,7 @@ export function commands(): Cmd[] {
 const SETTING_CMD: Record<string, string> = { mode: "set_theme", accent: "set_accent", density: "set_density", font: "set_font", look: "set_look", scale: "set_text_size", motion: "reduce_motion" };
 const PLAIN: Record<string, string[]> = { contrast: ["on", "off"], eink: ["on", "off"], target: ["default", "large"], pack: ["none", "(an installed theme pack)"], lang: ["device", "(a language code)"], digits: ["native", "latin"] };
 type Section = { id: string; category: string; title: string; summary: string };
-const sections = (): Section[] => [...read("src/shell/settings/catalog.ts").matchAll(/\{ id: "(\w+)", category: "(\w+)", icon: "[^"]*", title: "([^"]*)", summary: "([^"]*)"/g)].map((m) => ({ id: m[1], category: m[2], title: m[3], summary: m[4] }));
+const sections = (): Section[] => json<{ sections: Section[] }>("src/shell/settings/map.json").sections.map(({ id, category, title, summary }) => ({ id, category, title, summary }));
 type Control = { id: string; values: string[] };
 function controls(section: string): Control[] {
   const p = `apps/system/${section}.utopia.json`;
@@ -146,7 +150,7 @@ function controls(section: string): Control[] {
   return [...by].map(([id, v]) => ({ id, values: [...v] }));
 }
 function configKeys(): { id: string; about: string; values: string[] }[] {
-  const keys = [...new Set([...["src/renderer/theme.ts", "src/renderer/week.ts", "src/renderer/trial.ts", "src/shell/strings/index.ts", "src/shell/KeepNote.ts", "src/shell/Intro.ts"].filter((p) => existsSync(join(root, p))).flatMap((p) => [...read(p).matchAll(/(\w+_KEY) = "(utopia:[\w.]+)"/g)].map((m) => m[2])), ...["packages/runner/config.ts", "packages/sync/channel.ts", "packages/device/device.ts"].filter((p) => existsSync(join(root, p))).flatMap((p) => [...read(p).matchAll(/"(utopia:[\w.]+)"/g)].map((m) => m[1]))])];
+  const keys = [...new Set([...["packages/theme/theme.ts", "packages/core/week.ts", "packages/core/trial.ts", "src/shell/strings/index.ts", "src/shell/KeepNote.ts", "src/shell/Intro.ts"].filter((p) => existsSync(join(root, p))).flatMap((p) => [...read(p).matchAll(/(\w+_KEY) = "(utopia:[\w.]+)"/g)].map((m) => m[2])), ...["packages/runner/config.ts", "packages/sync/channel.ts", "packages/device/device.ts"].filter((p) => existsSync(join(root, p))).flatMap((p) => [...read(p).matchAll(/"(utopia:[\w.]+)"/g)].map((m) => m[1]))])];
   return keys.sort().map((k) => ({ id: k, about: "saved on this device, and synced", values: [] }));
 }
 function runnerConfig(): { id: string; about: string; values: string[] }[] {
@@ -228,7 +232,7 @@ export function draft(): { drafts: Draft[]; unmapped: string[] } {
   // Keyboard shortcuts: the shell's (web and Mac), an app's own (`utopia.keys`), the `?` sheet
   const keyDev = all("n/a", { web: "native", mac: "web", windows: "web" });
   for (const s of shortcuts()) out.push({ feature: "Keyboard shortcuts", sub: "Shell", leaf: s.keys, kind: "shortcut", id: s.keys, about: s.what, devices: keyDev });
-  out.push({ feature: "Keyboard shortcuts", sub: "App keys", leaf: "utopia.keys", kind: "shortcut", id: "utopia.keys", about: "an app binds keys to its own actions; ? lists them (src/renderer/appKeys.tsx)", devices: keyDev, used: (u) => u.keys });
+  out.push({ feature: "Keyboard shortcuts", sub: "App keys", leaf: "utopia.keys", kind: "shortcut", id: "utopia.keys", about: "an app binds keys to its own actions; ? lists them (packages/core/appKeys.tsx)", devices: keyDev, used: (u) => u.keys });
   // Voice: what Siri, Shortcuts and Gemini can ask, and the car's own words
   const phoneVoice = all("n/a", { phoneIos: "native", phoneAndroid: "native", tablet: "native", watch: "fallback", car: "native" });
   for (const v of voiceVerbs()) out.push({ feature: "Voice commands", sub: "Ask verbs", leaf: v, kind: "voice", id: v, about: "packages/device/voice.ts: Siri, Shortcuts and Gemini ask the shell by this verb", devices: phoneVoice, used: (u) => v === "run" && u.ops.size > 0 });
@@ -241,6 +245,9 @@ export function features() {
   const nodes: Node[] = drafts.map((d) => { const { used: _u, ...n } = d; return { ...n, usedBy: usedBy(d) }; });
   // a subfeature row with leaves is used by whoever uses any of its leaves (its own check adds to that)
   for (const n of nodes) if (!n.leaf) { const kids = nodes.filter((k) => k.feature === n.feature && k.sub === n.sub && k.leaf); n.usedBy = SHOWCASE.filter((id) => n.usedBy.includes(id) || kids.some((k) => k.usedBy.includes(id))); }
+  // proof (MATRIX1): covered only from run records of the journeys in test/journeys; added fields, no existing field changes
+  const proofs = proofOf(nodes as never, loadJourneys(), loadRecords());
+  nodes.forEach((n, i) => Object.assign(n, proofs[i]));
   return { nodes, unmapped, apps: Object.fromEntries(SHOWCASE.map((id) => [id, used[id].files])) };
 }
 
@@ -272,13 +279,15 @@ export function render(nodes: Node[], apps: Record<string, string[]>) {
   }).join("");
   return head + sum + body;
 }
-export const payload = (nodes: Node[], apps: Record<string, string[]>) => ({ note: "Generated by scripts/features.mts. Cells: native, web, fallback, missing, n/a (from first-class). usedBy: locked showcase apps that use the row.", devices: DEVICES, showcase: apps, totals: totals(nodes), rows: nodes });
+export const payload = (nodes: Node[], apps: Record<string, string[]>) => ({ note: "Generated by scripts/features.mts. Cells: native, web, fallback, missing, n/a (from first-class). usedBy: locked showcase apps that use the row. proof (per device): covered | n/a | pending, from run records (scripts/matrix.mts); proofBy: journeys behind a covered cell; naWhy: reason of an n/a cell.", devices: DEVICES, matrix: summarize(nodes as never, nodes as never, loadJourneys()), showcase: apps, totals: totals(nodes), rows: nodes });
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { nodes, unmapped, apps } = features(), md = render(nodes, apps), js = JSON.stringify(payload(nodes, apps), null, 1) + "\n", mdPath = join(root, "docs/reference/features.md"), jsPath = join(root, "docs/reference/features.json");
   if (unmapped.length) { console.error(`features: native ops with no feature: ${unmapped.join(", ")}`); process.exit(1); }
-  const t = totals(nodes);
-  if (process.argv.includes("--check")) {
+  const t = totals(nodes), mx = summarize(nodes as never, nodes as never, loadJourneys());
+  if (process.argv.includes("--matrix")) { console.log(line(mx)); for (const d of DEVICES) console.log(`  ${d}: covered ${mx.perColumn[d].covered}, n/a ${mx.perColumn[d].na}, pending ${mx.perColumn[d].pending}`); }
+  else if (process.argv.includes("--write-matrix-baseline")) { writeFileSync(join(root, BASELINE), JSON.stringify(baselineOf(mx), null, 1) + "\n"); console.log(line(mx)); }
+  else if (process.argv.includes("--check")) {
     const stale = (p: string, s: string) => !existsSync(p) || readFileSync(p, "utf8") !== s;
     if (stale(mdPath, md) || stale(jsPath, js)) { console.error("features: docs/reference/features.{md,json} are out of date: run npx tsx scripts/features.mts"); process.exit(1); }
   } else if (process.argv.includes("--coverage")) {

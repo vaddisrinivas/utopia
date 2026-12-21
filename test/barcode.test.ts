@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { barcode } from "../packages/blocks/barcode";
-import { utopiaFunctions as U } from "../packages/runtime/functions";
+import { barcode } from "@utopia/blocks/barcode";
+import { utopiaFunctions as U } from "@utopia/runtime/functions";
 
 describe("barcodes", () => {
   it("draws 1D and 2D codes as SVG", () => {

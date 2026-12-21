@@ -1,6 +1,6 @@
 // ADR 0068 / L24: the registry client keeps its pin between runs.
 import { beforeEach, expect, it, vi } from "vitest";
-import { acceptIndex, loadPin } from "../packages/tools/pins";
+import { acceptIndex, loadPin } from "@utopia/tools/pins";
 import { certify, emptyIndex, keypair, signIndex } from "../relay/registry/index";
 
 beforeEach(() => { const m = new Map<string, string>(); vi.stubGlobal("localStorage", { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) }); });

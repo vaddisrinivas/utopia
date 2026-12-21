@@ -1,12 +1,12 @@
 // Place triggers' region list (geofence.ts): which regions get watched as place rules are added or removed, and the iOS 20-place cap.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Flow } from "../packages/runner/flows";
+import type { Flow } from "@utopia/runner/flows";
 
 // A mutable Platform: flip OS to test the iOS cap against the other platforms. Native modules stay absent, so syncPlaces is inert here.
 const rn = vi.hoisted(() => ({ Platform: { OS: "ios" as string } }));
 vi.mock("react-native", () => rn);
 
-const { placeRegions, syncPlaces, drainCrossings } = await import("../packages/native/geofence");
+const { placeRegions, syncPlaces, drainCrossings } = await import("@utopia/runner/geofence");
 
 const place = (id: string, extra: Partial<Flow> = {}): Flow => ({ id, when: "place", lat: 40, lng: -74, radius: 200, on: "arrive", ...extra });
 

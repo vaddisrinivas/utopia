@@ -2,8 +2,8 @@
 // devices with its key wrapped by the sync key, merges field by field there, and other apps, flows and search read nothing from it.
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Store } from "../packages/sync/folder";
-import { parsePackage, type UtopiaPackage } from "../packages/runtime/package";
+import type { Store } from "@utopia/sync/folder";
+import { parsePackage, type UtopiaPackage } from "@utopia/runtime/package";
 
 const m = vi.hoisted(() => ({ os: { OS: "web" }, pass: true, level: 2, app: [] as ((s: string) => void)[] }));
 vi.mock("react-native", () => ({ Platform: m.os, Alert: {}, Linking: {}, Share: {}, AppState: { addEventListener: (_: string, f: (s: string) => void) => (m.app.push(f), { remove() {} }) } }));
@@ -14,21 +14,21 @@ for (const x of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-cam
 type Dev = { store: Map<string, string>; keys: Map<string, string> };
 const dev = (): Dev => ({ store: new Map(), keys: new Map() });
 let A = dev(), B = dev(), C = dev(), cur = A;
-vi.doMock("../packages/native/secrets", () => ({ secret: (n: string) => cur.keys.get(n) ?? "", setSecret: (n: string, v: string) => void (v ? cur.keys.set(n, v) : cur.keys.delete(n)) }));
+vi.doMock("@utopia/net/secrets", () => ({ secret: (n: string) => cur.keys.get(n) ?? "", setSecret: (n: string, v: string) => void (v ? cur.keys.set(n, v) : cur.keys.delete(n)) }));
 const files = new Map<string, string>();
 const folder: Store = { name: "test", list: async () => [...files.keys()], read: async (n) => files.get(n) ?? null, write: async (n, t) => void files.set(n, t), readBytes: async () => null, writeBytes: async () => undefined, remove: async (n) => void files.delete(n), url: async (n) => n };
-vi.doMock("../packages/native/store", () => ({ openFolder: async () => folder }));
+vi.doMock("@utopia/sync/store", () => ({ openFolder: async () => folder }));
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => cur.store.get(k) ?? null, setItem: (k: string, v: string) => void cur.store.set(k, String(v)), removeItem: (k: string) => void cur.store.delete(k), clear: () => cur.store.clear() } });
 globalThis.fetch = (async () => { throw new Error("offline"); }) as typeof fetch;
 
-const { library, native } = await import("../packages/device/device");
-const { sealedStore, storeKey } = await import("../packages/sync/sealed");
+const { library, native } = await import("@utopia/device/device");
+const { sealedStore, storeKey } = await import("@utopia/sync/sealed");
 const plain = async (n: string) => sealedStore(folder, storeKey(library.vaultCode())).read(n); // what the folder holds, opened
-const { isLocked, isSealed, isShut, relock, setRelockMin, unlock, unseal } = await import("../packages/device/applock");
-const { makeBackup, parseBackup, restoreBackup } = await import("../packages/sync/backup");
-const { find, linkProblems, linked } = await import("../packages/device/home");
-const { startFlows } = await import("../packages/runner/flows");
-const { reminders } = await import("../packages/native/reminders");
+const { isLocked, isSealed, isShut, relock, setRelockMin, unlock, unseal } = await import("@utopia/sync/applock");
+const { makeBackup, parseBackup, restoreBackup } = await import("@utopia/device/backup");
+const { find, linkProblems, linked } = await import("@utopia/device/home");
+const { startFlows } = await import("@utopia/runner/flows");
+const { reminders } = await import("@utopia/native/reminders");
 library.syncSoon = (() => undefined) as never; // rounds run by hand here
 
 const app = (f: string): UtopiaPackage => parsePackage(JSON.parse(readFileSync(`apps/${f}.utopia.json`, "utf8")));

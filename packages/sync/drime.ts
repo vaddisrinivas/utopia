@@ -3,10 +3,10 @@
 // Phones only: Drime's API sends CORS headers for its own origins alone (checked 2026-12-07), so browsers and the Mac app
 // (a web view) can't reach it; Settings offers it on phones.
 import type { Store } from "./folder";
-import { secret, setSecret } from "../../packages/native/secrets";
+import { secret, setSecret } from "@utopia/net/secrets";
 
 const memo: { folder?: number } = {};
-const load = () => import("../../packages/drime/store");
+const load = () => import("@utopia/drime/store");
 
 export const drimeOn = () => !!secret("drime");
 export const forgetDrime = () => (delete memo.folder, drimeOn() && setSecret("drime", ""));

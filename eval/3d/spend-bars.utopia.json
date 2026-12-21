@@ -1,183 +1,186 @@
 {
- "spec": "2",
- "name": "Spending in 3D",
- "description": "Monthly spending by category as 3D bars; drag to orbit, tap a bar to see its row.",
- "utopia": {
-  "id": "spending-in-3d",
-  "icon": "📊",
-  "color": "#0ea5e9",
-  "category": "3D & AR",
-  "data": {
-   "schema": {
-    "type": "object",
-    "properties": {
-     "spend": {
-      "type": "array",
-      "items": {
-       "type": "object",
-       "properties": {
-        "month": {
-         "type": "string"
-        },
-        "category": {
-         "type": "string"
-        },
-        "amount": {
-         "type": "number"
+  "spec": "2",
+  "name": "Spending in 3D",
+  "description": "Monthly spending by category as 3D bars; drag to orbit, tap a bar to see its row.",
+  "utopia": {
+    "id": "spending-in-3d",
+    "icon": "📊",
+    "color": "#0ea5e9",
+    "category": "3D & AR",
+    "data": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "spend": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "month": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                }
+              }
+            }
+          }
         }
-       }
-      }
-     }
-    }
-   },
-   "computed": {
-    "/total": {
-     "@call": "sum",
-     "args": {
-      "list": {
-       "@path": "/spend"
       },
-      "field": "amount"
-     }
-    }
-   }
-  },
-  "actions": {
-   "pick": [
-    {
-     "op": "add",
-     "path": "/picked",
-     "value": {
-      "@call": "formatString",
-      "args": {
-       "value": "${/$event/row/month} ${/$event/row/category}: ${/$event/row/amount}"
-      }
-     }
-    }
-   ]
-  }
- },
- "messages": [
-  {
-   "version": "1.0",
-   "createSurface": {
-    "surfaceId": "home",
-    "catalogId": "https://utopia.dev/catalog/v1",
-    "dataModel": {
-     "spend": [
-      {
-       "id": "s0",
-       "month": "Jan",
-       "category": "Food",
-       "amount": 220
+      "computed": {
+        "/total": {
+          "@call": "sum",
+          "args": {
+            "list": {
+              "@path": "/spend"
+            },
+            "field": "amount"
+          }
+        }
       },
-      {
-       "id": "s1",
-       "month": "Jan",
-       "category": "Travel",
-       "amount": 90
-      },
-      {
-       "id": "s2",
-       "month": "Jan",
-       "category": "Fun",
-       "amount": 60
-      },
-      {
-       "id": "s3",
-       "month": "Feb",
-       "category": "Food",
-       "amount": 240
-      },
-      {
-       "id": "s4",
-       "month": "Feb",
-       "category": "Travel",
-       "amount": 40
-      },
-      {
-       "id": "s5",
-       "month": "Feb",
-       "category": "Fun",
-       "amount": 110
-      },
-      {
-       "id": "s6",
-       "month": "Mar",
-       "category": "Food",
-       "amount": 210
-      },
-      {
-       "id": "s7",
-       "month": "Mar",
-       "category": "Travel",
-       "amount": 180
-      },
-      {
-       "id": "s8",
-       "month": "Mar",
-       "category": "Fun",
-       "amount": 75
-      }
-     ],
-     "picked": "Tap a bar",
-     "total": 0
-    },
-    "components": [
-     {
-      "id": "root",
-      "component": "Column",
-      "children": [
-       "title",
-       "chart",
-       "picked",
-       "total"
+      "sample": [
+        "spend"
       ]
-     },
-     {
-      "id": "title",
-      "component": "Text",
-      "text": "# 📊 Spending in 3D"
-     },
-     {
-      "id": "chart",
-      "component": "Plot3D",
-      "kind": "bars",
-      "data": {
-       "@path": "/spend"
-      },
-      "xKey": "month",
-      "yKey": "category",
-      "zKey": "amount",
-      "xLabel": "Month",
-      "yLabel": "Category",
-      "zLabel": "Spent",
-      "height": 300,
-      "autoRotate": true,
-      "onTap": {
-       "event": {
-        "name": "pick"
-       }
+    },
+    "actions": {
+      "pick": [
+        {
+          "op": "add",
+          "path": "/picked",
+          "value": {
+            "@call": "formatString",
+            "args": {
+              "value": "${/$event/row/month} ${/$event/row/category}: ${/$event/row/amount}"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {
+          "spend": [
+            {
+              "id": "s0",
+              "month": "Jan",
+              "category": "Food",
+              "amount": 220
+            },
+            {
+              "id": "s1",
+              "month": "Jan",
+              "category": "Travel",
+              "amount": 90
+            },
+            {
+              "id": "s2",
+              "month": "Jan",
+              "category": "Fun",
+              "amount": 60
+            },
+            {
+              "id": "s3",
+              "month": "Feb",
+              "category": "Food",
+              "amount": 240
+            },
+            {
+              "id": "s4",
+              "month": "Feb",
+              "category": "Travel",
+              "amount": 40
+            },
+            {
+              "id": "s5",
+              "month": "Feb",
+              "category": "Fun",
+              "amount": 110
+            },
+            {
+              "id": "s6",
+              "month": "Mar",
+              "category": "Food",
+              "amount": 210
+            },
+            {
+              "id": "s7",
+              "month": "Mar",
+              "category": "Travel",
+              "amount": 180
+            },
+            {
+              "id": "s8",
+              "month": "Mar",
+              "category": "Fun",
+              "amount": 75
+            }
+          ],
+          "picked": "Tap a bar",
+          "total": 0
+        },
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "title",
+              "chart",
+              "picked",
+              "total"
+            ]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "# 📊 Spending in 3D"
+          },
+          {
+            "id": "chart",
+            "component": "Plot3D",
+            "kind": "bars",
+            "data": {
+              "@path": "/spend"
+            },
+            "xKey": "month",
+            "yKey": "category",
+            "zKey": "amount",
+            "xLabel": "Month",
+            "yLabel": "Category",
+            "zLabel": "Spent",
+            "height": 300,
+            "autoRotate": true,
+            "onTap": {
+              "event": {
+                "name": "pick"
+              }
+            }
+          },
+          {
+            "id": "picked",
+            "component": "Text",
+            "text": {
+              "@path": "/picked"
+            },
+            "variant": "caption"
+          },
+          {
+            "id": "total",
+            "component": "Stat",
+            "label": "Total",
+            "value": {
+              "@path": "/total"
+            }
+          }
+        ]
       }
-     },
-     {
-      "id": "picked",
-      "component": "Text",
-      "text": {
-       "@path": "/picked"
-      },
-      "variant": "caption"
-     },
-     {
-      "id": "total",
-      "component": "Stat",
-      "label": "Total",
-      "value": {
-       "@path": "/total"
-      }
-     }
-    ]
-   }
-  }
- ]
+    }
+  ]
 }

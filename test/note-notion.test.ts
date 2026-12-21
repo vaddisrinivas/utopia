@@ -1,9 +1,9 @@
 // N2 (ADR 0073 §8): a Notion export lands as pages inside Notes and goes back out as Notion pages and databases.
 import { describe, expect, it } from "vitest";
-import { make } from "../packages/blocks/editor";
-import { notesToNotion, notionToNotes } from "../packages/blocks/noteNotion";
-import type { NotionExport } from "../packages/blocks/convert";
-import type { Database, Page } from "../packages/blocks/notion";
+import { make } from "@utopia/blocks/editor";
+import { notesToNotion, notionToNotes } from "@utopia/blocks/noteNotion";
+import type { NotionExport } from "@utopia/blocks/convert";
+import type { Database, Page } from "@utopia/blocks/notion";
 
 const rt = (s: string) => [{ type: "text", text: { content: s, link: null }, plain_text: s, href: null }] as never;
 const page: Page = { object: "page", id: "pg1", icon: { type: "emoji", emoji: "📘" }, properties: { Name: { id: "title", type: "title", title: rt("Reading list") } }, children: [make("heading_1", "Books"), make("to_do", "Dune")] };

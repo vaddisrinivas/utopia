@@ -3,13 +3,13 @@
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup } from "@testing-library/react";
-import { loadTypes } from "../packages/runtime/typefns";
-import { generate, client, type AI } from "../packages/ai/ai";
-import { capped, PROMPTS, staticScore, structural } from "../packages/ai/appEval";
-import { probeNotes } from "../packages/ai/selfcheck";
+import { loadTypes } from "@utopia/runtime/typefns";
+import { generate, client, type AI } from "@utopia/ai/ai";
+import { capped, PROMPTS, staticScore, structural } from "@utopia/ai/appEval";
+import { probeNotes } from "@utopia/ai/selfcheck";
 import { passes, regressions, summary, type Check, type Row } from "../eval/multiturn";
 import turns from "../eval/multiturn/turns.json";
-import { upgrade, type UtopiaPackage } from "../packages/runtime/package";
+import { upgrade, type UtopiaPackage } from "@utopia/runtime/package";
 import { fakeDevice } from "./fakeDevice";
 import { dom } from "./support/evalDom";
 

@@ -1,10 +1,11 @@
 // The only way out of a sealed game (docs/decisions/0026-sealed-web-games.md): messages from the frame, each checked against a schema, size-capped and rate-limited,
 // then handed to a `Backend` that belongs to this one game. The frame never names a game, an app or a file: what it can reach is decided by who made the bridge.
 import { z } from "zod";
-import { bucket, layoutSchema, type Layout, type Player } from "../../packages/blocks/live";
+import { LIMITS, bytesOf } from "@utopia/spec/src/format";
+import { bucket, layoutSchema, type Layout, type Player } from "@utopia/sync/live";
 
-export const SAVE_MAX = 1024 * 1024; // bytes of JSON, one slot per game
-export const ROOM_MAX = 64 * 1024; // bytes of JSON, a room's shared state
+export const SAVE_MAX = bytesOf(LIMITS.gameSaveKB); // bytes of JSON, one slot per game
+export const ROOM_MAX = bytesOf(LIMITS.roomKB); // bytes of JSON, a room's shared state
 export const ROOM_PEOPLE = 8; // people in one room
 const TOP = 20; // scores returned
 const MSG_MAX = SAVE_MAX + 4096; // the largest message looked at at all

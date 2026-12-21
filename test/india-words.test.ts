@@ -1,8 +1,8 @@
 // IN1: every word the India apps show is in the Indian languages' tables (te, hi, mr, kn, ta). The messages a link writes for a customer (WhatsApp text, PDF body) stay as the shop wrote them.
 import { readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { expand, blueprintOf } from "../packages/blocks/shortForm";
-import { parseText } from "../packages/blocks/yaml";
+import { expand, blueprintOf } from "@utopia/blocks/shortForm";
+import { parseText } from "@utopia/blocks/yaml";
 import { compile } from "../scripts/lib/catalog";
 vi.doMock("expo-localization", () => ({ getLocales: () => [] }));
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: () => null, setItem() {}, removeItem() {} } });

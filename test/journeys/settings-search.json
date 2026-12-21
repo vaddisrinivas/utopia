@@ -1,0 +1,12 @@
+{
+  "$schema": "./journey.schema.json",
+  "id": "settings-search",
+  "about": "Settings search finds every section by its title.",
+  "rows": ["kind:settings-section"],
+  "columns": ["web", "phoneAndroid", "phoneIos", "tablet", "mac"],
+  "steps": [
+    { "do": "open", "target": "utopia://settings" },
+    { "do": "type", "text": "{{section-title}}" },
+    { "do": "expect", "text": "{{section-title}}" }
+  ]
+}

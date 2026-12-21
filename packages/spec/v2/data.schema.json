@@ -30,6 +30,7 @@
     "model": { "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/model" },
     "types": { "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/types" },
     "shares": { "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/shares" },
+    "sample": { "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/sample" },
     "uses": { "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/uses" },
     "version": { "type": "integer", "minimum": 0, "description": "The shape of the saved data, raised by an update that reshapes it (see migrations)." },
     "migrations": {

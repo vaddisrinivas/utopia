@@ -3,8 +3,8 @@
 // /ui (what is open: transient) and /d (derived from those by `dbDerive`, below). Controls write with local ops `{local: [{set, to}]}`, the edits are the `dbViews` and `dbTable` functions.
 import type { Page, PropertySchema } from "./notion";
 import * as D from "./notionEdit";
-import { newId } from "../runtime/id";
-import { w } from "../runtime/say";
+import { newId } from "@utopia/util/id";
+import { w } from "@utopia/util/say";
 import { propText, type Db } from "./notionView";
 
 type J = Record<string, any>;

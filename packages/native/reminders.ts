@@ -1,13 +1,14 @@
 import * as Notifications from "expo-notifications";
 import { Alert, AppState, Linking, Platform } from "react-native";
-import type { Note } from "../device/device";
-import { desktop, type Desktop } from "./desktop";
-import { repeatOf, type Repeat } from "../runtime/package";
-import { digestAt, digestOf, NOTICE_DAYS, overCap, urgencyOf, whyNot, type Urgency } from "../device/attention";
+import { onRemoved } from "@utopia/util/removed";
+import type { Note } from "@utopia/device/device";
+import { desktop, type Desktop } from "@utopia/sync/desktop";
+import { repeatOf, type Repeat } from "@utopia/runtime/package";
+import { digestAt, digestOf, NOTICE_DAYS, overCap, urgencyOf, whyNot, type Urgency } from "@utopia/device/attention";
 import { w } from "../../src/shell/strings/localize";
 import { BRAND } from "../../src/brand";
-import { saveFailed } from "../sync/storage";
-import type { VoiceAsk, VoiceDone } from "../device/voice";
+import { saveFailed } from "@utopia/sync/storage";
+import type { VoiceAsk, VoiceDone } from "@utopia/device/voice";
 
 /**
  * Reminders apps set with {"native": "notify"}. The whole list lives per device in `utopia:reminders` (small, so the web keeps
@@ -217,6 +218,7 @@ export function forgetReminders(app: string) {
   save(list.filter((r) => r.app !== app));
   void plan().catch(() => undefined);
 }
+onRemoved(forgetReminders);
 
 /** An item's reminder is over when its row is gone or marked done (`done` true, or a `due`/`at` in the past is not enough: only the app's own word counts). */
 const over = (r: Reminder, data: Record<string, unknown>) => {
@@ -272,7 +274,7 @@ const categories = () => (ready ??= Promise.resolve().then(() => Promise.all([
 /** Which buttons one gets. */
 export async function category(r: Buttons): Promise<string> {
   await categories();
-  return !r.run ? REMIND : (await import("../device/voice")).names(r.run).destructive ? SURE : RUN;
+  return !r.run ? REMIND : (await import("@utopia/device/voice")).names(r.run).destructive ? SURE : RUN;
 }
 
 type Remind = Pick<Reminder, "app" | "id" | "title" | "body"> & Buttons;
@@ -297,7 +299,7 @@ async function act(res: Notifications.NotificationResponse, show: (path: string)
   if (b === "snooze") return void remind({ ...r, id: `${r.id}~snooze`, inSeconds: SNOOZE_MIN * 60 }, r.app).catch(() => undefined);
   const ask = askFor(b, r, res.userText);
   if (!ask) return;
-  const d: VoiceDone = await (await import("../device/voice")).voice(ask, true).catch((e: Error) => ({ ok: false, text: e.message }));
+  const d: VoiceDone = await (await import("@utopia/device/voice")).voice(ask, true).catch((e: Error) => ({ ok: false, text: e.message }));
   if (d.open != null) return void (AppState.currentState === "active" ? show(d.open) : tell(d.text, d.open));
   said(d);
   if (!d.ok) tell(d.text);

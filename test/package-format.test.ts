@@ -1,7 +1,7 @@
 // ADR 0068: manifest validation, ed25519 signatures, plugin API gate.
 import { describe, expect, it } from "vitest";
 import { ed25519 } from "@noble/curves/ed25519.js";
-import { installRefusal, manifestProblems, signManifest, verifyManifest } from "../packages/runtime/package";
+import { installRefusal, manifestProblems, signManifest, verifyManifest } from "@utopia/runtime/package";
 
 const sk = ed25519.utils.randomSecretKey();
 const base = { id: "demo.hello", kind: "app" as const, version: "1.0.0", pluginApi: 1, entry: "app.json", files: [{ path: "app.json", sha256: "a".repeat(64), size: 2 }] };

@@ -2,7 +2,7 @@
 //   npx tsx scripts/test-app.mts <file.utopia.json>…
 // Convention for `examples`/`tests` is in scripts/devkit.mts. Exit 1 on any check error or failing case.
 import { formatVersion, loadApp, parseOrThrow, runCases, validate, type WithCases } from "./devkit.mts";
-import type { UtopiaPackage } from "../packages/runtime/package";
+import type { UtopiaPackage } from "@utopia/runtime/package";
 
 const files = process.argv.slice(2);
 if (!files.length) {

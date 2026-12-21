@@ -2,7 +2,7 @@ import { CameraView, useCameraPermissions } from "expo-camera";
 import { Stack, router } from "expo-router";
 import { useEffect, useRef } from "react";
 import { Linking, View } from "react-native";
-import { toast } from "../renderer/ui";
+import { toast } from "@utopia/core/ui";
 import { howToFix } from "../shell/failure";
 import { codeKind, openCode } from "../shell/incoming";
 import { SysApp } from "../shell/sys";

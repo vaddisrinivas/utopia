@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { claudeBody, takesEffort } from "../packages/ai/ai";
+import { claudeBody, takesEffort } from "@utopia/ai/ai";
 
 describe("claude request body", () => {
   it("sends effort only to models that accept it", () => {

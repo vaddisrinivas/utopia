@@ -1,6 +1,6 @@
 # ADR 0056: Native apps on headsets: the phone builds as windows, immersive scenes through each OS's own scene API
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
 
 ## Context

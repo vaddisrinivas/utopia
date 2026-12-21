@@ -1,7 +1,7 @@
 // Editing a Notion database (ADR 0073 §7, ADR 0070 R5): cells by property type, add/rename/remove a property, add a row, the filter and sort a person builds, the views of a database.
 // Pure and in Notion's own shapes, so every change is one write into the data model and syncs and undoes like any other.
 import type { Database, NotionColor, Page, PropertySchema, PropertyType, PropertyValue } from "./notion";
-import { newId } from "../runtime/id";
+import { newId } from "@utopia/util/id";
 import { run } from "./editor";
 import { plain } from "./notionView";
 

@@ -1,7 +1,7 @@
 // The static half of the eval, on its own so the shipped self-check loop (selfcheck.ts) does not pull the eval harness and its prompt tiers into the app bundle.
-import { check, lint, surfaces, type UtopiaPackage } from "../runtime/package";
-import type { JsonObject } from "../../src/a2ui/types";
-import { AppRuntime, type RuntimeHost } from "../runtime/runtime";
+import { check, lint, surfaces, type UtopiaPackage } from "@utopia/runtime/package";
+import type { JsonObject } from "@utopia/a2ui/types";
+import { AppRuntime, type RuntimeHost } from "@utopia/runtime/runtime";
 
 export type Obj = Record<string, any>;
 export const metaOf = (p: UtopiaPackage) => p.utopia as unknown as Obj;

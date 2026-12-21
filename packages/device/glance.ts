@@ -6,7 +6,7 @@
 import { day, installed, lists, widget } from "./home";
 import { library } from "./device";
 import { BRAND } from "../../src/brand";
-import { risky } from "../runtime/registry";
+import { risky } from "@utopia/runtime/registry";
 import { voiceIndex } from "./voice";
 import { nodesOf } from "./nodes";
 import { dataFor } from "./widgets";

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { MessageProcessor, type ServerMessage } from "../src/a2ui";
-import { catalogFor } from "../packages/runtime/package";
-import { NOTION_API_VERSION, appsToNotion, groupNotionObjects, notionToApps, type NotionExport } from "../packages/blocks/convert";
-import { NOTION_CATALOG_ID, NOTION_COMPONENT_TYPES, notionCatalog } from "../packages/blocks/notionCatalog";
-import type { Block, Database, Page, RichText } from "../packages/blocks/notion";
+import { MessageProcessor, type ServerMessage } from "@utopia/a2ui";
+import { catalogFor } from "@utopia/runtime/package";
+import { NOTION_API_VERSION, appsToNotion, groupNotionObjects, notionToApps, type NotionExport } from "@utopia/blocks/convert";
+import { NOTION_CATALOG_ID, NOTION_COMPONENT_TYPES, notionCatalog } from "@utopia/blocks/notionCatalog";
+import type { Block, Database, Page, RichText } from "@utopia/blocks/notion";
 import basic from "../spec/a2ui-v1.0/basic_catalog.json";
 
 const ann = { bold: false, italic: false, strikethrough: false, underline: false, code: false, color: "default" as const };

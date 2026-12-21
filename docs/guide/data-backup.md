@@ -43,7 +43,7 @@ Under the buttons you see "Last backup … to …", and why the last automatic o
 
 ### Automatic backups
 
-Set **Automatically** to **Daily** or **Weekly**. It needs a folder or an account: a file needs you to save it.
+Automatic backups are **Weekly** from the start. Choose **Daily** or **Off** under **Automatically**. With **This device** chosen, each run keeps one copy inside Utopia on this device (it replaces the last one, is read back to check it opens, and is skipped past 1.5 MB). Pick a folder or an account to keep 10 and to have them outside this device.
 
 - Utopia checks while it is open: at start, when you come back to it, and every minute after.
 - On a phone it also checks in the background now and then, like [background runs](background-runs.md).
@@ -143,7 +143,7 @@ Automatic backups run while Utopia is open everywhere, and in the background on 
 
 ## Limits
 
-- Automatic backups run only while Utopia is open, or when a phone wakes it in the background. They never run to a file.
+- Automatic backups run only while Utopia is open, or when a phone wakes it in the background. They never download a file; to this device they keep the one copy described above.
 - A backup file you save to this device isn't encrypted unless you turn on **Encrypt with my sync code**: your keys and logins in it are sealed either way, your apps and data are not. A backup kept in your Storage folder, Google Drive, Drime, WebDAV, OneDrive or Dropbox is sealed with your sync code like the rest of that storage (unless **Keep files readable** is on). Keep a file somewhere private.
 - OneDrive and Dropbox need a client id (above).
 - History is per device and holds 5 versions.

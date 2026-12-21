@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { fromA2ui, databaseFromA2ui } from "../packages/blocks/fromA2ui";
-import { PROPERTY_TYPES, type Block, type Database, type Page, type RichText } from "../packages/blocks/notion";
-import { NOTION_COMPONENT_TYPES, notionCatalog } from "../packages/blocks/notionCatalog";
-import { databaseToA2ui, toA2ui } from "../packages/blocks/toA2ui";
+import { fromA2ui, databaseFromA2ui } from "@utopia/blocks/fromA2ui";
+import { PROPERTY_TYPES, type Block, type Database, type Page, type RichText } from "@utopia/blocks/notion";
+import { NOTION_COMPONENT_TYPES, notionCatalog } from "@utopia/blocks/notionCatalog";
+import { databaseToA2ui, toA2ui } from "@utopia/blocks/toA2ui";
 
 const ann = (o: object = {}) => ({ bold: false, italic: false, strikethrough: false, underline: false, code: false, color: "default" as const, ...o });
 const t = (content: string, a: object = {}, url: string | null = null): RichText[number] => ({ type: "text", text: { content, link: url ? { url } : null }, annotations: ann(a), plain_text: content, href: url });

@@ -5,18 +5,19 @@ import { compile } from "../scripts/lib/catalog";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { Game } from "../packages/blocks/game";
-import type { GameDef } from "../packages/blocks/gameDef";
-import { PROMPTS, structural } from "../packages/ai/appEval";
-import { generate, type AI } from "../packages/ai/ai";
-import { callConnector, connectorProblems } from "../packages/runtime/connector";
-import { blocksFor, guideFor } from "../packages/ai/guide";
-import { lint, type UtopiaPackage } from "../packages/runtime/package";
+import { Game } from "@utopia/blocks/game";
+import type { GameDef } from "@utopia/blocks/gameDef";
+import { PROMPTS, structural } from "@utopia/ai/appEval";
+import { generate, type AI } from "@utopia/ai/ai";
+import { callConnector, connectorProblems } from "@utopia/runtime/connector";
+import { blocksFor, guideFor } from "@utopia/ai/guide";
+import { lint, type UtopiaPackage } from "@utopia/runtime/package";
 import { checkV1 as check } from "./support/v1";
-import { SYSTEM } from "../packages/ai/prompt";
-import { MAX_MODEL_BYTES } from "../packages/blocks/scene3d";
-import { derive, trimTargets } from "../packages/device/targets";
-import { fileHostOk, modelExt, textTo3D, TEXT_TO_3D, withConnector, withModel } from "../packages/ai/text3d";
+import { SYSTEM } from "@utopia/ai/prompt";
+import { MAX_MODEL_BYTES } from "@utopia/blocks/scene3d";
+import { derive, trimTargets } from "@utopia/runtime/targets";
+import { fileHostOk, modelExt, textTo3D, TEXT_TO_3D, withConnector, withModel } from "@utopia/ai/text3d";
+import "@utopia/device/device"; // registers the library the create flow reads through the port (ADR 0097)
 
 type Obj = Record<string, any>;
 const load = (id: string) => compile(JSON.parse(readFileSync(`eval/3d/${id}.utopia.json`, "utf8")));
@@ -47,7 +48,7 @@ describe("eval fixtures: every prompt has its expected app", () => {
     });
   }
   it("passes utopia-check too (the schema, check() and lint, as the CLI runs them)", () => {
-    const r = spawnSync("npx", ["tsx", "packages/spec/bin/utopia-check.mts", "--strict", "eval/3d"], { encoding: "utf8" });
+    const r = spawnSync("npx", ["tsx", "packages/tools/bin/utopia-check.mts", "--strict", "eval/3d"], { encoding: "utf8" });
     expect(r.stdout + r.stderr).not.toMatch(/error|warning/i);
     expect(r.status).toBe(0);
   });
@@ -233,7 +234,7 @@ describe("text-to-3D: words → model → download → the app's file → a Scen
 
 describe("a remix shows what it changed", () => {
   it("a tweak that keeps every name is still listed, so the person sees it before approving", async () => {
-    const { changes } = await import("../packages/runtime/about");
+    const { changes } = await import("@utopia/runtime/about");
     const lamp = load("lamp-viewer"), tweaked = structuredClone(lamp) as UtopiaPackage;
     (tweaked.messages[0] as Obj).createSurface.components.find((c: Obj) => c.id === "title").text = "# Blue lamp";
     expect(changes(lamp, tweaked)).toEqual(["Changes screens: home"]);

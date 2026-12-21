@@ -7,7 +7,7 @@
 import { Platform } from "react-native";
 import { seeded, type Args, type Lazy, type Params, type Sys, type SysPkg } from "./sys/kit";
 import { strings } from "./strings";
-import type { JsonObject } from "../a2ui";
+import type { JsonObject } from "@utopia/a2ui";
 
 type Opt = { privileged?: boolean };
 type Provider = Opt & { kind: "provider"; about: string; read: (p?: Params) => unknown; warm?: (p?: Params) => Promise<void> | undefined | void; reset?: (p?: Params) => void };

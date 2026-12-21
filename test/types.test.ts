@@ -1,9 +1,9 @@
 // Shared data types: a registry of common shapes (task, event, contact, note, place) a list names, so any producer and
 // consumer of a type interoperate without a private agreement.
 import { describe, expect, it } from "vitest";
-import { acceptsOf, lint, shapeOf, type UtopiaPackage } from "../packages/runtime/package";
+import { acceptsOf, lint, shapeOf, type UtopiaPackage } from "@utopia/runtime/package";
 import { checkV1 as check } from "./support/v1";
-import { TYPES, TYPE_IDS, sharedOfType, typeAccepts, typeOfList, typeShape } from "../packages/blocks/types";
+import { TYPES, TYPE_IDS, sharedOfType, typeAccepts, typeOfList, typeShape } from "@utopia/blocks/types";
 
 type Row = Record<string, unknown>;
 const make = (dataModel: Row, utopia: Row = {}): UtopiaPackage =>
@@ -56,7 +56,7 @@ describe("a list declares a type", () => {
 
 describe("validation", () => {
   it("lints clean for a known type on a real list; warns otherwise, never an install error", () => {
-    expect(lint(make({ items: [{ id: "1", title: "a", done: false }] }, { types: { items: "task" } }))).toEqual([]);
+    expect(lint(make({ items: [{ id: "1", title: "a", done: false }] }, { types: { items: "task" }, sample: ["items"] }))).toEqual([]);
     const bad = make({ items: [] }, { types: { items: "tsk", itemz: "task" } });
     expect(lint(bad)).toEqual([
       'types items: unknown type "tsk"; did you mean task?',

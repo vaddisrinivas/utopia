@@ -1,8 +1,8 @@
 // USB / serial devices (natives serialOpen, serialWrite, serialRead, serialClose): Web Serial in Chrome and Edge (web, Windows), the Mac app's own serial ports (desktop/mac/ops/Serial.swift). No phone has a maintained
 // Expo-compatible serial library (react-native-usb-serialport: 2024, react-native-serialport: 2022), so phones say so instead of pretending.
-import { b64, unb64 } from "../blocks/base64";
+import { b64, unb64 } from "@utopia/blocks/base64";
 import { bytesOf, heard } from "./bytes";
-import { desktop, onDesktop } from "./desktop";
+import { desktop, onDesktop } from "@utopia/sync/desktop";
 import { defineNative, type Call } from "./registry";
 
 type Port = { open(o: { baudRate: number }): Promise<void>; close(): Promise<void>; readable: ReadableStream<Uint8Array> | null; writable: WritableStream<Uint8Array> | null };
@@ -46,7 +46,7 @@ defineNative("serialOpen", { permission: "serial", available: unavailable, run: 
   const pump = (async () => {
     for (let r = await reader.read(); !r.done; r = await reader.read()) {
       if (!event) buf.push(r.value);
-      else void import("../sync/channel").then((m) => m.open(app).publish(event, heard(r.value)));
+      else void import("@utopia/sync/channel").then((m) => m.open(app).publish(event, heard(r.value)));
     }
   })().catch(() => undefined);
   open.set(app, { port, buf, stop: async () => { open.delete(app); await reader.cancel().catch(() => undefined); await pump; await Promise.resolve(port.close()).catch(() => undefined); } });

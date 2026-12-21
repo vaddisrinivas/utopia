@@ -1,11 +1,11 @@
 // Which bootstrap this device boots (ADR 0076): bootstrap/<device>.utopia.json, checked against bootstrap/manifest.json (packages/device/bootstrap.ts), the phone's when the device's own
 // is refused. The `bootstrap` system app is that file; the navigation layout (sidebar from which window class, tabs up to which) is read from it, so a broken or edited layer never changes how a device starts.
 import { Dimensions, Platform } from "react-native";
-import { isTV } from "../../packages/device/tv";
-import { boot, deviceOf, type Boot, type Device, type Manifest } from "../../packages/device/bootstrap";
-import { record } from "../../packages/device/crash";
+import { isTV } from "@utopia/util/tv";
+import { boot, deviceOf, type Boot, type Device, type Manifest } from "@utopia/device/bootstrap";
+import { record } from "@utopia/device/crash";
 import { readCar } from "./car";
-import { theme } from "../renderer/theme";
+import { theme } from "@utopia/theme/theme";
 import car from "../../bootstrap/car.utopia.json";
 import desktop from "../../bootstrap/desktop.utopia.json";
 import manifest from "../../bootstrap/manifest.json";

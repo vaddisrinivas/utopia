@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 // theme.ts asks react-native for the device's scheme when it loads; here only its palettes matter, so it gets a stand-in.
 const require = createRequire(import.meta.url);
 require.cache[require.resolve("react-native")] = { exports: { Appearance: { getColorScheme: () => null }, Platform: { OS: "node" } }, loaded: true } as NodeJS.Module;
-const { contrast, palettes } = await import("../src/renderer/theme");
+const { contrast, palettes } = await import("@utopia/theme/theme");
 const ratio = (hex: string, bg: string) => contrast(hex.length < 7 ? `#${[...hex.slice(1, 4)].map((d) => d + d).join("")}` : hex, bg); // #rgb → #rrggbb; alpha ignored
 
 const apps = readdirSync("apps").filter((f) => f.endsWith(".utopia.json")).map((f) => (JSON.parse(readFileSync(`apps/${f}`, "utf8")) as { utopia: { id: string; color?: string } }).utopia);

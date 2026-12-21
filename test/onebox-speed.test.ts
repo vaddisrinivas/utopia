@@ -1,11 +1,11 @@
 // The one box answers a keystroke without rebuilding its word index, and fuzzy matching still finds typos and partial words.
 import MiniSearch from "minisearch";
 import { describe, expect, it, vi } from "vitest";
-import type { UtopiaPackage } from "../packages/runtime/package";
+import type { UtopiaPackage } from "@utopia/runtime/package";
 
-vi.mock("../packages/device/device", () => ({ library: {} }));
-vi.mock("../packages/device/applock", () => ({ isLocked: () => false }));
-const { matchApps } = await import("../packages/runtime/onebox");
+vi.mock("@utopia/device/device", () => ({ library: {} }));
+vi.mock("@utopia/sync/applock", () => ({ isLocked: () => false }));
+const { matchApps } = await import("@utopia/runtime/onebox");
 
 const mk = (name: string, description: string) => ({ name, description, utopia: { v: 1, id: name.toLowerCase().replace(/\W+/g, "-") }, messages: [] }) as unknown as UtopiaPackage;
 const WORDS = ["garden", "budget", "sleep", "recipe", "trip", "habit", "invoice", "walk", "journal", "chess", "plant", "bike"];

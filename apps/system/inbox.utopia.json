@@ -8,6 +8,7 @@
     "capabilities": ["inbox", "inbox.clear", "agents.approve", "agents.reject", "requests.accept", "requests.decline", "nav.go"],
     "icon": "bell",
     "actions": {
+      "goTo": [{"op": "native", "name": "sys.nav.go", "args": {"to": "/discover"}}],
       "conflicts": [{"op": "native", "name": "sys.nav.go", "args": {"to": "/conflicts"}}],
       "accept": [{"op": "native", "name": "sys.requests.accept", "args": {"id": {"@path": "/$event/id"}}}],
       "decline": [{"op": "native", "name": "sys.requests.decline", "args": {"id": {"@path": "/$event/id"}}}],
@@ -65,7 +66,7 @@
           {"id": "clearBtn", "component": "Button", "variant": "borderless", "child": "clearText", "action": {"event": {"name": "clear"}}},
           {"id": "clearText", "component": "Text", "text": "Clear the inbox"},
           {"id": "empty", "component": "Column", "children": {"componentId": "emptyBox", "path": "/$sys/inbox/empty"}},
-          {"id": "emptyBox", "component": "Column", "align": "center", "children": ["emptyIcon", "emptyText"]},
+          {"id": "emptyBox", "component": "Column", "align": "center", "children": ["emptyIcon", "emptyText", "emptyGo"]},
           {"id": "emptyIcon", "component": "Glyph", "name": "bell-outline", "size": 44, "color": "muted", "@accessibility": {"hidden": true}},
           {
             "id": "emptyText",
@@ -74,6 +75,8 @@
             "align": "center",
             "text": "Nothing yet. Reminders your apps set and things your workflows do show up here."
           },
+          {"id": "emptyGo", "component": "Button", "variant": "borderless", "child": "emptyGoT", "action": {"event": {"name": "goTo"}}},
+          {"id": "emptyGoT", "component": "Text", "text": "Find apps"},
           {"id": "notes", "component": "List", "children": {"path": "/$sys/inbox/notes"}, "item": {"view": "note"}, "tap": false},
           {"id": "note", "component": "Row", "align": "center", "children": ["noteIcon", "noteText", "noteAgo", "noteOpen"]},
           {"id": "noteIcon", "component": "Avatar", "icon": {"@path": "icon"}, "color": {"@path": "color"}, "size": 40, "@accessibility": {"hidden": true}},

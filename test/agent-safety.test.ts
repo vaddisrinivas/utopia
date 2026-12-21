@@ -1,10 +1,10 @@
 // ADR 0065 agent safety: acceptance. A person can (1) let a job read but not change things unattended, (2) allow one change by listing it,
 // (3) cap the assistant's day and month, (4) see every step in the audit trail, (5) take its changes back.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { execute, useStorage, clear } from "../packages/runtime/capabilities";
-import { auditLog, undoLast } from "../packages/ai/safety";
-import { writeConfig } from "../packages/runtime/appsettingsConfig";
-import { addSpend } from "../packages/ai/spend";
+import { execute, useStorage, clear } from "@utopia/runtime/capabilities";
+import { auditLog, undoLast } from "@utopia/runtime/safety";
+import { writeConfig } from "@utopia/runtime/appsettingsConfig";
+import { addSpend } from "@utopia/runtime/spend";
 
 const adapter = { get: async () => ({ id: "1" }), put: async () => undefined, query: async () => ({ items: [] }), aggregate: async () => 0 } as never;
 beforeEach(() => { const m = new Map<string, string>(); (globalThis as { localStorage: unknown }).localStorage = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }; clear(); useStorage(() => adapter, () => true); });
@@ -33,7 +33,7 @@ describe("agent safety", () => {
     expect(auditLog().map((e) => [e.who, e.cap, e.ok])).toEqual([["job:notes", "data.write", false], ["ai:assistant", "data.write", true]]);
   });
   it("undo restores the newest kept versions once", async () => {
-    const { audit } = await import("../packages/ai/safety");
+    const { audit } = await import("@utopia/runtime/safety");
     audit({ who: "ai:assistant", cap: "a.x", ok: true, undo: { app: "a", at: 5 } });
     const restore = vi.fn();
     expect(undoLast(restore)).toBe(1); expect(restore).toHaveBeenCalledWith("a", 5);

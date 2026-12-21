@@ -76,10 +76,10 @@
  },
  "totals": {
   "features": 11,
-  "subfeatures": 184,
+  "subfeatures": 183,
   "settings": 264,
-  "items": 897,
-  "uncovered": 767
+  "items": 891,
+  "uncovered": 762
  },
  "rows": [
   {
@@ -11457,14 +11457,14 @@
    "id": "agent",
    "about": "",
    "devices": {
-    "phoneIos": "missing",
-    "phoneAndroid": "missing",
-    "tablet": "missing",
-    "mac": "missing",
-    "windows": "missing",
-    "web": "missing",
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
     "watch": "missing",
-    "androidTv": "missing",
+    "androidTv": "native",
     "car": "missing"
    },
    "usedBy": []
@@ -11791,8 +11791,8 @@
     "phoneAndroid": "native",
     "tablet": "native",
     "mac": "native",
-    "windows": "web",
-    "web": "web",
+    "windows": "missing",
+    "web": "missing",
     "watch": "n/a",
     "androidTv": "n/a",
     "car": "n/a"
@@ -13018,9 +13018,9 @@
    "id": "os-search",
    "about": "AppSearch / ShortcutManager",
    "devices": {
-    "phoneIos": "native",
+    "phoneIos": "missing",
     "phoneAndroid": "missing",
-    "tablet": "native",
+    "tablet": "missing",
     "mac": "native",
     "windows": "n/a",
     "web": "n/a",
@@ -22672,137 +22672,6 @@
     "automations",
     "live-hub"
    ]
-  },
-  {
-   "feature": "Voice commands",
-   "sub": "Ask verbs",
-   "leaf": "open",
-   "kind": "voice",
-   "id": "open",
-   "about": "packages/device/voice.ts: Siri, Shortcuts and Gemini ask the shell by this verb",
-   "devices": {
-    "phoneIos": "native",
-    "phoneAndroid": "native",
-    "tablet": "native",
-    "mac": "n/a",
-    "windows": "n/a",
-    "web": "n/a",
-    "watch": "fallback",
-    "androidTv": "n/a",
-    "car": "native"
-   },
-   "usedBy": []
-  },
-  {
-   "feature": "Voice commands",
-   "sub": "Ask verbs",
-   "leaf": "run",
-   "kind": "voice",
-   "id": "run",
-   "about": "packages/device/voice.ts: Siri, Shortcuts and Gemini ask the shell by this verb",
-   "devices": {
-    "phoneIos": "native",
-    "phoneAndroid": "native",
-    "tablet": "native",
-    "mac": "n/a",
-    "windows": "n/a",
-    "web": "n/a",
-    "watch": "fallback",
-    "androidTv": "n/a",
-    "car": "native"
-   },
-   "usedBy": [
-    "workspace",
-    "fitness",
-    "food",
-    "party-game",
-    "home-finder",
-    "ar-sports",
-    "media-studio",
-    "automations",
-    "live-hub",
-    "echo-game"
-   ]
-  },
-  {
-   "feature": "Voice commands",
-   "sub": "Ask verbs",
-   "leaf": "add",
-   "kind": "voice",
-   "id": "add",
-   "about": "packages/device/voice.ts: Siri, Shortcuts and Gemini ask the shell by this verb",
-   "devices": {
-    "phoneIos": "native",
-    "phoneAndroid": "native",
-    "tablet": "native",
-    "mac": "n/a",
-    "windows": "n/a",
-    "web": "n/a",
-    "watch": "fallback",
-    "androidTv": "n/a",
-    "car": "native"
-   },
-   "usedBy": []
-  },
-  {
-   "feature": "Voice commands",
-   "sub": "Ask verbs",
-   "leaf": "ask",
-   "kind": "voice",
-   "id": "ask",
-   "about": "packages/device/voice.ts: Siri, Shortcuts and Gemini ask the shell by this verb",
-   "devices": {
-    "phoneIos": "native",
-    "phoneAndroid": "native",
-    "tablet": "native",
-    "mac": "n/a",
-    "windows": "n/a",
-    "web": "n/a",
-    "watch": "fallback",
-    "androidTv": "n/a",
-    "car": "native"
-   },
-   "usedBy": []
-  },
-  {
-   "feature": "Voice commands",
-   "sub": "Ask verbs",
-   "leaf": "check",
-   "kind": "voice",
-   "id": "check",
-   "about": "packages/device/voice.ts: Siri, Shortcuts and Gemini ask the shell by this verb",
-   "devices": {
-    "phoneIos": "native",
-    "phoneAndroid": "native",
-    "tablet": "native",
-    "mac": "n/a",
-    "windows": "n/a",
-    "web": "n/a",
-    "watch": "fallback",
-    "androidTv": "n/a",
-    "car": "native"
-   },
-   "usedBy": []
-  },
-  {
-   "feature": "Voice commands",
-   "sub": "Ask verbs",
-   "leaf": "say",
-   "kind": "voice",
-   "id": "say",
-   "about": "packages/device/voice.ts: Siri, Shortcuts and Gemini ask the shell by this verb",
-   "devices": {
-    "phoneIos": "native",
-    "phoneAndroid": "native",
-    "tablet": "native",
-    "mac": "n/a",
-    "windows": "n/a",
-    "web": "n/a",
-    "watch": "fallback",
-    "androidTv": "n/a",
-    "car": "native"
-   },
-   "usedBy": []
   },
   {
    "feature": "Voice commands",

@@ -1,8 +1,8 @@
 import example from "./example.utopia.json";
 import model from "./example.model.json";
-import { v2to1 } from "../../packages/spec/src/v1to2";
-import { CAP_PERMISSIONS, CAP_PROMPT } from "../capabilities";
-import { CATALOG_ID, CATEGORIES } from "../runtime/package";
+import { v2to1 } from "@utopia/spec/src/v1to2";
+import { CAP_PERMISSIONS, CAP_PROMPT } from "@utopia/capabilities";
+import { CATALOG_ID, CATEGORIES } from "@utopia/runtime/package";
 
 /** The whole Utopia format, taught to the model. Frozen text: it is the cached prefix of every generation. */
 export const SYSTEM = `You build Utopia apps. A Utopia app is ONE JSON file: an A2UI v1.0 screen file plus a "utopia" block. No code. Reply with the JSON only.

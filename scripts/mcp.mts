@@ -3,17 +3,17 @@
 // agents use the tokens their workspace gave them), UTOPIA_MCP_APPS (comma list of app ids offered, default none), UTOPIA_MCP_AGENT (stdio: scope this
 // process to that agent token). Nothing is offered until the owner lists apps: off by default, like a fresh connector.
 import { createServer } from "node:http";
-import { loadConfig } from "../packages/runner/config";
-import { fileStore } from "../packages/runner/store";
+import { loadConfig } from "@utopia/runner/config";
+import { fileStore } from "@utopia/runner/store";
 
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: fileStore(loadConfig().store) });
-await import("../packages/runner/node-register.mjs");
-const { library } = await import("../packages/device/device");
-const { actions } = await import("../packages/runtime/registry");
-const { run } = await import("../packages/runtime/capabilities");
-const { workspaceAgent } = await import("../packages/runner/mcp");
-const { mcpListener } = await import("../packages/runner/mcpHttp");
-const { serveMcp } = await import("../packages/runner/mcpStdio");
+await import("@utopia/runner/node-register");
+const { library } = await import("@utopia/device/device");
+const { actions } = await import("@utopia/runtime/registry");
+const { run } = await import("@utopia/runtime/capabilities");
+const { workspaceAgent } = await import("@utopia/ai/mcp");
+const { mcpListener } = await import("@utopia/runner/mcpHttp");
+const { serveMcp } = await import("@utopia/runner/mcpStdio");
 
 const offered = new Set((process.env.UTOPIA_MCP_APPS ?? "").split(",").map((s) => s.trim()).filter(Boolean));
 const deps = {

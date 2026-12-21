@@ -1,13 +1,12 @@
 // The scene as a USDZ (iPhone, iPad: AR Quick Look or ARKit) or glb (Android: ARCore) file, built on the device when no file is given (ADR 0049). Cached by the scene's hash.
 // No DOM in the core: web hands the bytes to `<a rel=ar>` (scene3dBar.tsx), a native AR module reads the same bytes.
 import type * as THREE from "three/webgpu";
-import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
-import { USDZExporter } from "three/addons/exporters/USDZExporter.js";
-import { MAX_MODEL_BYTES } from "../blocks/scene3d";
+import { MAX_MODEL_BYTES } from "@utopia/blocks/scene3d";
+import { hash32 } from "@utopia/util/hash";
 
 const cache = new Map<string, Promise<Uint8Array>>(), KEEP = 4;
 /** A short key for any JSON-able value (FNV-1a), so the same scene is exported once. */
-export const hashOf = (v: unknown) => { let h = 2166136261; for (const c of JSON.stringify(v) ?? "") h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0).toString(36); };
+export const hashOf = (v: unknown) => hash32(JSON.stringify(v) ?? "").toString(36);
 
 /** The USDZ or glb bytes of `root` (or, with `anchor`, only the nodes it places) at the origin, identity pose, in metres. Rejects with a plain reason when empty or over the model size cap. */
 /** The nodes of `root` placed by `anchor` ("plane" unless a node says "image:<id>"), and which anchors there are. */
@@ -30,7 +29,7 @@ export function sceneFile(root: THREE.Object3D, kind: FileKind, key: string, max
     copy.traverse((o) => { if ((o as THREE.Mesh).isMesh) n++; });
     if (!n) throw new Error("There is nothing in this scene to show in your room");
     let bytes: Uint8Array;
-    try { bytes = kind === "usdz" ? await new USDZExporter().parseAsync(copy as never) : new Uint8Array((await new GLTFExporter().parseAsync(copy as never, { binary: true })) as ArrayBuffer); } catch { throw new Error("Couldn't build this scene for AR"); }
+    try { bytes = kind === "usdz" ? await new (await import("three/addons/exporters/USDZExporter.js")).USDZExporter().parseAsync(copy as never) : new Uint8Array((await new (await import("three/addons/exporters/GLTFExporter.js")).GLTFExporter().parseAsync(copy as never, { binary: true })) as ArrayBuffer); } /* exporters load on the first AR export, not with hashOf at startup */ catch { throw new Error("Couldn't build this scene for AR"); }
     if (!bytes.byteLength) throw new Error("Couldn't build this scene for AR");
     if (bytes.byteLength > max) throw new Error(`This scene is ${Math.ceil(bytes.byteLength / 1048576)} MB for AR; the limit is ${Math.floor(max / 1048576)} MB`);
     return bytes;

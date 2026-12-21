@@ -3,9 +3,9 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { createElement } from "react";
 import { Platform } from "react-native";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BASIC_CATALOG_ID, MessageProcessor, basicCatalogSpec } from "../src/a2ui";
-import { composeGate, composing } from "../src/renderer/ime";
-import { A2uiSurface } from "../src/renderer/Surface";
+import { BASIC_CATALOG_ID, MessageProcessor, basicCatalogSpec } from "@utopia/a2ui";
+import { composeGate, composing } from "@utopia/core/ime";
+import { A2uiSurface } from "@utopia/core/Surface";
 
 afterEach(() => { cleanup(); Platform.OS = "web"; vi.useRealTimers(); });
 
@@ -34,7 +34,7 @@ describe("composeGate", () => {
 });
 
 async function mount(components: unknown[], data: Record<string, unknown> = {}) {
-  const { basicRendererCatalog } = await import("../src/renderer/basicCatalog");
+  const { basicRendererCatalog } = await import("@utopia/core/basicCatalog");
   const processor = new MessageProcessor({ catalogs: [basicCatalogSpec] });
   const actions: unknown[] = [];
   processor.process([{ version: "1.0", createSurface: { surfaceId: "s", catalogId: BASIC_CATALOG_ID, components, dataModel: data } }]);
@@ -104,7 +104,7 @@ describe("long and mixed-direction text", () => {
   });
 });
 
-import { parsePaste } from "../src/renderer/paste";
+import { parsePaste } from "@utopia/core/paste";
 describe("structured paste (U027)", () => {
   it("one line is not structured; lines drop bullets and numbers; tabs make a table", () => {
     expect(parsePaste("milk")).toBeNull();

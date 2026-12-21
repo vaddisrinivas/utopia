@@ -5,21 +5,21 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import type { Json } from "../src/a2ui/types";
-import { parsePackage } from "../packages/runtime/package";
-import { shareText } from "../packages/sync/shared";
-import { Refused, run } from "../packages/runner/cli";
+import type { Json } from "@utopia/a2ui/types";
+import { parsePackage } from "@utopia/runtime/package";
+import { shareText } from "@utopia/runtime/session/shared";
+import { Refused, run } from "@utopia/runner/cli";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
-vi.mock("../packages/native/secrets", () => ({ secret: (n: string) => globalThis.localStorage.getItem(`utopia:${n}`) ?? "", setSecret: (n: string, v: string) => (v ? globalThis.localStorage.setItem(`utopia:${n}`, v) : globalThis.localStorage.removeItem(`utopia:${n}`)) }));
+vi.mock("@utopia/net/secrets", () => ({ secret: (n: string) => globalThis.localStorage.getItem(`utopia:${n}`) ?? "", setSecret: (n: string, v: string) => (v ? globalThis.localStorage.setItem(`utopia:${n}`, v) : globalThis.localStorage.removeItem(`utopia:${n}`)) }));
 vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 
 const devices = { owner: new Map<string, string>(), bot: new Map<string, string>(), rogue: new Map<string, string>() };
 let store = devices.owner;
 const on = (d: keyof typeof devices) => (store = devices[d]);
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear(), key: (i: number) => [...store.keys()][i] ?? null, get length() { return store.size; } } });
-const { library } = await import("../packages/device/device");
+const { library } = await import("@utopia/device/device");
 const app = (f: string) => parsePackage(JSON.parse(readFileSync(`apps/${f}.utopia.json`, "utf8")));
 const names = () => (library.data("habits")?.habits as { name: string }[]).map((h) => h.name).sort();
 const bot = (...argv: string[]) => (on("bot"), run(library, argv));

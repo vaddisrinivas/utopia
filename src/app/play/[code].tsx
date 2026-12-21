@@ -1,9 +1,9 @@
 import { Stack, useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
-import { AppPage } from "../../renderer/AppView";
+import { AppPage } from "@utopia/core/AppView";
 import Controller from "../../games/Controller.dom";
 import { liveStun } from "../../games/store";
-import { theme } from "../../renderer/theme";
+import { theme } from "@utopia/theme/theme";
 import { SysApp } from "../../shell/sys";
 import { joining } from "../../shell/sys/play";
 import { w } from "../../shell/strings/localize";

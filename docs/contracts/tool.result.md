@@ -6,7 +6,7 @@
 | --- | --- |
 | id | `tool.result` |
 | version | **1.0.0** |
-| owner | `packages/ai/toolhost.ts` |
+| owner | `packages/runtime/toolhost.ts` |
 | carried by | what runTool resolves to; the host protocol's reply |
 | schema | [1.0.0](tool.result/1.0.0.schema.json) · [latest](tool.result/latest.schema.json) · `https://apps.thetechcruise.com/contracts/tool.result/1.0.0.schema.json` |
 | goldens | `contracts/goldens/tool.result/` |

@@ -3,8 +3,8 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { loadModules } from "../packages/runtime/modules";
-import { pick, resolveImports, satisfies, type Lib } from "../packages/spec/src/modules";
+import { loadModules } from "@utopia/runtime/modules";
+import { pick, resolveImports, satisfies, type Lib } from "@utopia/spec/src/modules";
 
 const lib = (id: string, version: string, extra: Partial<Lib> = {}): Lib => ({ id, version, modules: { ui: { components: ["Card"], exports: ["Card"] } }, ...extra });
 
@@ -46,7 +46,7 @@ describe("utopia-check", () => {
   const base = JSON.parse(readFileSync(new URL("../apps/action-items.utopia.json", import.meta.url), "utf8"));
   const run = (name: string, extra: object) => {
     writeFileSync(join(dir, name), JSON.stringify({ ...base, spec: "3", ...extra }));
-    return spawnSync("npx", ["tsx", "packages/spec/bin/utopia-check.mts", join(dir, name)], { encoding: "utf8" });
+    return spawnSync("npx", ["tsx", "packages/tools/bin/utopia-check.mts", join(dir, name)], { encoding: "utf8" });
   };
   writeFileSync(join(dir, "shared.lib.json"), JSON.stringify(lib("shared.ui", "1.2.0")));
   it("spec 3 with good imports passes; bad ones fail", () => {
@@ -56,5 +56,5 @@ describe("utopia-check", () => {
     expect(bad.stdout).toMatch(/no version in \^2\.0\.0/);
     expect(bad.stdout).toMatch(/unknown library ghost/);
   });
-  it("spec 2 apps are unchanged", () => expect(execFileSync("npx", ["tsx", "packages/spec/bin/utopia-check.mts", "apps/action-items.utopia.json"], { encoding: "utf8" })).toMatch(/: ok/));
+  it("spec 2 apps are unchanged", () => expect(execFileSync("npx", ["tsx", "packages/tools/bin/utopia-check.mts", "apps/action-items.utopia.json"], { encoding: "utf8" })).toMatch(/: ok/));
 }, 60000);

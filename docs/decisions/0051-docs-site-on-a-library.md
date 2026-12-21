@@ -1,6 +1,6 @@
 # ADR 0051: Public docs site on a library (Starlight), not built yet
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
 
 ## Context

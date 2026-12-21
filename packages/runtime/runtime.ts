@@ -1,13 +1,13 @@
-import { A2UI_VERSION, MessageProcessor, ROOT_SCOPE, evaluate, formatString, getAt, parsePointer, setAt, toBoolean, toDisplayString, type A2uiError, type A2uiFunction, type ActionMessage, type EvalContext, type JsonObject } from "../../src/a2ui";
-import { myName } from "../device/profile";
-import { limit } from "./build";
-import { blockMap, expandMessages } from "../../src/renderer/blocks";
-import { newId } from "./id";
-import { isStepList, migrateData } from "../spec/src/migrate";
+import { A2UI_VERSION, MessageProcessor, ROOT_SCOPE, evaluate, formatString, getAt, parsePointer, setAt, toBoolean, toDisplayString, type A2uiError, type A2uiFunction, type ActionMessage, type EvalContext, type JsonObject } from "@utopia/a2ui";
+import { myName } from "@utopia/util/profile";
+import { limit } from "@utopia/net/build";
+import { blockMap, expandMessages } from "@utopia/spec/src/blocks";
+import { newId } from "@utopia/util/id";
+import { isStepList, migrateData } from "@utopia/spec/src/migrate";
 import { flat, impact, modelOf, problems, sameRow, without } from "./model";
 import { appFunctions } from "./functions";
-import { live } from "../blocks/notionLive";
-import { runSandboxed } from "../ai/toolhost";
+import { live } from "@utopia/blocks/notionLive";
+import { runSandboxed } from "./toolhost";
 import { coerce, computedOrder, DATA_OPS, DATA_VERSION, dataVersionOf, initialData, LIMITS, migrationsDue, ownData, shapeOf, surfaces, type Shape, type Op, type UtopiaPackage, appStrings, catalogFor } from "./package";
 
 /** What the device provides to a running app. Everything is optional; missing pieces fail soft with a toast. */
@@ -300,7 +300,7 @@ export class AppRuntime {
     return waitOn(act, run).then((r) => {
       if (r.error) throw new Error(`script: ${String((r.error as Error)?.message ?? r.error)}`);
       if (!out) throw new Error("script: it must return a value");
-      if (out.length > LIMITS.scriptKB * 1024) throw new Error(`script: its answer is over ${LIMITS.scriptKB} KB`);
+      if (out.length > LIMITS.scriptKB * 1024) throw new Error(`script: its answer is over ${LIMITS.scriptKB} KB; return less (a summary, not the whole list)`);
       this.put(seg, JSON.parse(out));
     });
   }
@@ -422,7 +422,7 @@ export class AppRuntime {
     if ("call" in op) { // another of the app's actions, its arguments at /$event/<name>
       const ops = this.pkg.utopia.actions?.[String(op.call)], d = (act.depth ?? 0) + 1;
       if (!Array.isArray(ops)) throw new Error(`call: no action ${String(op.call)}`);
-      if (d > LIMITS.depth) throw new Error(`call: actions calling actions more than ${LIMITS.depth} deep`);
+      if (d > LIMITS.depth) throw new Error(`call: actions calling actions more than ${LIMITS.depth} deep (does an action call itself without end?)`);
       const args = v("args");
       act.depth = d;
       const wait = this.steps(ops, isObj(args) ? args : {}, act), up = () => void (act.depth = d - 1);

@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { Adapter, Change } from "../spec/v3/storage";
-import { filesAdapter, memoryFs, mixedAdapter, remoteAdapter, serveAdapter, sqliteAdapter, tinybaseAdapter, type Fs } from "../packages/sync/storage/index";
+import { filesAdapter, memoryFs, mixedAdapter, remoteAdapter, serveAdapter, sqliteAdapter, tinybaseAdapter, type Fs } from "@utopia/sync/storage";
 
 const dirs: string[] = [];
 afterEach(() => void dirs.splice(0).forEach((d) => rmSync(d, { recursive: true, force: true })));

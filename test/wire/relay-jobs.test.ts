@@ -3,7 +3,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { signHook } from "../../packages/runner/guard";
+import { signHook } from "@utopia/net/guard";
 
 const dir = mkdtempSync(join(tmpdir(), "relay-jobs-"));
 process.env.RELAY_DIR = dir;

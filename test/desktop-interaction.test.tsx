@@ -6,19 +6,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Adapter, Doc } from "../spec/v3/storage";
 
 const notes = JSON.parse(readFileSync("apps/notes.utopia.json", "utf8"));
-vi.mock("../packages/device/device", () => ({ library: { get: (id: string) => (id === "notes" ? notes : undefined), all: () => [notes], data: (id: string) => (id === "notes" ? { pages: [{ id: "p0", title: "Welcome to Notes", body: "hi", at: "2026-12-12T08:00:00" }] } : undefined) } }));
-vi.mock("../packages/device/home", () => ({ widget: () => null }));
+vi.mock("@utopia/device/device", () => ({ library: { get: (id: string) => (id === "notes" ? notes : undefined), all: () => [notes], data: (id: string) => (id === "notes" ? { pages: [{ id: "p0", title: "Welcome to Notes", body: "hi", at: "2026-12-12T08:00:00" }] } : undefined) } }));
+vi.mock("@utopia/device/home", () => ({ widget: () => null }));
 afterEach(cleanup);
 
-const { AppView } = await import("../src/renderer/AppView");
-const { AppRuntime } = await import("../packages/runtime/runtime");
-const { CATALOG_ID } = await import("../packages/runtime/package");
+const { AppView } = await import("@utopia/core/AppView");
+const { AppRuntime } = await import("@utopia/runtime/runtime");
+const { CATALOG_ID } = await import("@utopia/runtime/package");
 const { parseV1: parsePackage } = await import("./support/v1");
-const { encode, decode, copy, paste } = await import("../src/renderer/clipboard");
-const { dragProps, dropProps, moveRecord } = await import("../src/renderer/dnd");
-const { clear, execute, offer, useStorage } = await import("../packages/runtime/capabilities");
-const { viewOf } = await import("../src/renderer/embed");
-const { menuFor } = await import("../src/renderer/menus");
+const { encode, decode, copy, paste } = await import("@utopia/core/clipboard");
+const { dragProps, dropProps, moveRecord } = await import("@utopia/core/dnd");
+const { clear, execute, offer, useStorage } = await import("@utopia/runtime/capabilities");
+const { viewOf } = await import("@utopia/core/embed");
+const { menuFor } = await import("@utopia/core/menus");
 const { z } = await import("zod");
 
 const app = (id: string, keys: unknown, components: unknown[], model: object = {}) => parsePackage({

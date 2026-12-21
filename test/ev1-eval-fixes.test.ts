@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { extractJson, SYSTEM } from "../packages/ai/prompt";
-import { PROMPTS, runOne } from "../packages/ai/appEval";
-import type { AI } from "../packages/ai/ai";
+import { extractJson, SYSTEM } from "@utopia/ai/prompt";
+import { PROMPTS, runOne } from "@utopia/ai/appEval";
+import type { AI } from "@utopia/ai/ai";
 
 describe("EV1: our side of the gpt-6-luna failures", () => {
   it("a JSON syntax error names the text around it, so a repair round can fix that spot", () => {

@@ -393,10 +393,10 @@ exports[`native op contract > every op: result or error, with no args and with a
   },
   "pdf": {
     "full": {
-      "err": "(0 , MarkdownIt)(...).render is not a function",
+      "err": "(intermediate value).MarkdownIt(...).render is not a function",
     },
     "none": {
-      "err": "(0 , MarkdownIt)(...).render is not a function",
+      "err": "(intermediate value).MarkdownIt(...).render is not a function",
     },
   },
   "pickContact": {
@@ -457,10 +457,10 @@ exports[`native op contract > every op: result or error, with no args and with a
   },
   "print": {
     "full": {
-      "err": "(0 , MarkdownIt)(...).render is not a function",
+      "err": "(intermediate value).MarkdownIt(...).render is not a function",
     },
     "none": {
-      "err": "(0 , MarkdownIt)(...).render is not a function",
+      "err": "(intermediate value).MarkdownIt(...).render is not a function",
     },
   },
   "publish": {

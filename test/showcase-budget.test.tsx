@@ -5,10 +5,10 @@ import { cleanup, render } from "@testing-library/react";
 import { readFileSync, statSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { AppView } from "../src/renderer/AppView";
-import { parsePackage } from "../packages/runtime/package";
-import { AppRuntime } from "../packages/runtime/runtime";
-import { loadTypes } from "../packages/runtime/typefns";
+import { AppView } from "@utopia/core/AppView";
+import { parsePackage } from "@utopia/runtime/package";
+import { AppRuntime } from "@utopia/runtime/runtime";
+import { loadTypes } from "@utopia/runtime/typefns";
 import { fakeDevice } from "./fakeDevice";
 
 afterEach(cleanup);

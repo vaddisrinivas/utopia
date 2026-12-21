@@ -3,9 +3,9 @@
 import { compile } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "fs";
-import { AppRuntime } from "../packages/runtime/runtime";
-import { lint, type UtopiaPackage } from "../packages/runtime/package";
-import type { JsonObject } from "../src/a2ui/types";
+import { AppRuntime } from "@utopia/runtime/runtime";
+import { lint, type UtopiaPackage } from "@utopia/runtime/package";
+import type { JsonObject } from "@utopia/a2ui/types";
 
 type Row = Record<string, unknown>;
 const load = (id: string) => compile(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));

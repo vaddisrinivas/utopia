@@ -4,11 +4,11 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { appYaml } from "../packages/blocks/yaml";
-import { diagnostics, open } from "../packages/spec/src/lsp";
+import { appYaml } from "@utopia/blocks/yaml";
+import { diagnostics, open } from "@utopia/tools/lsp";
 
 const file = (id: string) => `templates/short/${id}.utopia.yaml`;
-const checkCli = (...a: string[]) => spawnSync("npx", ["tsx", "packages/spec/bin/utopia-check.mts", ...a], { encoding: "utf8" });
+const checkCli = (...a: string[]) => spawnSync("npx", ["tsx", "packages/tools/bin/utopia-check.mts", ...a], { encoding: "utf8" });
 
 describe("errors name the line and say how to fix", () => {
   const bad = (t: string) => readFileSync(file("tuition-fees"), "utf8").replace("amount: money", t);

@@ -3,6 +3,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createServer, type RequestListener } from "node:http";
+import { VIEWPORTS, type WebColumn } from "../journeys/journey";
 import { expect, test as base, type BrowserContext, type BrowserContextOptions, type Page } from "@playwright/test";
 
 export const url = process.env.E2E_URL ?? "http://localhost:8094";
@@ -35,16 +36,19 @@ type Person = BrowserContextOptions & {
 };
 
 export const test = base.extend<{
+  /** The matrix column this run stands for (web-phone, web-tablet, web-desktop): sets every person's viewport. Set per project in playwright.config.ts. */
+  device: WebColumn;
   /** Page errors of every person made here; the test fails when there are any left at its end. */
   errors: string[];
   person: (o?: Person) => Promise<{ ctx: BrowserContext; page: Page }>;
 }>({
+  device: ["web-desktop", { option: true }],
   // eslint-disable-next-line no-empty-pattern
   errors: [async ({}, provide) => { const e: string[] = []; await provide(e); expect.soft(e.filter((x) => !BENIGN.test(x)), "no page errors").toEqual([]); }, { auto: true }],
-  person: async ({ browser, errors }, provide) => {
+  person: async ({ browser, errors, device }, provide) => {
     const made: BrowserContext[] = [];
     await provide(async ({ label = "person", intro = true, keepNote = false, clip = false, console: watch = false, init = "", ...o } = {}) => {
-      const ctx = await browser.newContext({ viewport: { width: 1200, height: 900 }, serviceWorkers: "block", colorScheme: "dark", ...o });
+      const ctx = await browser.newContext({ viewport: VIEWPORTS[device], serviceWorkers: "block", colorScheme: "dark", ...o });
       made.push(ctx);
       const storage = [intro ? `localStorage.setItem("utopia:intro", "1");` : "", intro && !keepNote ? `localStorage.setItem("utopia:keepNoteSeen", "1");` : "", intro ? `localStorage.setItem("utopia:whatsnew", "2.7");` : ""].join("");
       const clipboard = clip ? `Object.defineProperty(navigator, "share", { configurable: true, value: undefined });

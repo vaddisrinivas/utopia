@@ -14,7 +14,7 @@ An app is ONE JSON file, `<id>.utopia.json`: an A2UI v1.0 screen file plus a `ut
 1. Read the app first (`read_app`, or the file) and keep its ids stable (data, links and sync are keyed by `utopia.id`).
 2. Edit the JSON. Smallest change that works.
 3. Check it: `npx utopia-check <file|dir>` (in the repo: `npm run check-app -- apps/<id>.utopia.json`). Errors mean install refuses the file; warnings mean it installs but Discover will not list it. Exit 1 on any error. Fix to zero errors and zero warnings.
-4. In the repo also run `APPS=<id> npx vitest run test/apps.test.tsx` (renders it and presses every button).
+4. In the repo also run `APPS=<id> npx vitest run test/apps.[0-9].test.tsx` (renders it and presses every button).
 5. Changing an installed app inside Utopia keeps its previous version first, so the person can Undo.
 
 ## File shape
@@ -140,6 +140,7 @@ Errors: bad JSON; missing `root`; wrong `catalogId`; a child, `go` target or `ca
     "category": "Work",
     "permissions": ["notify"],
     "shares": ["tasks"],
+    "sample": ["tasks"],
     "lists": { "tasks": { "title": "text", "done": "bool", "due": "date" } },
     "computed": {
       "/left": { "@call": "count", "args": { "list": { "@path": "/tasks" }, "where": { "done": false } } },

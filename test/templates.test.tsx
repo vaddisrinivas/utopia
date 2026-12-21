@@ -9,7 +9,7 @@ const push = vi.fn(), replace = vi.fn();
 vi.doMock("expo-router", () => ({ router: { push, replace, canDismiss: () => false }, Stack: { Screen: () => null }, useLocalSearchParams: () => ({}) }));
 const app = (id: string, name: string, description: string, category: string) => ({ name, description, utopia: { v: 1, id, category, icon: "✅" } });
 const CATALOG = [app("todo", "To-do", "A plain list.", "Work"), app("todo-wedding", "Wedding", "Month-by-month checklist.", "Family"), app("budget", "Budget", "Where it goes.", "Money")];
-vi.doMock("../packages/device/bundled", () => ({ catalog: async () => CATALOG, PRESET_BASE: { "todo-wedding": "todo" } }));
+vi.doMock("@utopia/runtime/bundled", () => ({ catalog: async () => CATALOG, PRESET_BASE: { "todo-wedding": "todo" } }));
 afterEach(() => { cleanup(); push.mockClear(); replace.mockClear(); });
 
 const { SysApp } = await import("../src/shell/sys");

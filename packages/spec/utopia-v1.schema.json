@@ -83,6 +83,7 @@
           "items": { "anyOf": [{ "$ref": "#/$defs/id" }, { "$ref": "#/$defs/componentPack" }] }
         },
         "shares": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9_]+$" } },
+        "sample": { "type": "array", "items": { "type": "string" }, "description": "Top-level lists whose starting rows are sample data: a fresh install starts them empty, and Try with sample data adds the rows back. A list not named here is real content and installs with its rows." },
         "uses": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*(/[A-Za-z0-9_]+|(\\.[a-z0-9][a-z0-9-]*)*)$" }, "description": "Another app's shared data (\"food/meals\") or a built-in tool (\"pdf.merge\", no slash; check() knows the tool ids)." },
         "reads": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*\\.([A-Za-z0-9_-]+|\\*)$" } },
         "writes": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*\\.([A-Za-z0-9_-]+|\\*)$" } },

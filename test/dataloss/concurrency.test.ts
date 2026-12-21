@@ -3,10 +3,10 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fresh, secrets } from "./env";
-import { parsePackage } from "../../packages/runtime/package";
+import { parsePackage } from "@utopia/runtime/package";
 
-const { library } = await import("../../packages/device/device");
-const crdt = await import("../../packages/sync/crdt");
+const { library } = await import("@utopia/device/device");
+const crdt = await import("@utopia/runtime/session/crdt");
 const app = (f: string) => parsePackage(JSON.parse(readFileSync(`apps/${f}.utopia.json`, "utf8")));
 const OLD = { habits: [{ id: "a", name: "Run" }] }, EDIT = { habits: [{ id: "a", name: "Run" }, { id: "z", name: "Typed during the sync" }] };
 

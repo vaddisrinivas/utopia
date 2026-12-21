@@ -1,0 +1,11 @@
+{
+  "name": "@utopia/drime",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "@utopia/net": "*"
+  },
+  "exports": {
+    "./*": "./*"
+  }
+}

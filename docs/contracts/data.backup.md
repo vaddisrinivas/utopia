@@ -6,7 +6,7 @@
 | --- | --- |
 | id | `data.backup` |
 | version | **1.0.0** |
-| owner | `packages/sync/backup.ts` |
+| owner | `packages/device/backup.ts` |
 | carried by | Settings › Storage export and import, scheduled backups |
 | schema | [1.0.0](data.backup/1.0.0.schema.json) · [latest](data.backup/latest.schema.json) · `https://apps.thetechcruise.com/contracts/data.backup/1.0.0.schema.json` |
 | goldens | `contracts/goldens/data.backup/` |

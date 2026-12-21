@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { GUIDED_KINDS, PROMPTS, leaderboard, markdown, mock, resolveAttempts, runOne, summarize, type Run } from "../packages/ai/appEval";
-import { guideFor } from "../packages/ai/guide";
+import { GUIDED_KINDS, PROMPTS, leaderboard, markdown, mock, resolveAttempts, runOne, summarize, type Run } from "@utopia/ai/appEval";
+import { guideFor } from "@utopia/ai/guide";
 
 describe("E1: the eval harness measures the right thing", () => {
   it("attempts default to 3; fewer than 2 needs --no-repair", () => {

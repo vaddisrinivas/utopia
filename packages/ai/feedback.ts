@@ -1,5 +1,5 @@
 // What the repair round tells the model: each problem with its place, what was expected and the allowed values, plus what the scripted add / edit / run actually did.
-import { PERMISSIONS, FIELD_TYPES, EVERY, OPS } from "../runtime/package";
+import { PERMISSIONS, FIELD_TYPES, EVERY, OPS } from "@utopia/runtime/package";
 
 /** [matches a problem, allowed values to append]: check() names most causes already; these are the ones that did not list the choices. */
 const ALLOWED: [RegExp, string, readonly string[]][] = [

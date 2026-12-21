@@ -1,0 +1,15 @@
+{
+  "$schema": "./journey.schema.json",
+  "id": "share-app-by-link",
+  "about": "Share an app as a real URL (not a token); the other person opens it and lands in the app.",
+  "rows": ["command:share_app", "command:join_shared", "native-op:share", "surface:share-target"],
+  "columns": ["web", "phoneAndroid", "phoneIos"],
+  "twoDevice": true,
+  "steps": [
+    { "do": "open", "target": "utopia://app/notes" },
+    { "do": "tap", "target": "Share" },
+    { "do": "expect", "text": "https://" },
+    { "do": "open", "target": "{{shared-url}}" },
+    { "do": "expect", "text": "Notes" }
+  ]
+}

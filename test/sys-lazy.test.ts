@@ -35,7 +35,7 @@ describe("system apps load on demand", () => {
     expect([...src.matchAll(/^import .* from ".*apps\/system\/([\w-]+)\.utopia\.json"/gm)].map((m) => m[1]).sort()).toEqual([...EAGER].sort());
   });
   it("native bundled.ts reads every require.context lazily (module runs when asked for, not at launch)", () => {
-    const src = readFileSync("packages/device/bundled.ts", "utf8"), ctxs = [...src.matchAll(/require\.context\([^)]*\)/g)].map((m) => m[0]);
+    const src = readFileSync("packages/runtime/bundled.ts", "utf8"), ctxs = [...src.matchAll(/require\.context\([^)]*\)/g)].map((m) => m[0]);
     expect(ctxs.length).toBe(5);
     for (const c of ctxs) expect(c, c).toMatch(/"lazy"\)$/);
   });

@@ -1,4 +1,4 @@
-import { lazyLib, Loading } from "../runtime/lazyLib";
+import { lazyLib, Loading } from "@utopia/util/lazyLib";
 
 const sanscript = lazyLib(() => import("@indic-transliteration/sanscript")); // 0.2 MB of tables: loaded after Home or on first use (ADR 0063)
 

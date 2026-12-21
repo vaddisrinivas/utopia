@@ -6,9 +6,9 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { appFiles, compile } from "./lib/catalog";
 import { MARK, compose, loadPart, loadTemplate, families, useCatalog } from "./lib/familygen.mjs";
 import { buildSpec } from "./spec-build.mjs";
-import { decompile, diff, extras, withExtras, type Extras } from "../packages/ai/decompile";
-import { shortlist } from "../packages/ai/shortlist";
-import { check, lint } from "../packages/runtime/package";
+import { decompile, diff, extras, withExtras, type Extras } from "@utopia/ai/decompile";
+import { shortlist } from "@utopia/ai/shortlist";
+import { check, lint } from "@utopia/runtime/package";
 
 const memo = <T,>(f: (k: string) => T) => { const m = new Map<string, T>(); return (k: string) => (m.has(k) ? m.get(k)! : (m.set(k, f(k)), m.get(k)!)); };
 useCatalog({ part: memo((id) => JSON.parse(readFileSync(`catalog/parts/${id}.json`, "utf8"))), template: memo((f) => JSON.parse(readFileSync(`catalog/families/${f}.template.json`, "utf8"))) });

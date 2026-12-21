@@ -3,8 +3,8 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { Members } from "../packages/sync/session";
-import { Closed, joinShare, newShare, rotate, shareText, slice, syncShare, within, type Share, type Slice } from "../packages/sync/shared";
+import type { Members } from "@utopia/runtime/session/session";
+import { Closed, joinShare, newShare, rotate, shareText, slice, syncShare, within, type Share, type Slice } from "@utopia/runtime/session/shared";
 
 const pkg = { name: "Groceries", utopia: { id: "groceries" } };
 type Item = { id: string; t: string };
@@ -70,7 +70,7 @@ describe("shared spaces keep everyone's data", () => {
     await round(owner);
     await round(b);
     add(a, "a2", "Jam"); // not synced yet when the share closes
-    const { close } = await import("../packages/sync/shared");
+    const { close } = await import("@utopia/runtime/session/shared");
     await close(owner.c);
     await expect(round(a)).rejects.toBeInstanceOf(Closed);
     await expect(round(b)).rejects.toBeInstanceOf(Closed);

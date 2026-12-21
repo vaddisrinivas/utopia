@@ -1,8 +1,8 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useReducer } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { theme } from "../../renderer/theme";
-import { Empty, page, useToast } from "../../renderer/ui";
+import { theme } from "@utopia/theme/theme";
+import { Empty, page, useToast } from "@utopia/core/ui";
 import { HELP } from "../../shell/docs/help";
 import { docHref } from "../../shell/docs/links";
 import { SECTIONS } from "../../shell/settings";

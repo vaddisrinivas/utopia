@@ -2,7 +2,7 @@
 // Workflows, action links (runlink.ts), Siri / Shortcuts App Intents, Android app actions and the MCP server (N5) all read it,
 // so each needn't re-derive the list. It surfaces and types what runlink.ts's `callable()` finds; the switches and gates that
 // decide whether a given caller may run an action stay with that caller (a link: linksOn / asked; a workflow: the opt-in).
-import { library } from "../device/device";
+import { library } from "@utopia/util/libraryPort";
 import { type FieldType, type Op, type UtopiaPackage, coerce, initialData, shapeOf, typeOf } from "./package";
 import { callable } from "./runlink";
 

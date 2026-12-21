@@ -1,10 +1,10 @@
-import { diagnose, reminders } from "../../../packages/native/reminders";
-import { DAY_CAP, type Source } from "../../../packages/device/attention";
-import { library } from "../../../packages/device/device";
-import { hushed } from "../../../packages/device/modes";
+import { diagnose, reminders } from "@utopia/native/reminders";
+import { DAY_CAP, type Source } from "@utopia/device/attention";
+import { library } from "@utopia/device/device";
+import { hushed } from "@utopia/device/modes";
 import { ops, provide, system } from "../capabilities";
 import { waitingRows } from "./agents";
-import { makeRequests } from "../../../packages/sync/requests";
+import { makeRequests } from "@utopia/sync/requests";
 
 import { w, nm } from "../strings/localize";
 import { ago as agoText, locale } from "../strings";

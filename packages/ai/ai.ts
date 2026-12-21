@@ -1,16 +1,16 @@
 import { withLayers } from "./layers";
-import { SPEC_PROMPT, SPEC_SCHEMA, forge, fromFilled } from "../../packages/forge/forge";
-import { aiUsed, has } from "../runtime/build";
-import { trimTargets } from "../device/targets";
-import { labelChanges, protectedChanges } from "../runtime/about";
+import { SPEC_PROMPT, SPEC_SCHEMA, forge, fromFilled } from "./forge";
+import { aiUsed, has } from "@utopia/net/build";
+import { trimTargets } from "@utopia/runtime/targets";
+import { labelChanges, protectedChanges } from "@utopia/runtime/about";
 import { editNotes } from "./selfcheck";
-import { aiAllowed } from "../runtime/policy";
-import { check, lint, upgrade, type UtopiaPackage } from "../runtime/package";
+import { aiAllowed } from "@utopia/net/egress";
+import { check, lint, upgrade, type UtopiaPackage } from "@utopia/runtime/package";
 import { autofix } from "./autofix";
 import type { Spec } from "./specfirst";
 import { feedback } from "./feedback";
 import { extractJson, repairPrompt, userPrompt } from "./extract";
-import { netFetch } from "../net/fetch";
+import { netFetch } from "@utopia/net/fetch";
 import { webllmReply, webllmStatus } from "./webllm";
 const fetch = netFetch("ai", { kind: "ai" });
 
@@ -148,10 +148,12 @@ function talkOf(pkg: unknown): Talk | null {
  */
 /** `fixes` collects what autofix repaired; `probe` (the eval, a host that can run the app) returns notes on what the scripted add / edit / run did, shown to the model in the repair round. */
 export type GenerateOptions = { fixes?: string[]; /** true: the intent path first (GEN3: the model writes entities, relations, rules, states, schedules; code builds the app) */ intent?: boolean; /** verified apps the intent path may start from (nearest by words; config B) */ catalog?: UtopiaPackage[]; /** false: skip the spec-first path and write the whole file */ specFirst?: boolean; /** spec candidates generated in parallel, the best kept (default 1) */ bestOf?: number; probe?: (pkg: UtopiaPackage) => Promise<string[]>; /** the spec the base app was built from: a change request then edits the spec (a small validated patch) and recompiles, so the app's data paths stay */ spec?: Spec; /** the spec the new app was built from, for the next change request */ onSpec?: (s: Spec) => void; /** shown the spec before anything is built (one-tap edits); null = stop and use the whole-file path */ confirm?: (s: Spec) => Promise<Spec | null> };
+/** An AI request that cannot run without a key or server of the owner's: the screen offers "Add a key" (Settings > AI) beside the message. */
+export class NeedsKey extends Error {}
 export async function generate(ai: AI, description: string, base?: UtopiaPackage, onStatus?: (s: string) => void, o: GenerateOptions = {}): Promise<UtopiaPackage> {
   const [{ specFirst }, { build, patchSpec }, { guideFor, unmet, modelGuide }] = await Promise.all([import("./specfirst"), import("./specedit"), import("./guide")]);
   if (ai.small) {
-    if (base) throw new Error("The on-device model can make new apps but not change one: add a key or a server in Settings");
+    if (base) throw new NeedsKey("Changing an app needs your own AI key or server. Add one, then try again.");
     return guided(ai, description, onStatus);
   }
   if (base && o.spec && o.specFirst !== false) { // a spec-backed app: the change edits the spec, the generator rebuilds; a failed patch falls through to the whole-file path

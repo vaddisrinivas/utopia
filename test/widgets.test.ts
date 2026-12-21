@@ -2,11 +2,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mem = vi.hoisted(() => ({ data: {} as Record<string, Record<string, unknown>>, apps: {} as Record<string, unknown> }));
-vi.mock("../packages/device/device", () => ({ library: { get: (id: string) => mem.apps[id], all: () => Object.values(mem.apps), data: (id: string) => mem.data[id] } }));
-vi.mock("../packages/device/home", () => ({ widget: (p: { name: string }) => (p.name === "Water" ? { stats: [{ label: "glasses", value: "3" }] } : null) }));
+vi.mock("@utopia/device/device", () => ({ library: { get: (id: string) => mem.apps[id], all: () => Object.values(mem.apps), data: (id: string) => mem.data[id] } }));
+vi.mock("@utopia/device/home", () => ({ widget: (p: { name: string }) => (p.name === "Water" ? { stats: [{ label: "glasses", value: "3" }] } : null) }));
 const store = new Map<string, string>();
 vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) });
-const W = await import("../packages/device/widgets");
+const W = await import("@utopia/device/widgets");
 
 const app = (id: string, name: string, extra: object = {}) => ({ name, description: "", messages: [], utopia: { id, ...extra } }) as never;
 beforeEach(() => { store.clear(); mem.apps = { money: app("money", "Money"), water: app("water", "Water") }; mem.data = { money: { balance: 120, bills: [{ id: 1, title: "Rent" }] } }; });

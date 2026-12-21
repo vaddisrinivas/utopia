@@ -1,66 +1,63 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "listed",
   "id": "club-dues",
   "name": "Club Dues",
+  "desc": "Track who has paid annual or monthly dues.",
   "icon": "receipt",
   "color": "#3f7fbf",
-  "category": "Money",
-  "desc": "Track who has paid annual or monthly dues.",
-  "item": "member",
-  "items": "members",
-  "fields": [
-   {
-    "key": "name",
-    "label": "Name",
-    "type": "text"
-   },
-   {
-    "key": "amt",
-    "label": "Amt",
-    "type": "number"
-   },
-   {
-    "key": "paid",
-    "label": "Paid",
-    "type": "bool"
-   },
-   {
-    "key": "date",
-    "label": "Date",
-    "type": "date"
-   }
-  ],
-  "seed": [
-   {
-    "id": "s1",
-    "name": "Frank O.",
-    "amt": 40,
-    "paid": true,
-    "date": "2026-11-02"
-   },
-   {
-    "id": "s2",
-    "name": "Gita S.",
-    "amt": 40,
-    "paid": false,
-    "date": ""
-   },
-   {
-    "id": "s3",
-    "name": "Hugo L.",
-    "amt": 40,
-    "paid": true,
-    "date": "2026-11-10"
-   }
-  ],
-  "omit": [
-   "arplace"
-  ]
+  "category": "Money"
  },
  "extras": {
   "computed": {
+   "/view/sortBy": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/sort"
+       }
+      }
+     },
+     "then": "date",
+     "else": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@path": "/ui/sort"
+       }
+      }
+     }
+    }
+   },
+   "/view/desc": {
+    "@call": "or",
+    "args": {
+     "values": [
+      {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/view/sortBy"
+        },
+        "b": "date"
+       }
+      },
+      {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/view/sortBy"
+        },
+        "b": "amt"
+       }
+      }
+     ]
+    }
+   },
    "/view/list": {
     "@call": "sort",
     "args": {
@@ -79,6 +76,58 @@
      }
     }
    },
+   "/view/s/count": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/members"
+     }
+    }
+   },
+   "/view/base": {
+    "@path": "/members"
+   },
+   "/view/s/done": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/members"
+     },
+     "where": {
+      "paid": true
+     }
+    }
+   },
+   "/view/s/total": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@path": "/members"
+       },
+       "field": "amt"
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/s/avg": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "avg",
+      "args": {
+       "list": {
+        "@path": "/members"
+       },
+       "field": "amt"
+      }
+     },
+     "digits": 1
+    }
+   },
    "/view/trend": {
     "@call": "daily",
     "args": {
@@ -88,131 +137,116 @@
      "date": "date",
      "days": 14
     }
+   },
+   "/view/s/week": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/members"
+     },
+     "above": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": -7
+       }
+      }
+     }
+    }
+   },
+   "/view/s/pct": {
+    "@call": "percent",
+    "args": {
+     "value": {
+      "@path": "/view/s/done"
+     },
+     "total": {
+      "@path": "/view/s/count"
+     }
+    }
+   },
+   "/view/s/dow": {
+    "@call": "weekday",
+    "args": {
+     "date": {
+      "@call": "today",
+      "args": {}
+     }
+    }
+   },
+   "/view/history": {
+    "@call": "itemHistory",
+    "args": {
+     "list": "members",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    }
+   },
+   "/view/md": {
+    "@call": "concat",
+    "args": {
+     "values": [
+      "# Club Dues\n\n- ",
+      {
+       "@call": "join",
+       "args": {
+        "list": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@path": "/view/list"
+          },
+          "field": "name"
+         }
+        },
+        "sep": "\n- "
+       }
+      }
+     ]
+    }
    }
   },
   "actions": {
-   "who": [
+   "new": [
     {
-     "native": "pickContact",
-     "into": "/draft/contact"
+     "set": "/draft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
     },
     {
-     "if": {
-      "@call": "and",
-      "args": {
-       "values": [
-        {
-         "@call": "isEmpty",
-         "args": {
-          "value": {
-           "@path": "/draft/name"
-          }
-         }
-        },
-        {
-         "@call": "not",
-         "args": {
-          "value": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/draft/contact"
-            }
-           }
-          }
-         }
-        }
-       ]
-      }
-     },
-     "then": [
-      {
-       "set": "/draft/name",
-       "to": {
-        "@path": "/draft/contact/name"
-       }
-      }
-     ]
+     "go": "add"
     }
    ],
-   "call": [
+   "edit": [
     {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/$event/phone"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "No phone number saved — pick from contacts"
-      }
-     ],
-     "else": [
-      {
-       "native": "call",
-       "args": {
-        "@path": "/$event/phone"
-       }
-      }
-     ]
-    }
-   ],
-   "text": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/$event/phone"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "No phone number saved — pick from contacts"
-      }
-     ],
-     "else": [
-      {
-       "native": "sms",
-       "args": {
-        "phone": {
-         "@path": "/$event/phone"
-        },
-        "text": ""
-       }
-      }
-     ]
-    }
-   ],
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "🧾 ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
+     "set": "/ui/editing",
+     "to": {
+      "@path": "/$event/id"
+     }
     },
     {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
+     "set": "/draft",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/members"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
       }
-     ]
+     }
+    },
+    {
+     "go": "edit"
     }
    ],
    "save": [
@@ -358,6 +392,97 @@
      ]
     }
    ],
+   "remove": [
+    {
+     "remove": "/members",
+     "id": {
+      "@path": "/ui/editing"
+     }
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    },
+    {
+     "toast": "Member deleted"
+    }
+   ],
+   "cancel": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "back": true
+    }
+   ],
+   "delete_row": [
+    {
+     "remove": "/members",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": "Member deleted"
+    }
+   ],
+   "dup": [
+    {
+     "add": "/members",
+     "top": true,
+     "item": {
+      "name": {
+       "@path": "/$event/name"
+      },
+      "amt": {
+       "@path": "/$event/amt"
+      },
+      "paid": {
+       "@path": "/$event/paid"
+      },
+      "date": {
+       "@path": "/$event/date"
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "toast": "Member copied"
+    }
+   ],
+   "toggle": [
+    {
+     "patch": "/members",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "paid": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/$event/v"
+        }
+       }
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
    "share": [
     {
      "native": "share",
@@ -386,175 +511,1231 @@
      }
     }
    ],
-   "new": [
+   "quick": [
     {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_who",
-     "component": "Button",
-     "child": "f_who_t",
-     "action": {
-      "event": {
-       "name": "who"
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/quick"
+       }
       }
-     }
-    },
-    {
-     "id": "f_who_t",
-     "component": "Text",
-     "text": "👤 Pick from contacts"
+     },
+     "then": [
+      {
+       "toast": "Type what to add"
+      }
+     ],
+     "else": [
+      {
+       "add": "/members",
+       "top": true,
+       "item": {
+        "@call": "parseText",
+        "args": {
+         "text": {
+          "@path": "/ui/quick"
+         },
+         "fields": [
+          "name",
+          "date"
+         ]
+        }
+       }
+      },
+      {
+       "set": "/ui/quick",
+       "to": ""
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "toast": "Member added"
+      }
+     ]
     }
    ],
-   "edit": [
+   "live": [
     {
-     "id": "f_who",
-     "component": "Button",
-     "child": "f_who_t",
-     "action": {
-      "event": {
-       "name": "who"
+     "native": "invite"
+    }
+   ],
+   "send_file": [
+    {
+     "native": "shareFile",
+     "args": {
+      "name": "club-dues.md",
+      "text": {
+       "@path": "/view/md"
+      },
+      "mime": "text/markdown"
+     }
+    }
+   ],
+   "print": [
+    {
+     "native": "print",
+     "args": {
+      "title": "Club Dues",
+      "text": {
+       "@path": "/view/md"
       }
      }
-    },
+    }
+   ],
+   "pdf": [
     {
-     "id": "f_call",
-     "component": "Button",
-     "child": "f_call_t",
-     "action": {
-      "event": {
-       "name": "call",
-       "context": {
-        "phone": {
-         "@path": "/draft/contact/phone"
-        }
-       }
+     "native": "pdf",
+     "args": {
+      "title": "Club Dues",
+      "text": {
+       "@path": "/view/md"
       }
      }
+    }
+   ],
+   "who": [
+    {
+     "native": "pickContact",
+     "into": "/draft/contact"
     },
     {
-     "id": "f_text",
-     "component": "Button",
-     "child": "f_text_t",
-     "action": {
-      "event": {
-       "name": "text",
-       "context": {
-        "phone": {
-         "@path": "/draft/contact/phone"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_cal",
-     "component": "Button",
-     "child": "f_cal_t",
-     "action": {
-      "event": {
-       "name": "calendar",
-       "context": {
-        "title": {
-         "@path": "/draft/name"
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/name"
+          }
+         }
         },
-        "at": {
-         "@path": "/draft/date"
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/contact"
+            }
+           }
+          }
+         }
         }
+       ]
+      }
+     },
+     "then": [
+      {
+       "set": "/draft/name",
+       "to": {
+        "@path": "/draft/contact/name"
        }
       }
-     }
+     ]
+    }
+   ],
+   "call": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/phone"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "No phone number saved — pick from contacts"
+      }
+     ],
+     "else": [
+      {
+       "native": "call",
+       "args": {
+        "@path": "/$event/phone"
+       }
+      }
+     ]
+    }
+   ],
+   "text": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/$event/phone"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "No phone number saved — pick from contacts"
+      }
+     ],
+     "else": [
+      {
+       "native": "sms",
+       "args": {
+        "phone": {
+         "@path": "/$event/phone"
+        },
+        "text": ""
+       }
+      }
+     ]
+    }
+   ],
+   "calendar": [
+    {
+     "native": "addEvent",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "🧾 ${/$event/title}"
+       }
+      },
+      "at": {
+       "@path": "/$event/at"
+      }
+     },
+     "into": "/ui/added"
     },
     {
-     "id": "f_who_t",
-     "component": "Text",
-     "text": "👤 Pick from contacts"
-    },
-    {
-     "id": "f_call_t",
-     "component": "Text",
-     "text": "📞 Call"
-    },
-    {
-     "id": "f_text_t",
-     "component": "Text",
-     "text": "💬 Text"
-    },
-    {
-     "id": "f_cal_t",
-     "component": "Text",
-     "text": "📅 Add to calendar"
-    },
-    {
-     "id": "f_reach",
-     "component": "Row",
-     "children": [
-      "f_call",
-      "f_text"
+     "if": {
+      "@path": "/ui/added"
+     },
+     "then": [
+      {
+       "toast": "📅 Added to your calendar"
+      }
      ]
     }
    ]
   },
+  "lists": {
+   "members": {
+    "name": "text",
+    "amt": "number",
+    "paid": "bool",
+    "date": "date"
+   }
+  },
   "top": {
+   "shares": [
+    "members"
+   ],
+   "sample": [
+    "members"
+   ],
+   "widget": [
+    {
+     "label": "Members",
+     "value": "/view/s/count"
+    },
+    {
+     "label": "Paid",
+     "value": "/view/s/done",
+     "of": "/view/s/count"
+    },
+    {
+     "label": "This week",
+     "value": "/view/s/week"
+    }
+   ],
    "accepts": {
     "members": {
      "text": "name",
      "date": "date"
     }
    },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "ec8633a43d3b38b6"
+   "targets": {
+    "notOn": {
+     "watch": "needs a camera and a 3D view",
+     "tv": "needs a camera and device motion; a TV has neither",
+     "car": "an AR view would distract a driver (ADR 0035)"
+    }
    }
   },
   "permissions": [
+   "share",
    "notify",
    "calendar",
    "contacts"
   ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "amt": 0,
-    "paid": false,
-    "date": "",
-    "remind": false,
-    "contact": ""
+  "surfaces": [
+   {
+    "version": "1.0",
+    "createSurface": {
+     "surfaceId": "home",
+     "catalogId": "https://utopia.dev/catalog/v1",
+     "dataModel": {
+      "members": [
+       {
+        "id": "s1",
+        "name": "Frank O.",
+        "amt": 40,
+        "paid": true,
+        "date": "2026-11-02"
+       },
+       {
+        "id": "s2",
+        "name": "Gita S.",
+        "amt": 40,
+        "paid": false,
+        "date": ""
+       },
+       {
+        "id": "s3",
+        "name": "Hugo L.",
+        "amt": 40,
+        "paid": true,
+        "date": "2026-11-10"
+       }
+      ],
+      "draft": {
+       "name": "",
+       "amt": 0,
+       "paid": false,
+       "date": "",
+       "remind": false,
+       "contact": ""
+      },
+      "ui": {
+       "q": "",
+       "editing": "",
+       "f": [
+        ""
+       ],
+       "sort": [
+        "date"
+       ],
+       "quick": "",
+       "heard": "",
+       "added": "",
+       "found": {}
+      },
+      "view": {}
+     },
+     "components": [
+      {
+       "id": "root",
+       "component": "Column",
+       "children": [
+        "head",
+        "stats",
+        "quick_row",
+        "tabs"
+       ]
+      },
+      {
+       "id": "tabs",
+       "component": "Tabs",
+       "tabs": [
+        {
+         "title": "Members",
+         "child": "t_list"
+        },
+        {
+         "title": "Stats",
+         "child": "t_stats"
+        },
+        {
+         "title": "More",
+         "child": "t_more"
+        }
+       ]
+      },
+      {
+       "id": "head",
+       "component": "Row",
+       "align": "center",
+       "children": [
+        "title",
+        "share",
+        "add"
+       ]
+      },
+      {
+       "id": "title",
+       "component": "Text",
+       "text": "# Club Dues",
+       "weight": 1
+      },
+      {
+       "id": "share",
+       "component": "Button",
+       "variant": "borderless",
+       "child": "share_i",
+       "action": {
+        "event": {
+         "name": "share"
+        }
+       },
+       "@accessibility": {
+        "label": "Share members"
+       }
+      },
+      {
+       "id": "share_i",
+       "component": "Icon",
+       "name": "share-variant-outline"
+      },
+      {
+       "id": "add",
+       "component": "Button",
+       "variant": "primary",
+       "child": "add_t",
+       "action": {
+        "event": {
+         "name": "new"
+        }
+       }
+      },
+      {
+       "id": "add_t",
+       "component": "Text",
+       "text": "+ Member"
+      },
+      {
+       "id": "t_list",
+       "component": "Column",
+       "children": [
+        "search",
+        "sorts",
+        "list",
+        "empty"
+       ]
+      },
+      {
+       "id": "search",
+       "component": "TextField",
+       "label": "Search",
+       "placeholder": "Find members…",
+       "value": {
+        "@path": "/ui/q"
+       }
+      },
+      {
+       "id": "filters",
+       "component": "ChoicePicker",
+       "displayStyle": "chips",
+       "value": {
+        "@path": "/ui/f"
+       }
+      },
+      {
+       "id": "sorts",
+       "component": "ChoicePicker",
+       "displayStyle": "chips",
+       "label": "Sort by",
+       "value": {
+        "@path": "/ui/sort"
+       },
+       "options": [
+        {
+         "label": "Name",
+         "value": "name"
+        },
+        {
+         "label": "Amt",
+         "value": "amt"
+        },
+        {
+         "label": "Date",
+         "value": "date"
+        }
+       ]
+      },
+      {
+       "id": "list",
+       "component": "List",
+       "children": {
+        "path": "/view/list"
+       },
+       "item": {
+        "title": "name",
+        "meta": [
+         {
+          "field": "amt",
+          "label": "Amount"
+         },
+         {
+          "field": "date",
+          "label": "Paid on"
+         }
+        ]
+       },
+       "primary": {
+        "label": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "paid"
+          },
+          "then": "Reopen",
+          "else": "Done"
+         }
+        },
+        "action": {
+         "event": {
+          "name": "toggle",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "v": {
+            "@path": "paid"
+           }
+          }
+         }
+        }
+       },
+       "actions": [
+        {
+         "label": "Edit",
+         "a11y": "Edit member",
+         "action": {
+          "event": {
+           "name": "edit",
+           "context": {
+            "id": {
+             "@path": "id"
+            }
+           }
+          }
+         }
+        },
+        {
+         "label": "Duplicate",
+         "action": {
+          "event": {
+           "name": "dup",
+           "context": {
+            "id": {
+             "@path": "id"
+            },
+            "name": {
+             "@path": "name"
+            },
+            "amt": {
+             "@path": "amt"
+            },
+            "paid": {
+             "@path": "paid"
+            },
+            "date": {
+             "@path": "date"
+            }
+           }
+          }
+         }
+        },
+        {
+         "label": "Delete",
+         "danger": true,
+         "a11y": "Delete member",
+         "action": {
+          "event": {
+           "name": "delete_row",
+           "context": {
+            "id": {
+             "@path": "id"
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "empty",
+       "component": "Text",
+       "variant": "caption",
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/members"
+           }
+          }
+         },
+         "then": "Nothing here yet. Tap + Member to add one.",
+         "else": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/view/list"
+             }
+            }
+           },
+           "then": "No matches.",
+           "else": ""
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "tip",
+       "component": "Text",
+       "variant": "caption"
+      },
+      {
+       "id": "quick_row",
+       "component": "Row",
+       "align": "center",
+       "children": [
+        "quick_f",
+        "quick_go"
+       ]
+      },
+      {
+       "id": "quick_f",
+       "component": "TextField",
+       "label": "Quick add",
+       "placeholder": "e.g. Frank O. tomorrow",
+       "value": {
+        "@path": "/ui/quick"
+       },
+       "weight": 1
+      },
+      {
+       "id": "quick_go",
+       "component": "Button",
+       "child": "quick_go_t",
+       "action": {
+        "event": {
+         "name": "quick"
+        }
+       }
+      },
+      {
+       "id": "quick_go_t",
+       "component": "Text",
+       "text": "Add"
+      },
+      {
+       "id": "stats",
+       "component": "Row",
+       "children": [
+        "st_count",
+        "st_done",
+        "st_week"
+       ]
+      },
+      {
+       "id": "st_count",
+       "component": "Stat",
+       "label": "Members",
+       "value": {
+        "@path": "/view/s/count"
+       }
+      },
+      {
+       "id": "st_done",
+       "component": "Stat",
+       "label": "Paid",
+       "value": {
+        "@call": "formatString",
+        "args": {
+         "value": "${/view/s/done}/${/view/s/count}"
+        }
+       }
+      },
+      {
+       "id": "st_week",
+       "component": "Stat",
+       "label": "This week",
+       "value": {
+        "@path": "/view/s/week"
+       }
+      },
+      {
+       "id": "t_stats",
+       "component": "Column",
+       "children": [
+        "progress",
+        "trend",
+        "heat",
+        "stats_note"
+       ]
+      },
+      {
+       "id": "progress",
+       "component": "Ring",
+       "value": {
+        "@path": "/view/s/done"
+       },
+       "max": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@path": "/view/s/count"
+         },
+         "then": {
+          "@path": "/view/s/count"
+         },
+         "else": 1
+        }
+       },
+       "size": 92,
+       "label": {
+        "@call": "formatString",
+        "args": {
+         "value": "${/view/s/done} of ${/view/s/count} Paid"
+        }
+       }
+      },
+      {
+       "id": "yay",
+       "component": "Confetti",
+       "when": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/view/s/count"
+          },
+          {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "/view/s/done"
+            },
+            "b": {
+             "@path": "/view/s/count"
+            }
+           }
+          }
+         ]
+        }
+       }
+      },
+      {
+       "id": "trend",
+       "component": "Plot",
+       "variant": "columns",
+       "title": "Last 2 weeks",
+       "data": {
+        "@path": "/view/trend"
+       }
+      },
+      {
+       "id": "heat",
+       "component": "Heatmap",
+       "title": "Members by day",
+       "data": {
+        "@path": "/members"
+       },
+       "dateKey": "date",
+       "weeks": 12
+      },
+      {
+       "id": "stats_note",
+       "component": "Text",
+       "variant": "caption",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "${/view/s/count} members"
+        }
+       }
+      },
+      {
+       "id": "share_row",
+       "component": "Row",
+       "children": [
+        "sh_live",
+        "sh_file",
+        "sh_print",
+        "sh_pdf"
+       ]
+      },
+      {
+       "id": "sh_live",
+       "component": "Button",
+       "child": "sh_live_t",
+       "action": {
+        "event": {
+         "name": "live"
+        }
+       }
+      },
+      {
+       "id": "sh_live_t",
+       "component": "Text",
+       "text": "Share live"
+      },
+      {
+       "id": "sh_file",
+       "component": "Button",
+       "child": "sh_file_t",
+       "action": {
+        "event": {
+         "name": "send_file"
+        }
+       }
+      },
+      {
+       "id": "sh_file_t",
+       "component": "Text",
+       "text": "Send file"
+      },
+      {
+       "id": "sh_print",
+       "component": "Button",
+       "child": "sh_print_t",
+       "action": {
+        "event": {
+         "name": "print"
+        }
+       }
+      },
+      {
+       "id": "sh_print_t",
+       "component": "Text",
+       "text": "Print"
+      },
+      {
+       "id": "sh_pdf",
+       "component": "Button",
+       "child": "sh_pdf_t",
+       "action": {
+        "event": {
+         "name": "pdf"
+        }
+       }
+      },
+      {
+       "id": "sh_pdf_t",
+       "component": "Text",
+       "text": "PDF"
+      },
+      {
+       "id": "t_more",
+       "component": "Column",
+       "children": [
+        "share_row"
+       ]
+      }
+     ]
+    }
    },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "date"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {}
+   {
+    "version": "1.0",
+    "createSurface": {
+     "surfaceId": "add",
+     "catalogId": "https://utopia.dev/catalog/v1",
+     "components": [
+      {
+       "id": "root",
+       "component": "Column",
+       "children": [
+        "title",
+        "in_name",
+        "in_amt",
+        "in_paid",
+        "in_date",
+        "save",
+        "cancel",
+        "f_who"
+       ]
+      },
+      {
+       "id": "title",
+       "component": "Text",
+       "text": "## New member"
+      },
+      {
+       "id": "in_name",
+       "component": "TextField",
+       "label": "Name",
+       "variant": "shortText",
+       "value": {
+        "@path": "/draft/name"
+       },
+       "placeholder": "e.g. Frank O.",
+       "@checks": [
+        {
+         "condition": {
+          "@call": "required",
+          "args": {
+           "value": {
+            "@path": "/draft/name"
+           }
+          }
+         },
+         "message": "Name is required"
+        }
+       ]
+      },
+      {
+       "id": "in_amt",
+       "component": "TextField",
+       "label": "Amt",
+       "variant": "number",
+       "value": {
+        "@path": "/draft/amt"
+       }
+      },
+      {
+       "id": "in_paid",
+       "component": "CheckBox",
+       "label": "Paid",
+       "value": {
+        "@path": "/draft/paid"
+       }
+      },
+      {
+       "id": "in_date",
+       "component": "DateTimeInput",
+       "label": "Date",
+       "enableDate": true,
+       "quick": false,
+       "value": {
+        "@path": "/draft/date"
+       }
+      },
+      {
+       "id": "f_hist_h",
+       "component": "Text",
+       "text": "### History"
+      },
+      {
+       "id": "f_hist",
+       "component": "List",
+       "children": {
+        "componentId": "h_row",
+        "path": "/view/history"
+       }
+      },
+      {
+       "id": "h_row",
+       "component": "Text",
+       "variant": "caption",
+       "text": "${why}"
+      },
+      {
+       "id": "save",
+       "component": "Button",
+       "child": "save_t",
+       "variant": "primary",
+       "action": {
+        "event": {
+         "name": "save"
+        }
+       }
+      },
+      {
+       "id": "save_t",
+       "component": "Text",
+       "text": "Save"
+      },
+      {
+       "id": "cancel",
+       "component": "Button",
+       "child": "cancel_t",
+       "variant": "borderless",
+       "action": {
+        "event": {
+         "name": "cancel"
+        }
+       }
+      },
+      {
+       "id": "cancel_t",
+       "text": "Cancel",
+       "component": "Text"
+      },
+      {
+       "id": "f_who",
+       "component": "Button",
+       "child": "f_who_t",
+       "action": {
+        "event": {
+         "name": "who"
+        }
+       }
+      },
+      {
+       "id": "f_who_t",
+       "component": "Text",
+       "text": "👤 Pick from contacts"
+      }
+     ]
+    }
+   },
+   {
+    "version": "1.0",
+    "createSurface": {
+     "surfaceId": "edit",
+     "catalogId": "https://utopia.dev/catalog/v1",
+     "components": [
+      {
+       "id": "root",
+       "component": "Column",
+       "children": [
+        "title",
+        "in_name",
+        "in_amt",
+        "in_paid",
+        "in_date",
+        "f_hist_h",
+        "f_hist",
+        "save",
+        "del",
+        "cancel",
+        "f_who",
+        "f_cal",
+        "f_reach"
+       ]
+      },
+      {
+       "id": "title",
+       "component": "Text",
+       "text": "## Edit member"
+      },
+      {
+       "id": "in_name",
+       "component": "TextField",
+       "label": "Name",
+       "variant": "shortText",
+       "value": {
+        "@path": "/draft/name"
+       },
+       "placeholder": "e.g. Frank O.",
+       "@checks": [
+        {
+         "condition": {
+          "@call": "required",
+          "args": {
+           "value": {
+            "@path": "/draft/name"
+           }
+          }
+         },
+         "message": "Name is required"
+        }
+       ]
+      },
+      {
+       "id": "in_amt",
+       "component": "TextField",
+       "label": "Amt",
+       "variant": "number",
+       "value": {
+        "@path": "/draft/amt"
+       }
+      },
+      {
+       "id": "in_paid",
+       "component": "CheckBox",
+       "label": "Paid",
+       "value": {
+        "@path": "/draft/paid"
+       }
+      },
+      {
+       "id": "in_date",
+       "component": "DateTimeInput",
+       "label": "Date",
+       "enableDate": true,
+       "quick": false,
+       "value": {
+        "@path": "/draft/date"
+       }
+      },
+      {
+       "id": "f_hist_h",
+       "component": "Text",
+       "text": "### History"
+      },
+      {
+       "id": "f_hist",
+       "component": "List",
+       "children": {
+        "componentId": "h_row",
+        "path": "/view/history"
+       }
+      },
+      {
+       "id": "h_row",
+       "component": "Text",
+       "variant": "caption",
+       "text": "${why}"
+      },
+      {
+       "id": "save",
+       "component": "Button",
+       "child": "save_t",
+       "variant": "primary",
+       "action": {
+        "event": {
+         "name": "save"
+        }
+       }
+      },
+      {
+       "id": "save_t",
+       "component": "Text",
+       "text": "Save"
+      },
+      {
+       "id": "del",
+       "component": "Button",
+       "child": "del_t",
+       "action": {
+        "event": {
+         "name": "remove"
+        }
+       }
+      },
+      {
+       "id": "del_t",
+       "component": "Text",
+       "text": "Delete member"
+      },
+      {
+       "id": "cancel",
+       "component": "Button",
+       "child": "cancel_t",
+       "variant": "borderless",
+       "action": {
+        "event": {
+         "name": "cancel"
+        }
+       }
+      },
+      {
+       "id": "cancel_t",
+       "text": "Cancel",
+       "component": "Text"
+      },
+      {
+       "id": "f_who",
+       "component": "Button",
+       "child": "f_who_t",
+       "action": {
+        "event": {
+         "name": "who"
+        }
+       }
+      },
+      {
+       "id": "f_call",
+       "component": "Button",
+       "child": "f_call_t",
+       "action": {
+        "event": {
+         "name": "call",
+         "context": {
+          "phone": {
+           "@path": "/draft/contact/phone"
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "f_text",
+       "component": "Button",
+       "child": "f_text_t",
+       "action": {
+        "event": {
+         "name": "text",
+         "context": {
+          "phone": {
+           "@path": "/draft/contact/phone"
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "f_cal",
+       "component": "Button",
+       "child": "f_cal_t",
+       "action": {
+        "event": {
+         "name": "calendar",
+         "context": {
+          "title": {
+           "@path": "/draft/name"
+          },
+          "at": {
+           "@path": "/draft/date"
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "f_who_t",
+       "component": "Text",
+       "text": "👤 Pick from contacts"
+      },
+      {
+       "id": "f_call_t",
+       "component": "Text",
+       "text": "📞 Call"
+      },
+      {
+       "id": "f_text_t",
+       "component": "Text",
+       "text": "💬 Text"
+      },
+      {
+       "id": "f_cal_t",
+       "component": "Text",
+       "text": "📅 Add to calendar"
+      },
+      {
+       "id": "f_reach",
+       "component": "Row",
+       "children": [
+        "f_call",
+        "f_text"
+       ]
+      }
+     ]
+    }
    }
-  }
+  ],
+  "order": [
+   "v",
+   "id",
+   "icon",
+   "color",
+   "category",
+   "permissions",
+   "computed",
+   "lists",
+   "shares",
+   "sample",
+   "actions",
+   "widget",
+   "accepts",
+   "targets"
+  ],
+  "rootOrder": [
+   "name",
+   "description",
+   "utopia",
+   "messages"
+  ]
  }
 }

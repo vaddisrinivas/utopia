@@ -1,32 +1,15 @@
 // What an installed app adds to the shell, as data (`utopia.contributes`, docs/reference/format.md): a Settings screen, a home card, a richer
 // widget, shortcuts and shared types or Discover categories. Only apps the person installed AND allowed contribute, and only additions: an app
 // can't replace or hide a system screen, a built-in type or a built-in category. A part an older Utopia doesn't know is ignored.
-import { parsePointer } from "../../src/a2ui";
-import type { Quick } from "../device/quick";
+import { parsePointer } from "@utopia/a2ui";
+/** A spoken or typed request (device/voice.ts answers it). */
+export type VoiceAsk = { do: "open" | "run" | "add" | "ask" | "check" | "say"; app?: string; action?: string; text?: string; item?: string; args?: Record<string, string> };
+/** A Quick action: a command or app action the person picked (device/quick.ts). */
+export type Quick = { key: string; label: string; ask: VoiceAsk; phrase?: string };
 import type { Accepts, Shape, UtopiaPackage } from "./package";
+import type { Contributes, Draw, Part } from "@utopia/spec/src/parts";
+export type { Contributes, Draw, Part };
 
-/** A drawing for a widget picture: one of `svg` (markup; `{{name}}`s filled from the line's data), `skia` (drawing commands) or `chart` (a Vega-Lite spec; the line's data fills it), as `picture` draws it. */
-export type Draw = { svg?: string; skia?: unknown; chart?: unknown; width?: number; height?: number; background?: string };
-/** One line of a widget or home card: a number (`of` makes it a progress), a short text, the first `max` items of a list (an item's `field`, else its first text), or (widgets only) a `picture` of `draw` with the data at `value`. */
-export type Part = { kind?: "stat" | "progress" | "text" | "list" | "picture"; label: string; value: string; of?: string; unit?: string; field?: string; max?: number; draw?: Draw };
-export type Contributes = {
-  /** one of the app's screens, listed under Settings with the app's name */
-  settings?: { screen: string; title?: string; icon?: string; summary?: string };
-  /** a card on the home screen: lines from the app's data, a tap opens `screen` (else the app) */
-  home?: { title?: string; screen?: string; lines: Part[] };
-  /** replaces `utopia.widget` with up to 6 lines */
-  widget?: Part[];
-  /** buttons for the Quick actions widget and Android launcher shortcuts; `phrase` is also what a voice request can say */
-  shortcuts?: { label: string; action: string; phrase?: string }[];
-  /** shared types this app adds to the registry (a built-in one is never replaced) */
-  types?: Record<string, { label: string; fields: Shape; accepts?: Accepts }>;
-  /** Discover categories this app adds (and may file itself under) */
-  categories?: string[];
-  /** extension slots this app exposes (ADR 0067): id → the fields an item filled into it carries; other apps fill them with `fills` */
-  slots?: Record<string, { label?: string; fields: Shape; max?: number }>;
-  /** items this app adds to other apps' slots, keyed "appId.slotId"; only fields the slot declares survive */
-  fills?: Record<string, Record<string, unknown>[]>;
-};
 const LIMITS = { widget: 6, shortcuts: 8, types: 8, categories: 4 };
 const KINDS = ["stat", "progress", "text", "list", "picture"], KEYS = ["settings", "home", "widget", "shortcuts", "types", "categories", "slots", "fills"];
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);

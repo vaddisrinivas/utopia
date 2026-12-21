@@ -2,17 +2,17 @@
 import { compile } from "../scripts/lib/catalog";
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { linkProblems, linked } from "../packages/device/home";
-import { forget, links } from "../packages/runtime/perms";
-import { initialData } from "../packages/runtime/package";
+import { linkProblems, linked } from "@utopia/device/home";
+import { forget, links } from "@utopia/runtime/perms";
+import { initialData } from "@utopia/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
-import { AppRuntime } from "../packages/runtime/runtime";
+import { AppRuntime } from "@utopia/runtime/runtime";
 
 const installed = vi.hoisted(() => new Map<string, unknown>());
 const store = vi.hoisted(() => new Map<string, string>());
 const dev = vi.hoisted(() => ({ grants: new Set<string>(), datas: new Map<string, unknown>(), saved: new Set<(id: string) => void>() }));
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) } });
-vi.mock("../packages/device/device", () => ({
+vi.mock("@utopia/device/device", () => ({
   library: {
     get: (id: string) => installed.get(id) ?? null,
     granted: (id: string) => dev.grants.has(id),

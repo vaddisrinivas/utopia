@@ -1,8 +1,8 @@
 // Notion blocks <-> BlockNote blocks (ADR 0073 §2 mapping, ADR 0092). Pure data, no DOM: the editor page and the tests share it. The data stays Notion's block JSON; BlockNote's document is a view of it.
 // A block keeps its Notion id as the BlockNote id, and the Notion block it came from is remembered (`Origin`): what the editor has no field for (colour, icon, meta, unknown fields) comes back untouched.
 // Blocks the editor has no block for (database, synced block, embeds, sketch...) travel inside one atom, `opaque`, verbatim.
-import { newId } from "../runtime/id";
-import type { Block, RichText, RichTextItem } from "../blocks/notion";
+import { newId } from "@utopia/util/id";
+import type { Block, RichText, RichTextItem } from "@utopia/blocks/notion";
 
 export const CONVERTER_VERSION = 1;
 type Rec = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- Notion and BlockNote JSON, both open shapes
@@ -49,6 +49,15 @@ export function inlineFromBN(content: Rec[] | string | undefined): RichText {
   return out;
 }
 
+/** Synced-block copies show the original's children (Notion: `synced_from.block_id`); the stored copy stays an empty reference, so nothing is duplicated on save. Cycles and missing originals leave the block as it is. */
+export function expandSynced(blocks: Block[], from: Origin, seen: ReadonlySet<string> = new Set()): Block[] {
+  return blocks.map((b) => {
+    const sf = b.type === "synced_block" ? pay(b).synced_from?.block_id as string | undefined : undefined, src = sf && !seen.has(sf) ? from.get(sf) : undefined;
+    if (!src) return b;
+    return { ...b, children: expandSynced(kids(src), from, new Set([...seen, sf!])) } as Block;
+  });
+}
+
 // ---- Notion -> BlockNote ----
 const atom = (b: Block): BN => ({ id: b.id, type: "opaque", props: { block: JSON.stringify(b) } });
 /** Remembers every block (and descendant) of `blocks` in `from`, so `fromBN` can hand untouched fields back. */
@@ -72,7 +81,8 @@ export function fromBN(blocks: BN[], from: Origin = new Map()): Block[] {
     if (n.type === "opaque") return JSON.parse(n.props!.block) as Block;
     const id = n.id || newId(), o = from.get(id), ch = fromBN(n.children ?? [], from), rich = inlineFromBN(n.content);
     const type = n.type === "heading" ? `heading_${n.props!.level}` : n.type === "codeBlock" ? "code" : n.type === "table" ? "table" : n.type === "image" ? "image" : BACK[n.type];
-    if (!type) return atom({ id, type: n.type } as Block) as unknown as Block;
+    // A block type the editor does not know is never stored as the editor's own `opaque` atom (it came back as an empty "opaque (opaque)" card): a URL becomes a Notion bookmark, anything else a paragraph.
+    if (!type) { const url = String(n.props?.url ?? ""); return url ? fresh(id, "bookmark", { url, caption: [] }, []) : fresh(id, "paragraph", { rich_text: rich, color: "default" }, ch); }
     const same = o?.type === type, op = same ? pay(o!) : {};
     const keep = (payload: Rec, children: Block[]): Block => (same ? ({ ...o, id, [type]: { ...op, ...payload }, has_children: children.length > 0, children: children.length ? children : undefined } as unknown as Block) : fresh(id, type, payload, children));
     const clean = (b: Block) => { if (!b.children) delete b.children; return b; };

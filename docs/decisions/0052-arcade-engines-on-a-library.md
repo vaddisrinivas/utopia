@@ -1,6 +1,6 @@
 # ADR 0052: Keep the arcade runtimes; do not adopt Phaser or Kaplay
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
 
 ## Context

@@ -1,7 +1,7 @@
 // Spatial audio and physics hints for the Echo game and AR sports. The model is WebAudio's inverse distance; a native viewer applies the same numbers
 // (AVAudioEnvironmentNode on iOS, the platform spatializer on Android), so a scene sounds alike everywhere.
 import { worldPoses, type Entity, type Poses, type SceneDoc } from "./index";
-import type { NativeAudioFrame } from "../capabilities/audio3d";
+import type { NativeAudioFrame } from "@utopia/capabilities/audio3d";
 import { dot, len, norm, rotate, sub, type Pose, type Vec3 } from "./math";
 
 export type AudioSource = { id: string; asset: string; position: Vec3; distance: number; gain: number; /** -1 hard left … 1 hard right */ pan: number; loop: boolean; spatial: boolean };

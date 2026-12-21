@@ -1,5 +1,5 @@
 // Plain-words problems with a spec: what is wrong and the fix, from the messages in packages/spec/vocabulary.json (keys stay stable so a translation can map them).
-import vocab from "../spec/vocabulary.json";
+import vocab from "@utopia/spec/vocabulary.json";
 import { families } from "./family";
 
 /** The known name nearest to `w` (edit distance), for "did you mean". */

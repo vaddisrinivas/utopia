@@ -1,0 +1,13 @@
+{
+  "name": "@utopia/obs",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "@utopia/device": "*",
+    "@utopia/net": "*"
+  },
+  "exports": {
+    ".": "./index.ts",
+    "./*": "./*"
+  }
+}

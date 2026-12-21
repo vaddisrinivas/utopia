@@ -2,8 +2,8 @@
 // An app only reaches the devices it connected itself. Notifications from bleSubscribe are published as the app's own event (channel.ts), e.g. `<app>.ble`.
 // Imports nothing heavy (no react-native): package.ts loads this through catalog.ts only to learn the permission, in node scripts too; the rest loads when a native runs.
 import { bytesOf, heard } from "./bytes";
-import { b64, unb64 } from "../blocks/base64";
-import { desktopBle, desktop } from "./desktop";
+import { b64, unb64 } from "@utopia/blocks/base64";
+import { desktopBle, desktop } from "@utopia/sync/desktop";
 import { defineNative, type Call } from "./registry";
 
 type Found = { id: string; name: string | null; rssi?: number | null };
@@ -126,7 +126,7 @@ defineNative("bleSubscribe", { permission: "bluetooth", available: unavailable, 
   watching.get(k)?.();
   watching.delete(k);
   if (a.off) return false;
-  const { open } = await import("../sync/channel");
+  const { open } = await import("@utopia/sync/channel");
   watching.set(k, await linkOf(app, id).watch(s, c, (b) => open(app).publish(event, { id, service: s, characteristic: c, ...heard(b) })));
   return true;
 } });

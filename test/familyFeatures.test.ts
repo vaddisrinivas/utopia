@@ -3,7 +3,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import Ajv2020 from "ajv/dist/2020";
 import { describe, expect, it } from "vitest";
-import { FAMILIES } from "../packages/device/families";
+import { FAMILIES } from "@utopia/device/families";
 
 const DIR = "catalog/families";
 const json = <T = any>(p: string): T => JSON.parse(readFileSync(p, "utf8"));

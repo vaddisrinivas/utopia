@@ -4,9 +4,9 @@ import { hmac } from "@noble/hashes/hmac.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
 import { describe, expect, it } from "vitest";
-import { newKey, openWithKey, sealToKey } from "../packages/sync/devicekeys";
-import { code, decodePair, fromWatch, pair, pairing, toWatch } from "../packages/device/watchmail";
-import { roomOf } from "../packages/blocks/live";
+import { newKey, openWithKey, sealToKey } from "@utopia/sync/devicekeys";
+import { code, decodePair, fromWatch, pair, pairing, toWatch } from "@utopia/device/watchmail";
+import { roomOf } from "@utopia/sync/live";
 
 const watch = newKey(), hexb = (s: string) => Uint8Array.from(s.match(/../g)!.map((h) => parseInt(h, 16)));
 /** What the watch does (Swift and Kotlin do the same): seal the ask to the phone's key, with the MAC of the ask key. */

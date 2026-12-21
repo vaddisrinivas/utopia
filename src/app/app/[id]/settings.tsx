@@ -1,6 +1,6 @@
 // /app/<id>/settings: one page for everything about one app (ADR 0029): the system app `appsettings`, on this app.
 import { Stack, useLocalSearchParams } from "expo-router";
-import { AppPage } from "../../../renderer/AppView";
+import { AppPage } from "@utopia/core/AppView";
 import { SysApp } from "../../../shell/sys";
 import { library } from "../../../../packages/device/device";
 import { nm, w } from "../../../shell/strings/localize";

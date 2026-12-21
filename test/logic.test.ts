@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { checkLogic, start, transaction, withRetry, type ActionPort } from "../packages/runtime/logic";
-import { authoringLint } from "../packages/runtime/authoring";
+import { checkLogic, start, transaction, withRetry, type ActionPort } from "@utopia/runtime/logic";
+import { authoringLint } from "@utopia/runtime/authoring";
 
 const store = () => {
   let data: Record<string, unknown> = {};

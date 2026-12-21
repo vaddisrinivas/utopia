@@ -1,38 +1,38 @@
 // The bridge under the app frame route (src/app/app/[id]): gets the app (installed, or from the built-in catalog), builds its runtime from the
 // device's hardware and the app's own permissions, keeps it fresh (sync, schedules, shares), and keeps the place it was left at (resume.ts).
 // What is drawn around it, the top bar's ⋯ menu included, is the `appframe` system app.
-import { prepare } from "../../packages/runtime/demoData";
+import { prepare } from "@utopia/runtime/demoData";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { BackHandler } from "react-native";
-import { clearHere, setHere } from "../../packages/ai/here";
+import { clearHere, setHere } from "@utopia/ai/here";
 import { restoreInto, useKeepPlace } from "./useResume";
-import type { Resume } from "../../packages/device/resume";
-import { toast } from "../renderer/ui";
-import { theme } from "../renderer/theme";
-import { ask } from "../../packages/ai/ai";
-import { loadTypes } from "../../packages/runtime/typefns";
-import { smallAI } from "../../packages/ai/brain";
-import { catalog, retiredApp } from "../../packages/device/bundled";
-import { log } from "../../packages/device/log";
-import { library, native } from "../../packages/device/device";
-import { versionsOf } from "../../packages/device/restore";
-import { people } from "../../packages/sync/shared";
-import { checkBudget } from "../../packages/runtime/budget";
-import { run } from "../../packages/runtime/capabilities";
-import { note, trace } from "../../packages/obs";
-import { rev } from "../../packages/sync/sign";
-import { asksMore, ownData } from "../../packages/runtime/package";
-import { onRan } from "../../packages/runner/headless";
-import { actionTargets, hookAddress, recipes, rulesYaml, targets, watchTargets } from "../../packages/runner/flows";
-import { asks, asksAny, open } from "../../packages/sync/channel";
-import { lockedApp } from "../../packages/device/lock";
-import { onSolo, showAsOne, soloApp, tint, wantsSolo } from "../../packages/device/solo";
-import { AppRuntime } from "../../packages/runtime/runtime";
-import { isToolApp } from "../../packages/ai/toolhost";
+import type { Resume } from "@utopia/device/resume";
+import { toast } from "@utopia/core/ui";
+import { theme } from "@utopia/theme/theme";
+import { ask } from "@utopia/ai/ai";
+import { loadTypes } from "@utopia/runtime/typefns";
+import { smallAI } from "@utopia/ai/brain";
+import { catalog, retiredApp } from "@utopia/runtime/bundled";
+import { log } from "@utopia/net/log";
+import { library, native } from "@utopia/device/device";
+import { versionsOf } from "@utopia/device/restore";
+import { people } from "@utopia/runtime/session/shared";
+import { checkBudget } from "@utopia/runtime/budget";
+import { run } from "@utopia/runtime/capabilities";
+import { note, trace } from "@utopia/obs";
+import { rev } from "@utopia/spec/sign";
+import { asksMore, ownData } from "@utopia/runtime/package";
+import { onRan } from "@utopia/runner/headless";
+import { actionTargets, hookAddress, recipes, rulesYaml, targets, watchTargets } from "@utopia/runner/flows";
+import { asks, asksAny, open } from "@utopia/sync/channel";
+import { lockedApp } from "@utopia/device/lock";
+import { onSolo, showAsOne, soloApp, tint, wantsSolo } from "@utopia/device/solo";
+import { AppRuntime } from "@utopia/runtime/runtime";
+import { isToolApp } from "@utopia/runtime/toolhost";
 import { useShut } from "./LockedApp";
 import { listen } from "./undo";
-import { stamp } from "../../packages/runtime/appsettings";
+import { stamp } from "@utopia/runtime/appsettings";
 import { lang } from "./strings";
 import { localize, nm } from "./strings/localize";
 
@@ -46,8 +46,8 @@ export function useApp(id: string, soloQ?: string, screen?: string) {
     const listed = catalog().then((l) => l.find((p) => p.utopia.id === id) ?? retiredApp(id));
     if (!pkg) void listed.then((p) => p ? library.fetchApp(p) : Promise.reject())
       .then((p) => (library.install(p), setPkg(p))).catch(() => setMissing(true));
-    else if (library.signer(id)) void listed.then((p) => p && rev(p) !== rev(pkg) ? library.fetchApp(p) : undefined)
-      .then((p) => p && !asksMore(pkg.utopia, p.utopia) && (library.install(p), setPkg(p))).catch(() => undefined); // install refuses another publisher's copy
+    else if (library.signer(id)) void listed.then((p) => p && (rev(p) !== rev(pkg) || (!!p.utopia.computed && !pkg.utopia.computed)) ? library.fetchApp(p) : undefined)
+      .then((p) => p && !asksMore(pkg.utopia, p.utopia) && (library.install(p), setPkg(p))).catch(() => undefined); // install refuses another publisher's copy; an installed copy stored raw (no compiled `computed`, same rev) is fetched again to compile
   }, [id, tries]); // eslint-disable-line react-hooks/exhaustive-deps
   const [granted, setGranted] = useState(() => library.granted(id));
   const [locked, setLocked] = useState(lockedApp() === id), isOne = () => !lockedApp() && soloApp() === id, [one, setOne] = useState(isOne); // shown as one app (solo.ts): not a lock
@@ -105,12 +105,10 @@ export function useApp(id: string, soloQ?: string, screen?: string) {
     // gen: rebuild after reset
   }, [pkg, allowed, gen, shut, screen]); // eslint-disable-line react-hooks/exhaustive-deps
   const runtime = built instanceof Error ? null : built;
-  useEffect(() => library.onSynced(() => { // another device changed this app's data: reload it
-    const own = ownData(runtime?.data ?? {});
-    if (runtime && JSON.stringify(library.data(id) ?? null) !== JSON.stringify(own)) setGen((g) => g + 1);
-    else runtime?.relink();
-    setTick((n) => n + 1);
-  }), [runtime, id]);
+  useEffect(() => { // another device changed this app's data: reload it
+    const shown = () => JSON.stringify([library.get(id), library.shareOf(id)]); let seen = shown(); // the frame redraws only when what it shows changed: a no-op sync repainted it every round
+    return library.onSynced(() => (JSON.stringify(library.data(id) ?? null) !== JSON.stringify(ownData(runtime?.data ?? {})) && runtime ? setGen((g) => g + 1) : runtime?.relink(), seen !== (seen = shown()) && setTick((n) => n + 1)));
+  }, [runtime, id]);
   useEffect(() => { // an app it reads saved: relink now
     const offs = runtime && pkg ? asks(pkg.utopia).reads.filter((t) => ch.can("subscribe", t)).map((t) => ch.subscribe(t, () => runtime.relink())) : [];
     return () => offs.forEach((f) => f());

@@ -6,7 +6,7 @@ import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { compile, problems, type AppDef } from "../src/index";
 import { validateFile } from "../src/validate";
-import { asLib } from "../../spec/src/modules";
+import { asLib } from "@utopia/spec/src/modules";
 
 const args = process.argv.slice(2), skip = args.includes("--no-check"), file = args.find((a) => !a.startsWith("--"));
 if (!file || !existsSync(file)) { console.error("usage: build.mts [--no-check] <app.ts> > app.utopia.json"); process.exit(2); }

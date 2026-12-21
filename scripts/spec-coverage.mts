@@ -2,15 +2,15 @@
 //   tsx scripts/spec-coverage.mts [--write]   --write: specs/apps/<id>.spec.json for equivalent apps + docs/roadmap/reports/SPEC1-coverage.md
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { appFiles, compile, presetFiles } from "./lib/catalog";
-import { withPresets } from "../packages/runtime/presets";
+import { withPresets } from "@utopia/runtime/presets";
 import { MARK, compose, loadPart, loadTemplate, families, useCatalog } from "./lib/familygen.mjs";
 
 // every compose reads the same part files; read each once
 const memo = <T,>(f: (k: string) => T) => { const m = new Map<string, T>(); return (k: string) => (m.has(k) ? m.get(k)! : (m.set(k, f(k)), m.get(k)!)); };
 useCatalog({ part: memo((id) => JSON.parse(readFileSync(`catalog/parts/${id}.json`, "utf8"))), template: memo((f) => JSON.parse(readFileSync(`catalog/families/${f}.template.json`, "utf8"))) });
-import { check, lint } from "../packages/runtime/package";
+import { check, lint } from "@utopia/runtime/package";
 import { buildSpec, shellSpec } from "./spec-build.mjs";
-import { decompile, diff, extras, withExtras } from "../packages/ai/decompile";
+import { decompile, diff, extras, withExtras } from "@utopia/ai/decompile";
 
 export type Result = { file: string; id: string; bucket: "exact" | "equivalent" | "shell" | "needs-new-family" | "needs-escape-hatch"; family?: string; spec?: unknown; why: string[] };
 const strip = (t: string) => { const j = JSON.parse(t); delete j.utopia?.[MARK]; return JSON.stringify(j); };

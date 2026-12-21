@@ -2,6 +2,7 @@
 // Data only (ADR 0021, 0023): models are glTF/glb files, there are no scripts and no shaders, and every source is the app's own or on a declared host.
 // Units: metres for position and size, degrees for rotation. A `size` or `scale` of one number is a cube.
 import { hostOk } from "./draw";
+import { LIMITS, bytesOf } from "@utopia/spec/src/format";
 
 /** Every node kind Scene3D draws. ARScene draws the first six. */
 export const NODE_KINDS = ["box", "sphere", "plane", "cylinder", "text", "model", "extrude", "group"] as const;
@@ -25,7 +26,7 @@ export type Light3D = { kind?: (typeof LIGHT_KINDS)[number]; color?: string; int
 /** A picture to track: `src` from the app's files or a declared host, `width` its real width in metres. */
 export type TrackedImage = { id: string; src: string; width: number };
 
-export const MAX_MODEL_BYTES = 25 * 1024 * 1024;
+export const MAX_MODEL_BYTES = bytesOf(LIMITS.modelKB);
 const MAX_NODES = 100, MAX_DEPTH = 6, MAX_TEXT = 200, MAX_PATH = 8000, LIMIT = 10000;
 /** Named looks (no shaders): a base colour with metal and rough. Scene3D adds `matte`, `emissive` (glows in its colour) and `wire`; glass is see-through there. */
 export const PRESETS: Record<string, Required<Pick<Material3D, "color" | "metal" | "rough">> & { glow?: boolean; wire?: boolean }> = {
@@ -166,7 +167,7 @@ export function parseScene(p: Record<string, unknown>, tokens: Tokens): Scene {
 
 /** Why a glTF/glb file is refused, or undefined when it is fine: over the size cap, not glTF, or pointing at files beyond itself (every buffer and image must be inside it). */
 export function gltfProblem(bytes: Uint8Array): string | undefined {
-  if (bytes.byteLength > MAX_MODEL_BYTES) return `model is over ${MAX_MODEL_BYTES / 1024 / 1024} MB; use a smaller or simpler file`;
+  if (bytes.byteLength > MAX_MODEL_BYTES) return `model is over ${MAX_MODEL_BYTES / 1048576} MB; use a smaller or simpler file`;
   const dec = new TextDecoder();
   let json: unknown;
   try {

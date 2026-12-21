@@ -1,8 +1,8 @@
 // The widget gallery grid (ADR 0083): fixed-size widget frames wrapped in one row, the same gap across and down, the last row centred.
 // A Row's `columns` splits the width into equal cells, so the gap across grows with the cell; wrapping at a fixed gap keeps both gaps equal at any width.
 import { View } from "react-native";
-import type { NodeApi } from "../../../src/renderer/Surface";
-import { theme } from "../../../src/renderer/theme";
+import type { NodeApi } from "@utopia/core/Surface";
+import { theme } from "@utopia/theme/theme";
 import { defineLayout } from "../registry";
 
 defineLayout({

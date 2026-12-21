@@ -1,7 +1,7 @@
 // The refactor and language-server code on the odd inputs an editor sends: half-written files, apps with parts missing, names that aren't there.
 import { describe, expect, it } from "vitest";
-import { canonical, graph, parseRename, rename, whereFrom } from "../packages/spec/src/refactor";
-import { definition, diagnostics, open } from "../packages/spec/src/lsp";
+import { canonical, graph, parseRename, rename, whereFrom } from "@utopia/spec/src/refactor";
+import { definition, diagnostics, open } from "@utopia/tools/lsp";
 
 const comp = (id: string, extra: object = {}) => ({ id, component: "Text", ...extra });
 const surface = (components: object[], dataModel: object = {}) => ({ version: "1.0", createSurface: { surfaceId: "home", catalogId: "x", dataModel, components } });

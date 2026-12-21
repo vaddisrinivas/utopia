@@ -1,7 +1,7 @@
 import { File, Paths } from "expo-file-system";
 import { Platform } from "react-native";
-import { bindSvg, cleanSvg, parseDraw, vegaSpec } from "../blocks/draw";
-import { vegaSvg } from "../blocks/vega";
+import { bindSvg, cleanSvg, parseDraw, vegaSpec } from "@utopia/blocks/draw";
+import { vegaSvg } from "@utopia/blocks/vega";
 import { skiaReady } from "./skiaReady";
 
 /** What a picture is made of: one of `svg` (markup; `values` fill its `{{name}}`s), `skia` (drawing commands) or `chart` (a Vega-Lite spec, with `data`). */
@@ -35,7 +35,7 @@ export async function makePicture(a: PictureArgs, hosts: readonly string[] = [])
   const cmds = parseDraw(a.skia);
   if (!xml && !cmds.length) throw new Error("A picture needs svg, chart or skia");
   await skiaReady();
-  const { drawAsImage, Fill } = await import("@shopify/react-native-skia"), S = await import("../../src/renderer/SkiaDraw");
+  const { drawAsImage, Fill } = await import("@shopify/react-native-skia"), S = await import("./SkiaDraw");
   const font = xml ? () => null : await S.loadFonts();
   const image = await drawAsImage(<>{a.background ? <Fill color={a.background} /> : null}{xml ? <S.SvgScene xml={xml} w={w} h={h} /> : <S.Scene cmds={cmds} font={font} />}</>, { width: w, height: h });
   if (!image) throw new Error("The picture couldn't be drawn on this device");

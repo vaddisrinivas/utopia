@@ -1,8 +1,8 @@
 // A remote on the web (docs/decisions/0034-tv.md): arrows move focus to the nearest control that way, Back goes back, a held Select (or Menu) opens the focused item's menu.
 // Only on a TV (`isTV`), so a desktop's arrows keep scrolling. A phone acting as the remote calls `tvKey` with the same seven keys.
 import { router } from "expo-router";
-import { theme } from "../renderer/theme";
-import { isTV, nearest, type TvKey } from "../../packages/device/tv";
+import { theme } from "@utopia/theme/theme";
+import { isTV, nearest, type TvKey } from "@utopia/util/tv";
 
 const CAN = 'a[href],button,input,textarea,select,[tabindex]:not([tabindex="-1"]),[role="button"],[role="link"],[role="tab"],[role="switch"],[role="checkbox"],[role="radio"]';
 const typing = (e: Element | null) => !!e && /^(INPUT|TEXTAREA)$/.test(e.tagName);
@@ -33,7 +33,7 @@ const key = (el: Element, k: string, type: "keydown" | "keyup" = "keydown") => e
 export function tvKey(k: TvKey) {
   const at = document.activeElement ?? document.body;
   if (k === "ok") (at as HTMLElement).click();
-  else if (k === "menu") key(at, "ContextMenu"); // what `held` (src/renderer/ui.tsx) opens its menu on
+  else if (k === "menu") key(at, "ContextMenu"); // what `held` (packages/core/ui.tsx) opens its menu on
   else if (k === "back") { // a sheet takes its own Escape (React Native's Modal closes on its keyup); with none open, the screen goes back
     const s = document.querySelectorAll('[aria-modal="true"]'), top = s[s.length - 1];
     if (top) key(top.contains(at) ? at : top.querySelector("*") ?? top, "Escape", "keyup");
@@ -46,7 +46,7 @@ const ARROWS: Record<string, "up" | "down" | "left" | "right"> = { ArrowUp: "up"
 const BACKS = ["Backspace", "BrowserBack", "GoBack", "XF86Back"]; // Escape is Settings' own (shell/keys.web.ts)
 /** Starts listening (on a TV only); returns a stop function. */
 /** The web has no focus guide: the screen as it is. */
-export { TVRoot } from "../renderer/tvRoot";
+export { TVRoot } from "@utopia/core/tvRoot";
 
 export function installTV() {
   const ring = document.createElement("style"); // a ring where the keyboard is, never after a click or a tap (:focus-visible), in the accent

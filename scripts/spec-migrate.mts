@@ -5,7 +5,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
-import { majorOf, v1to2, v2to1 } from "../packages/spec/src/v1to2";
+import { majorOf, v1to2, v2to1 } from "@utopia/spec/src/v1to2";
 import { styled } from "./lib/style";
 
 const args = process.argv.slice(2), write = args.includes("--write"), named = args.filter((a) => !a.startsWith("--"));

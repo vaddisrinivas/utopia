@@ -1,8 +1,8 @@
 // N2 (ADR 0073 §8): every note Notes ships with, and every template, becomes Notion blocks and reads back as the same text.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { blocksToMd, bodyOf, mdToBlocks, noteBlocks } from "../packages/blocks/noteMd";
-import * as E from "../packages/blocks/editor";
+import { blocksToMd, bodyOf, mdToBlocks, noteBlocks } from "@utopia/blocks/noteMd";
+import * as E from "@utopia/blocks/editor";
 
 const app = JSON.parse(readFileSync("apps/notes.utopia.json", "utf8"));
 const data = app.messages[0].createSurface.dataModel as { pages: { id: string; title: string; body: string }[]; templates: { name: string; body: string }[] };

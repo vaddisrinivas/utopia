@@ -1,6 +1,6 @@
 # ADR 0049: One 3D, AR and VR engine: three.js, WebXR and the system viewers
 
-- Status: Proposed (amended by lane X3: native AR views, below)
+- Status: Accepted (amended by lane X3: native AR views, below)
 - Date: 2026-12-14
 
 ## Context

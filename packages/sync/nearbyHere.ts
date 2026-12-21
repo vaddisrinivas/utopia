@@ -5,8 +5,8 @@
 import * as Device from "expo-device";
 import { requireOptionalNativeModule } from "expo-modules-core";
 import { Alert, PermissionsAndroid, Platform } from "react-native";
-import { library } from "../device/device";
-import { desktop } from "../../packages/native/desktop";
+import { library } from "@utopia/util/libraryPort";
+import { desktop } from "./desktop";
 import { acceptPair, isMine, lanIo, lines, offerPair, serve, splitAddr, tagOf, WINDOW, type Ask, type Chan } from "./nearby";
 
 /** `addr`: the peer's address (host:port) when the radio knows it: remembered for the "peers" route, which dials it later (a radio that can't dial one answers null: the next route runs). */

@@ -2,7 +2,7 @@
 // ciphertext to Web Push (VAPID), APNs or FCM. Pure: transports are injected. APNs/FCM credentials are the owner's, named "$secret:NAME"
 // (the L53 pattern), optional: with none, only web subscriptions are served. A subscription the service reports gone is pruned.
 import { createPrivateKey, createSign, sign as edSign } from "node:crypto";
-import { openBox, sealTo } from "../runner/hookbox";
+import { openBox, sealTo } from "./hookbox";
 
 export type Sub = { kind: "web"; endpoint: string; keys: { p256dh: string; auth: string } } | { kind: "apns" | "fcm"; token: string };
 /** Quiet hours as local hours [from, to) (may wrap midnight) and the device's UTC offset in minutes. */

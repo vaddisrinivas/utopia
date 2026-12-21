@@ -2,10 +2,10 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import home from "./fixtures/a2ui-home.json";
-import { BASIC_CATALOG_ID, MessageProcessor, basicCatalogSpec, parseScreenFile } from "../src/a2ui";
-import { AppPage } from "../src/renderer/AppView";
-import { A2uiSurface } from "../src/renderer/Surface";
-import { basicRendererCatalog } from "../src/renderer/basicCatalog";
+import { BASIC_CATALOG_ID, MessageProcessor, basicCatalogSpec, parseScreenFile } from "@utopia/a2ui";
+import { AppPage } from "@utopia/core/AppView";
+import { A2uiSurface } from "@utopia/core/Surface";
+import { basicRendererCatalog } from "@utopia/core/basicCatalog";
 vi.mock("expo", async () => ({ ...(await vi.importActual<object>("expo-modules-core")), requireOptionalNativeModule: () => null, reloadAppAsync: async () => undefined, isRunningInExpoGo: () => false })); // Home's widgets reach the device library, whose lock imports expo; its entry starts Metro's hot reload in a window
 
 afterEach(cleanup);
@@ -26,10 +26,10 @@ const surface = (components: unknown[], dataModel: Record<string, unknown> = {})
 ];
 
 describe("A2uiSurface", () => {
-  it("renders the demo screen file, including template rows with @index", () => {
+  it("renders the demo screen file, including template rows with @index", async () => {
     const { errors } = mount(parseScreenFile(home).messages);
     expect(errors).toEqual([]);
-    expect(screen.getByText("Good evening, Ada")).toBeTruthy();
+    expect(await screen.findByText("Good evening, Ada")).toBeTruthy(); // markdown loads on first use (PERF-A)
     expect(screen.getByText("Lentil soup")).toBeTruthy();
     expect(screen.getByText("#3")).toBeTruthy();
     expect(screen.getByText("360 kcal")).toBeTruthy();

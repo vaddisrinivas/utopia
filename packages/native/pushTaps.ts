@@ -4,7 +4,7 @@
 // once-per-action question, and the one-app lock — this adds no new way in. Phones only; the web/Mac show notifications their own way.
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
-import { refuse, runFromLink, runLink, type RunLink } from "../runtime/runlink";
+import { refuse, runFromLink, runLink, type RunLink } from "@utopia/runtime/runlink";
 
 /** A tap on the notification itself, not one of its buttons (expo-notifications' DEFAULT_ACTION_IDENTIFIER). */
 const DEFAULT = "expo.modules.notifications.actions.DEFAULT";

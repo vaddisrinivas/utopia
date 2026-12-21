@@ -130,7 +130,7 @@ async function finish() {
     br.save(profile);
     br.score(score);
   }
-  if (room) room.put(mine());
+  if (room) br.put(mine());
   const title = room ? "You lost this one" : core.won ? (def.goal?.clears ? "Finished" : "Time") : "Game over";
   sheet.show(h("h2", {}, title), h("p", { class: "sub" }, def.goal?.clears && core.won ? `${(core.t / 1000).toFixed(1)} seconds` : def.name),
     h("div", { class: "stats" }, ...[[num(score), "score"], [core.clears, core.match ? "gems" : "rows"], [`${Math.floor(core.t / 60000)}:${String(Math.floor(core.t / 1000) % 60).padStart(2, "0")}`, "time"]].map(([n, l]) => h("div", {}, h("b", {}, n), h("span", {}, l)))),
@@ -184,8 +184,8 @@ function begin(seed) {
   load(def, seed);
   sheet.hide();
   playing = true;
-  room.tm = setInterval(() => playing && room.put(mine()), 400);
-  room.put(mine());
+  room.tm = setInterval(() => playing && br.put(mine()), 400);
+  br.put(mine());
 }
 async function host() {
   try {
@@ -201,7 +201,7 @@ async function join(invite) {
     room = { host: false };
     await br.join(invite, onRoom);
     sheet.show(h("h2", {}, "Joined"), h("p", { class: "sub" }, "Waiting for the host to start…"));
-    room.put({ name: me.name, ready: true });
+    br.put({ name: me.name, ready: true });
   } catch (e) { room = null; toast(String(e.message || e).split("\n")[0]); }
 }
 function leave() {

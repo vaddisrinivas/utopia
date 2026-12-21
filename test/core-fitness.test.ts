@@ -12,7 +12,7 @@ const cfg = JSON.parse(readFileSync(new URL("./core-fitness.json", import.meta.u
 };
 
 const SINGLES = ["src/brand.ts", "src/brandErrors.ts", "src/profile.ts", "app.config.ts", "packages/native/registry.ts"];
-const DIRS = ["src/renderer", "src/a2ui", "src/app"];
+const DIRS = ["packages/core", "packages/a2ui", "src/app"];
 const sh = (c: string) => execSync(c, { encoding: "utf8", maxBuffer: 1 << 26 });
 const tracked = (...p: string[]) => sh(`git ls-files -- ${p.join(" ")}`).split("\n").filter(Boolean);
 const isCode = (f: string) => /\.(ts|tsx)$/.test(f) && !/\.(test|gen)\.|\/__tests__\/|\.d\.ts$/.test(f);
@@ -40,12 +40,12 @@ describe("core fitness ratchets", () => {
     expect(stale).toEqual([]);
   });
   const measured: Record<string, () => number> = {
-    shellImportsRenderer: () => count(under("src/renderer"), IMPORT_SHELL),
+    shellImportsRenderer: () => count(under("packages/core"), IMPORT_SHELL),
     shellImportsApp: () => count(under("src/app"), IMPORT_SHELL),
     platformOS: () => count(coreFiles, /Platform\.OS/),
-    styleNumbers: () => count([...under("src/renderer"), ...under("src/app")].filter((f) => !/\/theme\.ts$/.test(f)), STYLE_NUM),
-    hexColours: () => count([...under("src/renderer"), ...under("src/app")].filter((f) => !/\/theme\.ts$/.test(f)), HEX),
-    domAccessRenderer: () => count(under("src/renderer").filter((f) => !/\.web\./.test(f)), DOM),
+    styleNumbers: () => count([...under("packages/core"), ...under("src/app")].filter((f) => !/\/theme\.ts$/.test(f)), STYLE_NUM),
+    hexColours: () => count([...under("packages/core"), ...under("src/app")].filter((f) => !/\/theme\.ts$/.test(f)), HEX),
+    domAccessRenderer: () => count(under("packages/core").filter((f) => !/\.web\./.test(f)), DOM),
   };
   for (const [k, fn] of Object.entries(measured)) {
     it(`${k} stays at or under its ceiling`, () => {
@@ -57,7 +57,7 @@ describe("core fitness ratchets", () => {
   }
   it("F3 a2ui imports only itself, packages/spec and node/npm packages", () => {
     const bad: string[] = [];
-    for (const f of under("src/a2ui"))
+    for (const f of under("packages/a2ui"))
       for (const l of text.get(f)!.split("\n")) {
         const m = IMPORT_ANY.exec(l);
         if (!m) continue;

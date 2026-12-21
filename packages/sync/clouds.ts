@@ -3,11 +3,11 @@
 // client id is brand.json's `connectors.onedrive` / `connectors.dropbox`, else one you register and paste in Settings.
 // The tokens are kept as the `clouds` secret, so they reach your other devices sealed in the vault.
 import { BRAND } from "../../src/brand";
-import type { Connector, Cred } from "../runtime/connector";
+import type { Connector, Cred } from "@utopia/runtime/connector";
 import type { Store } from "./folder";
-import { signIn } from "../runtime/oauth";
-import { secret, setSecret } from "../../packages/native/secrets";
-import { netFetch } from "../net/fetch";
+import { signIn } from "@utopia/runtime/oauth";
+import { secret, setSecret } from "@utopia/net/secrets";
+import { netFetch } from "@utopia/net/fetch";
 const fetch = netFetch("clouds");
 
 export type Cloud = "onedrive" | "dropbox";

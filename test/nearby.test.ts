@@ -1,6 +1,6 @@
-import { acceptPair, isMine, lanIo, lines, offerPair, sas, serve, splitAddr, tagOf, tagUuid, uuidTag, WINDOW, type Chan } from "../packages/sync/nearby";
-import * as crdt from "../packages/sync/crdt";
-import { space, syncCrdt } from "../packages/sync/sync";
+import { acceptPair, isMine, lanIo, lines, offerPair, sas, serve, splitAddr, tagOf, tagUuid, uuidTag, WINDOW, type Chan } from "@utopia/sync/nearby";
+import * as crdt from "@utopia/runtime/session/crdt";
+import { space, syncCrdt } from "@utopia/runtime/session/sync";
 
 /** Two Chans joined like a socket, through JSON lines as the native side carries them. */
 function pipe(): [Chan, Chan, string[]] {
@@ -117,7 +117,7 @@ describe("LAN sync", () => {
     crdt.edit(there.store, base, snap(["1", "late"]));
     const mine = crdt.seed(base);
     crdt.edit(mine, base, snap(["1", "a"]));
-    const { seal } = await import("../packages/sync/sync");
+    const { seal } = await import("@utopia/runtime/session/sync");
     expect(await io.put(got.rev, seal(s.key, crdt.wire(mine), s.id, got.rev + 1))).toBe(true);
     expect(ids(crdt.snapshot(there.store))).toEqual(["1", "a", "late"]);
   });
@@ -129,7 +129,7 @@ describe("LAN sync", () => {
     let applied = 0;
     void serve(d, s, { me: "b", wire: () => snap([]), take: () => applied++ }, 100);
     const { io } = await lanIo(c, s, "a");
-    const { seal } = await import("../packages/sync/sync");
+    const { seal } = await import("@utopia/runtime/session/sync");
     await io.get();
     expect(await io.put(50, seal(s.key, snap(["x"]), s.id, 51))).toBe(false); // another revision
     expect(await io.put(100, seal(other.key, snap(["x"]), s.id, 101))).toBe(false); // another key

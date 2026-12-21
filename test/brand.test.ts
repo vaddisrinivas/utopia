@@ -1,6 +1,8 @@
 // brand.json (docs/guide/fork.md): the shipped file is valid, the checks catch a wrong fork, and links use the brand's scheme.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+// @ts-expect-error tsx-only script path
+import { appIds, missingApps } from "../scripts/bundle-apps.mts";
 import { BRAND, brandErrors, link, repoUrl, type Brand } from "../src/brand";
 
 const ok: Brand = {
@@ -38,5 +40,18 @@ describe("links", () => {
     expect(link("run/notes/add")).toBe(`${BRAND.scheme}://run/notes/add`);
     expect(link()).toBe(`${BRAND.scheme}://`);
     expect(repoUrl("#readme")).toBe(`https://github.com/${BRAND.repo}#readme`);
+  });
+});
+
+describe("bundle apps", () => {
+  const have = new Set(["notes", "food"]);
+  it("every app the bundle names must exist in apps/", () => {
+    expect(missingApps(undefined, have)).toEqual([]);
+    expect(missingApps({ starters: ["notes", "food"], solo: "notes" }, have)).toEqual([]);
+    expect(missingApps({ starters: ["notes", "nope"], lock: "gone" }, have)).toEqual(['bundle: no app "nope" in apps/', 'bundle: no app "gone" in apps/']);
+  });
+  it("reads app ids from the apps folder, and the shipped brand names only real ones", () => {
+    expect(appIds().size).toBeGreaterThan(0);
+    expect(missingApps(JSON.parse(readFileSync("brand.json", "utf8")).bundle, appIds())).toEqual([]);
   });
 });

@@ -2,9 +2,9 @@
 // ADR 0085 (R81): Video `playing`, `position`, `duration` and `seek` are bindings between app state and the player.
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BASIC_CATALOG_ID, MessageProcessor, basicCatalogSpec } from "../src/a2ui";
-import { A2uiSurface } from "../src/renderer/Surface";
-import { basicRendererCatalog } from "../src/renderer/basicCatalog";
+import { BASIC_CATALOG_ID, MessageProcessor, basicCatalogSpec } from "@utopia/a2ui";
+import { A2uiSurface } from "@utopia/core/Surface";
+import { basicRendererCatalog } from "@utopia/core/basicCatalog";
 vi.mock("expo", async () => ({ ...(await vi.importActual<object>("expo-modules-core")), requireOptionalNativeModule: () => null, reloadAppAsync: async () => undefined, isRunningInExpoGo: () => false }));
 const fake = vi.hoisted(() => {
   const handlers: Record<string, (e: never) => void> = {};

@@ -1,6 +1,7 @@
 // An Agents Studio agent run (WR6): the same job path the runner takes (queue.ts Exec, caller `job`), gated by the agent's own tools allow-list and
 // daily call budget, listed in the runner ledger (runs.ts) so the app reads real history. Needs-approval steps become an Inbox note, never a silent run.
-import type { Json } from "../../src/a2ui/types";
+import type { Json } from "@utopia/a2ui/types";
+import type { Job } from "@utopia/sync/jobs";
 import type { Exec } from "./queue";
 import { makeLedger, type Ledger, type RunRecord } from "./runs";
 
@@ -12,6 +13,10 @@ export type AgentDeps = {
   note?: (n: { app: string; title: string; body: string }) => void;
 };
 const DAY = 86_400_000, EVERY: Record<string, number> = { hourly: 3_600_000, daily: DAY, weekly: 7 * DAY, monthly: 30 * DAY };
+
+/** Run transport: an Exec that sends each tool call to the runner as a job (sync/jobs.ts `send`) with a capability token for that tool (QTOK1), so the runner's queue accepts it. */
+export const sendExec = (send: (job: Job) => Promise<string>, tokenFor: (cap: string) => string): Exec =>
+  async (j) => ({ ok: true, text: `Sent to the runner (${await send({ cap: j.cap, args: j.args, token: tokenFor(j.cap) })})` });
 
 /** "notes.*" allows notes.add; "mail.read tasks.add" (spaces or commas) lists several; "*" allows all. */
 export const allows = (grants: string | undefined, cap: string) =>
@@ -35,7 +40,7 @@ export async function runAgent(a: Agent, args: Json = {}, d: AgentDeps = {}, too
     d.note?.({ app: "agents-studio", title: `${a.name} needs your approval`, body: `Wants to run ${tool}` });
     return done(false, "Waiting for approval in the Inbox");
   }
-  const exec: Exec = d.exec ?? (async (j) => (await import("../runtime/capabilities")).run({ cap: j.cap, args: j.args, caller: { kind: "job", id: j.from } }));
+  const exec: Exec = d.exec ?? (async (j) => (await import("@utopia/runtime/capabilities")).run({ cap: j.cap, args: j.args, caller: { kind: "job", id: j.from } }));
   try {
     const r = await exec({ cap: tool, args, from: "agents-studio" }, { runId: `agent-${a.name}-${at}`, resume: false });
     return done(r.ok, r.text || (r.ok ? "Done" : "Failed"));

@@ -7,9 +7,9 @@ const mem = vi.hoisted(() => ({ apps: new Map<string, unknown>(), runs: [] as un
 const nt = vi.hoisted(() => ({ last: null as unknown, listener: null as ((r: unknown) => void) | null }));
 
 vi.mock("react-native", () => ({ Platform: plat }));
-vi.mock("../packages/device/device", () => ({ library: { get: (id: string) => mem.apps.get(id) ?? null, all: () => [...mem.apps.values()] } }));
-vi.mock("../packages/runner/headless", () => ({ allowed: () => mem.granted, runHeadless: async (...a: unknown[]) => (mem.runs.push(a.slice(0, 3).filter((x) => x !== undefined)), { ok: true, text: "Done" }) }));
-vi.mock("../packages/device/lock", () => ({ lockedApp: () => mem.lock }));
+vi.mock("@utopia/device/device", () => ({ library: { get: (id: string) => mem.apps.get(id) ?? null, all: () => [...mem.apps.values()] } }));
+vi.mock("@utopia/runner/headless", () => ({ allowed: () => mem.granted, runHeadless: async (...a: unknown[]) => (mem.runs.push(a.slice(0, 3).filter((x) => x !== undefined)), { ok: true, text: "Done" }) }));
+vi.mock("@utopia/runtime/soloLock", () => ({ lockedApp: () => mem.lock }));
 vi.mock("expo-notifications", () => ({
   getLastNotificationResponseAsync: vi.fn(async () => nt.last),
   addNotificationResponseReceivedListener: (f: (r: unknown) => void) => ((nt.listener = f), { remove: vi.fn() }),
@@ -18,8 +18,9 @@ vi.mock("expo-notifications", () => ({
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, String(v)), removeItem: (k: string) => void store.delete(k) } });
 
-const { linkToRun, startPushTaps } = await import("../packages/native/pushTaps");
-const { agree, setLinks } = await import("../packages/runtime/runlink");
+const { linkToRun, startPushTaps } = await import("@utopia/native/pushTaps");
+const { agree, setLinks } = await import("@utopia/runtime/runlink");
+await import("@utopia/runtime/capabilities"); // runFromLink loads it on first use; a tap is flushed in one tick (ADR 0097: it no longer loads the mocked headless module with it)
 
 const tasks = { name: "Tasks", utopia: { id: "tasks", actions: { clearDone: [{ each: { path: "/tasks" }, do: [{ remove: "/tasks", id: { path: "/$event/item/id" } }] }] } } };
 const flush = () => new Promise((r) => setTimeout(r));

@@ -1,5 +1,5 @@
 // Todoist export → task rows. CSV (backup/template) or JSON (Sync-API export). Pure.
-import { parseCsv } from "../blocks/csvText";
+import { parseCsv } from "@utopia/blocks/csvText";
 import type { ImportRow } from ".";
 
 const str = (v: unknown) => (v == null ? "" : String(v));

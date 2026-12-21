@@ -5,7 +5,7 @@
 import { readFileSync, statSync } from "node:fs";
 import { afterAll, describe, expect, it } from "vitest";
 import { fullFiles, compile } from "../scripts/lib/catalog";
-import { AppRuntime } from "../packages/runtime/runtime";
+import { AppRuntime } from "@utopia/runtime/runtime";
 
 const MOTO = 6, FIRST_SCREEN_MS = 400, TOTAL_MB = 18.4, /* 17 → 18.4 (GF3): FX0 regenerated 98 family apps with their full part set, +1.6 MB (~16 KB each); catalog now 18.3 MB */ APP_KB = 450, APPS_OVER_200KB = 10;
 const REF_MS = 80; // see perf-budget.test.ts: how slow this machine is right now, never below 1

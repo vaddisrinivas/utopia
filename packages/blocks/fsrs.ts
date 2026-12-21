@@ -1,5 +1,5 @@
 import { createEmptyCard, fsrs as scheduler, Rating, State, type Card, type Grade } from "ts-fsrs";
-import type { A2uiFunction } from "../../src/a2ui";
+import type { A2uiFunction } from "@utopia/a2ui";
 
 // Spaced repetition by the FSRS memory model (ts-fsrs, MIT): a card is plain fields on a row.
 type Row = Record<string, unknown>;

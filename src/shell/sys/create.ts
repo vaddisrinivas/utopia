@@ -1,15 +1,15 @@
 import * as Clipboard from "expo-clipboard";
-import { toast } from "../../renderer/ui";
-import { changes } from "../../../packages/runtime/about";
-import { DEVICE, generate, onDevice, Talk } from "../../../packages/ai/ai";
-import { markStep, noSetupPath, type NoSetupPath } from "../../../packages/ai/deviceModel";
-import type { Spec } from "../../../packages/ai/specedit";
+import { toast } from "@utopia/core/ui";
+import { changes } from "@utopia/runtime/about";
+import { DEVICE, generate, NeedsKey, onDevice, Talk } from "@utopia/ai/ai";
+import { markStep, noSetupPath, type NoSetupPath } from "@utopia/ai/deviceModel";
+import type { Spec } from "@utopia/ai/specedit";
 
-import { WHY, review } from "../../../packages/ai/aiedit";
-import { PRESET_BASE, catalog } from "../../../packages/device/bundled";
-import { library, type Listing } from "../../../packages/device/device";
-import { byFamily } from "../../../packages/device/families";
-import type { UtopiaPackage } from "../../../packages/runtime/package";
+import { WHY, review } from "@utopia/ai/aiedit";
+import { PRESET_BASE, catalog } from "@utopia/runtime/bundled";
+import { library, type Listing } from "@utopia/device/device";
+import { byFamily } from "@utopia/device/families";
+import type { UtopiaPackage } from "@utopia/runtime/package";
 import { fixRequest, parseReply, promptText, type Parsed } from "../create/reply";
 import { ops, provide, system } from "../capabilities";
 import { take } from "../incoming";
@@ -19,7 +19,7 @@ import { one, tile, lazyApp } from "./kit";
 import { getAndOpen, have } from "./nav";
 const app = lazyApp("create");
 
-type S = { draft?: UtopiaPackage; was?: UtopiaPackage; said: string[]; status: string; error: string; talk: Talk | null; diff: string[]; chat: boolean; blank: boolean; family: string; got?: Parsed; text: string; /** the spec the draft was built from (follow-ups edit it) */ spec?: Spec; /** a spec waiting for the person's OK before anything is built */ pend?: { spec: Spec; asked: string; done: (s: Spec | null) => void } };
+type S = { key?: boolean; draft?: UtopiaPackage; was?: UtopiaPackage; said: string[]; status: string; error: string; talk: Talk | null; diff: string[]; chat: boolean; blank: boolean; family: string; got?: Parsed; text: string; /** the spec the draft was built from (follow-ups edit it) */ spec?: Spec; /** a spec waiting for the person's OK before anything is built */ pend?: { spec: Spec; asked: string; done: (s: Spec | null) => void } };
 const fresh = (p: Record<string, string> = {}): S => { // `?base=id` remixes an installed app, `?d=` starts from an idea, `?fix=` from problems to fix
   const was = p.base ? library.get(p.base) ?? undefined : undefined;
   return { draft: was, was, said: [], status: "", error: "", talk: null, diff: [], chat: false, blank: !!(p.d || p.base || p.fix), family: "", text: p.d ?? (p.fix ? `Fix these problems, changing as little as possible:\n${p.fix}` : "") };
@@ -31,7 +31,7 @@ const ideas = () => [w("A habit tracker with streaks and a heatmap"), w("Split t
 const text = (t: string) => ({ text: t });
 const copy = (t: string | Promise<string>, said: string) => Promise.resolve(t).then((v) => Clipboard.setStringAsync(v)).then(() => toast(said));
 /** Loaded when a spec reaches the confirm screen (generate has already fetched it), so the entry does not carry the family catalog. */
-let SE: typeof import("../../../packages/ai/specedit") | undefined;
+let SE: typeof import("@utopia/ai/specedit") | undefined;
 const BASES: Record<string, string> = PRESET_BASE ?? {}; // the web build has no presets bundled (bundled.web.ts): undefined there, as ways.ts knows
 const rank = (p: Listing) => (BASES[p.utopia.id] || Object.values(BASES).includes(p.utopia.id) ? 0 : 1); // apps that have other ways come first
 const install = (pkg: UtopiaPackage) => {
@@ -43,14 +43,14 @@ const send = async (msg: string) => {
   const ai = library.ai(), m = msg.trim();
   if (!ai || !m || s.status || s.pend) return;
   const asked = s.talk ? `${s.said.join("\n")}\n${[s.talk.say, ...s.talk.ask].join(" ")}\nAnswer: ${m}` : m; // an answer carries the question it answers
-  s = { ...s, error: "", talk: null, said: [...s.said, m] };
+  s = { ...s, error: "", key: false, talk: null, said: [...s.said, m] };
   try { let spec = s.spec;
-    const next = await generate(ai, asked, s.draft, (status) => (s.status = status, tell()), { intent: true, spec: s.draft ? s.spec : undefined, probe: (await import("../../../packages/ai/selfcheck")).probeNotes, onSpec: (sp) => (spec = sp), confirm: async (sp: Spec) => { SE = await import("../../../packages/ai/specedit"); return new Promise<Spec | null>((done) => { s.status = ""; s.pend = { spec: sp, asked, done }; tell(); }); } }); // confirm: the build waits for the confirm screen's buttons
+    const next = await generate(ai, asked, s.draft, (status) => (s.status = status, tell()), { intent: true, spec: s.draft ? s.spec : undefined, probe: (await import("@utopia/ai/selfcheck")).probeNotes, onSpec: (sp) => (spec = sp), confirm: async (sp: Spec) => { SE = await import("@utopia/ai/specedit"); return new Promise<Spec | null>((done) => { s.status = ""; s.pend = { spec: sp, asked, done }; tell(); }); } }); // confirm: the build waits for the confirm screen's buttons
     if (library.aiUrl() === DEVICE) markStep("draft");
     s = { ...s, diff: s.draft ? changes(s.draft, next) : [], draft: next, spec: next === s.draft ? s.spec : spec };
   } catch (e) {
     if (e instanceof Talk) s.talk = e;
-    else s.error = (e as Error).message;
+    else (s.error = (e as Error).message, s.key = e instanceof NeedsKey);
   } finally {
     s.status = ""; s.pend = undefined;
   }
@@ -58,7 +58,7 @@ const send = async (msg: string) => {
 
 /** `/create?d=…&base=…&fix=…`: make an app by talking (every message builds or refines the draft, shown live; install when it's right), from a template, or with any chatbot when there is no key. */
 provide("create", "Make an app: the templates, the conversation with the draft and its live preview, or the paste-from-any-chatbot path", () => {
-  const ai = library.ai(), { draft, was, got } = s, look = draft ? review(draft, was) : undefined, groups = byFamily(all), group = groups.find((g) => g.family.id === s.family), pkg = got?.pkg;
+  const ai = library.aiUrl() === DEVICE ? null : library.ai(), { draft, was, got } = s, look = draft ? review(draft, was) : undefined, groups = byFamily(all), group = groups.find((g) => g.family.id === s.family), pkg = got?.pkg;
   const list = (items: string[]) => items.map((t) => text(`• ${t}`));
   return {
     templates: one(!s.blank, {
@@ -66,8 +66,8 @@ provide("create", "Make an app: the templates, the conversation with the draft a
       families: group ? [] : groups.map(({ family: f, apps }) => ({ id: f.id, icon: f.icon, label: w(f.label) })),
       group: one(group, { label: group ? w(group.family.label) : "", apps: [...(group?.apps ?? [])].sort((a, b) => rank(a) - rank(b)).slice(0, 40).map((p) => ({ id: p.utopia.id, name: nm(p), sub: p.description ? w(p.description) : "", have: library.get(p.utopia.id) ? w("Open") : w("Get"), ...tile(p as never) })) }),
     }),
-    gate: one((s.blank || !group) && !s.chat && !ai, { device: one(nsp.path !== "none", { note: [nsp.downloadMB ? w("Or use this device's own AI: about {mb} MB downloaded once.", { mb: nsp.downloadMB }) : w("Or use this device's own AI: nothing to download."), ...nsp.limits.map((l) => `${l}.`)].join(" ") }) }),
-    bot: one(s.blank && s.chat, {
+    gate: one((s.blank || !group) && !s.chat && !ai, {}),
+    bot: one(s.blank && (s.chat || !ai), { // no key: the paste-from-a-chatbot composer is the empty state's composer, under the Add a key button
       title: draft ? w("What should change in {name}?", { name: draft.name }) : w("What should it do?"), placeholder: draft ? w("“add a weekly chart”, “make it green”…") : w("Describe the app"),
       message: got?.message ? [text(got.message)] : [],
       errors: got?.errors.length ? [{ head: w(got.errors.length === 1 ? "The app can't be installed yet. One problem:" : "The app can't be installed yet. {n} problems:", { n: got.errors.length }), lines: list(got.errors) }] : [],
@@ -78,13 +78,13 @@ provide("create", "Make an app: the templates, the conversation with the draft a
     }),
     confirm: one(s.pend && s.blank, s.pend && SE ? SE.confirmView(s.pend.spec, s.pend.asked, w) : {}),
     talk: one((s.blank || !group) && !s.chat && ai, {
-      start: one(!s.said.length, { title: draft ? w("What should change in {name}?", { name: draft.name }) : w("What should it do?"), note: w("Describe it, then keep talking to change it. Using {name}.", { name: ai?.name }) + (ai?.small ? " " + w("Simple apps only (a list, log, checklist or counter).") : ""), ideas: draft ? [] : ideas().map((t) => ({ text: t })) }),
-      said: s.said.map(text), status: one(s.status, text(s.status)), error: one(s.error, text(s.error)),
+      start: one(!s.said.length, { title: draft ? w("What should change in {name}?", { name: draft.name }) : w("What should it do?"), note: w("Describe it, then keep talking to change it. Using {name}.", { name: ai?.name }), ideas: draft ? [] : ideas().map((t) => ({ text: t })) }),
+      said: s.said.map(text), status: one(s.status, text(s.status)), error: one(s.error, text(s.error)), errorKey: one(s.key, {}),
       talk: one(s.talk, { say: s.talk?.say, ask: list(s.talk?.ask ?? []), options: (s.talk?.options ?? []).map((o) => ({ name: o.name, label: `${o.name}: ${o.tradeoff}` })), notAFit: one(s.talk?.notAFit, text(w("A plain list or a reminder may be enough."))) }),
       diff: (s.diff).map(text), asks: one(look?.asks.length, text(w("It now asks for: {list}", { list: look?.asks.join(", ") }))), problem: one(look?.problems.length, text(look?.problems[0] ?? "")),
       before: one(was && draft, { app: JSON.stringify(was) }), preview: one(draft, { app: JSON.stringify(draft), with: was ? w("With your change") : "" }),
       install: one(draft && !s.status && !look?.problems.length, { label: was ? w("Approve these changes to {name}", { name: draft?.name }) : w("Install {name}", { name: draft?.name }) }),
-      bot: one(!s.status, {}),
+      bot: one(!s.status, {}), late: one(s.said.length, {}),
     }),
   };
 }, { reset: (p) => void (s = fresh(p)), warm: () => (markStep("gate"), Promise.all([catalog().then((x) => void (all = x)), detect()]).then(() => undefined)) });
@@ -103,7 +103,7 @@ ops("create", {
     s = { ...fresh({ base: p.utopia.id }) };
   }],
   device: ["Use this device's own AI (no key, no server); undo by adding a key in Settings", "", async () => { await detect(); if (nsp.path === "none") return toast(w("This device has no built-in AI. Add a key or use any chatbot.")); markStep("chosen"); library.setAiUrl(DEVICE); }],
-  chatbot: ["Use any chatbot (no key), or go back to your key", "on:boolean", (a) => void (s.chat = !!a.on)],
+  chatbot: ["Use any chatbot (no key), or go back to your key", "on:boolean", (a) => void (s.chat = !!a.on, s.blank ||= !!a.on)],
   confirmEdit: ["On the confirm screen: change the spec (remove a field, add a suggested one, rename, other family)", "kind:string arg:string", (a) => void (s.pend && (s.pend = { ...s.pend, spec: SE!.editSpec(s.pend.spec, String(a.kind ?? ""), String(a.arg ?? "")) }))],
   confirmDone: ["On the confirm screen: build from the spec (ok) or drop it, leaving the box as if unsent", "ok:boolean", (a) => { const p = s.pend; s.pend = undefined; if (!a.ok) s.said = s.said.slice(0, -1); p?.done(a.ok ? p.spec : null); }],
   send: ["Say what the app should do, or answer a question; the draft builds or changes", "text:string", (a) => send(String(a.text ?? ""))],

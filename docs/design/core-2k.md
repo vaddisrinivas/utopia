@@ -78,14 +78,14 @@ Tamagui replaces styling, not logic). zod replaced the brand check only; `check(
 
 | Module | Budget | Now | Files |
 | --- | ---: | ---: | --- |
-| a2ui | 350 | 770 | src/a2ui |
+| a2ui | 350 | 770 | packages/a2ui |
 | package | 200 | 1,006 | package, functions, sign, pack, registry, types, id |
 | runtime | 200 | 534 | runtime, perms, log, runlink, why, shut |
 | library / storage / backup | 250 | 1,473 | device, storage, backup, folder, drive, drime, search, feed, publish, csv, csvText, firstRun, starters, bundled, qr, base64, bundle |
 | sync / lock / shared | 250 | 620 | sync, applock, shared |
 | connectors | 150 | 540 | connector, connectors, oauth, toolhost |
 | AI | 120 | 532 | ai, agent, prompt, budget, app/chat |
-| renderer | 280 | 1,755 | src/renderer |
+| renderer | 280 | 1,755 | packages/core |
 | shell host, routes, sys | 200 | 4,411 | src/app (less chat), src/shell, home, solo, lock, brand |
 | **Total** | **2,000** | **11,641** | |
 
@@ -95,42 +95,42 @@ Tamagui replaces styling, not logic). zod replaced the brand check only; `check(
 | --- | --- | ---: |
 | packages/device/device.ts (native() handlers, media, launcher/push) | packages/native/device.ts | 762 |
 | src/utopia/flows.ts | packages/runner/flows.ts | 320 |
-| src/utopia/forge.ts | packages/forge/forge.ts | 269 |
+| src/utopia/forge.ts | packages/ai/forge.ts | 269 |
 | src/utopia/reminders.ts | packages/native/reminders.ts | 206 |
-| src/utopia/geofence.ts | packages/native/geofence.ts | 131 |
+| src/utopia/geofence.ts | packages/runner/geofence.ts | 131 |
 | src/utopia/health.ts | packages/native/health.ts | 101 |
 | src/utopia/schedule.ts | packages/runner/schedule.ts | 99 |
 | src/shell/widget.android.tsx | packages/native/widget.android.tsx | 92 |
-| src/utopia/secrets.web.ts | packages/native/secrets.web.ts | 83 |
-| src/utopia/webPasskey.ts | packages/native/webPasskey.ts | 71 |
-| src/utopia/secrets.ts | packages/native/secrets.ts | 69 |
+| src/utopia/secrets.web.ts | packages/net/secrets.web.ts | 83 |
+| src/utopia/webPasskey.ts | packages/sync/webPasskey.ts | 71 |
+| src/utopia/secrets.ts | packages/net/secrets.ts | 69 |
 | src/shell/widget.ios.tsx | packages/native/widget.ios.tsx | 68 |
 | src/utopia/import/index.ts | packages/import/index.ts | 67 |
 | src/utopia/media.ts | packages/native/media.ts | 66 |
-| src/utopia/store.web.ts | packages/native/store.web.ts | 60 |
+| src/utopia/store.web.ts | packages/sync/store.web.ts | 60 |
 | src/utopia/webSensors.ts | packages/native/webSensors.ts | 59 |
 | src/utopia/headless.ts | packages/runner/headless.ts | 56 |
 | src/utopia/webhooks.ts | packages/runner/webhooks.ts | 56 |
 | src/utopia/pushTaps.ts | packages/native/pushTaps.ts | 52 |
 | src/utopia/import/todoist.ts | packages/import/todoist.ts | 43 |
 | src/utopia/background.ts | packages/runner/background.ts | 42 |
-| src/renderer/ScanSheet.tsx | packages/native/ScanSheet.tsx | 38 |
-| src/shell/osSearch.ts | packages/native/osSearch.ts | 34 |
-| src/utopia/store.ts | packages/native/store.ts | 33 |
-| src/utopia/persist.ts | packages/native/persist.ts | 29 |
+| packages/core/ScanSheet.tsx | packages/native/ScanSheet.tsx | 38 |
+| src/shell/osSearch.ts | packages/sync/osSearch.ts | 34 |
+| src/utopia/store.ts | packages/sync/store.ts | 33 |
+| src/utopia/persist.ts | packages/sync/persist.ts | 29 |
 | src/utopia/import/notion.ts | packages/import/notion.ts | 29 |
 | src/utopia/import/keep.ts | packages/import/keep.ts | 27 |
-| src/utopia/hookbox.ts | packages/runner/hookbox.ts | 25 |
+| src/utopia/hookbox.ts | packages/net/hookbox.ts | 25 |
 | src/utopia/import/apple.ts | packages/import/apple.ts | 25 |
 | src/utopia/share.tsx | packages/native/share.tsx | 24 |
-| src/utopia/files.ts | packages/native/files.ts | 19 |
+| src/utopia/files.ts | packages/sync/files.ts | 19 |
 | src/utopia/pwa.ts | packages/native/pwa.ts | 19 |
 | src/utopia/share.web.tsx | packages/native/share.web.tsx | 17 |
 | src/utopia/mac.ts | packages/native/mac.ts | 16 |
-| src/renderer/LottiePlayer.web.tsx | packages/native/LottiePlayer.web.tsx | 14 |
-| src/utopia/import/csv.ts | packages/import/csv.ts | 11 |
+| packages/core/LottiePlayer.web.tsx | packages/native/LottiePlayer.web.tsx | 14 |
+| src/utopia/import/csv.ts | packages/runtime/formats/csv.ts | 11 |
 | src/shell/zxing.web.ts, zxing.ts | packages/native/ | 9 |
-| src/renderer/LottiePlayer.tsx | packages/native/LottiePlayer.tsx | 6 |
+| packages/core/LottiePlayer.tsx | packages/native/LottiePlayer.tsx | 6 |
 | src/shell/widget.tsx | packages/native/widget.tsx | 2 |
 | **Total** | | **3,149** |
 

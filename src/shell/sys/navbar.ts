@@ -2,13 +2,13 @@
 // provides at /$sys/navbar; which of them shows, by window class, is declared in that file (NavSlot reads it). The long-press / right-click menu is the appframe system app's.
 import { router } from "expo-router";
 import app from "../../../apps/system/nav.utopia.json";
-import { hiddenRoute } from "../../../packages/device/bundle";
-import { library } from "../../../packages/device/device";
-import { opened, toggleOpen } from "../../../packages/device/home";
-import { lockedApp } from "../../../packages/device/lock";
-import { shellOpen, soloLive } from "../../../packages/device/solo";
-import { isTV } from "../../../packages/device/tv";
-import type { UtopiaPackage } from "../../../packages/runtime/package";
+import { hiddenRoute } from "@utopia/device/bundle";
+import { library } from "@utopia/device/device";
+import { opened, toggleOpen } from "@utopia/device/home";
+import { lockedApp } from "@utopia/device/lock";
+import { shellOpen, soloLive } from "@utopia/device/solo";
+import { isTV } from "@utopia/util/tv";
+import type { UtopiaPackage } from "@utopia/runtime/package";
 import { ops, provide, system } from "../capabilities";
 import { ranked, shelve, toolGroup, TOOLS_ID } from "../Folders";
 import { shortcuts } from "../keys";

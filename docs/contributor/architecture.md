@@ -17,10 +17,10 @@ flowchart TB
     Flows["flows.ts: workflows"]
     Agent["agent.ts: Ask Utopia"]
   end
-  subgraph Proto["A2UI (src/a2ui)"]
+  subgraph Proto["A2UI (packages/a2ui)"]
     Proc["processor, JSON Pointer, expressions"]
   end
-  subgraph Render["Renderer (src/renderer)"]
+  subgraph Render["Renderer (packages/core)"]
     Cat["basic catalog + Utopia components + kit"]
   end
   subgraph Pkgs["Workspaces and packages"]
@@ -51,27 +51,27 @@ flowchart TB
 1. **Parse and check.** `parsePackage` reads the JSON; `check()` (in `@utopia/spec`, re-exported by `packages/runtime/package.ts`) rejects a bad file before install: unknown component, bad data path, over a limit, a `theme`. Unknown keys warn but never block.
 2. **Consent.** The consent screen lists permissions, hosts and cross-app reads; install gates also verify the ed25519 signature and the pinned publisher ([sign.ts](../guide/publisher-keys.md)).
 3. **Run.** `AppRuntime` (`runtime.ts`) holds the data model and runs actions (`set`, `add`, `inc`, `if`, and more), `computed` values and pure functions.
-4. **Describe.** The A2UI processor (`src/a2ui`, no React) turns messages plus data into a component tree and resolves `@path` bindings.
-5. **Render.** `src/renderer` maps each component to a presenter: the basic catalog, Utopia's own (Stat, Chart, Progress, Board) and the kit (`kit.tsx`: calendars, maps, QR, markdown, video and so on, mostly thin wrappers over libraries).
+4. **Describe.** The A2UI processor (`packages/a2ui`, no React) turns messages plus data into a component tree and resolves `@path` bindings.
+5. **Render.** `packages/core` maps each component to a presenter: the basic catalog, Utopia's own (Stat, Chart, Progress, Board) and the kit (`kit.tsx`: calendars, maps, QR, markdown, video and so on, mostly thin wrappers over libraries).
 6. **Act.** A button fires an event; the runtime runs its action. A `native` op passes `gate()`: the permission must be declared, `fetch` must be `https` to a declared host. Then it runs in `packages/native` (Expo modules, or the Mac ops).
 
 ## Layers and what each may import
 
 | Layer | Folder | Knows about |
 | --- | --- | --- |
-| Protocol | `src/a2ui/` | Nothing of Utopia or React |
-| Presenters | `src/renderer/` | The protocol, themes, libraries |
-| Core (frozen, ADR 0059) | `src/renderer/`, `src/a2ui/`, `src/app/`, `packages/native/registry.ts` | Renderer, protocol, boot, native registry |
+| Protocol | `packages/a2ui/` | Nothing of Utopia or React |
+| Presenters | `packages/core/` | The protocol, themes, libraries |
+| Core (frozen, ADR 0059) | `packages/core/`, `packages/a2ui/`, `src/app/`, `packages/native/registry.ts` | Renderer, protocol, boot, native registry |
 | Runtime | `packages/runtime/`, `sync/`, `device/`, `ai/`, `blocks/` | App format, runtime, library, sync, assistant |
 | Packages | `packages/*` | Core contracts only (the core does not import tools) |
 | Shell | `src/app/`, `src/shell/` | Everything above |
 | Hosts | `desktop/mac`, `modules/`, `plugins/` | Platform APIs |
 
-The tools are optional: `packages/tools/register.ts` plugs in through one hook (`packages/ai/toolhost.ts`) and one import in `src/app/_layout.tsx`. Leave it out and Utopia has no tools. On phones tools run in a hidden web view, off the UI thread; on the web and Mac they run in place. [Tools as glue](../design/tools-glue.md).
+The tools are optional: `packages/tools/register.ts` plugs in through one hook (`packages/runtime/toolhost.ts`) and one import in `src/app/_layout.tsx`. Leave it out and Utopia has no tools. On phones tools run in a hidden web view, off the UI thread; on the web and Mac they run in place. [Tools as glue](../design/tools-glue.md).
 
 ## Data and sync
 
-- **Local storage** is synchronous behind a mirror (IndexedDB on the web, the native store on phones), so saves are fast and failed saves show a banner.
+- **Local storage** is synchronous behind a mirror (IndexedDB on the web, the native store on phones), so saves are fast and failed saves show a banner. A save asks for the storage lock at once and a new page waits for that queue before reading, so leaving right after a tap loses nothing.
 - **Sync** merges per cell with a TinyBase `MergeableStore`, stamped by edit time, sealed with AES-GCM, and carried by a transport: Nostr (default), an HTTP relay, a folder, Google Drive, Drime or WebDAV. See [Everywhere](../design/everywhere.md), [ADR 0004](../decisions/0004-tinybase-crdt-over-nostr.md), [ADR 0005](../decisions/0005-end-to-end-encryption.md).
 - **Workflows** (`flows.ts`) run on save, on a timer, on battery, network or place changes and on connector polls; the headless [runner](../guide/runner.md) drives the same code.
 - **Shared data between apps** is declared (`shares`, `reads`, `writes`, `subscribes`), consented, and read through a mount (`/$apps/app/list`); see [the data channel](../design/channel.md).

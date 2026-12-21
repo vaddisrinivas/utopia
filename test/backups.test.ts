@@ -1,22 +1,22 @@
 // Backups somewhere: to a Store (a mock here), newest first, trimmed to N, due on schedule, sealed with the sync code; OneDrive and Dropbox as Stores.
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { parsePackage } from "../packages/runtime/package";
-import type { Store } from "../packages/sync/folder";
+import { parsePackage } from "@utopia/runtime/package";
+import type { Store } from "@utopia/sync/folder";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech", "expo-crypto"]) vi.doMock(m, () => ({}));
 const secrets = new Map<string, string>();
-vi.doMock("../packages/native/secrets", () => ({ secret: (n: string) => secrets.get(n) ?? "", setSecret: (n: string, v: string) => void secrets.set(n, v) }));
+vi.doMock("@utopia/net/secrets", () => ({ secret: (n: string) => secrets.get(n) ?? "", setSecret: (n: string, v: string) => void secrets.set(n, v) }));
 let folder: Store | null = null;
-vi.doMock("../packages/native/store", () => ({ openFolder: async () => folder }));
+vi.doMock("@utopia/sync/store", () => ({ openFolder: async () => folder }));
 
 const ls = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => ls.get(k) ?? null, setItem: (k: string, v: string) => void ls.set(k, v), removeItem: (k: string) => void ls.delete(k), clear: () => ls.clear() } });
-const { library } = await import("../packages/device/device");
-const { backupText, parseBackup } = await import("../packages/sync/backup");
-const { autoBackup, backupTo, due, listBackups, plan, setPlan, timedName } = await import("../packages/sync/backups");
-const { authed, dropboxStore, oneDriveStore } = await import("../packages/sync/clouds");
+const { library } = await import("@utopia/device/device");
+const { backupText, parseBackup } = await import("@utopia/device/backup");
+const { autoBackup, backupTo, due, listBackups, plan, setPlan, timedName } = await import("@utopia/device/backups");
+const { authed, dropboxStore, oneDriveStore } = await import("@utopia/sync/clouds");
 
 /** A folder in memory; `trash` is what remove() took. */
 const mem = (files: Record<string, string> = {}) => {

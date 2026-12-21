@@ -6,10 +6,10 @@
 // egress log), so tests mock the HTTP layer and nothing here touches a key.
 // Docs (read 2026-12-12): https://docs.meshy.ai/en/api/text-to-3d (the task lives at /openapi/v2/tasks/{id}) · https://developers.tripo3d.ai/en/docs/generation-text-to-model/standard
 // (its task query path is not in the page we read: tried against no live service).
-import type { Connector } from "../runtime/connector";
-import type { UtopiaPackage } from "../runtime/package";
-import { gltfProblem, MAX_MODEL_BYTES } from "../blocks/scene3d";
-import { netFetch } from "../net/fetch";
+import type { Connector } from "@utopia/runtime/connector";
+import type { UtopiaPackage } from "@utopia/runtime/package";
+import { gltfProblem, MAX_MODEL_BYTES } from "@utopia/blocks/scene3d";
+import { netFetch } from "@utopia/net/fetch";
 const fetch = netFetch("tools");
 
 const bearer = { type: "bearer", label: "Your API key", help: "From your own account on the provider's site" } as const;

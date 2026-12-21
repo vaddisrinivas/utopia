@@ -2,8 +2,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { Ajv2020 } from "ajv/dist/2020.js";
-import { arConfig, arScene, audioSources, floorMap, flat2d, physicsHints, pins, spatialAudio, toImages, toNodes, validateScene, withFindArrow, withPin, worldPoses, type AudioLike, type Pose, type SceneDoc } from "../packages/scene";
-import { quatYaw, rotate } from "../packages/scene/math";
+import { arConfig, arScene, audioSources, floorMap, flat2d, physicsHints, pins, spatialAudio, toImages, toNodes, validateScene, withFindArrow, withPin, worldPoses, type AudioLike, type Pose, type SceneDoc } from "@utopia/scene";
+import { quatYaw, rotate } from "@utopia/scene/math";
 
 const at = (position: [number, number, number], yaw = 0): Pose => ({ position, rotation: quatYaw(yaw), scale: [1, 1, 1] });
 const room: SceneDoc = { version: 1, mode: "ar", anchors: [{ id: "world", kind: "world" }], entities: [] };

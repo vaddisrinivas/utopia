@@ -3,8 +3,8 @@
 // backup holding the snapshot sees only ciphertext. Per entry the newer `at` wins; a removed one travels as "".
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
-import { open, seal, type Vault } from "./sync";
-import { secret, setSecret, type Secret } from "../../packages/native/secrets";
+import { open, seal, type Vault } from "@utopia/runtime/session/sync";
+import { secret, setSecret, type Secret } from "@utopia/net/secrets";
 
 type Seen = Record<string, { m: string; at: number; blob: string }>;
 /** What travels: secrets ("s:") and settings ("l:"). Never the sync code itself, nor a locked app's key (sealed to one device on purpose). */

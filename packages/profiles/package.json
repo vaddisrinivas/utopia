@@ -1,0 +1,9 @@
+{
+  "name": "@utopia/profiles",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": "./*"
+  },
+  "dependencies": {}
+}

@@ -2,13 +2,13 @@
 // The sealed frame (src/games), the room's WebRTC host (utopia/tvRoom) and the car's driving lock (shell/car) stay code: bridges. These only expose what they know.
 import { router } from "expo-router";
 import { Share } from "react-native";
-import { theme } from "../../renderer/theme";
+import { theme } from "@utopia/theme/theme";
 import { asks, parseEntry } from "../../games/entry";
 import { isPinned, listed, openParams, progressFor, queuePick, togglePin, type Progress } from "../../games/hub";
 import { addGame, agree, backendFor, fromCatalog, gameOf, held, installedGames, relay, removeGame } from "../../games/store";
-import { common, joining } from "../../../packages/blocks/play";
+import { common, joining } from "@utopia/sync/play";
 export { joining }; // the /play route reads it from here
-import { asKey, canHost, hostRoom, type Room } from "../../../packages/device/tvRoom";
+import { asKey, canHost, hostRoom, type Room } from "@utopia/device/tvRoom";
 import { ops, provide, system } from "../capabilities";
 import { readCar } from "../car";
 import { w } from "../strings/localize";

@@ -1,8 +1,8 @@
 import { banner, lazyApp } from "./kit";
 import { nm, w } from "../strings/localize";
 import { router } from "expo-router";
-import { counts, library } from "../../../packages/device/device";
-import { rev } from "../../../packages/sync/sign";
+import { counts, library } from "@utopia/device/device";
+import { rev } from "@utopia/spec/sign";
 import { ops, provide, system } from "../capabilities";
 import { locale } from "../strings";
 const app = lazyApp("history");

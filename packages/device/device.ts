@@ -1,54 +1,50 @@
 import { Platform } from "react-native";
-import { makeRequests, Request } from "../sync/requests";
-import { type Lock, dropParked, forgetLock, isLocked, isSealed, newLock, parkLock, sealWith, snapLocks, takeLocks, toStore, unlock, unparkLock, unseal, view } from "./applock";
-import type { JsonObject } from "../../src/a2ui";
-import { asksAny, asksMore, breaksFor, catalogFile, extraAsks, parsePackage, type UtopiaMeta, type UtopiaPackage } from "../runtime/package";
-import { forget, workspaces } from "../runtime/perms";
-import { admit, follows, keyOf, learn, rev, ring, stolen, verify, type Ring, type Signed, type Signature } from "../sync/sign";
-import { filesIn, homeFolders, putFiles, syncFolder, type Snapshot } from "../sync/folder";
-import { openFolder } from "../../packages/native/store";
-import { homeStore } from "../sync/sealed";
-import { log } from "./log";
-import { onChanged, saveFailed } from "../sync/storage";
-import * as status from "../sync/syncStatus";
-import { secret, setSecret } from "../../packages/native/secrets";
-import { client } from "../ai/ai";
-import { newCode, space, space2, syncCrdt, type Io } from "../sync/sync";
-import { apply as applyKeys, follow, passRoots, passSigner } from "../sync/devicesync";
-import { spend } from "../sync/invite";
-import * as crdt from "../sync/crdt";
-import { w } from "../runtime/say";
-import type { Conflict } from "../sync/crdt";
+import { setLibrary } from "@utopia/util/libraryPort";
+import { parseJson } from "@utopia/util/json";
+import { emitRemoved } from "@utopia/util/removed";
+import { makeRequests, Request } from "@utopia/sync/requests";
+import { type Lock, dropParked, forgetLock, isLocked, isSealed, newLock, parkLock, sealWith, snapLocks, takeLocks, toStore, unlock, unparkLock, unseal, view } from "@utopia/sync/applock";
+import type { JsonObject } from "@utopia/a2ui";
+import type { Listing } from "@utopia/runtime/package";
+import { asksAny, asksMore, catalogFile, extraAsks, parsePackage, type UtopiaMeta, type UtopiaPackage } from "@utopia/runtime/package";
+import { forget, workspaces } from "@utopia/runtime/perms";
+import { admit, follows, keyOf, learn, rev, ring, stolen, verify, type Ring, type Signed, type Signature } from "@utopia/spec/sign";
+import { filesIn, homeFolders, putFiles, syncFolder, type Snapshot } from "@utopia/sync/folder";
+import { openFolder } from "@utopia/sync/store";
+import { homeStore } from "@utopia/sync/sealed";
+import { log } from "@utopia/net/log";
+import { onChanged, saveFailed } from "@utopia/sync/storage";
+import * as status from "@utopia/sync/syncStatus";
+import { secret, setSecret } from "@utopia/net/secrets";
+import { client } from "@utopia/ai/ai";
+import { newCode, space, space2, syncCrdt, type Io } from "@utopia/runtime/session/sync";
+import { apply as applyKeys, follow, passRoots, passSigner } from "@utopia/sync/devicesync";
+import { spend } from "@utopia/runtime/session/invite";
+import * as crdt from "@utopia/runtime/session/crdt";
+import { UserError, w } from "@utopia/util/say";
+import type { Conflict } from "@utopia/runtime/session/crdt";
 import type { MergeableStore } from "tinybase";
-import { appAllowed, limit } from "../runtime/build";
-import { routeList, type Route } from "../sync/routes";
-import { climbRace as climb } from "../sync/net/race";
+import { appAllowed, limit } from "@utopia/net/build";
+import { routeList, type Route } from "@utopia/sync/routes";
+import { climbRace as climb } from "@utopia/sync/net/race";
 import { bytesToHex, randomBytes } from "@noble/hashes/utils.js";
-import { isNostr, nostrIo } from "../sync/nostrRoute";
-import { googleIo } from "../sync/google";
-import { blobKey, blobName, putBlobs } from "../sync/blobs";
-import { BACKUP_KEY, confirmSynced } from "../spec/src/migrate";
-import { vaultIn, vaultOut } from "../sync/vault";
-import { deviceName } from "../runtime/descriptor";
-import type { Members, Role } from "../sync/session";
-import { close, Closed, joinShare, newShare, passes, passOf, roleOf, sessionId, rotate, slice, syncShare, within, type Asks, type Share as LiveShare, type Slice } from "../sync/shared";
-import { forgetReminders } from "../../packages/native/reminders";
+import { isNostr, nostrIo } from "@utopia/sync/nostrRoute";
+import { googleIo } from "@utopia/sync/google";
+import { blobKey, blobName, putBlobs } from "@utopia/sync/blobs";
+import { BACKUP_KEY, confirmSynced } from "@utopia/spec/src/migrate";
+import { deviceName } from "@utopia/runtime/descriptor";
+import type { Members, Role } from "@utopia/runtime/session/session";
+import { close, Closed, handOver, joinShare, newShare, passes, passOf, roleOf, sessionId, rotate, slice, syncShare, within, type Asks, type Share as LiveShare, type Slice } from "@utopia/runtime/session/shared";
 import { alive, type Source } from "./attention";
-import { Inflate, strFromU8, strToU8 } from "fflate";
-import { unb64 } from "../blocks/base64";
-import { openHash } from "./link";
-import { link } from "../../src/brand";
 import { z } from "zod";
-import "./mediaNative";
 import { tally } from "./tally";
-import { sourceAllowed } from "../runtime/policy";
-import { inLog } from "../sync/transparency";
-import { parseText } from "../blocks/yaml";
-import { fullApp } from "../blocks/shortForm";
+import { sourceAllowed } from "@utopia/net/egress";
+import { inLog } from "@utopia/sync/transparency";
+import { parseText } from "@utopia/blocks/yaml";
 
-import { blobHome, kept, named, sweep } from "../../packages/native/device";
-import { netFetch } from "../net/fetch";
-import * as tokens from "../sync/tokens";
+import { blobHome, kept, named, sweep } from "./mediaStore";
+import { netFetch } from "@utopia/net/fetch";
+import * as tokens from "@utopia/spec/tokens";
 const fetch = netFetch("shell");
 /** Everything device-side: the local library (localStorage on every platform; on the web big keys sit in IndexedDB behind it, see storage.ts), files, links, native ops. */
 const ls = () => globalThis.localStorage;
@@ -61,13 +57,35 @@ export const read = <T,>(k: string, fallback: T): T => {
   try {
     return JSON.parse(raw) as T;
   } catch {
+    quarantine(k, raw);
     return fallback;
   }
+};
+const BAD = "utopia:bad:";
+/** A key that no longer parses: its raw text is kept under utopia:bad:<key> (the next save of the key would overwrite it) so it can be exported or put back; the app opens on the default meanwhile. Never overwrites an earlier copy. */
+const quarantine = (k: string, raw: string) => {
+  if (k.startsWith(BAD)) return;
+  try { if (ls().getItem(BAD + k) == null) ls().setItem(BAD + k, raw); } catch { /* a full store: the original is still there untouched */ }
+};
+/** The quarantined keys and their raw text, for an export. */
+export const quarantined = (): Record<string, string> => {
+  const s = ls(), out: Record<string, string> = {};
+  for (let i = 0; i < s.length; i++) { const k = s.key(i) ?? ""; if (k.startsWith(BAD)) out[k.slice(BAD.length)] = s.getItem(k) ?? ""; }
+  return out;
+};
+/** Puts a quarantined key's raw text back where it was (the owner fixed it or wants it as it was) and drops the copy; false if it still doesn't parse. */
+export const restoreQuarantined = (k: string): boolean => {
+  const raw = ls().getItem(BAD + k);
+  if (raw == null) return false;
+  try { parseJson(raw); } catch { return false; }
+  ls().setItem(k, raw);
+  ls().removeItem(BAD + k);
+  return true;
 };
 export const write = (k: string, v: unknown) => {
   try {
     const text = JSON.stringify(v), cap = limit("storageMB");
-    if (cap && k.startsWith("utopia:data:") && text.length > cap * 1048576) throw new Error(`This build keeps an app's data under ${cap} MB, so that save was refused (what you had is kept)`); // build.ts
+    if (cap && k.startsWith("utopia:data:") && text.length > cap * 1048576) throw new UserError("This build keeps an app's data under {cap} MB, so that save was refused (what you had is kept)", { cap }); // build.ts
     ls().setItem(k, text);
     const d = /^utopia:data:(.+)/.exec(k)?.[1];
     if (d) ls().setItem("utopia:wat", JSON.stringify({ ...read("utopia:wat", {}), [d]: Date.now() })); // when the user edited it: sync stamps the change with that, not with the time of the sync
@@ -80,7 +98,7 @@ export const write = (k: string, v: unknown) => {
 const commit = (k: string, v: unknown) => {
   const text = JSON.stringify(v);
   try { ls().setItem(k, text); if (ls().getItem(k) === text) return; } catch { /* said below */ }
-  throw new Error("This device couldn't save a copy to keep, so nothing was changed");
+  throw new UserError("This device couldn't save a copy to keep, so nothing was changed");
 };
 /** An app's data as stored: a locked app's sealed (applock.ts). */
 export const raw = (id: string) => read<JsonObject | undefined>(`utopia:data:${id}`, undefined);
@@ -90,7 +108,6 @@ ring.write = (r) => write("utopia:keys", r);
 
 const keys: Record<string, ReturnType<typeof space>> = {};
 const syncSecret = (): { relay: string; code: string } | null => { try { return JSON.parse(secret("sync")); } catch { return null; } };
-const vaultKey = () => { const code = library.vaultCode(); return (keys[code] ??= space(code)).key; };
 const synced = new Set<() => void>();
 const dials: { near?: () => Promise<boolean>; peers?: (addrs: string[]) => Promise<boolean> } = {}; // how to reach devices nearby and at known addresses (nearbyHere.ts)
 onChanged(() => synced.forEach((f) => f())); // another tab saved (web): reload like after a sync
@@ -184,7 +201,7 @@ const dayOf = (ms: number) => new Date(ms).toLocaleDateString("en-CA");
 /** The key to sign guests' passes with: this device's ring key once its public half is listed among the roots, else the share's own (its owner key is a root too). */
 const ringSigner = () => { const k = passSigner(); return k && passRoots().includes(keyOf(k)) ? k : null; };
 const heard: (() => void)[] = [];
-/** Told after an app is installed, updated or removed (tools fetch or free what the apps use: packages/tools/uses.ts). */
+/** Told after an app is installed, updated or removed (tools fetch or free what the apps use: packages/native/toolUses.ts). */
 export const onLibrary = (f: () => void) => void heard.push(f);
 const pkgParsed = new Map<string, { raw: string; p: UtopiaPackage | null }>();
 export const library = {
@@ -201,12 +218,12 @@ export const library = {
   all: () => library.ids().map(library.get).filter((p): p is UtopiaPackage => !!p),
   /** Installs or updates. Refuses tampered packages, and updates not signed by the key this device first saw for the app. A changed file keeps the old one and its data in History first (`why` names it; "" when the caller kept already). */
   install(pkg: UtopiaPackage, why = "Before an update") {
-    if (!appAllowed(pkg.utopia.id) && !library.get(pkg.utopia.id)) throw new Error(`${pkg.name} can't be installed: this build allows only the apps it lists`);
-    if (!library.get(pkg.utopia.id) && library.ids().length >= (limit("maxApps") ?? Infinity)) throw new Error(`This build holds at most ${limit("maxApps")} apps: remove one first`);
+    if (!appAllowed(pkg.utopia.id) && !library.get(pkg.utopia.id)) throw new UserError("{name} can't be installed: this build allows only the apps it lists", { name: pkg.name });
+    if (!library.get(pkg.utopia.id) && library.ids().length >= (limit("maxApps") ?? Infinity)) throw new UserError("This build holds at most {n} apps: remove one first", { n: limit("maxApps") });
     const had = library.get(pkg.utopia.id), signer = admit(pkg as Signed, library.signer(pkg.utopia.id));
     if (had && why && rev(had) !== rev(pkg)) library.keep(pkg.utopia.id, why);
     write(`utopia:pkg:${pkg.utopia.id}`, pkg);
-    if (JSON.stringify(library.get(pkg.utopia.id)) !== JSON.stringify(pkg)) throw new Error(`${pkg.name} wasn't ${had ? "updated" : "installed"}: this device couldn't save it${had ? ", so the version you have is kept" : ""}`); // atomic: the file is stored whole before anything else changes
+    if (JSON.stringify(library.get(pkg.utopia.id)) !== JSON.stringify(pkg)) throw new UserError(had ? "{name} wasn't updated: this device couldn't save it, so the version you have is kept" : "{name} wasn't installed: this device couldn't save it", { name: pkg.name }); // atomic: the file is stored whole before anything else changes
     if (signer) ls().setItem(`utopia:signer:${pkg.utopia.id}`, signer);
     if (had && asksMore(had.utopia, pkg.utopia)) { // asks for more than you allowed: ask again, for just the new things
       const id = pkg.utopia.id, approved = library.granted(id) ? ASKS.reduce<Record<string, unknown>>((o, k) => (had.utopia[k] === undefined ? o : { ...o, [k]: had.utopia[k] }), {}) : read<unknown>(`utopia:had:${id}`, null); // an update before this one's answer keeps the first approval
@@ -228,8 +245,8 @@ export const library = {
   /** Puts a removed app back with its data, History and place at the front of the home screen. */
   untrash(at: number) {
     const t = library.trash().find((x) => x.at === at);
-    if (!t) throw new Error(w("That app isn't kept any more"));
-    if (library.get(t.id)) throw new Error(w("An app with that id is installed already"));
+    if (!t) throw new UserError("That app isn't kept any more");
+    if (library.get(t.id)) throw new UserError("An app with that id is installed already");
     library.install(t.pkg, "");
     if (t.lock) unparkLock(t.id, `trash.${t.at}`, t.lock); // its key comes back with it: unlocking works again
     if (t.data !== undefined) write(`utopia:data:${t.id}`, t.data);
@@ -255,7 +272,7 @@ export const library = {
     const left = new Set(library.trash().map((t) => t.at)), media = filesIn(all.filter((t) => !left.has(t.at)).flatMap((t) => [t.data, t.history])); // what fell out of the trash (too old, or the sixth)
     ["pkg", "data", "grant", "had", "signer", "history", "opens"].forEach((k) => ls().removeItem(`utopia:${k}:${id}`));
     forget(id); // its permission switches and use log
-    forgetReminders(id);
+    emitRemoved(id); // reminders end with their app (native/reminders.ts registers here)
     forgetLock(id); // its key, and its wrap in the next snapshot
     write("utopia:apps", library.ids().filter((i) => i !== id));
     all.filter((t) => !left.has(t.at)).forEach((t) => dropParked(`trash.${t.at}`));
@@ -286,7 +303,7 @@ export const library = {
   /** Puts a kept version back: its data, or with `app` its file too (through install, so the publisher pin still applies). What it replaces is kept first, so a restore can be undone. */
   restore(id: string, at: number, app = false) {
     const k = library.history(id).find((h) => h.at === at);
-    if (!k) throw new Error("That version isn't kept any more");
+    if (!k) throw new UserError("That version isn't kept any more");
     if (app) admit(k.pkg as Signed, library.signer(id)); // refused before anything changes
     const data = unseal(id, k.data, library.get(id)?.name) as JsonObject | undefined; // kept sealed: opens only while the app is
     library.keep(id, "Before a restore");
@@ -357,7 +374,7 @@ export const library = {
       } catch {
         if (d) try { commit(`utopia:data:${id}`, d); } catch { /* still plain: nothing lost, the lock stays on */ }
         try { commit(`utopia:history:${id}`, hist); } catch { /* same */ }
-        throw new Error(w("{name} wasn't unlocked: this device couldn't save its data, so the lock stays on", { name }));
+        throw new UserError("{name} wasn't unlocked: this device couldn't save its data, so the lock stays on", { name });
       }
       forgetLock(id);
     }
@@ -377,8 +394,8 @@ export const library = {
   /** Your AI as set in Settings, or null. */
   ai: () => client(library.key(), library.model(), library.aiUrl()),
   // --- sync: the whole library as one snapshot, merged with your other devices through an encrypted relay ---
-  /** `vault: false` for a look that only reads (the sync status line): the vault needs the sync code, which would be made here on a fresh install. */
-  snapshot: (vault = true): Snapshot => ({
+  /** Never holds a secret (ADR 0097): keys and tokens stay on this device, in secret storage. */
+  snapshot: (): Snapshot => ({
     order: library.ids(),
     apps: Object.fromEntries(library.all().map((p) => [p.utopia.id, p])),
     data: Object.fromEntries(library.ids().flatMap((id) => { const d = raw(id); return d ? [[id, d] as const] : []; })), // a locked app's sealed, as stored
@@ -388,7 +405,6 @@ export const library = {
     ...(() => { const locks = snapLocks(library.ids()); return locks && { locks }; })(),
     ...(() => { const push = library.push.reg(); return Object.keys(push).length ? { push } : {}; })(), // N7: device push tokens (prune the stale on the way out)
     ...(() => { const revoked = tokens.revoked.list(); return Object.keys(revoked).length ? { revoked } : {}; })(), // ADR 0047: withdrawn passes
-    ...(() => { const v = vault ? vaultOut(vaultKey()) : {}; return Object.keys(v).length ? { vault: v } : {}; })(), // your secrets and connector settings, sealed
     ...(() => { const ws = workspaces.all(); return Object.keys(ws).length ? { workspaces: ws } : {}; })(),
     prefs: Object.fromEntries(PREFS.flatMap((k) => { const v = ls().getItem(k); return v ? [[k, v]] : []; })), // always present: {} says "match the device" on every device
   }),
@@ -404,7 +420,7 @@ export const library = {
       const pkg = s.apps[id], had = library.get(id), d = raw(id), pinned = library.signer(id);
       let same = false;
       try {
-        if (pkg?.utopia?.id !== id) throw new Error("it came under another app's id");
+        if (pkg?.utopia?.id !== id) throw new UserError("it came under another app's id");
         same = !!had && rev(had) === rev(pkg);
         if (!same) admit(parsePackage(pkg, false, true) as Signed, pinned || s.signers?.[id] || ""); // throws: broken, tampered, or another publisher
       } catch (e) {
@@ -425,7 +441,6 @@ export const library = {
     if (Array.isArray(s.folders) && ls().getItem("utopia:homeFrozen") !== "1") write("utopia:folders", homeFolders(s.folders)); // a frozen Home (home.ts) keeps its layout; // a snapshot from an older Utopia has none: keep yours
     tokens.revoked.take(s.revoked);
     library.push.take(s.push); // N7: every device's push tokens, as merged (empty snapshots from an older Utopia leave ours)
-    vaultIn(s.vault, vaultKey()); // secrets and connector settings newer than this device's
     workspaces.take(s.workspaces);
     if (s.prefs && typeof s.prefs === "object") for (const k of PREFS) { const v = s.prefs[k]; if (typeof v === "string" && v) ls().setItem(k, v); else ls().removeItem(k); } // the language you picked on another device (screens follow: library.onSynced)
     return library.snapshot();
@@ -476,14 +491,14 @@ export const library = {
    * Where this data is (syncStatus.ts): saved on this device, uploaded, waiting, or conflicted; for one app, or for all of them (the apps and their data:
    * settings and secrets travel too but aren't counted). `pending` is how many cells a sync would still send.
    */
-  dataState(id?: string, at: { snap: Snapshot; base: Snapshot; found: Conflict[] } = { snap: library.snapshot(false), base: read<Snapshot>("utopia:syncBase", {} as Snapshot), found: library.conflicts() }) {
+  dataState(id?: string, at: { snap: Snapshot; base: Snapshot; found: Conflict[] } = { snap: library.snapshot(), base: read<Snapshot>("utopia:syncBase", {} as Snapshot), found: library.conflicts() }) {
     const part = (s: Snapshot) => (id ? status.only(s, id) : { apps: s.apps, data: s.data });
     const pending = status.changes(part(at.snap), part(at.base)), conflicts = at.found.filter((c) => !id || c.app === id).length;
     return { ...status.stateOf({ on: !!library.syncConfig() || !!library.folderAt(), pending, conflicts, diag: status.diag() }), pending, conflicts };
   },
   /** `syncState` for every app and overall, reading the library once. */
   dataStates() {
-    const at = { snap: library.snapshot(false), base: read<Snapshot>("utopia:syncBase", {} as Snapshot), found: library.conflicts() };
+    const at = { snap: library.snapshot(), base: read<Snapshot>("utopia:syncBase", {} as Snapshot), found: library.conflicts() };
     return { all: library.dataState(undefined, at), apps: Object.fromEntries(library.ids().map((id) => [id, library.dataState(id, at)])) };
   },
   /** Can the relay be reached at all (its /health), apart from whether a sync worked? Null when this sync has no relay address (Nostr, Google, a folder). */
@@ -647,7 +662,7 @@ export const library = {
   shareAsks: (id: string) => read<Asks>(`utopia:shareAsks:${id}`, {}),
   /** Starts sharing an app on a relay: you own it. Returns the share; its link goes to the people you choose. */
   async share(id: string, relay: string, name = whoAmI()): Promise<LiveShare> {
-    if (isLocked(id)) throw new Error("A locked app's data is sealed to this device: unlock it to share it");
+    if (isLocked(id)) throw new UserError("A locked app's data is sealed to this device: unlock it to share it");
     const c = { ...newShare(relay, id), name: name.trim() || whoAmI() };
     library.setShare(id, c);
     await library.syncShared(id);
@@ -656,7 +671,7 @@ export const library = {
   /** Joins from a share link; brings the app if this device hasn't got it. */
   async join(text: string, name = whoAmI()): Promise<LiveShare> {
     const c = { ...joinShare(text), name: name.trim() || whoAmI() };
-    if (library.shareOf(c.app)) throw new Error("You already share this app: leave first to join another share of it");
+    if (library.shareOf(c.app)) throw new UserError("You already share this app: leave first to join another share of it");
     library.setShare(c.app, c);
     await library.syncShared(c.app).catch((e) => { library.setShare(c.app, null); throw e; });
     return c;
@@ -668,7 +683,7 @@ export const library = {
   async syncShared(id: string, leave = false, members?: Members): Promise<boolean> {
     const c = library.shareOf(id), name = library.get(id)?.name ?? id;
     if (!c) return false;
-    if (isLocked(id)) throw new Error(`${name} is locked, so it isn't shared any more until you unlock it`);
+    if (isLocked(id)) throw new UserError("{name} is locked, so it isn't shared any more until you unlock it", { name });
     const s = (keys[c.code] ??= space(c.code)), seen = `utopia:syncRev:${s.id}@${c.relay}`;
     let part: Slice;
     const roster = c.role === "owner" ? passes(c, members ?? library.sharedBase(id).members ?? {}, ringSigner() ?? c.key) : members; // each guest's pass is made or renewed with the roster (ADR 0047)
@@ -711,7 +726,7 @@ export const library = {
   /** Owner: adds a device that asked (or changes a member's role); it can change the data once it's an editor. */
   async admit(id: string, who: string, role: Exclude<Role, "owner">) {
     const was = library.sharedBase(id).members?.[who] ?? library.shareAsks(id)[who], key = was?.key, name = was?.name;
-    if (!key) throw new Error("That device hasn't asked to join");
+    if (!key) throw new UserError("That device hasn't asked to join");
     const inv = library.sharedBase(id).members?.[who] ? undefined : library.shareAsks(id)[who]?.inv;
     if (inv) spend(inv); // an invite that was made for one person lets one person in
     await library.syncShared(id, false, { ...library.sharedBase(id).members, [who]: { role, key, ...(name && { name }) } });
@@ -719,10 +734,18 @@ export const library = {
   /** Removes people by moving the share to a new code; the others follow on their own, the removed can't read or change it any more. */
   async removeMember(id: string, members: string[]): Promise<LiveShare> {
     const c = library.shareOf(id);
-    if (!c) throw new Error("This app isn't shared");
+    if (!c) throw new UserError("This app isn't shared");
     const { share, base } = await rotate(c, { ...slice(library.snapshot(), id), members: library.sharedBase(id).members }, members);
     library.setShare(id, share);
     write(`utopia:shareBase:${id}`, base);
+    return share;
+  },
+  /** Owner: gives an app's share to another member (by member id); this device stays on as an editor and the others follow to the new code. */
+  async handOver(id: string, to: string): Promise<LiveShare> {
+    const c = library.shareOf(id);
+    if (!c) throw new UserError("This app isn't shared");
+    const share = await handOver(c, { ...slice(library.snapshot(), id), members: library.sharedBase(id).members }, to);
+    library.setShare(id, share);
     return share;
   },
   /** Sync soon after a change (debounced); quiet on failure: next change or focus tries again. */
@@ -772,17 +795,20 @@ export const library = {
     // the signature and rev are checked on the file exactly as published (spec 1 or 2), then it is compiled; revOf ignores a claimed rev,
     // so a swapped file can't just claim the listed one. The installed copy keeps that rev, so it matches its listing after a reload.
     const { app: got, signer, rev: hash } = catalogFile(parseText(await (await fetch(p.url, { cache: "no-cache" })).text()), p.by); // JSON or YAML
-    if (got.utopia.id !== p.utopia.id || (p.utopia.rev && hash !== p.utopia.rev)) throw new Error("This download doesn't match its listing");
+    if (got.utopia.id !== p.utopia.id || (p.utopia.rev && hash !== p.utopia.rev)) throw new UserError("This download doesn't match its listing");
     got.utopia.rev = hash;
-    if (p.by && !(signer && (follows(p.by, signer) || follows(signer, p.by)))) throw new Error("This download doesn't match its listing"); // a signed index's apps are its signer's
+    if (p.by && !(signer && (follows(p.by, signer) || follows(signer, p.by)))) throw new UserError("This download doesn't match its listing"); // a signed index's apps are its signer's
     return got;
   },
 };
+setLibrary(library); // the lower packages reach the library through the port (ADR 0097)
+declare module "@utopia/util/libraryPort" { interface LibraryPort extends Lib {} }
+type Lib = typeof library;
 /** Passes (ADR 0047) start from this person's devices (the ring) and from the shares this device owns; nothing else. */
 tokens.trust.roots = () => [...passRoots(), ...Object.values(library.shares()).filter((c) => c.role === "owner").map((c) => c.owner)];
 
 /** An app in Discover: a full package, or an index entry whose `url` holds it; `by` is the key that signed its index. */
-export type Listing = UtopiaPackage & { url?: string; by?: string };
+export type { Listing };
 /** A listing that points at its file (`url`) is shown before that file is checked: its card fields must at least be what they claim. */
 export const LISTING = z.looseObject({
   url: z.string().url(), name: z.string().min(1).max(200), description: z.string().max(4000).optional(),
@@ -800,82 +826,5 @@ function sourceKey(u: string, j: { at?: unknown; signature?: Signature }): strin
   return key;
 }
 
-// --- sharing: an app (and, if you like, its data) travels as a file, a link or QR codes; no server sees it ---
-const origin = () => (Platform.OS === "web" ? globalThis.location.origin + (process.env.EXPO_BASE_URL ?? "") : link().slice(0, -1));
-/** `why`: what History calls the version this replaces (a remix says so); links never carry it. */
-export type Shared = { pkg: UtopiaPackage; data?: JsonObject; why?: string };
-/** `…/open#z<deflated JSON>`: the app, or `{pkg, data}` when sharing data too. */
-export const linkFor = (pkg: UtopiaPackage, data?: JsonObject) => `${origin()}/open${openHash(pkg, data)}`; // a link carries the spec 2 file
-const tooBig = () => new Error("This link is too big to open");
-/** Inflates a little at a time and stops past 4 MB: a small link can't balloon. */
-const inflateCapped = (z: Uint8Array) => {
-  const out: Uint8Array[] = [];
-  let n = 0;
-  const s = new Inflate((c) => { if ((n += c.length) > 4_000_000) throw tooBig(); out.push(c); });
-  for (let i = 0; i < z.length; i += 1024) s.push(z.subarray(i, i + 1024), i + 1024 >= z.length);
-  const all = new Uint8Array(n);
-  out.reduce((at, c) => (all.set(c, at), at + c.length), 0);
-  return all;
-};
-export const fromLink = (link: string): Shared => {
-  const h = link.replace(/^.*#/, ""); // older links are plain base64 JSON
-  if (h.length > 2_000_000) throw tooBig();
-  return sharedOf(parseText(h.startsWith("z") ? strFromU8(inflateCapped(unb64(h.slice(1)))) : new TextDecoder().decode(unb64(h))) as never); // a double-clicked .utopia.yaml arrives the same way as a .utopia.json
-};
-export const directLink = (u: string) => u.replace(/^https:\/\/drive\.google\.com\/(?:file\/d\/|open\?(?:[^#]*&)?id=)([\w-]+).*$/, "https://drive.google.com/uc?export=download&id=$1")
-  .replace(/^https:\/\/github\.com\/([^/]+\/[^/]+)\/blob\/(.+)$/, "https://raw.githubusercontent.com/$1/$2")
-  .replace(/^(https:\/\/(?:www\.)?dropbox\.com\/.*)([?&])dl=0/, "$1$2dl=1");
-/** What someone pastes: a share link, the address of an app file (`.utopia.json`, `.utopia.yaml`) or the text of one, as JSON or YAML. */
-export async function fromAny(text: string): Promise<Shared> {
-  const t = text.trim();
-  if (/^https?:\/\//i.test(t) && !t.includes("/open#")) {
-    const r = await fetch(directLink(t)).catch(() => { throw new Error("That address can't be read from here (the site blocks it). Download the file and add it with Open file."); });
-    if (!r.ok) throw new Error(`That address said ${r.status}`);
-    const body = (await r.text()).slice(0, 4_000_000); if (body.trimStart().startsWith("<")) throw new Error("That address is a web page, not the app file. Download the file and add it with Open file.");
-    return sharedOf(parseText(body) as never);
-  }
-  return /^[{[]|\n/.test(t) ? sharedOf(parseText(t) as never) : fromLink(t);
-}
-const sharedOf = (v0: { pkg?: unknown; data?: JsonObject } & Record<string, unknown>): Shared => {
-  const v = fullApp(v0) as typeof v0; // a short-form file (ADR 0077) opens as the full app it expands to
-  if (!v?.pkg) return { pkg: parsePackage(v) };
-  if (v.data != null && (typeof v.data !== "object" || Array.isArray(v.data))) throw new Error("Unreadable data");
-  if (v.data && strToU8(JSON.stringify(v.data)).length > 1_000_000) throw new Error("This link carries over 1 MB of data, so it wasn't opened");
-  return { pkg: parsePackage(v.pkg), data: v.data ?? undefined };
-};
-/** Items per list in some data: what a link carries, shown before it's taken in. */
-export const counts = (d?: JsonObject) => Object.entries(d ?? {}).flatMap(([k, v]) => (Array.isArray(v) ? [[k, v.length] as const] : []));
-
-/** An incoming app next to what's installed: new, the same, an update from its pinned publisher, or another app on the same id. */
-export type Incoming = { kind: "new" | "same" | "update" | "other"; have: UtopiaPackage | null; more: ReturnType<typeof extraAsks>; breaks: ReturnType<typeof breaksFor>; replace: boolean; copy: string };
-export function incoming(pkg: UtopiaPackage): Incoming {
-  const id = pkg.utopia.id, have = library.get(id), pinned = library.signer(id), signer = admit(pkg as Signed, ""); // throws if tampered
-  const own = !!pinned && !!signer && follows(pinned, signer); // its publisher, maybe on a key it moved to
-  const kind = !have ? "new" : rev(have) === rev(pkg) ? "same" : own ? "update" : "other";
-  let n = 2;
-  while (library.get(`${id}-${n}`)) n++;
-  // a pinned app can only be replaced by its own publisher; anyone can sit beside it
-  return { kind, have, more: extraAsks(have?.utopia ?? {}, pkg.utopia), breaks: have ? breaksFor(have, pkg, library.all()) : [], replace: !pinned || own, copy: `${id}-${n}` };
-}
-/** The person's answer: another app on an installed id replaces it or sits beside it; data it carries is added, swapped in, or left out. */
-export type Choice = { app?: "replace" | "both"; data?: "add" | "replace" | "ignore" };
-/** Take in something shared, as chosen. Nothing replaces another app without `app`, and data is only kept when `data` says so. Returns where it landed. */
-export const receive = ({ pkg, data, why }: Shared, how: Choice = {}) => {
-  const what = incoming(pkg), app = what.kind === "other" ? how.app : undefined;
-  if (what.kind === "other" && !app) throw new Error(`You already have an app with ${pkg.name}'s id: choose Replace or Keep both`);
-  const id = app === "both" ? what.copy : pkg.utopia.id;
-  if (app === "both") {
-    const { signature: _, ...copy } = pkg as Signed; // its signature covered the old id
-    library.install({ ...copy, name: `${pkg.name} ${id.slice(pkg.utopia.id.length + 1)}`, utopia: { ...pkg.utopia, id } });
-  } else if (what.kind !== "same") {
-    library.install(pkg, why ?? (app === "replace" ? "Before a replace" : "Before an update")); // keeps the old app and data; refuses to replace a pinned app with another publisher's
-    if (app === "replace") library.revoke(id); // your data stays; the new app asks again
-  }
-  if (what.kind === "same" && data && (how.data === "add" || how.data === "replace")) library.keep(id, "Before an import"); // a new file was kept above (or there was nothing)
-  if (data && how.data === "add") library.save(id, crdt.union(library.data(id) ?? {}, data) as JsonObject);
-  if (data && how.data === "replace") library.save(id, data);
-  return id;
-};
-
-
-export * from "../../packages/native/device";
+export * from "./nativeExports"; // the one device -> native edge, kept in its own file (scripts/pkg-graph.mjs BLOCKED)
+export * from "./sharing"; // the sharing seam (links, files, incoming, receive) moved out; same names from here

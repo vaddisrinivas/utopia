@@ -1,14 +1,14 @@
 // The native registry (packages/native/registry.ts) and the hardware natives: Bluetooth LE (web and phone backends, faked), USB serial and where they refuse.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { NATIVE, PERMISSIONS, gate } from "../packages/runtime/package";
+import { NATIVE, PERMISSIONS, gate } from "@utopia/runtime/package";
 
 const os = vi.hoisted(() => ({ OS: "web", Version: 34 }));
 const sent = vi.hoisted(() => ({ publish: vi.fn() }));
 vi.mock("react-native", () => ({ Platform: os, PermissionsAndroid: { PERMISSIONS: { BLUETOOTH_SCAN: "scan", BLUETOOTH_CONNECT: "connect", ACCESS_FINE_LOCATION: "fine" }, requestMultiple: async (l: string[]) => Object.fromEntries(l.map((p) => [p, "granted"])) } }));
-vi.mock("../packages/sync/channel", () => ({ open: () => ({ publish: sent.publish }) }));
+vi.mock("@utopia/sync/channel", () => ({ open: () => ({ publish: sent.publish }) }));
 
-const { natives } = await import("../packages/native/registry");
-const { driver, uuid } = await import("../packages/native/ble");
+const { natives } = await import("@utopia/native/registry");
+const { driver, uuid } = await import("@utopia/native/ble");
 const call = async (kind: string, a: Record<string, unknown> = {}, app = "gadget") => {
   const d = natives.get(kind)!, why = await d.available?.();
   if (why) throw new Error(why);

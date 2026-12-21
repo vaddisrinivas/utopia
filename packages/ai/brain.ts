@@ -4,7 +4,7 @@
 // always (Settings → AI). Nothing goes to a cloud without a key or server you set. The chat and Siri say which brain answered.
 import { Platform } from "react-native";
 import { client, deviceAI, DEVICE, onDevice, type AI } from "./ai";
-import { library } from "../device/device";
+import { library } from "@utopia/util/libraryPort";
 
 export type Where = "device" | "cloud";
 /** About what a device model takes in one go: Apple's holds 4,096 tokens in all (prompt, tools and reply), ~3.5 characters a token. */

@@ -1,5 +1,5 @@
 // The Look picker's thumbnails: a small picture of each look drawn from its own tokens (page, card, icon tile, figure, button), so what is shown is what is applied (ADR 0061).
-import { lookPalette, lookSets, type LookId, type Mode } from "../../renderer/theme";
+import { lookPalette, lookSets, type LookId, type Mode } from "@utopia/theme/theme";
 
 /** A CSS colour as an SVG paint (`#rrggbb`) and its opacity. */
 const paint = (css: string): { c: string; o: number } => {

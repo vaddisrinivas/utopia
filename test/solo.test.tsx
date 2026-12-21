@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { readFileSync } from "node:fs";
 import { useEffect, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { parsePackage } from "../packages/runtime/package";
+import { parsePackage } from "@utopia/runtime/package";
 
 const nav = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), canGoBack: vi.fn(() => false), canDismiss: vi.fn(() => false), dismissAll: vi.fn() }));
 const head = vi.hoisted(() => ({ options: {} as Record<string, unknown> })); // the app screen's Stack.Screen options
@@ -20,16 +20,16 @@ vi.doMock("expo-router", () => ({
 vi.doMock("react-native-safe-area-context", async () => { const { View } = await import("react-native"); return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }; });
 const disk = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k) } });
-const { library } = await import("../packages/device/device");
-const solo = await import("../packages/device/solo");
+const { library } = await import("@utopia/device/device");
+const solo = await import("@utopia/device/solo");
 const { closeShell, onSolo, openShell, shellOpen, showAsOne, soloApp, soloLive, soloManifest, soloRoute, stopSolo, tint, wear } = solo;
-const { hasCode, lockTo, lockedApp, pass, settingsOpen, showAll } = await import("../packages/device/lock");
+const { hasCode, lockTo, lockedApp, pass, settingsOpen, showAll } = await import("@utopia/device/lock");
 const { installKeys } = await import("../src/shell/keys");
 const { introDue } = await import("../src/shell/Intro");
 const { SysApp } = await import("../src/shell/sys");
 const { default: AppScreen } = await import("../src/app/app/[id]");
 const { default: Home } = await import("../src/app/index");
-const { Toasts } = await import("../src/renderer/ui");
+const { Toasts } = await import("@utopia/core/ui");
 
 const load = (id: string) => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
 const habits = load("habits"), notes = load("notes");

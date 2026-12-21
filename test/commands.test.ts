@@ -4,23 +4,23 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { parsePackage } from "../packages/runtime/package";
+import { parsePackage } from "@utopia/runtime/package";
 
 vi.mock("expo", () => ({ reloadAppAsync: async () => undefined }));
 vi.mock("expo-router", () => ({ router: { push: vi.fn() } }));
-vi.mock("../packages/device/lock", () => ({ lockedApp: () => null, settingsOpen: () => true, showAll: () => undefined, lockTo: () => undefined }));
-vi.mock("../packages/device/bundled", () => ({ catalog: async () => [] }));
+vi.mock("@utopia/device/lock", () => ({ lockedApp: () => null, settingsOpen: () => true, showAll: () => undefined, lockTo: () => undefined }));
+vi.mock("@utopia/runtime/bundled", () => ({ catalog: async () => [] }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
-vi.doMock("../packages/native/secrets", () => ({ secret: () => "", setSecret: () => undefined }));
+vi.doMock("@utopia/net/secrets", () => ({ secret: () => "", setSecret: () => undefined }));
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
-const { library } = await import("../packages/device/device");
+const { library } = await import("@utopia/device/device");
 const { COMMANDS, command } = await import("../src/shell/commands");
-const { tools, pick, asking, assistant, CORE } = await import("../packages/ai/agent");
-const { voice, voiceIndex, SHELL } = await import("../packages/device/voice");
-const { route, brain, setDeviceReady, DEVICE_CHARS, setCloud } = await import("../packages/ai/brain");
-const { overBudget, MAX_STEPS } = await import("../packages/runtime/budget");
-const { deviceModel, parseStep } = await import("../packages/ai/deviceModel");
+const { tools, pick, asking, assistant, CORE } = await import("@utopia/ai/agent");
+const { voice, voiceIndex, SHELL } = await import("@utopia/device/voice");
+const { route, brain, setDeviceReady, DEVICE_CHARS, setCloud } = await import("@utopia/ai/brain");
+const { overBudget, MAX_STEPS } = await import("@utopia/runtime/budget");
+const { deviceModel, parseStep } = await import("@utopia/ai/deviceModel");
 const opts = { toolCallId: "t", messages: [] } as never;
 library.install(parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8"))));
 
@@ -66,7 +66,7 @@ function uiVerbs(): Set<string> {
   const out = new Set<string>();
   for (const f of files) {
     const src = readFileSync(f, "utf8"), imported = new Set<string>();
-    for (const m of src.matchAll(/import \{([^}]*)\} from "(\.[^"]*(utopia|native|runner|undo|home|strings|lock)[^"]*)"/g)) for (const n of m[1].split(",")) { const x = n.trim().split(/\s+as\s+/).pop(); if (x && !x.startsWith("type ")) imported.add(x); }
+    for (const m of src.matchAll(/import \{([^}]*)\} from "((?:\.|@utopia\/)[^"]*(utopia|native|runner|undo|home|strings|lock)[^"]*)"/g)) for (const n of m[1].split(",")) { const x = n.trim().split(/\s+as\s+/).pop(); if (x && !x.startsWith("type ")) imported.add(x); }
     for (const m of src.matchAll(/\b(library\.(\w+)|(\w+))\(/g)) { const bare = m[2] ?? m[3]; if (VERB.test(bare) && (m[2] || imported.has(bare))) out.add(m[2] ? `library.${m[2]}` : bare); }
   }
   return out;
@@ -97,8 +97,8 @@ describe("every manual action is a command", () => {
 // --- surfaces: every command is reachable from the assistant, Siri / Shortcuts (its own typed action), Android (AppFunctions, links, launcher
 // shortcuts), the Actions widget and notification buttons, or says in NOT_QUICK why a fixed button can't do it ---
 describe("every command reaches every surface", async () => {
-  const { NOT_QUICK, addQuick, askOf, linkOf, quick, removeQuick, runTapped } = await import("../packages/device/quick");
-  const { askFor, category } = await import("../packages/native/reminders");
+  const { NOT_QUICK, addQuick, askOf, linkOf, quick, removeQuick, runTapped } = await import("@utopia/device/quick");
+  const { askFor, category } = await import("@utopia/native/reminders");
   const { commandsSwift } = (await import("../plugins/voice.js")).default as unknown as { commandsSwift: (c: unknown) => string };
   const manifest = COMMANDS.map((c) => ({ id: c.id, title: c.title, about: c.about, ...(c.destructive && { destructive: true }),
     params: Object.entries(c.params ?? {}).map(([name, d]) => ({ name, type: d.type, about: d.about, ...(d.enum && { enum: [...d.enum] }), ...(d.optional && { optional: true }) })) }));
