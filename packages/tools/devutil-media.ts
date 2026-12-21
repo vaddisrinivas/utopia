@@ -1,5 +1,6 @@
 // Social-image helpers (crop, matte, carousel split, watermark, trim, grain) and print tools (imposition, zines, preflight).
 // Pixels go through the image-* modules, PDFs through pdf-lib (and pdf.js in the tests).
+import { UserError } from "@utopia/util/say";
 import { file, isBytes, stem, type Bytes, type Inputs, type Tool } from "./kit";
 import { bool, ch, fil, fils, N, nf, S, T, txt } from "./devutil-lib";
 import { newImg, parseColor as rgbaOf, rng, type Img, type RGBA } from "./image-core";
@@ -11,7 +12,7 @@ import { arr, box, contents, dict, get, latin1, name, nums, open, PAPER, placedI
 import { I, makeDoc } from "./pdf-fixtures";
 
 // ---- images
-const images = (i: Inputs, key = "images"): Bytes[] => { const v = i[key]; const a = (Array.isArray(v) ? v : [v]).filter(isBytes); if (!a.length) throw new Error("Pick an image first"); return a; };
+const images = (i: Inputs, key = "images"): Bytes[] => { const v = i[key]; const a = (Array.isArray(v) ? v : [v]).filter(isBytes); if (!a.length) throw new UserError("Pick an image first"); return a; };
 const load = (b: Bytes) => decodeImage(b.data);
 const FORMATS = ["keep", "png", "jpeg", "webp"];
 /** Encode in the chosen format; "keep" keeps PNG/JPEG/WebP inputs as they were, anything else becomes PNG. */
@@ -31,7 +32,7 @@ const SOCIAL: Record<string, [number, number]> = {
   "Instagram square": [1080, 1080], "Instagram portrait": [1080, 1350], "Instagram landscape": [1080, 566], "Story / Reel": [1080, 1920], "Threads portrait": [1080, 1350],
   "Bluesky landscape": [1200, 675], "Bluesky square": [1000, 1000], "X post": [1600, 900], "Facebook post": [1200, 630], "LinkedIn post": [1200, 627], "YouTube thumbnail": [1280, 720], "Pinterest pin": [1000, 1500],
 };
-const parseWH = (s: string): [number, number] => { const m = /^\s*(\d+)\s*[x×*]\s*(\d+)\s*$/i.exec(s); if (!m || +m[1] < 1 || +m[2] < 1 || +m[1] > 10000 || +m[2] > 10000) throw new Error("Size must look like 1080x1350"); return [+m[1], +m[2]]; };
+const parseWH = (s: string): [number, number] => { const m = /^\s*(\d+)\s*[x×*]\s*(\d+)\s*$/i.exec(s); if (!m || +m[1] < 1 || +m[2] < 1 || +m[1] > 10000 || +m[2] > 10000) throw new UserError("Size must look like 1080x1350"); return [+m[1], +m[2]]; };
 /** Bounding box of pixels whose alpha exceeds `t` (or that differ from the corner colour when the image is opaque). */
 const contentBox = (im: Img, t: number, byColor: boolean): [number, number, number, number] | null => {
   const d = im.d, ref = [d[0], d[1], d[2], d[3]];
@@ -71,7 +72,7 @@ async function compose(src: PDFDocument, W: number, H: number, sheets: Cell[][])
   return out.save();
 }
 /** First page's size as shown (width and height swapped when /Rotate is 90 or 270). */
-const firstSize = (doc: PDFDocument) => { const p = doc.getPages()[0]; if (!p) throw new Error("The PDF has no pages"); const { width, height } = p.getSize(); return rot(p) % 180 ? [height, width] : [width, height]; };
+const firstSize = (doc: PDFDocument) => { const p = doc.getPages()[0]; if (!p) throw new UserError("The PDF has no pages"); const { width, height } = p.getSize(); return rot(p) % 180 ? [height, width] : [width, height]; };
 const GRIDS: Record<string, [number, number]> = { "2-up": [2, 1], "4-up": [2, 2], "8-up": [4, 2], "cut-stack": [2, 1], "repeat-4": [2, 2], "repeat-8": [4, 2], booklet: [2, 1] };
 function impose(doc: PDFDocument, mode: string, sheet: string, margin: number, sig: number) {
   const [pw, ph] = firstSize(doc), all = doc.getPages().map((_, k) => k), [cols, rows] = GRIDS[mode] ?? [2, 2], [W, H] = sheetSize(sheet, cols, rows, pw, ph);
@@ -156,7 +157,7 @@ async function preflight(data: Uint8Array, minPpi: number) {
     return { page: im.page, name: im.name, pixels: `${im.w}×${im.h}`, colorSpace: space, ppi, alpha };
   });
   for (const f of fonts.values()) if (!f.embedded) add("error", `Font not embedded: ${f.name}`);
-  if ([...spaces].some((s) => /RGB|ICCBased\(3\)|CalRGB/.test(s))) add("warning", "RGB colour used: convert to CMYK for offset printing");
+  if ([...spaces].some((s) => /RGB|ICCBased\(3\)|CalRGB/.test(s))) add("warning", "RGB colour used: convert to CMYK for offset printing");  // error-ok: a regex test or fixed label, not an error message
   if (transparency) add("info", "Uses transparency: flatten if the printer requires PDF/X-1a");
   const count = (l: Issue["level"]) => issues.filter((x) => x.level === l).length;
   return {
@@ -223,7 +224,7 @@ export const tools: Tool[] = [
     [fils("images", "image/*"), txt("text", "© Your Name", { hint: "Latin letters, digits and punctuation" }), fil("logo", "image/*", { optional: true }), ch("position", ["southeast", "southwest", "northeast", "northwest", "center", "tile"]), nf("size", 4, { hint: "% of image width (text height or logo width ×5)" }), nf("opacity", 0.5), txt("color", "#ffffff"), nf("margin", 3, { hint: "% of image width" }), ch("format", FORMATS), nf("quality", 90)],
     (i) => {
       const logo = isBytes(i.logo) ? load(i.logo) : null, text = S(i.text).replace(/©/g, "(c)"), op = Math.max(0, Math.min(1, N(i.opacity, 0.5))), pos = S(i.position, "southeast");
-      if (!logo && !text.trim()) throw new Error("Give watermark text or a logo");
+      if (!logo && !text.trim()) throw new UserError("Give watermark text or a logo");
       return images(i).map((b) => {
         const im = load(b), pct = Math.max(0.5, N(i.size, 4)) / 100, m = Math.round((im.w * N(i.margin, 3)) / 100);
         const parts: Img[] = [];
@@ -254,7 +255,7 @@ export const tools: Tool[] = [
     [fils("images", "image/png,image/*"), ch("mode", ["transparent", "border colour"]), nf("threshold", 0, { hint: "alpha (0–254) or colour tolerance" }), nf("padding", 0, { hint: "px kept around the content" })],
     (i) => images(i).map((b) => {
       const im = load(b), byColor = S(i.mode) === "border colour", box = contentBox(im, Math.max(0, N(i.threshold, 0)), byColor);
-      if (!box) throw new Error(`${b.name}: the whole image is ${byColor ? "one colour" : "transparent"}`);
+      if (!box) throw new UserError("{a0}: the whole image is {a1}", { a0: b.name, a1: byColor ? "one colour" : "transparent" });
       const p = Math.max(0, Math.round(N(i.padding, 0))), [x, y, w, h] = box, out = newImg(w + 2 * p, h + 2 * p, byColor ? (Array.from(im.d.subarray(0, 4)) as RGBA) : CLEAR);
       return file(`${stem(b.name || "image")}-trimmed.png`, encodeImage(over(out, cropImg(im, x, y, w, h), p, p, 1, true), "png"), "image/png");
     }),
@@ -304,7 +305,7 @@ export const tools: Tool[] = [
 
   T("preflight", "PDF Preflight", "pdf", "Check a PDF for print problems: fonts not embedded, low-resolution or RGB images, missing bleed/trim, mixed sizes, transparency, encryption.",
     [fil("pdf", "application/pdf"), nf("minPpi", 300, { hint: "required image resolution" })],
-    (i) => { if (!isBytes(i.pdf)) throw new Error("Pick a PDF first"); return preflight(i.pdf.data, Math.max(1, N(i.minPpi, 300))); },
+    (i) => { if (!isBytes(i.pdf)) throw new UserError("Pick a PDF first"); return preflight(i.pdf.data, Math.max(1, N(i.minPpi, 300))); },
     () => [[I({ pdf: doc(2, { image: "png", small: true }) }), (o) => {
       const x = o as Awaited<ReturnType<typeof preflight>>;
       return x.verdict === "fail" && x.pages === 2 && x.errors === 2 && same(x.fonts, [{ name: "Helvetica", type: "Type1", embedded: false }]) && x.images.length === 1 && x.images[0].ppi === 144 && x.images[0].pixels === "64×48"

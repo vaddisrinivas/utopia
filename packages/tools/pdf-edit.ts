@@ -1,6 +1,7 @@
 // PDF tools that change pages: imposition (n-up, booklet, poster), boxes (crop, resize, margins), overlays (stamps,
 // watermarks, signatures, notes, highlights), forms (fill, flatten), redaction, grayscale, compression and cleanup.
 // pdf-lib edits and draws; pdf.js finds text and decodes images. Ours: the content-stream rewrites (redaction, gray).
+import { UserError } from "@utopia/util/say";
 import { encode as pngEncode } from "fast-png";
 import {
   concatTransformationMatrix, degrees, drawObject, PDFArray, PDFBool, PDFCheckBox, PDFDict, PDFDocument, PDFDropdown, PDFHexString, PDFName, PDFNumber, PDFOptionList, PDFRadioGroup, PDFRawStream, PDFRef, PDFStream, PDFString,
@@ -88,14 +89,14 @@ async function booklet(src: PDFDocument, paperName: string) {
 /** "36" | "20 40" | "10 20 30 40" (top right bottom left, as CSS) → [top, right, bottom, left]. */
 function margins(spec: unknown): [number, number, number, number] {
   const v = String(spec ?? "").trim().split(/[\s,]+/).filter(Boolean).map(Number);
-  if (!v.length || v.some((x) => !Number.isFinite(x))) throw new Error("Give margins in points: 36, or 20 40, or 10 20 30 40");
+  if (!v.length || v.some((x) => !Number.isFinite(x))) throw new UserError("Give margins in points: 36, or 20 40, or 10 20 30 40");
   return v.length === 1 ? [v[0], v[0], v[0], v[0]] : v.length === 2 ? [v[0], v[1], v[0], v[1]] : v.length === 3 ? [v[0], v[1], v[2], v[1]] : [v[0], v[1], v[2], v[3]];
 }
 /** Grow (sign 1) or shrink (sign -1) a page box by displayed-side margins, honoring rotation. */
 function adjust(b: number[], r: number, [t, ri, bo, l]: number[], s: number): Box {
   const [x0, y0, x1, y1] = b;
   const m = r === 90 ? [x0 - s * t, y0 - s * l, x1 + s * bo, y1 + s * ri] : r === 180 ? [x0 - s * ri, y0 - s * t, x1 + s * l, y1 + s * bo] : r === 270 ? [x0 - s * bo, y0 - s * ri, x1 + s * t, y1 + s * l] : [x0 - s * l, y0 - s * bo, x1 + s * ri, y1 + s * t];
-  if (m[2] - m[0] < 1 || m[3] - m[1] < 1) throw new Error("Margins are larger than the page");
+  if (m[2] - m[0] < 1 || m[3] - m[1] < 1) throw new UserError("Margins are larger than the page");
   return m.map(f2) as Box;
 }
 const setBox = (p: PDFPage, k: string, b: number[] | undefined) => (b ? p.node.set(PDFName.of(k), p.doc.context.obj(b.map(f2))) : p.node.delete(PDFName.of(k)));
@@ -281,7 +282,7 @@ function fieldValue(f: PDFField): string {
 const onStates = (f: PDFCheckBox | PDFRadioGroup) => [...new Set(f.acroField.getWidgets().flatMap((w) => { const n = w.getAppearances()?.normal; return n instanceof PDFDict ? n.keys().map((k) => k.decodeText()).filter((k) => k !== "Off") : []; }))];
 function fill(doc: PDFDocument, values: Record<string, string>): string[] {
   const fs = doc.getForm().getFields(), missing: string[] = [];
-  if (!fs.length) throw new Error("This PDF has no form fields");
+  if (!fs.length) throw new UserError("This PDF has no form fields");
   for (const [n, val] of Object.entries(values)) {
     const f = fs.find((x) => x.getName() === n) ?? fs.find((x) => x.getName().toLowerCase() === n.toLowerCase());
     if (!f) missing.push(n);
@@ -425,9 +426,9 @@ function parseBoxes(spec: unknown, doc: PDFDocument): Map<number, Box[]> {
   const out = new Map<number, Box[]>(), all = doc.getPages();
   for (const part of String(spec ?? "").split(/[;\n]+/).map((s) => s.trim()).filter(Boolean)) {
     const m = /^(\d+|\*)\s*:\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)$/.exec(part);
-    if (!m) throw new Error(`Can't read box “${part}”: use page:x0,y0,x1,y1 (points from the top-left)`);
+    if (!m) throw new UserError("Can't read box “{a0}”: use page:x0,y0,x1,y1 (points from the top-left)", { a0: part });
     for (const i of m[1] === "*" ? all.map((_, i) => i) : [+m[1] - 1]) {
-      if (!all[i]) throw new Error(`Page ${m[1]} doesn't exist`);
+      if (!all[i]) throw new UserError("Page {a0} doesn't exist", { a0: m[1] });
       const v = view(all[i]), [x0, y0, x1, y1] = [+m[2], +m[3], +m[4], +m[5]];
       out.set(i, [...(out.get(i) ?? []), boxOf(invert(v.m), [Math.min(x0, x1), v.h - Math.max(y0, y1), Math.max(x0, x1), v.h - Math.min(y0, y1)])]);
     }
@@ -487,30 +488,30 @@ async function runScript(i: Inputs): Promise<Bytes> {
   const order: Slot[] = all.map((_, k) => ({ k })), size = (s: Slot): [number, number] => ("k" in s ? [view(all[s.k]).w, view(all[s.k]).h] : s.blank);
   let structural = false, js: PDFDocumentProxy | undefined;
   const text = async () => (js ??= await reader(await save(doc))); // pdf.js sees the file as it was before this script
-  const pageOf = (n: string) => { const s = order[+n - 1]; if (!s) throw new Error(`No page ${n}`); if (!("k" in s)) throw new Error(`Page ${n} is a new blank page; add content before inserting blanks`); return all[s.k]; };
+  const pageOf = (n: string) => { const s = order[+n - 1]; if (!s) throw new UserError("No page {a0}", { a0: n }); if (!("k" in s)) throw new UserError("Page {a0} is a new blank page; add content before inserting blanks", { a0: n }); return all[s.k]; };
   for (const raw of String(i.script ?? "").split(/\r?\n/)) {
     const line = raw.trim();
     if (!line || line.startsWith("#")) continue;
     const [cmd, ...a] = line.split(/\s+/), rest = (k: number) => line.split(/\s+/).slice(k + 1).join(" ");
     switch (cmd.toLowerCase()) {
       case "text": { const p = pageOf(a[0]), f = await font(doc); shown(p, (_, h) => p.drawText(winSafe(f, rest(3)), { x: +a[1], y: h - +a[2] - 12, size: 12, font: f })); break; }
-      case "image": if (!img) throw new Error("Attach an image for the image command"); await signature(doc, pageOf(a[0]), { image: img, x: +a[1], y: +a[2], width: +a[3] || 150 }); break;
+      case "image": if (!img) throw new UserError("Attach an image for the image command"); await signature(doc, pageOf(a[0]), { image: img, x: +a[1], y: +a[2], width: +a[3] || 150 }); break;
       case "sign": await signature(doc, pageOf(a[0]), { name: rest(1), date: true, image: img }); break;
       case "note": stickyNote(doc, pageOf(a[0]), +a[1], +a[2], rest(3), COLORS.yellow); break;
       case "highlight": for (const [k, p] of all.entries()) markup(doc, p, await pageLines(await text(), k), rest(0), "highlight", COLORS.yellow); break;
       case "redact": for (const [k, p] of all.entries()) await redactPage(doc, p, k, await text(), rest(0), []); break;
-      case "fill": { const miss = fill(doc, parseValues(rest(0))); if (miss.length) throw new Error(`No form field ${miss.join(", ")}`); break; }
+      case "fill": { const miss = fill(doc, parseValues(rest(0))); if (miss.length) throw new UserError("No form field {a0}", { a0: miss.join(", ") }); break; }
       case "watermark": for (const p of all) await stampText(doc, p, rest(0), "diagonal", 60, [0.6, 0.6, 0.6], 0.3, StandardFonts.HelveticaBold); break;
       case "numbers": for (const [k, p] of all.entries()) await stampText(doc, p, `${k + 1} / ${all.length}`, "bottom-center", 10, [0, 0, 0]); break;
       case "rotate": { const p = pageOf(a[0]); p.setRotation(degrees((rot(p) + Number(a[1] ?? 90) + 360) % 360)); break; }
-      case "delete": { const k = +a[0] - 1; if (!order[k]) throw new Error(`No page ${a[0]}`); order.splice(k, 1); structural = true; break; }
-      case "move": { const k = +a[0] - 1, to = +a[1] - 1; if (!order[k] || to < 0 || to >= order.length) throw new Error(`Can't move page ${a[0]} to ${a[1]}`); const [s] = order.splice(k, 1); order.splice(to, 0, s); structural = true; break; }
+      case "delete": { const k = +a[0] - 1; if (!order[k]) throw new UserError("No page {a0}", { a0: a[0] }); order.splice(k, 1); structural = true; break; }
+      case "move": { const k = +a[0] - 1, to = +a[1] - 1; if (!order[k] || to < 0 || to >= order.length) throw new UserError("Can't move page {a0} to {a1}", { a0: a[0], a1: a[1] }); const [s] = order.splice(k, 1); order.splice(to, 0, s); structural = true; break; }
       case "blank": { const k = +(a[0] === "after" ? a[1] : a[0]); order.splice(k, 0, { blank: size(order[Math.max(0, k - 1)]) }); structural = true; break; }
-      default: throw new Error(`Unknown command “${cmd}”. ${HELP}`);
+      default: throw new UserError("Unknown command “{a0}”. {a1}", { a0: cmd, a1: HELP });
     }
   }
   if (js) void js.loadingTask.destroy();
-  if (!order.length) throw new Error("No pages left");
+  if (!order.length) throw new UserError("No pages left");
   if (!structural) return pdfFile(bytesIn(i), "edited", await save(doc));
   const out = await PDFDocument.create(), copied = await out.copyPages(doc, order.flatMap((s) => ("k" in s ? [s.k] : [])));
   for (const s of order) if ("k" in s) out.addPage(copied.shift()!); else out.addPage(s.blank);
@@ -574,7 +575,7 @@ export const tools: Tool[] = [
     async (i) => {
       const doc = await open(i), t = Number(i.threshold ?? 2), js = await reader(bytesIn(i).data, String(i.password ?? "")), keep: number[] = [];
       try { for (const [k, p] of doc.getPages().entries()) if ((await inkPerMille(doc, p, js, k)) > t) keep.push(k); } finally { void js.loadingTask.destroy(); }
-      if (!keep.length) throw new Error("Every page looks blank");
+      if (!keep.length) throw new UserError("Every page looks blank");
       const out = await PDFDocument.create();
       for (const pg of await out.copyPages(doc, keep)) out.addPage(pg);
       return pdfFile(bytesIn(i), "no-blanks", await save(out));
@@ -620,7 +621,7 @@ export const tools: Tool[] = [
     () => [[I({ pdf: sample("hidpi", ["Photo"], { image: "jpeg", small: true }), dpi: 72, quality: 70 }), isPdf((p) => firstImg(p).w === 32)], [I({ pdf: sample("hidpi-png", ["Png"], { image: "png", small: true }), dpi: 72, lossy: false }), isPdf((p) => firstImg(p).w === 32 && name(get(firstImg(p).s.dict, "Filter")) === "FlateDecode")]]),
   T("pdf.grayscale", "PDF to Grayscale", "Convert colours, drawings and images to gray.", [PDF_IN],
     async (i) => { const doc = await open(i); await grayscale(doc); return pdfFile(bytesIn(i), "gray", await save(doc)); },
-    () => [[I({ pdf: sample("colorful", ["Color"], { color: true, image: "jpeg" }) }), isPdf((p) => { const c = latin1(contents(p.doc, p.pages[0])); return !/ (rg|RG|k|K)\n/.test(c) && / g\n/.test(c) && name(get(firstImg(p).s.dict, "ColorSpace")) === "DeviceGray" && p.titles[0] === "Color"; })],
+    () => [[I({ pdf: sample("colorful", ["Color"], { color: true, image: "jpeg" }) }), isPdf((p) => { const c = latin1(contents(p.doc, p.pages[0])); return !/ (rg|RG|k|K)\n/.test(c) && / g\n/.test(c) && name(get(firstImg(p).s.dict, "ColorSpace")) === "DeviceGray" && p.titles[0] === "Color"; })],  // error-ok: a regex test or fixed label, not an error message
       [I({ pdf: sample("img", ["With image"], { image: "png" }) }), isPdf((p) => name(get(firstImg(p).s.dict, "ColorSpace")) === "DeviceGray")]]),
 
   T("pdf.stamp", "Stamp PDF (page numbers, header/footer, Bates, date)", "Write text on every page. Tokens: {n} page, {total} pages, {date} today, {bates} start+n−1 (6 digits).",
@@ -648,18 +649,18 @@ export const tools: Tool[] = [
     () => [[I({ pdf: three(), stamp: sample("stamp", ["CONFIDENTIAL"]) }), isPdf((p) => p.texts.every((t) => t.includes("CONFIDENTIAL")) && p.texts[1].includes("Bravo"))], [I({ pdf: three(), stamp: sample("stamp", ["CONFIDENTIAL"]), under: true }), isPdf((p) => p.texts[0].includes("CONFIDENTIAL"))]]),
   T("annotate-pdf", "Annotate PDF", "Add a sticky-note comment at a spot on a page (points from the top-left).",
     [PDF_IN, { name: "page", kind: "number", value: 1 }, { name: "x", kind: "number", value: 36 }, { name: "y", kind: "number", value: 36 }, { name: "text", label: "Comment", kind: "long" }, COLOR_IN("yellow")],
-    async (i) => { const doc = await open(i); if (!String(i.text ?? "").trim()) throw new Error("Write the comment"); stickyNote(doc, pageAt(doc, i.page), Number(i.x ?? 36), Number(i.y ?? 36), String(i.text), color(i.color, "yellow")); return pdfFile(bytesIn(i), "annotated", await save(doc)); },
+    async (i) => { const doc = await open(i); if (!String(i.text ?? "").trim()) throw new UserError("Write the comment"); stickyNote(doc, pageAt(doc, i.page), Number(i.x ?? 36), Number(i.y ?? 36), String(i.text), color(i.color, "yellow")); return pdfFile(bytesIn(i), "annotated", await save(doc)); },
     () => [[I({ pdf: three(), page: 2, text: "Check this" }), isPdf((p) => { const a = annotsOf(p, 1)[0]; return name(get(a, "Subtype")) === "Text" && str(p, get(a, "Contents")) === "Check this"; })],
       [I({ pdf: three(), page: 1, x: 100, y: 200, text: "Note", color: "blue" }), isPdf((p) => annotsOf(p, 0).length === 1 && !annotsOf(p, 1).length && !same(nums(p.doc, get(annotsOf(p, 0)[0], "C")), [1, 1, 0]))]]),
   T("pdf-annotate", "PDF Annotator", "Highlight, underline, strike out or squiggle every match of some text, with an optional comment.",
     [PDF_IN, { name: "find", label: "Text to mark" }, { name: "kind", kind: "choice", options: Object.keys(MARKUP), value: "highlight" }, { name: "comment", kind: "long" }, COLOR_IN("yellow")],
     async (i) => {
       const doc = await open(i), q = String(i.find ?? "").trim();
-      if (!q) throw new Error("Say which text to mark");
+      if (!q) throw new UserError("Say which text to mark");
       const js = await reader(await save(doc));
       let n = 0;
       try { for (const [k, p] of doc.getPages().entries()) n += markup(doc, p, await pageLines(js, k), q, String(i.kind ?? "highlight"), color(i.color, "yellow"), String(i.comment ?? "")); } finally { void js.loadingTask.destroy(); }
-      if (!n) throw new Error(`“${q}” wasn't found`);
+      if (!n) throw new UserError("“{a0}” wasn't found", { a0: q });
       return pdfFile(bytesIn(i), "marked", await save(doc));
     },
     () => [[I({ pdf: three(), find: "line" }), isPdf((p) => { const a = annotsOf(p); return a.length === 2 && a.every((x) => name(get(x, "Subtype")) === "Highlight" && nums(p.doc, get(x, "QuadPoints")).length === 8); })], [I({ pdf: three(), find: "bravo text", kind: "underline", comment: "fix" }), isPdf((p) => name(get(annotsOf(p, 1)[0], "Subtype")) === "Underline" && str(p, get(annotsOf(p, 1)[0], "Contents")) === "fix")]]),
@@ -671,7 +672,7 @@ export const tools: Tool[] = [
       const doc = await open(i), v = parseValues(i.values), fs = doc.getForm().getFields();
       if (!Object.keys(v).length) return fs.length ? fs.map((f) => `${f.getName()} (${kindOf(f)}${f instanceof PDFCheckBox || f instanceof PDFRadioGroup ? `: ${onStates(f).join("/")}/Off` : ""}) = ${fieldValue(f) || "(empty)"}`).join("\n") : "This PDF has no form fields.";
       const miss = fill(doc, v);
-      if (miss.length) throw new Error(`No such field or option: ${miss.join(", ")}`);
+      if (miss.length) throw new UserError("No such field or option: {a0}", { a0: miss.join(", ") });
       doc.getForm().updateFieldAppearances(await font(doc));
       if (i.flatten) await flatten(doc);
       return pdfFile(bytesIn(i), "filled", await save(doc));
@@ -680,24 +681,24 @@ export const tools: Tool[] = [
       [I({ pdf: formDoc() }), "name (text) = old\nagree (checkbox: Yes/Off) = Off"], [I({ pdf: formDoc(), values: '{"name":"Zed"}', flatten: true }), isPdf((p) => p.texts[0].includes("Zed") && !get(p.doc.catalog, "AcroForm"))]]),
   T("pdf-sign", "Sign PDF", "Place your signature (typed, a picture of it, or both) with the date on a page.",
     [PDF_IN, { name: "name", label: "Your name" }, IMG_IN("image", "Signature image (optional)", true), { name: "page", value: "z", hint: "page number, z = last" }, { name: "position", kind: "choice", options: ["bottom-right", "bottom-left", "bottom-center", "top-right", "top-left"], value: "bottom-right" }, { name: "date", label: "Add date", kind: "bool", value: true }],
-    async (i) => { const doc = await open(i), n = String(i.name ?? "").trim(), image = isBytes(i.image) ? i.image.data : undefined; if (!n && !image) throw new Error("Type your name or choose a signature image"); await signature(doc, pageAt(doc, i.page ?? "z"), { name: n || undefined, image, pos: String(i.position ?? "bottom-right"), date: i.date !== false }); return pdfFile(bytesIn(i), "signed", await save(doc)); },
+    async (i) => { const doc = await open(i), n = String(i.name ?? "").trim(), image = isBytes(i.image) ? i.image.data : undefined; if (!n && !image) throw new UserError("Type your name or choose a signature image"); await signature(doc, pageAt(doc, i.page ?? "z"), { name: n || undefined, image, pos: String(i.position ?? "bottom-right"), date: i.date !== false }); return pdfFile(bytesIn(i), "signed", await save(doc)); },
     () => [[I({ pdf: three(), name: "Ada Lovelace" }), isPdf((p) => p.texts[2].includes("Ada Lovelace") && p.texts[2].includes("Signed by Ada Lovelace") && !p.texts[0].includes("Ada"))], [I({ pdf: three(), name: "Bo", page: "1", position: "top-left", date: false }), isPdf((p) => p.texts[0].includes("Bo") && !p.texts[0].includes("Signed"))],
       [I({ pdf: three(), image: SIGPNG(), page: "2" }), isPdf((p) => placedImages(p.doc, [1]).length === 1 && placedImages(p.doc, [0]).length === 0 && p.texts[1].includes("Signed "))],
       [I({ pdf: three(), name: "Ada", image: SIGPNG() }), isPdf((p) => placedImages(p.doc, [2]).length === 1 && p.texts[2].includes("Signed by Ada"))]]),
   T("place-a-visible-signature", "Place a visible signature", "Put a signature image on a page at a position (points from the top-left).",
     [PDF_IN, IMG_IN("image", "Signature image"), { name: "page", kind: "number", value: 1 }, { name: "x", kind: "number", value: 72 }, { name: "y", kind: "number", value: 650 }, { name: "width", kind: "number", value: 150 }],
-    async (i) => { const doc = await open(i); if (!isBytes(i.image)) throw new Error("Choose the signature image"); await signature(doc, pageAt(doc, i.page), { image: i.image.data, x: Number(i.x ?? 72), y: Number(i.y ?? 650), width: Number(i.width) || 150 }); return pdfFile(bytesIn(i), "signed", await save(doc)); },
+    async (i) => { const doc = await open(i); if (!isBytes(i.image)) throw new UserError("Choose the signature image"); await signature(doc, pageAt(doc, i.page), { image: i.image.data, x: Number(i.x ?? 72), y: Number(i.y ?? 650), width: Number(i.width) || 150 }); return pdfFile(bytesIn(i), "signed", await save(doc)); },
     () => [[I({ pdf: three(), image: SIGPNG(), page: 2, x: 100, y: 600, width: 120 }), isPdf((p) => { const m = placedImages(p.doc, [1])[0]; return !!m && Math.round(m.placedW) === 120 && placedImages(p.doc, [0]).length === 0; })],
       [I({ pdf: three(), image: SIGPNG(), page: 1, x: 72, y: 72, width: 60 }), isPdf((p) => { const m = placedImages(p.doc, [0])[0]; return !!m && Math.round(m.placedW) === 60 && Math.round(m.placedH) === 18; })]]),
   T("pdf.redact", "Redact PDF (true removal)", "Remove matching text and anything inside boxes from the file itself, and black them out. Drawings under boxes are covered, not removed.",
     [PDF_IN, { name: "find", label: "Text to remove", hint: "case-insensitive, all pages" }, { name: "boxes", kind: "long", hint: "page:x0,y0,x1,y1 in points from the top-left; ';' between boxes; * = every page" }],
     async (i) => {
       const doc = await open(i), q = String(i.find ?? "").trim(), boxes = parseBoxes(i.boxes, doc);
-      if (!q && !boxes.size) throw new Error("Give text to find or boxes to remove");
+      if (!q && !boxes.size) throw new UserError("Give text to find or boxes to remove");
       const js = await reader(await save(doc));
       let n = 0;
       try { for (const [k, p] of doc.getPages().entries()) n += await redactPage(doc, p, k, js, q, boxes.get(k) ?? []); } finally { void js.loadingTask.destroy(); }
-      if (!n) throw new Error(`Nothing matched${q ? ` “${q}”` : ""}`);
+      if (!n) throw new UserError("Nothing matched{a0}", { a0: q ? ` “${q}”` : "" });
       compact(doc);
       return pdfFile(bytesIn(i), "redacted", await save(doc));
     },
@@ -732,7 +733,7 @@ export const tools: Tool[] = [
       [I({ pdf: three(), transition: "none" }), isPdf((p) => name(get(p.doc.catalog, "PageMode")) === "FullScreen" && !p.pages[0].node.get(PDFName.of("Dur")) && !p.pages[0].node.get(PDFName.of("Trans")))]]),
   T("pdf-size-analyzer", "PDF Size Analyzer", "See what makes a PDF big: images, fonts, page content, attachments — and the heaviest objects and pages.", [PDF_IN, { name: "password", kind: "secret", hint: "only if it's locked" }],
     async (i) => sizeReport(await open(i), bytesIn(i).data.length),
-    () => [[I({ pdf: sample("img", ["With image"], { image: "png" }) }), (o) => /Images: [\d.]+ (B|KB)/.test(String(o)) && String(o).includes("Page content") && String(o).includes("Largest objects")],
+    () => [[I({ pdf: sample("img", ["With image"], { image: "png" }) }), (o) => /Images: [\d.]+ (B|KB)/.test(String(o)) && String(o).includes("Page content") && String(o).includes("Largest objects")],  // error-ok: a regex test or fixed label, not an error message
       [I({ pdf: three() }), (o) => String(o).includes("(3 pages)") && /Fonts: \d+ B/.test(String(o))]]),
   T("pdf-color-space", "PDF Color Space Inspector", "Colour spaces of images (RGB, CMYK, gray…), colours used by drawings, annotation types and output intents.", [PDF_IN],
     async (i) => {

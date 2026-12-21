@@ -1,4 +1,5 @@
 // Shared image basics: the RGBA image type, a growable byte writer, colours, and colour quantization (gifenc).
+import { UserError } from "@utopia/util/say";
 import { applyPalette, quantize as pnnQuantize } from "gifenc";
 
 /** An RGBA image: 4 bytes per pixel, rows top to bottom. */
@@ -6,7 +7,7 @@ export type Img = { w: number; h: number; d: Uint8ClampedArray };
 export type RGBA = [number, number, number, number];
 
 export const newImg = (w: number, h: number, fill?: RGBA): Img => {
-  if (!(w > 0 && h > 0) || w * h > 120e6) throw new Error(`Bad image size ${w}x${h}`);
+  if (!(w > 0 && h > 0) || w * h > 120e6) throw new UserError("Bad image size {a0}x{a1}", { a0: w, a1: h });
   const d = new Uint8ClampedArray(w * h * 4);
   if (fill && fill.some((v) => v)) new Uint32Array(d.buffer).fill(pack(fill));
   return { w, h, d };
@@ -33,7 +34,7 @@ export function parseColor(s: unknown, dflt: RGBA = [0, 0, 0, 255]): RGBA {
   if (m) { const p = m[1].split(/[\s,/]+/).filter(Boolean).map(Number); return [clamp(p[0] | 0), clamp(p[1] | 0), clamp(p[2] | 0), p.length > 3 ? clamp(Math.round((p[3] > 1 ? p[3] / 255 : p[3]) * 255)) : 255]; }
   t = NAMED[t] ?? t.replace(/^#/, "");
   if (/^[0-9a-f]{3,4}$/.test(t)) t = [...t].map((c) => c + c).join("");
-  if (!/^[0-9a-f]{6}([0-9a-f]{2})?$/.test(t)) throw new Error(`Unknown colour "${s}"`);
+  if (!/^[0-9a-f]{6}([0-9a-f]{2})?$/.test(t)) throw new UserError("{m}", { m: `Unknown colour "${s}"` });
   const n = (i: number) => parseInt(t.slice(i, i + 2), 16);
   return [n(0), n(2), n(4), t.length === 8 ? n(6) : 255];
 }
@@ -41,7 +42,7 @@ export const toHex = (r: number, g: number, b: number) => "#" + [r, g, b].map((v
 /** "800x600" → [800, 600]; either side may be missing ("800x", "x600"). */
 export const parseSize = (s: unknown): [number, number] => {
   const m = /^\s*(\d*)\s*[x×*,\s]\s*(\d*)\s*$/i.exec(String(s ?? ""));
-  if (!m || (!m[1] && !m[2])) { const n = parseInt(String(s), 10); if (n > 0) return [n, n]; throw new Error(`Size should look like 800x600, not "${s}"`); }
+  if (!m || (!m[1] && !m[2])) { const n = parseInt(String(s), 10); if (n > 0) return [n, n]; throw new UserError("{m}", { m: `Size should look like 800x600, not "${s}"` }); }
   return [m[1] ? +m[1] : 0, m[2] ? +m[2] : 0];
 };
 

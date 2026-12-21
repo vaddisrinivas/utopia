@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 import StripIPv4Header from "cyberchef/src/core/operations/StripIPv4Header.mjs";
 import StripTCPHeader from "cyberchef/src/core/operations/StripTCPHeader.mjs";
 import StripUDPHeader from "cyberchef/src/core/operations/StripUDPHeader.mjs";
@@ -54,15 +55,15 @@ function subnet(input: string) {
   const s = input.trim(), [addr, rest = ""] = s.split(/[/\s]+/);
   if (addr.includes(":")) {
     const ip = ipv6(addr), bits = rest === "" ? 128 : Number(rest);
-    if (ip === null || !(bits >= 0 && bits <= 128)) throw new Error("expected an IPv6 address with /prefix");
+    if (ip === null || !(bits >= 0 && bits <= 128)) throw new UserError("expected an IPv6 address with /prefix");
     const host = (1n << BigInt(128 - bits)) - 1n, net = ip & ~host & ((1n << 128n) - 1n);
     return { address: v6s(ip), network: `${v6s(net)}/${bits}`, firstAddress: v6s(net), lastAddress: v6s(net | host), addresses: ((1n << BigInt(128 - bits))).toString() };
   }
   const ip = ipv4(addr);
-  if (ip === null) throw new Error("expected an address like 192.168.1.10/24");
+  if (ip === null) throw new UserError("expected an address like 192.168.1.10/24");
   let bits = rest === "" ? 32 : /^\d+$/.test(rest) ? Number(rest) : NaN;
-  if (Number.isNaN(bits)) { const m = ipv4(rest); if (m === null || !/^1*0*$/.test(m.toString(2).padStart(32, "0"))) throw new Error("bad netmask"); bits = m.toString(2).replace(/0/g, "").length; }
-  if (bits < 0 || bits > 32) throw new Error("prefix must be 0–32");
+  if (Number.isNaN(bits)) { const m = ipv4(rest); if (m === null || !/^1*0*$/.test(m.toString(2).padStart(32, "0"))) throw new UserError("bad netmask"); bits = m.toString(2).replace(/0/g, "").length; }
+  if (bits < 0 || bits > 32) throw new UserError("prefix must be 0–32");
   const mask = bits ? (0xffffffff << (32 - bits)) >>> 0 : 0, net = (ip & mask) >>> 0, bc = (net | ~mask) >>> 0, size = 2 ** (32 - bits);
   const first = (ip >>> 24) as number;
   return {

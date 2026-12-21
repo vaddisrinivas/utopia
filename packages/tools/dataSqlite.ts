@@ -1,5 +1,6 @@
 // SQLite through sql.js (SQLite compiled to WebAssembly, inlined in the bundle): open a database, read its
 // schema, dump it, check it, and write new single-table databases (CSV/JSON → SQLite).
+import { UserError } from "@utopia/util/say";
 import initInline from "sql.js/dist/sql-asm.js";
 import type initSqlJs from "sql.js";
 import type { Database, SqlJsStatic, SqlValue as V } from "sql.js";
@@ -12,14 +13,14 @@ export type SchemaRow = { type: string; name: string; tbl_name: string; rootpage
 const init = initInline as typeof initSqlJs;
 let SQL: SqlJsStatic | undefined;
 export const sqlReady = init().then((s) => (SQL = s));
-const engine = () => { if (!SQL) throw new Error("The SQLite engine is still loading; try again in a moment"); return SQL; };
+const engine = () => { if (!SQL) throw new UserError("The SQLite engine is still loading; try again in a moment"); return SQL; };
 const closer = new FinalizationRegistry<Database>((d) => d.close());
 const qid = (s: string) => `"${s.replace(/"/g, '""')}"`;
 
 export class SqliteDb {
   readonly db: Database; readonly schema: SchemaRow[]; readonly pageSize: number; readonly pageCount: number;
   constructor(b: Uint8Array) {
-    if (b.length < 100 || new TextDecoder().decode(b.subarray(0, 15)) !== "SQLite format 3") throw new Error("Not a SQLite 3 database");
+    if (b.length < 100 || new TextDecoder().decode(b.subarray(0, 15)) !== "SQLite format 3") throw new UserError("Not a SQLite 3 database");
     this.db = new (engine().Database)(b);
     closer.register(this, this.db);
     this.db.run("PRAGMA query_only = 1");
@@ -35,7 +36,7 @@ export class SqliteDb {
   tables() { return this.schema.filter((s) => s.type === "table"); }
   table(name: string) {
     const t = this.schema.find((s) => s.type === "table" && s.name.toLowerCase() === String(name ?? "").trim().replace(/^["[`]|["\]`]$/g, "").toLowerCase());
-    if (!t) throw new Error(`No table "${name}". Tables: ${this.tables().map((x) => x.name).join(", ") || "(none)"}`);
+    if (!t) throw new UserError("{m}", { m: `No table "${name}". Tables: ${this.tables().map((x) => x.name).join(", ") || "(none)"}` });
     return t;
   }
   /** Rows of a table as column→value objects. */

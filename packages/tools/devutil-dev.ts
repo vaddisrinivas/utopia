@@ -1,5 +1,6 @@
 // Code-base tools that work on picked files (or a .zip of a folder): line counts, COCOMO, LLM pack, secret scan,
 // offline link check, SBOM from lockfiles, and a shell re-indenter.
+import { UserError } from "@utopia/util/say";
 import { unzipSync, zipSync } from "fflate";
 import { file, str, type Bytes, type Inputs, type Tool } from "./kit";
 import { ch, fil, fils, N, nf, S, T } from "./devutil-lib";
@@ -9,7 +10,7 @@ const norm = (p: string) => p.replace(/\\/g, "/").replace(/^\.?\//, "").replace(
 /** Picked files, with any .zip expanded; the common top folder of a zip is kept as part of each path. */
 const tree = (i: Inputs, key = "files"): Src[] => {
   const v = i[key], list = (Array.isArray(v) ? v : v ? [v] : []) as Bytes[];
-  if (!list.length) throw new Error("Pick files, or a .zip of the folder");
+  if (!list.length) throw new UserError("Pick files, or a .zip of the folder");
   const out: Src[] = [];
   for (const f of list) {
     if (/\.zip$/i.test(f.name)) for (const [p, d] of Object.entries(unzipSync(f.data))) { if (!p.endsWith("/") && !/(^|\/)__MACOSX\//.test(p)) out.push({ path: norm(p), data: d }); }
@@ -260,7 +261,7 @@ const FAKE_GH = "gh" + "p_" + "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8";
 export const tools: Tool[] = [
   T("dev.code-stats", "Code Line Counter", "dev", "Files, code, comment and blank lines per language (pick files or a .zip of the folder; .gitignore respected).",
     [fils("files", "*/*", { hint: "source files or a .zip" })],
-    (i) => { const r = stats(tree(i)); if (!r.length) throw new Error("No source files recognised"); return table(r, ["language", "files", "lines", "blanks", "comments", "code"]); },
+    (i) => { const r = stats(tree(i)); if (!r.length) throw new UserError("No source files recognised"); return table(r, ["language", "files", "lines", "blanks", "comments", "code"]); },
     [[{ files: proj(PROJ) }, "Language    Files  Lines  Blanks  Comments  Code\n────────────────────────────────────────────────\nTypeScript      1      9       1         3     5\nPython          1      7       1         3     3\nMarkdown        1      3       1         0     2\n────────────────────────────────────────────────\nTotal           3     19       3         6    10"],
       [{ files: [file("a.go", "package main\n\n// c\nfunc main() { s := \"// not a comment\"; _ = s }\n"), file("b.txt", "\u0000\u0001")] }, "Language  Files  Lines  Blanks  Comments  Code\n──────────────────────────────────────────────\nGo            1      4       1         1     2\n──────────────────────────────────────────────\nTotal         1      4       1         1     2"]]),
 
@@ -335,7 +336,7 @@ export const tools: Tool[] = [
     [fils("files", "*/*", { hint: "lockfiles, or a .zip of the project" }), ch("format", ["syft-json", "cyclonedx-json", "table"])],
     (i) => {
       const locks = tree(i).filter((f) => LOCKS.test(f.path) && !/(^|\/)node_modules\//.test(f.path)), fmt = S(i.format, "syft-json");
-      if (!locks.length) throw new Error("No lockfiles found (package-lock.json, yarn.lock, Cargo.lock, go.sum, requirements.txt…)");
+      if (!locks.length) throw new UserError("No lockfiles found (package-lock.json, yarn.lock, Cargo.lock, go.sum, requirements.txt…)");
       const seen = new Set<string>(), pkgs = locks.flatMap(lockPackages).filter((p) => !seen.has(p.purl) && seen.add(p.purl)).sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name) || a.version.localeCompare(b.version, undefined, { numeric: true }));
       if (fmt === "table") return pkgs.map((p) => `${p.name}  ${p.version}  ${p.type}`).join("\n");
       const doc = fmt === "cyclonedx-json"

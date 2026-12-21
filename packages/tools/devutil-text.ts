@@ -1,4 +1,5 @@
 // Text and character tools: glyph inspector, Shavian transliteration, word counter, meta tags.
+import { UserError } from "@utopia/util/say";
 import type { Tool } from "./kit";
 import { bool, ch, long, S, T, txt } from "./devutil-lib";
 
@@ -19,7 +20,7 @@ const codePoints = (s: string): number[] => {
   return Array.from(s, (c) => c.codePointAt(0)!);
 };
 const glyphInfo = (cp: number) => {
-  if (cp > 0x10ffff) throw new Error(`${U(cp)} is beyond Unicode`);
+  if (cp > 0x10ffff) throw new UserError("{a0} is beyond Unicode", { a0: U(cp) });
   const c = String.fromCodePoint(cp), u16 = Array.from({ length: c.length }, (_, k) => c.charCodeAt(k));
   return {
     char: c, codePoint: U(cp), decimal: cp, block: blockOf(cp),
@@ -108,7 +109,7 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 export const tools: Tool[] = [
   T("glyph", "Glyph Inspector", "text", "Every character's code point, Unicode block, category, script, UTF-8/UTF-16 bytes and escapes.",
     [txt("text", "é😀", { hint: "characters, or code points like U+1F600 0x41 &#233;" })],
-    (i) => { const cps = codePoints(S(i.text)); if (!cps.length) throw new Error("Type some characters or code points"); if (cps.length > 500) throw new Error("At most 500 characters at a time"); return cps.map(glyphInfo); },
+    (i) => { const cps = codePoints(S(i.text)); if (!cps.length) throw new UserError("Type some characters or code points"); if (cps.length > 500) throw new UserError("At most 500 characters at a time"); return cps.map(glyphInfo); },
     [[{ text: "A" }, [{ char: "A", codePoint: "U+0041", decimal: 65, block: "Basic Latin", category: "Lu (Uppercase letter)", script: "Latin", utf8: "41", utf16: "0041", html: "&#x41;", css: "\\41", js: "\\u0041" }]],
       [{ text: "U+1F600 &#233;" }, [
         { char: "😀", codePoint: "U+1F600", decimal: 128512, block: "Emoticons", category: "So (Other symbol)", script: "Common", utf8: "F0 9F 98 80", utf16: "D83D DE00", html: "&#x1F600;", css: "\\1F600", js: "\\u{1F600}" },
@@ -168,7 +169,7 @@ export const tools: Tool[] = [
       ch("type", ["website", "article", "product", "profile"]), txt("author", ""), txt("keywords", ""), txt("themeColor", ""), txt("locale", "en_US"), bool("noindex")],
     (i) => {
       const v = (k: string) => S(i[k]).trim(), title = v("title"), desc = v("description"), url = v("url"), img = v("image");
-      if (!title) throw new Error("A title is required");
+      if (!title) throw new UserError("A title is required");
       const m = (attr: string, k: string, val: string) => (val ? [`<meta ${attr}="${k}" content="${esc(val)}">`] : []);
       return [
         '<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">', `<title>${esc(title)}</title>`,

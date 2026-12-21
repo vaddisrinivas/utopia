@@ -1,5 +1,6 @@
 // Spreadsheets: read XLSX (OOXML), ODS (OpenDocument) and XLS (BIFF8 inside an OLE compound file) into rows
 // of text; write a simple XLSX. Zip containers use fflate; everything else is parsed here.
+import { UserError } from "@utopia/util/say";
 import { strToU8, unzipSync, zipSync } from "fflate";
 import { elements, escAttr, escText, parseXml, textOf, type XEl } from "./dataXml";
 
@@ -28,10 +29,10 @@ function fmtKind(id: number, code?: string): "date" | "time" | "datetime" | unde
 
 export function readWorkbook(data: Uint8Array): Sheet[] {
   if (data[0] === 0xd0 && data[1] === 0xcf && data[2] === 0x11 && data[3] === 0xe0) return readXls(data);
-  if (data[0] !== 0x50 || data[1] !== 0x4b) throw new Error("Not an XLSX, ODS or XLS workbook");
+  if (data[0] !== 0x50 || data[1] !== 0x4b) throw new UserError("Not an XLSX, ODS or XLS workbook");
   const files = unzipSync(data), text = (p: string) => (files[p] ? new TextDecoder().decode(files[p]) : undefined);
   if (files["content.xml"] && text("mimetype")?.includes("opendocument.spreadsheet")) return readOds(text("content.xml")!);
-  if (!files["xl/workbook.xml"]) throw new Error("Not an XLSX, ODS or XLS workbook");
+  if (!files["xl/workbook.xml"]) throw new UserError("Not an XLSX, ODS or XLS workbook");
   return readXlsx(text);
 }
 
@@ -121,7 +122,7 @@ function cfbStream(b: Uint8Array, want: string[]): Uint8Array {
     return { name, type: dir[o + 66], start: dd.getInt32(o + 116, true), size: dd.getUint32(o + 120, true) };
   });
   const e = entries.find((x) => x.type === 2 && want.includes(x.name));
-  if (!e) throw new Error("This XLS file has no Workbook stream");
+  if (!e) throw new UserError("This XLS file has no Workbook stream");
   if (e.size >= dv.getUint32(0x38, true)) return read(e.start).subarray(0, e.size);
   const mini = read(entries[0].start), mf = read(dv.getInt32(0x3c, true)), md = new DataView(mf.buffer), minifat = Array.from({ length: mf.length / 4 }, (_, i) => md.getInt32(i * 4, true));
   const ss = chain(e.start, minifat), out = new Uint8Array(ss.length * MS);
@@ -134,7 +135,7 @@ function readXls(file: Uint8Array): Sheet[] {
   type Rec = { type: number; at: number; len: number };
   const recs: Rec[] = [];
   for (let p = 0; p + 4 <= wb.length; ) { const type = dv.getUint16(p, true), len = dv.getUint16(p + 2, true); recs.push({ type, at: p + 4, len }); p += 4 + len; }
-  if (!recs.length || recs[0].type !== 0x809 || dv.getUint16(recs[0].at, true) !== 0x600) throw new Error("Only Excel 97-2003 (BIFF8) .xls files are supported");
+  if (!recs.length || recs[0].type !== 0x809 || dv.getUint16(recs[0].at, true) !== 0x600) throw new UserError("Only Excel 97-2003 (BIFF8) .xls files are supported");
   const latin = (o: number, n: number) => String.fromCharCode(...wb.subarray(o, o + n));
   const wide = (o: number, n: number) => { let s = ""; for (let i = 0; i < n; i++) s += String.fromCharCode(dv.getUint16(o + i * 2, true)); return s; };
   const ustr = (o: number, lenBytes: 1 | 2): [string, number] => { const n = lenBytes === 1 ? wb[o] : dv.getUint16(o, true), f = wb[o + lenBytes], rich = f & 8, ext = f & 4; let p = o + lenBytes + 1; const runs = rich ? dv.getUint16(p, true) : 0; if (rich) p += 2; const extLen = ext ? dv.getUint32(p, true) : 0; if (ext) p += 4; const s = f & 1 ? wide(p, n) : latin(p, n); p += n * (f & 1 ? 2 : 1) + runs * 4 + extLen; return [s, p - o]; };
@@ -200,8 +201,8 @@ export function writeXlsx(rows: string[][], sheet = "Sheet1", header = true): Ui
   const cell = (v: string, r: number, c: number) => {
     const ref = `${colName(c)}${r + 1}`, s = header && r === 0 ? ' s="1"' : "";
     if (v === "") return "";
-    if (/^-?(0|[1-9]\d{0,14})(\.\d+)?([eE][-+]?\d+)?$/.test(v.trim()) && r > 0) return `<c r="${ref}"${s}><v>${v.trim()}</v></c>`;
-    if (/^(TRUE|FALSE)$/i.test(v) && r > 0) return `<c r="${ref}" t="b"${s}><v>${/^true$/i.test(v) ? 1 : 0}</v></c>`;
+    if (/^-?(0|[1-9]\d{0,14})(\.\d+)?([eE][-+]?\d+)?$/.test(v.trim()) && r > 0) return `<c r="${ref}"${s}><v>${v.trim()}</v></c>`;  // error-ok: a regex test or fixed label, not an error message
+    if (/^(TRUE|FALSE)$/i.test(v) && r > 0) return `<c r="${ref}" t="b"${s}><v>${/^true$/i.test(v) ? 1 : 0}</v></c>`;  // error-ok: a regex test or fixed label, not an error message
     return `<c r="${ref}" t="inlineStr"${s}><is><t xml:space="preserve">${escText(v.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, ""))}</t></is></c>`;
   };
   const xml = (s: string) => strToU8(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n${s}`);

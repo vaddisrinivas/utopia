@@ -1,4 +1,5 @@
 // TOML 1.0 via smol-toml, plus a comment-keeping line formatter.
+import { UserError } from "@utopia/util/say";
 import { parse, stringify, TomlDate, TomlError } from "smol-toml";
 import { isObj, type Json } from "./dataLib";
 
@@ -9,14 +10,14 @@ const DT = /^(\d{4}-\d{2}-\d{2})([Tt ](\d{2}:\d{2}:\d{2}(\.\d+)?)(Z|z|[+-]\d{2}:
 export function parseToml(src: string): Tbl {
   const fromToml = (v: unknown): Json => v instanceof TomlDate ? v.toISOString().replace(/\.000(?=$|Z|[+-])/, "") : Array.isArray(v) ? v.map(fromToml) : isObj(v as Json) ? Object.fromEntries(Object.entries(v as Tbl).map(([k, x]) => [k, fromToml(x)])) : (v as Json);
   try { return fromToml(parse(String(src ?? ""))) as Tbl; }
-  catch (e) { if (!(e instanceof TomlError)) throw e; throw new Error(`TOML error at line ${e.line}, column ${e.column}: ${e.message.replace(/^Invalid TOML document: /, "").split("\n")[0]}`); }
+  catch (e) { if (!(e instanceof TomlError)) throw e; throw new UserError("TOML error at line {a0}, column {a1}: {a2}", { a0: e.line, a1: e.column, a2: e.message.replace(/^Invalid TOML document: /, "").split("\n")[0] }); }
 }
 
 /** JSON object → TOML document. Tables become [sections], arrays of objects [[sections]]; date-like text becomes TOML dates. */
 export function toToml(v: Json): string {
-  if (!isObj(v)) throw new Error("TOML needs an object at the top level");
+  if (!isObj(v)) throw new UserError("TOML needs an object at the top level");
   const toTomlVal = (x: Json): unknown => {
-    if (x === null) throw new Error("TOML has no null; remove or replace null values");
+    if (x === null) throw new UserError("TOML has no null; remove or replace null values");
     return typeof x === "string" && DT.test(x) ? new TomlDate(x) : Array.isArray(x) ? x.map(toTomlVal) : isObj(x) ? Object.fromEntries(Object.entries(x).map(([k, y]) => [k, toTomlVal(y)])) : x;
   };
   return stringify(toTomlVal(v)).replace(/\n*$/, "\n");

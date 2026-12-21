@@ -255,7 +255,7 @@ const RN: [number, string][] = [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"
 function roman(s: string) {
   if (/^\d+$/.test(s)) { let n = Number(s), o = ""; if (n < 1 || n > 3999) return "Enter 1–3999"; for (const [v, r] of RN) while (n >= v) (o += r), (n -= v); return o; }
   const u = s.toUpperCase();
-  if (!u || !/^M{0,3}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$/.test(u)) return "Not a valid Roman numeral (1–3999)";
+  if (!u || !/^M{0,3}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$/.test(u)) return "Not a valid Roman numeral (1–3999)";  // error-ok: a regex test or fixed label, not an error message
   let n = 0, k = 0;
   for (const [v, r] of RN) while (u.startsWith(r, k)) (n += v), (k += r.length);
   return String(n);

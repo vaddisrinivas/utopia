@@ -1,4 +1,5 @@
 // Shared helpers for the devutil tool groups (no tools here).
+import { UserError } from "@utopia/util/say";
 import { tool, type Check, type Field, type Group, type Inputs, type Out, type Tool } from "./kit";
 
 /** Tests may be a thunk so heavy fixtures (images, PDFs) are only built when the tests actually run. */
@@ -23,7 +24,7 @@ export const S = (v: unknown, d = "") => (v === undefined || v === null ? d : Ar
 /** Input as a number; missing or not a number → default. */
 export const N = (v: unknown, d = 0) => { const x = typeof v === "number" ? v : v === undefined || v === null || String(v).trim() === "" ? NaN : Number(String(v).replace(/[,_\s]/g, "")); return Number.isFinite(x) ? x : d; };
 /** Required number: throws a readable error. */
-export const need = (v: unknown, label: string) => { const x = N(v, NaN); if (!Number.isFinite(x)) throw new Error(`${label} must be a number`); return x; };
+export const need = (v: unknown, label: string) => { const x = N(v, NaN); if (!Number.isFinite(x)) throw new UserError("{a0} must be a number", { a0: label }); return x; };
 /** Round half away from zero, ignoring float noise (246.375 → 246.38). */
 export const r2 = (x: number, p = 2) => { const f = 10 ** p, y = Number((Math.abs(x) * f).toPrecision(15)); return (Math.sign(x) * Math.round(y)) / f || 0; };
 export const money = (x: number) => r2(x, 2);
@@ -48,7 +49,7 @@ export const bigToBytes = (x: bigint, len = 0) => { let h = x.toString(16); if (
 export const bitLen = (x: bigint) => (x === 0n ? 0 : x.toString(2).length);
 export const modPow = (b: bigint, e: bigint, m: bigint) => { let r = 1n; b %= m; if (b < 0n) b += m; while (e > 0n) { if (e & 1n) r = (r * b) % m; b = (b * b) % m; e >>= 1n; } return r; };
 export const egcd = (a: bigint, b: bigint): [bigint, bigint, bigint] => { let [r0, r1, s0, s1, t0, t1] = [a, b, 1n, 0n, 0n, 1n]; while (r1) { const q = r0 / r1; [r0, r1] = [r1, r0 - q * r1]; [s0, s1] = [s1, s0 - q * s1]; [t0, t1] = [t1, t0 - q * t1]; } return [r0, s0, t0]; };
-export const modInv = (a: bigint, m: bigint) => { const [g, x] = egcd(((a % m) + m) % m, m); if (g !== 1n) throw new Error("not invertible"); return ((x % m) + m) % m; };
+export const modInv = (a: bigint, m: bigint) => { const [g, x] = egcd(((a % m) + m) % m, m); if (g !== 1n) throw new UserError("not invertible"); return ((x % m) + m) % m; };
 export const gcd = (a: bigint, b: bigint): bigint => { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) [a, b] = [b, a % b]; return a; };
 const SMALL = (() => { const n = 2000, sv = new Uint8Array(n), out: bigint[] = []; for (let i = 2; i < n; i++) if (!sv[i]) { out.push(BigInt(i)); for (let j = i * i; j < n; j += i) sv[j] = 1; } return out; })();
 export const randBig = (bits: number) => { const b = rand(Math.ceil(bits / 8)); return bytesToBig(b) >> BigInt(b.length * 8 - bits); };
@@ -67,7 +68,7 @@ export const isPrime = (n: bigint, rounds = 24) => {
 };
 /** Random prime with exactly `bits` bits (top two bits set, so p·q has full length). */
 export const randomPrime = (bits: number, ok: (p: bigint) => boolean = () => true, rounds = 24) => {
-  if (bits < 2) throw new Error("bits must be ≥ 2");
+  if (bits < 2) throw new UserError("bits must be ≥ 2");
   if (bits === 2) return pick([2n, 3n]);
   for (;;) {
     let p = randBig(bits) | 1n | (1n << BigInt(bits - 1)); if (bits > 2) p |= 1n << BigInt(bits - 2);
@@ -77,6 +78,6 @@ export const randomPrime = (bits: number, ok: (p: bigint) => boolean = () => tru
 /** Parse an integer that may be decimal or 0x/0o/0b prefixed. */
 export const bigOf = (v: unknown) => {
   const t = S(v).trim().replace(/[_,\s]/g, ""); const neg = t.startsWith("-"), u = t.replace(/^[-+]/, "");
-  if (!/^(0x[0-9a-f]+|0o[0-7]+|0b[01]+|\d+)$/i.test(u)) throw new Error(`Not an integer: ${S(v)}`);
+  if (!/^(0x[0-9a-f]+|0o[0-7]+|0b[01]+|\d+)$/i.test(u)) throw new UserError("Not an integer: {a0}", { a0: S(v) });  // error-ok: a regex test or fixed label, not an error message
   const x = BigInt(u); return neg ? -x : x;
 };

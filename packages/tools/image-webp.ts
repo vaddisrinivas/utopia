@@ -1,11 +1,12 @@
 // WebP via libwebp (@jsquash/webp, wasm): decode lossy and lossless, encode lossless. Its codec is stills-only, so the
 // RIFF container and animation compositing are here. The wasm loads on first use (withWebp); calls stay synchronous.
+import { UserError } from "@utopia/util/say";
 import { gunzipSync } from "fflate";
 import { ascii, Buf, le16, le32, newImg, type Img } from "./image-core";
 
 type Codec = { decode(b: Uint8Array): { data: Uint8ClampedArray; width: number; height: number } | null; encode(d: Uint8ClampedArray | Uint8Array, w: number, h: number, o: object): Uint8Array | null };
 let codec: { dec: Codec; enc: Codec; options: object } | undefined, missed = false;
-const need = () => { if (codec) return codec; missed = true; throw new Error("WebP codec not loaded yet"); };
+const need = () => { if (codec) return codec; missed = true; throw new UserError("WebP codec not loaded yet"); };
 export async function loadWebp() {
   if (codec) return;
   const [dec, enc, meta, { default: wasm }] = await Promise.all([import("@jsquash/webp/codec/dec/webp_dec.js"), import("@jsquash/webp/codec/enc/webp_enc.js"), import("@jsquash/webp/meta.js"), import("./image-webp-wasm.json")]);
@@ -24,7 +25,7 @@ export async function withWebp<T>(f: () => T | Promise<T>): Promise<T> {
 // ---- Container
 export type WebpChunk = { id: string; data: Uint8Array };
 export function webpChunks(b: Uint8Array): WebpChunk[] {
-  if (ascii(b, 0, 4) !== "RIFF" || ascii(b, 8, 4) !== "WEBP") throw new Error("Not a WebP");
+  if (ascii(b, 0, 4) !== "RIFF" || ascii(b, 8, 4) !== "WEBP") throw new UserError("Not a WebP");
   const out: WebpChunk[] = [], end = Math.min(b.length, le32(b, 4) + 8);
   for (let o = 12; o + 8 <= end; ) { const n = le32(b, o + 4); out.push({ id: ascii(b, o, 4), data: b.subarray(o + 8, o + 8 + n) }); o += 8 + n + (n & 1); }
   return out;
@@ -38,11 +39,11 @@ const riff = (chunks: [string, Uint8Array][]) => {
 };
 const size24 = (w: number, h: number) => [w - 1, h - 1].flatMap((v) => [v & 255, (v >> 8) & 255, v >> 16]);
 const vp8x = (flags: number, w: number, h: number) => Uint8Array.of(flags, 0, 0, 0, ...size24(w, h));
-const decodeStill = (b: Uint8Array): Img => { const r = need().dec.decode(b); if (!r) throw new Error("Bad WebP data"); return { w: r.width, h: r.height, d: new Uint8ClampedArray(r.data) as Img["d"] }; };
+const decodeStill = (b: Uint8Array): Img => { const r = need().dec.decode(b); if (!r) throw new UserError("Bad WebP data"); return { w: r.width, h: r.height, d: new Uint8ClampedArray(r.data) as Img["d"] }; };
 /** One frame's chunks, rewrapped as a still file (lossy-with-alpha needs a VP8X header). */
 function frameImage(chunks: WebpChunk[], w: number, h: number): Img {
   const image = chunks.filter((c) => c.id === "VP8L" || c.id === "VP8 " || c.id === "ALPH");
-  if (!image.some((c) => c.id !== "ALPH")) throw new Error("WebP has no image data");
+  if (!image.some((c) => c.id !== "ALPH")) throw new UserError("WebP has no image data");
   const parts = image.map((c): [string, Uint8Array] => [c.id, c.data]);
   return decodeStill(riff(image.some((c) => c.id === "ALPH") ? [["VP8X", vp8x(0x10, w, h)], ...parts] : parts));
 }
@@ -92,7 +93,7 @@ export function webpInfo(b: Uint8Array) {
 /** A lossless still. Quality 100 is exact; lower is libwebp's near-lossless preprocessing. */
 export function encodeWebp(im: Img, quality = 100): Uint8Array {
   const { enc, options } = need(), out = enc.encode(im.d, im.w, im.h, { ...options, lossless: 1, exact: 1, quality: 75, near_lossless: Math.max(0, Math.min(100, Math.round(quality))) });
-  if (!out) throw new Error("WebP encoding failed");
+  if (!out) throw new UserError("WebP encoding failed");
   return new Uint8Array(out); // copied out of wasm memory
 }
 

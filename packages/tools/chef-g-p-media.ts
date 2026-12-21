@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 import HeatmapChart from "cyberchef/src/core/operations/HeatmapChart.mjs";
 import HexDensityChart from "cyberchef/src/core/operations/HexDensityChart.mjs";
 import { args } from "./cc";
@@ -16,11 +17,11 @@ const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g,
 function points(text: string, rowSep: string, colSep: string, cols: string) {
   const rs = rowSep === "\\n" || !rowSep ? /\r?\n/ : rowSep === "\\r\\n" ? "\r\n" : rowSep, cs = colSep === "\\t" ? "\t" : colSep || ",";
   const rows = text.split(rs).map((r) => r.split(cs).map((c) => c.trim())).filter((r) => r.length >= 2 && r.some(Boolean));
-  if (!rows.length) throw new Error("Give data as one x,y pair per line");
+  if (!rows.length) throw new UserError("Give data as one x,y pair per line");
   const header = rows[0].some((c) => c !== "" && isNaN(Number(c))) ? rows.shift()! : null;
   const [xi, yi] = (cols || "0,1").split(",").map((c) => { const n = c.trim(), k = header ? header.indexOf(n) : -1; return k >= 0 ? k : Number(n) || 0; });
   const pts = rows.map((r) => [r[xi], r[yi]]).filter(([x, y]) => x !== "" && y !== "" && isFinite(Number(x)) && isFinite(Number(y)));
-  if (!pts.length) throw new Error("No numeric x,y values found");
+  if (!pts.length) throw new UserError("No numeric x,y values found");
   return { csv: [...(header ? [[header[xi] ?? "x", header[yi] ?? "y"]] : []), ...pts].map((r) => r.join(",")).join("\n"), header: !!header };
 }
 function chart(Op: typeof HeatmapChart, i: Record<string, unknown>, more: Record<string, unknown>, name: string) {
@@ -91,7 +92,7 @@ export const tools: Tool[] = [
     id: "image-filter", name: "Image Filter", summary: "Turn a photo greyscale or sepia (PNG, JPEG, GIF, BMP, WebP, TIFF in; PNG out).", group: "image",
     in: [{ name: "image", kind: "file" }, { name: "filter", kind: "choice", options: ["Greyscale", "Sepia"], value: "Greyscale" }],
     run: (i) => {
-      if (!isBytes(i.image)) throw new Error("Pick an image");
+      if (!isBytes(i.image)) throw new UserError("Pick an image");
       const im = decodeImage(i.image.data);
       filter(im.d, String(i.filter));
       return file(i.image.name.replace(/\.[^.]+$/, "") + `-${String(i.filter).toLowerCase()}.png`, encodeImage(im, "png"), "image/png");
@@ -119,9 +120,9 @@ export const tools: Tool[] = [
     in: [{ name: "media", kind: "file", optional: true }, { name: "text", label: "…or paste Base64 / hex", kind: "long" }, { name: "textFormat", label: "Pasted format", kind: "choice", options: ["Base64", "Hex"], value: "Base64" }],
     run: (i) => {
       const data = isBytes(i.media) ? i.media.data : decode(String(i.text ?? "").trim(), String(i.textFormat));
-      if (!data.length) throw new Error("Pick a file or paste Base64/hex data");
+      if (!data.length) throw new UserError("Pick a file or paste Base64/hex data");
       const k = sniff(data, isBytes(i.media) ? i.media.name : "");
-      if (!/^(audio|video|image)\//.test(k.mime)) throw new Error(`This looks like ${k.what}, not audio, video or an image`);
+      if (!/^(audio|video|image)\//.test(k.mime)) throw new UserError("This looks like {a0}, not audio, video or an image", { a0: k.what });
       return file(`${isBytes(i.media) ? i.media.name.replace(/\.[^.]+$/, "") : "media"}.${k.ext}`, data, k.mime);
     },
     tests: [

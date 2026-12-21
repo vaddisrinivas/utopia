@@ -1,4 +1,5 @@
 // Font file reader over fontkit (TTF/OTF, TTC collections, WOFF, WOFF2). Reads tables, never renders.
+import { UserError } from "@utopia/util/say";
 import { create } from "fontkit";
 import { file, unb64, type Bytes, type Tool } from "./kit";
 import { fil, N, T } from "./devutil-lib";
@@ -9,7 +10,7 @@ type Face = { x: any; container: string };
 const CONTAINER: Record<string, string> = { wOFF: "WOFF", wOF2: "WOFF2", ttcf: "TTC", OTTO: "OTF" };
 function faces(b: Uint8Array): Face[] {
   let r: any;
-  try { r = create(b as any); } catch { throw new Error("Not a font file (TTF, OTF, TTC, WOFF or WOFF2)"); }
+  try { r = create(b as any); } catch { throw new UserError("Not a font file (TTF, OTF, TTC, WOFF or WOFF2)"); }  // error-ok: the cause adds nothing for the reader, the fixed sentence is the message
   const container = CONTAINER[String.fromCharCode(...b.subarray(0, 4))] ?? "TTF";
   return (r.fonts ?? [r]).map((x: any) => ({ x, container }));
 }
@@ -62,7 +63,7 @@ export const tools: Tool[] = [
 
   T("font-inspector", "Font Inspector", "design", "Deep look at one font face: names, licence, embedding rights, metrics, OpenType features and scripts, variable axes, Unicode coverage and tables.",
     [fil("input", ACCEPT), { name: "face", kind: "number", value: 1, hint: "face number inside a .ttc collection" }],
-    (i) => { const fs = faces((i.input as Bytes).data), k = Math.round(N(i.face, 1)); if (k < 1 || k > fs.length) throw new Error(`This file has ${fs.length} face(s)`); return describe(fs[k - 1], true); },
+    (i) => { const fs = faces((i.input as Bytes).data), k = Math.round(N(i.face, 1)); if (k < 1 || k > fs.length) throw new UserError("This file has {a0} face(s)", { a0: fs.length }); return describe(fs[k - 1], true); },
     [[{ input: fontFile("t.ttf", FONT_TTF) }, (o) => {
       const x = o as Record<string, unknown> & { metrics: Record<string, unknown>; coverage: Record<string, number>; tables: string[] };
       return x.designer === "Ada Type" && x.manufacturer === "Utopia Foundry" && x.vendor === "UTOP" && x.license === "SIL Open Font License 1.1" && x.copyright === "(c) 2026 Test" && x.embedding === "installable" && x.created === "1999-01-24"

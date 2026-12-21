@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 import { lines, str, tool, utf8, type Bytes, type Field, type Inputs, type Out, type Tool } from "./kit";
 import { CASES, rng, TRANSFORMS, words } from "./text-business-lines";
 
@@ -313,7 +314,7 @@ export const tools: Tool[] = [
       [{ files: [{ name: "c.py", mime: "", data: utf8("def run(): pass") }] }, "No misspellings found in 1 file."]]),
   T("choose-a-snippet-with-fill-in-fields", "Fill In a Snippet", "Pick a snippet from your library and fill its {{fields}} (with optional {{field|default}}).",
     [{ name: "library", kind: "long", value: SNIPS, hint: "## name\\nsnippet with {{fields}}" }, { name: "snippet", label: "Snippet name" }, { name: "values", kind: "long", hint: "name: Ann\ntopic: the invoice" }],
-    (i) => { const lib = parseLib(S(i, "library")), t = S(i, "snippet") ? pick(lib, S(i, "snippet")) : [...lib.values()][0]; if (t === undefined) throw new Error(`No snippet called "${S(i, "snippet")}". Have: ${[...lib.keys()].join(", ")}`); return fill(t, kv(S(i, "values"))); },
+    (i) => { const lib = parseLib(S(i, "library")), t = S(i, "snippet") ? pick(lib, S(i, "snippet")) : [...lib.values()][0]; if (t === undefined) throw new UserError("{m}", { m: `No snippet called "${S(i, "snippet")}". Have: ${[...lib.keys()].join(", ")}` }); return fill(t, kv(S(i, "values"))); },
     [[{ library: SNIPS, snippet: "follow", values: "Name: Ann" }, "Hi Ann,\nJust checking in on our last chat."], [{ library: SNIPS, snippet: "greeting", values: "" }, "Hi {{name}}, thanks for reaching out!"], [{ library: "Plain {{x}}", values: "x = 1" }, "Plain 1"]]),
   T("store-retrieve-snippets-on-demand", "Snippet Library", "Keep reusable text snippets in one note: get, add, delete, list or search them.",
     [{ name: "library", kind: "long", value: SNIPS }, { name: "action", kind: "choice", options: ["get", "add", "delete", "list", "search"], value: "get" }, { name: "name", label: "Snippet name or search" }, { name: "text", label: "Snippet text (for add)", kind: "long" }],
@@ -321,10 +322,10 @@ export const tools: Tool[] = [
       const lib = parseLib(S(i, "library")), name = S(i, "name").trim();
       if (i.action === "list") return [...lib.keys()].join("\n");
       if (i.action === "search") return [...lib].filter(([k, v]) => `${k}\n${v}`.toLowerCase().includes(name.toLowerCase())).map(([k]) => k).join("\n") || "No matches.";
-      if (i.action === "add") { if (!name) throw new Error("Give the snippet a name"); lib.set(name, S(i).trim()); return showLib(lib); }
-      if (i.action === "delete") { const k = [...lib.keys()].find((x) => x.toLowerCase() === name.toLowerCase()); if (!k) throw new Error(`No snippet called "${name}"`); lib.delete(k); return showLib(lib); }
+      if (i.action === "add") { if (!name) throw new UserError("Give the snippet a name"); lib.set(name, S(i).trim()); return showLib(lib); }
+      if (i.action === "delete") { const k = [...lib.keys()].find((x) => x.toLowerCase() === name.toLowerCase()); if (!k) throw new UserError("{m}", { m: `No snippet called "${name}"` }); lib.delete(k); return showLib(lib); }
       const t = pick(lib, name);
-      if (t === undefined) throw new Error(`No snippet called "${name}"`);
+      if (t === undefined) throw new UserError("{m}", { m: `No snippet called "${name}"` });
       return t;
     },
     [[{ library: SNIPS, action: "get", name: "Greeting" }, "Hi {{name}}, thanks for reaching out!"], [{ library: SNIPS, action: "add", name: "bye", text: "See you!" }, `${SNIPS}\n\n## bye\nSee you!`], [{ library: SNIPS, action: "delete", name: "greeting" }, "## follow up\nHi {{name}},\nJust checking in on {{topic|our last chat}}."], [{ library: SNIPS, action: "search", name: "checking" }, "follow up"], [{ library: SNIPS, action: "list" }, "greeting\nfollow up"]]),
@@ -376,10 +377,10 @@ export const tools: Tool[] = [
     },
     [[{ text: "  Hello\u200b   world  \n\n\n\n\tnext\u00a0line " }, "Hello world\n\nnext line"], [{ text: "<p>Hi &amp; bye 😀🎉</p>\n\n<p>\u201cok\u201d</p>", html: true, emoji: true, quotes: true, blank: true }, "Hi & bye\n\"ok\""]]),
   T("invoke-explicit-selected-text-actions", "Text Actions", "Apply one quick action to a piece of text: change case, sort, trim, encode and more.", [TXT, { name: "action", kind: "choice", options: Object.keys(TRANSFORMS), value: "uppercase" }],
-    (i) => { const f = TRANSFORMS[String(i.action)]; if (!f) throw new Error(`Unknown action. Try: ${Object.keys(TRANSFORMS).join(", ")}`); return f(S(i)); },
+    (i) => { const f = TRANSFORMS[String(i.action)]; if (!f) throw new UserError("Unknown action. Try: {a0}", { a0: Object.keys(TRANSFORMS).join(", ") }); return f(S(i)); },
     [[{ text: "hello world", action: "title case" }, "Hello World"], [{ text: "b\na\nb", action: "unique lines" }, "b\na"], [{ text: "a b&c", action: "url encode" }, "a%20b%26c"]]),
   T("transform-explicit-text", "Transform Text (Pipeline)", "Run text through several actions in order, e.g. “trim lines, remove empty lines, sort lines”.", [TXT, { name: "steps", kind: "long", value: "trim lines, remove empty lines", hint: Object.keys(TRANSFORMS).join(", ") }],
-    (i) => S(i, "steps").split(/[,\n>|]+/).map((x) => x.trim().toLowerCase()).filter(Boolean).reduce((s, step) => { const f = TRANSFORMS[step]; if (!f) throw new Error(`Unknown step "${step}". Steps: ${Object.keys(TRANSFORMS).join(", ")}`); return f(s); }, S(i)),
+    (i) => S(i, "steps").split(/[,\n>|]+/).map((x) => x.trim().toLowerCase()).filter(Boolean).reduce((s, step) => { const f = TRANSFORMS[step]; if (!f) throw new UserError("{m}", { m: `Unknown step "${step}". Steps: ${Object.keys(TRANSFORMS).join(", ")}` }); return f(s); }, S(i)),
     [[{ text: "  pear \n\napple\n  Fig", steps: "trim lines, remove empty lines, sort lines, uppercase" }, "APPLE\nFIG\nPEAR"], [{ text: "Hello World", steps: "snake case > reverse text" }, "dlrow_olleh"]]),
   T("localize-interface-copy", "Localize Interface Copy", "Turn UI strings into iOS, Android, gettext or JSON files, or pseudo-localize them to test layouts; placeholders stay intact.",
     [{ name: "strings", kind: "long", hint: "welcome = Welcome, {name}!\nSave changes" }, { name: "action", kind: "choice", options: ["export", "pseudo-localize"], value: "export" }, { name: "format", kind: "choice", options: Object.keys(FORMATS), value: "json" }],

@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 import { hex, str, unb64, utf8, type Tool } from "./kit";
 import { rng } from "./image-core";
 import { decode, encode, FORMATS, mk, OUTS } from "./chef-g-p-lib";
@@ -9,14 +10,14 @@ import { jsonPath } from "./dataJson";
 // JSON tools: beautify, CSV, JSONPath, jq, JSONata, mock data, PHP serialization, Protocol Buffers.
 
 type V = any;
-const parseJson = (s: unknown) => { try { return JSON.parse(String(s ?? "")); } catch (e) { throw new Error(`Invalid JSON: ${(e as Error).message}`); } };
+const parseJson = (s: unknown) => { try { return JSON.parse(String(s ?? "")); } catch (e) { throw new UserError("Invalid JSON: {a0}", { a0: (e as Error).message }); } };
 
 // ---------- JSON reformatting that keeps number text and duplicate keys ----------
 type J = { t: "o"; e: [string, J][] } | { t: "a"; e: J[] } | { t: "v"; raw: string };
 function parseRaw(s: string): J {
   let i = 0;
   const ws = () => { while (/\s/.test(s[i] ?? "")) i++; };
-  const err = (): never => { throw new Error(`Invalid JSON at position ${i}`); };
+  const err = (): never => { throw new UserError("Invalid JSON at position {a0}", { a0: i }); };
   const strTok = () => { const m = s.slice(i).match(/^"(?:[^"\\\u0000-\u001f]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*"/) ?? err(); i += m[0].length; return m[0]; };
   const val = (): J => {
     ws();
@@ -85,7 +86,7 @@ function mockGen(seed: number) {
       case "url": return `https://${pick(COMPANY).toLowerCase()}.example.com/${pick(WORDS)}`;
       case "ip": return Array.from({ length: 4 }, () => int(1, 254)).join(".");
       case "oneOf": return pick(a.join(" ").split("|"));
-      default: throw new Error(`Unknown placeholder {{${name}}}`);
+      default: throw new UserError("{m}", { m: `Unknown placeholder {{${name}}}` });
     }
   };
 }
@@ -103,7 +104,7 @@ function mock(template: V, count: number, seed: number) {
 // ---------- PHP serialization ----------
 function phpUnserialize(b: Uint8Array): V {
   let i = 0;
-  const err = (m = "Malformed data"): never => { throw new Error(`${m} at byte ${i}`); };
+  const err = (m = "Malformed data"): never => { throw new UserError("{a0} at byte {a1}", { a0: m, a1: i }); };
   const until = (c: string) => { const j = b.indexOf(c.charCodeAt(0), i); if (j < 0) err(`Expected "${c}"`); const s = str(b.subarray(i, j)); i = j + 1; return s; };
   const expect = (c: string) => { if (b[i++] !== c.charCodeAt(0)) err(`Expected "${c}"`); };
   const strBody = () => { const n = +until(":"); expect('"'); const s = str(b.subarray(i, i + n)); i += n; expect('"'); return s; };
@@ -146,7 +147,7 @@ function phpSerialize(v: V, objAsClass: boolean): string {
 const pbType = (schema: unknown, name: unknown) => {
   PB.updateProtoRoot(String(schema));
   const n = String(name ?? "").trim() || PB.mainMessageName;
-  if (!n) throw new Error("No message definitions found in the .proto schema");
+  if (!n) throw new UserError("No message definitions found in the .proto schema");
   return PB.parsedProto.root.lookupType(n);
 };
 // 64-bit integers: exact (a number when safe, else a decimal string), not rounded through Number.
@@ -154,8 +155,8 @@ const num = (n: bigint) => (n >= BigInt(Number.MIN_SAFE_INTEGER) && n <= BigInt(
 /** CyberChef's schemaless decoder, its varint / fixed64 readers swapped for BigInt ones for the (synchronous) call. */
 const schemaless = (b: Uint8Array) => {
   const P = PB.prototype, [v0, u0] = [P._varInt, P._uint64];
-  P._varInt = function (this: { data: Uint8Array; offset: number; LENGTH: number }) { let r = 0n, s = 0n, x; do { if (this.offset >= this.LENGTH) throw new Error("Exhausted Buffer"); x = this.data[this.offset++]; r |= BigInt(x & 127) << s; s += 7n; } while (x & 128); return num(BigInt.asUintN(64, r)); };
-  P._uint64 = function (this: { data: Uint8Array; offset: number; LENGTH: number }) { if (this.offset + 8 > this.LENGTH) throw new Error("Exhausted Buffer"); let r = 0n; for (let k = 7; k >= 0; k--) r = (r << 8n) | BigInt(this.data[this.offset + k]); this.offset += 8; return num(r); };
+  P._varInt = function (this: { data: Uint8Array; offset: number; LENGTH: number }) { let r = 0n, s = 0n, x; do { if (this.offset >= this.LENGTH) throw new UserError("Exhausted Buffer"); x = this.data[this.offset++]; r |= BigInt(x & 127) << s; s += 7n; } while (x & 128); return num(BigInt.asUintN(64, r)); };
+  P._uint64 = function (this: { data: Uint8Array; offset: number; LENGTH: number }) { if (this.offset + 8 > this.LENGTH) throw new UserError("Exhausted Buffer"); let r = 0n; for (let k = 7; k >= 0; k--) r = (r << 8n) | BigInt(this.data[this.offset + k]); this.offset += 8; return num(r); };
   try { return PB.decode(Array.from(b), ["", false, false]); } finally { [P._varInt, P._uint64] = [v0, u0]; }
 };
 const LONGS = new Set(["int64", "uint64", "sint64", "fixed64", "sfixed64"]);
@@ -229,7 +230,7 @@ export const tools: Tool[] = [
       parseJson(i.json);
       (Uint8Array as any).fromBase64 ??= unb64; // jq-wasm/inline decodes its wasm with this (missing on Android WebView)
       const r = await (await import("jq-wasm/inline")).raw(String(i.json), String(i.program || "."), [...(i.raw ? ["-r"] : []), ...(i.compact ? ["-c"] : [])]);
-      if (r.exitCode) throw new Error(r.stderr.trim() || `jq exited with ${r.exitCode}`);
+      if (r.exitCode) throw new UserError("{m}", { m: r.stderr.trim() || `jq exited with ${r.exitCode}` });
       return r.stdout;
     },
     tests: [
@@ -270,7 +271,7 @@ export const tools: Tool[] = [
     },
     tests: [
       [{ template: '{"n": "{{int 5 5}}", "ok": true, "label": "item-{{index}}", "pick": "{{oneOf red}}"}', count: 2 }, '[\n  {\n    "n": 5,\n    "ok": true,\n    "label": "item-1",\n    "pick": "red"\n  },\n  {\n    "n": 5,\n    "ok": true,\n    "label": "item-2",\n    "pick": "red"\n  }\n]'],
-      [{ seed: "abc" }, (o) => { const a = JSON.parse(String(o)); return a.length === 5 && a.every((r: V, k: number) => r.id === k + 1 && /@example\./.test(r.email) && r.age >= 18 && r.age <= 80 && typeof r.active === "boolean" && /^20(1[5-9]|2\d)-\d\d-\d\d$/.test(r.joined)); }],
+      [{ seed: "abc" }, (o) => { const a = JSON.parse(String(o)); return a.length === 5 && a.every((r: V, k: number) => r.id === k + 1 && /@example\./.test(r.email) && r.age >= 18 && r.age <= 80 && typeof r.active === "boolean" && /^20(1[5-9]|2\d)-\d\d-\d\d$/.test(r.joined)); }],  // error-ok: a regex test or fixed label, not an error message
       [{ template: '{"id":"{{uuid}}"}', count: 3, seed: "x" }, (o) => JSON.parse(String(o)).every((r: V) => /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(r.id))],
     ],
   }),

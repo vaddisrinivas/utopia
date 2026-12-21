@@ -1,5 +1,6 @@
 // Video and media container tools. Streams are copied, never re-encoded: probing, chapters, subtitles, audio
 // extraction, muting, audio replacement, keyframe trims and splits, and rotate/flip via the display matrix.
+import { UserError } from "@utopia/util/say";
 import { human } from "./files-media-files";
 import { buildMp4, chapterTracks, editOffset, element, isMkv, isMp4, mkvWithout, mp4Chapters, mp4Cues, mp4aEntry, readMkv, readMovie, cut, tx3gEntry, tx3gSample, videoEntry, writeMovie, type Movie, type Out, type Track } from "./files-media-mp4";
 import { AAC_RATES, adtsFrames, isAdts, mp3Frames, opusSamples, probe, probeTags, writeOgg, type Probe } from "./files-media-probe";
@@ -9,11 +10,11 @@ import { file, stem, str, tool, utf8, type Bytes, type Field, type Tool } from "
 const MEDIA: Field = { name: "file", kind: "file", label: "Media file", accept: "video/*,audio/*" };
 const VIDEO: Field = { name: "file", kind: "file", label: "Video", accept: "video/*", hint: "MP4, MOV or M4V" };
 const concatBytes = (parts: Uint8Array[]) => { const o = new Uint8Array(parts.reduce((s, p) => s + p.length, 0)); parts.reduce((n, p) => (o.set(p, n), n + p.length), 0); return o; };
-const secs = (v: unknown, fallback = 0) => { const s = String(v ?? "").trim(); if (!s) return fallback; const n = s.split(":").reduce((t, p) => t * 60 + Number(p), 0); if (!Number.isFinite(n) || n < 0) throw new Error(`Not a time: ${v}`); return n; };
+const secs = (v: unknown, fallback = 0) => { const s = String(v ?? "").trim(); if (!s) return fallback; const n = s.split(":").reduce((t, p) => t * 60 + Number(p), 0); if (!Number.isFinite(n) || n < 0) throw new UserError("Not a time: {a0}", { a0: String(v) }); return n; };
 
 function movieOf(f: Bytes): { d: Uint8Array; movie: Movie } {
-  if (!f?.data) throw new Error("Pick a video");
-  if (!isMp4(f.data)) throw new Error(isMkv(f.data) ? "Matroska/WebM can't be cut or remuxed here; this works on MP4, MOV and M4V" : "Not an MP4/MOV file");
+  if (!f?.data) throw new UserError("Pick a video");
+  if (!isMp4(f.data)) throw new UserError("{m}", { m: isMkv(f.data) ? "Matroska/WebM can't be cut or remuxed here; this works on MP4, MOV and M4V" : "Not an MP4/MOV file" });
   return { d: f.data, movie: readMovie(f.data) };
 }
 const whole = (t: Track): Out => ({ track: t, samples: t.samples });
@@ -32,14 +33,14 @@ export function transform(matrix: number[], r: M2, w: number, h: number): number
 }
 function retransform(f: Bytes, key: string, suffix: string) {
   const src = movieOf(f), outs = src.movie.tracks.map((t): Out => (t.handler === "vide" ? { ...whole(t), matrix: transform(t.matrix!, TURN[key], t.width ?? 0, t.height ?? 0) } : whole(t)));
-  if (!outs.some((o) => o.matrix)) throw new Error("No video track");
+  if (!outs.some((o) => o.matrix)) throw new UserError("No video track");
   const e = ext(src.movie);
   return file(`${stem(f.name)}-${suffix}.${e}`, writeMovie([src], outs), mimeOf(e));
 }
 
 // ---------- audio out of containers ----------
 function oggFromMkv(t: { codec: string; rate?: number; priv?: Uint8Array }, frames: { time: number; data: Uint8Array }[]) {
-  if (!t.priv) throw new Error("The audio track has no codec header");
+  if (!t.priv) throw new UserError("The audio track has no codec header");
   if (t.codec === "A_OPUS") {
     const tags = concatBytes([utf8("OpusTags"), Uint8Array.of(6, 0, 0, 0), utf8("Utopia"), new Uint8Array(4)]);
     let g = 0;
@@ -61,7 +62,7 @@ export function extractAudio(f: Bytes): Bytes {
   const d = f.data, name = stem(f.name);
   if (isMp4(d)) {
     const movie = readMovie(d), t = movie.tracks.find((x) => x.handler === "soun");
-    if (!t) throw new Error("This video has no audio track");
+    if (!t) throw new UserError("This video has no audio track");
     const raw = (e: string, mime: string) => file(`${name}.${e}`, concatBytes(t.samples.map((s) => d.subarray(s.off, s.off + s.size))), mime);
     if (t.profile === "MP3") return raw("mp3", "audio/mpeg");
     if (t.codec === "ac-3" || t.codec === "ec-3") return raw(t.codec.replace("-", ""), "audio/" + t.codec.replace("-", ""));
@@ -69,7 +70,7 @@ export function extractAudio(f: Bytes): Bytes {
   }
   if (isMkv(d)) {
     const m = readMkv(d), t = m.tracks.find((x) => x.type === "audio");
-    if (!t) throw new Error("This video has no audio track");
+    if (!t) throw new UserError("This video has no audio track");
     const frames = m.frames(t.number), data = () => concatBytes(frames.map((x) => x.data));
     switch (t.codec) {
       case "A_AAC": return file(`${name}.m4a`, buildMp4([{ handler: "soun", timescale: t.rate ?? 44100, entry: mp4aEntry(t.channels ?? 2, t.rate ?? 44100, 0x40, t.priv), samples: frames.map((x) => ({ data: x.data, dur: 1024 })), language: t.language }], { brand: "M4A " }), "audio/mp4");
@@ -79,10 +80,10 @@ export function extractAudio(f: Bytes): Bytes {
       case "A_MPEG/L3": return file(`${name}.mp3`, data(), "audio/mpeg");
       case "A_AC3": case "A_EAC3": case "A_DTS": { const e = t.codec.slice(2).toLowerCase(); return file(`${name}.${e}`, data(), `audio/${e}`); }
       case "A_PCM/INT/LIT": case "A_PCM/FLOAT/IEEE": { const b = data(); return file(`${name}.wav`, concatBytes([wavHeader(b.length, t.channels ?? 2, Math.round(t.rate ?? 44100), t.bits ?? 16, t.codec.includes("FLOAT")), b]), "audio/wav"); }
-      default: throw new Error(`Can't copy ${t.codec} audio into a standalone file`);
+      default: throw new UserError("Can't copy {a0} audio into a standalone file", { a0: t.codec });
     }
   }
-  throw new Error("Not an MP4/MOV or Matroska/WebM file");
+  throw new UserError("Not an MP4/MOV or Matroska/WebM file");
 }
 
 /** Audio from an MP4/M4A/MOV, MP3 or ADTS .aac file, as an MP4 audio track ready to mux. */
@@ -95,12 +96,12 @@ function audioSource(f: Bytes): { d: Uint8Array; movie: Movie; track: Track } {
       mp4 = buildMp4([{ handler: "soun", timescale: rate, entry: mp4aEntry(a.channels, rate, 0x40, Uint8Array.of((a.profile << 3) | (a.rateIndex >> 1), ((a.rateIndex & 1) << 7) | (a.channels << 3))), samples: fs.map((x) => ({ data: d.subarray(x.off + x.head, x.off + x.size), dur: 1024 })) }]);
     } else {
       const fs = mp3Frames(d);
-      if (fs.length < 2) throw new Error("The audio must be M4A/MP4/MOV, MP3 or AAC (ADTS)");
+      if (fs.length < 2) throw new UserError("The audio must be M4A/MP4/MOV, MP3 or AAC (ADTS)");
       mp4 = buildMp4([{ handler: "soun", timescale: fs[0].rate, entry: mp4aEntry(fs[0].channels, fs[0].rate, 0x6b), samples: fs.map((x) => ({ data: d.subarray(x.off, x.off + x.size), dur: x.samples })) }]);
     }
   }
   const movie = readMovie(mp4), track = movie.tracks.find((t) => t.handler === "soun");
-  if (!track) throw new Error("That file has no audio track");
+  if (!track) throw new UserError("That file has no audio track");
   return { d: mp4, movie, track };
 }
 
@@ -109,19 +110,19 @@ export function containerCues(d: Uint8Array, nth = 1): Cue[] {
   if (isMp4(d)) {
     const m = readMovie(d), chaps = chapterTracks(d, m), subs = m.tracks.filter((t) => ["tx3g", "wvtt", "text"].includes(t.codec) && !chaps.has(t.id));
     const t = subs[nth - 1];
-    if (!t) throw new Error(subs.length ? `There are only ${subs.length} subtitle tracks` : "No text subtitle track (tx3g/WebVTT) in this file");
+    if (!t) throw new UserError("{m}", { m: subs.length ? `There are only ${subs.length} subtitle tracks` : "No text subtitle track (tx3g/WebVTT) in this file" });
     return mp4Cues(d, t);
   }
   if (isMkv(d)) {
     const m = readMkv(d), subs = m.tracks.filter((t) => t.type === "subtitle" && /^(S_TEXT\/|D_WEBVTT)/.test(t.codec)), t = subs[nth - 1];
-    if (!t) throw new Error(subs.length ? `There are only ${subs.length} text subtitle tracks` : "No text subtitle track (bitmap subtitles can't be converted)");
+    if (!t) throw new UserError("{m}", { m: subs.length ? `There are only ${subs.length} text subtitle tracks` : "No text subtitle track (bitmap subtitles can't be converted)" });
     const fr = m.frames(t.number), ass = /ASS|SSA/.test(t.codec);
     return fr.map((x, k) => {
       const raw = str(x.data);
       return { start: x.time, end: x.dur ? x.time + x.dur : fr[k + 1]?.time ?? x.time + 3, text: ass ? assText(raw.split(",").slice(8).join(",")) : raw.replace(/<(?!\/?[ibu]>)[^>]*>/g, "").trim() };
     }).filter((c) => c.text);
   }
-  throw new Error("Not an MP4/MOV or Matroska/WebM file");
+  throw new UserError("Not an MP4/MOV or Matroska/WebM file");
 }
 
 // ---------- MediaInfo-style report ----------
@@ -284,7 +285,7 @@ export const tools: Tool[] = [
       const lead = src.movie.tracks.find((t) => t.handler === "vide") ?? src.movie.tracks[0], lc = cut(lead, from + off(lead), to + off(lead), true), first = lead.samples.find((x) => x.dts / lead.timescale >= lc.start)!;
       const start = Math.max(0, (first.dts + first.cts) / lead.timescale - off(lead)); // presentation time of the keyframe
       const outs = src.movie.tracks.map((t): Out => { const c = t === lead ? lc : cut(t, start + off(t), to + off(t), false); return { track: t, samples: c.samples, skip: c.skip, len: to - start }; }).filter((o) => o.samples.length);
-      if (!outs.length) throw new Error("Nothing in that range");
+      if (!outs.length) throw new UserError("Nothing in that range");
       const e = ext(src.movie);
       return file(`${stem(i.file.name)}-trim.${e}`, writeMovie([src], outs, { cut: true }), mimeOf(e));
     },

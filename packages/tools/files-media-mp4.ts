@@ -1,4 +1,5 @@
 // MP4/MOV (ISO BMFF) parsing and remuxing, plus Matroska/WebM (EBML) parsing. No codecs: samples are copied as-is.
+import { UserError } from "@utopia/util/say";
 import { Buf } from "./files-media-codec";
 
 export type Box = { type: string; start: number; body: number; end: number };
@@ -82,7 +83,7 @@ function esdsProfile(d: Uint8Array, a: number, b: number) {
 
 export function readMovie(d: Uint8Array): Movie {
   const top = boxes(d, 0, d.length), moov = child(d, top, "moov");
-  if (!moov) throw new Error("Not an MP4/MOV file (no moov box)");
+  if (!moov) throw new UserError("Not an MP4/MOV file (no moov box)");
   const ftyp = child(d, top, "ftyp"), mvhd = child(d, kids(d, moov), "mvhd")!, v1 = d[mvhd.body] === 1;
   const timescale = be32(d, mvhd.body + (v1 ? 20 : 12)), duration = v1 ? be64(d, mvhd.body + 24) : be32(d, mvhd.body + 16);
   const tracks: Track[] = [];
@@ -204,7 +205,7 @@ function sourceEdit(d: Uint8Array, t: Track, movieScale: number) {
  */
 export function writeMovie(src: { d: Uint8Array; movie: Movie }[], outs: Out[], opts: { brand?: string; cut?: boolean } = {}): Uint8Array {
   const { d: d0, movie: m0 } = src[0], ts = m0.timescale || 1000, from = (t: Track) => src.find((s) => s.movie.tracks.includes(t))!, owner = (t: Track) => from(t).d;
-  if (outs.some((o) => !o.samples.length)) throw new Error("A track has no samples here (fragmented MP4s and empty cuts can't be remuxed)");
+  if (outs.some((o) => !o.samples.length)) throw new UserError("A track has no samples here (fragmented MP4s and empty cuts can't be remuxed)");
   const ids = new Map(outs.flatMap((o, k) => (owner(o.track) === d0 ? [[o.track.id, k + 1] as [number, number]] : [])));
   const durOf = (o: Out) => o.samples.reduce((s, x) => s + x.dur, 0);
   const chunks: { o: number; first: number; count: number; desc: number; bytes: number }[] = [], idx = outs.map(() => 0);
@@ -307,7 +308,7 @@ type El = { id: number; start: number; at: number; end: number; kids?: El[] };
 
 function vint(d: Uint8Array, p: number, keep: boolean): [number, number] {
   const b = d[p], len = Math.clz32(b) - 23;
-  if (len < 1 || len > 8) throw new Error("Corrupt Matroska data");
+  if (len < 1 || len > 8) throw new UserError("Corrupt Matroska data");
   let v = keep ? b : b & (0xff >> len), all = (b & (0xff >> len)) === 0xff >> len;
   for (let k = 1; k < len; k++) { v = v * 256 + d[p + k]; if (d[p + k] !== 255) all = false; }
   return [all && !keep ? -1 : v, len];
@@ -335,7 +336,7 @@ export function readMkv(d: Uint8Array): Mkv {
   const text = (e?: El) => (e ? new TextDecoder().decode(d.subarray(e.at, e.end)).replace(/\0+$/, "") : undefined);
   const one = (list: El[] | undefined, id: number) => list?.find((x) => x.id === id), all = (list: El[] | undefined, id: number) => list?.filter((x) => x.id === id) ?? [];
   const docType = text(one(one(root, ID.EBML)?.kids, ID.DocType)) ?? "matroska", seg = one(root, ID.Segment);
-  if (!seg) throw new Error("Not a Matroska/WebM file");
+  if (!seg) throw new UserError("Not a Matroska/WebM file");
   const info = one(seg.kids, ID.Info)?.kids, scale = uint(one(info, 0x2ad7b1)) || 1e6, dateNs = one(info, 0x4461);
   const tracks = all(one(seg.kids, ID.Tracks)?.kids, ID.TrackEntry).map((t): MkvTrack => {
     const k = t.kids, v = one(k, 0xe0)?.kids, a = one(k, 0xe1)?.kids, type = uint(one(k, 0x83)), priv = one(k, 0x63a2);
@@ -406,7 +407,7 @@ export function mkvWithout(d: Uint8Array, drop: Set<number>): Uint8Array {
   const root = ebml(d, 0, d.length), raw = (e: El) => d.subarray(e.start, e.end), uintOf = (e?: El) => { let v = 0; if (e) for (let i = e.at; i < e.end; i++) v = v * 256 + d[i]; return v; };
   const trackOf = (e: El) => { const blk = e.id === ID.SimpleBlock ? e : e.kids?.find((x) => x.id === ID.Block); return blk ? vint(d, blk.at, false)[0] : -1; };
   const seg = root.find((e) => e.id === ID.Segment);
-  if (!seg) throw new Error("Not a Matroska/WebM file");
+  if (!seg) throw new UserError("Not a Matroska/WebM file");
   const parts = seg.kids!.flatMap((e) => {
     if (e.id === ID.SeekHead || e.id === ID.Cues || e.id === ID.Void) return [];
     if (e.id === ID.Tracks) return [element(e.id, e.kids!.filter((t) => !(t.id === ID.TrackEntry && drop.has(uintOf(t.kids?.find((x) => x.id === 0xd7))))).map(raw))];

@@ -1,5 +1,6 @@
 // Shared bits for the PDF tools: pdf-lib (load, edit, save; decryption in pdf-crypt) and pdf.js (text, images), inputs, page
 // ranges, a small content-stream tokenizer, and the async checks the tests use.
+import { UserError } from "@utopia/util/say";
 import { decodePDFRawStream, PDFArray, PDFContentStream, PDFDict, PDFHexString, PDFName, PDFNumber, PDFRawStream, PDFRef, PDFStream, PDFString, type PDFDocument, type PDFObject, type PDFPage } from "@cantoo/pdf-lib";
 // @ts-expect-error the worker module ships no types; loading it in-process gives pdf.js a worker without a worker URL
 import * as worker from "pdfjs-dist/legacy/build/pdf.worker.mjs";
@@ -19,13 +20,13 @@ export const bin = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0) & 25
 
 export function bytesIn(i: Inputs, key = "pdf"): Bytes {
   const f = i[key];
-  if (!isBytes(f)) throw new Error(`Choose ${key === "pdf" ? "a PDF" : key} first`);
+  if (!isBytes(f)) throw new UserError("Choose {a0} first", { a0: key === "pdf" ? "a PDF" : key });
   return f;
 }
 /** Load (and decrypt) a picked PDF with pdf-lib. */
 export async function openFull(i: Inputs, key = "pdf", password = String(i.password ?? "")): Promise<Opened> {
   try { return await loadPdf(bytesIn(i, key).data, password); }
-  catch (e) { const m = (e as Error).message; throw new Error(/password/i.test(m) && !password ? `${m}: unlock it first with “Unlock PDF”` : /No PDF header|Failed to parse/i.test(m) ? "Not a PDF file" : m); }
+  catch (e) { const m = (e as Error).message; throw new UserError("{m}", { m: /password/i.test(m) && !password ? `${m}: unlock it first with “Unlock PDF”` : /No PDF header|Failed to parse/i.test(m) ? "Not a PDF file" : m }); }  // error-ok: a regex test or fixed label, not an error message
 }
 export const open = async (i: Inputs, key = "pdf", password?: string) => (await openFull(i, key, password)).doc;
 export const save = (doc: PDFDocument, objstm = false) => doc.save({ useObjectStreams: objstm, updateFieldAppearances: false });
@@ -38,10 +39,10 @@ export const T = (id: string, name: string, summary: string, inputs: Field[], ru
 export function pageList(spec: unknown, count: number): number[] {
   const s = String(spec ?? "").trim().toLowerCase();
   if (!s || s === "all") return Array.from({ length: count }, (_, i) => i);
-  const one = (t: string) => { const v = t === "z" ? count : t.startsWith("r") ? count + 1 - Number(t.slice(1)) : Number(t); if (!Number.isInteger(v) || v < 1 || v > count) throw new Error(`Page ${t} is out of range (1–${count})`); return v; };
+  const one = (t: string) => { const v = t === "z" ? count : t.startsWith("r") ? count + 1 - Number(t.slice(1)) : Number(t); if (!Number.isInteger(v) || v < 1 || v > count) throw new UserError("Page {a0} is out of range (1–{a1})", { a0: t, a1: count }); return v; };
   return s.split(/[,;\s]+/).filter(Boolean).flatMap((part) => {
     const m = /^(r?\d+|z)(?:-(r?\d+|z))?$/.exec(part);
-    if (!m) throw new Error(`Can't read page range "${part}"`);
+    if (!m) throw new UserError("{m}", { m: `Can't read page range "${part}"` });
     const a = one(m[1]), b = m[2] ? one(m[2]) : a;
     return Array.from({ length: Math.abs(b - a) + 1 }, (_, k) => (a <= b ? a + k : a - k) - 1);
   });

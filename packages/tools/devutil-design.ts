@@ -1,4 +1,5 @@
 // CSS generators and typography/print calculators.
+import { UserError } from "@utopia/util/say";
 import type { Tool } from "./kit";
 import { hex, hsl2rgb, parseColor, rgb2hsl, seeded, type RGB } from "./devutil-color";
 import { bool, ch, nf, N, r2, S, T, txt } from "./devutil-lib";
@@ -61,7 +62,7 @@ export const tools: Tool[] = [
     [nf("width", 1920), nf("height", 1080), nf("newWidth", undefined, { hint: "optional" }), nf("newHeight", undefined, { hint: "optional" })],
     (i) => {
       const w = N(i.width, 1920), h = N(i.height, 1080);
-      if (w <= 0 || h <= 0) throw new Error("Width and height must be positive");
+      if (w <= 0 || h <= 0) throw new UserError("Width and height must be positive");
       const k = 10 ** Math.max(decimals(w), decimals(h)), W = Math.round(w * k), H = Math.round(h * k), g = gcdN(W, H), r = w / h;
       const nearest = RATIOS.reduce((a, b) => (Math.abs(Math.log(b[1] / r)) < Math.abs(Math.log(a[1] / r)) ? b : a))[0];
       const nw = N(i.newWidth, NaN), nh = N(i.newHeight, NaN);
@@ -77,7 +78,7 @@ export const tools: Tool[] = [
       const u = S(i.unit, "px"), f = (v: number) => (v ? `${r2(v, 3)}${u}` : "0");
       const hz = box4([i.topLeft, i.topRight, i.bottomRight, i.bottomLeft].map((v) => f(N(v)))), vs = S(i.vertical).trim();
       const vt = vs ? vs.split(/[\s,]+/).map(Number) : [];
-      if (vs && (vt.length !== 4 || vt.some((x) => !Number.isFinite(x)))) throw new Error("Vertical radii: give four numbers");
+      if (vs && (vt.length !== 4 || vt.some((x) => !Number.isFinite(x)))) throw new UserError("Vertical radii: give four numbers");
       return `border-radius: ${hz}${vt.length ? ` / ${box4(vt.map(f))}` : ""};`;
     },
     [[{ topLeft: 8, topRight: 8, bottomRight: 8, bottomLeft: 8 }, "border-radius: 8px;"],
@@ -222,7 +223,7 @@ export const tools: Tool[] = [
     [nf("minSize", 16), nf("maxSize", 24), nf("minViewport", 320), nf("maxViewport", 1280), nf("root", 16)],
     (i) => {
       const [a, b, va, vb, root] = [N(i.minSize, 16), N(i.maxSize, 24), N(i.minViewport, 320), N(i.maxViewport, 1280), N(i.root, 16) || 16];
-      if (vb <= va) throw new Error("maxViewport must be larger than minViewport");
+      if (vb <= va) throw new UserError("maxViewport must be larger than minViewport");
       const rem = (v: number) => `${r2(v / root, 4)}rem`;
       if (a === b) return `font-size: ${rem(a)};`;
       const slope = (b - a) / (vb - va), icpt = a - slope * va, mid = `${rem(icpt)} ${slope < 0 ? "-" : "+"} ${r2(Math.abs(slope) * 100, 4)}vw`;
@@ -248,7 +249,7 @@ export const tools: Tool[] = [
       const root = N(i.root, 16) || 16;
       return S(i.values).split(/[\s,;]+/).filter(Boolean).map((v) => {
         const m = /^(-?[\d.]+)(px|rem|em)?$/i.exec(v);
-        if (!m || !Number.isFinite(+m[1])) throw new Error(`Not a size: ${v}`);
+        if (!m || !Number.isFinite(+m[1])) throw new UserError("Not a size: {a0}", { a0: v });
         const x = +m[1];
         return (m[2] ?? "px").toLowerCase() === "px" ? `${x}px = ${r2(x / root, 4)}rem` : `${x}${m[2].toLowerCase()} = ${r2(x * root, 3)}px`;
       }).join("\n");
@@ -276,7 +277,7 @@ export const tools: Tool[] = [
       const row = ([n, w, h]: [string, number, number]) => { const [a, b] = land === w < h ? [h, w] : [w, h]; return { size: n, width: cv(a), height: cv(b), unit: u }; };
       if (q === "all") return PAPER.map(row);
       const hit = PAPER.find((p) => p[0].toLowerCase().replace(/\s+/g, "") === q.replace(/\s+/g, ""));
-      if (!hit) throw new Error(`Unknown size "${S(i.size)}". Try A4, B5, C4, JIS B5, Letter, Legal, Tabloid, ANSI A–E or 'all'`);
+      if (!hit) throw new UserError("{m}", { m: `Unknown size "${S(i.size)}". Try A4, B5, C4, JIS B5, Letter, Legal, Tabloid, ANSI A–E or 'all'` });
       return row(hit);
     },
     [[{ size: "A4" }, { size: "A4", width: 210, height: 297, unit: "mm" }],
@@ -292,7 +293,7 @@ export const tools: Tool[] = [
     (i) => {
       const st = S(i.style, "any"), f = S(i.font).trim().toLowerCase();
       const hits = PAIRS.filter(([h, b, tags]) => (st === "any" || tags.split(" ").includes(st)) && (!f || h.toLowerCase().includes(f) || b.toLowerCase().includes(f)));
-      if (!hits.length) throw new Error("No pairing matches; try another style or font");
+      if (!hits.length) throw new UserError("No pairing matches; try another style or font");
       return hits.map(([heading, body, tags, note]) => ({ heading, body, mood: tags, note, link: gfUrl([heading, body]), css: `h1, h2, h3 { font-family: "${heading}", serif; }\nbody { font-family: "${body}", sans-serif; }`.replace(/"(IBM Plex Mono|JetBrains Mono)", serif/, '"$1", monospace') }));
     },
     [[{ style: ["technical"], font: "plex mono" }, [{ heading: "IBM Plex Mono", body: "IBM Plex Sans", mood: "technical", note: "Mono headings for a code-flavoured product.", link: "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&family=IBM+Plex+Sans:wght@400;700&display=swap", css: 'h1, h2, h3 { font-family: "IBM Plex Mono", monospace; }\nbody { font-family: "IBM Plex Sans", sans-serif; }' }]],

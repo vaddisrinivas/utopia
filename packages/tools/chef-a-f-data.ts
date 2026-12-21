@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 import Papa from "papaparse";
 import BSONSerialise from "cyberchef/src/core/operations/BSONSerialise.mjs";
 import BSONDeserialise from "cyberchef/src/core/operations/BSONDeserialise.mjs";
@@ -47,7 +48,7 @@ class W { b: number[] = []; u8(...v: number[]) { this.b.push(...v); } u16(n: num
 class R {
   p = 0; v: DataView;
   constructor(public b: Uint8Array) { this.v = new DataView(b.buffer, b.byteOffset, b.length); }
-  need(n: number) { if (this.p + n > this.b.length) throw new Error("Unexpected end of data"); const p = this.p; this.p += n; return p; }
+  need(n: number) { if (this.p + n > this.b.length) throw new UserError("Unexpected end of data"); const p = this.p; this.p += n; return p; }
   u8() { return this.b[this.need(1)]; } u16() { return this.v.getUint16(this.need(2)); } u32() { return this.v.getUint32(this.need(4)); }
   i32() { return this.v.getInt32(this.need(4)); } f32() { return this.v.getFloat32(this.need(4)); } f64() { return this.v.getFloat64(this.need(8)); }
   bytes(n: number) { const p = this.need(n); return this.b.slice(p, p + n); } str(n: number) { return str(this.bytes(n)); }
@@ -75,7 +76,7 @@ function amf0Dec(r: R): J {
     case 0x0b: { const ms = r.f64(); r.u16(); return new Date(ms).toISOString(); }
     case 0x0c: return r.str(r.u32());
     case 0x10: { r.str(r.u16()); return obj(); }
-    default: throw new Error(`Unsupported AMF0 type 0x${t.toString(16)} at byte ${r.p - 1}`);
+    default: throw new UserError("Unsupported AMF0 type 0x{a0} at byte {a1}", { a0: t.toString(16), a1: r.p - 1 });
   }
 }
 const u29 = (w: W, n: number) => {
@@ -118,7 +119,7 @@ function amf3Dec(r: R, refs = { s: [] as string[], o: [] as J[], t: [] as { dyn:
       const h = U(); if (!(h & 1)) return refs.o[h >> 1];
       let tr: { dyn: boolean; keys: string[] };
       if (!(h & 2)) tr = refs.t[h >> 2];
-      else { if (h & 4) throw new Error("Externalizable AMF3 objects are not supported"); S(); tr = { dyn: !!(h & 8), keys: [] }; for (let n = h >> 4; n > 0; n--) tr.keys.push(S()); refs.t.push(tr); }
+      else { if (h & 4) throw new UserError("Externalizable AMF3 objects are not supported"); S(); tr = { dyn: !!(h & 8), keys: [] }; for (let n = h >> 4; n > 0; n--) tr.keys.push(S()); refs.t.push(tr); }
       const o: Record<string, J> = {};
       refs.o.push(o);
       for (const k of tr.keys) o[k] = amf3Dec(r, refs);
@@ -126,7 +127,7 @@ function amf3Dec(r: R, refs = { s: [] as string[], o: [] as J[], t: [] as { dyn:
       return o;
     }
     case 0x0c: { const h = U(); if (!(h & 1)) return refs.o[h >> 1]; return hex(r.bytes(h >> 1)); }
-    default: throw new Error(`Unsupported AMF3 type 0x${t.toString(16)} at byte ${r.p - 1}`);
+    default: throw new UserError("Unsupported AMF3 type 0x{a0} at byte {a1}", { a0: t.toString(16), a1: r.p - 1 });
   }
 }
 
@@ -138,12 +139,12 @@ function cborDec(r: R): J {
     if (ai === 24) return r.u8();
     if (ai === 25) return r.u16();
     if (ai === 26) return r.u32();
-    if (ai === 27) { const hi = r.u32(), lo = r.u32(), n = hi * 2 ** 32 + lo; if (!Number.isSafeInteger(n)) throw new Error("Integer too large"); return n; }
+    if (ai === 27) { const hi = r.u32(), lo = r.u32(), n = hi * 2 ** 32 + lo; if (!Number.isSafeInteger(n)) throw new UserError("Integer too large"); return n; }
     if (ai === 31) return -1;
-    throw new Error(`Reserved additional info ${ai}`);
+    throw new UserError("Reserved additional info {a0}", { a0: ai });
   };
   const BREAK = 0xff;
-  const chunks = (m: number): Uint8Array => { const parts: Uint8Array[] = []; while (r.b[r.p] !== BREAK) { const h = r.u8(); if (h >> 5 !== m) throw new Error("Bad indefinite string chunk"); r.p--; const x = cborRaw(r); parts.push(x); } r.p++; return concat(...parts); };
+  const chunks = (m: number): Uint8Array => { const parts: Uint8Array[] = []; while (r.b[r.p] !== BREAK) { const h = r.u8(); if (h >> 5 !== m) throw new UserError("Bad indefinite string chunk"); r.p--; const x = cborRaw(r); parts.push(x); } r.p++; return concat(...parts); };
   const cborRaw = (rr: R) => { const h = rr.u8(), a = h & 31; const n = a < 24 ? a : a === 24 ? rr.u8() : a === 25 ? rr.u16() : rr.u32(); return rr.bytes(n); };
   switch (major) {
     case 0: return arg();
@@ -166,7 +167,7 @@ function cborDec(r: R): J {
       if (ai === 27) return r.f64();
       if (ai < 24) return `simple(${ai})`;
       if (ai === 24) return `simple(${r.u8()})`;
-      throw new Error("Unexpected break");
+      throw new UserError("Unexpected break");
   }
 }
 
@@ -208,7 +209,7 @@ function mpDec(r: R): J {
     case 0xdd: return arr(r.u32());
     case 0xde: return map(r.u16());
     case 0xdf: return map(r.u32());
-    default: throw new Error(`Invalid MessagePack byte 0x${t.toString(16)}`);
+    default: throw new UserError("Invalid MessagePack byte 0x{a0}", { a0: t.toString(16) });
   }
 }
 
@@ -216,7 +217,7 @@ function mpDec(r: R): J {
 function fromBase92(s: string) {
   const t = s.trim();
   if (t === "~") return new Uint8Array();
-  const val = (c: string) => { const n = c.charCodeAt(0); if (c === "!") return 0; if (n >= 35 && n <= 95) return n - 34; if (n >= 97 && n <= 125) return n - 97 + 62; throw new Error(`"${c}" is not Base92`); };
+  const val = (c: string) => { const n = c.charCodeAt(0); if (c === "!") return 0; if (n >= 35 && n <= 95) return n - 34; if (n >= 97 && n <= 125) return n - 97 + 62; throw new UserError("{m}", { m: `"${c}" is not Base92` }); };
   let bits = "";
   for (let i = 0; i + 1 < t.length; i += 2) bits += (val(t[i]) * 91 + val(t[i + 1])).toString(2).padStart(13, "0");
   if (t.length % 2) bits += val(t[t.length - 1]).toString(2).padStart(6, "0");
@@ -231,13 +232,13 @@ const BCD: Record<string, number[]> = {
 // ---- Bech32 / Bech32m
 function bech32Decode(s: string) {
   const t = s.trim();
-  if (t !== t.toLowerCase() && t !== t.toUpperCase()) throw new Error("Bech32 strings must not mix upper and lower case");
+  if (t !== t.toLowerCase() && t !== t.toUpperCase()) throw new UserError("Bech32 strings must not mix upper and lower case");
   const l = t.toLowerCase(), at = l.lastIndexOf("1");
-  if (at < 1 || at + 7 > l.length) throw new Error("No valid separator / too short");
-  const hrp = l.slice(0, at), data = [...l.slice(at + 1)].map((c) => { const v = BECH.indexOf(c); if (v < 0) throw new Error(`"${c}" is not a Bech32 character`); return v; });
+  if (at < 1 || at + 7 > l.length) throw new UserError("No valid separator / too short");
+  const hrp = l.slice(0, at), data = [...l.slice(at + 1)].map((c) => { const v = BECH.indexOf(c); if (v < 0) throw new UserError("{m}", { m: `"${c}" is not a Bech32 character` }); return v; });
   const chk = polymod([...[...hrp].map((c) => c.charCodeAt(0) >> 5), 0, ...[...hrp].map((c) => c.charCodeAt(0) & 31), ...data]);
   const enc = chk === 1 ? "Bech32" : chk === 0x2bc830a3 ? "Bech32m" : undefined;
-  if (!enc) throw new Error("Invalid checksum");
+  if (!enc) throw new UserError("Invalid checksum");
   return { hrp, enc, words: data.slice(0, -6) };
 }
 
@@ -351,7 +352,7 @@ export const tools: Tool[] = ([
   }),
   tool({
     id: "cbordecode", name: "CBOR Decode", group: "data", summary: "Decode CBOR (RFC 8949) into JSON; byte strings show as h'…'.", in: binIn("input", "Hex"),
-    run: (i) => { const r = new R(bin(i)), v = cborDec(r); if (!r.done) throw new Error(`${r.b.length - r.p} trailing bytes`); return v as never; },
+    run: (i) => { const r = new R(bin(i)), v = cborDec(r); if (!r.done) throw new UserError("{a0} trailing bytes", { a0: r.b.length - r.p }); return v as never; },
     tests: [[{ input: "a26161016162820203" }, { a: 1, b: [2, 3] }], [{ input: "9f018202039f0405ffff" }, [1, [2, 3], [4, 5]]], [{ input: "c249010000000000000000" }, "18446744073709551616"], [{ input: "8343010203f97c00c11a514b67b0" }, ["h'010203'", null, { tag: 1, value: 1363896240 }]]],
   }),
   tool({
@@ -391,7 +392,7 @@ export const tools: Tool[] = ([
         const e = s.indexOf("\r\n", p);
         if (e < 0) break;
         const n = parseInt(s.slice(p, e).split(";")[0], 16);
-        if (Number.isNaN(n)) throw new Error(`Bad chunk size at ${p}`);
+        if (Number.isNaN(n)) throw new UserError("Bad chunk size at {a0}", { a0: p });
         if (n === 0) break;
         o += s.slice(e + 2, e + 2 + n); p = e + 2 + n + 2;
       }
@@ -407,7 +408,7 @@ export const tools: Tool[] = ([
   }),
   tool({
     id: "decode-net-biosname", name: "Decode NetBIOS Name", group: "network", summary: "Reverse NetBIOS first-level encoding (letter pairs → bytes).", in: [textIn, { name: "offset", kind: "number", value: 65 }],
-    run: (i) => { const s = String(i.input ?? "").trim(), off = Number(i.offset ?? 65); if (s.length % 2) throw new Error("Encoded name must have an even length"); return str(Uint8Array.from({ length: s.length / 2 }, (_, k) => ((s.charCodeAt(2 * k) - off) << 4) | ((s.charCodeAt(2 * k + 1) - off) & 15))).replace(/ +$/, ""); },
+    run: (i) => { const s = String(i.input ?? "").trim(), off = Number(i.offset ?? 65); if (s.length % 2) throw new UserError("Encoded name must have an even length"); return str(Uint8Array.from({ length: s.length / 2 }, (_, k) => ((s.charCodeAt(2 * k) - off) << 4) | ((s.charCodeAt(2 * k + 1) - off) & 15))).replace(/ +$/, ""); },
     tests: [[{ input: "EGFCEFEECACACACACACACACACACACACA" }, "FRED"], [{ input: "FDEFFCFGEFFCCACACACACACACACACAAA" }, "SERVER         \u0000"]],
   }),
   tool({
@@ -421,7 +422,7 @@ export const tools: Tool[] = ([
     in: [textIn, { name: "case", kind: "choice", options: ["Upper", "Lower"], value: "Upper" }, { name: "ipv6", label: "Include IPv6 interface ID", kind: "bool", value: false }],
     run: (i) => String(i.input ?? "").split(/[\s,]+/).filter(Boolean).map((m) => {
       const h = m.replace(/[^0-9a-f]/gi, ""), c = i.case === "Lower" ? h.toLowerCase() : h.toUpperCase();
-      if (h.length !== 12) throw new Error(`"${m}" is not a MAC address`);
+      if (h.length !== 12) throw new UserError("{m}", { m: `"${m}" is not a MAC address` });
       const p = c.match(/../g)!, eui = [(parseInt(p[0], 16) ^ 2).toString(16).padStart(2, "0") + p[1], p[2] + "ff", "fe" + p[3], p[4] + p[5]].join(":").toLowerCase();
       return [c, p.join("-"), p.join(":"), c.match(/..../g)!.join("."), ...(i.ipv6 ? [eui] : [])].join("\n");
     }).join("\n\n"),
@@ -431,8 +432,8 @@ export const tools: Tool[] = ([
     id: "from-base", name: "From Base", group: "number", summary: "Convert a number written in any base (2–36) to decimal.", in: [{ name: "input" }, { name: "radix", kind: "number", value: 36 }],
     run: (i) => {
       const r = Number(i.radix ?? 36), s = String(i.input ?? "").trim().toLowerCase(), neg = s.startsWith("-"), [w, f = ""] = s.replace(/^[-+]/, "").split(".");
-      if (r < 2 || r > 36) throw new Error("Radix must be 2–36");
-      const dig = (c: string) => { const d = parseInt(c, 36); if (Number.isNaN(d) || d >= r) throw new Error(`"${c}" is not a base-${r} digit`); return d; };
+      if (r < 2 || r > 36) throw new UserError("Radix must be 2–36");
+      const dig = (c: string) => { const d = parseInt(c, 36); if (Number.isNaN(d) || d >= r) throw new UserError("{m}", { m: `"${c}" is not a base-${r} digit` }); return d; };
       const whole = [...w].reduce((n, c) => n * BigInt(r) + BigInt(dig(c)), 0n), frac = [...f].reduce((v, c, k) => v + dig(c) / r ** (k + 1), 0);
       return (neg ? "-" : "") + (frac ? String(Number(whole) + frac) : whole.toString());
     },
@@ -457,8 +458,8 @@ export const tools: Tool[] = ([
       let nib = i.format === "Hex" ? [...s.replace(/[^0-9a-f]/gi, "")].map((c) => parseInt(c, 16)) : (s.replace(/[^01]/g, "").match(/.{4}/g) ?? []).map((b) => parseInt(b, 2));
       if (i.packed === false) nib = nib.filter((_, k) => k % 2 === 1);
       let sign = "";
-      if (i.signed) { const t = nib.pop(); if (t === 0xd || t === 0xb) sign = "-"; else if (t === undefined || t < 10) throw new Error("No sign nibble (C/A/E/F = +, D/B = −)"); }
-      return sign + nib.map((n) => { const d = table.indexOf(n); if (d < 0) throw new Error(`Nibble ${n.toString(2).padStart(4, "0")} is not valid ${i.scheme ?? "8421"}`); return d; }).join("");
+      if (i.signed) { const t = nib.pop(); if (t === 0xd || t === 0xb) sign = "-"; else if (t === undefined || t < 10) throw new UserError("No sign nibble (C/A/E/F = +, D/B = −)"); }
+      return sign + nib.map((n) => { const d = table.indexOf(n); if (d < 0) throw new UserError("Nibble {a0} is not valid {a1}", { a0: n.toString(2).padStart(4, "0"), a1: i.scheme ?? "8421" }); return d; }).join("");
     },
     tests: [[{ input: "0001 0010 0011 0100" }, "1234"], [{ input: "12 3d", format: "Hex", signed: true }, "-123"], [{ input: "0100 1011 1100", scheme: "Aiken/2421" }, "456"], [{ input: "f1f2", format: "Hex", packed: false }, "12"]],
   }),
@@ -488,7 +489,7 @@ export const tools: Tool[] = ([
   decoder("from-cobs", "From COBS", "Decode Consistent Overhead Byte Stuffing (zero-free framing).", [],
     (s) => {
       const b = unhex(s), o: number[] = [];
-      for (let p = 0; p < b.length && b[p]; ) { const n = b[p]; if (p + n > b.length) throw new Error("COBS block runs past the end"); o.push(...b.slice(p + 1, p + n)); p += n; if (n < 255 && p < b.length && b[p]) o.push(0); }
+      for (let p = 0; p < b.length && b[p]; ) { const n = b[p]; if (p + n > b.length) throw new UserError("COBS block runs past the end"); o.push(...b.slice(p + 1, p + n)); p += n; if (n < 255 && p < b.length && b[p]) o.push(0); }
       return Uint8Array.from(o);
     }, "Hex", [[{ input: "03 11 22 02 33" }, "11220033"], [{ input: "0101" }, "00"], [{ input: "0211" + "0101" + "00" }, "110000"]]),
   decoder("from-decimal", "From Decimal", "Turn decimal byte values back into data.", [delimIn("Space", ["Auto", ...Object.keys(DELIMS)]), { name: "signed", label: "Support signed values", kind: "bool", value: false }],

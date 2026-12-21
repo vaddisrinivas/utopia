@@ -1,5 +1,6 @@
 // Audio in and out: WAV (PCM 8-32 bit, float, A-law/µ-law, extensible), AIFF/AIFC and FLAC (decoder and encoder),
 // all into planar Float32 channels. Also the small PNG encoder the audio pictures use.
+import { UserError } from "@utopia/util/say";
 import { md5 } from "@noble/hashes/legacy.js";
 import { BitWM, Buf } from "./files-media-codec";
 import { rawPng } from "./image-png";
@@ -27,7 +28,7 @@ export function decodeAudio(d: Uint8Array): Audio {
   if (f === "wav") return readWav(d);
   if (f === "aiff") return readAiff(d);
   if (f === "flac") return readFlac(d);
-  throw new Error("Audio must be WAV, AIFF or FLAC (MP3/AAC/Opus decoding isn't available)");
+  throw new UserError("Audio must be WAV, AIFF or FLAC (MP3/AAC/Opus decoding isn't available)");
 }
 export function encodeAudio(a: Audio, f: AudioFormat, bits = a.float ? 32 : a.bits): Uint8Array {
   if (f === "flac") return writeFlac(a, a.float || bits > 24 ? 24 : Math.max(8, bits));
@@ -52,7 +53,7 @@ function readWav(d: Uint8Array): Audio {
     if (id === "data") { data = p + 8; size = n === 0xffffffff || p + 8 + n > d.length ? d.length - p - 8 : n; break; }
     p += 8 + n + (n & 1);
   }
-  if (fmt < 0 || data < 0) throw new Error("WAV file has no fmt or data chunk");
+  if (fmt < 0 || data < 0) throw new UserError("WAV file has no fmt or data chunk");
   let code = le16(d, fmt);
   const chs = le16(d, fmt + 2), rate = le32(d, fmt + 4), bits = le16(d, fmt + 14), bytes = Math.ceil(bits / 8);
   if (code === 0xfffe) code = le16(d, fmt + 24);
@@ -62,7 +63,7 @@ function readWav(d: Uint8Array): Audio {
   else if (code === 3 && bits === 64) get = (k) => v.getFloat64(k * 8, true);
   else if (code === 6) get = (k) => alaw(v.getUint8(k));
   else if (code === 7) get = (k) => ulaw(v.getUint8(k));
-  else if (code !== 1) throw new Error(`Unsupported WAV encoding (format ${code})`);
+  else if (code !== 1) throw new UserError("Unsupported WAV encoding (format {a0})", { a0: code });
   else if (bytes === 1) get = (k) => (v.getUint8(k) - 128) / 128;
   else if (bytes === 2) get = (k) => v.getInt16(k * 2, true) / 32768;
   else if (bytes === 3) get = (k) => (((v.getUint8(k * 3 + 2) << 24) | (v.getUint8(k * 3 + 1) << 16) | (v.getUint8(k * 3) << 8)) >> 8) / 8388608;
@@ -109,14 +110,14 @@ function readAiff(d: Uint8Array): Audio {
     if (id === "SSND") data = p + 16 + be32(d, p + 8);
     p += 8 + len + (len & 1);
   }
-  if (data < 0 || !chs) throw new Error("AIFF file has no COMM or SSND chunk");
+  if (data < 0 || !chs) throw new UserError("AIFF file has no COMM or SSND chunk");
   const v = new DataView(d.buffer, d.byteOffset + data), b = Math.ceil(bits / 8), le = comp === "sowt";
   let get: (k: number) => number;
   if (comp === "fl32" || comp === "FL32") get = (k) => v.getFloat32(k * 4);
   else if (comp === "fl64" || comp === "FL64") get = (k) => v.getFloat64(k * 8);
   else if (comp === "ulaw" || comp === "ULAW") get = (k) => ulaw(v.getUint8(k));
   else if (comp === "alaw" || comp === "ALAW") get = (k) => alaw(v.getUint8(k));
-  else if (!["NONE", "twos", "sowt"].includes(comp)) throw new Error(`Unsupported AIFF compression ${comp}`);
+  else if (!["NONE", "twos", "sowt"].includes(comp)) throw new UserError("Unsupported AIFF compression {a0}", { a0: comp });
   else if (b === 1) get = (k) => v.getInt8(k) / 128;
   else if (b === 2) get = (k) => v.getInt16(k * 2, le) / 32768;
   else if (b === 3) get = (k) => (le ? ((v.getUint8(k * 3 + 2) << 24) | (v.getUint8(k * 3 + 1) << 16) | (v.getUint8(k * 3) << 8)) : ((v.getUint8(k * 3) << 24) | (v.getUint8(k * 3 + 1) << 16) | (v.getUint8(k * 3 + 2) << 8))) / 2147483648;
@@ -172,7 +173,7 @@ class FlacBits {
     let v = 0;
     while (n > 0) {
       const i = this.p >>> 3, s = this.p & 7, take = Math.min(n, 8 - s);
-      if (i >= this.d.length) throw new Error("FLAC data is truncated");
+      if (i >= this.d.length) throw new UserError("FLAC data is truncated");
       v = v * (1 << take) + ((this.d[i] >>> (8 - s - take)) & ((1 << take) - 1));
       this.p += take; n -= take;
     }
@@ -183,7 +184,7 @@ class FlacBits {
     let z = 0;
     for (;;) {
       const i = this.p >>> 3, s = this.p & 7, b = (this.d[i] << s) & 255;
-      if (i >= this.d.length) throw new Error("FLAC data is truncated");
+      if (i >= this.d.length) throw new UserError("FLAC data is truncated");
       if (!b) { z += 8 - s; this.p += 8 - s; continue; }
       const lead = Math.clz32(b) - 24;
       this.p += lead + 1;
@@ -225,14 +226,14 @@ function subframe(br: FlacBits, n: number, bps: number): Float64Array {
     const prec = br.bits(4) + 1, shift = br.signed(5), c = Array.from({ length: order }, () => br.signed(prec)), div = 2 ** shift;
     residual(br, s, n, order);
     for (let i = order; i < n; i++) { let sum = 0; for (let j = 0; j < order; j++) sum += c[j] * s[i - 1 - j]; s[i] += Math.floor(sum / div); }
-  } else throw new Error("Corrupt FLAC subframe");
+  } else throw new UserError("Corrupt FLAC subframe");
   if (wasted) for (let i = 0; i < n; i++) s[i] *= 2 ** wasted;
   return s;
 }
 
 function readFlac(d: Uint8Array): Audio {
   const { blocks, audio } = flacBlocks(d), si = blocks.find((b) => b[0] === 0);
-  if (!si) throw new Error("FLAC file has no STREAMINFO");
+  if (!si) throw new UserError("FLAC file has no STREAMINFO");
   const q = si[1], rate = (d[q + 10] << 12) | (d[q + 11] << 4) | (d[q + 12] >> 4), chs = ((d[q + 12] >> 1) & 7) + 1, bps = (((d[q + 12] & 1) << 4) | (d[q + 13] >> 4)) + 1;
   const total = (d[q + 13] & 15) * 2 ** 32 + be32(d, q + 14), outs = Array.from({ length: chs }, () => new Float32Array(total || 1 << 20));
   let pos = 0, p = audio;
@@ -254,7 +255,7 @@ function readFlac(d: Uint8Array): Audio {
     else if (chCode === 9) for (let i = 0; i < n; i++) sub[0][i] += sub[1][i];
     else if (chCode === 10) for (let i = 0; i < n; i++) { const side = sub[1][i], mid = sub[0][i] * 2 + (side & 1); sub[0][i] = (mid + side) / 2; sub[1][i] = (mid - side) / 2; }
     const end = (br.p + 7) >> 3;
-    if (crc16(d, p, end) !== be16(d, end)) throw new Error("FLAC frame CRC mismatch");
+    if (crc16(d, p, end) !== be16(d, end)) throw new UserError("FLAC frame CRC mismatch");
     if (pos + n > outs[0].length) for (let c = 0; c < chs; c++) { const g = new Float32Array(Math.max(outs[c].length * 2, pos + n)); g.set(outs[c]); outs[c] = g; }
     for (let c = 0; c < Math.min(chs, nch); c++) for (let i = 0; i < n; i++) outs[c][pos + i] = sub[c][i] * scale;
     pos += n;
@@ -328,7 +329,7 @@ const utf8num = (v: number) => { if (v < 0x80) return [v]; const out: number[] =
 /** FLAC with 4096-sample frames, fixed predictors, stereo decorrelation and MD5. */
 export function writeFlac(a: Audio, bps = 16): Uint8Array {
   const n = frames(a), chs = a.ch.length, BS = 4096, out = new Buf(n * chs * 2 + 1024);
-  if (chs > 8) throw new Error("FLAC holds at most 8 channels");
+  if (chs > 8) throw new UserError("FLAC holds at most 8 channels");
   const ints = a.ch.map((c) => Float64Array.from(c, (x) => toInt(x, bps)));
   const sum = new Uint8Array(n * chs * Math.ceil(bps / 8));
   for (let i = 0, o = 0; i < n; i++) for (let c = 0; c < chs; c++) { const v = ints[c][i]; for (let k = 0; k < Math.ceil(bps / 8); k++) sum[o++] = Math.floor(v / 2 ** (8 * k)) & 255; }

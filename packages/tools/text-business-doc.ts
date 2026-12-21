@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 import { selectOne } from "css-select";
 import { isCDATA, isTag, isText, type AnyNode, type Element, type ParentNode } from "domhandler";
 import { strToU8, unzipSync, zipSync, type Zippable } from "fflate";
@@ -98,11 +99,11 @@ const kids = (x: X) => x.c.filter((c): c is X => typeof c !== "string");
 const find = (x: X, n: string): X | undefined => { for (const k of kids(x)) { if (k.n === n) return k; const f = find(k, n); if (f) return f; } };
 const findAll = (x: X, n: string, o: X[] = []): X[] => { for (const k of kids(x)) k.n === n ? o.push(k) : findAll(k, n, o); return o; };
 const text = (x: X): string => x.c.map((c) => (typeof c === "string" ? c : text(c))).join("");
-const unzip = (b: Uint8Array) => { try { return unzipSync(b); } catch { throw new Error("Not a valid DOCX/ODT/EPUB (zip) file"); } };
+const unzip = (b: Uint8Array) => { try { return unzipSync(b); } catch { throw new UserError("Not a valid DOCX/ODT/EPUB (zip) file"); } };  // error-ok: the cause adds nothing for the reader, the fixed sentence is the message
 
 function readDocx(b: Uint8Array): Block[] {
   const z = unzip(b), doc = z["word/document.xml"];
-  if (!doc) throw new Error("No word/document.xml inside: not a DOCX file");
+  if (!doc) throw new UserError("No word/document.xml inside: not a DOCX file");
   const rels = Object.fromEntries(findAll(parseXml(z["word/_rels/document.xml.rels"] ? str(z["word/_rels/document.xml.rels"]) : ""), "Relationship").map((r) => [r.a.Id, r.a.Target]));
   const numbering = z["word/numbering.xml"] ? parseXml(str(z["word/numbering.xml"])) : undefined, fmt = new Map<string, string>();
   if (numbering) {
@@ -125,7 +126,7 @@ function readDocx(b: Uint8Array): Block[] {
     if (el.n !== "w:p") continue;
     const pp = find(el, "w:pPr"), style = (pp && find(pp, "w:pStyle")?.a["w:val"]) ?? "", c = trimSpans(runs(el)), num = pp && find(pp, "w:numPr");
     const h = style.match(/^(?:Heading|heading|Überschrift|Titre)\s?(\d)$/) ?? (/^Title$/i.test(style) ? ["", "1"] : null);
-    if (/code|preformatted|verbatim/i.test(style)) { const prev = out[out.length - 1], t = plain(runs(el)); if (prev?.k === "code") prev.text += `\n${t}`; else out.push({ k: "code", lang: "", text: t }); }
+    if (/code|preformatted|verbatim/i.test(style)) { const prev = out[out.length - 1], t = plain(runs(el)); if (prev?.k === "code") prev.text += `\n${t}`; else out.push({ k: "code", lang: "", text: t }); }  // error-ok: a regex test or fixed label, not an error message
     else if (!c.length) continue;
     else if (h) out.push({ k: "h", level: Math.min(6, +h[1]), c });
     else if (num || /^List/i.test(style)) { const lvl = (num && find(num, "w:ilvl")?.a["w:val"]) ?? "0", id = (num && find(num, "w:numId")?.a["w:val"]) ?? ""; out.push({ k: "li", ord: /decimal|roman|letter/i.test(fmt.get(`${id}:${lvl}`) ?? style), depth: +lvl, c }); }
@@ -137,7 +138,7 @@ function readDocx(b: Uint8Array): Block[] {
 
 function readOdt(b: Uint8Array): Block[] {
   const z = unzip(b), content = z["content.xml"];
-  if (!content) throw new Error("No content.xml inside: not an ODT file");
+  if (!content) throw new UserError("No content.xml inside: not an ODT file");
   const x = parseXml(str(content)), styles = new Map<string, Omit<Span, "t">>();
   for (const s of findAll(x, "style:style")) {
     const tp = find(s, "style:text-properties");
@@ -511,7 +512,7 @@ export function readAny(f: Bytes, from = "auto"): Block[] {
   let fmt = from === "auto" ? EXT[f.name.split(".").pop()?.toLowerCase() ?? ""] : from;
   if (!fmt) { const h = str(f.data.subarray(0, 512)); fmt = f.data[0] === 0x50 && f.data[1] === 0x4b ? (str(f.data).includes("word/document.xml") ? "docx" : "odt") : h.startsWith("{\\rtf") ? "rtf" : /^\s*</.test(h) ? "html" : "markdown"; }
   const r = READ[fmt];
-  if (!r) throw new Error(`Can't read ${fmt} files`);
+  if (!r) throw new UserError("Can't read {a0} files", { a0: fmt });
   return r(f.data);
 }
 const OUT: Record<string, [string, string, (bs: Block[]) => Uint8Array | string]> = {

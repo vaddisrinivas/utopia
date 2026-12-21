@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { converter, parse as parseColor } from "culori";
 import { format, getDayOfYear, getDaysInMonth, getISOWeek, getQuarter, isLeapYear, parse } from "date-fns";
@@ -63,10 +64,10 @@ const KEYS: [string, string, number][] = [
 ];
 const SHIFTED: Record<string, string> = { "!": "1", "@": "2", "#": "3", $: "4", "%": "5", "^": "6", "&": "7", "*": "8", "(": "9", ")": "0", ":": ";", "+": "=", "<": ",", _: "-", ">": ".", "?": "/", "~": "`", "{": "[", "|": "\\", "}": "]", '"': "'" };
 function keyInfo(k: string) {
-  if (/^\d{1,3}$/.test(k) && k.length > 1) { const e = KEYS.find(([, , c]) => c === +k); if (!e) throw new Error(`No key with keyCode ${k}`); k = e[0]; }
+  if (/^\d{1,3}$/.test(k) && k.length > 1) { const e = KEYS.find(([, , c]) => c === +k); if (!e) throw new UserError("No key with keyCode {a0}", { a0: k }); k = e[0]; }
   const base = SHIFTED[k] ?? (k.length === 1 ? k.toLowerCase() : k), shift = !!SHIFTED[k] || (k.length === 1 && k !== k.toLowerCase());
   const e = KEYS.find(([n]) => n.toLowerCase() === base.toLowerCase());
-  if (!e) throw new Error(`Unknown key "${k}"`);
+  if (!e) throw new UserError("{m}", { m: `Unknown key "${k}"` });
   return { key: k, code: e[1], keyCode: e[2], which: e[2], location: /Left$/.test(e[1]) ? "1 (left)" : "0 (standard)", shift };
 }
 const MIME: Record<string, string> = {
@@ -83,18 +84,18 @@ const CODE_OF = Object.fromEntries(Object.entries(CALLING).flatMap(([c, iso]) =>
 const TRUNK0 = new Set("GB DE FR NL BE AT CH SE FI IE IN AU NZ JP KR CN ZA NG KE TR PK ID MY PH TH VN EG IL UA".split(" "));
 
 // ---------- Dates (date-fns; moment-style tokens mapped to date-fns ones) ----------
-const offsetMin = (tz: string) => { if (/^(UTC|GMT|Z)$/i.test(tz.trim())) return 0; const m = tz.trim().match(/^(?:UTC|GMT)?\s*([+-])(\d{1,2}):?(\d{2})?$/i); if (!m) throw new Error(`Timezone must be UTC or an offset like +05:30`); return (m[1] === "-" ? -1 : 1) * (+m[2] * 60 + +(m[3] ?? 0)); };
+const offsetMin = (tz: string) => { if (/^(UTC|GMT|Z)$/i.test(tz.trim())) return 0; const m = tz.trim().match(/^(?:UTC|GMT)?\s*([+-])(\d{1,2}):?(\d{2})?$/i); if (!m) throw new UserError("Timezone must be UTC or an offset like +05:30"); return (m[1] === "-" ? -1 : 1) * (+m[2] * 60 + +(m[3] ?? 0)); };  // error-ok: a regex test or fixed label, not an error message
 const offsetStr = (tzMin: number) => `${tzMin < 0 ? "-" : "+"}${String(Math.floor(Math.abs(tzMin) / 60)).padStart(2, "0")}${String(Math.abs(tzMin) % 60).padStart(2, "0")}`;
 const DF: Record<string, string> = { YYYY: "yyyy", YY: "yy", Do: "do", DD: "dd", D: "d", A: "a", ZZ: "XX", Z: "XXX" };
 function parseWithFormat(s: string, fmt: string, tzMin: number): number {
-  if (fmt === "Auto") { const t = Date.parse(s.trim()); if (isNaN(t)) throw new Error("Could not read that date; give an input format"); return /([zZ]|[+-]\d\d:?\d\d)$/.test(s.trim()) || /GMT|UTC/.test(s) ? t : t - (tzMin - -new Date(t).getTimezoneOffset()) * 60000; }
+  if (fmt === "Auto") { const t = Date.parse(s.trim()); if (isNaN(t)) throw new UserError("Could not read that date; give an input format"); return /([zZ]|[+-]\d\d:?\d\d)$/.test(s.trim()) || /GMT|UTC/.test(s) ? t : t - (tzMin - -new Date(t).getTimezoneOffset()) * 60000; }  // error-ok: a regex test or fixed label, not an error message
   if (fmt === "X") return Number(s) * 1000;
   if (fmt === "x") return Number(s);
   const tokens: string[] = fmt.match(/YYYY|YY|MMMM|MMM|MM|M|Do|DD|D|HH|H|hh|h|mm|m|ss|s|SSS|A|a|ZZ|Z|\[[^\]]*\]|./g) ?? [], zone = tokens.some((t) => /^Z+$/.test(t));
   const f = tokens.map((t) => DF[t] ?? (/^(M+|H+|h+|m+|s+|SSS|a)$/.test(t) ? t : /^\[|[A-Za-z']/.test(t) ? `'${t.replace(/^\[|\]$/g, "").replace(/'/g, "''")}'` : t)).join("");
   // Two-digit years read as 1969–2068; a format with no year reads as 1970.
   const d = parse(zone ? s.trim() : `${s.trim()} ${offsetStr(tzMin)}`, zone ? f : `${f} XX`, new Date(tokens.includes("YY") ? 2019 : 1970, 0, 1));
-  if (isNaN(+d)) throw new Error(`"${s}" does not match the format ${fmt}`);
+  if (isNaN(+d)) throw new UserError("{m}", { m: `"${s}" does not match the format ${fmt}` });
   return +d;
 }
 function dateInfo(t: number, tzMin: number, tzLabel: string) {
@@ -108,7 +109,7 @@ const hslOf = converter("hsl");
 function parseColour(s: string): [number, number, number, number] {
   const t = s.trim().toLowerCase(), k = t.match(/^cmyk\(([^)]*)\)$/)?.[1].split(/[\s,/]+/).filter(Boolean).map((v) => parseFloat(v) / (v.endsWith("%") || parseFloat(v) > 1 ? 100 : 1));
   const c = k ? { mode: "rgb" as const, r: (1 - k[0]) * (1 - k[3]), g: (1 - k[1]) * (1 - k[3]), b: (1 - k[2]) * (1 - k[3]) } : parseColor(t.replace(/^(?=[0-9a-f]{3,8}$)/, "#"));
-  if (!c) throw new Error(`Unrecognised colour: ${s}`);
+  if (!c) throw new UserError("Unrecognised colour: {a0}", { a0: s });
   const { r, g, b, alpha = 1 } = converter("rgb")(c);
   return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255), alpha];
 }
@@ -122,8 +123,8 @@ function colourInfo([r, g, b, a]: [number, number, number, number]) {
 function phone(input: string, def: string) {
   let d = input.replace(/[^\d+]/g, "");
   let cc: string | undefined;
-  if (d.startsWith("+") || d.startsWith("00")) { d = d.replace(/^(\+|00)/, ""); for (const n of [3, 2, 1]) if (CALLING[d.slice(0, n)]) { cc = d.slice(0, n); d = d.slice(n); break; } if (!cc) throw new Error("Unknown country calling code"); }
-  else { cc = CODE_OF[def.toUpperCase()]; if (!cc) throw new Error(`Unknown default country ${def}`); if (cc === "1" && d.length === 11 && d[0] === "1") d = d.slice(1); else if (TRUNK0.has(def.toUpperCase()) && d.startsWith("0")) d = d.slice(1); else if (def.toUpperCase() === "RU" && d.startsWith("8")) d = d.slice(1); }
+  if (d.startsWith("+") || d.startsWith("00")) { d = d.replace(/^(\+|00)/, ""); for (const n of [3, 2, 1]) if (CALLING[d.slice(0, n)]) { cc = d.slice(0, n); d = d.slice(n); break; } if (!cc) throw new UserError("Unknown country calling code"); }
+  else { cc = CODE_OF[def.toUpperCase()]; if (!cc) throw new UserError("Unknown default country {a0}", { a0: def }); if (cc === "1" && d.length === 11 && d[0] === "1") d = d.slice(1); else if (TRUNK0.has(def.toUpperCase()) && d.startsWith("0")) d = d.slice(1); else if (def.toUpperCase() === "RU" && d.startsWith("8")) d = d.slice(1); }
   const country = CALLING[cc], nanp = cc === "1";
   const valid = nanp ? /^[2-9]\d{2}[2-9]\d{6}$/.test(d) : d.length >= 4 && cc.length + d.length <= 15;
   const group = (s: string): string => (s.length <= 4 ? s : s.length % 4 === 0 ? s.match(/.{4}/g)!.join(" ") : `${s.slice(0, s.length - Math.floor(s.length / 4) * 4 >= 2 ? s.length - Math.floor(s.length / 4) * 4 : s.length % 4 + 4)} ${group(s.slice(s.length - Math.floor(s.length / 4) * 4 >= 2 ? s.length - Math.floor(s.length / 4) * 4 : s.length % 4 + 4))}`.trim());
@@ -133,7 +134,7 @@ function phone(input: string, def: string) {
 }
 
 // ---------- MIME encoded-words ----------
-const charset = (b: Uint8Array, cs: string) => { try { return new TextDecoder(cs.toLowerCase()).decode(b); } catch { throw new Error(`Charset ${cs} is not supported on this device`); } };
+const charset = (b: Uint8Array, cs: string) => { try { return new TextDecoder(cs.toLowerCase()).decode(b); } catch { throw new UserError("Charset {a0} is not supported on this device", { a0: cs }); } };  // error-ok: the cause adds nothing for the reader, the fixed sentence is the message
 const mimeDecode = (s: string) => s.replace(/(=\?[^?]+\?[BbQq]\?[^?]*\?=)\s+(?==\?)/g, "$1").replace(/=\?([^?*]+)(?:\*[^?]*)?\?([BbQq])\?([^?]*)\?=/g, (_, cs: string, enc: string, t: string) => {
   const b = enc.toUpperCase() === "B" ? unb64(t) : latin1(t.replace(/_/g, " ").replace(/=([0-9a-f]{2})/gi, (__, h: string) => String.fromCharCode(parseInt(h, 16))));
   return charset(b, cs);
@@ -163,7 +164,7 @@ export const tools: Tool[] = [
     id: "get-all-casings", name: "Get All Casings", summary: "Every upper/lower-case combination of the input.", group: "text",
     in: [{ name: "text" }],
     run: async (i) => {
-      if (String(i.text ?? "").length > 16) throw new Error("Too many characters (max 16: 65,536 lines)");
+      if (String(i.text ?? "").length > 16) throw new UserError("Too many characters (max 16: 65,536 lines)");
       return [...new Set(String(await chef(GetAllCasings, String(i.text ?? ""))).split("\n"))].join("\n");
     },
     tests: [[{ text: "ab" }, "ab\nAb\naB\nAB"], [{ text: "a1" }, "a1\nA1"]],
@@ -209,7 +210,7 @@ export const tools: Tool[] = [
       else if (raw) { [, owner, repo] = raw; o = { type: "raw file", branch: raw[3], path: raw[4] }; }
       else {
         const m = u.match(/^(?:https?:\/\/)?(?:www\.)?github\.com\/([^/?#]+)(?:\/([^/?#]+))?(?:\/([^?#]*))?/);
-        if (!m) throw new Error("Not a GitHub URL");
+        if (!m) throw new UserError("Not a GitHub URL");
         owner = m[1]; repo = (m[2] ?? "").replace(/\.git$/, "");
         const rest = (m[3] ?? "").split("/").filter(Boolean);
         if (!repo) return { type: "user or organisation", owner, url: `https://github.com/${owner}` };
@@ -230,7 +231,7 @@ export const tools: Tool[] = [
       const names = String(i.templates ?? "").split(/[,\s]+/).filter(Boolean), seen = new Set<string>(), out: string[] = [];
       for (const n of names) {
         const key = Object.keys(GITIGNORE).find((k) => k.toLowerCase() === n.toLowerCase());
-        if (!key) throw new Error(`No template "${n}". Choose from: ${Object.keys(GITIGNORE).join(", ")}`);
+        if (!key) throw new UserError("{m}", { m: `No template "${n}". Choose from: ${Object.keys(GITIGNORE).join(", ")}` });
         const rules = GITIGNORE[key].filter((r) => !seen.has(r)); rules.forEach((r) => seen.add(r));
         out.push(`# ${key}\n${rules.join("\n")}`);
       }
@@ -290,7 +291,7 @@ export const tools: Tool[] = [
     in: [{ name: "token", kind: "long" }],
     run: (i) => {
       const p = String(i.token ?? "").trim().split(".");
-      if (p.length < 2) throw new Error("A JWT has dot-separated header.payload.signature parts");
+      if (p.length < 2) throw new UserError("A JWT has dot-separated header.payload.signature parts");
       const dec = (s: string) => JSON.parse(str(unb64(s.replace(/-/g, "+").replace(/_/g, "/"))));
       const header = dec(p[0]), payload = dec(p[1]), dates: Record<string, string> = {};
       for (const k of ["iat", "nbf", "exp", "auth_time"]) if (typeof payload[k] === "number") dates[k] = new Date(payload[k] * 1000).toISOString();
@@ -378,7 +379,7 @@ export const tools: Tool[] = [
     in: [{ name: "size", kind: "number", value: 21 }, { name: "count", kind: "number", value: 1 }, { name: "alphabet", value: "" }],
     run: (i) => {
       const a = String(i.alphabet || NANO), size = Math.max(1, Math.min(512, Number(i.size) || 21));
-      if (a.length < 2 || a.length > 256) throw new Error("The alphabet needs 2–256 characters");
+      if (a.length < 2 || a.length > 256) throw new UserError("The alphabet needs 2–256 characters");
       const mask = (2 << (31 - Math.clz32((a.length - 1) | 1))) - 1;
       const one = () => { let id = ""; while (id.length < size) for (const b of rand(Math.ceil((1.6 * mask * size) / a.length))) { const k = b & mask; if (k < a.length) id += a[k]; if (id.length === size) break; } return id; };
       return Array.from({ length: Math.max(1, Math.min(1000, Number(i.count) || 1)) }, one).join("\n");
@@ -389,7 +390,7 @@ export const tools: Tool[] = [
     id: "numberwang", name: "Numberwang", summary: "Is it Numberwang? A just-for-fun game show judge (deterministic for each number).", group: "number",
     in: [{ name: "input", label: "Your number" }],
     run: async (i) => String(await chef(Numberwang, String(i.input ?? "").trim())),
-    tests: [[{ input: "42" }, (o) => /Numberwang|Wangernumb/.test(String(o))], [{ input: "cheese" }, (o) => String(o).startsWith("Sorry, that's not Numberwang. Let's rotate the board!")]],
+    tests: [[{ input: "42" }, (o) => /Numberwang|Wangernumb/.test(String(o))], [{ input: "cheese" }, (o) => String(o).startsWith("Sorry, that's not Numberwang. Let's rotate the board!")]],  // error-ok: a regex test or fixed label, not an error message
   }),
   mk({
     id: "numeronym-generator", name: "Numeronym Generator", summary: "Shorten long words to numeronyms like i18n and a11y.", group: "text",
@@ -402,7 +403,7 @@ export const tools: Tool[] = [
     in: [{ name: "input", label: "Samples (separated by a blank line)", kind: "long" }],
     run: (i) => {
       const s = String(i.input ?? "").split(/\r?\n\s*\r?\n/).map((x) => x.replace(/\r?\n$/, "")).filter(Boolean);
-      if (s.length < 2) throw new Error("Give at least two samples separated by a blank line");
+      if (s.length < 2) throw new UserError("Give at least two samples separated by a blank line");
       const n = Math.max(...s.map((x) => x.length)), same = Array.from({ length: n }, (_, k) => s.every((x) => x[k] !== undefined && x[k] === s[0][k]));
       const runs: string[] = []; for (let k = 0; k < n; ) { if (!same[k]) { k++; continue; } let e = k; while (e + 1 < n && same[e + 1]) e++; runs.push(e > k ? `${k}-${e}` : `${k}`); k = e + 1; }
       return [...s.map((x) => Array.from(x, (c, k) => (same[k] ? c : "·")).join("")), "", `Matching offsets: ${runs.join(", ") || "none"}`].join("\n");

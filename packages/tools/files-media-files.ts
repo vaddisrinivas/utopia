@@ -1,5 +1,6 @@
 // File tools: compressors, archives, checksums, duplicates, listings, splitting and rules. A "folder" is the files you
 // pick, or a single archive whose entries stand in for the folder's contents.
+import { UserError } from "@utopia/util/say";
 import { md5, sha1 } from "@noble/hashes/legacy.js";
 import { sha256, sha512 } from "@noble/hashes/sha2.js";
 import { diffArrays } from "diff";
@@ -34,7 +35,7 @@ const safe = (p: string) => !p.startsWith("/") && !/^[a-z]:/i.test(p) && !p.spli
 /** Archive entries as output files: unsafe paths refused, folders flattened into the name, names never collide. */
 function extract(entries: Entry[]): Bytes[] {
   const bad = entries.filter((e) => !safe(e.path));
-  if (bad.length) throw new Error(`Refusing unsafe paths: ${bad.map((e) => e.path).slice(0, 3).join(", ")}`);
+  if (bad.length) throw new UserError("Refusing unsafe paths: {a0}", { a0: bad.map((e) => e.path).slice(0, 3).join(", ") });
   const used = new Set<string>(), out: Bytes[] = [];
   for (const e of entries) {
     if (e.dir || e.link) continue;
@@ -44,7 +45,7 @@ function extract(entries: Entry[]): Bytes[] {
     const data = e.read();
     out.push(file(n, data, sniff(data, n).mime));
   }
-  if (!out.length) throw new Error("The archive has no files");
+  if (!out.length) throw new UserError("The archive has no files");
   return out;
 }
 
@@ -54,11 +55,11 @@ const day = (d?: Date) => (d && !isNaN(+d) ? d.toISOString().slice(0, 16).replac
 const modeStr = (m: number | undefined, dir?: boolean) => (dir ? "d" : "-") + (m === undefined ? "?????????" : [6, 3, 0].map((s) => ((m >> s) & 4 ? "r" : "-") + ((m >> s) & 2 ? "w" : "-") + ((m >> s) & 1 ? "x" : "-")).join(""));
 const sizeArg = (s: string) => {
   const m = String(s).trim().match(/^(\d+(?:\.\d+)?)\s*([kmg]?)i?b?$/i);
-  if (!m) throw new Error(`Size like 500k, 25m or 1g, not "${s}"`);
+  if (!m) throw new UserError("{m}", { m: `Size like 500k, 25m or 1g, not "${s}"` });
   return Math.round(Number(m[1]) * 1024 ** "_kmg".indexOf(m[2].toLowerCase() || "_"));
 };
 const suffix = (i: number) => String.fromCharCode(97 + Math.floor(i / 26) % 26, 97 + (i % 26));
-const parts = (n: number) => { if (n > 676) throw new Error(`That makes ${n} pieces; at most 676 (aa-zz)`); return n; };
+const parts = (n: number) => { if (n > 676) throw new UserError("That makes {a0} pieces; at most 676 (aa-zz)", { a0: n }); return n; };
 
 /** Glob on a name: * ? [abc] {a,b}; patterns with a slash match the whole path. */
 export const glob = (g: string) => {
@@ -116,7 +117,7 @@ type Rule = { line: string; test: (e: Item) => boolean; to: string };
 function parseRules(text: string): Rule[] {
   return lines(text).map((l) => l.trim()).filter((l) => l && !l.startsWith("#")).map((line) => {
     const m = line.match(/^(?:if\s+)?(.+?)\s*(?:->|=>|\bthen\b)\s*(.+)$/i);
-    if (!m) throw new Error(`Rule needs "condition -> Folder": ${line}`);
+    if (!m) throw new UserError("{m}", { m: `Rule needs "condition -> Folder": ${line}` });
     const conds = m[1].split(/\s+and\s+/i).map((c): ((e: Item) => boolean) => {
       const [k, ...rest] = c.split(":"), v = rest.join(":").trim(), key = k.trim().toLowerCase();
       if (!rest.length) return (e) => glob(c.trim())(e.path);
@@ -126,7 +127,7 @@ function parseRules(text: string): Rule[] {
       if (key === "smaller") { const n = sizeArg(v); return (e) => e.size < n; }
       if (key === "name") { const r = v.match(/^\/(.*)\/([a-z]*)$/); const re = r ? new RegExp(r[1], r[2]) : new RegExp(v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"); return (e) => re.test(e.path.split("/").pop()!); }
       if (key === "contains") return (e) => str(e.read()).toLowerCase().includes(v.toLowerCase());
-      throw new Error(`Unknown condition "${key}" (use a glob, ext:, type:, larger:, smaller:, name:, contains:)`);
+      throw new UserError("{m}", { m: `Unknown condition "${key}" (use a glob, ext:, type:, larger:, smaller:, name:, contains:)` });
     });
     return { line, test: (e: Item) => conds.every((c) => c(e)), to: m[2].trim().replace(/^\/+|\/+$/g, "") };
   });
@@ -216,7 +217,7 @@ function tree(items: Item[], depth: number) {
 
 const within = (s: string) => {
   const m = String(s).trim().match(/^(\d+(?:\.\d+)?)\s*(s|sec|min|m|h|d|w)\w*$/i);
-  if (!m) throw new Error(`Span like 30min, 2h, 1d or 2w, not "${s}"`);
+  if (!m) throw new UserError("{m}", { m: `Span like 30min, 2h, 1d or 2w, not "${s}"` });
   return Number(m[1]) * { s: 1e3, sec: 1e3, min: 6e4, m: 6e4, h: 36e5, d: 864e5, w: 6048e5 }[m[2].toLowerCase() as "s"];
 };
 
@@ -248,7 +249,7 @@ function decompressTool(id: string, ext: string, name: string, summary: string, 
     id, name, summary, group: "files", in: [FILE],
     run: (i) => {
       const f = i.file as Bytes, k = kind(f.data, f.name);
-      if (k && k !== ext) throw new Error(`This is ${k ? `a ${k} file` : "not a recognised compressed file"}, not .${ext}`);
+      if (k && k !== ext) throw new UserError("This is {a0}, not .{a1}", { a0: k ? `a ${k} file` : "not a recognised compressed file", a1: ext });
       const out = decompress(f.data, ext as Kind), n = (ext === "gz" && gzName(f.data)) || (f.name.toLowerCase().endsWith(`.${ext}`) ? f.name.slice(0, -ext.length - 1) : `${f.name}.out`);
       return file(n, out, sniff(out, n).mime);
     },
@@ -310,7 +311,7 @@ export const tools: Tool[] = [
     run: (i) => {
       const name = String(i.name || "archive.tar.gz"), tar = writeTar(folder(i.files).map((e) => ({ path: e.path, data: e.dir ? undefined : e.read(), dir: e.dir, mtime: e.mtime, mode: e.mode })));
       const ext = name.match(/\.(?:tar\.)?(gz|tgz|bz2|tbz2?|xz|txz|zst|tzst|lz4|br|lzma)$/i)?.[1].toLowerCase().replace(/^t(gz)$/, "$1").replace(/^tbz2?$/, "bz2").replace(/^txz$/, "xz").replace(/^tzst$/, "zst");
-      if (!ext && !/\.tar$/i.test(name)) throw new Error("Name it .tar, .tar.gz, .tar.bz2, .tar.xz, .tar.zst, .tar.lz4 or .tar.br");
+      if (!ext && !/\.tar$/i.test(name)) throw new UserError("Name it .tar, .tar.gz, .tar.bz2, .tar.xz, .tar.zst, .tar.lz4 or .tar.br");
       return file(name, ext ? ENC[ext][1](tar, ext === "zst" ? 3 : ext === "br" ? 9 : 6) : tar, ext ? ENC[ext][2] : "application/x-tar");
     },
     tests: [
@@ -455,7 +456,7 @@ export const tools: Tool[] = [
     in: [{ ...FOLDER, hint: "Pick a zip/tar: picked loose files carry no dates" }, { name: "within", value: "1d" }],
     run: (i) => {
       const items = filesOnly(folder(i.files)), span = within(i.within ?? "1d"), now = Date.now();
-      if (!items.some((e) => e.mtime)) throw new Error("These files carry no modification dates; pick a zip or tar archive instead");
+      if (!items.some((e) => e.mtime)) throw new UserError("These files carry no modification dates; pick a zip or tar archive instead");
       return items.filter((e) => e.mtime && now - +e.mtime <= span && +e.mtime <= now + 6e4).sort((a, b) => +b.mtime! - +a.mtime!).map((e) => `${day(e.mtime)}  ${e.path}`).join("\n") || "Nothing changed in that span";
     },
     tests: [[{ files: [file("t.tar", writeTar([{ path: "new.txt", data: utf8("n"), mtime: new Date(Date.now() - 3600e3) }, { path: "old.txt", data: utf8("o"), mtime: new Date(Date.now() - 864e6) }]))], within: "2h" }, (o) => /new\.txt$/.test(String(o)) && !/old/.test(String(o))], [{ files: [file("t.tar", writeTar([{ path: "old.txt", data: utf8("o"), mtime: new Date(0) }]))], within: "1w" }, "Nothing changed in that span"]],
@@ -466,7 +467,7 @@ export const tools: Tool[] = [
     run: (i) => {
       const re = new RegExp(String(i.pattern ?? "")), rep = String(i.replacement ?? "").replace(/\\(\d)/g, "$$$1").replace(/\\g<(\d+)>/g, "$$$1"), fs = i.files as Bytes[];
       const plan = fs.map((f) => ({ from: f.name, to: f.name.replace(re, rep) })), names = plan.map((p) => p.to), clash = names.filter((n, k) => names.indexOf(n) !== k);
-      if (clash.length || names.some((n) => !n)) throw new Error(`Renaming would clash: ${[...new Set(clash)].join(", ") || "empty name"}`);
+      if (clash.length || names.some((n) => !n)) throw new UserError("Renaming would clash: {a0}", { a0: [...new Set(clash)].join(", ") || "empty name" });
       return i.apply ? fs.map((f, k) => file(plan[k].to, f.data, f.mime)) : plan.filter((p) => p.from !== p.to);
     },
     tests: [[{ files: pick(["IMG_001.jpg", "a"], ["IMG_002.jpg", "b"], ["x.txt", "c"]), pattern: "^IMG_(\\d+)", replacement: "trip-\\1" }, [{ from: "IMG_001.jpg", to: "trip-001.jpg" }, { from: "IMG_002.jpg", to: "trip-002.jpg" }]], [{ files: pick(["IMG_001.jpg", "a"]), pattern: "^IMG_(\\d+)", replacement: "trip-\\1", apply: true }, (o) => outNames(o) === "trip-001.jpg"]],

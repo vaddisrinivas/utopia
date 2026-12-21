@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 import DisassembleX86 from "cyberchef/src/core/operations/DisassembleX86.mjs";
 import { tool, type Tool } from "./kit";
 import { runOp } from "./chef-a-f-lib";
@@ -11,13 +12,13 @@ const hx = (n: number | bigint) => "0x" + n.toString(16);
 const h2 = (n: number) => n.toString(16).padStart(2, "0");
 const parseHex = (s: string) => {
   const t = String(s ?? "").replace(/0x/gi, "").replace(/[\s,;:]/g, "");
-  if (/[^0-9a-f]/i.test(t)) throw new Error("Input must be hex bytes, e.g. 55 48 89 e5");
-  if (t.length % 2) throw new Error("Odd number of hex digits");
+  if (/[^0-9a-f]/i.test(t)) throw new UserError("Input must be hex bytes, e.g. 55 48 89 e5");
+  if (t.length % 2) throw new UserError("Odd number of hex digits");
   return Uint8Array.from({ length: t.length / 2 }, (_, i) => parseInt(t.slice(i * 2, i * 2 + 2), 16));
 };
 const parseAddr = (s: unknown) => {
   const t = String(s ?? "").trim().replace(/^0x/i, "") || "0";
-  if (!/^[0-9a-f]+$/i.test(t)) throw new Error("Start address must be hex, e.g. 0x401000");
+  if (!/^[0-9a-f]+$/i.test(t)) throw new UserError("Start address must be hex, e.g. 0x401000");
   return BigInt("0x" + t);
 };
 const row = (addr: bigint, b: Uint8Array, text: string, w: number) =>

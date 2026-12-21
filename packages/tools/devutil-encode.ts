@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 import { base32 as scure32, base32nopad as scure32nopad } from "@scure/base";
 import { b64, file, hex, str, unb64, unhex, utf8, type Bytes, type Check, type Tool } from "./kit";
 import { bigOf, ch, fil, long, nf, rand, S, N, T, txt, bool } from "./devutil-lib";
@@ -44,7 +45,7 @@ const undump = (s: string) => {
     else if (/^\s*[0-9a-f]{6,}\s*$/i.test(line) && line.trim().length === 8) continue; // final offset line
     else h += line.replace(/\s/g, "");
   }
-  if (/[^0-9a-f]/i.test(h) || h.length & 1) throw new Error("That doesn't look like a hex dump");
+  if (/[^0-9a-f]/i.test(h) || h.length & 1) throw new UserError("That doesn't look like a hex dump");
   return unhex(h);
 };
 
@@ -69,7 +70,7 @@ const DIG = "0123456789abcdefghijklmnopqrstuvwxyz";
 const parseBase = (s: string, base: number) => {
   const t = s.trim().toLowerCase().replace(/[_\s]/g, ""), neg = t.startsWith("-");
   let x = 0n;
-  for (const c of t.replace(/^[-+]/, "")) { const d = DIG.indexOf(c); if (d < 0 || d >= base) throw new Error(`"${c}" isn't a base-${base} digit`); x = x * BigInt(base) + BigInt(d); }
+  for (const c of t.replace(/^[-+]/, "")) { const d = DIG.indexOf(c); if (d < 0 || d >= base) throw new UserError("{m}", { m: `"${c}" isn't a base-${base} digit` }); x = x * BigInt(base) + BigInt(d); }
   return neg ? -x : x;
 };
 const autoBase = (s: string): [string, number] => { const m = s.trim().match(/^([-+]?)0([xob])(.*)$/i); return m ? [m[1] + m[3], { x: 16, o: 8, b: 2 }[m[2].toLowerCase() as "x"]!] : [s, 10]; };
@@ -80,7 +81,7 @@ const chmod = (mode: string) => {
   if (/^[0-7]{3,4}$/.test(m)) n = parseInt(m, 8);
   else {
     m = m.replace(/^[-dlcbps](?=[-rwxsStT]{9}$)/, "");
-    if (!/^[-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT]$/.test(m)) throw new Error("Give an octal mode like 755 or a symbolic one like rwxr-xr-x");
+    if (!/^[-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT]$/.test(m)) throw new UserError("Give an octal mode like 755 or a symbolic one like rwxr-xr-x");
     n = 0;
     for (let i = 0; i < 9; i++) if (m[i] !== "-" && !"ST".includes(m[i])) n |= 1 << (8 - i);
     if (/[sS]/.test(m[2])) n |= 0o4000; if (/[sS]/.test(m[5])) n |= 0o2000; if (/[tT]/.test(m[8])) n |= 0o1000;
@@ -128,7 +129,7 @@ const ulidTime = (id: string) => [...id.slice(0, 10).toUpperCase()].reduce((t, c
 type SV = { major: number; minor: number; patch: number; prerelease: (string | number)[]; build: string[] };
 const SEMVER = /^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/;
 const sv = (v: string): SV => {
-  const m = v.trim().match(SEMVER); if (!m) throw new Error(`Not a semantic version: ${v}`);
+  const m = v.trim().match(SEMVER); if (!m) throw new UserError("Not a semantic version: {a0}", { a0: v });
   return { major: +m[1], minor: +m[2], patch: +m[3], prerelease: m[4] ? m[4].split(".").map((x) => (/^\d+$/.test(x) ? +x : x)) : [], build: m[5] ? m[5].split(".") : [] };
 };
 const svStr = (v: SV) => `${v.major}.${v.minor}.${v.patch}${v.prerelease.length ? "-" + v.prerelease.join(".") : ""}${v.build.length ? "+" + v.build.join(".") : ""}`;
@@ -170,7 +171,7 @@ export const tools: Tool[] = [
     (i) => { const h = hex((i.input as Bytes).data); return i.uppercase ? h.toUpperCase() : h; },
     [[{ input: file("a", new Uint8Array([0, 255, 16])) }, "00ff10"], [{ input: file("a", "Hi"), uppercase: true }, "4869"]]),
   T("util.hex-decode", "Hex Decode", "encode", "Plain hex (spaces, colons and 0x allowed) back into bytes.", [long("text"), txt("name", "decoded.bin", { label: "File name" })],
-    (i) => { const t = S(i.text).replace(/0x/gi, "").replace(/[\s:,-]/g, ""); if (/[^0-9a-f]/i.test(t) || t.length & 1) throw new Error("Not valid hex"); return file(S(i.name, "decoded.bin"), unhex(t)); },
+    (i) => { const t = S(i.text).replace(/0x/gi, "").replace(/[\s:,-]/g, ""); if (/[^0-9a-f]/i.test(t) || t.length & 1) throw new UserError("Not valid hex"); return file(S(i.name, "decoded.bin"), unhex(t)); },
     [[{ text: "48 65:6C 0x6c 6f", name: "h.txt" }, file("h.txt", "Hello")]]),
   T("util.hexdump", "Hex Dump", "encode", "Offset, hex bytes and printable text, like hexdump -C.", [fil("input")], (i) => dump((i.input as Bytes).data),
     [[{ input: file("a", "Hello, world!\nThis is a dump test.\n") }, "00000000  48 65 6c 6c 6f 2c 20 77  6f 72 6c 64 21 0a 54 68  |Hello, world!.Th|\n00000010  69 73 20 69 73 20 61 20  64 75 6d 70 20 74 65 73  |is is a dump tes|\n00000020  74 2e 0a                                          |t..|\n00000023"],
@@ -190,7 +191,7 @@ export const tools: Tool[] = [
   T("dev.base-convert", "Number Base Converter", "number", "Convert an integer of any size between bases 2–36 (auto-detects 0x, 0o, 0b).", [txt("value", "0xff"), nf("from_base", 0, { hint: "0 = auto" }), nf("to_base", 16)],
     (i) => {
       const fb = N(i.from_base, 0), tb = N(i.to_base, 16);
-      if (tb < 2 || tb > 36 || (fb && (fb < 2 || fb > 36))) throw new Error("Bases go from 2 to 36");
+      if (tb < 2 || tb > 36 || (fb && (fb < 2 || fb > 36))) throw new UserError("Bases go from 2 to 36");
       const [v, b] = fb ? [S(i.value), fb] : autoBase(S(i.value)), x = parseBase(v, b);
       return { decimal: x.toString(), hex: x.toString(16), octal: x.toString(8), binary: x.toString(2), [`base${tb}`]: x.toString(tb) };
     },
@@ -198,7 +199,7 @@ export const tools: Tool[] = [
       [{ value: "zz", from_base: 36, to_base: 2 }, { decimal: "1295", hex: "50f", octal: "2417", binary: "10100001111", base2: "10100001111" }],
       [{ value: "18446744073709551616", from_base: 10, to_base: 16 }, { decimal: "18446744073709551616", hex: "10000000000000000", octal: "2000000000000000000000", binary: "1" + "0".repeat(64), base16: "10000000000000000" }]]),
   T("util.to-base", "Decimal to Base N", "number", "An integer written in binary, octal, hex or any base 2–16.", [txt("n", "255"), nf("base", 2)],
-    (i) => { const b = N(i.base, 2); if (b < 2 || b > 16) throw new Error("Base must be 2–16"); return bigOf(i.n).toString(b); },
+    (i) => { const b = N(i.base, 2); if (b < 2 || b > 16) throw new UserError("Base must be 2–16"); return bigOf(i.n).toString(b); },
     [[{ n: "255", base: 2 }, "11111111"], [{ n: "-4095", base: 16 }, "-fff"]]),
   T("dev.chmod", "chmod Calculator", "dev", "Convert Unix permissions between 755 and rwxr-xr-x (with setuid, setgid, sticky).", [txt("mode", "755")], (i) => chmod(S(i.mode)),
     [[{ mode: "755" }, { octal: "755", symbolic: "rwxr-xr-x", owner: "read, write, execute", group: "read, execute", others: "read, execute", command: "chmod 755 file" }],

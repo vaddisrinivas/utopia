@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 // Shared plumbing for the hand-written codecs: growable output, bit readers/writers, CRCs, Huffman code lengths.
 
 /** Growable byte output; also the LZ77 window (copy refers back into what was written). */
@@ -19,7 +20,7 @@ export class Buf {
   u16be(v: number) { this.byte((v >>> 8) & 255); this.byte(v & 255); }
   copy(dist: number, len: number) {
     let s = this.n - dist;
-    if (dist <= 0 || s < 0) throw new Error("Corrupt data: reference before start");
+    if (dist <= 0 || s < 0) throw new UserError("Corrupt data: reference before start");
     this.need(len);
     const a = this.a;
     for (let e = this.n + len; this.n < e; ) a[this.n++] = a[s++];
@@ -35,14 +36,14 @@ export class BitRM {
     let v = 0;
     while (k > 0) {
       const i = this.pos >>> 3, s = this.pos & 7, take = Math.min(k, 8 - s);
-      if (i >= this.d.length) throw new Error("Unexpected end of data");
+      if (i >= this.d.length) throw new UserError("Unexpected end of data");
       v = v * (1 << take) + ((this.d[i] >>> (8 - s - take)) & ((1 << take) - 1));
       this.pos += take;
       k -= take;
     }
     return v;
   }
-  bit() { const i = this.pos >>> 3; if (i >= this.d.length) throw new Error("Unexpected end of data"); return (this.d[i] >>> (7 - (this.pos++ & 7))) & 1; }
+  bit() { const i = this.pos >>> 3; if (i >= this.d.length) throw new UserError("Unexpected end of data"); return (this.d[i] >>> (7 - (this.pos++ & 7))) & 1; }
 }
 
 /** LSB-first bit writer. */
@@ -179,7 +180,7 @@ export class Huff {
       if (code - c < first) return this.sym[index + code - first];
       index += c; first += c; first <<= 1; code <<= 1;
     }
-    throw new Error("Corrupt data: bad Huffman code");
+    throw new UserError("Corrupt data: bad Huffman code");
   }
 }
 

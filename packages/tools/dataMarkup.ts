@@ -1,4 +1,5 @@
 // YAML, TOML, XML, HTML and property-list tools.
+import { UserError } from "@utopia/util/say";
 import { tool, unhex, utf8, type Bytes, type Field, type Inputs, type Out, type Tool } from "./kit";
 import { isObj, parseJson, unifiedDiff, type Json } from "./dataLib";
 import { formatToml, parseToml, toToml } from "./dataToml";
@@ -24,12 +25,12 @@ function getPath(v: Json, path: string): Json {
   const p = path.trim();
   if (p === "" || p === ".") return v;
   const toks = [...p.matchAll(/\.?([^.[\]"']+)|\[(-?\d+)\]|\[\s*(?:"((?:[^"\\]|\\.)*)"|'([^']*)')\s*\]/g)];
-  if (toks.map((m) => m[0]).join("") !== p.replace(/^(?=[^.[])/, ".") && toks.map((m) => m[0]).join("") !== p) throw new Error(`Can't read path "${p}" (use .key, [0] or ["key"])`);
+  if (toks.map((m) => m[0]).join("") !== p.replace(/^(?=[^.[])/, ".") && toks.map((m) => m[0]).join("") !== p) throw new UserError("{m}", { m: `Can't read path "${p}" (use .key, [0] or ["key"])` });
   let cur: Json | undefined = v;
   for (const m of toks) {
-    if (m[2] !== undefined) { if (!Array.isArray(cur)) throw new Error(`[${m[2]}] needs an array`); const ix: number = +m[2] < 0 ? cur.length + +m[2] : +m[2]; cur = cur[ix]; }
+    if (m[2] !== undefined) { if (!Array.isArray(cur)) throw new UserError("[{a0}] needs an array", { a0: m[2] }); const ix: number = +m[2] < 0 ? cur.length + +m[2] : +m[2]; cur = cur[ix]; }
     else { const k = m[1] ?? m[3]?.replace(/\\(.)/g, "$1") ?? m[4]; cur = isObj(cur) ? cur[k] : Array.isArray(cur) && /^\d+$/.test(k) ? cur[+k] : undefined; }
-    if (cur === undefined) throw new Error(`Nothing at ${m[0]}`);
+    if (cur === undefined) throw new UserError("Nothing at {a0}", { a0: m[0] });
   }
   return cur;
 }

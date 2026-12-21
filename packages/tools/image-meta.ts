@@ -1,4 +1,5 @@
 // Metadata: EXIF/GPS/XMP/PNG text via exifr; our own HEIF/AVIF item structure, per-format info, and lossless metadata stripping.
+import { UserError } from "@utopia/util/say";
 import exifr from "exifr";
 import { ascii, be16, be32, Buf, le16, le32 } from "./image-core";
 import { decodeGif } from "./image-gif";
@@ -35,7 +36,7 @@ const boxes = (b: Uint8Array, s: number, e: number): Box[] => {
 };
 export function heifInfo(b: Uint8Array) {
   const top = boxes(b, 0, b.length), ftyp = top.find((x) => x.type === "ftyp"), meta = top.find((x) => x.type === "meta");
-  if (!ftyp || !meta) throw new Error("Not a HEIF/AVIF file");
+  if (!ftyp || !meta) throw new UserError("Not a HEIF/AVIF file");
   const brands = [ascii(b, ftyp.data, 4), ...Array.from({ length: (ftyp.end - ftyp.data - 8) / 4 }, (_, i) => ascii(b, ftyp.data + 8 + i * 4, 4))];
   const mb = boxes(b, meta.data + 4, meta.end), find = (t: string) => mb.find((x) => x.type === t);
   type Item = { id: number; type: string; name?: string; width?: number; height?: number; bits?: number[]; aux?: string; rotation?: number; refs: Record<string, number[]>; extent?: [number, number] };
@@ -126,8 +127,8 @@ export function imageInfo(b: Uint8Array): Record<string, unknown> {
     case "bmp": return { ...base, width: le32(b, 18) | 0, height: Math.abs(le32(b, 22) | 0), bitDepth: le16(b, 28), compression: ["none", "RLE8", "RLE4", "bitfields"][le32(b, 30)] ?? le32(b, 30) };
     case "tiff": { const ifd = tiffTags(b), t = (k: number) => ifd[`t${k}`]; return { ...base, width: t(256)?.[0], height: t(257)?.[0], bitsPerSample: t(258), samplesPerPixel: t(277)?.[0] ?? 1, compression: ({ 1: "none", 5: "LZW", 7: "JPEG", 8: "Deflate", 32946: "Deflate", 32773: "PackBits" } as Record<number, string>)[t(259)?.[0] ?? 1] ?? t(259)?.[0] }; }
     case "ico": return { ...base, images: icoEntries(b).map((e) => ({ width: e.w, height: e.h, bitDepth: e.bpp, png: ascii(b, e.offset + 1, 3) === "PNG" })) };
-    case "heif": case "avif": { const h = heifInfo(b), p = h.items.find((i) => i.primary); return { ...base, brand: h.brand, width: p?.width, height: p?.height, bitDepth: p?.bits?.[0], images: h.items.filter((i) => /hvc1|av01|grid|jpeg/.test(i.type)).length }; }
-    default: throw new Error("Not a recognised image");
+    case "heif": case "avif": { const h = heifInfo(b), p = h.items.find((i) => i.primary); return { ...base, brand: h.brand, width: p?.width, height: p?.height, bitDepth: p?.bits?.[0], images: h.items.filter((i) => /hvc1|av01|grid|jpeg/.test(i.type)).length }; }  // error-ok: a regex test or fixed label, not an error message
+    default: throw new UserError("Not a recognised image");
   }
 }
 
@@ -174,5 +175,5 @@ export function stripMetadata(b: Uint8Array): Uint8Array {
   }
   if (f === "tiff") return encodeTiff(decodeTiff(b));
   if (f === "bmp" || f === "ico" || f === "pnm") return b.slice();
-  throw new Error(`Can't strip metadata from ${f ?? "this file"}`);
+  throw new UserError("Can't strip metadata from {a0}", { a0: f ?? "this file" });
 }

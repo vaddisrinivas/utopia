@@ -84,18 +84,18 @@ function textKind(d: Uint8Array, name: string): Sniffed | null {
   for (let i = 0; i < n; i++) { const b = d[i]; if (b === 0) return null; if (b < 9 || (b > 13 && b < 32 && b !== 27)) bad++; }
   if (bad > n / 50) return null;
   let s: string;
-  try { s = new TextDecoder("utf-8", { fatal: true }).decode(d.subarray(0, n)); } catch { try { s = new TextDecoder("utf-8", { fatal: true }).decode(d.subarray(0, n - 3)); } catch { return T("text/plain", "Text (not UTF-8)", "txt"); } }
+  try { s = new TextDecoder("utf-8", { fatal: true }).decode(d.subarray(0, n)); } catch { try { s = new TextDecoder("utf-8", { fatal: true }).decode(d.subarray(0, n - 3)); } catch { return T("text/plain", "Text (not UTF-8)", "txt"); } }  // error-ok: the cause adds nothing for the reader, the fixed sentence is the message
   const t = s.replace(/^\ufeff/, "").trimStart(), ext = (name.match(/\.([a-z0-9]+)$/i)?.[1] ?? "").toLowerCase();
-  if (/^<\?xml[^>]*>\s*(<!--[\s\S]*?-->\s*)*<svg|^<svg/i.test(t)) return T("image/svg+xml", "SVG image", "svg");
-  if (/^<!doctype html|^<html/i.test(t)) return T("text/html", "HTML document", "html");
+  if (/^<\?xml[^>]*>\s*(<!--[\s\S]*?-->\s*)*<svg|^<svg/i.test(t)) return T("image/svg+xml", "SVG image", "svg");  // error-ok: a regex test or fixed label, not an error message
+  if (/^<!doctype html|^<html/i.test(t)) return T("text/html", "HTML document", "html");  // error-ok: a regex test or fixed label, not an error message
   if (/^<\?xml/.test(t)) return /<plist/.test(t) ? T("application/x-plist", "Property list", "plist") : /<gpx/.test(t) ? T("application/gpx+xml", "GPX track", "gpx") : T("application/xml", "XML document", "xml");
   if (/^[{[]/.test(t)) { try { JSON.parse(new TextDecoder().decode(d)); return T("application/json", "JSON data", "json"); } catch { /* not JSON */ } }
   if (/^\d+\r?\n\d\d:\d\d:\d\d,\d{3} --> /.test(t)) return T("application/x-subrip", "SubRip subtitles", "srt");
   if (/^\[Script Info\]/.test(t)) return T("text/x-ssa", "ASS/SSA subtitles", "ass");
-  if (/^\[(ar|ti|al|by|length|\d\d:\d\d)[^\]]*\]/m.test(t) && /^\[\d\d:\d\d[.:]\d\d\]/m.test(t)) return T("text/x-lrc", "LRC lyrics", "lrc");
+  if (/^\[(ar|ti|al|by|length|\d\d:\d\d)[^\]]*\]/m.test(t) && /^\[\d\d:\d\d[.:]\d\d\]/m.test(t)) return T("text/x-lrc", "LRC lyrics", "lrc");  // error-ok: a regex test or fixed label, not an error message
   if (/^#!/.test(t)) return T("text/x-shellscript", "Script", "sh");
   if (/^%YAML|^---\r?\n/.test(t)) return T("application/yaml", "YAML", "yaml");
-  if (/^# |^## /m.test(t) && ext === "md") return T("text/markdown", "Markdown", "md");
+  if (/^# |^## /m.test(t) && ext === "md") return T("text/markdown", "Markdown", "md");  // error-ok: a regex test or fixed label, not an error message
   const rows = t.split(/\r?\n/).filter(Boolean).slice(0, 5), commas = rows.map((r) => r.split(",").length);
   if (rows.length >= 2 && commas[0] > 1 && commas.every((c) => c === commas[0])) return T("text/csv", "CSV table", "csv");
   return T("text/plain", "Text", ext && ext.length <= 4 ? ext : "txt");

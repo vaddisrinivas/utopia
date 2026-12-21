@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 import { file, stem, tool, utf8, type Bytes, type Tool } from "./kit";
 
 // Character sets: decoding is the platform TextDecoder (WHATWG labels); the single-byte tables for encoding are read back from it.
@@ -11,8 +12,8 @@ export function decode(b: Uint8Array, enc: string): string {
   const t = SINGLE[enc], bom = (x: number, y: number) => b[0] === x && b[1] === y, even = (x: Uint8Array) => x.subarray(0, x.length & ~1);
   if (t) return Array.from(b, (x) => (x < 128 ? String.fromCharCode(x) : t[x - 128])).join("");
   const label = enc === "UTF-16" ? (bom(0xff, 0xfe) ? "utf-16le" : "utf-16be") : enc === "UTF-8" ? "utf-8" : enc === "UTF-16LE" ? "utf-16le" : enc === "UTF-16BE" ? "utf-16be" : CJK[enc];
-  if (!label) throw new Error(`Unknown encoding ${enc}`);
-  try { return new TextDecoder(label).decode(label.startsWith("utf-16") ? even(b) : b); } catch { throw new Error(`${enc} decoding isn't available on this device`); }
+  if (!label) throw new UserError("Unknown encoding {a0}", { a0: enc });
+  try { return new TextDecoder(label).decode(label.startsWith("utf-16") ? even(b) : b); } catch { throw new UserError("{a0} decoding isn't available on this device", { a0: enc }); }  // error-ok: the cause adds nothing for the reader, the fixed sentence is the message
 }
 /** Encodes text; characters the target can't hold become "?". */
 export function encode(s: string, enc: string): { data: Uint8Array; lost: number } {
@@ -64,7 +65,7 @@ export const tools: Tool[] = [
     run: (i) => {
       const b = i.file as Bytes, from = i.from === "auto" || !i.from ? detect(b.data).encoding : String(i.from), to = String(i.to ?? "UTF-8");
       const { data, lost } = encode(decode(b.data, from), to);
-      if (lost) throw new Error(`${lost} character(s) can't be written in ${to}`);
+      if (lost) throw new UserError("{a0} character(s) can't be written in {a1}", { a0: lost, a1: to });
       return file(`${stem(b.name)}.${to.toLowerCase()}.txt`, data, "text/plain");
     },
     tests: [

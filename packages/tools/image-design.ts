@@ -1,4 +1,5 @@
 // Design & photo-app tools: mockups and frames, generators, batch jobs, filters and projections — all drawn on-device.
+import { UserError } from "@utopia/util/say";
 import { clamp, luma, newImg, parseColor, parseSize, rng, type Img, type RGBA } from "./image-core";
 import { drawArrow, drawLine, drawText, drawTextOutlined, fillCircle, fillRect, fillRoundRect, linearGradient, measureText, roundRectDist, shadow, stopAt, strokeCircle, strokeRect, wrapText } from "./image-draw";
 import { at, BLACK, BLUE, count, firstFile, halves, inked, isFiles, isImg, near, paintImg, photo, photoImg, pngOf, RED, solid, WHITE } from "./image-fixtures";
@@ -108,7 +109,7 @@ function cssPattern(kind: string, a: string, b: string, s: number): string {
     waves: `radial-gradient(circle at 50% 0, transparent ${h * 0.7}px, ${a} ${h * 0.7 + 1}px ${h}px, transparent ${h + 1}px) 0 0 / ${s}px ${h}px, ${b}`,
     triangles: `linear-gradient(60deg, ${a} 25%, transparent 25.5%, transparent 75%, ${a} 75%) 0 0 / ${s}px ${+(s * 1.732).toFixed(1)}px, linear-gradient(120deg, ${a} 25%, ${b} 25.5%, ${b} 75%, ${a} 75%) 0 0 / ${s}px ${+(s * 1.732).toFixed(1)}px`,
   };
-  if (!bg[kind]) throw new Error(`Pattern should be one of ${PATTERNS.join(", ")}`);
+  if (!bg[kind]) throw new UserError("Pattern should be one of {a0}", { a0: PATTERNS.join(", ") });
   return `.pattern {\n  background: ${bg[kind]};\n}`;
 }
 function meshGradient(w: number, h: number, cs: RGBA[], seed: number): Img {
@@ -149,7 +150,7 @@ function filter(im: Img, f: string): Img {
     case "noir": return op.brightnessContrast(op.grayscale(im), -5, 45);
     case "dramatic": return op.vignette(op.brightnessContrast(op.modulate(im, 100, 80, 100), 0, 35), 25, 0.5);
     case "lomo": return op.vignette(op.brightnessContrast(op.modulate(im, 100, 135, 100), 0, 20), 15, 0.75);
-    default: throw new Error(`Filter should be one of ${FILTERS.join(", ")}`);
+    default: throw new UserError("Filter should be one of {a0}", { a0: FILTERS.join(", ") });
   }
 }
 const EFFECTS = ["blur", "sharpen", "pixelate", "emboss", "edges", "sketch", "vignette", "grain", "posterize", "solarize", "halftone", "glow"];
@@ -168,7 +169,7 @@ function effect(im: Img, e: string, strength: number): Img {
     case "solarize": return op.solarize(im, 100 - s * 70);
     case "halftone": return op.halftone(im, Math.max(3, Math.round(3 + s * size * 0.03)));
     case "glow": { const b = op.blur(im, 2 + s * size * 0.02); return op.mapRGB(im, (r, g, bl, o, i) => { for (let k = 0; k < 3; k++) { const a = [r, g, bl][k], c = b.d[i * 4 + k]; o[k] = 255 - ((255 - a) * (255 - c * s)) / 255; } }); }
-    default: throw new Error(`Effect should be one of ${EFFECTS.join(", ")}`);
+    default: throw new UserError("Effect should be one of {a0}", { a0: EFFECTS.join(", ") });
   }
 }
 
@@ -180,14 +181,14 @@ function annotate(im: Img, spec: string, c: RGBA, width: number, size: number): 
   for (const line of String(spec ?? "").split(/\n|;/).map((l) => l.trim()).filter(Boolean)) {
     const [cmd, ...rest] = line.split(/\s+/), v = rest.map(Number);
     if (cmd === "text") { drawTextOutlined(out, rest.slice(2).join(" "), v[0], v[1], size, c, luma(c[0], c[1], c[2]) > 128 ? [0, 0, 0, 200] : [255, 255, 255, 200]); continue; }
-    if (v.some((x) => isNaN(x))) throw new Error(`Can't read "${line}"`);
+    if (v.some((x) => isNaN(x))) throw new UserError("{m}", { m: `Can't read "${line}"` });
     if (cmd === "rect" || cmd === "box") strokeRect(out, v[0], v[1], v[2], v[3], width, c);
     else if (cmd === "highlight") fillRect(out, v[0], v[1], v[2], v[3], [255, 230, 0, 110]);
     else if (cmd === "blur" || cmd === "redact") { const r = op.crop(out, v[0], v[1], v[2], v[3]); op.over(out, op.pixelate(r, Math.max(4, Math.min(r.w, r.h) / 4)), v[0], v[1], 1, true); }
     else if (cmd === "circle") strokeCircle(out, v[0], v[1], v[2], width, c);
     else if (cmd === "arrow") drawArrow(out, v[0], v[1], v[2], v[3], width, c);
     else if (cmd === "line") drawLine(out, v[0], v[1], v[2], v[3], width, c);
-    else throw new Error(`Unknown annotation "${cmd}" (use rect, highlight, blur, circle, arrow, line or text)`);
+    else throw new UserError("{m}", { m: `Unknown annotation "${cmd}" (use rect, highlight, blur, circle, arrow, line or text)` });
   }
   return out;
 }
@@ -292,7 +293,7 @@ export const tools: Tool[] = [
     in: [pick("pattern", PATTERNS), txt("size", "512x512"), num("cell", 32, "px per repeat"), txt("color", "#111827"), txt("background", "#f3f4f6")],
     run: (i) => {
       const [w, h] = parseSize(i.size), s = Math.max(2, n(i.cell, 32)), fg = col(i.color, "#111827"), bg = col(i.background, "#f3f4f6"), im = newImg(w, h), kind = String(i.pattern ?? "stripes");
-      if (!PATTERNS.includes(kind)) throw new Error(`Pattern should be one of ${PATTERNS.join(", ")}`);
+      if (!PATTERNS.includes(kind)) throw new UserError("Pattern should be one of {a0}", { a0: PATTERNS.join(", ") });
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const t = patternAt(kind, x, y, s); im.d.set([0, 1, 2, 3].map((k) => bg[k] + (fg[k] - bg[k]) * t), (y * w + x) * 4); }
       return png(im, `${kind}-${w}x${h}.png`);
     },
@@ -330,7 +331,7 @@ export const tools: Tool[] = [
   // Batch
   tool({ id: "batch-resize", name: "Batch Resize", summary: "Resize many images at once (800x, x600, 800x600 or 50%).", group: "image", in: [IMGS, txt("size", "50%")], run: (i) => each(i, (im, b) => save(op.resize(im, ...op.geometry(i.size, im.w, im.h)), b, "resized")), tests: [[{ images: [photo(), halves()], size: "50%" }, isFiles(2, (fs) => decodePng(fs[0].data).w === 16 && decodePng(fs[1].data).w === 4)], [{ images: [halves()], size: "16x8!" }, isFiles(1, (fs) => decodePng(fs[0].data).w === 16 && near(at(decodePng(fs[0].data), 15, 7), BLUE, 0))]] }),
   tool({ id: "batch-rotate", name: "Batch Rotate", summary: "Rotate many images by the same angle.", group: "image", in: [IMGS, num("degrees", 90)], run: (i) => each(i, (im, b) => save(op.rotate(im, n(i.degrees, 90)), b, "rotated")), tests: [[{ images: [photo(), halves()], degrees: 270 }, isFiles(2, (fs) => decodePng(fs[1].data).h === 8 && near(at(decodePng(fs[1].data), 0, 0), BLUE, 0))], [{ images: [halves()], degrees: 180 }, isFiles(1, (fs) => near(at(decodePng(fs[0].data), 0, 0), BLUE, 0) && decodePng(fs[0].data).w === 8)]] }),
-  tool({ id: "batch-crop", name: "Batch Crop to Ratio", summary: "Centre-crop many images to an aspect ratio such as 1:1, 4:5 or 16:9.", group: "image", in: [IMGS, txt("ratio", "1:1")], run: (i) => { const [a, b] = String(i.ratio ?? "1:1").split(/[:x/]/).map(Number); if (!(a > 0 && b > 0)) throw new Error("Ratio should look like 4:5"); return each(i, (im, f) => save(op.cropRatio(im, a, b), f, "cropped")); }, tests: [[{ images: [photo(), halves()], ratio: "1:1" }, isFiles(2, (fs) => decodePng(fs[0].data).w === 24 && decodePng(fs[1].data).w === 4 && near(at(decodePng(fs[1].data), 0, 0), RED, 0))], [{ images: [halves()], ratio: "2:1" }, isFiles(1, (fs) => decodePng(fs[0].data).w === 8 && decodePng(fs[0].data).h === 4)]] }),
+  tool({ id: "batch-crop", name: "Batch Crop to Ratio", summary: "Centre-crop many images to an aspect ratio such as 1:1, 4:5 or 16:9.", group: "image", in: [IMGS, txt("ratio", "1:1")], run: (i) => { const [a, b] = String(i.ratio ?? "1:1").split(/[:x/]/).map(Number); if (!(a > 0 && b > 0)) throw new UserError("Ratio should look like 4:5"); return each(i, (im, f) => save(op.cropRatio(im, a, b), f, "cropped")); }, tests: [[{ images: [photo(), halves()], ratio: "1:1" }, isFiles(2, (fs) => decodePng(fs[0].data).w === 24 && decodePng(fs[1].data).w === 4 && near(at(decodePng(fs[1].data), 0, 0), RED, 0))], [{ images: [halves()], ratio: "2:1" }, isFiles(1, (fs) => decodePng(fs[0].data).w === 8 && decodePng(fs[0].data).h === 4)]] }),
   tool({ id: "batch-convert", name: "Batch Converter", summary: "Convert many images to PNG, JPEG, WebP, GIF, BMP, TIFF or ICO.", group: "image", in: [IMGS, pick("format", ["jpeg", "png", "webp", "gif", "bmp", "tiff", "ico"]), num("quality", 90)], run: (i) => each(i, (im, b) => save(im, b, "", normFormat(i.format, "jpeg"), n(i.quality, 90))), tests: [[{ images: [photo(), halves()], format: "webp" }, isFiles(2, (fs) => fs.every((f) => f.mime === "image/webp") && decodeImage(fs[1].data).w === 8)], [{ images: [photo()], format: "jpeg", quality: 80 }, isFiles(1, (fs) => fs[0].mime === "image/jpeg" && fs[0].name === "photo.jpg")]] }),
   tool({ id: "batch-compress", name: "Batch Compressor", summary: "Re-encode many images smaller at a quality and drop their metadata.", group: "image", in: [IMGS, num("quality", 75)], run: (i) => Promise.all((i.images as Bytes[]).map((b) => compress(b, n(i.quality, 75)))), tests: [[{ images: [photo(), file("p.jpg", encodeJpeg(photoImg(), 98), "image/jpeg")], quality: 50 }, isFiles(2, (fs) => fs[1].data.length < encodeJpeg(photoImg(), 98).length)], [{ images: [photo()], quality: 60 }, isFiles(1, (fs) => fs[0].mime === "image/png" && decodePng(fs[0].data).w === 32)]] }),
   tool({
@@ -467,7 +468,7 @@ export const tools: Tool[] = [
     for (let y = 0; y < rows; y++) { for (let x = 0; x < cols; x++) { const p = (y * cols + x) * 4, a = s.d[p + 3] / 255, l = (luma(s.d[p], s.d[p + 1], s.d[p + 2]) * a + 255 * (1 - a)) / 255, v = i.invert ? 1 - l : l; outS += chars[Math.min(chars.length - 1, Math.floor(v * chars.length))]; } outS += "\n"; }
     return outS.replace(/\s+$/, "");
   }, tests: [[{ image: solid(8, 8, [128, 128, 128, 255]), columns: 4, charset: "standard" }, "====\n===="], [{ image: solid(8, 4, WHITE), columns: 4, charset: "standard", invert: true }, "@@@@"], [{ image: solid(8, 4, BLACK), columns: 4, charset: "blocks" }, "████"]] }),
-  tool({ id: "image-to-base64", name: "Image to Base64", summary: "A data: URI of an image, ready for HTML or CSS.", group: "image", in: [IMG], run: (i) => { const f = sniff(i.image.data); if (!f) throw new Error("Not a recognised image"); return `data:${MIME[f]};base64,${b64(i.image.data)}`; }, tests: [[{ image: file("x.gif", new Uint8Array([71, 73, 70, 56, 57, 97]), "image/gif") }, "data:image/gif;base64,R0lGODlh"], [{ image: halves() }, (o) => String(o).startsWith("data:image/png;base64,iVBORw0KGgo")]] }),
+  tool({ id: "image-to-base64", name: "Image to Base64", summary: "A data: URI of an image, ready for HTML or CSS.", group: "image", in: [IMG], run: (i) => { const f = sniff(i.image.data); if (!f) throw new UserError("Not a recognised image"); return `data:${MIME[f]};base64,${b64(i.image.data)}`; }, tests: [[{ image: file("x.gif", new Uint8Array([71, 73, 70, 56, 57, 97]), "image/gif") }, "data:image/gif;base64,R0lGODlh"], [{ image: halves() }, (o) => String(o).startsWith("data:image/png;base64,iVBORw0KGgo")]] }),
   tool({ id: "image-viewer", name: "Image Viewer", summary: "Open any supported image (TIFF, BMP, ICO, PBM… become PNG so they can be shown); the name gives its size.", group: "image", in: [IMG], run: (i) => {
     const f = sniff(i.image.data), im = load(i.image), name = `${(i.image.name || "image").replace(/\.[^.]+$/, "")} (${im.w}x${im.h})`;
     return f === "png" || f === "jpeg" || f === "gif" || f === "webp" ? file(`${name}.${f === "jpeg" ? "jpg" : f}`, i.image.data, MIME[f]) : png(im, `${name}.png`);

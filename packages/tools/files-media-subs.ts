@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 // Subtitles: SRT, WebVTT, ASS/SSA and LRC parsed into timed cues and written back out.
 export type Cue = { start: number; end: number; text: string };
 export type SubFormat = "srt" | "vtt" | "ass" | "lrc";
@@ -64,7 +65,7 @@ function lrc(s: string): Cue[] {
 
 export function parseSubs(s: string): Cue[] {
   const f = subFormat(s);
-  if (!f) throw new Error("Not a subtitle file (SRT, VTT, ASS/SSA or LRC)");
+  if (!f) throw new UserError("Not a subtitle file (SRT, VTT, ASS/SSA or LRC)");
   return f === "ass" ? ass(s) : f === "lrc" ? lrc(s) : srtVtt(s);
 }
 

@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 import { converter, formatHex, formatHex8, formatHsl, formatRgb, parse } from "culori";
 import { file, tool, type Tool } from "./kit";
 import { withDefaults } from "./chef-a-f-lib";
@@ -76,7 +77,7 @@ function shellWords(s: string) {
 }
 function parseCurl(cmd: string): Req {
   const w = shellWords(cmd.trim());
-  if (w[0] !== "curl") throw new Error("Paste a command that starts with curl");
+  if (w[0] !== "curl") throw new UserError("Paste a command that starts with curl");
   const r: Req = { method: "", url: "", headers: [] }, data: string[] = [];
   let get = false;
   for (let k = 1; k < w.length; k++) {
@@ -96,7 +97,7 @@ function parseCurl(cmd: string): Req {
     else if (a.startsWith("-")) continue; // flags without values: -s, -L, -k, -i, -v, --compressed …
     else if (!r.url) r.url = a;
   }
-  if (!r.url) throw new Error("No URL in the curl command");
+  if (!r.url) throw new UserError("No URL in the curl command");
   if (data.length && get) r.url += (r.url.includes("?") ? "&" : "?") + data.join("&");
   else if (data.length) { r.body = data.join("&"); if (!r.headers.some(([k]) => /^content-type$/i.test(k))) { try { JSON.parse(r.body); r.headers.push(["Content-Type", "application/json"]); } catch { r.headers.push(["Content-Type", "application/x-www-form-urlencoded"]); } } }
   r.method ||= data.length && !get ? "POST" : "GET";
@@ -111,7 +112,7 @@ const rgbOf = converter("rgb"), hsvOf = converter("hsv"), hwbOf = converter("hwb
 function colorFormats(s: string) {
   const t = s.trim(), m = t.match(/^(cmyk|hsv)\(([^)]*)\)$/i), v = (m?.[2] ?? "").split(/[\s,/]+/).filter(Boolean).map(parseFloat);
   const c = !m ? parse(t) : m[1].toLowerCase() === "hsv" ? { mode: "hsv" as const, h: v[0], s: v[1] / 100, v: v[2] / 100 } : { mode: "rgb" as const, r: (1 - v[0] / 100) * (1 - v[3] / 100), g: (1 - v[1] / 100) * (1 - v[3] / 100), b: (1 - v[2] / 100) * (1 - v[3] / 100) };
-  if (!c) throw new Error(`Can't read the colour "${s}" (try #ff8000, rgb(…), hsl(…), hsv(…), hwb(…) or cmyk(…))`);
+  if (!c) throw new UserError("{m}", { m: `Can't read the colour "${s}" (try #ff8000, rgb(…), hsl(…), hsv(…), hwb(…) or cmyk(…))` });
   const rgb = rgbOf(c), hsv = hsvOf(c), hwb = hwbOf(c), k = 1 - Math.max(rgb.r, rgb.g, rgb.b), pc = (x = 0) => `${Math.round(x * 100)}%`, ch = (x: number) => pc(k === 1 ? 0 : (1 - x - k) / (1 - k));
   return {
     hex: (rgb.alpha ?? 1) < 1 ? formatHex8(rgb) : formatHex(rgb), rgb: formatRgb(rgb), hsl: formatHsl(rgb), hsv: `hsv(${Math.round(hsv.h ?? 0)}, ${pc(hsv.s)}, ${pc(hsv.v)})`,
@@ -134,9 +135,9 @@ function describeCron(expr: string) {
   const f = expr.trim().split(/\s+/);
   const special: Record<string, string> = { "@yearly": "0 0 1 1 *", "@annually": "0 0 1 1 *", "@monthly": "0 0 1 * *", "@weekly": "0 0 * * 0", "@daily": "0 0 * * *", "@midnight": "0 0 * * *", "@hourly": "0 * * * *" };
   if (f.length === 1 && special[f[0]]) return describeCron(special[f[0]]);
-  if (f.length !== 5) throw new Error("A cron expression has 5 fields: minute hour day-of-month month day-of-week");
+  if (f.length !== 5) throw new UserError("A cron expression has 5 fields: minute hour day-of-month month day-of-week");
   const valid = [[0, 59], [0, 23], [1, 31], [1, 12], [0, 7]];
-  f.forEach((x, k) => { if (!/^(\*|\d+(-\d+)?)(\/\d+)?(,(\*|\d+(-\d+)?)(\/\d+)?)*$/.test(x) || (x.match(/\d+/g) ?? []).some((n, j, all) => (!x.includes("/") || j < all.length - 1) && (+n < valid[k][0] || +n > valid[k][1]))) throw new Error(`Field ${k + 1} ("${x}") is out of range`); });
+  f.forEach((x, k) => { if (!/^(\*|\d+(-\d+)?)(\/\d+)?(,(\*|\d+(-\d+)?)(\/\d+)?)*$/.test(x) || (x.match(/\d+/g) ?? []).some((n, j, all) => (!x.includes("/") || j < all.length - 1) && (+n < valid[k][0] || +n > valid[k][1]))) throw new UserError("{m}", { m: `Field ${k + 1} ("${x}") is out of range` }); });
   const [mi, h, dom, mon, dow] = f, two = (n: string) => n.padStart(2, "0");
   let time: string;
   if (/^\d+$/.test(mi) && /^\d+$/.test(h)) time = `At ${two(h)}:${two(mi)}`;
@@ -166,7 +167,7 @@ function geohashEncode(lat: number, lon: number, len: number) {
 function geohashDecode(h: string): [number, number] {
   const la = [-90, 90], lo = [-180, 180];
   let even = true;
-  for (const c of h.toLowerCase()) { const v = BASE32.indexOf(c); if (v < 0) throw new Error(`"${c}" is not a geohash character`); for (let k = 4; k >= 0; k--) { const r = even ? lo : la; r[(v >> k) & 1 ? 0 : 1] = (r[0] + r[1]) / 2; even = !even; } }
+  for (const c of h.toLowerCase()) { const v = BASE32.indexOf(c); if (v < 0) throw new UserError("{m}", { m: `"${c}" is not a geohash character` }); for (let k = 4; k >= 0; k--) { const r = even ? lo : la; r[(v >> k) & 1 ? 0 : 1] = (r[0] + r[1]) / 2; even = !even; } }
   return [(la[0] + la[1]) / 2, (lo[0] + lo[1]) / 2];
 }
 function parseCoords(s: string): [number, number] {
@@ -174,12 +175,12 @@ function parseCoords(s: string): [number, number] {
   if (/^[0-9bcdefghjkmnpqrstuvwxyz]{1,12}$/i.test(t) && /[a-z]/i.test(t)) return geohashDecode(t);
   let halves = t.split(/[,;]/);
   if (halves.length !== 2) { const m = t.match(/^(.*?[NS])\s*(.*[EW].*)$/i); halves = m ? [m[1], m[2]] : []; }
-  if (halves.length !== 2) { const n = t.match(/[-+]?\d+(?:\.\d+)?/g) ?? []; if (n.length % 2) throw new Error("Couldn't find a latitude and longitude"); halves = [n.slice(0, n.length / 2).join(" "), n.slice(n.length / 2).join(" ")]; }
+  if (halves.length !== 2) { const n = t.match(/[-+]?\d+(?:\.\d+)?/g) ?? []; if (n.length % 2) throw new UserError("Couldn't find a latitude and longitude"); halves = [n.slice(0, n.length / 2).join(" "), n.slice(n.length / 2).join(" ")]; }
   return [parseCoords1(halves[0]), parseCoords1(halves[1])];
 }
 function parseCoords1(s: string) {
   const n = (s.match(/[-+]?\d+(?:\.\d+)?/g) ?? []).map(Number), neg = /[SW]/i.test(s) || /^\s*-/.test(s);
-  if (!n.length) throw new Error(`No number in "${s}"`);
+  if (!n.length) throw new UserError("{m}", { m: `No number in "${s}"` });
   const v = Math.abs(n[0]) + (n[1] ?? 0) / 60 + (n[2] ?? 0) / 3600;
   return neg ? -v : v;
 }
@@ -194,7 +195,7 @@ function formatCoord(v: number, latitude: boolean, fmt: string, dp: number) {
 // ---- docker run → compose
 function dockerToCompose(cmd: string) {
   const w = shellWords(cmd.trim()), i0 = w.findIndex((x) => x === "run");
-  if (w[0] !== "docker" || i0 < 0) throw new Error("Paste a command that starts with docker run");
+  if (w[0] !== "docker" || i0 < 0) throw new UserError("Paste a command that starts with docker run");
   const svc: Record<string, unknown> = {}, list = (k: string, v: string) => ((svc[k] as string[] | undefined) ?? (svc[k] = [] as string[]) as string[]).push(v);
   let k = i0 + 1;
   const withValue = /^(--name|-p|--publish|-v|--volume|-e|--env|--env-file|--restart|--network|--net|-w|--workdir|-u|--user|--entrypoint|-h|--hostname|-l|--label|--cap-add|--cap-drop|--add-host|--dns|--device|-m|--memory|--cpus|--mount|--expose|--log-driver|--platform|--pull|--shm-size|--tmpfs|--ulimit|--security-opt|--stop-signal|--health-cmd|--link)$/;
@@ -236,7 +237,7 @@ function dockerToCompose(cmd: string) {
       default: break; // -d, --rm and other run-only flags have no compose equivalent
     }
   }
-  if (k >= w.length) throw new Error("No image name found");
+  if (k >= w.length) throw new UserError("No image name found");
   const image = w[k], command = w.slice(k + 1), name = String(svc.container_name ?? image.split("/").pop()!.split(":")[0]).replace(/[^\w.-]/g, "-");
   const y = (s: unknown) => { const t = String(s); return /^[\w./@:=-]+$/.test(t) && !/^(true|false|yes|no|on|off|null|[\d.:]+)$/i.test(t) ? t : JSON.stringify(t); }; // quote anything YAML could misread (e.g. 80:80)
   const lines = ["services:", `  ${name}:`, `    image: ${y(image)}`];
@@ -327,7 +328,7 @@ export const tools: Tool[] = ([
     in: [{ name: "input", kind: "long", label: "Suites", hint: "One per line — Name: 12, 13.5, 11" }, { name: "unit", value: "ms" }],
     run: (i) => {
       const suites = String(i.input ?? "").split(/\r?\n/).map((l) => l.match(/^\s*([^:]+?)\s*:\s*(.+)$/)).filter((m): m is RegExpMatchArray => !!m).map((m) => ({ name: m[1], v: m[2].split(/[\s,;]+/).filter(Boolean).map(Number).filter((x) => !Number.isNaN(x)) })).filter((s) => s.v.length);
-      if (!suites.length) throw new Error("Add suites like  Name: 12, 13.5, 11");
+      if (!suites.length) throw new UserError("Add suites like  Name: 12, 13.5, 11");
       const sorted = suites.map((s) => ({ ...s, mean: mean(s.v), variance: variance(s.v) })).sort((a, b) => a.mean - b.mean), best = sorted[0].mean, u = String(i.unit ?? "ms");
       return sorted.map((s, k) => `${k + 1}. ${s.name}: mean ${r2(s.mean)} ${u}, variance ${r2(s.variance)}, ${s.v.length} samples${k ? ` — ${r2(s.mean / best)}× slower than ${sorted[0].name}` : " — fastest"}`).join("\n");
     },
@@ -340,7 +341,7 @@ export const tools: Tool[] = ([
       { name: "maxViewport", label: "Max viewport (px)", kind: "number", value: 1280 }, { name: "root", label: "Root font size (px)", kind: "number", value: 16 }, { name: "unit", kind: "choice", options: ["rem", "px"], value: "rem" }],
     run: (i) => {
       const [a, b, va, vb, root] = [i.minSize, i.maxSize, i.minViewport, i.maxViewport, i.root].map(Number);
-      if (vb <= va) throw new Error("Max viewport must be wider than min viewport");
+      if (vb <= va) throw new UserError("Max viewport must be wider than min viewport");
       const slope = (b - a) / (vb - va), icpt = a - slope * va, f = (px: number) => (i.unit === "px" ? `${+px.toFixed(4)}px` : `${+(px / root).toFixed(4)}rem`);
       return `clamp(${f(Math.min(a, b))}, ${f(icpt)} + ${+(slope * 100).toFixed(4)}vw, ${f(Math.max(a, b))})`;
     },
@@ -362,7 +363,7 @@ export const tools: Tool[] = ([
       { name: "body", kind: "long" }, { name: "breaking", label: "Breaking change (describe it)", kind: "long" }, { name: "refs", label: "Issue references", hint: "#12, #34" }],
     run: (i) => {
       const d = String(i.description ?? "").trim();
-      if (!d) throw new Error("Write a short summary");
+      if (!d) throw new UserError("Write a short summary");
       const brk = String(i.breaking ?? "").trim(), scope = String(i.scope ?? "").trim(), refs = String(i.refs ?? "").trim(), body = String(i.body ?? "").trim();
       return [`${i.type ?? "feat"}${scope ? `(${scope})` : ""}${brk ? "!" : ""}: ${d}`, body, [brk && `BREAKING CHANGE: ${brk}`, refs && `Refs: ${refs}`].filter(Boolean).join("\n")].filter(Boolean).join("\n\n");
     },
@@ -393,7 +394,7 @@ export const tools: Tool[] = ([
       { name: "precision", label: "Decimal places / geohash length", kind: "number", value: 2 }],
     run: (i) => {
       const [lat, lon] = parseCoords(String(i.input ?? "")), p = Number(i.precision ?? 2);
-      if (Math.abs(lat) > 90 || Math.abs(lon) > 180) throw new Error("Latitude must be within ±90 and longitude within ±180");
+      if (Math.abs(lat) > 90 || Math.abs(lon) > 180) throw new UserError("Latitude must be within ±90 and longitude within ±180");
       if (i.format === "Geohash") return geohashEncode(lat, lon, Math.max(1, Math.min(12, p)));
       return `${formatCoord(lat, true, i.format, p)}, ${formatCoord(lon, false, i.format, p)}`;
     },
@@ -410,7 +411,7 @@ export const tools: Tool[] = ([
       { name: "days", kind: "number", value: 0 }, { name: "hours", kind: "number", value: 0 }, { name: "minutes", kind: "number", value: 0 }, { name: "seconds", kind: "number", value: 0 }],
     run: (i) => {
       const t = String(i.input ?? "").trim(), d = /^\d+(\.\d+)?$/.test(t) ? new Date(Number(t) * (t.length > 11 ? 1 : 1000)) : new Date(t);
-      if (Number.isNaN(d.getTime())) throw new Error(`Can't read the date "${t}"`);
+      if (Number.isNaN(d.getTime())) throw new UserError("{m}", { m: `Can't read the date "${t}"` });
       const ms = ((Number(i.days ?? 0) * 24 + Number(i.hours ?? 0)) * 60 + Number(i.minutes ?? 0)) * 60000 + Number(i.seconds ?? 0) * 1000;
       return new Date(d.getTime() + (i.operation === "Subtract" ? -ms : ms)).toISOString();
     },
@@ -434,8 +435,8 @@ export const tools: Tool[] = ([
     in: [{ name: "total", label: "Total amount", kind: "number", value: 186 }, { name: "done", label: "Amount per period", kind: "number", value: 3 }, { name: "period", label: "Period (minutes)", kind: "number", value: 5 }, { name: "start", label: "Start (ISO time)", value: "2024-01-01T10:00:00Z" }],
     run: (i) => {
       const per = Number(i.done ?? 0), mins = (Number(i.total ?? 0) / per) * Number(i.period ?? 0), start = new Date(String(i.start ?? ""));
-      if (!(per > 0)) throw new Error("Amount per period must be more than 0");
-      if (Number.isNaN(start.getTime())) throw new Error("Start must be a date and time");
+      if (!(per > 0)) throw new UserError("Amount per period must be more than 0");
+      if (Number.isNaN(start.getTime())) throw new UserError("Start must be a date and time");
       return { duration: durationText(mins), minutes: +mins.toFixed(2), end: new Date(start.getTime() + mins * 60000).toISOString() };
     },
     tests: [[{ total: 186, done: 3, period: 5, start: "2024-01-01T10:00:00Z" }, { duration: "5h 10m", minutes: 310, end: "2024-01-01T15:10:00.000Z" }], [{ total: 1000, done: 7, period: 60, start: "2024-03-01T00:00:00Z" }, { duration: "5d 22h 51m", minutes: 8571.43, end: "2024-03-06T22:51:25.714Z" }]],
@@ -445,7 +446,7 @@ export const tools: Tool[] = ([
     in: [{ name: "value", label: "Size (px)", kind: "number", value: 13 }, { name: "unit", label: "Grid unit (px)", kind: "number", value: 8 }, { name: "steps", label: "Scale steps", kind: "number", value: 10 }],
     run: (i) => {
       const v = Number(i.value ?? 0), u = Number(i.unit ?? 8);
-      if (!(u > 0)) throw new Error("Grid unit must be positive");
+      if (!(u > 0)) throw new UserError("Grid unit must be positive");
       const down = Math.floor(v / u) * u, up = Math.ceil(v / u) * u, near = v - down < up - v ? down : up;
       return `${v}px → ${near}px (${near / u} × ${u})\nRound down: ${down}px · Round up: ${up}px\nScale: ${[u / 2, ...Array.from({ length: Number(i.steps ?? 10) }, (_, k) => (k + 1) * u)].join(", ")}`;
     },

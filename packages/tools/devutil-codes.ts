@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 import bwip from "bwip-js/generic";
 import { rawPng } from "./image-png";
 import { qr as qrGrid } from "./image-qr";
@@ -40,7 +41,7 @@ export const pngGrid = (g: Grid, scale: number, quiet: number) => {
 const bars = (mods: string, height: number): Grid => { const row = [...mods].map((b) => b === "1"); return Array.from({ length: height }, () => row); };
 export const symbol = (type: string, data: string): { grid: Grid; quiet: number } => {
   if (type === "QRCODE") return { grid: qr(data, "M"), quiet: 4 };
-  if (!BWIP[type]) throw new Error(`Unsupported barcode type ${type}`);
+  if (!BWIP[type]) throw new UserError("Unsupported barcode type {a0}", { a0: type });
   const mods = bwipRaw(type, data.trim());
   if (typeof mods !== "string") return { grid: mods, quiet: 1 };
   return { grid: bars(mods, Math.max(20, Math.round(mods.length * 0.3))), quiet: 10 };
@@ -65,14 +66,14 @@ export const tools: Tool[] = [
   T("wifi-qr", "Wi-Fi QR Code", "image", "A QR code that joins a Wi-Fi network when scanned.", [txt("ssid", "", { label: "Network name" }), txt("password", ""), ch("security", ["WPA", "WEP", "none"]), bool("hidden"), ch("format", ["PNG", "SVG"])],
     (i) => {
       const sec = S(i.security, "WPA"), payload = `WIFI:T:${sec === "none" ? "nopass" : sec};S:${wEsc(S(i.ssid))};${sec === "none" ? "" : `P:${wEsc(S(i.password))};`}${i.hidden ? "H:true;" : ""};`;
-      if (!S(i.ssid)) throw new Error("Enter the network name");
+      if (!S(i.ssid)) throw new UserError("Enter the network name");
       const g = qr(payload, "M"); return [out("wifi", g, 4, S(i.format, "PNG"), fit(g, 4, 512)), file("wifi.txt", payload, "text/plain")];
     },
     [[{ ssid: "Cafe;Guest", password: 'p"w:1', security: "WPA", hidden: true }, (o) => str_((o as Bytes[])[1].data) === 'WIFI:T:WPA;S:Cafe\\;Guest;P:p\\"w\\:1;H:true;;' && isPng((o as Bytes[])[0])],
       [{ ssid: "Open", security: "none", format: "SVG" }, (o) => str_((o as Bytes[])[1].data) === "WIFI:T:nopass;S:Open;;"]]),
   T("util.vcard-qr", "Contact QR Code (vCard)", "image", "A QR code that adds a contact when scanned.", [txt("name", "Ada Lovelace"), txt("phone", ""), txt("email", ""), txt("org", "", { label: "Organization" }), ch("format", ["PNG", "SVG"])],
     (i) => {
-      const nm = S(i.name).trim(); if (!nm) throw new Error("Enter a name");
+      const nm = S(i.name).trim(); if (!nm) throw new UserError("Enter a name");
       const parts = nm.split(/\s+/), last = parts.length > 1 ? parts.pop()! : "", first = parts.join(" ");
       const v = ["BEGIN:VCARD", "VERSION:3.0", `N:${vEsc(last)};${vEsc(first)};;;`, `FN:${vEsc(nm)}`, S(i.org) && `ORG:${vEsc(S(i.org))}`, S(i.phone) && `TEL;TYPE=CELL:${S(i.phone).trim()}`, S(i.email) && `EMAIL:${S(i.email).trim()}`, "END:VCARD"].filter(Boolean).join("\r\n");
       const g = qr(v, "M"); return [out("contact", g, 4, S(i.format, "PNG"), fit(g, 4, 512)), file("contact.vcf", v, "text/vcard")];

@@ -1,4 +1,5 @@
 // Image tools: everything decodes, edits and encodes on the device with our own codecs (image-*.ts).
+import { UserError } from "@utopia/util/say";
 import { clamp, luma, newImg, opaque, parseColor, quantize, remap, toHex, type Img } from "./image-core";
 import { drawText, drawTextOutlined, measureText, wrapText } from "./image-draw";
 import { at, BLACK, BLUE, count, exifJpg, firstFile, gif2, halves, heifFx, inked, isFiles, isImg, near, paintImg, photo, photoImg, photoJpg, pngOf, quadJpg, RED, solid, svgFx, webpAnim, webpFx, WHITE } from "./image-fixtures";
@@ -22,7 +23,7 @@ export const txt = (name: string, value: string, hint?: string, label?: string):
 export const pick = (name: string, options: string[], value = options[0], label?: string): Field => ({ name, kind: "choice", options, value, ...(label && { label }) });
 const GRAV = pick("gravity", op.GRAVITY, "southeast");
 
-export const load = (b: Bytes): Img => { if (!b?.data) throw new Error("Choose an image first"); return decodeImage(b.data); };
+export const load = (b: Bytes): Img => { if (!b?.data) throw new UserError("Choose an image first"); return decodeImage(b.data); };
 /** Encode a result: keep the input's format when it can hold the result (JPEG can't hold transparency), else PNG. */
 export function save(im: Img, src: Bytes | string, suffix: string, force?: OutFormat, quality = 92): Bytes {
   const f0 = typeof src === "string" ? null : sniff(src.data);
@@ -37,7 +38,7 @@ export const imgTool = (id: string, name: string, summary: string, fields: Field
 const n = (v: unknown, d: number) => (v === undefined || v === null || v === "" || isNaN(+(v as number)) ? d : +(v as number));
 const pct = (v: unknown, d: number) => clamp(n(v, d), 0, 100) / 100;
 const frames = (b: Bytes) => { const f = sniff(b.data); if (f === "gif") return decodeGif(b.data); if (f === "webp") { const a = decodeWebpAnim(b.data); return { w: a.w, h: a.h, loop: a.loop, frames: a.frames }; } const img = load(b); return { w: img.w, h: img.h, loop: 0, frames: [{ img, delay: 10 }] }; };
-const gifOut = (b: Bytes) => { if (sniff(b.data) !== "gif") throw new Error("Choose a GIF"); return b; };
+const gifOut = (b: Bytes) => { if (sniff(b.data) !== "gif") throw new UserError("Choose a GIF"); return b; };
 /** Test input with a WebP fixture, built only when a test awaits it (so importing the tools doesn't load the codec). */
 const webpIn = (fx: typeof webpFx) => ({ then: (ok, no) => fx().then((image) => ({ image })).then(ok, no) }) as Promise<Inputs>;
 const parseGrid = (s: unknown, d = 3): [number, number] => { const m = /^\s*(\d+)\s*[x×*]\s*(\d*)\s*$/i.exec(String(s ?? "")); if (!m) { const k = n(s, d); return [k, k]; } return [Math.max(1, +m[1]), Math.max(0, +m[2] || 0)]; };
@@ -51,7 +52,7 @@ export const tools: Tool[] = [
   ]),
   imgTool("image.crop", "Crop Image", "Cut out a WxH box at offset +X+Y, e.g. 400x300+10+20.", [txt("geometry", "4x4+2+0", "WxH+X+Y")], (im, i) => {
     const m = /^\s*(\d+)\s*x\s*(\d+)\s*(?:([+-]\d+)\s*([+-]\d+))?\s*$/i.exec(String(i.geometry ?? ""));
-    if (!m) throw new Error("Geometry should look like 400x300+10+20");
+    if (!m) throw new UserError("Geometry should look like 400x300+10+20");
     return op.crop(im, +(m[3] ?? 0), +(m[4] ?? 0), +m[1], +m[2]);
   }, [[{ image: halves(), geometry: "4x4+2+0" }, isImg(4, 4, (im) => near(at(im, 1, 0), RED) && near(at(im, 2, 0), BLUE))], [{ image: halves(), geometry: "2x2+6+2" }, isImg(2, 2, (im) => near(at(im, 0, 0), BLUE))]]),
   imgTool("image.fit-crop", "Resize & Crop to Exact Size", "Fill exactly WxH, centre-cropping the overflow (posts, banners, avatars).", [txt("size", "1080x1080", "1080x1080, 1080x1920, 1280x720, 1500x500, 400x400")], (im, i) => { const [w, h] = op.geometry(String(i.size).replace(/!?$/, "!"), im.w, im.h); return op.cover(im, w, h); }, [

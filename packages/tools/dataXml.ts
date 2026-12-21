@@ -1,5 +1,6 @@
 // XML and HTML: a strict XML parser (well-formedness errors with line/column), a forgiving HTML parser,
 // serializers, pretty/minify, XML⇄JSON, CSS selectors, and Apple property lists (XML, binary, OpenStep).
+import { UserError } from "@utopia/util/say";
 import { selectAll, type Options } from "css-select";
 import { ElementType, parseDocument } from "htmlparser2";
 import { isTag, type AnyNode } from "domhandler";
@@ -22,7 +23,7 @@ const push = (p: XEl, n: XNode) => { n.parent = p; p.kids.push(n); };
 /** Strict XML 1.0 parse → a "#document" element. */
 export function parseXml(src: string): XEl {
   const s = String(src ?? "").replace(/^﻿/, "").replace(/\r\n?/g, "\n"), len = s.length;
-  const fail = (m: string, q: number): never => { throw new Error(`XML error at ${lineCol(s, q)}: ${m}`); };
+  const fail = (m: string, q: number): never => { throw new UserError("XML error at {a0}: {a1}", { a0: lineCol(s, q), a1: m }); };
   const ents: Record<string, string> = { ...ENT };
   const decode = (t: string, at: number) => t.replace(/&([^;\s&]*);?/g, (m, n: string, off: number) => {
     if (!m.endsWith(";")) fail("'&' must be escaped as &amp;", at + off);
@@ -278,7 +279,7 @@ function xmlPlist(doc: XEl): Json {
   const conv = (e: XEl): Json => {
     const t = textOf(e);
     switch (e.name) {
-      case "dict": { const o: Record<string, Json> = {}, k = kids(e); for (let i = 0; i < k.length; i += 2) { if (k[i].name !== "key") throw new Error("Plist dict: expected <key>"); o[textOf(k[i])] = k[i + 1] ? conv(k[i + 1]) : null; } return o; }
+      case "dict": { const o: Record<string, Json> = {}, k = kids(e); for (let i = 0; i < k.length; i += 2) { if (k[i].name !== "key") throw new UserError("Plist dict: expected <key>"); o[textOf(k[i])] = k[i + 1] ? conv(k[i + 1]) : null; } return o; }
       case "array": return kids(e).map(conv);
       case "string": case "date": return t;
       case "integer": return parseInt(t, 10);
@@ -286,25 +287,25 @@ function xmlPlist(doc: XEl): Json {
       case "true": return true;
       case "false": return false;
       case "data": return t.replace(/\s+/g, "");
-      default: throw new Error(`Unknown plist element <${e.name}>`);
+      default: throw new UserError("Unknown plist element <{a0}>", { a0: e.name });
     }
   };
   const r = rootOf(doc);
-  if (!r) throw new Error("Empty plist");
+  if (!r) throw new UserError("Empty plist");
   const top = r.name === "plist" ? kids(r)[0] : r;
   return top ? conv(top) : null;
 }
 
 function binaryPlist(b: Uint8Array): Json {
   const dv = new DataView(b.buffer, b.byteOffset, b.byteLength), t = b.length - 32;
-  if (t < 8) throw new Error("Truncated binary plist");
+  if (t < 8) throw new UserError("Truncated binary plist");
   const offSize = b[t + 6], refSize = b[t + 7], uint = (at: number, n: number) => { let v = 0; for (let i = 0; i < n; i++) v = v * 256 + b[at + i]; return v; };
   const count = uint(t + 8, 8), top = uint(t + 16, 8), table = uint(t + 24, 8), int64 = (at: number) => dv.getInt32(at) * 4294967296 + dv.getUint32(at + 4);
   const offsets = Array.from({ length: count }, (_, i) => uint(table + i * offSize, offSize));
   const seen = new Set<number>();
   const obj = (ref: number): Json => {
-    if (ref >= count) throw new Error("Bad object reference in plist");
-    if (seen.has(ref)) throw new Error("Circular reference in plist");
+    if (ref >= count) throw new UserError("Bad object reference in plist");
+    if (seen.has(ref)) throw new UserError("Circular reference in plist");
     seen.add(ref);
     try {
       let at = offsets[ref];
@@ -323,7 +324,7 @@ function binaryPlist(b: Uint8Array): Json {
       if (hi === 8) return { UID: uint(at + 1, lo + 1) };
       if (hi === 0xa || hi === 0xc) { const n = size(); return Array.from({ length: n }, (_, i) => obj(uint(at + 1 + i * refSize, refSize))); }
       if (hi === 0xd) { const n = size(), o: Record<string, Json> = {}; for (let i = 0; i < n; i++) o[String(obj(uint(at + 1 + i * refSize, refSize)))] = obj(uint(at + 1 + (n + i) * refSize, refSize)); return o; }
-      throw new Error(`Unknown plist object type 0x${m.toString(16)}`);
+      throw new UserError("Unknown plist object type 0x{a0}", { a0: m.toString(16) });
     } finally { seen.delete(ref); }
   };
   return obj(top);
@@ -331,7 +332,7 @@ function binaryPlist(b: Uint8Array): Json {
 
 function openStepPlist(s: string): Json {
   let p = 0;
-  const fail = (m: string): never => { throw new Error(`Plist error at ${lineCol(s, p)}: ${m}`); };
+  const fail = (m: string): never => { throw new UserError("Plist error at {a0}: {a1}", { a0: lineCol(s, p), a1: m }); };
   const skip = () => { for (;;) { while (/\s/.test(s[p] ?? "")) p++; if (s.startsWith("//", p)) { while (p < s.length && s[p] !== "\n") p++; } else if (s.startsWith("/*", p)) { const e = s.indexOf("*/", p); p = e < 0 ? s.length : e + 2; } else return; } };
   const val = (): Json => {
     skip();

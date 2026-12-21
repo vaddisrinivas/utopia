@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 import type { Tool } from "./kit";
 import { bool, ch, gcd, long, money, N, need, nf, pick, r2, randInt, S, shuffle, T, txt } from "./devutil-lib";
 
@@ -37,7 +38,7 @@ export const evaluate = (src: string, env: Env = { vars: {}, deg: false }) => {
   const BP: Record<string, number> = { "+": 10, "-": 10, "*": 20, "/": 20, "%": 20, "^": 30 };
   const prefix = (): number => {
     const k = next();
-    if (k === undefined) throw new Error("Incomplete expression");
+    if (k === undefined) throw new UserError("Incomplete expression");
     if (k === "-") return -expr(25); if (k === "+") return expr(25);
     if (k === "(") { const v = expr(0); expect(")"); return v; }
     if (/^[\d.]/.test(k)) return Number(k);
@@ -46,7 +47,7 @@ export const evaluate = (src: string, env: Env = { vars: {}, deg: false }) => {
       if (peek() === "(" && FUN[name]) { next(); const args: number[] = []; if (peek() !== ")") do args.push(expr(0)); while (peek() === "," && next()); expect(")"); return FUN[name](env, ...args); }
       if (k in env.vars) return env.vars[k];
       if (name in CONST) return CONST[name];
-      throw new Error(`Unknown name "${k}"`);
+      throw new UserError("{m}", { m: `Unknown name "${k}"` });
     }
     throw new Error(`Unexpected "${k}"`);
   };
@@ -97,26 +98,26 @@ const U_LIST: U[] = [
 ];
 const UNITS = new Map<string, { cat: string; f: U[1]; name: string }>();
 for (const [cat, f, names] of U_LIST) for (const n of names.split(" ")) UNITS.set(n, { cat, f, name: names.split(" ")[0] });
-export const unit = (u: string) => { const k = u.trim().replace(/\s+/g, ""); const hit = UNITS.get(k) ?? UNITS.get(k.toLowerCase()) ?? [...UNITS].find(([n]) => n.toLowerCase() === k.toLowerCase())?.[1]; if (!hit) throw new Error(`Unknown unit "${u}"`); return hit; };
+export const unit = (u: string) => { const k = u.trim().replace(/\s+/g, ""); const hit = UNITS.get(k) ?? UNITS.get(k.toLowerCase()) ?? [...UNITS].find(([n]) => n.toLowerCase() === k.toLowerCase())?.[1]; if (!hit) throw new UserError("{m}", { m: `Unknown unit "${u}"` }); return hit; };
 const toBase = (x: number, f: U[1]) => (typeof f === "number" ? x * f : f[0](x)), fromBase = (x: number, f: U[1]) => (typeof f === "number" ? x / f : f[1](x));
-export const convert = (x: number, from: string, to: string) => { const a = unit(from), b = unit(to); if (a.cat !== b.cat) throw new Error(`Can't convert ${a.cat} to ${b.cat}`); return fromBase(toBase(x, a.f), b.f); };
-const qty = (s: string) => { const m = s.trim().match(/^([-+]?[\d.,]*\d(?:e[-+]?\d+)?)\s*(.+)$/i); if (!m) throw new Error(`Write a quantity like "10 km"`); return { x: Number(m[1].replace(/,/g, "")), u: m[2].trim() }; };
+export const convert = (x: number, from: string, to: string) => { const a = unit(from), b = unit(to); if (a.cat !== b.cat) throw new UserError("Can't convert {a0} to {a1}", { a0: a.cat, a1: b.cat }); return fromBase(toBase(x, a.f), b.f); };
+const qty = (s: string) => { const m = s.trim().match(/^([-+]?[\d.,]*\d(?:e[-+]?\d+)?)\s*(.+)$/i); if (!m) throw new UserError("{m}", { m: `Write a quantity like "10 km"` }); return { x: Number(m[1].replace(/,/g, "")), u: m[2].trim() }; };
 
 // ================= Exact fractions =================
 type Q = [bigint, bigint];
-const qn = ([a, b]: Q): Q => { if (b === 0n) throw new Error("Division by zero"); const g = gcd(a, b) || 1n, s = b < 0n ? -1n : 1n; return [(s * a) / g, (s * b) / g]; };
+const qn = ([a, b]: Q): Q => { if (b === 0n) throw new UserError("Division by zero"); const g = gcd(a, b) || 1n, s = b < 0n ? -1n : 1n; return [(s * a) / g, (s * b) / g]; };
 const qOf = (s: string): Q => { const [w, f = ""] = s.split("."); return qn([BigInt(w + f || "0"), 10n ** BigInt(f.length)]); };
 const fracEval = (src: string) => {
   const t = src.replace(/(\d+)\s+(\d+)\/(\d+)/g, "($1+$2/$3)").match(/\d+(?:\.\d+)?|[-+*/^()]/g) ?? []; let i = 0; // "1 1/2" = mixed number
-  const atom = (): Q => { const k = t[i++]; if (k === "(") { const v = sum(); if (t[i++] !== ")") throw new Error('Expected ")"'); return v; } if (k === "-") { const v = atom(); return [-v[0], v[1]]; } if (k === undefined || !/\d/.test(k)) throw new Error(`Unexpected "${k ?? "end"}"`); return qOf(k); };
-  const pow = (): Q => { const b = atom(); if (t[i] !== "^") return b; i++; const e = atom(); if (e[1] !== 1n) throw new Error("Powers must be whole numbers"); const n = e[0] < 0n ? -e[0] : e[0]; const r = qn([b[0] ** n, b[1] ** n]); return e[0] < 0n ? qn([r[1], r[0]]) : r; };
+  const atom = (): Q => { const k = t[i++]; if (k === "(") { const v = sum(); if (t[i++] !== ")") throw new UserError('Expected ")"'); return v; } if (k === "-") { const v = atom(); return [-v[0], v[1]]; } if (k === undefined || !/\d/.test(k)) throw new UserError("{m}", { m: `Unexpected "${k ?? "end"}"` }); return qOf(k); };
+  const pow = (): Q => { const b = atom(); if (t[i] !== "^") return b; i++; const e = atom(); if (e[1] !== 1n) throw new UserError("Powers must be whole numbers"); const n = e[0] < 0n ? -e[0] : e[0]; const r = qn([b[0] ** n, b[1] ** n]); return e[0] < 0n ? qn([r[1], r[0]]) : r; };
   const prod = (): Q => { let a = pow(); while (t[i] === "*" || t[i] === "/") { const o = t[i++], b = pow(); a = qn(o === "*" ? [a[0] * b[0], a[1] * b[1]] : [a[0] * b[1], a[1] * b[0]]); } return a; };
   const sum = (): Q => { let a = prod(); while (t[i] === "+" || t[i] === "-") { const o = t[i++], b = prod(); a = qn([a[0] * b[1] + (o === "+" ? 1n : -1n) * b[0] * a[1], a[1] * b[1]]); } return a; };
-  const v = sum(); if (i < t.length) throw new Error(`Unexpected "${t[i]}"`); return v;
+  const v = sum(); if (i < t.length) throw new UserError("{m}", { m: `Unexpected "${t[i]}"` }); return v;
 };
 
 // ================= Stats helpers =================
-const nums = (s: unknown) => S(s).split(/[\s,;]+/).filter(Boolean).map((x) => { const n = Number(x); if (!Number.isFinite(n)) throw new Error(`"${x}" isn't a number`); return n; });
+const nums = (s: unknown) => S(s).split(/[\s,;]+/).filter(Boolean).map((x) => { const n = Number(x); if (!Number.isFinite(n)) throw new UserError("{m}", { m: `"${x}" isn't a number` }); return n; });
 const FIRST = "Ada Alan Alice Amara Ana Arjun Ava Ben Bianca Carlos Chen Chloe Daniel Dara Diego Elena Eli Emma Ethan Fatima Felix Freya Gabriel Grace Hana Hugo Imani Isaac Ivy Jack Jade Javier Jonah Kai Kenji Lara Leo Lena Liam Lucia Maya Mateo Mei Mila Nadia Noah Nora Omar Olivia Oscar Priya Quinn Rafael Rosa Ruby Sam Sara Sofia Tariq Theo Uma Victor Wen Willa Xavier Yara Yusuf Zara Zoe".split(" ");
 const LAST = "Adams Ahmed Alvarez Andersen Bauer Becker Bianchi Brown Chen Costa Cruz Diaz Dubois Evans Fischer Garcia Gonzalez Gupta Hansen Haddad Ito Ivanova Jensen Johnson Kaur Khan Kim Kowalski Larsen Lee Lopez Martin Meyer Moreau Murphy Nakamura Nguyen Novak Okafor Olsen Park Patel Perez Petrov Quinn Reyes Rossi Santos Schmidt Silva Singh Smith Sato Tanaka Taylor Torres Tran Walker Wang Weber Williams Wong Yamamoto Young Zhang".split(" ");
 
@@ -125,7 +126,7 @@ const ACT: Record<string, number> = { "sedentary": 1.2, "light (1-3 days/week)":
 const PER: Record<string, (h: number, w: number) => number> = { hour: () => 1, day: (h) => h / 5, week: (h) => h, month: (h, w) => (h * w) / 12, year: (h, w) => h * w };
 const paceStr = (secPer: number) => { const r = Math.round(secPer); return `${Math.floor(r / 60)}:${String(r % 60).padStart(2, "0")}`; };
 const hms = (s: number) => { const r = Math.round(s); return `${Math.floor(r / 3600)}:${String(Math.floor((r % 3600) / 60)).padStart(2, "0")}:${String(r % 60).padStart(2, "0")}`; };
-const parseClock = (v: unknown) => { const p = S(v).trim().split(":").map(Number); if (p.some((x) => !Number.isFinite(x))) throw new Error("Write times like 1:23:45 or 25:30"); return p.reduce((a, x) => a * 60 + x, 0); };
+const parseClock = (v: unknown) => { const p = S(v).trim().split(":").map(Number); if (p.some((x) => !Number.isFinite(x))) throw new UserError("Write times like 1:23:45 or 25:30"); return p.reduce((a, x) => a * 60 + x, 0); };
 
 export const tools: Tool[] = [
   T("util.calc", "Calculator (bc)", "number", "Evaluate arithmetic: + - * / ^ %, sqrt(), and bc's s() c() a() l() e() plus ln, log, trig, n!, pi, e.", [txt("expr", "sqrt(2) * 4 a(1)"), nf("scale", 20, { label: "Decimal places (max 20)" })],
@@ -188,20 +189,20 @@ export const tools: Tool[] = [
     (i) => { const m = N(i.monthly), n = N(i.years) * 12, r = N(i.rate) / 1200, fv = r ? m * (((1 + r) ** n - 1) / r) * (1 + r) : m * n; return { futureValue: money(fv), invested: money(m * n), gains: money(fv - m * n) }; },
     [[{ monthly: 5000, rate: 12, years: 10 }, { futureValue: 1161695.38, invested: 600000, gains: 561695.38 }]]),
   T("cagr-calculator", "CAGR Calculator", "business", "Compound annual growth rate between a start and end value.", [nf("start", 10000), nf("end", 20000), nf("years", 5)],
-    (i) => { const s = need(i.start, "Start"), e = need(i.end, "End"), y = need(i.years, "Years"); if (s <= 0 || y <= 0) throw new Error("Start and years must be positive"); return { cagrPercent: r2(((e / s) ** (1 / y) - 1) * 100, 4), totalGrowthPercent: r2((e / s - 1) * 100, 2) }; },
+    (i) => { const s = need(i.start, "Start"), e = need(i.end, "End"), y = need(i.years, "Years"); if (s <= 0 || y <= 0) throw new UserError("Start and years must be positive"); return { cagrPercent: r2(((e / s) ** (1 / y) - 1) * 100, 4), totalGrowthPercent: r2((e / s - 1) * 100, 2) }; },
     [[{ start: 10000, end: 20000, years: 5 }, { cagrPercent: 14.8698, totalGrowthPercent: 100 }], [{ start: 100, end: 81, years: 2 }, { cagrPercent: -10, totalGrowthPercent: -19 }]]),
   T("roi-calculator", "ROI Calculator", "business", "Return on investment, gain, and annualized return.", [nf("invested", 1000), nf("returned", 1500), nf("years", 2)],
     (i) => { const a = need(i.invested, "Invested"), b = need(i.returned, "Returned"), y = N(i.years, 0); return { gain: money(b - a), roiPercent: r2(((b - a) / a) * 100, 2), ...(y > 0 && { annualizedPercent: r2(((b / a) ** (1 / y) - 1) * 100, 2) }) }; },
     [[{ invested: 1000, returned: 1500, years: 2 }, { gain: 500, roiPercent: 50, annualizedPercent: 22.47 }], [{ invested: 200, returned: 150 }, { gain: -50, roiPercent: -25 }]]),
   T("rule-of-72", "Rule of 72", "business", "Years for money to double at a given rate: the rule of 72 and the exact answer.", [nf("rate", 8, { label: "Annual rate %" })],
-    (i) => { const r = need(i.rate, "Rate"); if (r <= 0) throw new Error("Rate must be positive"); return { ruleOf72: r2(72 / r, 2), exact: r2(Math.log(2) / Math.log(1 + r / 100), 2) }; },
+    (i) => { const r = need(i.rate, "Rate"); if (r <= 0) throw new UserError("Rate must be positive"); return { ruleOf72: r2(72 / r, 2), exact: r2(Math.log(2) / Math.log(1 + r / 100), 2) }; },
     [[{ rate: 8 }, { ruleOf72: 9, exact: 9.01 }], [{ rate: 1 }, { ruleOf72: 72, exact: 69.66 }]]),
   T("inflation-calculator", "Inflation Calculator", "business", "What an amount will cost after years of inflation, and what it will be worth.", [nf("amount", 100), nf("rate", 3, { label: "Inflation % per year" }), nf("years", 10)],
     (i) => { const a = N(i.amount), g = (1 + N(i.rate) / 100) ** N(i.years); return { futureCost: money(a * g), purchasingPower: money(a / g), cumulativeInflationPercent: r2((g - 1) * 100, 2) }; },
     [[{ amount: 100, rate: 3, years: 10 }, { futureCost: 134.39, purchasingPower: 74.41, cumulativeInflationPercent: 34.39 }]]),
   T("savings-goal", "Savings Goal Calculator", "business", "Monthly saving needed to reach a goal, given what you have and an interest rate.", [nf("goal", 50000), nf("current", 5000, { label: "Already saved" }), nf("rate", 5, { label: "Annual interest %" }), nf("years", 10)],
     (i) => {
-      const g = N(i.goal), c = N(i.current), n = N(i.years) * 12, r = N(i.rate) / 1200; if (n <= 0) throw new Error("Years must be positive");
+      const g = N(i.goal), c = N(i.current), n = N(i.years) * 12, r = N(i.rate) / 1200; if (n <= 0) throw new UserError("Years must be positive");
       const grown = c * (1 + r) ** n, m = Math.max(0, r ? ((g - grown) * r) / ((1 + r) ** n - 1) : (g - c) / n);
       return { monthly: money(m), totalDeposits: money(m * n), interestEarned: money(g > grown ? g - c - m * n : grown - c) };
     },
@@ -211,8 +212,8 @@ export const tools: Tool[] = [
     [[{ amount: 25, per: "hour" }, { hour: 25, day: 200, week: 1000, month: 4333.33, year: 52000 }], [{ amount: 60000, per: "year", hours_per_week: 37.5, weeks_per_year: 48 }, { hour: 33.33, day: 250, week: 1250, month: 5000, year: 60000 }]]),
   T("freelance-rate-calculator", "Freelance Rate Calculator", "business", "The hourly and day rate to charge for a target take-home income.", [nf("income", 60000, { label: "Take-home income per year" }), nf("expenses", 6000, { label: "Business expenses per year" }), nf("tax", 25, { label: "Tax %" }), nf("billable_hours", 25, { label: "Billable hours per week" }), nf("weeks_off", 6, { label: "Weeks off per year" })],
     (i) => {
-      const tax = N(i.tax) / 100; if (tax >= 1) throw new Error("Tax must be under 100%");
-      const gross = (N(i.income) + N(i.expenses)) / (1 - tax), hours = N(i.billable_hours, 25) * (52 - N(i.weeks_off)); if (hours <= 0) throw new Error("No billable hours left");
+      const tax = N(i.tax) / 100; if (tax >= 1) throw new UserError("Tax must be under 100%");
+      const gross = (N(i.income) + N(i.expenses)) / (1 - tax), hours = N(i.billable_hours, 25) * (52 - N(i.weeks_off)); if (hours <= 0) throw new UserError("No billable hours left");
       return { grossRevenueNeeded: money(gross), billableHoursPerYear: hours, hourlyRate: money(gross / hours), dayRate: money((gross / hours) * 8) };
     },
     [[{ income: 60000, expenses: 6000, tax: 25, billable_hours: 25, weeks_off: 6 }, { grossRevenueNeeded: 88000, billableHoursPerYear: 1150, hourlyRate: 76.52, dayRate: 612.17 }]]),
@@ -231,12 +232,12 @@ export const tools: Tool[] = [
   T("unit-price", "Unit Price Comparison", "business", "Which pack is the better deal: one option per line, like \"3.49 for 500 g\".", [long("options", "3.49 for 500 g\n5.99 for 1 kg\n0.99 for 100 g")],
     (i) => {
       const rows = S(i.options).split("\n").map((l) => l.trim()).filter(Boolean).map((l) => {
-        const m = l.match(/^\$?([\d.,]+)\s*(?:for|\/|per|@)?\s*([\d.,]+)\s*([^\d\s].*)$/i); if (!m) throw new Error(`Write each option like "3.49 for 500 g": ${l}`);
+        const m = l.match(/^\$?([\d.,]+)\s*(?:for|\/|per|@)?\s*([\d.,]+)\s*([^\d\s].*)$/i); if (!m) throw new UserError("{m}", { m: `Write each option like "3.49 for 500 g": ${l}` });
         const price = Number(m[1].replace(/,/g, "")), q = Number(m[2].replace(/,/g, "")), u = m[3].trim(), isCount = /^(x|pcs?|pieces?|items?|units?|ct|count|pack|rolls?|sheets?|each)$/i.test(u);
         const kind = isCount ? "count" : unit(u).cat, base = isCount ? q : convert(q, u, kind === "mass" ? "kg" : kind === "volume" ? "L" : kind === "length" ? "m" : u);
         return { l, price, kind, per: price / base, unit: isCount ? "each" : kind === "mass" ? "kg" : kind === "volume" ? "L" : kind === "length" ? "m" : u };
       });
-      if (new Set(rows.map((r) => r.kind)).size > 1) throw new Error("Compare like with like (all weights, all volumes or all counts)");
+      if (new Set(rows.map((r) => r.kind)).size > 1) throw new UserError("Compare like with like (all weights, all volumes or all counts)");
       const best = Math.min(...rows.map((r) => r.per));
       return rows.map((r) => `${r.l}: ${r.per.toFixed(r.per < 1 ? 4 : 2)} per ${r.unit}${r.per === best ? "  ← best" : `  (+${Math.round((r.per / best - 1) * 100)}%)`}`).join("\n");
     },
@@ -264,7 +265,7 @@ export const tools: Tool[] = [
       [{ find: "time", distance: 26.2188, unit: "mi", pace: "8:00" }, { distance: "26.219 mi", time: "3:29:45", pace: "8:00 /mi", pacePerkm: "4:58 /km", speed: "7.5 mi/h" }], [{ find: "distance", unit: "km", time: "1:00:00", pace: "6:00" }, { distance: "10 km", time: "1:00:00", pace: "6:00 /km", pacePermi: "9:39 /mi", speed: "10 km/h" }]]),
   T("bmi-calculator", "BMI Calculator", "number", "Body-mass index, its WHO category and the healthy weight range for your height.", [nf("weight", 70), nf("height", 175), ch("units", ["metric (kg, cm)", "imperial (lb, in)"])],
     (i) => {
-      const imp = S(i.units).startsWith("imperial"), kg = imp ? N(i.weight) * 0.45359237 : N(i.weight), m = (imp ? N(i.height) * 2.54 : N(i.height)) / 100; if (m <= 0 || kg <= 0) throw new Error("Enter weight and height");
+      const imp = S(i.units).startsWith("imperial"), kg = imp ? N(i.weight) * 0.45359237 : N(i.weight), m = (imp ? N(i.height) * 2.54 : N(i.height)) / 100; if (m <= 0 || kg <= 0) throw new UserError("Enter weight and height");
       const b = kg / m ** 2, lo = 18.5 * m * m, hi = 24.9 * m * m, w = (x: number) => (imp ? `${r2(x / 0.45359237, 1)} lb` : `${r2(x, 1)} kg`);
       return { bmi: r2(b, 1), category: BMI_CAT(b), healthyRange: `${w(lo)} – ${w(hi)}` };
     },
@@ -277,7 +278,7 @@ export const tools: Tool[] = [
     [[{ sex: "male", age: 30, weight: 80, height: 180, activity: "sedentary" }, { bmr: 1780, maintain: 2136, mildLoss: 1886, loss: 1636, gain: 2636 }], [{ sex: "female", age: 40, weight: 60, height: 165, activity: "moderate (3-5 days/week)" }, { bmr: 1270, maintain: 1969, mildLoss: 1719, loss: 1469, gain: 2469 }]]),
   T("average-calculator", "Average Calculator", "number", "Mean, median, mode, range, standard deviation and more for a list of numbers.", [long("numbers", "4 8 15 16 23 42")],
     (i) => {
-      const a = nums(i.numbers); if (!a.length) throw new Error("Enter some numbers");
+      const a = nums(i.numbers); if (!a.length) throw new UserError("Enter some numbers");
       const n = a.length, s = [...a].sort((x, y) => x - y), sum = a.reduce((x, y) => x + y, 0), mean = sum / n, ss = a.reduce((x, y) => x + (y - mean) ** 2, 0);
       const counts = new Map<number, number>(); a.forEach((x) => counts.set(x, (counts.get(x) ?? 0) + 1)); const top = Math.max(...counts.values());
       return { count: n, sum: fmtNum(sum), mean: fmtNum(mean), median: fmtNum(n % 2 ? s[n >> 1] : (s[n / 2 - 1] + s[n / 2]) / 2), mode: top > 1 ? [...counts].filter(([, c]) => c === top).map(([x]) => x) : "none", min: s[0], max: s[n - 1], range: fmtNum(s[n - 1] - s[0]),
@@ -287,14 +288,14 @@ export const tools: Tool[] = [
       [{ numbers: "2, 2, -3, 5" }, { count: 4, sum: "6", mean: "1.5", median: "2", mode: [2], min: -3, max: 5, range: "8", stdDevPopulation: "2.8722813", stdDevSample: "3.3166248" }]]),
   T("weighted-average", "Weighted Average", "number", "Weighted mean of value/weight pairs, one per line (e.g. grades and credits).", [long("pairs", "90 3\n80 4\n70 2")],
     (i) => {
-      const rows = S(i.pairs).split("\n").map((l) => l.trim()).filter(Boolean).map((l) => { const p = l.split(/[\s,;:x×*]+/).map(Number); if (p.length !== 2 || p.some((x) => !Number.isFinite(x))) throw new Error(`Write "value weight" per line: ${l}`); return p; });
-      const w = rows.reduce((a, [, x]) => a + x, 0); if (!w) throw new Error("Weights add up to zero");
+      const rows = S(i.pairs).split("\n").map((l) => l.trim()).filter(Boolean).map((l) => { const p = l.split(/[\s,;:x×*]+/).map(Number); if (p.length !== 2 || p.some((x) => !Number.isFinite(x))) throw new UserError("{m}", { m: `Write "value weight" per line: ${l}` }); return p; });
+      const w = rows.reduce((a, [, x]) => a + x, 0); if (!w) throw new UserError("Weights add up to zero");
       return { weightedAverage: fmtNum(r2(rows.reduce((a, [v, x]) => a + v * x, 0) / w, 6)), totalWeight: w, plainAverage: fmtNum(r2(rows.reduce((a, [v]) => a + v, 0) / rows.length, 6)) };
     },
     [[{ pairs: "90 3\n80 4\n70 2" }, { weightedAverage: "81.111111", totalWeight: 9, plainAverage: "80" }], [{ pairs: "4.0, 0.5\n3.0, 0.5" }, { weightedAverage: "3.5", totalWeight: 1, plainAverage: "3.5" }]]),
   T("factorial-calculator", "Factorial Calculator", "number", "Exact n! for any n up to 10,000, with digit count and trailing zeros.", [nf("n", 20)],
     (i) => {
-      const n = N(i.n, 0); if (!Number.isInteger(n) || n < 0 || n > 10000) throw new Error("n must be a whole number from 0 to 10,000");
+      const n = N(i.n, 0); if (!Number.isInteger(n) || n < 0 || n > 10000) throw new UserError("n must be a whole number from 0 to 10,000");
       let f = 1n; for (let k = 2n; k <= BigInt(n); k++) f *= k;
       let z = 0; for (let p = 5; p <= n; p *= 5) z += Math.floor(n / p);
       const s = f.toString(); return { factorial: s.length > 2000 ? `${s.slice(0, 40)}…${s.slice(-40)}` : s, digits: s.length, trailingZeros: z };
@@ -308,18 +309,18 @@ export const tools: Tool[] = [
     [[{ expr: "1/2 + 3/4" }, { fraction: "5/4", mixed: "1 1/4", decimal: "1.25" }], [{ expr: "2 1/3 * 3/7" }, { fraction: "1", mixed: "1", decimal: "1" }], [{ expr: "-(1/3) - 1/6" }, { fraction: "-1/2", mixed: "-1/2", decimal: "-0.5" }], [{ expr: "(2/3)^-2 + 0.25" }, { fraction: "5/2", mixed: "2 1/2", decimal: "2.5" }]]),
   T("gcd-lcm", "GCD & LCM Calculator", "number", "Greatest common divisor and least common multiple of whole numbers of any size.", [txt("numbers", "12, 18, 30")],
     (i) => {
-      const a = S(i.numbers).split(/[\s,;]+/).filter(Boolean).map((x) => { if (!/^-?\d+$/.test(x)) throw new Error(`"${x}" isn't a whole number`); return BigInt(x); }); if (a.length < 2) throw new Error("Enter at least two numbers");
+      const a = S(i.numbers).split(/[\s,;]+/).filter(Boolean).map((x) => { if (!/^-?\d+$/.test(x)) throw new UserError("{m}", { m: `"${x}" isn't a whole number` }); return BigInt(x); }); if (a.length < 2) throw new UserError("Enter at least two numbers");
       const g = a.reduce((x, y) => gcd(x, y)), l = a.reduce((x, y) => (x === 0n || y === 0n ? 0n : ((x < 0n ? -x : x) / gcd(x, y)) * (y < 0n ? -y : y)));
       return { gcd: g.toString(), lcm: l.toString() };
     },
     [[{ numbers: "12, 18, 30" }, { gcd: "6", lcm: "180" }], [{ numbers: "1071 462" }, { gcd: "21", lcm: "23562" }], [{ numbers: "123456789012345678901234567890 987654321098765432109876543210" }, { gcd: "9000000000900000000090", lcm: "13548070124980948012498094801236261410" }]]),
   T("proportion-calculator", "Proportion Calculator", "number", "Solve a/b = c/x for x (rule of three).", [nf("a", 3), nf("b", 9), nf("c", 5)],
-    (i) => { const a = need(i.a, "a"); if (!a) throw new Error("a can't be zero"); const x = (need(i.b, "b") * need(i.c, "c")) / a; return `${fmtNum(a)}/${fmtNum(N(i.b))} = ${fmtNum(N(i.c))}/x → x = ${fmtNum(x)}`; },
+    (i) => { const a = need(i.a, "a"); if (!a) throw new UserError("a can't be zero"); const x = (need(i.b, "b") * need(i.c, "c")) / a; return `${fmtNum(a)}/${fmtNum(N(i.b))} = ${fmtNum(N(i.c))}/x → x = ${fmtNum(x)}`; },
     [[{ a: 3, b: 9, c: 5 }, "3/9 = 5/x → x = 15"], [{ a: 4, b: 10, c: 7 }, "4/10 = 7/x → x = 17.5"]]),
   T("quadratic-solver", "Quadratic Equation Solver", "number", "Roots (real or complex), discriminant and vertex of ax² + bx + c = 0.", [nf("a", 1), nf("b", -3), nf("c", 2)],
     (i) => {
       const a = need(i.a, "a"), b = need(i.b, "b"), c = need(i.c, "c");
-      if (!a) { if (!b) throw new Error("Not an equation in x"); return { roots: [fmtNum(-c / b)], note: "linear (a = 0)" }; }
+      if (!a) { if (!b) throw new UserError("Not an equation in x"); return { roots: [fmtNum(-c / b)], note: "linear (a = 0)" }; }
       const d = b * b - 4 * a * c, v = { x: fmtNum(-b / (2 * a)), y: fmtNum(c - (b * b) / (4 * a)) };
       if (d >= 0) { const q = -(b + Math.sign(b || 1) * Math.sqrt(d)) / 2, r1 = q / a, r2_ = q ? c / q : -r1; return { discriminant: fmtNum(d), roots: [...new Set([r1, r2_].sort((x, y) => x - y).map((x) => fmtNum(x + 0)))], vertex: v }; } // stable form
       const re = fmtNum(-b / (2 * a)), im = fmtNum(Math.sqrt(-d) / (2 * Math.abs(a)));
@@ -328,7 +329,7 @@ export const tools: Tool[] = [
     [[{ a: 1, b: -3, c: 2 }, { discriminant: "1", roots: ["1", "2"], vertex: { x: "1.5", y: "-0.25" } }], [{ a: 1, b: 2, c: 5 }, { discriminant: "-16", roots: ["-1 - 2i", "-1 + 2i"], vertex: { x: "-1", y: "4" } }], [{ a: 1, b: -2, c: 1 }, { discriminant: "0", roots: ["1"], vertex: { x: "1", y: "0" } }], [{ a: 0, b: 2, c: -4 }, { roots: ["2"], note: "linear (a = 0)" }]]),
   T("ratio-calculator", "Ratio Calculator", "number", "Simplify a ratio (1920:1080 → 16:9) and scale it to a new first or second value.", [txt("ratio", "1920:1080"), nf("scale_a", undefined, { label: "New first value" }), nf("scale_b", undefined, { label: "New second value" })],
     (i) => {
-      const p = S(i.ratio).split(/[:/x×,\s]+/).filter(Boolean).map(Number); if (p.length !== 2 || p.some((x) => !(x > 0))) throw new Error("Write a ratio like 16:9");
+      const p = S(i.ratio).split(/[:/x×,\s]+/).filter(Boolean).map(Number); if (p.length !== 2 || p.some((x) => !(x > 0))) throw new UserError("Write a ratio like 16:9");
       const k = 10 ** Math.max(...p.map((x) => (String(x).split(".")[1] ?? "").length)), g = Number(gcd(BigInt(Math.round(p[0] * k)), BigInt(Math.round(p[1] * k))));
       const out: Record<string, unknown> = { simplified: `${Math.round(p[0] * k) / g}:${Math.round(p[1] * k) / g}`, decimal: fmtNum(r2(p[0] / p[1], 6)) };
       if (Number.isFinite(N(i.scale_a, NaN))) out.scaled = `${fmtNum(N(i.scale_a))}:${fmtNum(r2((N(i.scale_a) * p[1]) / p[0], 4))}`;
@@ -347,9 +348,9 @@ export const tools: Tool[] = [
   T("util.dice", "Roll Dice", "number", "Roll N dice with S sides (or write dice notation like 3d6+2).", [nf("count", 2), nf("sides", 6), txt("notation", "", { hint: "optional, e.g. 4d6+1" })],
     (i) => {
       const m = S(i.notation).trim().toLowerCase().match(/^(\d*)d(\d+)\s*([+-]\s*\d+)?$/);
-      if (S(i.notation).trim() && !m) throw new Error("Write dice like 3d6 or 2d20+5");
+      if (S(i.notation).trim() && !m) throw new UserError("Write dice like 3d6 or 2d20+5");
       const n = m ? Number(m[1] || 1) : N(i.count, 1), s = m ? Number(m[2]) : N(i.sides, 6), mod = m?.[3] ? Number(m[3].replace(/\s/g, "")) : 0;
-      if (n < 1 || n > 1000 || s < 2 || s > 1e6) throw new Error("1–1000 dice with 2+ sides");
+      if (n < 1 || n > 1000 || s < 2 || s > 1e6) throw new UserError("1–1000 dice with 2+ sides");
       const rolls = Array.from({ length: n }, () => randInt(s) + 1);
       return { rolls, total: rolls.reduce((a, b) => a + b, 0) + mod, ...(mod && { modifier: mod }) };
     },
@@ -357,8 +358,8 @@ export const tools: Tool[] = [
   T("util.random-number", "Random Integers", "number", "N random integers in [min, max], optionally without repeats.", [nf("min", 1), nf("max", 100), nf("count", 1), bool("unique", false, { label: "No repeats" })],
     (i) => {
       const lo = Math.ceil(N(i.min, 1)), hi = Math.floor(N(i.max, 100)), n = Math.min(10000, Math.max(1, N(i.count, 1))), span = hi - lo + 1;
-      if (span < 1) throw new Error("max must be ≥ min"); if (i.unique && n > span) throw new Error(`Only ${span} distinct numbers in that range`);
-      if (span > 2 ** 32) throw new Error("Range too large");
+      if (span < 1) throw new UserError("max must be ≥ min"); if (i.unique && n > span) throw new UserError("Only {a0} distinct numbers in that range", { a0: span });
+      if (span > 2 ** 32) throw new UserError("Range too large");
       if (!i.unique) return Array.from({ length: n }, () => lo + randInt(span)).join("\n");
       const seen = new Set<number>(); while (seen.size < n) seen.add(lo + randInt(span)); return [...seen].join("\n");
     },

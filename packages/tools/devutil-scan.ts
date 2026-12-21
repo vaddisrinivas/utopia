@@ -1,4 +1,5 @@
 // Barcode reader: QR, Data Matrix, Aztec, PDF417, EAN/UPC, Code 128/39/93, ITF, Codabar and more via @zxing/library.
+import { UserError } from "@utopia/util/say";
 import { BarcodeFormat, BinaryBitmap, DecodeHintType, HybridBinarizer, InvertedLuminanceSource, type LuminanceSource, MultiFormatReader, type Result, RGBLuminanceSource } from "@zxing/library";
 import { type Bytes, type Tool } from "./kit";
 import { fils, T } from "./devutil-lib";
@@ -62,9 +63,9 @@ export const tools: Tool[] = [
     [fils("images", "image/*")],
     (i) => {
       const list = (Array.isArray(i.images) ? i.images : [i.images]).filter(Boolean) as Bytes[];
-      if (!list.length) throw new Error("Pick an image first");
+      if (!list.length) throw new UserError("Pick an image first");
       const lines = list.flatMap((b) => scanImage(decodeImage(b.data)).map((t) => (list.length > 1 ? `${b.name}: ${t}` : t)));
-      if (!lines.length) throw new Error("No barcode found. Try a sharper, closer, evenly lit photo.");
+      if (!lines.length) throw new UserError("No barcode found. Try a sharper, closer, evenly lit photo.");
       return lines.join("\n");
     },
     () => [[{ images: [grayPng(qr("HELLO WORLD", "M"), 4, 4)] }, "QR-Code:HELLO WORLD"],

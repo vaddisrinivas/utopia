@@ -1,14 +1,15 @@
 // Shared helpers for the data tools: CSV (RFC 4180), tables, type inference, stats, text diff, seeded randomness.
+import { UserError } from "@utopia/util/say";
 import { createTwoFilesPatch } from "diff";
 export type Table = { head: string[]; rows: string[][] };
 export type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
 
-export { csvCell, parseCsv, toCsv } from "../blocks/csvText";
-import { parseCsv, toCsv } from "../blocks/csvText";
+export { csvCell, parseCsv, toCsv } from "@utopia/blocks/csvText";
+import { parseCsv, toCsv } from "@utopia/blocks/csvText";
 
 export function table(src: string, d = ","): Table {
   const [head, ...rows] = parseCsv(src, d);
-  if (!head) throw new Error("The CSV is empty");
+  if (!head) throw new UserError("The CSV is empty");
   return { head, rows };
 }
 export const tableCsv = (t: Table, d = ",") => toCsv([t.head, ...t.rows], d);
@@ -19,7 +20,7 @@ export function col(t: Table, name: unknown): number {
   let i = t.head.indexOf(n);
   if (i < 0) i = t.head.findIndex((h) => h.trim().toLowerCase() === n.toLowerCase());
   if (i < 0 && /^\d+$/.test(n) && +n >= 1 && +n <= t.head.length) i = +n - 1;
-  if (i < 0) throw new Error(`No column "${n}". Columns: ${t.head.join(", ")}`);
+  if (i < 0) throw new UserError("{m}", { m: `No column "${n}". Columns: ${t.head.join(", ")}` });
   return i;
 }
 export const cols = (t: Table, names: unknown) => String(names ?? "").split(",").map((s) => s.trim()).filter(Boolean).map((n) => col(t, n));
@@ -28,7 +29,7 @@ export const cell = (r: string[], i: number) => r[i] ?? "";
 /** A number from a cell, or undefined. Accepts 1,234.5 style thousands separators. */
 export function num(v: unknown): number | undefined {
   const s = String(v ?? "").trim();
-  if (!s || !/^[-+]?(\d{1,3}(,\d{3})+|\d*)(\.\d*)?(e[-+]?\d+)?$/i.test(s) || s === "." || s === "-" || s === "+") return undefined;
+  if (!s || !/^[-+]?(\d{1,3}(,\d{3})+|\d*)(\.\d*)?(e[-+]?\d+)?$/i.test(s) || s === "." || s === "-" || s === "+") return undefined;  // error-ok: a regex test or fixed label, not an error message
   const n = Number(s.replace(/,/g, ""));
   return Number.isFinite(n) ? n : undefined;
 }
@@ -172,16 +173,16 @@ export function parseJson(s: unknown): Json {
   const t = String(s ?? "").replace(/^﻿/, "");
   try { return JSON.parse(t); } catch (e) {
     const m = /position (\d+)/.exec(String((e as Error).message)), p = m ? +m[1] : jsonErrorAt(t);
-    if (p < 0) throw new Error(`Invalid JSON: ${(e as Error).message}`);
+    if (p < 0) throw new UserError("Invalid JSON: {a0}", { a0: (e as Error).message });
     const before = t.slice(0, p).split("\n");
-    throw new Error(`Invalid JSON at line ${before.length}, column ${before[before.length - 1].length + 1}: ${(e as Error).message.replace(/ in JSON at position \d+.*$/, "")}`);
+    throw new UserError("Invalid JSON at line {a0}, column {a1}: {a2}", { a0: before.length, a1: before[before.length - 1].length + 1, a2: (e as Error).message.replace(/ in JSON at position \d+.*$/, "") });
   }
 }
 export const isObj = (v: unknown): v is Record<string, Json> => !!v && typeof v === "object" && !Array.isArray(v);
 
 /** Array of objects → table (union of keys in first-seen order); nested values JSON-encoded. */
 export function objectsToTable(list: Json[]): Table {
-  if (!Array.isArray(list)) throw new Error("Expected a JSON array of objects");
+  if (!Array.isArray(list)) throw new UserError("Expected a JSON array of objects");
   const head: string[] = [], seen = new Set<string>();
   const rows = list.map((o) => (isObj(o) ? o : { value: o }));
   for (const o of rows) for (const k of Object.keys(o)) if (!seen.has(k)) seen.add(k), head.push(k);
@@ -213,7 +214,7 @@ export function typedTable(t: Table): { cols: SqlCol[]; rows: (number | string |
 /** JSON array of objects → SQL columns and typed values (nested values as JSON text, booleans as 0/1). */
 export function jsonTable(list: Json): { cols: SqlCol[]; rows: (number | string | null)[][] } {
   if (isObj(list)) list = [list];
-  if (!Array.isArray(list) || !list.length) throw new Error("Expected a non-empty JSON array of objects");
+  if (!Array.isArray(list) || !list.length) throw new UserError("Expected a non-empty JSON array of objects");
   const objs = list.map((o) => (isObj(o) ? o : { value: o })), names: string[] = [];
   for (const o of objs) for (const k of Object.keys(o)) if (!names.includes(k)) names.push(k);
   const cols = names.map((name): SqlCol => {

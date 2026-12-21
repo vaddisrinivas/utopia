@@ -1,5 +1,6 @@
 // Making PDFs with pdf-lib: a small typesetter (paragraphs, headings, lists, quotes, code, tables, images, links) in the standard
 // Helvetica/Courier fonts with word wrapping and pagination, fed from Markdown, HTML and XML; images to pages.
+import { UserError } from "@utopia/util/say";
 import { isCDATA, isTag, isText, type ParentNode, type Text } from "domhandler";
 import { encode as pngEncode } from "fast-png";
 import { parseDocument } from "htmlparser2";
@@ -31,7 +32,7 @@ export async function embedImage(doc: PDFDocument, b: Uint8Array): Promise<PDFIm
   const rgba = (w: number, h: number, d: Uint8Array | Uint8ClampedArray) => doc.embedPng(pngEncode({ width: w, height: h, data: Uint8Array.from(d), channels: 4 }));
   if (b[0] === 0x47 && b[1] === 0x49) { const g = new GifReader(b), px = new Uint8Array(g.width * g.height * 4); g.decodeAndBlitFrameRGBA(0, px); return rgba(g.width, g.height, px); }
   if (b[0] === 0x42 && b[1] === 0x4d) { const im = decodeBmp(b); return rgba(im.w, im.h, im.d); }
-  throw new Error("Unsupported image (use JPEG, PNG, GIF or BMP)");
+  throw new UserError("Unsupported image (use JPEG, PNG, GIF or BMP)");
 }
 
 export type LayoutOpts = { paper?: PageSize; margin?: number; size?: number; title?: string; author?: string; mono?: boolean };
@@ -202,7 +203,7 @@ export function htmlBlocks(root: El, image?: (src: string) => Uint8Array | undef
       case "b": case "strong": case "th": return kids({ ...st, b: true });
       case "i": case "em": case "cite": case "var": case "dfn": return kids({ ...st, i: true });
       case "code": case "kbd": case "samp": case "tt": return kids({ ...st, code: true });
-      case "a": return kids(n.attrs.href && /^(https?|mailto):/.test(n.attrs.href) ? { ...st, link: n.attrs.href } : st);
+      case "a": return kids(n.attrs.href && /^(https?|mailto):/.test(n.attrs.href) ? { ...st, link: n.attrs.href } : st);  // error-ok: a regex test or fixed label, not an error message
       case "center": flush(); kids(); if (cur) curInfo.align = "center"; flush(); return;
       case "p": case "div": case "section": case "article": case "header": case "footer": case "main": case "nav": case "aside": case "figure": case "figcaption": case "dd": case "dt": case "address": case "body": case "html": case "tr": case "caption": case "summary": case "details":
         flush(); kids(); flush(); return;
@@ -223,7 +224,7 @@ function trimRuns(r: Run[]): Run[] {
 
 /** One page per image (page = image size at 96 dpi, or fitted onto paper). */
 export async function imagesToPdf(images: Uint8Array[], o: { paper?: PageSize; margin?: number } = {}): Promise<Uint8Array> {
-  if (!images.length) throw new Error("Add at least one image");
+  if (!images.length) throw new UserError("Add at least one image");
   const doc = await PDFDocument.create();
   for (const bytes of images) {
     const img = await embedImage(doc, bytes), iw = img.width * 0.75, ih = img.height * 0.75, [W, H] = o.paper ?? [iw, ih], m = o.paper ? o.margin ?? 0 : 0;

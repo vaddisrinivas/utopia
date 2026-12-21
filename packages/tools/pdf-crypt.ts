@@ -1,5 +1,6 @@
 // PDF passwords on @cantoo/pdf-lib (it opens RC4/AES-128/AES-256 files and writes AES-256, AES-128 or RC4-128).
 // What is ours: reading the /Encrypt dictionary for the info tools, and the permission names.
+import { UserError } from "@utopia/util/say";
 import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFNumber, PDFRef, PDFString, type EncryptionAlgorithm, type PDFContext, type PDFObject, type SecurityOptions } from "@cantoo/pdf-lib";
 
 type Method = "None" | "RC4" | "AESV2" | "AESV3";
@@ -46,10 +47,10 @@ export async function loadPdf(bytes: Uint8Array, password = "", auth = true): Pr
   if (!raw.isEncrypted) return { doc: raw };
   const enc = toJS(raw.context, raw.context.trailerInfo.Encrypt) as Record<string, JS>;
   if (!auth) return { doc: await PDFDocument.create(), enc };
-  if (enc.Filter !== "Standard") throw new Error(`Unsupported security handler ${enc.Filter ?? "?"} (certificate/public-key encryption can't be opened)`);
+  if (enc.Filter !== "Standard") throw new UserError("Unsupported security handler {a0} (certificate/public-key encryption can't be opened)", { a0: String(enc.Filter ?? "?") });
   const open = (pw: string) => PDFDocument.load(bytes, { password: pw, updateMetadata: false });
   let doc: PDFDocument;
-  try { doc = await open(password); } catch { throw new Error(password ? "Wrong password" : "This PDF needs a password"); }
+  try { doc = await open(password); } catch { throw new UserError("{m}", { m: password ? "Wrong password" : "This PDF needs a password" }); }  // error-ok: the cause adds nothing for the reader, the fixed sentence is the message
   const p = Number(enc.P) | 0, restricted = (p & (PERMS.print | PERMS.modify | PERMS.copy | PERMS.annotate)) !== (PERMS.print | PERMS.modify | PERMS.copy | PERMS.annotate);
   // The library does not say which password fitted: a non-empty one that opens a file whose empty user password also opens it is the owner; so is any unrestricted file.
   const owner = !restricted || (!!password && (await open("").then(() => true, () => false)));

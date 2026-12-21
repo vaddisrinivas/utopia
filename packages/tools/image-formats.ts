@@ -1,4 +1,5 @@
 // BMP, PNM (PBM/PGM/PPM) and ICO codecs, TIFF via UTIF, format sniffing, and decode/encode for any supported format.
+import { UserError } from "@utopia/util/say";
 import UTIF from "utif";
 import { ascii, be16, be32, Buf, le16, le32, newImg, opaque, type Img } from "./image-core";
 import { decodeGif, encodeGif } from "./image-gif";
@@ -20,7 +21,7 @@ export function sniff(b: Uint8Array): Format | null {
   if (head.startsWith("II*\0") || head.startsWith("MM\0*")) return "tiff";
   if (b[0] === 0 && b[1] === 0 && b[2] === 1 && b[3] === 0) return "ico";
   if (/^P[1-7]\s/.test(head)) return "pnm";
-  if (head.slice(4, 8) === "ftyp") { const brands = ascii(b, 8, Math.min(64, be32(b, 0) - 8)); return /avi[fs]/.test(brands) ? "avif" : /hei[cxms]|hev[cx]|mif1|msf1/.test(brands) ? "heif" : null; }
+  if (head.slice(4, 8) === "ftyp") { const brands = ascii(b, 8, Math.min(64, be32(b, 0) - 8)); return /avi[fs]/.test(brands) ? "avif" : /hei[cxms]|hev[cx]|mif1|msf1/.test(brands) ? "heif" : null; }  // error-ok: a regex test or fixed label, not an error message
   if ((b[0] === 0xff && b[1] === 0x0a) || head === "\0\0\0\fJXL \r\n") return "jxl";
   if (/<svg[\s>]/i.test(new TextDecoder().decode(b.subarray(0, 4096)))) return "svg";
   return null;
@@ -38,9 +39,9 @@ export function decodeImage(b: Uint8Array): Img {
     case "tiff": return decodeTiff(b);
     case "ico": return decodeIco(b);
     case "pnm": return decodePnm(b);
-    case "heif": case "avif": case "jxl": throw new Error(`${f.toUpperCase()} images can't be decoded on-device (no ${f === "jxl" ? "JPEG XL" : f === "avif" ? "AV1" : "HEVC"} decoder); convert it to JPEG or PNG first`);
-    case "svg": throw new Error("This is an SVG; use SVG to PNG");
-    default: throw new Error("Not a recognised image (PNG, JPEG, GIF, BMP, WebP, TIFF, ICO or PBM/PGM/PPM)");
+    case "heif": case "avif": case "jxl": throw new UserError("{a0} images can't be decoded on-device (no {a1} decoder); convert it to JPEG or PNG first", { a0: f.toUpperCase(), a1: f === "jxl" ? "JPEG XL" : f === "avif" ? "AV1" : "HEVC" });
+    case "svg": throw new UserError("This is an SVG; use SVG to PNG");
+    default: throw new UserError("Not a recognised image (PNG, JPEG, GIF, BMP, WebP, TIFF, ICO or PBM/PGM/PPM)");
   }
 }
 
@@ -62,7 +63,7 @@ export const normFormat = (s: unknown, dflt: OutFormat = "png"): OutFormat => { 
 // ---- BMP
 
 export function decodeBmp(b: Uint8Array): Img {
-  if (ascii(b, 0, 2) !== "BM") throw new Error("Not a BMP");
+  if (ascii(b, 0, 2) !== "BM") throw new UserError("Not a BMP");
   return decodeDib(b, 14, le32(b, 10), false);
 }
 /** A device-independent bitmap at `o` (header), pixels at `po`. In icons the height is doubled and an AND mask follows. */
@@ -129,7 +130,7 @@ export function decodePnm(b: Uint8Array): Img {
   let p = 0;
   const tok = () => { for (;;) { while (p < b.length && /\s/.test(String.fromCharCode(b[p]))) p++; if (b[p] === 35) while (p < b.length && b[p] !== 10) p++; else break; } const s = p; while (p < b.length && !/\s/.test(String.fromCharCode(b[p]))) p++; return ascii(b, s, p - s); };
   const magic = tok(), t = +magic[1];
-  if (t === 7) throw new Error("PAM files aren't supported; use PBM/PGM/PPM");
+  if (t === 7) throw new UserError("PAM files aren't supported; use PBM/PGM/PPM");
   const w = +tok(), h = +tok(), max = t === 1 || t === 4 ? 1 : +tok();
   p++;
   const im = newImg(w, h), d = im.d, n = w * h, ch = t === 3 || t === 6 ? 3 : 1, wide = max > 255;
@@ -149,7 +150,7 @@ export function decodePnm(b: Uint8Array): Img {
 
 // ---- TIFF (UTIF: strips/tiles, every common compression and colour model)
 
-export const tiffTags = (b: Uint8Array) => { const [ifd] = UTIF.decode(b); if (!ifd) throw new Error("Not a TIFF"); return ifd; };
+export const tiffTags = (b: Uint8Array) => { const [ifd] = UTIF.decode(b); if (!ifd) throw new UserError("Not a TIFF"); return ifd; };
 export function decodeTiff(b: Uint8Array): Img { const ifd = tiffTags(b); UTIF.decodeImage(b, ifd); return { w: ifd.width, h: ifd.height, d: new Uint8ClampedArray(UTIF.toRGBA8(ifd).buffer) }; }
 export const encodeTiff = (im: Img) => new Uint8Array(UTIF.encodeImage(im.d, im.w, im.h));
 
@@ -167,7 +168,7 @@ export function icoEntries(b: Uint8Array) {
 }
 export function decodeIco(b: Uint8Array, which?: number): Img {
   const es = icoEntries(b);
-  if (!es.length) throw new Error("Empty icon");
+  if (!es.length) throw new UserError("Empty icon");
   const e = which !== undefined ? es[which] : es.reduce((a, c) => (c.w * c.h > a.w * a.h || (c.w * c.h === a.w * a.h && c.bpp > a.bpp) ? c : a));
   const data = b.subarray(e.offset, e.offset + e.size);
   return isPng(data) ? decodePng(data) : decodeDib(data, 0, 0, true);

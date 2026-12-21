@@ -1,5 +1,6 @@
 // Media probing without decoding: MP4/MOV, Matroska/WebM, MP3, ADTS AAC, Ogg, WAV, AIFF, FLAC and images.
 // Also MP3/ADTS frame scanning and an Ogg page writer, used when audio is moved between containers.
+import { UserError } from "@utopia/util/say";
 import { flacBlocks, flacStart } from "./files-media-pcm";
 import { KIND, isMkv, isMp4, mp4Chapters, readMkv, readMovie } from "./files-media-mp4";
 import { imageSize, sniff } from "./files-media-sniff";
@@ -191,5 +192,5 @@ export function probe(d: Uint8Array, name = ""): Probe {
   }
   const img = imageSize(d);
   if (img) return { ...base, format: sn.what, duration: 0, streams: [{ index: 0, type: "image", codec: sn.ext.toUpperCase() || sn.what, width: img[0], height: img[1] }] };
-  throw new Error(`Not a recognised media file (${sn.what})`);
+  throw new UserError("Not a recognised media file ({a0})", { a0: sn.what });
 }

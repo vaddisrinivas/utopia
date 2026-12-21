@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 import "reflect-metadata"; // tsyringe (inside @peculiar/x509) needs the polyfill first; a transitive dependency of @peculiar/x509
 import { AuthorityKeyIdentifierExtension, BasicConstraintsExtension, ExtendedKeyUsageExtension, KeyUsageFlags, KeyUsagesExtension, Pkcs10CertificateRequest, SubjectAlternativeNameExtension, SubjectKeyIdentifierExtension, X509Certificate, type Extension } from "@peculiar/x509";
 import { ed25519 } from "@noble/curves/ed25519.js";
@@ -75,10 +76,10 @@ export const pem = (label: string, d: Uint8Array) => `-----BEGIN ${label}-----\n
 /** PEM text or raw DER bytes → DER objects. */
 const ders = (b: Uint8Array, want?: RegExp): Pem[] => {
   const t = latin1(b.subarray(0, 64 * 1024));
-  if (t.includes("-----BEGIN")) { const all = pems(latin1(b)); const hit = want ? all.filter((p) => want.test(p.label)) : all; if (!hit.length) throw new Error(`No ${want ? want.source.replace(/[\\^$()]/g, "") : "PEM"} block found`); return hit; }
+  if (t.includes("-----BEGIN")) { const all = pems(latin1(b)); const hit = want ? all.filter((p) => want.test(p.label)) : all; if (!hit.length) throw new UserError("No {a0} block found", { a0: want ? want.source.replace(/[\\^$()]/g, "") : "PEM" }); return hit; }
   if (b[0] === 0x30) return [{ label: "DER", der: b }];
   const s = t.trim(); if (/^[A-Za-z0-9+/=\s]+$/.test(s)) return [{ label: "DER", der: unb64(s) }];
-  throw new Error("Not PEM or DER");
+  throw new UserError("Not PEM or DER");
 };
 const colons = (b: Uint8Array) => hex(b).toUpperCase().replace(/(..)(?=.)/g, "$1:");
 
@@ -87,7 +88,7 @@ type Curve = "P-256" | "P-384" | "P-521";
 const CURVES: Record<Curve, { oid: string; c: typeof p256; ssh: string; bytes: number; h: (m: Uint8Array) => Uint8Array }> = {
   "P-256": { oid: "1.2.840.10045.3.1.7", c: p256, ssh: "nistp256", bytes: 32, h: sha256 }, "P-384": { oid: "1.3.132.0.34", c: p384, ssh: "nistp384", bytes: 48, h: sha384 }, "P-521": { oid: "1.3.132.0.35", c: p521, ssh: "nistp521", bytes: 66, h: sha512 },
 };
-const curveByOid = (o: string) => (Object.keys(CURVES) as Curve[]).find((k) => CURVES[k].oid === o) ?? (() => { throw new Error(`Unsupported curve ${oidName(o)}`); })();
+const curveByOid = (o: string) => (Object.keys(CURVES) as Curve[]).find((k) => CURVES[k].oid === o) ?? (() => { throw new UserError("Unsupported curve {a0}", { a0: oidName(o) }); })();
 type Rsa = { kind: "rsa"; n: bigint; e: bigint; d?: bigint; p?: bigint; q?: bigint };
 type Ec = { kind: "ec"; curve: Curve; pub: Uint8Array; d?: Uint8Array };
 type Ed = { kind: "ed25519"; pub: Uint8Array; seed?: Uint8Array };
@@ -101,7 +102,7 @@ const fromSpki = (n: Node): Key => {
   if (oid === RSA_OID) { const [m, e] = one(body).kids; return { kind: "rsa", n: intOf(m), e: intOf(e) }; }
   if (oid === EC_OID) return { kind: "ec", curve: curveByOid(oidDec(alg.kids[1].v)), pub: body };
   if (oid === ED_OID) return { kind: "ed25519", pub: body };
-  throw new Error(`Unsupported key type ${oidName(oid)}`);
+  throw new UserError("Unsupported key type {a0}", { a0: oidName(oid) });
 };
 const rsaPriv = (n: Node): Rsa => { const k = n.kids.map(intOf); return { kind: "rsa", n: k[1], e: k[2], d: k[3], p: k[4], q: k[5] }; };
 const ecPriv = (n: Node, curve?: Curve): Ec => {
@@ -113,7 +114,7 @@ const pkcs8 = (n: Node): Key => {
   if (oid === RSA_OID) return rsaPriv(one(body));
   if (oid === EC_OID) return ecPriv(one(body), curveByOid(oidDec(alg.kids[1].v)));
   if (oid === ED_OID) { const seed = one(body).v; return { kind: "ed25519", seed, pub: ed25519.getPublicKey(seed) }; }
-  throw new Error(`Unsupported key type ${oidName(oid)}`);
+  throw new UserError("Unsupported key type {a0}", { a0: oidName(oid) });
 };
 const toPkcs8 = (k: Key) => {
   if (k.kind === "rsa") {
@@ -131,26 +132,26 @@ const mpint = (x: bigint) => { let b = x === 0n ? new Uint8Array() : bigToBytes(
 const reader = (b: Uint8Array) => { let p = 0; const r = { u32: () => ((b[p++] << 24) | (b[p++] << 16) | (b[p++] << 8) | b[p++]) >>> 0, bytes: (n: number) => b.subarray(p, (p += n)), str: () => r.bytes(r.u32()), text: () => str(r.str()), big: () => bytesToBig(r.str()), left: () => b.length - p }; return r; };
 const sshType = (k: Key) => (k.kind === "rsa" ? "ssh-rsa" : k.kind === "ed25519" ? "ssh-ed25519" : `ecdsa-sha2-${CURVES[k.curve].ssh}`);
 const sshBlob = (k: Key) => (k.kind === "rsa" ? cat(sstr("ssh-rsa"), mpint(k.e), mpint(k.n)) : k.kind === "ed25519" ? cat(sstr("ssh-ed25519"), sstr(k.pub)) : cat(sstr(sshType(k)), sstr(CURVES[k.curve].ssh), sstr(k.pub)));
-const sshCurve = (name: string) => (Object.keys(CURVES) as Curve[]).find((c) => CURVES[c].ssh === name) ?? (() => { throw new Error(`Unsupported SSH curve ${name}`); })();
+const sshCurve = (name: string) => (Object.keys(CURVES) as Curve[]).find((c) => CURVES[c].ssh === name) ?? (() => { throw new UserError("Unsupported SSH curve {a0}", { a0: name }); })();
 const fromSshBlob = (b: Uint8Array): Key => {
   const r = reader(b), t = r.text();
   if (t === "ssh-rsa") { const e = r.big(); return { kind: "rsa", e, n: r.big() }; }
   if (t === "ssh-ed25519") return { kind: "ed25519", pub: r.str() };
   if (t.startsWith("ecdsa-sha2-")) return { kind: "ec", curve: sshCurve(r.text()), pub: r.str() };
-  throw new Error(`Unsupported SSH key type ${t}`);
+  throw new UserError("Unsupported SSH key type {a0}", { a0: t });
 };
 const sshPrivParse = (d: Uint8Array): { key: Key; comment: string } => {
   const magic = "openssh-key-v1\0";
-  if (latin1(d.subarray(0, magic.length)) !== magic) throw new Error("Not an OpenSSH private key");
+  if (latin1(d.subarray(0, magic.length)) !== magic) throw new UserError("Not an OpenSSH private key");
   const r = reader(d.subarray(magic.length));
-  if (r.text() !== "none") throw new Error("This key has a passphrase; remove it first (ssh-keygen -p)");
+  if (r.text() !== "none") throw new UserError("This key has a passphrase; remove it first (ssh-keygen -p)");
   r.str(); r.str(); r.u32(); r.str();
   const p = reader(r.str()); p.u32(); p.u32();
   const t = p.text(); let key: Key;
   if (t === "ssh-ed25519") { const pub = p.str(); key = { kind: "ed25519", pub, seed: p.str().subarray(0, 32) }; }
   else if (t === "ssh-rsa") { const n = p.big(), e = p.big(), dd = p.big(); p.big(); const pp = p.big(), q = p.big(); key = { kind: "rsa", n, e, d: dd, p: pp, q }; }
   else if (t.startsWith("ecdsa-sha2-")) { const c = sshCurve(p.text()), pub = p.str(); key = { kind: "ec", curve: c, pub, d: bigToBytes(p.big(), CURVES[c].bytes) }; }
-  else throw new Error(`Unsupported SSH key type ${t}`);
+  else throw new UserError("Unsupported SSH key type {a0}", { a0: t });
   return { key, comment: p.text() };
 };
 const sshPrivWrite = (k: Key, comment: string) => {
@@ -170,7 +171,7 @@ const keyBits = (k: Key) => (k.kind === "rsa" ? bitLen(k.n) : k.kind === "ed2551
 /** Any private key file: PKCS#8, PKCS#1, SEC1 or OpenSSH (unencrypted). */
 const privKey = (b: Uint8Array): { key: Key; comment?: string } => {
   const t = latin1(b);
-  if (/ENCRYPTED/.test(t) || /Proc-Type: 4,ENCRYPTED/.test(t)) throw new Error("This key is encrypted; decrypt it first");
+  if (/ENCRYPTED/.test(t) || /Proc-Type: 4,ENCRYPTED/.test(t)) throw new UserError("This key is encrypted; decrypt it first");
   const p = ders(b, /PRIVATE KEY$/)[0];
   if (p.label === "OPENSSH PRIVATE KEY") return sshPrivParse(p.der);
   const n = one(p.der);
@@ -211,7 +212,7 @@ export const rsaGen = (bits: number): Required<Rsa> => {
 
 /** SHA-256 signature in OpenSSL's format (PKCS#1 v1.5, DER ECDSA, pure Ed25519). */
 const signWith = (k: Key, m: Uint8Array, h = "sha256") => {
-  if (k.kind === "rsa") { if (!k.d) throw new Error("Need a private key"); return rsaSign(k as Required<Rsa>, m, h); }
+  if (k.kind === "rsa") { if (!k.d) throw new UserError("Need a private key"); return rsaSign(k as Required<Rsa>, m, h); }
   if (k.kind === "ec") return CURVES[k.curve].c.sign(HASH[h](m), k.d!, { prehash: false, format: "der", lowS: false });
   return ed25519.sign(m, k.seed!);
 };
@@ -276,7 +277,7 @@ const dearmor = (b: Uint8Array) => {
 const packets = (b: Uint8Array) => {
   const out: { tag: number; body: Uint8Array }[] = []; let p = 0;
   while (p < b.length) {
-    const h = b[p++]; if (!(h & 0x80)) throw new Error("Not OpenPGP data");
+    const h = b[p++]; if (!(h & 0x80)) throw new UserError("Not OpenPGP data");
     let tag: number, body: Uint8Array;
     if (h & 0x40) {
       tag = h & 63; const parts: Uint8Array[] = [];
@@ -348,7 +349,7 @@ const pgpInfo = (b: Uint8Array) => {
       if (s.flags !== undefined) k.usage = usage(s.flags);
     }
   }
-  if (!keys.length) throw new Error("No OpenPGP key found");
+  if (!keys.length) throw new UserError("No OpenPGP key found");
   return { keys: keys.map(({ createdAt, best, ...k }) => (void createdAt, void best, { ...k, expires: k.expires ?? "never" })), userIds };
 };
 
@@ -381,7 +382,7 @@ const pemFile = (n: string, s: string) => file(n, s + "\n", "application/x-pem-f
 
 export const tools: Tool[] = [
   T("security.asn1-parse", "ASN.1 Parse", "crypto", "Dump the ASN.1 structure of a PEM or DER object, like openssl asn1parse.", [fil("input"), ch("form", ["auto", "PEM", "DER"])],
-    (i) => { const b = bytesIn(i), f = S(i.form, "auto"); const d = f === "DER" ? b : f === "PEM" ? pems(latin1(b))[0]?.der ?? (() => { throw new Error("No PEM block found"); })() : ders(b)[0].der; return asn1Dump(der(d)).join("\n"); },
+    (i) => { const b = bytesIn(i), f = S(i.form, "auto"); const d = f === "DER" ? b : f === "PEM" ? pems(latin1(b))[0]?.der ?? (() => { throw new UserError("No PEM block found"); })() : ders(b)[0].der; return asn1Dump(der(d)).join("\n"); },
     [[{ input: file("c.pem", FX.EC_CERT), form: "PEM" }, FX.EC_CERT_ASN1], [{ input: file("k.der", pems(FX.ED_KEY)[0].der), form: "auto" },
       "    0:d=0  hl=2 l=  46 cons: SEQUENCE\n    2:d=1  hl=2 l=   1 prim: INTEGER           :00\n    5:d=1  hl=2 l=   5 cons: SEQUENCE\n    7:d=2  hl=2 l=   3 prim: OBJECT            :ED25519\n   12:d=1  hl=2 l=  34 prim: OCTET STRING      [HEX DUMP]:04207FF9F1B749A15CA8F8E685410B9D76B2DB49C9275C4094E3143B4E5212060DDF"]]),
   T("security.x509-info", "Inspect X.509 Certificate", "crypto", "Decode a certificate (or chain): subject, issuer, validity, SANs, key, extensions, fingerprints.", [fil("input")],
@@ -435,7 +436,7 @@ export const tools: Tool[] = [
       const t = latin1(bytesIn(i));
       const keys = t.includes("OPENSSH PRIVATE KEY") ? [(() => { const k = privKey(bytesIn(i)); return { blob: sshBlob(k.key), comment: k.comment ?? "" }; })()]
         : t.split(/\r?\n/).map((l) => l.trim().match(/(?:^|\s)((?:ssh-(?:rsa|ed25519)|ecdsa-sha2-nistp\d+))\s+([A-Za-z0-9+/=]+)\s*(.*)$/)).filter(Boolean).map((m) => ({ blob: unb64(m![2]), comment: m![3] }));
-      if (!keys.length) throw new Error("No SSH public key found");
+      if (!keys.length) throw new UserError("No SSH public key found");
       return keys.map(({ blob, comment }) => {
         const k = fromSshBlob(blob), fp = S(i.hash) === "md5" ? "MD5:" + hex(md5(blob)).replace(/(..)(?=.)/g, "$1:") : "SHA256:" + b64(sha256(blob)).replace(/=+$/, "");
         return `${keyBits(k)} ${fp} ${comment || "no comment"} (${k.kind === "rsa" ? "RSA" : k.kind === "ed25519" ? "ED25519" : "ECDSA"})`;
@@ -462,9 +463,9 @@ export const tools: Tool[] = [
     (i) => { const n = bigOf(i.n); return `${n.toString(16).toUpperCase()} (${n}) is ${isPrime(n) ? "" : "not "}prime`; },
     [[{ n: "2147483647" }, "7FFFFFFF (2147483647) is prime"], [{ n: "561" }, "231 (561) is not prime"], [{ n: "170141183460469231731687303715884105727" }, "7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF (170141183460469231731687303715884105727) is prime"], [{ n: "3317044064679887385961981" }, "2BE6951ADC5B22410A5FD (3317044064679887385961981) is not prime"]]),
   T("util.prime-generate", "Generate Prime", "number", "A random prime with exactly N bits.", [nf("bits", 64)],
-    (i) => { const b = N(i.bits, 64); if (b < 2 || b > 4096) throw new Error("Bits must be 2–4096"); return randomPrime(b).toString(); },
+    (i) => { const b = N(i.bits, 64); if (b < 2 || b > 4096) throw new UserError("Bits must be 2–4096"); return randomPrime(b).toString(); },
     [[{ bits: 128 }, (o) => { const p = BigInt(String(o)); return bitLen(p) === 128 && isPrime(p); }], [{ bits: 3 }, (o) => ["5", "7"].includes(String(o))]]),
   T("util.factor", "Prime Factorization", "number", "Prime factors of an integer (trial division, then Pollard–Brent rho).", [txt("n", "360")],
-    (i) => { const n = bigOf(i.n); if (n < 1n) throw new Error("Give a positive integer"); return `${n}: ${factor(n).join(" ")}`.trim(); },
+    (i) => { const n = bigOf(i.n); if (n < 1n) throw new UserError("Give a positive integer"); return `${n}: ${factor(n).join(" ")}`.trim(); },
     [[{ n: "360" }, "360: 2 2 2 3 3 5"], [{ n: "1" }, "1:"], [{ n: "600851475143" }, "600851475143: 71 839 1471 6857"], [{ n: "18446744073709551617" }, "18446744073709551617: 274177 67280421310721"], [{ n: "1000000016000000063" }, "1000000016000000063: 1000000007 1000000009"]]),
 ];

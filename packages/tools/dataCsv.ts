@@ -1,4 +1,5 @@
 // CSV / TSV / spreadsheet tools. Pasted CSV in (first row = headers), CSV or a report out.
+import { UserError } from "@utopia/util/say";
 import { inflateSync, strToU8, zipSync } from "fflate";
 import { file, str, tool, unb64, type Bytes, type Check, type Field, type Inputs, type Out, type Tool } from "./kit";
 import {
@@ -51,13 +52,13 @@ function generator(type: string, arg: string): Gen {
     case "bool": case "boolean": return (r) => r() < 0.5;
     case "date": { const [lo, hi] = dates(); return (r) => new Date(lo + Math.floor(r() * ((hi - lo) / 86400000 + 1)) * 86400000).toISOString().slice(0, 10); }
     case "datetime": { const [lo, hi] = dates(); return (r) => new Date(lo + Math.floor(r() * (hi - lo + 86400000) / 1000) * 1000).toISOString().replace(/\.\d+Z$/, "Z"); }
-    case "pick": case "enum": case "oneof": { const opts = arg.split(/[|/;]/).map((s) => s.trim()).filter(Boolean); if (!opts.length) throw new Error("pick needs options, e.g. pick(red|green|blue)"); return (r) => pick(r, opts); }
+    case "pick": case "enum": case "oneof": { const opts = arg.split(/[|/;]/).map((s) => s.trim()).filter(Boolean); if (!opts.length) throw new UserError("pick needs options, e.g. pick(red|green|blue)"); return (r) => pick(r, opts); }
     case "color": return (r) => "#" + Math.floor(r() * 0x1000000).toString(16).padStart(6, "0");
     case "url": return (r) => `https://${pick(r, COMPANY).toLowerCase().replace(/\s+/g, "")}.example.com/${pick(r, WORDS)}`;
     case "ip": return (r) => Array.from({ length: 4 }, () => between(r, 1, 254)).join(".");
     case "zip": return (r) => String(between(r, 10000, 99999));
     case "const": case "text": return () => arg;
-    default: throw new Error(`Unknown field type "${type}". Try id, uuid, name, first, last, email, phone, city, country, company, word, sentence, int(1-10), float(0-1), price, bool, date, datetime, pick(a|b), color, url, ip, zip`);
+    default: throw new UserError("{m}", { m: `Unknown field type "${type}". Try id, uuid, name, first, last, email, phone, city, country, company, word, sentence, int(1-10), float(0-1), price, bool, date, datetime, pick(a|b), color, url, ip, zip` });
   }
 }
 /** Parse "name:type(arg), …" and make `n` rows. */
@@ -68,10 +69,10 @@ export function mockRows(spec: string, n: number, seed?: unknown): { head: strin
   parts.push(cur);
   const fields = parts.map((p) => p.trim()).filter(Boolean).map((p) => {
     const m = /^([^:]+?)\s*(?::\s*([A-Za-z]+)\s*(?:\((.*)\))?)?$/.exec(p);
-    if (!m) throw new Error(`Can't read field "${p}" (use name:type)`);
+    if (!m) throw new UserError("{m}", { m: `Can't read field "${p}" (use name:type)` });
     return { name: m[1], gen: generator(m[2] ?? m[1], m[3] ?? "") };
   });
-  if (!fields.length) throw new Error("Describe at least one field, e.g. id:id, name:name");
+  if (!fields.length) throw new UserError("Describe at least one field, e.g. id:id, name:name");
   const r = rng(seed), count = Math.max(0, Math.min(100000, Math.floor(n)));
   return { head: fields.map((f) => f.name), rows: Array.from({ length: count }, (_, i) => fields.map((f) => f.gen(r, i))) };
 }
@@ -88,7 +89,7 @@ function niceTicks(lo: number, hi: number, n = 5) {
 function chartSvg(tb: Table, x: string, ys: string, kind: string, title: string): string {
   const xi = col(tb, x || tb.head[0]);
   const yi = ys.trim() ? cols(tb, ys) : tb.head.map((_, i) => i).filter((i) => i !== xi && ["integer", "real"].includes(colType(column(tb, i))));
-  if (!yi.length) throw new Error("No numeric columns to plot; name them in Y columns");
+  if (!yi.length) throw new UserError("No numeric columns to plot; name them in Y columns");
   const labels = tb.rows.map((r) => cell(r, xi)), series = yi.map((i) => ({ name: tb.head[i], vals: tb.rows.map((r) => num(cell(r, i)) ?? 0) }));
   const W = 720, H = 420, L = 64, R = 20, T = title ? 44 : 20, B = 80, pw = W - L - R, ph = H - T - B;
   const esc = (s: string) => escText(s).replace(/"/g, "&quot;");
@@ -192,7 +193,7 @@ export const tools: Tool[] = [
   ]),
   csvTool("data.csv-count-distinct", "Count Distinct Values", "How often each value (or combination of values) appears in the chosen columns.", [field("fields", "Columns", "comma-separated, e.g. city,state")], (tb, i) => {
     const ix = cols(tb, i.fields), counts = new Map<string, [string[], number]>();
-    if (!ix.length) throw new Error("Name at least one column");
+    if (!ix.length) throw new UserError("Name at least one column");
     for (const r of tb.rows) { const k = ix.map((x) => cell(r, x)), key = JSON.stringify(k); const e = counts.get(key); if (e) e[1]++; else counts.set(key, [k, 1]); }
     return toCsv([[...ix.map((x) => tb.head[x]), "count"], ...[...counts.values()].sort((a, b) => b[1] - a[1]).map(([k, n]) => [...k, n])]);
   }, [
@@ -308,7 +309,7 @@ export const tools: Tool[] = [
   ]),
   csvTool("data.csv-rename-column", "Rename CSV Column", "Give one column a new name.", [field("old", "Column"), field("new", "New name")], (tb, i) => {
     const c = col(tb, i.old);
-    if (!String(i.new ?? "").trim()) throw new Error("Enter the new name");
+    if (!String(i.new ?? "").trim()) throw new UserError("Enter the new name");
     return tableCsv({ head: tb.head.map((h, k) => (k === c ? String(i.new) : h)), rows: tb.rows });
   }, [[{ csv: "a,b\n1,2", old: "b", new: "beta" }, "a,beta\n1,2"], [{ csv: "a,b\n1,2", old: "1", new: "x y" }, "x y,b\n1,2"]]),
   csvTool("data.csv-reverse", "Reverse CSV Rows", "Data rows in reverse order (the header stays first).", [], (tb) => tableCsv({ head: tb.head, rows: [...tb.rows].reverse() }), [[{ csv: "a\n1\n2\n3" }, "a\n3\n2\n1"], [{ csv: "a,b" }, "a,b"]]),
@@ -330,7 +331,7 @@ export const tools: Tool[] = [
   ]),
   csvTool("data.csv-select-columns", "Select CSV Columns", "Keep only the named columns, in the order given.", [field("fields", "Columns", "comma-separated, in the order you want")], (tb, i) => {
     const ix = cols(tb, i.fields);
-    if (!ix.length) throw new Error("Name at least one column");
+    if (!ix.length) throw new UserError("Name at least one column");
     return toCsv([ix.map((k) => tb.head[k]), ...tb.rows.map((r) => ix.map((k) => cell(r, k)))]);
   }, [[{ csv: "a,b,c\n1,2,3", fields: "c,a" }, "c,a\n3,1"], [{ csv: "a,b\n1", fields: "b" }, "b\n"]]),
   csvTool("data.csv-slice", "CSV Row Range", "Rows from a start position (0 = first row) for a given count.", [{ name: "start", kind: "number", value: 0 }, { name: "count", kind: "number", value: 10 }], (tb, i) => {
@@ -344,14 +345,14 @@ export const tools: Tool[] = [
   ]),
   csvTool("data.csv-stats", "CSV Column Statistics", "Count, mean, standard deviation, percentiles and more for one numeric column.", [field("field", "Column"), field("stats", "Statistics", "e.g. count,mean,stddev,min,p50,p90,max,sum,median,mode,variance,range", "count,mean,stddev,min,p50,p90,max")], (tb, i) => {
     const c = col(tb, i.field), xs = column(tb, c).map(num).filter((x): x is number => x !== undefined);
-    if (!xs.length) throw new Error(`Column "${tb.head[c]}" has no numbers`);
+    if (!xs.length) throw new UserError("{m}", { m: `Column "${tb.head[c]}" has no numbers` });
     const s = stats(xs), out: Record<string, number | null> = {};
     for (const k of String(i.stats || "count,mean,stddev,min,p50,p90,max").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean)) {
       const p = /^p(\d+(\.\d+)?)$/.exec(k);
       if (p) { out[k] = round(percentile(s.sorted, +p[1] / 100)); continue; }
       const counts = new Map<number, number>(); xs.forEach((x) => counts.set(x, (counts.get(x) ?? 0) + 1));
       const v = ({ count: s.count, sum: s.sum, mean: s.mean, stddev: s.stddev, popstddev: s.popStddev, variance: s.variance, min: s.min, max: s.max, median: s.median, range: round(s.max - s.min), mode: [...counts].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0], nulls: tb.rows.length - xs.length } as Record<string, number>)[k];
-      if (v === undefined) throw new Error(`Unknown statistic "${k}"`);
+      if (v === undefined) throw new UserError("{m}", { m: `Unknown statistic "${k}"` });
       out[k] = v;
     }
     return out;
@@ -414,7 +415,7 @@ export const tools: Tool[] = [
     run: (i) => {
       const sheets = readWorkbook((i.file as Bytes).data), want = String(i.sheet ?? "").trim();
       const sh = !want ? sheets[0] : sheets.find((s) => s.name.toLowerCase() === want.toLowerCase()) ?? (/^\d+$/.test(want) ? sheets[+want - 1] : undefined);
-      if (!sh) throw new Error(`No sheet "${want}". Sheets: ${sheets.map((s) => s.name).join(", ")}`);
+      if (!sh) throw new UserError("{m}", { m: `No sheet "${want}". Sheets: ${sheets.map((s) => s.name).join(", ")}` });
       return toCsv(sh.rows);
     },
     tests: [
@@ -454,7 +455,7 @@ export const tools: Tool[] = [
   ]),
   csvTool("csv-merge-columns", "Column Merger", "Join several columns into one, with a separator.", [field("fields", "Columns to merge", "comma-separated, in order"), field("separator", "Separator", undefined, " "), field("name", "New column name", "blank = joined names"), { name: "keep", label: "Keep the original columns", kind: "bool" }, { name: "skipEmpty", label: "Skip empty values", kind: "bool", value: true }], (tb, i) => {
     const ix = cols(tb, i.fields);
-    if (ix.length < 2) throw new Error("Name two or more columns to merge");
+    if (ix.length < 2) throw new UserError("Name two or more columns to merge");
     const sep = String(i.separator ?? " "), name = String(i.name ?? "").trim() || ix.map((k) => tb.head[k]).join("_"), at = Math.min(...ix);
     const merged = (r: string[]) => ix.map((k) => cell(r, k)).filter((v) => !(i.skipEmpty !== false && v.trim() === "")).join(sep);
     const keep = tb.head.map((_, k) => k).filter((k) => i.keep || !ix.includes(k) || k === at);
@@ -519,7 +520,7 @@ export const tools: Tool[] = [
     run: (i) => { const m = mockRows(String(i.fields ?? ""), Number(i.rows ?? 10), i.seed); return toCsv([m.head, ...m.rows]); },
     tests: [
       [{ fields: "id:id, n:int(5-5), tag:pick(x), c:const(hi)", rows: 3 }, "id,n,tag,c\n1,5,x,hi\n2,5,x,hi\n3,5,x,hi"],
-      [{ fields: "name:name, email:email, d:date(2024-01-01..2024-01-31), p:float(1-2)", rows: 50, seed: 1 }, (o) => { const tb = table(String(o)); return tb.rows.length === 50 && tb.rows.every((r) => /^\S+ \S+$/.test(r[0]) && /^[a-z]+\.[a-z]+\d+@example\.com$/.test(r[1]) && /^2024-01-(0[1-9]|[12]\d|3[01])$/.test(r[2]) && +r[3] >= 1 && +r[3] <= 2); }],
+      [{ fields: "name:name, email:email, d:date(2024-01-01..2024-01-31), p:float(1-2)", rows: 50, seed: 1 }, (o) => { const tb = table(String(o)); return tb.rows.length === 50 && tb.rows.every((r) => /^\S+ \S+$/.test(r[0]) && /^[a-z]+\.[a-z]+\d+@example\.com$/.test(r[1]) && /^2024-01-(0[1-9]|[12]\d|3[01])$/.test(r[2]) && +r[3] >= 1 && +r[3] <= 2); }],  // error-ok: a regex test or fixed label, not an error message
       [{ fields: "a:name, b:uuid", rows: 2, seed: 42 }, (o) => { const m = mockRows("a:name, b:uuid", 2, 42); return o === toCsv([m.head, ...m.rows]); }],
       [{ fields: "b:uuid", rows: 1 }, (o) => /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(String(o).split("\n")[1])],
     ],
@@ -528,8 +529,8 @@ export const tools: Tool[] = [
     id: "standard-deviation--jellykit", name: "Standard Deviation Calculator", summary: "Mean, variance and standard deviation (sample and population) of a list of numbers.", group: "data",
     in: [{ name: "numbers", kind: "long", hint: "separated by commas, spaces or new lines" }],
     run: (i) => {
-      const xs = String(i.numbers ?? "").split(/[\s,;]+/).filter(Boolean).map((v) => { const n = num(v); if (n === undefined) throw new Error(`"${v}" is not a number`); return n; });
-      if (!xs.length) throw new Error("Enter some numbers");
+      const xs = String(i.numbers ?? "").split(/[\s,;]+/).filter(Boolean).map((v) => { const n = num(v); if (n === undefined) throw new UserError("{m}", { m: `"${v}" is not a number` }); return n; });
+      if (!xs.length) throw new UserError("Enter some numbers");
       const s = stats(xs);
       return { count: s.count, sum: s.sum, mean: s.mean, sampleVariance: s.variance, sampleStdDev: s.stddev, populationVariance: s.popVariance, populationStdDev: s.popStddev, min: s.min, max: s.max };
     },
@@ -543,7 +544,7 @@ export const tools: Tool[] = [
     in: [{ name: "data", kind: "long", hint: "CSV, TSV or a JSON array of objects" }, { name: "format", kind: "choice", options: ["xlsx", "csv for Excel"], value: "xlsx" }, field("name", "File name", undefined, "data")],
     run: (i) => {
       const rows = anyRows(String(i.data ?? "")), base = String(i.name ?? "data").trim() || "data";
-      if (!rows.length) throw new Error("No data");
+      if (!rows.length) throw new UserError("No data");
       if (i.format === "csv for Excel") return file(`${base}.csv`, "﻿" + rows.map((r) => r.map((v) => csvCell(v)).join(",")).join("\r\n") + "\r\n", "text/csv");
       return file(`${base}.xlsx`, writeXlsx(rows, base), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     },

@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 import { p256, p384, p521 } from "@noble/curves/nist.js";
 import { ed25519 } from "@noble/curves/ed25519.js";
 import { md5, sha1 } from "@noble/hashes/legacy.js";
@@ -23,20 +24,20 @@ export function parseDer(b: Uint8Array, off = 0, end = b.length, depth = 0): Nod
     const start = off, t = b[off++];
     let tag = t & 31;
     if (tag === 31) { tag = 0; let x; do { x = b[off++]; tag = tag * 128 + (x & 127); } while (x & 128); }
-    if (off >= end + 1) throw new Error(`Truncated DER at offset ${start}`);
+    if (off >= end + 1) throw new UserError("Truncated DER at offset {a0}", { a0: start });
     let len = b[off++], indef = false;
     if (len === 0x80) indef = true;
-    else if (len & 0x80) { const n = len & 0x7f; if (n > 6) throw new Error(`Length too long at offset ${start}`); len = 0; for (let k = 0; k < n; k++) len = len * 256 + b[off++]; }
+    else if (len & 0x80) { const n = len & 0x7f; if (n > 6) throw new UserError("Length too long at offset {a0}", { a0: start }); len = 0; for (let k = 0; k < n; k++) len = len * 256 + b[off++]; }
     const hl = off - start, cons = !!(t & 0x20);
     let kids: Node[] | undefined, vend: number;
     if (indef) {
-      if (!cons) throw new Error(`Indefinite length on a primitive at offset ${start}`);
+      if (!cons) throw new UserError("Indefinite length on a primitive at offset {a0}", { a0: start });
       kids = parseDer(b, off, end, depth + 1);
       vend = kids.length ? kids[kids.length - 1].start + kids[kids.length - 1].hl + kids[kids.length - 1].len : off;
       len = vend - off; vend += 2;
     } else {
       vend = off + len;
-      if (vend > end) throw new Error(`Length ${len} at offset ${start} runs past the end of the data`);
+      if (vend > end) throw new UserError("Length {a0} at offset {a1} runs past the end of the data", { a0: len, a1: start });
       if (cons) kids = parseDer(b, off, vend, depth + 1);
     }
     out.push({ cls: t >> 6, cons, tag, start, hl, len, v: b.subarray(off, off + len), der: b.subarray(start, vend), kids });
@@ -44,7 +45,7 @@ export function parseDer(b: Uint8Array, off = 0, end = b.length, depth = 0): Nod
   }
   return out;
 }
-export const der1 = (b: Uint8Array) => { const n = parseDer(b); if (!n.length) throw new Error("No ASN.1 data"); return n[0]; };
+export const der1 = (b: Uint8Array) => { const n = parseDer(b); if (!n.length) throw new UserError("No ASN.1 data"); return n[0]; };
 const isU = (n: Node | undefined, tag: number) => !!n && n.cls === 0 && n.tag === tag;
 const ctx = (n: Node | undefined, tag: number) => !!n && n.cls === 2 && n.tag === tag;
 
@@ -52,13 +53,13 @@ const ctx = (n: Node | undefined, tag: number) => !!n && n.cls === 2 && n.tag ==
 export const oidDecode = (b: Uint8Array) => {
   const parts: bigint[] = []; let v = 0n;
   for (const x of b) { v = (v << 7n) | BigInt(x & 127); if (!(x & 128)) (parts.push(v), (v = 0n)); }
-  if (!parts.length) throw new Error("Empty OID");
+  if (!parts.length) throw new UserError("Empty OID");
   const f = parts[0], first = f < 40n ? [0n, f] : f < 80n ? [1n, f - 40n] : [2n, f - 80n];
   return [...first, ...parts.slice(1)].join(".");
 };
 export const oidEncode = (s: string) => {
-  const p = s.trim().split(".").map((x) => { if (!/^\d+$/.test(x)) throw new Error(`Not an OID: ${s}`); return BigInt(x); });
-  if (p.length < 2 || p[0] > 2n || (p[0] < 2n && p[1] > 39n)) throw new Error(`Not a valid OID: ${s}`);
+  const p = s.trim().split(".").map((x) => { if (!/^\d+$/.test(x)) throw new UserError("Not an OID: {a0}", { a0: s }); return BigInt(x); });
+  if (p.length < 2 || p[0] > 2n || (p[0] < 2n && p[1] > 39n)) throw new UserError("Not a valid OID: {a0}", { a0: s });
   const arcs = [p[0] * 40n + p[1], ...p.slice(2)], out: number[] = [];
   for (const a of arcs) { const g: number[] = [Number(a & 127n)]; let x = a >> 7n; while (x) { g.unshift(Number(x & 127n) | 128); x >>= 7n; } out.push(...g); }
   return Uint8Array.from(out);
@@ -129,7 +130,7 @@ export const pemBlocks = (s: string) => [...s.matchAll(/-----BEGIN ([A-Z0-9 ]+)-
 export const toPem = (label: string, der: Uint8Array) => `-----BEGIN ${label}-----\n${b64(der).match(/.{1,64}/g)!.join("\n")}\n-----END ${label}-----`;
 /** DER from PEM text, hex or base64. */
 const derFrom = (s: string, fmt: string): Uint8Array[] => {
-  if (fmt === "PEM" || (fmt === "Auto" && s.includes("-----BEGIN"))) { const b = pemBlocks(s); if (!b.length) throw new Error("No PEM block found"); return b.map((x) => x.der); }
+  if (fmt === "PEM" || (fmt === "Auto" && s.includes("-----BEGIN"))) { const b = pemBlocks(s); if (!b.length) throw new UserError("No PEM block found"); return b.map((x) => x.der); }
   if (fmt === "Hex" || (fmt === "Auto" && /^[\s0-9a-f:]+$/i.test(s))) return [unhex(s.replace(/[^0-9a-f]/gi, ""))];
   return [unb64(s)];
 };
@@ -142,7 +143,7 @@ const okpOf = (oid: string) => Object.entries(OKP).find(([, o]) => o === oid)?.[
 /** RSA and EC keys go through CyberChef (jsrsasign); OKP keys (Ed25519/X25519/…), which it lacks, are a fixed DER shape. */
 async function jwkToPem(j: Record<string, string>) {
   if (j.kty !== "OKP") return (await cc(JWKToPem, JSON.stringify(j))).replace(/\r/g, "");
-  const o = OKP[j.crv]; if (!o) throw new Error(`Unsupported curve ${j.crv}`);
+  const o = OKP[j.crv]; if (!o) throw new UserError("Unsupported curve {a0}", { a0: j.crv });
   if (j.d) return toPem("PRIVATE KEY", seq(derInt(Uint8Array.of(0)), seq(derOid(o)), octet(octet(unb64u(j.d)))));
   return toPem("PUBLIC KEY", seq(seq(derOid(o)), bitStr(unb64u(j.x))));
 }
@@ -165,7 +166,7 @@ const ints = (n: Node) => n.kids!.filter((k) => isU(k, 2)).map((k) => bigBytes(b
 /** Verify a signature over data with an X.509 SubjectPublicKeyInfo. */
 export function verifyWith(spki: Node, sigAlg: string, digestOid: string, data: Uint8Array, sig: Uint8Array) {
   const algo = oidDecode(spki.kids![0].kids![0].v), key = spki.kids![1].v.subarray(1), h = DIGESTS[SIG_HASH[sigAlg] ?? digestOid];
-  if (!h) throw new Error(`Unsupported digest ${oidName(digestOid)}`);
+  if (!h) throw new UserError("Unsupported digest {a0}", { a0: oidName(digestOid) });
   const digest = h(data);
   if (algo === "1.2.840.113549.1.1.1") {
     const [n, e] = ints(der1(key)), m = bigBytes(modpow(big(sig), big(e), big(n)), n.length);
@@ -177,11 +178,11 @@ export function verifyWith(spki: Node, sigAlg: string, digestOid: string, data: 
   }
   if (algo === "1.2.840.10045.2.1") {
     const c = ({ "1.2.840.10045.3.1.7": p256, "1.3.132.0.34": p384, "1.3.132.0.35": p521 } as Record<string, typeof p256>)[oidDecode(spki.kids![0].kids![1].v)];
-    if (!c) throw new Error("Unsupported EC curve");
+    if (!c) throw new UserError("Unsupported EC curve");
     return c.verify(sig, digest, key, { prehash: false, format: "der", lowS: false });
   }
   if (algo === "1.3.101.112") return ed25519.verify(sig, data, key);
-  throw new Error(`Unsupported key algorithm ${oidName(algo)}`);
+  throw new UserError("Unsupported key algorithm {a0}", { a0: oidName(algo) });
 }
 
 function pdfSignatures(pdf: Uint8Array) {
@@ -219,7 +220,7 @@ function pdfSignatures(pdf: Uint8Array) {
       coversWholeFile: a === 0 && c + d === pdf.length, chainTrusted: "not checked (no trust store on device)",
     });
   }
-  if (!out.length) throw new Error("No signatures found (no /ByteRange in this PDF)");
+  if (!out.length) throw new UserError("No signatures found (no /ByteRange in this PDF)");
   return out.map((o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)));
 }
 
@@ -301,7 +302,7 @@ export const tools: Tool[] = [
   mk({
     id: "pemto-hex", name: "PEM to Hex", summary: "Decode PEM blocks to hex DER bytes (one line per block).", group: "encode",
     in: [{ name: "input", label: "PEM", kind: "long" }],
-    run: (i) => pemBlocks(String(i.input)).map((b) => hex(b.der)).join("\n") || (() => { throw new Error("No PEM block found"); })(),
+    run: (i) => pemBlocks(String(i.input)).map((b) => hex(b.der)).join("\n") || (() => { throw new UserError("No PEM block found"); })(),
     tests: [[{ input: "-----BEGIN X-----\nAQI=\n-----END X-----\n-----BEGIN Y-----\n/w==\n-----END Y-----" }, "0102\nff"], [{ input: EC_PUB }, (o) => String(o).startsWith("3059301306072a8648ce3d020106082a8648ce3d030107034200")]],
   }),
   mk({
@@ -325,7 +326,7 @@ export const tools: Tool[] = [
   mk({
     id: "pemto-jwk", name: "PEM to JWK", summary: "Convert PEM keys (SPKI, PKCS#8, PKCS#1, SEC1) or a certificate's key to JSON Web Keys.", group: "crypto",
     in: [{ name: "input", label: "PEM", kind: "long" }],
-    run: async (i) => { const keys = await Promise.all(pemBlocks(String(i.input)).map((b) => pemToJwk(b.label, b.der))); if (!keys.length) throw new Error("No PEM block found"); return keys.length === 1 ? keys[0] : { keys }; },
+    run: async (i) => { const keys = await Promise.all(pemBlocks(String(i.input)).map((b) => pemToJwk(b.label, b.der))); if (!keys.length) throw new UserError("No PEM block found"); return keys.length === 1 ? keys[0] : { keys }; },
     tests: [
       [{ input: EC_SEC1 }, { kty: "EC", crv: "P-256", x: "4-0MZhzF_f4Dh6IaSiBcTQtzTKRzWeESGBCcTz6xxz4", y: "FYKnupHUVaasnG7j294KDk-wt9Zd1ZoVAIuHnKxaBNQ", d: "MShf7qO7AG062euUe3wScOCfAsI66JWmDkckvhCiQdA" }],
       [{ input: ED_KEY }, { kty: "OKP", crv: "Ed25519", d: "HbhY7lkGL-XH-O15FWiqstkotUp4UQy8zzKGUASeypQ", x: "JRgElhGfngxgyYfmjPemhAefvRGMkap5Vw6EBNkJ9Os" }],
@@ -353,7 +354,7 @@ export const tools: Tool[] = [
   mk({
     id: "pdf-signature-checker", name: "PDF Signature Checker", summary: "Check a PDF's digital signatures: who signed, when, whether the document was changed and whether the signature verifies.", group: "pdf",
     in: [{ name: "pdf", label: "PDF", kind: "file", accept: "application/pdf" }],
-    run: (i) => { if (!isBytes(i.pdf)) throw new Error("Choose a PDF first"); return pdfSignatures(i.pdf.data); },
+    run: (i) => { if (!isBytes(i.pdf)) throw new UserError("Choose a PDF first"); return pdfSignatures(i.pdf.data); },
     tests: [
       [{ pdf: pdfFile() }, (o) => { const s = (o as Record<string, unknown>[])[0]; return s.documentIntact === true && s.signatureValid === true && s.coversWholeFile === true && s.signer === "C=GB, O=Utopia Test, CN=Utopia Test CA" && s.digest === "sha256"; }],
       [{ pdf: pdfFile(true) }, (o) => (o as Record<string, unknown>[])[0].documentIntact === false],

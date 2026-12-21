@@ -1,5 +1,6 @@
 // SVG rasterizer (paths incl. arcs, basic shapes, transforms, groups, <use>, CSS classes, linear/radial gradients,
 // dashed strokes, embedded raster images, simple text) and a bitmap tracer that turns black-and-white images into paths.
+import { UserError } from "@utopia/util/say";
 import { isCDATA, isTag, isText, type ChildNode } from "domhandler";
 import { textContent } from "domutils";
 import { parseDocument } from "htmlparser2";
@@ -148,7 +149,7 @@ const color = (v: string): RGBA => parseColor(COLORS[v.toLowerCase()] ? "#" + CO
 
 export function renderSvg(src: string, width?: number, height?: number): Img {
   const doc = parseXml(src), svg = find(doc, (e) => e.tag === "svg");
-  if (!svg) throw new Error("No <svg> element found");
+  if (!svg) throw new UserError("No <svg> element found");
   const ids = new Map<string, El>(), rules: [string, Style][] = [];
   const walk = (e: El) => { if (e.a.id) ids.set(e.a.id, e); if (e.tag === "style") parseCss(e.text, rules); e.kids.forEach(walk); };
   walk(svg);
@@ -156,7 +157,7 @@ export function renderSvg(src: string, width?: number, height?: number): Img {
   let sw = len0(svg.a.width, vb?.[2] ?? 300) || vb?.[2] || 300, sh = len0(svg.a.height, vb?.[3] ?? 150) || vb?.[3] || 150;
   if (!svg.a.width && svg.a.height && vb) sw = (sh * vb[2]) / vb[3]; else if (svg.a.width && !svg.a.height && vb) sh = (sw * vb[3]) / vb[2];
   const W = Math.max(1, Math.round(width || (height ? (sw * height) / sh : sw))), H = Math.max(1, Math.round(height || (sh * W) / sw));
-  if (W * H > 64e6) throw new Error("Output too large");
+  if (W * H > 64e6) throw new UserError("Output too large");
   let m: M = [W / sw, 0, 0, H / sh, 0, 0];
   if (vb && vb[2] > 0 && vb[3] > 0) {
     const par = svg.a.preserveAspectRatio ?? "xMidYMid meet", none = par.startsWith("none"), sx = W / vb[2], sy = H / vb[3], s = /slice/.test(par) ? Math.max(sx, sy) : Math.min(sx, sy);

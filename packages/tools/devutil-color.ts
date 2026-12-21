@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 import { clampRgb, colorsNamed, filterDeficiencyDeuter, filterDeficiencyProt, filterDeficiencyTrit, filterGrayscale, converter, differenceEuclidean, formatHex, formatHex8, inGamut, nearest, parse, toGamut, wcagContrast, wcagLuminance, type Color, type Rgb } from "culori";
 import type { Tool } from "./kit";
 import { bool, ch, long, N, nf, rand, randInt, r2, S, T, txt } from "./devutil-lib";
@@ -24,7 +25,7 @@ export const contrast = (a: RGB, b: RGB) => wcagContrast(obj(a), obj(b));
 export const parseColor = (input: string): [RGB, number] => {
   const s = input.trim().toLowerCase(), t = s.match(/^(\d+(?:\.\d+)?)[\s,]+(\d+(?:\.\d+)?)[\s,]+(\d+(?:\.\d+)?)$/);
   const c = parse(/^([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.test(s) ? "#" + s : t ? `rgb(${t[1]} ${t[2]} ${t[3]})` : s);
-  if (!c) throw new Error(`Can't read the colour "${input}"`);
+  if (!c) throw new UserError("{m}", { m: `Can't read the colour "${input}"` });
   return [rgbOf(clampRgb(c.mode === "oklch" && !inGamut("rgb")(c) ? gamut(c) : c)), c.alpha ?? 1];
 };
 export const hex = (c: RGB, a = 1) => (a < 1 ? formatHex8 : formatHex)({ ...obj(c), alpha: a });
@@ -115,7 +116,7 @@ export const tools: Tool[] = [
     [[{ count: 20, style: "pastel" }, (o) => String(o).split("\n").length === 20 && String(o).split("\n").every((l) => rgb2oklch(parseColor(l.slice(0, 7))[0])[0] > 0.8)], [{ count: 3 }, (o) => /^#[0-9a-f]{6}  rgb\(/.test(String(o))]]),
   T("gradient-generator", "Gradient Generator", "design", "CSS linear, radial or conic gradients from a list of colours, optionally interpolated in OKLCH.", [long("colours", "#ff6b6b, #feca57, #48dbfb"), ch("type", ["linear", "radial", "conic"]), nf("angle", 90), bool("oklch", false, { label: "Interpolate in OKLCH" })],
     (i) => {
-      const cs = colors(i.colours).map((x) => hex(...parseColor(x))); if (cs.length < 2) throw new Error("Enter at least two colours");
+      const cs = colors(i.colours).map((x) => hex(...parseColor(x))); if (cs.length < 2) throw new UserError("Enter at least two colours");
       const stops = cs.map((c, k) => `${c} ${r2((k / (cs.length - 1)) * 100, 1)}%`).join(", "), sp = i.oklch ? " in oklch" : "", t = S(i.type, "linear");
       const g = t === "radial" ? `radial-gradient(circle${sp}, ${stops})` : t === "conic" ? `conic-gradient(from ${N(i.angle, 0)}deg${sp}, ${stops})` : `linear-gradient(${N(i.angle, 90)}deg${sp}, ${stops})`;
       return `background: ${cs[0]};\nbackground: ${g};`;

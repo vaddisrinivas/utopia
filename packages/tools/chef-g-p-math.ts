@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 import { chacha20 } from "@noble/ciphers/chacha.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { b64, hex, type Tool } from "./kit";
@@ -36,8 +37,8 @@ export const tools: Tool[] = [
     in: [{ name: "k", label: "Alphabet size (k)", kind: "number", value: 2 }, { name: "n", label: "Substring length (n)", kind: "number", value: 3 }, { name: "alphabet", label: "Alphabet (optional, overrides k)" }],
     run: async (i) => {
       const al = i.alphabet ? [...String(i.alphabet)] : null, k = al ? al.length : Number(i.k), n = Number(i.n);
-      if (!(k >= 2 && k <= 36) || !(n >= 1)) throw new Error("k must be 2–36 and n at least 1");
-      if (k ** n > 100000) throw new Error("Too long: k^n must be at most 100,000");
+      if (!(k >= 2 && k <= 36) || !(n >= 1)) throw new UserError("k must be 2–36 and n at least 1");
+      if (k ** n > 100000) throw new UserError("Too long: k^n must be at most 100,000");
       // CyberChef's op covers k 2–9, n ≥ 2, k^n < 50,000; the rest is the same FKM algorithm here (digits base 36).
       const ds = k <= 9 && n >= 2 && k ** n < 50000 ? Array.from(String(await chef(GenerateDeBruijnSequence, "", { "Alphabet size (k)": k, "Key length (n)": n })), Number) : deBruijn(k, n);
       return ds.map((d) => (al ? al[d] : d.toString(36))).join("");
@@ -89,7 +90,7 @@ export const tools: Tool[] = [
     in: [{ name: "base", value: "4" }, { name: "exponent", value: "13" }, { name: "modulus", value: "497" }],
     run: (i) => {
       const b = parseBig(i.base), e = parseBig(i.exponent), m = parseBig(i.modulus);
-      if (m <= 0n) throw new Error("Modulus must be positive");
+      if (m <= 0n) throw new UserError("Modulus must be positive");
       return String(e < 0n ? modpow(modinv(b, m), -e, m) : modpow(b, e, m));
     },
     tests: [[{}, "445"], [{ base: "2", exponent: "100", modulus: "1000000007" }, "976371285"], [{ base: "3", exponent: "-1", modulus: "11" }, "4"]],
@@ -99,7 +100,7 @@ export const tools: Tool[] = [
     in: [{ name: "a", value: "3" }, { name: "modulus", value: "11" }],
     run: (i) => {
       const a = parseBig(i.a), m = parseBig(i.modulus);
-      if (m <= 1n) throw new Error("Modulus must be greater than 1");
+      if (m <= 1n) throw new UserError("Modulus must be greater than 1");
       return String(modinv(a, m));
     },
     tests: [[{}, "4"], [{ a: "17", modulus: "3120" }, "2753"], [{ a: "-3", modulus: "11" }, "7"]],

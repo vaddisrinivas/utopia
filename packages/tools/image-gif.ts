@@ -1,4 +1,5 @@
 // GIF via omggif (LZW, interlace, transparency, loop). Ours: disposal compositing, palette choice, frame-difference optimisation, delay rewrite.
+import { UserError } from "@utopia/util/say";
 import { GifReader, GifWriter } from "omggif";
 import { ascii, Buf, newImg, quantize, remap, type Img } from "./image-core";
 
@@ -21,7 +22,7 @@ function* blocks(b: Uint8Array) {
 /** Frames composited onto the canvas (omggif decodes; we apply disposal), plus per-frame details and comments. */
 export function decodeGif(b: Uint8Array, maxFrames = Infinity): Gif {
   const version = ascii(b, 0, 6);
-  if (!version.startsWith("GIF8")) throw new Error("Not a GIF");
+  if (!version.startsWith("GIF8")) throw new UserError("Not a GIF");
   const r = new GifReader(b), { width: w, height: h } = r, d = newImg(w, h).d;
   const comments = [...blocks(b)].filter((k) => k.label === 0xfe).map((k) => k.parts.map((p) => ascii(p, 0, p.length)).join(""));
   const g: Gif = { w, h, loop: r.loopCount() ?? null, globalColors: b[10] & 0x80 ? 2 << (b[10] & 7) : 0, frames: [], raw: [], comments, version };
@@ -33,7 +34,7 @@ export function decodeGif(b: Uint8Array, maxFrames = Infinity): Gif {
     if (f.disposal === 2) for (let y = f.y; y < Math.min(h, f.y + f.height); y++) d.fill(0, (y * w + f.x) * 4, (y * w + Math.min(w, f.x + f.width)) * 4);
     else if (saved) d.set(saved);
   }
-  if (!g.frames.length) throw new Error("GIF has no frames");
+  if (!g.frames.length) throw new UserError("GIF has no frames");
   return g;
 }
 
@@ -67,7 +68,7 @@ export function encodeGif(frames: GifFrame[], o: GifOpts = {}): Uint8Array {
   const allOpaque = frames.every((f) => { for (let i = 3; i < f.img.d.length; i += 4) if (f.img.d[i] < 128) return false; return true; });
   let prev: Img | null = null;
   for (const f of frames) {
-    if (f.img.w !== w || f.img.h !== h) throw new Error("All GIF frames must be the same size");
+    if (f.img.w !== w || f.img.h !== h) throw new UserError("All GIF frames must be the same size");
     let x0 = 0, y0 = 0, x1 = w - 1, y1 = h - 1, sub = f.img, mask: Uint8Array | undefined;
     if (o.optimize && allOpaque && prev) {
       const a = new Uint32Array(prev.d.buffer, prev.d.byteOffset, w * h), c = new Uint32Array(f.img.d.buffer, f.img.d.byteOffset, w * h);
@@ -89,7 +90,7 @@ export function encodeGif(frames: GifFrame[], o: GifOpts = {}): Uint8Array {
 
 /** Rewrite every frame's delay without touching image data (adds a control block where a frame has none). */
 export function setGifDelay(b: Uint8Array, delay: number): Uint8Array {
-  if (!ascii(b, 0, 4).startsWith("GIF8")) throw new Error("Not a GIF");
+  if (!ascii(b, 0, 4).startsWith("GIF8")) throw new UserError("Not a GIF");
   const out = new Buf().bytes(b.subarray(0, start(b)));
   out.b[3] = 0x38; out.b[4] = 0x39; // GIF89a: needed for graphic control blocks
   let hadGce = false, last = start(b);

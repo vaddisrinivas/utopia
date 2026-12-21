@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 import ipaddr from "ipaddr.js";
 import { b64, hex, tool, unb64, unhex, utf8, str, type Field, type Inputs, type Tool } from "./kit";
 
@@ -38,10 +39,10 @@ export const modpow = (b: bigint, e: bigint, m: bigint) => { let r = 1n; b = mod
 export const modinv = (a: bigint, m: bigint) => {
   let [r0, r1, s0, s1] = [mod(a, m), m, 1n, 0n];
   while (r1) { const q = r0 / r1; [r0, r1] = [r1, r0 - q * r1]; [s0, s1] = [s1, s0 - q * s1]; }
-  if (r0 !== 1n) throw new Error("No inverse: the numbers are not coprime");
+  if (r0 !== 1n) throw new UserError("No inverse: the numbers are not coprime");
   return mod(s0, m);
 };
-export const parseBig = (s: unknown) => { const t = String(s ?? "").trim().replace(/_/g, ""); if (!/^-?(0x[0-9a-f]+|0b[01]+|0o[0-7]+|\d+)$/i.test(t)) throw new Error(`Not an integer: ${t}`); return t.startsWith("-") ? -BigInt(t.slice(1)) : BigInt(t); };
+export const parseBig = (s: unknown) => { const t = String(s ?? "").trim().replace(/_/g, ""); if (!/^-?(0x[0-9a-f]+|0b[01]+|0o[0-7]+|\d+)$/i.test(t)) throw new UserError("Not an integer: {a0}", { a0: t }); return t.startsWith("-") ? -BigInt(t.slice(1)) : BigInt(t); };  // error-ok: a regex test or fixed label, not an error message
 
 // IPv4 / IPv6 (ipaddr.js), as numbers.
 const bad = (v: string, s: string) => new Error(`Not an ${v} address: ${s}`);

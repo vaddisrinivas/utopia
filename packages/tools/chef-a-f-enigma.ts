@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 import BombeOp from "cyberchef/src/core/operations/Bombe.mjs";
 import EnigmaOp from "cyberchef/src/core/operations/Enigma.mjs";
 import { args } from "./cc";
@@ -21,12 +22,12 @@ const WIRING = new Map<string, string>([...argList(4), ...argList(1)].map((r) =>
 /** "I II III" or "Beta II IV I", left to right. 3 rotors with a wide reflector (M3), 4 with Beta/Gamma + a thin one (M4). */
 function parseRotors(s: string, reflector: string) {
   const names = s.toUpperCase().split(/[\s,-]+/).filter(Boolean);
-  for (const n of names) if (!WIRING.has(n)) throw new Error(`Unknown rotor "${n}" (use I–VIII, Beta, Gamma)`);
-  if (!REFLECTORS[reflector]) throw new Error(`Unknown reflector "${reflector}"`);
+  for (const n of names) if (!WIRING.has(n)) throw new UserError("{m}", { m: `Unknown rotor "${n}" (use I–VIII, Beta, Gamma)` });
+  if (!REFLECTORS[reflector]) throw new UserError("{m}", { m: `Unknown reflector "${reflector}"` });
   const thin = reflector.endsWith("thin"), fourth = (n: string) => n === "BETA" || n === "GAMMA";
   if (names.length === 3 ? names.some(fourth) || thin : names.length !== 4 || !fourth(names[0]) || names.slice(1).some(fourth) || !thin)
-    throw new Error("Use three of I–VIII with reflector B/C (M3), or Beta/Gamma plus three of I–VIII with B-thin/C-thin (M4)");
-  if (new Set(names).size !== names.length) throw new Error("Each rotor can only be used once");
+    throw new UserError("Use three of I–VIII with reflector B/C (M3), or Beta/Gamma plus three of I–VIII with B-thin/C-thin (M4)");
+  if (new Set(names).size !== names.length) throw new UserError("Each rotor can only be used once");
   return names;
 }
 /** "AAA", "A A A" or "1 1 1" → letters. */
@@ -34,7 +35,7 @@ function parseSetting(s: string, n: number, what: string) {
   const t = s.trim();
   if (!t) return "A".repeat(n);
   const v = /\d/.test(t) ? t.split(/[^0-9]+/).filter(Boolean).map((x) => Number(x) - 1) : nums(letters(t));
-  if (v.length !== n || v.some((x) => x < 0 || x > 25)) throw new Error(`${what} needs ${n} letters (A–Z) or numbers (1–26)`);
+  if (v.length !== n || v.some((x) => x < 0 || x > 25)) throw new UserError("{a0} needs {a1} letters (A–Z) or numbers (1–26)", { a0: what, a1: n });
   return abc(v);
 }
 const SLOTS = ["Left-most (4th) rotor", "Left-hand rotor", "Middle rotor", "Right-hand rotor"];
@@ -61,9 +62,9 @@ export function bombe(i: { ciphertext?: string; crib?: string; offset?: number; 
   const ct = letters(S(i.ciphertext)), crib = letters(S(i.crib)), off = N(i.offset, 0), max = N(i.max, 20);
   if (!ct || crib.length < 2) return { stops: 0, results: [] };
   const reflector = S(i.reflector, "B"), rotors = parseRotors(S(i.rotors, "I II III"), reflector);
-  if (rotors.length !== 3) throw new Error("The Bombe here takes three rotors and reflector B or C");
-  if (off < 0 || off + crib.length > ct.length) throw new Error("The crib must fit inside the ciphertext at that offset");
-  for (let j = 0; j < crib.length; j++) if (crib[j] === ct[off + j]) throw new Error(`Crib can't sit there: Enigma never enciphers a letter to itself (${crib[j]} at ${off + j + 1})`);
+  if (rotors.length !== 3) throw new UserError("The Bombe here takes three rotors and reflector B or C");
+  if (off < 0 || off + crib.length > ct.length) throw new UserError("The crib must fit inside the ciphertext at that offset");
+  for (let j = 0; j < crib.length; j++) if (crib[j] === ct[off + j]) throw new UserError("Crib can't sit there: Enigma never enciphers a letter to itself ({a0} at {a1})", { a0: crib[j], a1: off + j + 1 });
   const a = { Model: "3-rotor", Reflector: REFLECTORS[reflector], Crib: crib, "Crib offset": off, ...Object.fromEntries(rotors.map((r, k) => [SLOTS[k + 1], WIRING.get(r)])) };
   const stops = bombeOp.run(ct, args(bombeOp as never, a)).result;
   return { stops: stops.length, results: stops.slice(0, max).map(([position, steckers, decrypt]) => ({ position, steckers: steckers.split(" ").filter((p) => p[0] !== p[1]).join(" "), decrypt })) };
@@ -76,11 +77,11 @@ const CHI_LEN = [41, 31, 29, 26, 23], PSI_LEN = [43, 47, 51, 53, 59];
 const CHI_DEFAULT = ["x.x....x.x.x..x.x.xx.xxx.x..xx.xxx...xx.x", "x.xx...xxxx..xxx...x..xxx.x..x.", "xxx...xxxx.x...x.x.x.x.x..x..", "...xxx...xxxx.x...xxx..xxx", "x....xx..x.xx.xxxx..x.x"];
 const pattern = (s: string, len: number, what: string) => {
   const t = s.replace(/\s/g, "").replace(/[x×1]/gi, "x").replace(/[.•0]/g, ".");
-  if (t.length !== len || /[^x.]/.test(t)) throw new Error(`${what} needs ${len} marks of x (cross) or . (dot)`);
+  if (t.length !== len || /[^x.]/.test(t)) throw new UserError("{a0} needs {a1} marks of x (cross) or . (dot)", { a0: what, a1: len });
   return Array.from(t, (c) => (c === "x" ? 1 : 0));
 };
 const ita2Text = (a: number[]) => a.map((v) => ITA2[v]).join("");
-const ita2 = (s: string) => Array.from(s.toUpperCase().replace(/\s/g, ""), (c) => { const v = ITA2.indexOf(c); if (v < 0) throw new Error(`"${c}" isn't ITA2 in Bletchley notation (A–Z / 3 4 5 8 9)`); return v; });
+const ita2 = (s: string) => Array.from(s.toUpperCase().replace(/\s/g, ""), (c) => { const v = ITA2.indexOf(c); if (v < 0) throw new UserError("{m}", { m: `"${c}" isn't ITA2 in Bletchley notation (A–Z / 3 4 5 8 9)` }); return v; });
 
 /** A plain SZ40 model: χ steps every letter, μ61 every letter, μ37 when μ61 shows a cross, ψ when μ37 shows a cross. */
 function lorenz(text: number[], w: { chi: number[][]; psi: number[][]; mu: number[][] }, start: { chi: number[]; psi: number[]; mu: number[] }) {
@@ -101,8 +102,8 @@ const PAIRS = ["1+2", "1+3", "1+4", "1+5", "2+3", "2+4", "2+5", "3+4", "3+5", "4
 function colossus(i: Record<string, unknown>) {
   const z = ita2(S(i.ciphertext)), which = S(i.wheels, "1+2").split("+").map((x) => Number(x) - 1);
   if (!z.length) return { letters: 0, results: [] };
-  if (z.length < 2) throw new Error("Need at least two letters of ciphertext");
-  if (!which.length || which.length > 2 || which.some((w) => !(w >= 0 && w < 5)) || which[0] === which[1]) throw new Error(`Wheels: one of ${PAIRS.join(", ")}`);
+  if (z.length < 2) throw new UserError("Need at least two letters of ciphertext");
+  if (!which.length || which.length > 2 || which.some((w) => !(w >= 0 && w < 5)) || which[0] === which[1]) throw new UserError("Wheels: one of {a0}", { a0: PAIRS.join(", ") });
   const chis = which.map((w) => pattern(S(i[`chi${w + 1}`], CHI_DEFAULT[w]), CHI_LEN[w], `χ${w + 1}`));
   // ΔZ for the chosen impulses folded into one bit per letter; same for each χ at each start.
   const dz = Array.from({ length: z.length - 1 }, (_, t) => which.reduce((a, w) => a ^ (((z[t] ^ z[t + 1]) >> w) & 1), 0));

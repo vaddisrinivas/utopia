@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 import { str, utf8, type Tool } from "./kit";
 import { mk } from "./chef-g-p-lib";
 
@@ -16,7 +17,7 @@ const openpgp = () => (lib ??= typeof document === "undefined"
     }));
 
 const CFG = { minRSABits: 512 }; // the old code opened any RSA key; GnuPG-made 1024-bit test keys must still work
-const need = (s: unknown, what: string) => { if (!String(s ?? "").trim()) throw new Error(`Paste the ${what}`); return String(s); };
+const need = (s: unknown, what: string) => { if (!String(s ?? "").trim()) throw new UserError("Paste the {a0}", { a0: what }); return String(s); };
 const pub = async (armoredKey: unknown, what: string) => (await openpgp()).readKey({ armoredKey: need(armoredKey, what) });
 const priv = async (armored: unknown, pass: unknown) => {
   const o = await openpgp(), k = await o.readPrivateKey({ armoredKey: need(armored, "private key") });
@@ -29,7 +30,7 @@ async function report(sigs: { keyID: { toHex(): string }; verified: Promise<bool
   const o = await openpgp();
   return (await Promise.all(sigs.map(async (s) => {
     const id = s.keyID.toHex().toUpperCase();
-    try { await s.verified; } catch { return `BAD or unverifiable signature by key ${id}`; }
+    try { await s.verified; } catch { return `BAD or unverifiable signature by key ${id}`; }  // error-ok: the cause adds nothing for the reader, the fixed sentence is the message
     const p = (await s.signature).packets[0];
     return `Good signature from ${who ?? "key " + id} (key ${id}, ${o.enums.read(o.enums.hash, p.hashAlgorithm!)!.toUpperCase()}${p.created ? ", made " + p.created.toISOString() : ""})`;
   }))).join("\n");
@@ -55,7 +56,7 @@ async function verify(message: unknown, publicKey: unknown) {
 }
 async function generate(kind: string, name: string, email: string, passphrase: string) {
   const o = await openpgp();
-  if (!name && !email) throw new Error("Enter a name or email");
+  if (!name && !email) throw new UserError("Enter a name or email");
   const g = await o.generateKey({ ...(kind === "ECC Curve25519" ? { type: "ecc" as const, curve: "ed25519Legacy" as const } : { type: "rsa" as const, rsaBits: Number(kind.replace(/\D/g, "")) }), userIDs: [email ? { name, email } : { name }], passphrase: passphrase || undefined, format: "armored", config: CFG });
   return `${g.privateKey}\n${g.publicKey}\nFingerprint: ${(await o.readKey({ armoredKey: g.publicKey })).getFingerprint().toUpperCase()}`;
 }

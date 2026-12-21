@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 import { file, lines, tool, type Field, type Inputs, type Tool } from "./kit";
 import { parseCsv } from "./text-business-doc";
 import { hexColor, isPdf, Pdf, pdfText, type RGB } from "./text-business-pdf";
@@ -8,7 +9,7 @@ const div = (n: bigint, d: bigint) => { const s = n < 0n !== d < 0n ? -1n : 1n, 
 /** Decimal string/number → micro-units, rounded half-up past 6 places. */
 export const dec = (v: unknown): bigint => {
   const m = String(v ?? "0").trim().replace(/[,\s]/g, "").match(/^([-+]?)(\d*)(?:\.(\d*))?$/);
-  if (!m || (!m[2] && !m[3])) throw new Error(`Not a number: ${v}`);
+  if (!m || (!m[2] && !m[3])) throw new UserError("Not a number: {a0}", { a0: String(v) });
   const frac = (m[3] ?? "").padEnd(7, "0"), n = BigInt(m[2] || "0") * U + BigInt(frac.slice(0, 6)) + (Number(frac[6]) >= 5 ? 1n : 0n);
   return m[1] === "-" ? -n : n;
 };
@@ -25,7 +26,7 @@ type Item = { description: string; quantity: unknown; unit_price: unknown; tax_r
 type Invoice = { number?: string; date?: string; due?: string; currency?: string; from?: string; to?: string; items: Item[]; tax_rate?: unknown; discount?: unknown; discount_percent?: unknown; shipping?: unknown; amount_paid?: unknown; notes?: string; terms?: string };
 /** Line totals, discount (spread over the tax bases), per-rate tax, total and balance. */
 export function computeInvoice(inv: Invoice) {
-  if (!Array.isArray(inv.items) || !inv.items.length) throw new Error("The invoice needs at least one item");
+  if (!Array.isArray(inv.items) || !inv.items.length) throw new UserError("The invoice needs at least one item");
   const items = inv.items.map((it) => { const qty = dec(it.quantity ?? 1), price = dec(it.unit_price ?? 0), rate = dec(it.tax_rate ?? inv.tax_rate ?? 0); return { description: String(it.description ?? ""), qty, price, rate, amount: cents(mul(qty, price)) }; });
   const subtotal = items.reduce((s, i) => s + i.amount, 0n);
   const discount = inv.discount !== undefined ? cents(dec(inv.discount)) : inv.discount_percent !== undefined ? pct(subtotal, dec(inv.discount_percent)) : 0n;
@@ -100,7 +101,7 @@ export const tools: Tool[] = [
     id: "business.invoice", name: "Invoice / Receipt / Quote PDF", summary: "Make an invoice, receipt, quote, credit note or PO as a PDF from JSON; totals, discount and per-rate tax worked out exactly.", group: "business",
     in: [{ name: "json", label: "Invoice JSON", kind: "long", hint: '{"number":"INV-1","date":"2026-12-06","currency":"USD","from":"Me","to":"Client","items":[{"description":"Work","quantity":2,"unit_price":"50"}],"tax_rate":10}' },
       { name: "kind", kind: "choice", options: Object.keys(KIND), value: "invoice" }, PAPER],
-    run: (i) => { let inv: Invoice; try { inv = JSON.parse(String(i.json ?? "")); } catch { throw new Error("The invoice must be valid JSON"); } const k = String(i.kind ?? "invoice"); return file(`${k}-${String(inv.number ?? "1").replace(/[^\w-]+/g, "_")}.pdf`, invoicePdf(inv, k, i.paper === "letter" ? "letter" : "a4").pdf, "application/pdf"); },
+    run: (i) => { let inv: Invoice; try { inv = JSON.parse(String(i.json ?? "")); } catch { throw new UserError("The invoice must be valid JSON"); } const k = String(i.kind ?? "invoice"); return file(`${k}-${String(inv.number ?? "1").replace(/[^\w-]+/g, "_")}.pdf`, invoicePdf(inv, k, i.paper === "letter" ? "letter" : "a4").pdf, "application/pdf"); },  // error-ok: the cause adds nothing for the reader, the fixed sentence is the message
     tests: [
       [{ json: JSON.stringify({ number: "INV-7", date: "2026-12-06", currency: "USD", from: "Acme Ltd\n1 Road", to: "Bob", items: [{ description: "Design", quantity: 2, unit_price: "10.00" }, { description: "Print", quantity: 1, unit_price: 5.555, tax_rate: 0 }], tax_rate: 10, discount_percent: 10, shipping: 3, amount_paid: 5 }), kind: "invoice" },
         pdfHas("INVOICE", "No.: INV-7", "$25.56", "Discount (10%)", "-$2.56", "Tax 10% on $18.00", "$1.80", "$27.80", "Balance due", "$22.80")],
@@ -194,7 +195,7 @@ export const tools: Tool[] = [
         const mins = (h: string, m: string, ap?: string) => ((+h % 12) + (ap?.toLowerCase() === "pm" ? 12 : ap ? 0 : +h >= 12 ? 12 : 0)) * 60 + +m;
         if (range) { let d = mins(range[4], range[5], range[6]) - mins(range[1], range[2], range[3]); if (d < 0) d += 1440; hours = d / 60; rest = rest.replace(range[0], " "); }
         else { const dur = rest.match(/\b(\d+):(\d{2})\b|\b(\d+(?:\.\d+)?)\s*(h|hrs?|hours?|m|mins?|minutes?)?\b/i); if (dur) { hours = dur[1] ? +dur[1] + +dur[2] / 60 : /^m/i.test(dur[4] ?? "") ? +dur[3] / 60 : +dur[3]; rest = rest.replace(dur[0], " "); } }
-        if (Number.isNaN(hours)) throw new Error(`No hours found in: ${l.trim()}`);
+        if (Number.isNaN(hours)) throw new UserError("No hours found in: {a0}", { a0: l.trim() });
         if (step) hours = Math.ceil(hours / step - 1e-9) * step;
         hours = Math.round(hours * 100) / 100;
         return { date, hours, description: rest.replace(/^[\s,;-]+|[\s,;-]+$/g, "").replace(/\s+/g, " "), amount: r2(hours * rate) };
@@ -221,7 +222,7 @@ export const tools: Tool[] = [
         const p = l.split(/\s*[,|\t]\s*/);
         return { name: p[0], qty: Number(p[1]) || 1, sku: p[2] ?? "" };
       });
-      if (!items.length) throw new Error("Add at least one item");
+      if (!items.length) throw new UserError("Add at least one item");
       const d = new Pdf(i.paper === "letter" ? "letter" : "a4", `Packing slip ${i.order ?? ""}`), right = d.W - d.M, gray: RGB = [0.45, 0.45, 0.45];
       d.text(d.M, d.y, "PACKING SLIP", 22, true);
       [`Order: ${i.order ?? ""}`, i.date ? `Date: ${i.date}` : ""].filter(Boolean).forEach((s, k) => d.text(right, d.y + k * 13, s, 10, false, gray, "right"));

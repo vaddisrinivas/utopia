@@ -1,4 +1,5 @@
 // bzip2: Burrows–Wheeler block sorting, move-to-front, run-length and multi-table Huffman coding, both directions.
+import { UserError } from "@utopia/util/say";
 import { BitRM, BitWM, Buf, Huff, canonCodes, crc32b, huffLengths } from "./files-media-codec";
 
 const BLOCK = 0x314159265359, EOS = 0x177245385090;
@@ -7,45 +8,45 @@ const BLOCK = 0x314159265359, EOS = 0x177245385090;
 export function bunzip2(d: Uint8Array) {
   const out = new Buf(d.length * 5), br = new BitRM(d);
   while (br.pos >> 3 < d.length - 4) {
-    if (br.bits(24) !== 0x425a68) throw new Error("Not a bzip2 file");
+    if (br.bits(24) !== 0x425a68) throw new UserError("Not a bzip2 file");
     const level = br.bits(8) - 48;
-    if (level < 1 || level > 9) throw new Error("Not a bzip2 file");
+    if (level < 1 || level > 9) throw new UserError("Not a bzip2 file");
     const tt = new Uint32Array(level * 100000), ll = new Uint8Array(level * 100000);
     let combined = 0;
     for (;;) {
       const magic = br.bits(48), crc = br.bits(32);
       if (magic === EOS) {
-        if (crc !== combined) throw new Error("bzip2 stream CRC mismatch");
+        if (crc !== combined) throw new UserError("bzip2 stream CRC mismatch");
         br.pos = (br.pos + 7) & ~7;
         break;
       }
-      if (magic !== BLOCK) throw new Error("Corrupt bzip2 data");
-      if (br.bit()) throw new Error("Randomised bzip2 blocks are not supported");
+      if (magic !== BLOCK) throw new UserError("Corrupt bzip2 data");
+      if (br.bit()) throw new UserError("Randomised bzip2 blocks are not supported");
       const origPtr = br.bits(24), seq: number[] = [], used = br.bits(16);
       for (let i = 0; i < 16; i++) if (used & (0x8000 >> i)) { const m = br.bits(16); for (let j = 0; j < 16; j++) if (m & (0x8000 >> j)) seq.push(i * 16 + j); }
       const alpha = seq.length + 2, nGroups = br.bits(3), nSel = br.bits(15), sel = new Uint8Array(nSel), mtfG = [0, 1, 2, 3, 4, 5];
-      for (let i = 0; i < nSel; i++) { let j = 0; while (br.bit()) if (++j >= nGroups) throw new Error("Corrupt bzip2 data"); const v = mtfG[j]; mtfG.splice(j, 1); mtfG.unshift(v); sel[i] = v; }
+      for (let i = 0; i < nSel; i++) { let j = 0; while (br.bit()) if (++j >= nGroups) throw new UserError("Corrupt bzip2 data"); const v = mtfG[j]; mtfG.splice(j, 1); mtfG.unshift(v); sel[i] = v; }
       const trees: Huff[] = [];
       for (let t = 0; t < nGroups; t++) {
         const len = new Uint8Array(alpha);
         let c = br.bits(5);
-        for (let s = 0; s < alpha; s++) { while (br.bit()) c += br.bit() ? -1 : 1; if (c < 1 || c > 20) throw new Error("Corrupt bzip2 data"); len[s] = c; }
+        for (let s = 0; s < alpha; s++) { while (br.bit()) c += br.bit() ? -1 : 1; if (c < 1 || c > 20) throw new UserError("Corrupt bzip2 data"); len[s] = c; }
         trees.push(new Huff(len));
       }
       const yy = seq.map((_, i) => i), bit = () => br.bit(), EOB = alpha - 1;
       let n = 0, g = 0, left = 0, tree = trees[0], run = 0, N = 1;
       for (;;) {
-        if (!left--) { if (g >= nSel) throw new Error("Corrupt bzip2 data"); tree = trees[sel[g++]]; left = 49; }
+        if (!left--) { if (g >= nSel) throw new UserError("Corrupt bzip2 data"); tree = trees[sel[g++]]; left = 49; }
         const s = tree.read(bit);
         if (s <= 1) { run += N << s; N <<= 1; continue; }
-        if (run) { if (n + run > ll.length) throw new Error("Corrupt bzip2 data"); ll.fill(seq[yy[0]], n, n + run); n += run; run = 0; N = 1; }
+        if (run) { if (n + run > ll.length) throw new UserError("Corrupt bzip2 data"); ll.fill(seq[yy[0]], n, n + run); n += run; run = 0; N = 1; }
         if (s === EOB) break;
         const v = yy[s - 1];
         yy.copyWithin(1, 0, s - 1); yy[0] = v;
-        if (n >= ll.length) throw new Error("Corrupt bzip2 data");
+        if (n >= ll.length) throw new UserError("Corrupt bzip2 data");
         ll[n++] = seq[v];
       }
-      if (origPtr >= n) throw new Error("Corrupt bzip2 data");
+      if (origPtr >= n) throw new UserError("Corrupt bzip2 data");
       const cft = new Uint32Array(256);
       for (let i = 0; i < n; i++) cft[ll[i]]++;
       for (let i = 0, s = 0; i < 256; i++) { const c = cft[i]; cft[i] = s; s += c; }
@@ -61,7 +62,7 @@ export function bunzip2(d: Uint8Array) {
         last = ch;
       }
       const got = crc32b(out.a, start, out.n);
-      if (got !== crc) throw new Error("bzip2 block CRC mismatch");
+      if (got !== crc) throw new UserError("bzip2 block CRC mismatch");
       combined = (((combined << 1) | (combined >>> 31)) ^ got) >>> 0;
     }
   }

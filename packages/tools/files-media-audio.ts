@@ -1,5 +1,6 @@
 // Audio tools on WAV, AIFF and FLAC: editing, effects, analysis pictures, generators and tags. Output keeps the
 // input's format unless a format is chosen.
+import { UserError } from "@utopia/util/say";
 import { readZip, writeZip } from "./files-media-archive";
 import { biquad, concat, conform, db, denoise, filter, gain, loudness, noise, osc, peak, resample, reverb, slice, spectrogram, tempo, voiced, waveform, type Colour, type Wave } from "./files-media-dsp";
 import { audioFormat, decodeAudio, encodeAudio, flacBlocks, flacStart, frames, writeFlac, writeWav, type Audio, type AudioFormat } from "./files-media-pcm";
@@ -16,7 +17,7 @@ export function secs(v: unknown, fallback = 0): number {
   const s = String(v ?? "").trim().replace(/s$/i, "");
   if (!s) return fallback;
   const n = s.split(":").reduce((t, p) => t * 60 + Number(p), 0);
-  if (!Number.isFinite(n) || n < 0) throw new Error(`Not a time: ${v}`);
+  if (!Number.isFinite(n) || n < 0) throw new UserError("Not a time: {a0}", { a0: String(v) });
   return n;
 }
 /** A factor like "1.5", "150%" or a gain like "-6dB". */
@@ -24,10 +25,10 @@ function factor(v: unknown, fallback: number) {
   const s = String(v ?? "").trim().toLowerCase();
   if (!s) return fallback;
   const n = parseFloat(s);
-  if (!Number.isFinite(n)) throw new Error(`Not a factor: ${v}`);
+  if (!Number.isFinite(n)) throw new UserError("Not a factor: {a0}", { a0: String(v) });
   return s.endsWith("db") ? 10 ** (n / 20) : s.endsWith("%") ? n / 100 : n;
 }
-const load = (f: Bytes) => { if (!f?.data) throw new Error("Pick an audio file"); return decodeAudio(f.data); };
+const load = (f: Bytes) => { if (!f?.data) throw new UserError("Pick an audio file"); return decodeAudio(f.data); };
 function save(a: Audio, src: Bytes | undefined, suffix: string, fmt?: string): Bytes {
   const f = (fmt && fmt !== "same" ? fmt : src && audioFormat(src.data)) as AudioFormat || "wav";
   return file(`${src ? stem(src.name) : "audio"}${suffix}.${f}`, encodeAudio(a, f), MIME[f]);
@@ -76,7 +77,7 @@ const DTMF: Record<string, [number, number]> = {};
 "123A456B789C*0#D".split("").forEach((k, i) => (DTMF[k] = [[697, 770, 852, 941][i >> 2], [1209, 1336, 1477, 1633][i & 3]]));
 export function dtmf(digits: string, toneMs: number, gapMs: number, rate = 8000) {
   const keys = digits.toUpperCase().replace(/[^0-9A-D*#,]/g, "").split("");
-  if (!keys.length) throw new Error("Type some digits (0-9, *, #, A-D; a comma pauses)");
+  if (!keys.length) throw new UserError("Type some digits (0-9, *, #, A-D; a comma pauses)");
   const t = Math.round((toneMs / 1000) * rate), g = Math.round((gapMs / 1000) * rate), out = new Float32Array(keys.length * (t + g));
   keys.forEach((k, n) => {
     if (k === ",") return;
@@ -119,7 +120,7 @@ export const tools: Tool[] = [
   ]),
   fx("audio.normalize", "Normalize Loudness", "Set integrated loudness (EBU R128 LUFS), keeping peaks under a ceiling.", [{ name: "target", kind: "number", value: -16, hint: "LUFS: -16 podcasts, -14 streaming, -23 broadcast" }, { name: "ceiling", kind: "number", value: -1, hint: "Max peak, dBFS" }], "-norm", (a, i) => {
     const l = loudness(a);
-    if (!Number.isFinite(l)) throw new Error("The audio is silent");
+    if (!Number.isFinite(l)) throw new UserError("The audio is silent");
     return gain(a, Math.min(10 ** ((Number(i.target ?? -16) - l) / 20), 10 ** (Number(i.ceiling ?? -1) / 20) / Math.max(peak(a), 1e-9)));
   }, [
     [{ file: tone(2, 440, 0.05), target: -20 }, (o) => near(loudness(dec(o)), -20, 0.3)],
@@ -134,7 +135,7 @@ export const tools: Tool[] = [
   ]),
   fx("audio.trim", "Trim Audio", "Keep a segment: start time and duration (blank = to the end).", [{ name: "start", value: "0", hint: "seconds or m:ss" }, { name: "duration", value: "", hint: "seconds; blank = to the end" }], "-trim", (a, i) => {
     const s = Math.round(secs(i.start) * a.rate), d = String(i.duration ?? "").trim();
-    if (s >= frames(a)) throw new Error("Start is past the end of the audio");
+    if (s >= frames(a)) throw new UserError("Start is past the end of the audio");
     return slice(a, s, d ? s + Math.round(secs(d) * a.rate) : frames(a));
   }, [
     [{ file: tone(2), start: "0.5", duration: "1" }, (o) => frames(dec(o)) === 16000],
@@ -152,7 +153,7 @@ export const tools: Tool[] = [
   ]),
   fx("audio.speed", "Change Speed (and Pitch)", "Tape-style speed change: 2 plays twice as fast and an octave higher.", [{ name: "factor", value: "1.25", hint: "0.25-4" }], "-speed", (a, i) => {
     const f = factor(i.factor, 1.25);
-    if (f < 0.1 || f > 10) throw new Error("Speed factor must be between 0.1 and 10");
+    if (f < 0.1 || f > 10) throw new UserError("Speed factor must be between 0.1 and 10");
     return { ...resample({ ...a, rate: a.rate * f }, a.rate), rate: a.rate };
   }, [
     [{ file: tone(2, 400), factor: "2" }, (o) => { const a = dec(o); return near(frames(a), 16000, 2) && near(pitchOf(a.ch[0], RATE), 800, 5); }],
@@ -160,7 +161,7 @@ export const tools: Tool[] = [
   ]),
   fx("audio.tempo", "Change Tempo (Keep Pitch)", "Faster or slower without changing pitch (WSOLA time-stretch).", [{ name: "factor", value: "1.25", hint: "1.5 = 50% faster" }], "-tempo", (a, i) => {
     const f = factor(i.factor, 1.25);
-    if (f < 0.25 || f > 4) throw new Error("Tempo factor must be between 0.25 and 4");
+    if (f < 0.25 || f > 4) throw new UserError("Tempo factor must be between 0.25 and 4");
     return tempo(a, f);
   }, [
     [{ file: tone(2, 400), factor: "2" }, (o) => { const a = dec(o); return frames(a) === 16000 && near(pitchOf(a.ch[0], RATE), 400, 6); }],
@@ -168,7 +169,7 @@ export const tools: Tool[] = [
   ]),
   fx("audio.pitch", "Pitch Shift", "Shift pitch in cents (100 = a semitone, 1200 = an octave), keeping the tempo.", [{ name: "cents", kind: "number", value: 100, hint: "-2400 to 2400" }], "-pitch", (a, i) => {
     const r = 2 ** (Number(i.cents ?? 100) / 1200);
-    if (!(r >= 0.25 && r <= 4)) throw new Error("Cents must be between -2400 and 2400");
+    if (!(r >= 0.25 && r <= 4)) throw new UserError("Cents must be between -2400 and 2400");
     const stretched = tempo(a, 1 / r);
     return { ...resample({ ...stretched, rate: a.rate * r }, a.rate), rate: a.rate };
   }, [
@@ -195,7 +196,7 @@ export const tools: Tool[] = [
   ]),
   fx("audio.remove-silence", "Remove Silence", "Cut every stretch quieter than the threshold (keeps a short pad around sound).", [{ name: "threshold", kind: "number", value: -50, hint: "dBFS" }, { name: "min", value: "0.5", hint: "shortest silence to cut, seconds" }], "-tight", (a, i) => {
     const pad = Math.round(a.rate * 0.05), rs = voiced(a, Number(i.threshold ?? -50), secs(i.min, 0.5));
-    if (!rs.length) throw new Error("The audio is all silence at this threshold");
+    if (!rs.length) throw new UserError("The audio is all silence at this threshold");
     return concat(rs.map(([s, e]) => slice(a, s - pad, e + pad)));
   }, [
     [{ file: (() => { const s = new Float32Array(RATE * 4); s.set(sine(300, 0.5), 8000); s.set(sine(300, 0.5), 48000); return wav([s]); })() }, (o) => near(frames(dec(o)), 16000 + 3200, 700)],
@@ -203,7 +204,7 @@ export const tools: Tool[] = [
   ]),
   fx("audio.trim-silence", "Trim Leading/Trailing Silence", "Cut silence at the start and end only.", [{ name: "threshold", kind: "number", value: -50, hint: "dBFS" }], "-trim", (a, i) => {
     const rs = voiced(a, Number(i.threshold ?? -50), Infinity), pad = Math.round(a.rate * 0.05);
-    if (!rs.length) throw new Error("The audio is all silence at this threshold");
+    if (!rs.length) throw new UserError("The audio is all silence at this threshold");
     return slice(a, rs[0][0] - pad, rs[rs.length - 1][1] + pad);
   }, [
     [{ file: withSilence() }, (o) => near(frames(dec(o)), RATE + 1600, 700)],
@@ -236,7 +237,7 @@ export const tools: Tool[] = [
     in: [{ name: "files", kind: "files", label: "Audio files", accept: "audio/*" }, { name: "gap", value: "0", hint: "seconds of silence between" }, KEEP],
     run: (i) => {
       const fs = (i.files ?? []) as Bytes[];
-      if (fs.length < 2) throw new Error("Pick at least two audio files");
+      if (fs.length < 2) throw new UserError("Pick at least two audio files");
       const first = load(fs[0]), gap = Math.round(secs(i.gap) * first.rate), parts: Audio[] = [];
       fs.forEach((f, k) => { if (k && gap) parts.push({ ...first, ch: first.ch.map(() => new Float32Array(gap)) }); parts.push(k ? conform(load(f), first) : first); });
       return save(concat(parts), fs[0], "-joined", i.format);
@@ -264,7 +265,7 @@ export const tools: Tool[] = [
     id: "audio.extract-cover", name: "Extract Album Art", summary: "Save the cover image embedded in an MP3, M4A, FLAC or Ogg file.", group: "audio", in: [{ ...AUDIO, hint: "MP3, M4A, FLAC, Ogg or WAV" }],
     run: async (i) => {
       const pics = (await readTags(i.file.data)).pictures, p = pics.find((x) => x.kind === "Cover (front)") ?? pics[0];
-      if (!p) throw new Error("This file has no embedded cover art");
+      if (!p) throw new UserError("This file has no embedded cover art");
       return file(`${stem(i.file.name)}-cover.${p.mime.includes("png") ? "png" : p.mime.includes("gif") ? "gif" : p.mime.includes("webp") ? "webp" : "jpg"}`, p.data, p.mime);
     },
     tests: [
@@ -277,7 +278,7 @@ export const tools: Tool[] = [
     in: [{ ...AUDIO, label: "FLAC file", accept: "audio/flac" }, { name: "set", kind: "long", value: "", hint: "ARTIST=Someone\nTITLE=Song\nCOMMENT=" }],
     run: async (i) => {
       const d = i.file.data as Uint8Array;
-      if (flacStart(d) < 0) throw new Error("Not a FLAC file");
+      if (flacStart(d) < 0) throw new UserError("Not a FLAC file");
       const edits: Record<string, string> = {};
       for (const l of String(i.set ?? "").split(/\r?\n/)) { const eq = l.indexOf("="); if (eq > 0) edits[l.slice(0, eq).trim()] = l.slice(eq + 1); }
       if (Object.keys(edits).length) return file(i.file.name, setFlacTags(d, edits), MIME.flac);
@@ -304,7 +305,7 @@ export const tools: Tool[] = [
     in: [{ name: "wave", kind: "choice", options: ["sine", "square", "triangle", "sawtooth"], value: "sine" }, { name: "frequency", kind: "number", value: 440, hint: "Hz" }, { name: "duration", value: "3", hint: "seconds" }, { name: "volume", kind: "number", value: 50, hint: "0-100" }, FORMAT],
     run: (i) => {
       const f = Number(i.frequency ?? 440), rate = 44100, n = Math.round(secs(i.duration, 3) * rate);
-      if (!(f > 0 && f < rate / 2)) throw new Error("Frequency must be between 1 and 22049 Hz");
+      if (!(f > 0 && f < rate / 2)) throw new UserError("Frequency must be between 1 and 22049 Hz");
       return save(gen([osc((i.wave ?? "sine") as Wave, n, rate, () => f, Number(i.volume ?? 50) / 100)], rate), undefined, `-${i.wave ?? "sine"}-${f}hz`, i.format ?? "wav");
     },
     tests: [
@@ -317,7 +318,7 @@ export const tools: Tool[] = [
     in: [{ name: "start", kind: "number", value: 20, hint: "Hz" }, { name: "end", kind: "number", value: 20000, hint: "Hz" }, { name: "duration", value: "10", hint: "seconds" }, { name: "curve", kind: "choice", options: ["log", "linear"], value: "log" }, FORMAT],
     run: (i) => {
       const rate = 48000, a = Number(i.start ?? 20), b = Number(i.end ?? 20000), n = Math.round(secs(i.duration, 10) * rate);
-      if (!(a > 0 && b > 0 && a < rate / 2 && b < rate / 2)) throw new Error("Frequencies must be between 1 and 23999 Hz");
+      if (!(a > 0 && b > 0 && a < rate / 2 && b < rate / 2)) throw new UserError("Frequencies must be between 1 and 23999 Hz");
       return save(gen([osc("sine", n, rate, i.curve === "linear" ? (k) => a + ((b - a) * k) / n : (k) => a * (b / a) ** (k / n))], rate), undefined, `-sweep-${a}-${b}`, i.format ?? "wav");
     },
     tests: [[{ start: 100, end: 1000, duration: "1", curve: "linear" }, (o) => { const c = dec(o).ch[0]; return near(pitchOf(c.subarray(0, 4800), 48000), 145, 15) && near(pitchOf(c.subarray(43200), 48000), 955, 25); }],
@@ -364,7 +365,7 @@ export const tools: Tool[] = [
     in: [{ name: "bpm", kind: "number", value: 100 }, { name: "beats", kind: "number", value: 4, hint: "per bar" }, { name: "bars", kind: "number", value: 16 }],
     run: (i) => {
       const bpm = Number(i.bpm ?? 100), beats = Math.max(1, Math.round(Number(i.beats ?? 4))), bars = Math.max(1, Math.round(Number(i.bars ?? 16)));
-      if (!(bpm >= 20 && bpm <= 400)) throw new Error("BPM must be 20-400");
+      if (!(bpm >= 20 && bpm <= 400)) throw new UserError("BPM must be 20-400");
       return file(`metronome-${bpm}bpm-${beats}-4.wav`, writeWav(gen([metronome(bpm, beats, bars)], 44100)), "audio/wav");
     },
     tests: [[{ bpm: 120, beats: 3, bars: 2 }, (o) => { const c = dec(o).ch[0], at = (k: number) => peak({ rate: 44100, bits: 16, ch: [c.subarray(k * 22050, k * 22050 + 1000)] }); return c.length === 6 * 22050 && at(0) > 0.5 && at(1) > 0.5 && rms(c, 3000, 22000) === 0 && pitchOf(c.subarray(0, 1300), 44100) > pitchOf(c.subarray(22050, 23350), 44100); }],
@@ -375,7 +376,7 @@ export const tools: Tool[] = [
     in: [{ name: "files", kind: "files", label: "Tracks", accept: "audio/*" }, { name: "pattern", value: "{artist}/{album}/{track} {title}", hint: "fields: artist album title track year genre disc" }],
     run: async (i) => {
       const fs = (i.files ?? []) as Bytes[];
-      if (!fs.length) throw new Error("Pick some audio files");
+      if (!fs.length) throw new UserError("Pick some audio files");
       return file("library.zip", (await organize(fs, String(i.pattern || "{artist}/{album}/{track} {title}"))).zip, "application/zip");
     },
     tests: [
@@ -392,7 +393,7 @@ function size(v: unknown, w: number, h: number): [number, number] {
   const m = /^(\d+)\s*[x×]\s*(\d+)$/i.exec(String(v ?? "").trim());
   if (!m) return [w, h];
   const W = +m[1], H = +m[2];
-  if (W < 16 || H < 16 || W > 8000 || H > 4000) throw new Error("Size must be between 16x16 and 8000x4000");
+  if (W < 16 || H < 16 || W > 8000 || H > 4000) throw new UserError("Size must be between 16x16 and 8000x4000");
   return [W, H];
 }
 function isPng(o: unknown, w: number, h: number) { const d = (o as Bytes).data, v = new DataView(d.buffer, d.byteOffset); return d[1] === 0x50 && v.getUint32(16) === w && v.getUint32(20) === h; }

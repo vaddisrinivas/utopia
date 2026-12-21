@@ -1,5 +1,6 @@
 // JPEG: pixels in and out via jpeg-js. Our own: parsing down to DCT coefficients and writing them back with optimal
 // Huffman tables, for the lossless tools (rotate, re-optimise, progressive rewrite, quality estimate).
+import { UserError } from "@utopia/util/say";
 import { decode as decodeJpegJs, encode as encodeJpegJs } from "jpeg-js";
 import { be16, Buf, clamp, type Img } from "./image-core";
 
@@ -36,7 +37,7 @@ function buildHuff(counts: ArrayLike<number>, syms: ArrayLike<number>): Huff {
 
 /** Parse a JPEG down to its quantized DCT coefficients. */
 export function parseJpeg(b: Uint8Array): Jpeg {
-  if (b[0] !== 0xff || b[1] !== 0xd8) throw new Error("Not a JPEG");
+  if (b[0] !== 0xff || b[1] !== 0xd8) throw new UserError("Not a JPEG");
   const q: Uint16Array[] = [], dc: Huff[] = [], ac: Huff[] = [], segments: Segment[] = [];
   let j: Jpeg | undefined, adobe = -1, restart = 0, o = 2, progressive = false;
   while (o < b.length) {
@@ -53,13 +54,13 @@ export function parseJpeg(b: Uint8Array): Jpeg {
       progressive = m === 0xc2;
       const h = be16(b, s + 1), w = be16(b, s + 3), comps: Comp[] = [];
       for (let i = 0; i < b[s + 5]; i++) { const p = s + 6 + i * 3; comps.push({ id: b[p], h: b[p + 1] >> 4, v: b[p + 1] & 15, tq: b[p + 2], bw: 0, bh: 0, coef: new Int16Array(0), pred: 0 }); }
-      if (!w || !h) throw new Error("JPEG without dimensions");
+      if (!w || !h) throw new UserError("JPEG without dimensions");
       j = { w, h, comps, q, progressive, adobe, segments, restart };
       const g = geometry(j);
       for (const c of comps) { c.bw = g.mx * c.h; c.bh = g.my * c.v; c.coef = new Int16Array(c.bw * c.bh * 64); }
-    } else if (m >= 0xc3 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) throw new Error("Lossless/arithmetic-coded JPEG is not supported");
+    } else if (m >= 0xc3 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) throw new UserError("Lossless/arithmetic-coded JPEG is not supported");
     else if (m === 0xda) {
-      if (!j) throw new Error("JPEG scan before frame header");
+      if (!j) throw new UserError("JPEG scan before frame header");
       j.restart = restart;
       const ns = b[s], sc = Array.from({ length: ns }, (_, i) => ({ c: j!.comps.find((c) => c.id === b[s + 1 + i * 2])!, td: b[s + 2 + i * 2] >> 4, ta: b[s + 2 + i * 2] & 15 }));
       const p = s + 1 + ns * 2, ss = b[p], se = b[p + 1], ah = b[p + 2] >> 4, al = b[p + 2] & 15;
@@ -68,7 +69,7 @@ export function parseJpeg(b: Uint8Array): Jpeg {
     }
     o = e;
   }
-  if (!j) throw new Error("JPEG has no image");
+  if (!j) throw new UserError("JPEG has no image");
   j.adobe = adobe;
   return j;
 }
@@ -84,7 +85,7 @@ function decodeScan(b: Uint8Array, pos: number, j: Jpeg, sc: { c: Comp; dc: Huff
   };
   const bits = (n: number) => { if (nb < n) fill(); nb -= n; return (acc >>> nb) & ((1 << n) - 1); };
   const bit = () => bits(1);
-  const huff = (t: Huff) => { if (nb < 16) fill(); const e = t[(acc >>> (nb - 16)) & 0xffff]; if (!e) throw new Error("Corrupt JPEG data"); nb -= e >> 8; return e & 255; };
+  const huff = (t: Huff) => { if (nb < 16) fill(); const e = t[(acc >>> (nb - 16)) & 0xffff]; if (!e) throw new UserError("Corrupt JPEG data"); nb -= e >> 8; return e & 255; };
   const ext = (s: number) => { if (!s) return 0; const v = bits(s); return v < 1 << (s - 1) ? v - (1 << s) + 1 : v; };
   const prog = j.progressive;
   const block = (s: (typeof sc)[0], off: number) => {
@@ -248,7 +249,7 @@ export function jpegQuality(j: Jpeg): number {
 export function rotateJpeg(j: Jpeg, angle: 90 | 180 | 270): Jpeg {
   const { mh, mv } = geometry(j), uw = 8 * mh, uh = 8 * mv;
   const w = angle === 90 ? j.w : Math.floor(j.w / uw) * uw, h = angle === 270 ? j.h : Math.floor(j.h / uh) * uh;
-  if (!w || !h) throw new Error("Image too small to rotate losslessly");
+  if (!w || !h) throw new UserError("Image too small to rotate losslessly");
   const turn = angle !== 180;
   const comps = j.comps.map((c) => ({ ...c, h: turn ? c.v : c.h, v: turn ? c.h : c.v }));
   const nj: Jpeg = { ...j, w: turn ? h : w, h: turn ? w : h, comps, q: turn ? j.q.map((t) => t && Uint16Array.from(t, (_, i) => t[(i & 7) * 8 + (i >> 3)])) : j.q };
@@ -274,11 +275,11 @@ export function rotateJpeg(j: Jpeg, angle: 90 | 180 | 270): Jpeg {
 
 /** Marker segments before the first scan, for metadata and stripping without decoding. */
 export function jpegSegments(b: Uint8Array): { segments: (Segment & { at: number; end: number })[]; sos: number } {
-  if (b[0] !== 0xff || b[1] !== 0xd8) throw new Error("Not a JPEG");
+  if (b[0] !== 0xff || b[1] !== 0xd8) throw new UserError("Not a JPEG");
   const segments: (Segment & { at: number; end: number })[] = [];
   let o = 2;
   while (o + 4 <= b.length) {
-    if (b[o] !== 0xff) throw new Error("Corrupt JPEG markers");
+    if (b[o] !== 0xff) throw new UserError("Corrupt JPEG markers");
     const m = b[o + 1];
     if (m === 0xff) { o++; continue; }
     if (m === 0xda || m === 0xd9) return { segments, sos: o };

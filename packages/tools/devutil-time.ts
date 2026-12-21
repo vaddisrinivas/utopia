@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 import { CronExpressionParser } from "cron-parser";
 import { addMonths, getDayOfYear, getDaysInMonth, getISODay, getISOWeek, getISOWeekYear, isLeapYear } from "date-fns";
 import type { Tool } from "./kit";
@@ -9,7 +10,7 @@ const fmt = (tz: string) => {
   let f = DTF.get(tz);
   if (!f) {
     try { f = new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", weekday: "short" }); }
-    catch { throw new Error(`Unknown time zone: ${tz} (use an IANA name like Europe/Paris)`); }
+    catch { throw new UserError("Unknown time zone: {a0} (use an IANA name like Europe/Paris)", { a0: tz }); }  // error-ok: the cause adds nothing for the reader, the fixed sentence is the message
     DTF.set(tz, f);
   }
   return f;
@@ -45,11 +46,11 @@ export const parseWhen = (v: unknown, tz = "UTC", now = Date.now()): number => {
   const m = s.match(/^(\d{4})-?(\d\d)-?(\d\d)(?:[T\s]+(\d\d):?(\d\d)(?::?(\d\d)(?:[.,](\d+))?)?)?\s*(Z|UTC|GMT|[+-]\d\d(?::?\d\d)?)?$/i);
   if (m) {
     const [y, mo, d, h, mi, se] = [m[1], m[2], m[3], m[4] ?? 0, m[5] ?? 0, m[6] ?? 0].map(Number), frac = m[7] ? Number(`0.${m[7]}`) * 1000 : 0;
-    if (mo < 1 || mo > 12 || d < 1 || d > 31 || h > 23 || mi > 59 || se > 60) throw new Error(`Not a valid date: ${s}`);
+    if (mo < 1 || mo > 12 || d < 1 || d > 31 || h > 23 || mi > 59 || se > 60) throw new UserError("Not a valid date: {a0}", { a0: s });
     if (m[8]) { const z = m[8].toUpperCase(), dg = z.replace(/\D/g, ""), off = /^[ZUG]/.test(z) ? 0 : (z[0] === "-" ? -1 : 1) * (+dg.slice(0, 2) * 60 + +(dg.slice(2) || 0)); return Date.UTC(y, mo - 1, d, h, mi, se) - off * 60000 + frac; }
-    const t = fromWall(y, mo, d, h, mi, se, tz); if (t === null) throw new Error(`${s} doesn't exist in ${tz} (clocks skip it)`); return t + frac;
+    const t = fromWall(y, mo, d, h, mi, se, tz); if (t === null) throw new UserError("{a0} doesn't exist in {a1} (clocks skip it)", { a0: s, a1: tz }); return t + frac;
   }
-  const t = Date.parse(s); if (Number.isNaN(t)) throw new Error(`Can't read the date "${s}"`); return t;
+  const t = Date.parse(s); if (Number.isNaN(t)) throw new UserError("{m}", { m: `Can't read the date "${s}"` }); return t;
 };
 const dateOnly = (v: unknown) => { const s = S(v).trim(), m = s.match(/^(\d{4})-(\d\d)-(\d\d)$/); if (!m) { const t = parseWhen(s); const d = new Date(t); return { y: d.getUTCFullYear(), mo: d.getUTCMonth() + 1, d: d.getUTCDate() }; } return { y: +m[1], mo: +m[2], d: +m[3] }; };
 const dayNum = (x: { y: number; mo: number; d: number }) => Date.UTC(x.y, x.mo - 1, x.d) / 864e5;
@@ -70,7 +71,7 @@ const ymdDiff = (a: YMD, b: YMD) => { // whole months first (end-of-month clampe
 const UNIT_S: Record<string, number> = { s: 1, sec: 1, secs: 1, second: 1, seconds: 1, m: 60, min: 60, mins: 60, minute: 60, minutes: 60, h: 3600, hr: 3600, hrs: 3600, hour: 3600, hours: 3600, d: 86400, day: 86400, days: 86400, w: 604800, wk: 604800, week: 604800, weeks: 604800, ms: 0.001 };
 /** "1:30:15", "90m", "1h 20m", "2.5 hours", "PT1H30M", "45" (seconds). */
 export const parseDur = (v: unknown): number => {
-  const s = S(v).trim().toLowerCase(); if (!s) throw new Error("Enter a duration");
+  const s = S(v).trim().toLowerCase(); if (!s) throw new UserError("Enter a duration");
   const neg = s.startsWith("-"), t = s.replace(/^[-+]\s*/, "");
   let sec: number;
   const iso = t.match(/^p(?:(\d+(?:\.\d+)?)y)?(?:(\d+(?:\.\d+)?)m)?(?:(\d+(?:\.\d+)?)w)?(?:(\d+(?:\.\d+)?)d)?(?:t(?:(\d+(?:\.\d+)?)h)?(?:(\d+(?:\.\d+)?)m)?(?:(\d+(?:\.\d+)?)s)?)?$/);
@@ -79,8 +80,8 @@ export const parseDur = (v: unknown): number => {
   else if (/^\d+(\.\d+)?$/.test(t)) sec = Number(t);
   else {
     const parts = [...t.matchAll(/(\d+(?:\.\d+)?)\s*([a-z]+)/g)];
-    if (!parts.length || parts.map((p) => p[0]).join("").replace(/\s/g, "") !== t.replace(/[\s,]|and/g, "")) throw new Error(`Can't read the duration "${S(v)}"`);
-    sec = parts.reduce((a, [, n, u]) => { if (!(u in UNIT_S)) throw new Error(`Unknown unit "${u}"`); return a + Number(n) * UNIT_S[u]; }, 0);
+    if (!parts.length || parts.map((p) => p[0]).join("").replace(/\s/g, "") !== t.replace(/[\s,]|and/g, "")) throw new UserError("{m}", { m: `Can't read the duration "${S(v)}"` });
+    sec = parts.reduce((a, [, n, u]) => { if (!(u in UNIT_S)) throw new UserError("{m}", { m: `Unknown unit "${u}"` }); return a + Number(n) * UNIT_S[u]; }, 0);
   }
   return neg ? -sec : sec;
 };
@@ -99,7 +100,7 @@ const relative = (ms: number, from: number) => {
 const MACRO: Record<string, string> = { "@yearly": "0 0 1 1 *", "@annually": "0 0 1 1 *", "@monthly": "0 0 1 * *", "@weekly": "0 0 * * 0", "@daily": "0 0 * * *", "@midnight": "0 0 * * *", "@hourly": "0 * * * *" };
 export const parseCron = (expr: string) => {
   const f = (MACRO[expr.trim().toLowerCase()] ?? expr).trim().split(/\s+/);
-  if (f.length !== 5) throw new Error("A cron expression has 5 fields: minute hour day-of-month month day-of-week");
+  if (f.length !== 5) throw new UserError("A cron expression has 5 fields: minute hour day-of-month month day-of-week");
   const p = CronExpressionParser.parse(f.join(" "), { tz: "UTC" }).fields, sets = [p.minute, p.hour, p.dayOfMonth, p.month, p.dayOfWeek].map((x, i) => new Set((x.values as number[]).map((v) => (i === 4 ? v % 7 : v))));
   return { sets, domStar: f[2] === "*" || f[2] === "?", dowStar: f[4] === "*" || f[4] === "?", fields: f };
 };
@@ -181,7 +182,7 @@ export const tools: Tool[] = [
       [{ date: "2027-01-01" }, { date: "2027-01-01", weekday: "Friday", isoWeek: "2026-W53-5", dayOfYear: 1, daysLeftInYear: 364, quarter: 1, daysInMonth: 31, leapYear: false }],
       [{ date: "2024-12-30" }, { date: "2024-12-30", weekday: "Monday", isoWeek: "2025-W01-1", dayOfYear: 365, daysLeftInYear: 1, quarter: 4, daysInMonth: 31, leapYear: true }]]),
   T("util.calendar", "Month Calendar", "time", "A text calendar of a month, like cal.", [nf("month", new Date().getMonth() + 1), nf("year", new Date().getFullYear()), ch("week_starts", ["Sunday", "Monday"])],
-    (i) => { const mo = N(i.month, 1), y = N(i.year, 2026); if (mo < 1 || mo > 12) throw new Error("Month must be 1–12"); return cal(y, mo, S(i.week_starts) === "Monday"); },
+    (i) => { const mo = N(i.month, 1), y = N(i.year, 2026); if (mo < 1 || mo > 12) throw new UserError("Month must be 1–12"); return cal(y, mo, S(i.week_starts) === "Monday"); },
     [[{ month: 2, year: 2028 }, "   February 2028\nSu Mo Tu We Th Fr Sa\n       1  2  3  4  5\n 6  7  8  9 10 11 12\n13 14 15 16 17 18 19\n20 21 22 23 24 25 26\n27 28 29"],
       [{ month: 12, year: 2026, week_starts: "Monday" }, "   December 2026\nMo Tu We Th Fr Sa Su\n    1  2  3  4  5  6\n 7  8  9 10 11 12 13\n14 15 16 17 18 19 20\n21 22 23 24 25 26 27\n28 29 30 31"]]),
   T("relative-time", "Relative Time", "time", "How long ago or how far ahead a moment is, in words.", [txt("date", "2026-01-01"), txt("from", "now", { label: "Compared with" })],
@@ -220,7 +221,7 @@ export const tools: Tool[] = [
       [{ duration: "PT45S", start: "2026-12-06T10:00:00Z" }, { duration: "00:00:45", starts: "2026-12-06T10:00:00Z", endsAt: "2026-12-06T10:00:45Z", endsAtTime: "10:00:45" }]]),
   T("stopwatch", "Stopwatch Splits", "time", "Lap times (one per line) → cumulative splits, average, fastest and slowest lap.", [long("laps", "1:02.5\n58.9\n1:01.2")],
     (i) => {
-      const laps = S(i.laps).split(/[\n,]/).map((x) => x.trim()).filter(Boolean).map(parseDur); if (!laps.length) throw new Error("Enter lap times, one per line");
+      const laps = S(i.laps).split(/[\n,]/).map((x) => x.trim()).filter(Boolean).map(parseDur); if (!laps.length) throw new UserError("Enter lap times, one per line");
       const f = (s: number) => { const m = Math.floor(s / 60), r = s - m * 60; return `${m}:${r.toFixed(2).padStart(5, "0")}`; };
       let acc = 0;
       return { laps: laps.map((l, k) => `Lap ${k + 1}: ${f(l)}  split ${f((acc += l))}`), total: f(acc), average: f(acc / laps.length), fastest: `Lap ${laps.indexOf(Math.min(...laps)) + 1} (${f(Math.min(...laps))})`, slowest: `Lap ${laps.indexOf(Math.max(...laps)) + 1} (${f(Math.max(...laps))})` };
@@ -228,7 +229,7 @@ export const tools: Tool[] = [
     [[{ laps: "1:02.5\n58.9\n1:01.2" }, { laps: ["Lap 1: 1:02.50  split 1:02.50", "Lap 2: 0:58.90  split 2:01.40", "Lap 3: 1:01.20  split 3:02.60"], total: "3:02.60", average: "1:00.87", fastest: "Lap 2 (0:58.90)", slowest: "Lap 1 (1:02.50)" }]]),
   T("pomodoro-timer", "Pomodoro Planner", "time", "A Pomodoro schedule: focus blocks, short breaks and a long break every few rounds.", [txt("start", "09:00", { hint: "HH:MM" }), nf("rounds", 4), nf("focus", 25, { label: "Focus (min)" }), nf("short_break", 5, { label: "Short break (min)" }), nf("long_break", 15, { label: "Long break (min)" }), nf("every", 4, { label: "Long break every N rounds" })],
     (i) => {
-      const m = S(i.start, "09:00").match(/^(\d{1,2}):(\d\d)$/); if (!m) throw new Error("Start like 09:00");
+      const m = S(i.start, "09:00").match(/^(\d{1,2}):(\d\d)$/); if (!m) throw new UserError("Start like 09:00");
       let t = +m[1] * 60 + +m[2];
       const hm = (x: number) => `${p2(Math.floor(x / 60) % 24)}:${p2(x % 60)}`, rounds = Math.min(24, Math.max(1, N(i.rounds, 4))), every = Math.max(1, N(i.every, 4)), out: string[] = [];
       for (let r = 1; r <= rounds; r++) {

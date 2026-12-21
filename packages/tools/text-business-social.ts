@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 import { file, lines, str, tool, utf8, type Bytes, type Field, type Inputs, type Tool } from "./kit";
 import { xe } from "./text-business-doc";
 import { misspellings } from "./text-business-write";
@@ -48,7 +49,7 @@ function splitThread(text: string, limit: number, number: boolean, platform = "x
 }
 
 // Content calendar dates are plain calendar days (UTC maths, no time zones).
-const day = (iso: string) => { const d = new Date(`${iso}T00:00:00Z`); if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || Number.isNaN(+d)) throw new Error("Start date must be YYYY-MM-DD"); return d; };
+const day = (iso: string) => { const d = new Date(`${iso}T00:00:00Z`); if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || Number.isNaN(+d)) throw new UserError("Start date must be YYYY-MM-DD"); return d; };
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 function schedule(start: string, every: string, count: number) {
@@ -130,7 +131,7 @@ export const tools: Tool[] = [
       let out = i.tagsAtEnd !== false && tags.length ? `${body}\n\n${tags.join(" ")}` : body;
       if (i.keepBlank) out = out.replace(/\n\n/g, `\n${BLANK}\n`);
       const p = String(i.platform ?? "instagram"), n = len(out, p);
-      if (n > LIMITS[p]) throw new Error(`${n} characters: ${n - LIMITS[p]} over the ${p} limit of ${LIMITS[p]}`);
+      if (n > LIMITS[p]) throw new UserError("{a0} characters: {a1} over the {a2} limit of {a3}", { a0: n, a1: n - LIMITS[p], a2: p, a3: LIMITS[p] });
       return out;
     },
     tests: [

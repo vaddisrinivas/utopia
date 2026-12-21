@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 import { gunzipSync, inflateSync, unzlibSync } from "fflate";
 import PRESENTEncrypt from "cyberchef/src/core/operations/PRESENTEncrypt.mjs";
 import PRESENTDecrypt from "cyberchef/src/core/operations/PRESENTDecrypt.mjs";
@@ -21,7 +22,7 @@ import { cryptModes, MODES, PADS, type Block } from "./chef-g-p-gost";
 
 // ---------- PRESENT: CyberChef's cipher as one ECB block, so cryptModes adds CFB/OFB/CTR ----------
 export function present(key: Uint8Array): Block {
-  if (key.length !== 10 && key.length !== 16) throw new Error("PRESENT keys are 10 bytes (80-bit) or 16 bytes (128-bit)");
+  if (key.length !== 10 && key.length !== 16) throw new UserError("PRESENT keys are 10 bytes (80-bit) or 16 bytes (128-bit)");
   const blk = (Op: typeof PRESENTEncrypt) => { const op = new Op(), a = args(op, { Key: { string: hex(key), option: "Hex" }, Mode: "ECB", Input: "Hex", Output: "Hex", Padding: "NO" }); return (b: Uint8Array) => unhex(op.run(hex(b), a)); };
   return { size: 8, enc: blk(PRESENTEncrypt), dec: blk(PRESENTDecrypt) };
 }
@@ -30,7 +31,7 @@ export function present(key: Uint8Array): Block {
 const LORENZ_SIZES = [41, 31, 29, 26, 23, 43, 47, 51, 53, 59, 61, 37], WHEELS = ["Χ1", "Χ2", "Χ3", "Χ4", "Χ5", "Ψ1", "Ψ2", "Ψ3", "Ψ4", "Ψ5", "Μ61", "Μ37"];
 const runLorenz = async (i: Record<string, unknown>) => {
   const pats = String(i.wheels ?? "").trim() ? String(i.wheels).trim().split(/\s*\n\s*/) : null, starts = String(i.starts).split(/[\s,]+/).map(Number), ita = (t: unknown) => (t === "Plaintext" ? t : "ITA2");
-  if ((pats && pats.length !== 12) || starts.length !== 12) throw new Error(`Give 12 start positions and blank or 12 wheel patterns of lengths ${LORENZ_SIZES.join(", ")} using x and .`);
+  if ((pats && pats.length !== 12) || starts.length !== 12) throw new UserError("Give 12 start positions and blank or 12 wheel patterns of lengths {a0} using x and .", { a0: LORENZ_SIZES.join(", ") });
   const wheels = WHEELS.flatMap((w, k) => [[`${w} start (1-${LORENZ_SIZES[k]})`, starts[k]], ...(pats ? [[`${w} lugs (${LORENZ_SIZES[k]})`, pats[k]]] : [])]);
   return String(await chef(Lorenz, String(i.input ?? ""), { Model: i.model, "Wheel Pattern": pats ? "Custom" : "KH Pattern", Mode: i.inputType === "Plaintext" ? "Send" : "Receive", "Input Type": ita(i.inputType), "Output Type": ita(i.outputType), "ITA2 Format": "5/8/9", ...Object.fromEntries(wheels) }));
 };
@@ -47,7 +48,7 @@ function bombeAll(cipher: string, crib: string, offset: number, names: string[],
 // ---------- Microsoft Script Encoder (JScript.Encode / VBScript.Encode): CyberChef's decoder, plus the length and checksum it skips ----------
 function msDecode(s: string) {
   const m = s.match(/#@~\^([A-Za-z0-9+/]{6})==([\s\S]*?)([A-Za-z0-9+/]{6})==\^#~@/);
-  if (!m) throw new Error("No encoded script block (#@~^…^#~@) found");
+  if (!m) throw new UserError("No encoded script block (#@~^…^#~@) found");
   const len = (b: string) => { const x = unb64(b + "=="); return x[0] | (x[1] << 8) | (x[2] << 16) | (x[3] << 24); };
   const out: string = MicrosoftScriptDecoder._decode(m[2].slice(0, len(m[1])));
   let sum = 0;
@@ -66,7 +67,7 @@ export const lzCompress = async (s: string, f: string) => {
 export const lzDecompress = async (s: string, f: string) => {
   const raw = f === "URI-safe" || f === "Base64" ? s.replace(/-/g, "/").replace(/\s/g, "") : f === "Uint8Array (hex)" ? (() => { const b = decode(s, "Hex"); return String.fromCharCode(...Array.from({ length: b.length >> 1 }, (_, i) => (b[2 * i] << 8) | b[2 * i + 1])); })() : s;
   const r = await chef(LZStringDecompress, raw, { "Compression Format": lzFmt(f) });
-  if (raw && (!r || r === "null")) throw new Error("Not LZString data");
+  if (raw && (!r || r === "null")) throw new UserError("Not LZString data");
   return String(r);
 };
 
@@ -127,7 +128,7 @@ const LS_KEY = "ef_abcdlmghijk()/:?!'stnopqrz.uvwxy5601234+*789,-";
 const LS47 = LS47lib as unknown as { encryptPad(k: string, p: string, sig: string, pad: number): string; decryptPad(k: string, c: string, pad: number): string };
 const lsText = (s: unknown) => String(s ?? "").toLowerCase().replace(/ /g, "_");
 /** "Key grid": the 49-letter grid as is (CyberChef's ops only take a password; its lib takes the grid). */
-const lsGrid = (k: string) => { if (k.length !== 49 || new Set(k).size !== 49 || [...k].some((c) => !LS_ALPHA.includes(c))) throw new Error(`A key grid is all 49 LS47 characters, each once (${LS_ALPHA})`); return k; };
+const lsGrid = (k: string) => { if (k.length !== 49 || new Set(k).size !== 49 || [...k].some((c) => !LS_ALPHA.includes(c))) throw new UserError("A key grid is all 49 LS47 characters, each once ({a0})", { a0: LS_ALPHA }); return k; };
 const LS_ALPHA = "_abcdefghijklmnopqrstuvwxyz.0123456789,-+*/:?!'()";
 const lsRun = async (i: Record<string, unknown>, enc: boolean) => {
   const pad = Math.max(0, Number(i.padding) || 0), text = lsText(i.input);
@@ -197,7 +198,7 @@ export const tools: Tool[] = [
   mk({
     id: "microsoft-script-decoder", name: "Microsoft Script Decoder", summary: "Decode JScript.Encode / VBScript.Encode (#@~^…^#~@) scripts and check their checksum.", group: "encode",
     in: [{ name: "input", kind: "long" }],
-    run: (i) => { let s = String(i.input ?? ""), ok = true, n = 0; while (/#@~\^/.test(s) && n++ < 1000) { const r = msDecode(s); s = r.script; ok &&= r.checksumOk; } if (!n) throw new Error("No encoded script block (#@~^…^#~@) found"); return ok ? s : `${s}\n\n(warning: checksum mismatch, the encoded text may be damaged)`; },
+    run: (i) => { let s = String(i.input ?? ""), ok = true, n = 0; while (/#@~\^/.test(s) && n++ < 1000) { const r = msDecode(s); s = r.script; ok &&= r.checksumOk; } if (!n) throw new UserError("No encoded script block (#@~^…^#~@) found"); return ok ? s : `${s}\n\n(warning: checksum mismatch, the encoded text may be damaged)`; },
     tests: [[{ input: MS_SAMPLE }, '<script language="JScript.Encode">var my_msg = "Testing <1><2><3>!";\r\n\r\nWScript.Echo(my_msg);</script>'], [{ input: MS_SAMPLE.replace("I0xEAAA", "I0xFAAA") }, (o) => String(o).includes("WScript.Echo(my_msg);") && String(o).includes("checksum mismatch")]],
   }),
   mk({
@@ -211,7 +212,7 @@ export const tools: Tool[] = [
     in: [{ name: "input", label: "Binary (0/1)", kind: "long" }, { name: "parity", kind: "choice", options: ["Even", "Odd"], value: "Even" }, { name: "position", kind: "choice", options: ["End", "Start"], value: "End" }, { name: "action", kind: "choice", options: ["Add", "Check", "Remove"], value: "Add" }, { name: "blockSize", label: "Block size (bits, 0 = split on spaces)", kind: "number", value: 0 }],
     run: (i) => {
       const s = String(i.input ?? "").trim(), size = Number(i.blockSize) || 0;
-      if (/[^01\s]/.test(s)) throw new Error("Input must be binary digits");
+      if (/[^01\s]/.test(s)) throw new UserError("Input must be binary digits");
       const blocks = size ? s.replace(/\s/g, "").match(new RegExp(`.{1,${size}}`, "g")) ?? [] : s.split(/\s+/).filter(Boolean);
       const par = (b: string) => (([...b].filter((x) => x === "1").length + (i.parity === "Odd" ? 1 : 0)) % 2).toString();
       if (i.action === "Add") return blocks.map((b) => (i.position === "End" ? b + par(b) : par(b) + b)).join(" ");
@@ -230,7 +231,7 @@ export const tools: Tool[] = [
   mk({
     id: "or", name: "OR", summary: "Bitwise OR each byte with a repeating key.", group: "encode",
     in: [...dataIn("Hex"), { name: "key" }, { name: "keyFormat", label: "Key format", kind: "choice", options: FORMATS, value: "Hex" }, fmtIn("outputFormat", "Hex")],
-    run: (i) => { const k = decode(i.key, String(i.keyFormat)); if (!k.length) throw new Error("Enter a key"); return bytesOut(inBytes(i).map((x, n) => x | k[n % k.length]), String(i.outputFormat)); },
+    run: (i) => { const k = decode(i.key, String(i.keyFormat)); if (!k.length) throw new UserError("Enter a key"); return bytesOut(inBytes(i).map((x, n) => x | k[n % k.length]), String(i.outputFormat)); },
     tests: [[{ input: "00f00f", key: "0f" }, "0fff0f"], [{ input: "HELLO", inputFormat: "UTF-8", key: " ", keyFormat: "UTF-8", outputFormat: "UTF-8" }, "hello"]],
   }),
   mk({

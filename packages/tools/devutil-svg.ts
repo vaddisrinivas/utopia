@@ -1,4 +1,5 @@
 // SVG inspector/optimizer/converters on svgo (parser, optimizer, serializer), and DOT (Graphviz) graphs laid out by dagre.
+import { UserError } from "@utopia/util/say";
 import { optimize as svgo, type CustomPlugin, type PluginConfig, type XastElement } from "svgo/browser";
 import dagre from "@dagrejs/dagre";
 import { formatHex } from "culori";
@@ -7,7 +8,7 @@ import { bool, ch, fil, long, N, nf, S, T } from "./devutil-lib";
 
 /** Run svgo with these plugins; `visit` sees every element (the first is checked to be <svg>). */
 const run = (src: string, plugins: PluginConfig[], visit?: (e: XastElement) => void, pretty = false) => {
-  const check: CustomPlugin = { name: "check", fn: (root) => { const r = root.children.find((n) => n.type === "element"); if (!r || r.name.replace(/^.*:/, "") !== "svg") throw new Error("Not an SVG (no <svg> root element)"); return visit ? { element: { enter: visit } } : null; } };
+  const check: CustomPlugin = { name: "check", fn: (root) => { const r = root.children.find((n) => n.type === "element"); if (!r || r.name.replace(/^.*:/, "") !== "svg") throw new UserError("Not an SVG (no <svg> root element)"); return visit ? { element: { enter: visit } } : null; } };
   return svgo(src, { plugins: [check, ...plugins], js2svg: pretty ? { pretty: true, indent: 2 } : {} }).data.trim();
 };
 const COLOR_ATTR = new Set(["fill", "stroke", "stop-color", "flood-color", "lighting-color", "color"]);
@@ -30,7 +31,7 @@ function inspect(src: string, bytes: number) {
       if (k === "style") for (const d of v.split(";")) { const [p, val] = d.split(":").map((x) => x?.trim()); if (p && val && COLOR_ATTR.has(p)) color(val); if (p === "font-family" && val) fonts.add(val); }
       if (k === "font-family") fonts.add(v);
       if (k === "d") commands += (v.match(/[a-df-z]/gi) ?? []).length;
-      if (/(^|:)href$/.test(k) && !v.startsWith("#")) { images.push(v.startsWith("data:") ? `${v.slice(0, v.indexOf(",") > 0 ? v.indexOf(",") : 30)} (${v.length} chars inline)` : v); if (/^(https?:)?\/\//i.test(v)) risks.add(`external reference ${v}`); if (/^javascript:/i.test(v)) risks.add("javascript: link"); }
+      if (/(^|:)href$/.test(k) && !v.startsWith("#")) { images.push(v.startsWith("data:") ? `${v.slice(0, v.indexOf(",") > 0 ? v.indexOf(",") : 30)} (${v.length} chars inline)` : v); if (/^(https?:)?\/\//i.test(v)) risks.add(`external reference ${v}`); if (/^javascript:/i.test(v)) risks.add("javascript: link"); }  // error-ok: a regex test or fixed label, not an error message
     }
   });
   const at = root!.attributes, vb = at.viewBox;
@@ -59,9 +60,9 @@ function parseDot(src: string) {
   const peek = () => toks[p], next = () => toks[p++], id = (t: string) => (t.startsWith('"') ? t.slice(1, -1).replace(/\\"/g, '"').replace(/\\n/g, "\n") : t);
   if (peek()?.toLowerCase() === "strict") next();
   const kind = next()?.toLowerCase();
-  if (kind !== "digraph" && kind !== "graph") throw new Error("DOT must start with 'digraph' or 'graph'");
+  if (kind !== "digraph" && kind !== "graph") throw new UserError("DOT must start with 'digraph' or 'graph'");
   if (peek() !== "{") next();
-  if (next() !== "{") throw new Error("Expected { after the graph name");
+  if (next() !== "{") throw new UserError("{m}", { m: "Expected { after the graph name" });
   const nodes = new Map<string, DotNode>(), edges: DotEdge[] = [], g: Record<string, string> = {};
   const defs: Record<string, string>[] = [{}];
   const attrs = () => { const a: Record<string, string> = {}; while (peek() === "[") { next(); while (peek() && peek() !== "]") { const k = id(next()); if (peek() === "=") { next(); a[k] = id(next()); } if (peek() === "," || peek() === ";") next(); } next(); } return a; };
@@ -96,7 +97,7 @@ function parseDot(src: string) {
 /** Lay out with dagre (layered, like Graphviz dot) and draw nodes, edges and labels as SVG. Self-loops are left out. */
 function layoutDot(src: string) {
   const G = parseDot(src);
-  if (!G.nodes.length) throw new Error("The graph has no nodes");
+  if (!G.nodes.length) throw new UserError("The graph has no nodes");
   const size = (nd: DotNode): [number, number] => {
     const lines = nd.label.split("\n"), w = Math.max(...lines.map((l) => l.length)) * 7.5 + 28, h = lines.length * 16 + 20;
     return nd.shape === "circle" ? [Math.max(w, h), Math.max(w, h)] : nd.shape === "diamond" ? [w * 1.4, h * 1.5] : [w, h];
@@ -113,9 +114,9 @@ function layoutDot(src: string) {
   });
   for (const nd of G.nodes) {
     const { x, y } = g.node(nd.id), [w, h] = size(nd), st = `fill="${esc(nd.fill ?? "#fff")}" stroke="${esc(nd.color ?? "#333")}"`;
-    const shape = /^(box|rect|rectangle|square|record)$/.test(nd.shape) ? `<rect x="${f(x - w / 2)}" y="${f(y - h / 2)}" width="${f(w)}" height="${f(h)}" ${st}/>`
+    const shape = /^(box|rect|rectangle|square|record)$/.test(nd.shape) ? `<rect x="${f(x - w / 2)}" y="${f(y - h / 2)}" width="${f(w)}" height="${f(h)}" ${st}/>`  // error-ok: a regex test or fixed label, not an error message
       : nd.shape === "diamond" ? `<polygon points="${f(x)},${f(y - h / 2)} ${f(x + w / 2)},${f(y)} ${f(x)},${f(y + h / 2)} ${f(x - w / 2)},${f(y)}" ${st}/>`
-        : /^(plaintext|plain|none)$/.test(nd.shape) ? "" : `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(w / 2)}" ry="${f(h / 2)}" ${st}/>`;
+        : /^(plaintext|plain|none)$/.test(nd.shape) ? "" : `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(w / 2)}" ry="${f(h / 2)}" ${st}/>`;  // error-ok: a regex test or fixed label, not an error message
     const lines = nd.label.split("\n");
     parts.push(`<g class="node" id="${esc(nd.id)}">${shape}${lines.map((l, k) => `<text x="${f(x)}" y="${f(y + (k - (lines.length - 1) / 2) * 16 + 4.5)}" text-anchor="middle" font-size="14">${esc(l)}</text>`).join("")}</g>`);
   }
@@ -123,7 +124,7 @@ function layoutDot(src: string) {
 }
 
 const PREC = nf("precision", 3, { hint: "decimal places kept" });
-const svgIn = (i: Inputs) => { const f = i.file as Bytes | undefined; const s = f ? str(f.data) : S(i.svg); if (!s.trim()) throw new Error("Paste SVG markup or pick an .svg file"); return { s, name: f?.name ?? "image.svg" }; };
+const svgIn = (i: Inputs) => { const f = i.file as Bytes | undefined; const s = f ? str(f.data) : S(i.svg); if (!s.trim()) throw new UserError("Paste SVG markup or pick an .svg file"); return { s, name: f?.name ?? "image.svg" }; };
 const SVG_A = '<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n<!-- Created with Inkscape -->\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="100.000" height="100" viewBox="0 0 100 100" inkscape:version="1.2">\n  <metadata><rdf:RDF/></metadata>\n  <g>\n    <g id="layer1">\n      <path id="p1" d="M 10.0000,10.5000 L 90.25,10.5 L 90.25,-0.75 Z" fill="#FFFFFF" stroke="rgb(255, 0, 0)" style="stroke-width: 2.000; fill-opacity: 0.5"/>\n    </g>\n    <g></g>\n  </g>\n  <circle cx="50.0004" cy="50" r="20" fill="url(#grad)"/>\n  <defs><linearGradient id="grad"><stop offset="0" stop-color="#000000"/></linearGradient></defs>\n</svg>\n';
 const SVG_A_MIN = '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path fill="#fff" stroke="red" d="M10 10.5h80.25V-.75Z" style="stroke-width:2;fill-opacity:.5"/><circle cx="50" cy="50" r="20" fill="url(#a)"/><defs><linearGradient id="a"><stop offset="0"/></linearGradient></defs></svg>';
 const SVG_B = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" onload="alert(1)"><style>.a{fill:red}</style><a href="https://evil.example/x"><text font-family="Inter">Hi</text></a><image href="data:image/png;base64,AAAA"/><script>alert(2)</script></svg>';

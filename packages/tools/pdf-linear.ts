@@ -1,6 +1,7 @@
 // Linearized ("fast web view") output per ISO 32000 Annex F: catalog and first page up front with their own xref,
 // a primary hint stream (page offset + shared object tables), then the other pages, shared objects, the rest, main xref.
 // pdf-lib parses and serializes the objects; the layout, renumbering and hint tables are ours (no library writes them).
+import { UserError } from "@utopia/util/say";
 import { randomBytes } from "@noble/ciphers/utils.js";
 import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFRawStream, PDFRef, PDFStream, type PDFContext, type PDFObject } from "@cantoo/pdf-lib";
 import { bin, latin1 } from "./pdf-kit";
@@ -37,10 +38,10 @@ const cat = (parts: Uint8Array[]) => { const out = new Uint8Array(parts.reduce((
 const ser = (o: PDFObject) => { const b = new Uint8Array(o.sizeInBytes()); o.copyBytesInto(b, 0); return b; };
 
 export async function linearize(input: PDFDocument): Promise<Uint8Array> {
-  if (input.isEncrypted) throw new Error("Unlock the PDF first (linearized output is not encrypted)");
+  if (input.isEncrypted) throw new UserError("Unlock the PDF first (linearized output is not encrypted)");
   // A clean reload: every stream raw with a correct /Length, every page with its inherited attributes on itself.
   const doc = await PDFDocument.load(await input.save({ useObjectStreams: false, updateFieldAppearances: false }), { updateMetadata: false }), ctx = doc.context, pages = doc.getPages();
-  if (!pages.length) throw new Error("The PDF has no pages");
+  if (!pages.length) throw new UserError("The PDF has no pages");
   const objs = new Map(ctx.enumerateIndirectObjects().map(([r, o]) => [r.objectNumber, o])), next = () => ctx.largestObjectNumber + 1;
   const pagesN = next(), pagesRef = PDFRef.of(pagesN);
   ctx.largestObjectNumber = pagesN;
@@ -140,7 +141,7 @@ export async function linearize(input: PDFDocument): Promise<Uint8Array> {
   const ids = ctx.trailerInfo.ID instanceof PDFArray ? ctx.trailerInfo.ID.asArray() : [], hex = () => PDFHexString.of(Array.from(randomBytes(16), (b) => b.toString(16).padStart(2, "0")).join(""));
   const trailer = latin1(ser(ctx.obj({ Size: size, Root: PDFRef.of(m + 1), ...(info && { Info: PDFRef.of(num.get(info.objectNumber)!) }), ID: ids.length === 2 ? ids : [hex(), hex()], Prev: mainOff }))).padEnd(TRAIL);
   const firstX = `xref\n${m} ${nFirst}\n${xrefRow(linOff)}${xrefRow(catOff)}${part6.map((n) => xrefRow(real(n))).join("")}${xrefRow(hintOff)}trailer\n${trailer}\nstartxref\n0\n%%EOF\n`;
-  if (lin.length > LIN || trailer.length > TRAIL) throw new Error("Linearization header overflow");
+  if (lin.length > LIN || trailer.length > TRAIL) throw new UserError("Linearization header overflow");
   return cat([head, bin(`${m} 0 obj\n${lin}\nendobj\n`), bin(firstX), body.get(catRef.objectNumber)!, hint, ...part6.map((n) => body.get(n)!), ...main.map((n) => body.get(n)!), bin(mainX)]);
 }
 

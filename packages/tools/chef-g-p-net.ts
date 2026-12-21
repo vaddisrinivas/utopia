@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 import { sha1 } from "@noble/hashes/legacy.js";
 import { hex, lines, unhex, utf8, type Tool } from "./kit";
 import { args, chef } from "./cc";
@@ -46,7 +47,7 @@ const bin = (n: bigint, w: number, group: number, sep: string) => n.toString(2).
 class Rd {
   o = 0;
   constructor(public b: Uint8Array) {}
-  need(n: number) { if (this.o + n > this.b.length) throw new Error(`Truncated: needed ${n} more bytes at offset ${this.o}`); }
+  need(n: number) { if (this.o + n > this.b.length) throw new UserError("Truncated: needed {a0} more bytes at offset {a1}", { a0: n, a1: this.o }); }
   u8() { this.need(1); return this.b[this.o++]; }
   u16() { this.need(2); const v = (this.b[this.o] << 8) | this.b[this.o + 1]; this.o += 2; return v; }
   u24() { return (this.u8() << 16) | this.u16(); }
@@ -103,7 +104,7 @@ function parseUA(ua: string) {
 // ---------- URIs ----------
 function parseUri(u: string) {
   const x = u.trim().match(/^(?:([a-z][a-z0-9+.-]*):)?(?:\/\/(?:([^@/?#]*)@)?(\[[^\]]+\]|[^:/?#]*)(?::(\d*))?)?([^?#]*)(?:\?([^#]*))?(?:#(.*))?$/i);
-  if (!x) throw new Error("Not a URI");
+  if (!x) throw new UserError("Not a URI");
   const [, protocol, auth, host, port, path, query, hash] = x;
   const dec = (s: string) => { try { return decodeURIComponent(s.replace(/\+/g, " ")); } catch { return s; } };
   const args = query ? query.split("&").filter(Boolean).map((p) => { const i = p.indexOf("="); return i < 0 ? [dec(p), ""] : [dec(p.slice(0, i)), dec(p.slice(i + 1))]; }) : [];
@@ -161,7 +162,7 @@ export const tools: Tool[] = [
   mk({
     id: "ip-range-to-cidr", name: "IP Range to CIDR", summary: "Turn a start–end address range into the fewest CIDR blocks.", group: "network",
     in: [{ name: "start", value: "192.168.0.0" }, { name: "end", value: "192.168.0.255" }],
-    run: (i) => { const [a, w] = anyIp(String(i.start)), [b, w2] = anyIp(String(i.end)); if (w !== w2) throw new Error("Start and end must be the same IP version"); return rangeToCidrs(a, b, w).join("\n"); },
+    run: (i) => { const [a, w] = anyIp(String(i.start)), [b, w2] = anyIp(String(i.end)); if (w !== w2) throw new UserError("Start and end must be the same IP version"); return rangeToCidrs(a, b, w).join("\n"); },
     tests: [[{ start: "192.168.0.0", end: "192.168.0.255" }, "192.168.0.0/24"], [{ start: "10.0.0.1", end: "10.0.0.6" }, "10.0.0.1/32\n10.0.0.2/31\n10.0.0.4/31\n10.0.0.6/32"], [{ start: "2001:db8::", end: "2001:db8::ffff" }, "2001:db8::/112"]],
   }),
   mk({
@@ -169,7 +170,7 @@ export const tools: Tool[] = [
     in: [{ name: "start", value: "192.168.1.1" }, { name: "end", value: "192.168.6.255" }],
     run: (i) => {
       const a = ip4(String(i.start)), b = ip4(String(i.end));
-      if (a > b) throw new Error("The end address must not be below the start");
+      if (a > b) throw new UserError("The end address must not be below the start");
       let p = 32; while (p > 0 && (BigInt(a) & maskOf(p, 32)) !== (BigInt(b) & maskOf(p, 32))) p--;
       const lo = Number(BigInt(a) & maskOf(p, 32)), hi = lo + 2 ** (32 - p) - 1;
       return { oldStart: ip4s(a), oldEnd: ip4s(b), oldSize: b - a + 1, newStart: ip4s(lo), newEnd: ip4s(hi), newSize: 2 ** (32 - p), cidr: `${ip4s(lo)}/${p}` };
@@ -189,7 +190,7 @@ export const tools: Tool[] = [
     in: [{ name: "mac", label: "MAC address", value: "00:11:22:33:44:55" }, { name: "timestamp", label: "Time (ms since 1970, blank = now)" }],
     run: (i) => {
       const m = unhex(String(i.mac).replace(/[^0-9a-f]/gi, ""));
-      if (m.length !== 6) throw new Error("Enter a 6-byte MAC address");
+      if (m.length !== 6) throw new UserError("Enter a 6-byte MAC address");
       const eui = Uint8Array.of(m[0] ^ 2, m[1], m[2], 0xff, 0xfe, m[3], m[4], m[5]);
       const ms = i.timestamp ? Number(i.timestamp) : Date.now(), sec = Math.floor(ms / 1000) + 2208988800, frac = Math.floor(((ms % 1000) / 1000) * 2 ** 32);
       const t = new Uint8Array(8); new DataView(t.buffer).setUint32(0, sec); new DataView(t.buffer).setUint32(4, frac);
@@ -233,8 +234,8 @@ export const tools: Tool[] = [
     in: [{ name: "input", label: "Header (hex)", kind: "long" }],
     run: (i) => {
       const b = hexIn(i.input), r = new Rd(b), vi = r.u8(), ihl = (vi & 15) * 4;
-      if (vi >> 4 !== 4) throw new Error("Not IPv4 (version field is not 4)");
-      if (b.length < ihl) throw new Error("Header shorter than its IHL");
+      if (vi >> 4 !== 4) throw new UserError("Not IPv4 (version field is not 4)");
+      if (b.length < ihl) throw new UserError("Header shorter than its IHL");
       const tos = r.u8(), total = r.u16(), id = r.u16(), ff = r.u16(), ttl = r.u8(), proto = r.u8(), sum = r.u16(), src = ip4s(r.u32()), dst = ip4s(r.u32());
       const z = b.slice(0, ihl); z[10] = z[11] = 0;
       return { version: 4, headerLength: ihl, dscp: tos >> 2, ecn: tos & 3, totalLength: total, identification: "0x" + id.toString(16).padStart(4, "0"), flags: [ff & 0x4000 && "DF", ff & 0x2000 && "MF"].filter(Boolean).join(" ") || "none", fragmentOffset: (ff & 0x1fff) * 8, ttl, protocol: `${proto}${PROTOCOLS[proto] ? ` (${PROTOCOLS[proto]})` : ""}`, checksum: `0x${sum.toString(16).padStart(4, "0")} (${inetSum(z) === sum ? "correct" : `incorrect, should be 0x${inetSum(z).toString(16).padStart(4, "0")}`})`, source: src, destination: dst, ...(ihl > 20 && { options: hex(b.subarray(20, ihl)) }), ...(b.length > ihl && { payload: hex(b.subarray(ihl)) }) };
@@ -303,7 +304,7 @@ export const tools: Tool[] = [
     in: [{ name: "count", kind: "number", value: 1 }, { name: "prefix", label: "Prefix (hex, optional)" }, { name: "separator", kind: "choice", options: [":", "-", ".", "none"], value: ":" }, { name: "case", kind: "choice", options: ["lower", "upper"], value: "lower" }, { name: "local", label: "Locally administered unicast", kind: "bool", value: false }],
     run: (i) => {
       const pre = String(i.prefix ?? "").replace(/[^0-9a-f]/gi, "");
-      if (pre.length > 12) throw new Error("Prefix is longer than a MAC address");
+      if (pre.length > 12) throw new UserError("Prefix is longer than a MAC address");
       return Array.from({ length: Math.max(1, Math.min(1000, Number(i.count) || 1)) }, () => {
         let h = (pre + hex(rand(6))).slice(0, 12);
         if (i.local && pre.length < 2) h = ((parseInt(h.slice(0, 2), 16) & 0xfc) | 2).toString(16).padStart(2, "0") + h.slice(2);
@@ -318,7 +319,7 @@ export const tools: Tool[] = [
     in: [{ name: "mac", label: "MAC address", value: "b8:27:eb:12:34:56" }],
     run: (i) => {
       const h = String(i.mac).replace(/[^0-9a-f]/gi, "").toLowerCase();
-      if (h.length !== 12) throw new Error("Enter a 6-byte MAC address");
+      if (h.length !== 12) throw new UserError("Enter a 6-byte MAC address");
       const first = parseInt(h.slice(0, 2), 16);
       const vendor = h === "ffffffffffff" ? "Broadcast" : h.startsWith("01005e") ? "IPv4 multicast" : h.startsWith("3333") ? "IPv6 multicast" : OUI[h.slice(0, 6)] ?? OUI[h.slice(0, 4)] ?? "Not in the on-device vendor list";
       return { mac: h.match(/../g)!.join(":"), oui: h.slice(0, 6).match(/../g)!.join(":").toUpperCase(), vendor, cast: first & 1 ? "multicast" : "unicast", administration: first & 2 ? "locally administered" : "universally administered (vendor-assigned)" };
@@ -364,7 +365,7 @@ export const tools: Tool[] = [
       for (const l of lines(i.query).filter((x) => x.includes("="))) { const k = l.indexOf("="); parts.push(q(`${l.slice(0, k).trim()}==${l.slice(k + 1).trim()}`)); }
       if (String(i.body ?? "").trim()) {
         const b = JSON.parse(String(i.body));
-        if (!b || typeof b !== "object" || Array.isArray(b)) throw new Error("The body must be a JSON object");
+        if (!b || typeof b !== "object" || Array.isArray(b)) throw new UserError("The body must be a JSON object");
         for (const [k, v] of Object.entries(b)) parts.push(q(typeof v === "string" ? `${k}=${v}` : `${k}:=${JSON.stringify(v)}`));
       }
       return parts.join(" ");
@@ -375,7 +376,7 @@ export const tools: Tool[] = [
     id: "haversine-distance", name: "Haversine Distance", summary: "Great-circle distance between two latitude/longitude points.", group: "number",
     in: [{ name: "from", label: "From (lat, lon)", value: "51.5007, -0.1246" }, { name: "to", label: "To (lat, lon)", value: "40.6892, -74.0445" }, { name: "unit", kind: "choice", options: ["km", "m", "mi", "nmi"], value: "km" }],
     run: (i) => {
-      const pt = (s: unknown) => { const v = String(s).split(/[,\s]+/).filter(Boolean).map(Number); if (v.length !== 2 || v.some(isNaN) || Math.abs(v[0]) > 90 || Math.abs(v[1]) > 180) throw new Error(`Not a "lat, lon" pair: ${s}`); return v.map((x) => (x * Math.PI) / 180); };
+      const pt = (s: unknown) => { const v = String(s).split(/[,\s]+/).filter(Boolean).map(Number); if (v.length !== 2 || v.some(isNaN) || Math.abs(v[0]) > 90 || Math.abs(v[1]) > 180) throw new UserError("{m}", { m: `Not a "lat, lon" pair: ${s}` }); return v.map((x) => (x * Math.PI) / 180); };
       const [a, b] = [pt(i.from), pt(i.to)], R = 6371008.8;
       const h = Math.sin((b[0] - a[0]) / 2) ** 2 + Math.cos(a[0]) * Math.cos(b[0]) * Math.sin((b[1] - a[1]) / 2) ** 2;
       const m = 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));

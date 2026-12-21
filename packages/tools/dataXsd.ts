@@ -1,6 +1,7 @@
 // XML Schema (XSD 1.0) validation: global/local elements, named & anonymous types, sequence/choice/all with
 // occurrence bounds, groups, attributes & attribute groups, simple/complex content extension, simple type
 // restrictions (facets), lists, unions and the built-in types. Imports/includes (other files) aren't followed.
+import { UserError } from "@utopia/util/say";
 import { parseXml, rootOf, textOf, type XEl } from "./dataXml";
 
 const local = (n: string) => n.replace(/^[^:]*:/, "");
@@ -40,15 +41,15 @@ type Particle = { kind: "el"; decl: XEl; name: string; min: number; max: number 
 
 export function validateXsd(xmlText: string, xsdText: string): string[] {
   const schema = rootOf(parseXml(xsdText));
-  if (!schema || local(schema.name) !== "schema") throw new Error("The schema's root element must be xs:schema");
+  if (!schema || local(schema.name) !== "schema") throw new UserError("The schema's root element must be xs:schema");
   const doc = rootOf(parseXml(xmlText))!;
   const globals = (kind: string) => new Map(xs(schema, kind).map((e) => [e.attrs.name, e]));
   const G = { element: globals("element"), complexType: globals("complexType"), simpleType: globals("simpleType"), group: globals("group"), attributeGroup: globals("attributeGroup"), attribute: globals("attribute") };
   const errs: string[] = [];
   const ids = new Set<string>(), idrefs: [string, string][] = [];
-  const get = (kind: keyof typeof G, ref: string) => { const d = G[kind].get(local(ref)); if (!d) throw new Error(`Schema: no ${kind} named "${local(ref)}"`); return d; };
+  const get = (kind: keyof typeof G, ref: string) => { const d = G[kind].get(local(ref)); if (!d) throw new UserError("{m}", { m: `Schema: no ${kind} named "${local(ref)}"` }); return d; };
   const occurs = (e: XEl) => ({ min: e.attrs.minOccurs === undefined ? 1 : +e.attrs.minOccurs, max: e.attrs.maxOccurs === "unbounded" ? Infinity : e.attrs.maxOccurs === undefined ? 1 : +e.attrs.maxOccurs });
-  const isBuiltin = (t: string) => /^(xs|xsd):/.test(t) || (!t.includes(":") && !G.simpleType.has(t) && !G.complexType.has(t) && t in BUILTIN);
+  const isBuiltin = (t: string) => /^(xs|xsd):/.test(t) || (!t.includes(":") && !G.simpleType.has(t) && !G.complexType.has(t) && t in BUILTIN);  // error-ok: a regex test or fixed label, not an error message
 
   // ---- simple types ----
   const builtinBase = (t: XEl | string): string => {
@@ -161,7 +162,7 @@ export function validateXsd(xmlText: string, xsdText: string): string[] {
       if (decl.attrs.fixed !== undefined && v !== decl.attrs.fixed) errs.push(`${where}: value must be "${decl.attrs.fixed}"`);
       const m = checkSimple(v === "" && decl.attrs.default !== undefined ? decl.attrs.default : v, t, where);
       if (m) errs.push(m);
-      if (Object.keys(e.attrs).some((k) => !/^xmlns(:|$)|^xsi:/.test(k))) errs.push(`${where}: attributes aren't allowed on a simple-typed element`);
+      if (Object.keys(e.attrs).some((k) => !/^xmlns(:|$)|^xsi:/.test(k))) errs.push(`${where}: attributes aren't allowed on a simple-typed element`);  // error-ok: a regex test or fixed label, not an error message
       return;
     }
     const m = model(ct);

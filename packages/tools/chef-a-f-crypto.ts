@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 import { createCipher } from "@noble/ciphers/_arx.js";
 import { cbc } from "@noble/ciphers/aes.js";
 import { __TESTS } from "@noble/ciphers/chacha.js";
@@ -49,7 +50,7 @@ function argonRun(i: Inputs) {
 }
 function argonCompare(pw: string, enc: string) {
   const m = enc.trim().match(/^\$(argon2(?:id|i|d))\$v=(\d+)\$m=(\d+),t=(\d+),p=(\d+)\$([A-Za-z0-9+/]+)\$([A-Za-z0-9+/]+)$/);
-  if (!m) throw new Error("Not an encoded Argon2 hash ($argon2id$v=19$m=…,t=…,p=…$salt$hash)");
+  if (!m) throw new UserError("Not an encoded Argon2 hash ($argon2id$v=19$m=…,t=…,p=…$salt$hash)");
   const want = unb64(m[7]), type = ("Argon2" + m[1].slice(6)) as keyof typeof ARGON;
   const got = ARGON[type](utf8(pw), unb64(m[6]), { t: +m[4], m: +m[3], p: +m[5], version: +m[2], dkLen: want.length });
   return hex(got) === hex(want) ? `Match: ${pw}` : "No match";
@@ -89,13 +90,13 @@ const ASCON = {
 function asconAead(i: Inputs, encrypt: boolean) {
   const a = ASCON[(i.variant ?? "Ascon-AEAD128 (NIST SP 800-232)") as keyof typeof ASCON], { v, rate } = a;
   const key = keyOf(i), nonce = keyOf(i, "nonce"), ad = decode(String(i.ad ?? ""), i.adFormat ?? "UTF-8");
-  if (key.length !== 16 || nonce.length !== 16) throw new Error("Key and nonce must be 16 bytes each");
+  if (key.length !== 16 || nonce.length !== 16) throw new UserError("Key and nonce must be 16 bytes each");
   const K = [word(key, 0, v), word(key, 8, v)], s = [a.iv, K[0], K[1], word(nonce, 0, v), word(nonce, 8, v)];
   perm(s, 12); s[3] ^= K[0]; s[4] ^= K[1];
   if (ad.length) absorb(s, v, ad, rate, a.pb);
   s[4] ^= a.dsep;
   let data = bin(i), tag: Uint8Array | undefined;
-  if (!encrypt) { if (data.length < 16) throw new Error("Input too short for a tag"); tag = data.slice(-16); data = data.slice(0, -16); }
+  if (!encrypt) { if (data.length < 16) throw new UserError("Input too short for a tag"); tag = data.slice(-16); data = data.slice(0, -16); }
   const o = new Uint8Array(data.length);
   for (let p = 0; ; p += rate) {
     const n = Math.min(rate, data.length - p);
@@ -112,7 +113,7 @@ function asconAead(i: Inputs, encrypt: boolean) {
   const t = new Uint8Array(16);
   for (let j = 0; j < 16; j++) t[j] = getB([s[3] ^ K[0], s[4] ^ K[1]], v, j);
   if (encrypt) return out(concat(o, t), i);
-  if (hex(t) !== hex(tag!)) throw new Error("Authentication failed: tag does not match");
+  if (hex(t) !== hex(tag!)) throw new UserError("Authentication failed: tag does not match");
   return out(o, i);
 }
 const HASHV = {
@@ -127,7 +128,7 @@ function asconHash(data: Uint8Array, variant: keyof typeof HASHV) {
   return o;
 }
 function asconMac(key: Uint8Array, data: Uint8Array) {
-  if (key.length !== 16) throw new Error("Key must be 16 bytes");
+  if (key.length !== 16) throw new UserError("Key must be 16 bytes");
   const v = { le: false, pad: 0x80 }, s = [0x80808c0000000080n, word(key, 0, v), word(key, 8, v), 0n, 0n];
   perm(s, 12);
   absorb(s, v, data, 32, 12, false);
@@ -141,14 +142,14 @@ const BC = "./ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", B
 const bcSalt = (s: string) => unb64(s.replace(/./g, (c) => B64[BC.indexOf(c)]) + "==").slice(0, 16);
 const bcParse = (h: string) => {
   const m = h.trim().match(/^\$(2[abxy]?)\$(\d\d)\$([./A-Za-z0-9]{22})([./A-Za-z0-9]{31})$/);
-  if (!m) throw new Error("Not a bcrypt hash ($2b$10$ + 53 characters)");
+  if (!m) throw new UserError("Not a bcrypt hash ($2b$10$ + 53 characters)");
   return { version: m[1], cost: +m[2], salt: m[3], hash: m[4] };
 };
 
 // ---- ChaCha (noble's core, 8/12/20 rounds; 64-bit nonce = original, 96-bit = RFC 8439)
 function chacha(key: Uint8Array, nonce: Uint8Array, counter: number, rounds: number, data: Uint8Array) {
-  if (key.length !== 32 && key.length !== 16) throw new Error("Key must be 16 or 32 bytes");
-  if (nonce.length !== 8 && nonce.length !== 12) throw new Error("Nonce must be 8 or 12 bytes");
+  if (key.length !== 32 && key.length !== 16) throw new UserError("Key must be 16 or 32 bytes");
+  if (nonce.length !== 8 && nonce.length !== 12) throw new UserError("Nonce must be 8 or 12 bytes");
   return createCipher(__TESTS.chachaCore, { rounds, counterLength: 16 - nonce.length, allowShortKeys: true })(key, nonce, data, undefined, counter);
 }
 
@@ -156,7 +157,7 @@ function chacha(key: Uint8Array, nonce: Uint8Array, counter: number, rounds: num
 const evp = (pass: string, salt: Uint8Array, bytes: number, iter = 1, h = "MD5") => unhex(runOp(DeriveEVPKey, "", { Passphrase: { string: pass, option: "UTF8" }, "Key size": bytes * 8, Iterations: iter, "Hashing function": h, Salt: H(salt) }) as string);
 
 // ---- Fernet
-function fernetKey(k: string) { const b = unb64url(String(k ?? "").trim()); if (b.length !== 32) throw new Error("Fernet key must be 32 bytes, url-safe base64"); return { sign: b.slice(0, 16), enc: b.slice(16) }; }
+function fernetKey(k: string) { const b = unb64url(String(k ?? "").trim()); if (b.length !== 32) throw new UserError("Fernet key must be 32 bytes, url-safe base64"); return { sign: b.slice(0, 16), enc: b.slice(16) }; }
 const fernetEnc = (key: string, msg: string, time?: number, ivHex?: string) => {
   const k = fernetKey(key), iv = ivHex?.trim() ? unhex(ivHex) : random(16), ts = new Uint8Array(8);
   new DataView(ts.buffer).setBigUint64(0, BigInt(Math.floor(time ?? Date.now() / 1000)));
@@ -165,18 +166,18 @@ const fernetEnc = (key: string, msg: string, time?: number, ivHex?: string) => {
 };
 function fernetDec(key: string, token: string, ttl = 0) {
   const k = fernetKey(key), t = unb64url(token.trim().replace(/=+$/, ""));
-  if (t[0] !== 0x80 || t.length < 73) throw new Error("Not a Fernet token");
+  if (t[0] !== 0x80 || t.length < 73) throw new UserError("Not a Fernet token");
   const body = t.slice(0, -32);
-  if (hex(hmac(sha256, k.sign, body)) !== hex(t.slice(-32))) throw new Error("Invalid token: signature does not match (wrong key?)");
+  if (hex(hmac(sha256, k.sign, body)) !== hex(t.slice(-32))) throw new UserError("Invalid token: signature does not match (wrong key?)");
   const ts = Number(new DataView(body.buffer).getBigUint64(1));
-  if (ttl > 0 && Date.now() / 1000 - ts > ttl) throw new Error("Token has expired");
+  if (ttl > 0 && Date.now() / 1000 - ts > ttl) throw new UserError("Token has expired");
   return str(cbc(k.enc, body.slice(9, 25)).decrypt(body.slice(25)));
 }
 
 // ---- Flask sessions (itsdangerous: HMAC-SHA1, key = HMAC(secret, "cookie-session"))
 function flaskParse(cookie: string) {
   const c = cookie.trim(), zipped = c.startsWith("."), parts = (zipped ? c.slice(1) : c).split(".");
-  if (parts.length !== 3) throw new Error("Expected payload.timestamp.signature");
+  if (parts.length !== 3) throw new UserError("Expected payload.timestamp.signature");
   let raw = unb64url(parts[0]);
   if (zipped) raw = unzlibSync(raw);
   const ts = parts[1] ? Number(unb64url(parts[1]).reduce((n, x) => n * 256 + x, 0)) : 0;
@@ -192,12 +193,12 @@ function ecdsaRS(s: string, fmt: string): [Uint8Array, Uint8Array] {
   const t = s.trim();
   if (fmt === "Auto") fmt = t.startsWith("{") ? "Raw JSON" : /^30[0-9a-f]+$/i.test(t) && parseInt(t.slice(2, 4), 16) <= t.length / 2 ? "ASN.1 HEX" : /^[0-9a-f]+$/i.test(t) ? "P1363 HEX" : "JSON Web Signature";
   if (fmt === "Raw JSON") { const j = JSON.parse(t); return [unhex(j.r), unhex(j.s)]; }
-  if (fmt === "P1363 HEX" || fmt === "JSON Web Signature") { const b = fmt === "P1363 HEX" ? unhex(t) : unb64url(t); if (!b.length || b.length % 2) throw new Error("Signature must be r‖s of equal length"); return [b.slice(0, b.length / 2), b.slice(b.length / 2)]; }
+  if (fmt === "P1363 HEX" || fmt === "JSON Web Signature") { const b = fmt === "P1363 HEX" ? unhex(t) : unb64url(t); if (!b.length || b.length % 2) throw new UserError("Signature must be r‖s of equal length"); return [b.slice(0, b.length / 2), b.slice(b.length / 2)]; }
   const b = unhex(t);
   let p = 0;
   const len = () => { let n = b[p++]; if (n & 128) { let k = n & 127; n = 0; while (k--) n = n * 256 + b[p++]; } return n; };
-  const int = () => { if (b[p++] !== 2) throw new Error("Expected an INTEGER"); const n = len(); const v = b.slice(p, p + n); p += n; let i = 0; while (i < v.length - 1 && !v[i]) i++; return v.slice(i); };
-  if (b[p++] !== 0x30) throw new Error("Not an ASN.1 SEQUENCE");
+  const int = () => { if (b[p++] !== 2) throw new UserError("Expected an INTEGER"); const n = len(); const v = b.slice(p, p + n); p += n; let i = 0; while (i < v.length - 1 && !v[i]) i++; return v.slice(i); };
+  if (b[p++] !== 0x30) throw new UserError("Not an ASN.1 SEQUENCE");
   len();
   return [int(), int()];
 }
@@ -212,7 +213,7 @@ function ecdsaOut(r: Uint8Array, s: Uint8Array, fmt: string) {
 // ---- Analyse hash: CyberChef's candidate list by digest length
 const analyseHash = (s: string) => {
   const h = s.trim().replace(/\s/g, "");
-  if (!/^[0-9a-f]+$/i.test(h)) throw new Error("Expected a hash in hex");
+  if (!/^[0-9a-f]+$/i.test(h)) throw new UserError("Expected a hash in hex");
   return runOp(AnalyseHash, h) as string;
 };
 
@@ -222,7 +223,7 @@ const blockTool = (id: string, name: string, cipher: "Blowfish" | "DES", encrypt
   in: cipherIn(cipher === "DES" ? "8 bytes" : "4–56 bytes", "8 bytes (not used by ECB)", encrypt),
   run: (i) => {
     const key = keyOf(i);
-    if (cipher === "Blowfish" && (key.length < 4 || key.length > 56)) throw new Error("Blowfish key must be 4–56 bytes");
+    if (cipher === "Blowfish" && (key.length < 4 || key.length > 56)) throw new UserError("Blowfish key must be 4–56 bytes");
     const Op = cipher === "DES" ? (encrypt ? DESEncrypt : DESDecrypt) : encrypt ? BlowfishEncrypt : BlowfishDecrypt;
     return out(unhex(hexOp(Op, bin(i), { Key: H(key), IV: H(ivOf(i, 8)), Mode: i.mode ?? "CBC" })), i);
   },
@@ -308,7 +309,7 @@ export const tools: Tool[] = ([
     in: [pw, { name: "rounds", label: "Cost (rounds = 2^cost)", kind: "number", value: 10 }, { name: "salt", hint: "22 bcrypt-base64 characters; blank = random" }, { name: "version", kind: "choice", options: ["2b", "2a", "2y"], value: "2b" }],
     run: (i) => {
       const cost = Number(i.rounds ?? 10), v = String(i.version ?? "2b"), salt = String(i.salt ?? "").trim();
-      if (cost < 4 || cost > 31) throw new Error("Cost must be 4–31");
+      if (cost < 4 || cost > 31) throw new UserError("Cost must be 4–31");
       return bcrypt.hashSync(String(i.password ?? ""), salt ? `$${v}$${String(cost).padStart(2, "0")}$${salt}` : bcrypt.genSaltSync(cost).replace("$2b", "$" + v));
     },
     tests: [
@@ -365,7 +366,7 @@ export const tools: Tool[] = ([
     run: (i) => {
       const key = utf8(String(i.key ?? "")), d = bin(i), r = Number(i.rounds ?? 20);
       if (enc) { const iv = String(i.iv ?? "").trim() ? unhex(i.iv) : random(10); return out(concat(iv, rc4(concat(key, iv), d, r)), i); }
-      if (d.length < 10) throw new Error("Input shorter than the 10-byte IV");
+      if (d.length < 10) throw new UserError("Input shorter than the 10-byte IV");
       return out(rc4(concat(key, d.slice(0, 10)), d.slice(10), r), i);
     },
     tests: enc ? [
@@ -443,7 +444,7 @@ export const tools: Tool[] = ([
       };
       if (i.mode === "Decrypt") {
         const d = unb64(String(i.text ?? ""));
-        if (str(d.slice(0, 8)) !== "Salted__") throw new Error("Not OpenSSL salted ciphertext (should start U2FsdGVkX1)");
+        if (str(d.slice(0, 8)) !== "Salted__") throw new UserError("Not OpenSSL salted ciphertext (should start U2FsdGVkX1)");
         return str(crypt(d.slice(8, 16), d.slice(16), false));
       }
       const salt = random(8);

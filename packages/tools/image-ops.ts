@@ -1,4 +1,5 @@
 // Pixel operations on RGBA images: geometry, resampling, colour adjustments, filters, masks and compositing.
+import { UserError } from "@utopia/util/say";
 import { clamp, luma, newImg, quantize, remap, rng, unmap, type Img, type RGBA } from "./image-core";
 
 // ---- Geometry
@@ -48,7 +49,7 @@ export function geometry(spec: unknown, w: number, h: number): [number, number] 
   const s = String(spec ?? "").trim(), pct = /^(\d+(?:\.\d+)?)%$/.exec(s);
   if (pct) return [Math.max(1, Math.round((w * +pct[1]) / 100)), Math.max(1, Math.round((h * +pct[1]) / 100))];
   const m = /^(\d*)\s*[x×]\s*(\d*)(!?)$/i.exec(s) ?? (/^\d+$/.test(s) ? [s, s, "", ""] : null);
-  if (!m || (!m[1] && !m[2])) throw new Error(`Size should look like 800x, x600, 800x600 or 50% (got "${s}")`);
+  if (!m || (!m[1] && !m[2])) throw new UserError("{m}", { m: `Size should look like 800x, x600, 800x600 or 50% (got "${s}")` });
   const W = +m[1] || 0, H = +m[2] || 0;
   if (m[3] && W && H) return [W, H];
   if (W && H) { const f = Math.min(W / w, H / h); return [Math.max(1, Math.round(w * f)), Math.max(1, Math.round(h * f))]; }
@@ -191,7 +192,7 @@ export const invert = (im: Img) => lut(im, (v) => 255 - v);
 export const sepia = (im: Img, pct = 80) => { const k = clamp(pct, 0, 100) / 100; return mapRGB(im, (r, g, b, o) => { const sr = 0.393 * r + 0.769 * g + 0.189 * b, sg = 0.349 * r + 0.686 * g + 0.168 * b, sb = 0.272 * r + 0.534 * g + 0.131 * b; o[0] = r + (sr - r) * k; o[1] = g + (sg - g) * k; o[2] = b + (sb - b) * k; }); };
 /** Brightness and contrast, each −100…100. */
 export const brightnessContrast = (im: Img, br: number, ct: number) => { const c = clamp(ct, -100, 99.9) / 100, f = (1 + c) / (1 - c), b = (clamp(br, -100, 100) / 100) * 255; return lut(im, (v) => (v - 128) * f + 128 + b); };
-export const gamma = (im: Img, g: number) => { if (!(g > 0)) throw new Error("Gamma must be above 0"); return lut(im, (v) => 255 * Math.pow(v / 255, 1 / g)); };
+export const gamma = (im: Img, g: number) => { if (!(g > 0)) throw new UserError("Gamma must be above 0"); return lut(im, (v) => 255 * Math.pow(v / 255, 1 / g)); };
 export const solarize = (im: Img, pct: number) => { const t = (clamp(pct, 0, 100) / 100) * 255; return lut(im, (v) => (v > t ? 255 - v : v)); };
 export const posterize = (im: Img, levels: number) => { const n = clamp(Math.round(levels), 2, 256) - 1; return lut(im, (v) => (Math.round((v * n) / 255) * 255) / n); };
 export const threshold = (im: Img, pct: number) => { const t = (clamp(pct, 0, 100) / 100) * 255; return mapRGB(im, (r, g, b, o) => { o[0] = o[1] = o[2] = luma(r, g, b) >= t ? 255 : 0; }); };
@@ -238,7 +239,7 @@ export function colorBlind(im: Img, type: string): Img {
   const toS = (c: number) => 255 * (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(clamp(c, 0, 1), 1 / 2.4) - 0.055);
   if (type === "achromatopsia") return mapRGB(im, (r, g, b, o) => { o[0] = o[1] = o[2] = toS(0.2126 * toLin[r] + 0.7152 * toLin[g] + 0.0722 * toLin[b]); });
   const m = CVD[type];
-  if (!m) throw new Error(`Type should be one of ${CVD_TYPES.join(", ")}`);
+  if (!m) throw new UserError("Type should be one of {a0}", { a0: CVD_TYPES.join(", ") });
   return mapRGB(im, (r, g, b, o) => { const R = toLin[r], G = toLin[g], B = toLin[b]; for (let k = 0; k < 3; k++) o[k] = toS(m[k * 3] * R + m[k * 3 + 1] * G + m[k * 3 + 2] * B); });
 }
 

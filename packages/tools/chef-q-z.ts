@@ -170,7 +170,7 @@ export function parseUA(ua: string) {
   else if ((m = ua.match(/Mac OS X ([\d_.]+)/))) os = ["macOS", m[1].replace(/_/g, ".")];
   else if (/CrOS/.test(ua)) os = ["Chrome OS", ""];
   else if (/Linux/.test(ua)) os = ["Linux", ""];
-  const engine = /Trident/.test(ua) ? "Trident" : /Gecko\/\d/.test(ua) && !/like Gecko/.test(ua) ? "Gecko" : /Chrome\/|CriOS/.test(ua) && !/iPhone|iPad/.test(ua) ? "Blink" : /AppleWebKit/.test(ua) ? "WebKit" : "Unknown";
+  const engine = /Trident/.test(ua) ? "Trident" : /Gecko\/\d/.test(ua) && !/like Gecko/.test(ua) ? "Gecko" : /Chrome\/|CriOS/.test(ua) && !/iPhone|iPad/.test(ua) ? "Blink" : /AppleWebKit/.test(ua) ? "WebKit" : "Unknown";  // error-ok: a regex test or fixed label, not an error message
   const device = /bot|crawl|spider|curl|wget|python/i.test(ua) ? "Bot" : /iPad|Tablet/.test(ua) || (/Android/.test(ua) && !/Mobile/.test(ua)) ? "Tablet" : /Mobi|iPhone|Android/.test(ua) ? "Mobile" : "Desktop";
   return { browser: b?.[0] ?? "Unknown", browserVersion: bv ?? "", engine, os: os[0], osVersion: os[1], device, vendor: /iPhone|iPad|Macintosh/.test(ua) ? "Apple" : /SM-|Samsung/.test(ua) ? "Samsung" : /Pixel/.test(ua) ? "Google" : "" };
 }

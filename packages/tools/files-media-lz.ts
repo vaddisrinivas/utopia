@@ -1,5 +1,6 @@
 // LZ4 frames (lz4js), and LZMA (.lzma, and LZMA2 inside .xz): our compressors and decompressors, written from the
 // format specs, as no permissive pure-JS LZMA encoder exists and xz-decompress (async wasm) reads neither .lzma nor zip's LZMA.
+import { UserError } from "@utopia/util/say";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { compress, decompress, decompressBlock } from "lz4js";
 import { hash as xxh32 } from "lz4js/xxh32.js";
@@ -24,18 +25,18 @@ export function unlz4(d: Uint8Array) {
       while (i + 4 <= d.length) {
         const sz = rd32(d, i);
         if (sz === 0x184c2102 || sz === 0x184d2204 || sz >>> 4 === 0x184d2a5) break;
-        if (i + 4 + sz > d.length) throw new Error("LZ4 data is truncated");
+        if (i + 4 + sz > d.length) throw new UserError("LZ4 data is truncated");
         out.bytes(dst.subarray(0, decompressBlock(d, dst, i + 4, sz, 0)));
         i += 4 + sz;
       }
       continue;
     }
-    if (magic !== 0x184d2204) throw new Error("Not an LZ4 file");
+    if (magic !== 0x184d2204) throw new UserError("Not an LZ4 file");
     const flg = d[i], hdr = 2 + (flg & 8 ? 8 : 0) + (flg & 1 ? 4 : 0); // FLG, BD, [size], [dict id]; then HC
-    if (((xxh32(0, d, i, hdr) >>> 8) & 255) !== d[i + hdr]) throw new Error("LZ4 header checksum mismatch");
+    if (((xxh32(0, d, i, hdr) >>> 8) & 255) !== d[i + hdr]) throw new UserError("LZ4 header checksum mismatch");
     i += hdr + 1;
     for (;;) {
-      if (i + 4 > d.length) throw new Error("LZ4 data is truncated");
+      if (i + 4 > d.length) throw new UserError("LZ4 data is truncated");
       const sz = rd32(d, i) & 0x7fffffff;
       i += 4;
       if (!sz) break;
@@ -43,8 +44,8 @@ export function unlz4(d: Uint8Array) {
     }
     const plain = decompress(d.subarray(start, i + (flg & 4 ? 4 : 0)));
     if (flg & 4) {
-      if (i + 4 > d.length) throw new Error("LZ4 data is truncated");
-      if (xxh32(0, plain, 0, plain.length) !== rd32(d, i)) throw new Error("LZ4 content checksum mismatch");
+      if (i + 4 > d.length) throw new UserError("LZ4 data is truncated");
+      if (xxh32(0, plain, 0, plain.length) !== rd32(d, i)) throw new UserError("LZ4 content checksum mismatch");
       i += 4;
     }
     out.bytes(plain);
@@ -70,7 +71,7 @@ const nextLit = (s: number) => (s < 4 ? 0 : s < 10 ? s - 3 : s - 6);
 class RangeDec {
   range = 0xffffffff; code = 0;
   constructor(public d: Uint8Array, public i: number) {
-    if (d[i] !== 0) throw new Error("Corrupt LZMA data");
+    if (d[i] !== 0) throw new UserError("Corrupt LZMA data");
     for (let k = 1; k < 5; k++) this.code = ((this.code << 8) | d[i + k]) >>> 0;
     this.i += 5;
   }
@@ -127,7 +128,7 @@ function lzmaRun(rc: RangeDec, m: Model, out: Buf, end: number, base: number) {
     }
     let len: number;
     if (rc.bit(m.isRep, st)) {
-      if (pos === 0) throw new Error("Corrupt LZMA data");
+      if (pos === 0) throw new UserError("Corrupt LZMA data");
       if (!rc.bit(m.isRepG0, st)) {
         if (!rc.bit(m.isRep0Long, (st << 4) | ps)) { m.state = st < 7 ? 9 : 11; out.byte(out.a[out.n - r[0] - 1]); continue; }
       } else {
@@ -152,14 +153,14 @@ function lzmaRun(rc: RangeDec, m: Model, out: Buf, end: number, base: number) {
         if (dist === 0xffffffff) return true; // end marker
         r[0] = dist;
       }
-      if (r[0] >= pos) throw new Error("Corrupt LZMA data: distance too far");
+      if (r[0] >= pos) throw new UserError("Corrupt LZMA data: distance too far");
     }
     out.copy(r[0] + 1, Math.min(len + 2, end - out.n));
   }
   return false;
 }
 
-const props = (b: number) => { if (b >= 225) throw new Error("Bad LZMA properties"); return [b % 9, Math.floor(b / 9) % 5, Math.floor(b / 45)]; };
+const props = (b: number) => { if (b >= 225) throw new UserError("Bad LZMA properties"); return [b % 9, Math.floor(b / 9) % 5, Math.floor(b / 45)]; };
 
 /** Decodes a legacy .lzma (LZMA-alone) file. */
 export function unlzma(d: Uint8Array) {
@@ -182,10 +183,10 @@ function unlzma2(d: Uint8Array, i: number, out: Buf) {
   let m: Model | undefined, base = out.n;
   for (;;) {
     const c = d[i++];
-    if (c === undefined) throw new Error("LZMA2 data is truncated");
+    if (c === undefined) throw new UserError("LZMA2 data is truncated");
     if (c === 0) return i;
     if (c < 0x80) {
-      if (c > 2) throw new Error("Corrupt LZMA2 data");
+      if (c > 2) throw new UserError("Corrupt LZMA2 data");
       if (c === 1) base = out.n;
       const n = ((d[i] << 8) | d[i + 1]) + 1;
       out.bytes(d.subarray(i + 2, i + 2 + n));
@@ -196,7 +197,7 @@ function unlzma2(d: Uint8Array, i: number, out: Buf) {
     i += 4;
     if (mode === 3) base = out.n;
     if (mode >= 2) { const [lc, lp, pb] = props(d[i++]); m = new Model(lc, lp, pb); }
-    else if (!m) throw new Error("Corrupt LZMA2 data");
+    else if (!m) throw new UserError("Corrupt LZMA2 data");
     else if (mode === 1) m = new Model(m.lc, m.lp, m.pb);
     lzmaRun(new RangeDec(d, i), m, out, out.n + un, base);
     i += packed;
@@ -388,18 +389,18 @@ export function unxz(d: Uint8Array) {
   let i = 0;
   while (i < d.length) {
     if (d[i] === 0) { i++; continue; } // stream padding
-    if (!(d[i] === 0xfd && d[i + 1] === 0x37 && d[i + 2] === 0x7a && d[i + 3] === 0x58 && d[i + 4] === 0x5a && d[i + 5] === 0)) throw new Error("Not an xz file");
+    if (!(d[i] === 0xfd && d[i + 1] === 0x37 && d[i + 2] === 0x7a && d[i + 3] === 0x58 && d[i + 4] === 0x5a && d[i + 5] === 0)) throw new UserError("Not an xz file");
     const check = d[i + 7] & 15, checkLen = check === 0 ? 0 : check === 1 ? 4 : check === 4 ? 8 : check === 10 ? 32 : 4 << ((check - 1) / 3 | 0);
     i += 12;
     while (d[i] !== 0) {
       const hsize = (d[i] + 1) * 4, p = { i: i + 1 }, flags = d[p.i++], nf = (flags & 3) + 1;
-      if (crc32(d.subarray(i, i + hsize - 4)) !== rd32(d, i + hsize - 4)) throw new Error("xz block header is damaged");
+      if (crc32(d.subarray(i, i + hsize - 4)) !== rd32(d, i + hsize - 4)) throw new UserError("xz block header is damaged");
       if (flags & 0x40) readVar(d, p);
       if (flags & 0x80) readVar(d, p);
       const filters: [number, Uint8Array][] = [];
       for (let k = 0; k < nf; k++) { const id = readVar(d, p), n = readVar(d, p); filters.push([id, d.subarray(p.i, p.i + n)]); p.i += n; }
-      if (filters[filters.length - 1][0] !== 0x21) throw new Error("This xz file uses a filter other than LZMA2");
-      for (const [id] of filters.slice(0, -1)) if (id !== 3) throw new Error(`This xz file uses filter 0x${id.toString(16)} (only LZMA2 and delta are supported)`);
+      if (filters[filters.length - 1][0] !== 0x21) throw new UserError("This xz file uses a filter other than LZMA2");
+      for (const [id] of filters.slice(0, -1)) if (id !== 3) throw new UserError("This xz file uses filter 0x{a0} (only LZMA2 and delta are supported)", { a0: id.toString(16) });
       const blockStart = i, start = out.n;
       i = unlzma2(d, i + hsize, out);
       for (const [, pr] of filters.slice(0, -1).reverse()) { // delta filter
@@ -408,7 +409,7 @@ export function unxz(d: Uint8Array) {
       }
       while ((i - blockStart) % 4) i++;
       const data = out.a.subarray(start, out.n), sum = d.subarray(i, i + checkLen);
-      if ((check === 1 && crc32(data) !== rd32(sum, 0)) || (check === 4 && !eq(crc64(data), sum)) || (check === 10 && !eq(sha256(data), sum))) throw new Error("xz integrity check failed");
+      if ((check === 1 && crc32(data) !== rd32(sum, 0)) || (check === 4 && !eq(crc64(data), sum)) || (check === 10 && !eq(sha256(data), sum))) throw new UserError("xz integrity check failed");
       i += checkLen;
     }
     const p = { i: i + 1 }, records = readVar(d, p);

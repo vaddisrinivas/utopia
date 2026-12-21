@@ -1,6 +1,7 @@
 // PDF conversions: text, Markdown, HTML, Office (DOCX/XLSX/PPTX/ODT/ODS/ODP), e-books (EPUB/FB2/MOBI/XPS/CBZ) and
 // images to PDF (pdf-lib via pdf-make); PDF to text, positioned XML, HTML, DOCX/ODT and SVG (pdf.js); search, word count
 // and text compare (diff). Office/e-book conversions keep text, headings, lists, tables and images, not exact layout.
+import { UserError } from "@utopia/util/say";
 import { diffArrays } from "diff";
 import { strFromU8, unzipSync, zipSync, type Unzipped } from "fflate";
 import { PDFDocument, rgb, StandardFonts } from "@cantoo/pdf-lib";
@@ -12,12 +13,12 @@ import { find, findAll, htmlBlocks, imagesToPdf, local, markdownBlocks, parseML,
 import { pageSVG } from "./pdf-svg";
 
 // ---- inputs
-const utf8 = (b: Uint8Array) => { try { return new TextDecoder("utf-8", { fatal: true }).decode(b).replace(/^\ufeff/, ""); } catch { let s = ""; for (const c of b) s += String.fromCharCode(c); return s; } };
+const utf8 = (b: Uint8Array) => { try { return new TextDecoder("utf-8", { fatal: true }).decode(b).replace(/^\ufeff/, ""); } catch { let s = ""; for (const c of b) s += String.fromCharCode(c); return s; } };  // error-ok: the cause adds nothing for the reader, the fixed sentence is the message
 /** A picked file wins; otherwise the pasted text. */
 function textIn(i: Inputs): { text: string; name: string } {
   if (isBytes(i.file)) return { text: utf8(i.file.data), name: i.file.name };
   if (String(i.text ?? "").trim()) return { text: String(i.text), name: "document" };
-  throw new Error("Paste some text or choose a file");
+  throw new UserError("Paste some text or choose a file");
 }
 const FILE_IN = (accept: string, label = "File") => ({ name: "file", label, kind: "file" as const, accept });
 /** Paste box plus an optional file, for the text → PDF converters. */
@@ -30,7 +31,7 @@ type PageText = { n: number; page: PDFPageProxy; lines: Line[]; w: number; h: nu
 /** Text lines of the chosen pages, with the viewport (displayed size, user space → top-left coordinates). */
 async function pagesLines(i: Inputs, spec?: unknown, key = "pdf"): Promise<PageText[]> {
   let js;
-  try { js = await reader(bytesIn(i, key).data, String(i.password ?? "")); } catch (e) { throw new Error(/password/i.test((e as Error).message) ? "This PDF needs a password: unlock it first with “Unlock PDF”" : "Not a PDF file"); }
+  try { js = await reader(bytesIn(i, key).data, String(i.password ?? "")); } catch (e) { throw new UserError("{m}", { m: /password/i.test((e as Error).message) ? "This PDF needs a password: unlock it first with “Unlock PDF”" : "Not a PDF file" }); }
   return Promise.all(pageList(String(spec ?? ""), js.numPages).map(async (k) => { const page = await js.getPage(k + 1), vp = page.getViewport({ scale: 1 }); return { n: k + 1, page, lines: await lines(page), w: vp.width, h: vp.height, vt: vp.transform }; }));
 }
 const at = (m: number[], x: number, y: number) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
@@ -185,10 +186,10 @@ function odf(z: Unzipped): Block[] {
 }
 function officeToPdf(f: Bytes, paperName: string): Promise<Uint8Array> {
   const ext = (/\.(\w+)$/.exec(f.name)?.[1] ?? "").toLowerCase();
-  if (f.data[0] !== 0x50 || f.data[1] !== 0x4b) throw new Error(ext === "doc" || ext === "xls" || ext === "ppt" ? "Old binary Office files (.doc/.xls/.ppt) aren't supported; save as .docx/.xlsx/.pptx" : "Not an Office/OpenDocument file");
+  if (f.data[0] !== 0x50 || f.data[1] !== 0x4b) throw new UserError("{m}", { m: ext === "doc" || ext === "xls" || ext === "ppt" ? "Old binary Office files (.doc/.xls/.ppt) aren't supported; save as .docx/.xlsx/.pptx" : "Not an Office/OpenDocument file" });
   const z = unzipSync(f.data);
   const kind = z["word/document.xml"] ? "docx" : z["xl/workbook.xml"] ? "xlsx" : z["ppt/presentation.xml"] ? "pptx" : z["content.xml"] ? "odf" : "";
-  if (!kind) throw new Error("Unrecognized document (expected DOCX, XLSX, PPTX, ODT, ODS or ODP)");
+  if (!kind) throw new UserError("Unrecognized document (expected DOCX, XLSX, PPTX, ODT, ODS or ODP)");
   const blocks = kind === "docx" ? docx(z) : kind === "xlsx" ? xlsx(z) : kind === "pptx" ? pptx(z) : odf(z);
   const slides = kind === "pptx" || zipText(z, "mimetype").includes("presentation");
   return typeset(blocks, { paper: slides ? [720, 405] : paper(paperName, kind === "xlsx" || zipText(z, "mimetype").includes("spreadsheet")), margin: slides ? 40 : 56, title: stem(f.name) });
@@ -208,8 +209,8 @@ function mobi(b: Uint8Array): Block[] {
   const dv = new DataView(b.buffer, b.byteOffset, b.byteLength), count = dv.getUint16(76), offs = Array.from({ length: count }, (_, i) => dv.getUint32(78 + i * 8));
   const rec = (i: number) => b.subarray(offs[i], offs[i + 1] ?? b.length), r0 = rec(0), h = new DataView(r0.buffer, r0.byteOffset, r0.byteLength);
   const comp = h.getUint16(0), n = h.getUint16(8), crypt = h.getUint16(12);
-  if (crypt) throw new Error("This e-book is DRM-protected");
-  if (comp === 17480) throw new Error("HUFF/CDIC-compressed MOBI isn't supported");
+  if (crypt) throw new UserError("This e-book is DRM-protected");
+  if (comp === 17480) throw new UserError("HUFF/CDIC-compressed MOBI isn't supported");
   const isMobi = String.fromCharCode(...r0.subarray(16, 20)) === "MOBI", hlen = isMobi ? h.getUint32(20) : 0, enc = isMobi ? h.getUint32(28) : 1252;
   const flags = isMobi && hlen >= 0xe4 ? h.getUint16(0xf2) : 0, firstImg = isMobi && hlen >= 0x5c ? h.getUint32(0x6c) : 0;
   const parts: Uint8Array[] = [];
@@ -228,7 +229,7 @@ function mobi(b: Uint8Array): Block[] {
 }
 function epub(z: Unzipped): { blocks: Block[]; title: string } {
   const opfPath = find(xml(zipText(z, "META-INF/container.xml")), (e) => local(e.tag) === "rootfile")?.attrs["full-path"] ?? Object.keys(z).find((k) => k.endsWith(".opf"));
-  if (!opfPath) throw new Error("EPUB has no package file");
+  if (!opfPath) throw new UserError("EPUB has no package file");
   const opf = xml(zipText(z, opfPath)), man = new Map(findAll(opf, (e) => local(e.tag) === "item").map((e) => [e.attrs.id, resolve(opfPath, decodeURIComponent(e.attrs.href ?? ""))]));
   const title = textContent(find(opf, (e) => local(e.tag) === "title") ?? "").trim(), blocks: Block[] = [];
   for (const ir of findAll(opf, (e) => local(e.tag) === "itemref")) {
@@ -250,7 +251,7 @@ function fb2(src: string): { blocks: Block[]; title: string } {
 }
 async function xps(z: Unzipped): Promise<Uint8Array> {
   const pages = Object.keys(z).filter((k) => /\.fpage$/i.test(k)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-  if (!pages.length) throw new Error("XPS has no pages");
+  if (!pages.length) throw new UserError("XPS has no pages");
   const pdf = await PDFDocument.create(), font = await pdf.embedFont(StandardFonts.Helvetica);
   for (const p of pages) {
     const root = find(xml(strFromU8(z[p])), (e) => local(e.tag) === "FixedPage");
@@ -275,7 +276,7 @@ async function xps(z: Unzipped): Promise<Uint8Array> {
 function ebookToPdf(f: Bytes, paperName: string): Promise<Uint8Array> {
   const b = f.data, isZip = b[0] === 0x50 && b[1] === 0x4b, ext = (/\.(\w+)$/.exec(f.name)?.[1] ?? "").toLowerCase();
   if (String.fromCharCode(...b.subarray(60, 68)) === "BOOKMOBI" || String.fromCharCode(...b.subarray(60, 68)) === "TEXtREAd" || ext === "mobi" || ext === "azw" || ext === "prc") return typeset(mobi(b), { paper: paper(paperName), title: stem(f.name) });
-  if (!isZip) { const s = utf8(b); if (/<FictionBook/i.test(s)) { const r = fb2(s); return typeset(r.blocks, { paper: paper(paperName), title: r.title || stem(f.name) }); } throw new Error("Unrecognized e-book (expected EPUB, FB2, MOBI, XPS or CBZ)"); }
+  if (!isZip) { const s = utf8(b); if (/<FictionBook/i.test(s)) { const r = fb2(s); return typeset(r.blocks, { paper: paper(paperName), title: r.title || stem(f.name) }); } throw new UserError("Unrecognized e-book (expected EPUB, FB2, MOBI, XPS or CBZ)"); }
   const z = unzipSync(b);
   if (z["META-INF/container.xml"] || Object.keys(z).some((k) => k.endsWith(".opf"))) { const r = epub(z); return typeset(r.blocks, { paper: paper(paperName), title: r.title || stem(f.name) }); }
   if (Object.keys(z).some((k) => /\.fpage$/i.test(k))) return xps(z);
@@ -283,7 +284,7 @@ function ebookToPdf(f: Bytes, paperName: string): Promise<Uint8Array> {
   if (imgs.length) return imagesToPdf(imgs.map((k) => z[k]));
   const fb = Object.keys(z).find((k) => k.endsWith(".fb2"));
   if (fb) { const r = fb2(strFromU8(z[fb])); return typeset(r.blocks, { paper: paper(paperName), title: r.title }); }
-  throw new Error("Unrecognized e-book archive");
+  throw new UserError("Unrecognized e-book archive");
 }
 
 const MODES = ["layout", "plain"];
@@ -296,7 +297,7 @@ export const tools: Tool[] = [
   T("pdf.grep", "Search PDF Text", "Lines matching a regular expression (case-insensitive), with page numbers.", [PDF_IN, { name: "pattern", hint: "text or regular expression" }],
     async (i) => {
       const p = String(i.pattern ?? "");
-      if (!p) throw new Error("Type what to search for");
+      if (!p) throw new UserError("Type what to search for");
       let re: RegExp;
       try { re = new RegExp(p, "i"); } catch { re = new RegExp(p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"); }
       const hits = (await pagesLines(i)).flatMap((pg) => pg.lines.filter((l) => re.test(l.text)).map((l) => `page ${pg.n}: ${l.text}`));
@@ -337,7 +338,7 @@ export const tools: Tool[] = [
     },
     () => [[I({ pdf: three() }), (o) => { const s = html(o); return s.includes('id="p3"') && s.includes(">Charlie closing words</span>") && s.includes("left:72pt"); }],
       [I({ pdf: sample("rot", ["Turned page"], { rotate: 90 }) }), (o) => { const s = html(o); return s.includes(">Turned page</span>") && s.includes("rotate("); }],
-      [I({ pdf: typeset(markdownBlocks("Plain **bold** and *slanted* words")).then((d) => file("md.pdf", d, "application/pdf")) }), (o) => { const s = html(o); return /font-weight:bold[^>]*>bold<\/span>/.test(s) && /font-style:italic[^>]*>slanted<\/span>/.test(s) && !/font-(weight|style)[^>]*>Plain /.test(s); }]]),
+      [I({ pdf: typeset(markdownBlocks("Plain **bold** and *slanted* words")).then((d) => file("md.pdf", d, "application/pdf")) }), (o) => { const s = html(o); return /font-weight:bold[^>]*>bold<\/span>/.test(s) && /font-style:italic[^>]*>slanted<\/span>/.test(s) && !/font-(weight|style)[^>]*>Plain /.test(s); }]]),  // error-ok: a regex test or fixed label, not an error message
   T("pdf.to-word", "PDF to Word / ODT", "Editable DOCX or ODT with the PDF's paragraphs and headings (text only).", [PDF_IN, { name: "format", kind: "choice", options: ["docx", "odt"], value: "docx" }],
     async (i) => {
       const f = bytesIn(i), pages = await pagesLines(i), body = bodySize(pages.flatMap((p) => p.lines)), paras = pages.map((p) => paragraphs(p.lines, body));
@@ -387,7 +388,7 @@ export const tools: Tool[] = [
       [{ file: doc("x.html", "<p>A<br>B</p><pre>  x   y</pre><p><a href=\"https://e.com\">link</a></p>") }, isPdf((p) => { const t = words(p).split("\n"); return same(t.slice(0, 2), ["A", "B"]) && t.some((l) => /^x +y$/.test(l)) && p.pages[0].node.Annots()?.size() === 1; })]]),
   T("pdf.from-images", "Images to PDF", "One page per image, in order: JPEG kept as-is, PNG/GIF/BMP losslessly. Page = image size, or fitted to paper.",
     [{ name: "images", label: "Images", kind: "files", accept: "image/*" }, PAPER_IN("image size", ["image size"]), { name: "margin", kind: "number", value: 0 }],
-    async (i) => { const imgs = (Array.isArray(i.images) ? i.images : [i.images]).filter(isBytes) as Bytes[]; if (!imgs.length) throw new Error("Choose images"); return out(imgs[0].name || "images", await imagesToPdf(imgs.map((b) => b.data), i.paper && i.paper !== "image size" ? { paper: paper(String(i.paper)), margin: Number(i.margin) || 0 } : {})); },
+    async (i) => { const imgs = (Array.isArray(i.images) ? i.images : [i.images]).filter(isBytes) as Bytes[]; if (!imgs.length) throw new UserError("Choose images"); return out(imgs[0].name || "images", await imagesToPdf(imgs.map((b) => b.data), i.paper && i.paper !== "image size" ? { paper: paper(String(i.paper)), margin: Number(i.margin) || 0 } : {})); },
     () => [[{ images: [imageFile("jpeg"), imageFile("png"), imageFile("gif"), imageFile("bmp")] }, isPdf((p) => p.pages.length === 4 && same(box(p.pages[0]), [0, 0, 48, 36]))], [{ images: [imageFile("png")], paper: "A4", margin: 20 }, isPdf((p) => same(box(p.pages[0]), [0, 0, 595.28, 841.89]))]]),
   T("pdf.from-office", "Office to PDF", "Word, Excel, PowerPoint and OpenDocument files to PDF: text, headings, lists, tables and images (not the exact layout).", [{ name: "file", label: "Document", kind: "file", accept: ".docx,.xlsx,.pptx,.odt,.ods,.odp" }, PAPER_IN()],
     async (i) => { const f = bytesIn(i, "file"); return out(f.name, await officeToPdf(f, String(i.paper ?? "A4"))); },

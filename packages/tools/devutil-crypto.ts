@@ -1,3 +1,4 @@
+import { UserError } from "@utopia/util/say";
 import { cbc } from "@noble/ciphers/aes.js";
 import { blake2b, blake2s } from "@noble/hashes/blake2.js";
 import { blake3 } from "@noble/hashes/blake3.js";
@@ -36,10 +37,10 @@ export const hotp = (key: Uint8Array, counter: number, digits = 6, algo: keyof t
 // ---- JWT (HMAC) ----
 const JALG: Record<string, Parameters<typeof hmac>[0]> = { HS256: sha256, HS384: sha384, HS512: sha512 };
 const keyBytes = (k: string, fmt: string) => (fmt === "base64url" ? unb64u(k) : fmt === "hex" ? unhex(k) : utf8(k));
-const jparse = (s: string) => { try { return JSON.parse(str(unb64u(s))); } catch { throw new Error("Not a JWT: a part isn't Base64url JSON"); } };
+const jparse = (s: string) => { try { return JSON.parse(str(unb64u(s))); } catch { throw new UserError("Not a JWT: a part isn't Base64url JSON"); } };  // error-ok: the cause adds nothing for the reader, the fixed sentence is the message
 const iso = (t: unknown) => (typeof t === "number" ? new Date(t * 1000).toISOString() : undefined);
 const jwtDecode = (token: string) => {
-  const p = token.trim().split("."); if (p.length !== 3) throw new Error("A JWT has three dot-separated parts");
+  const p = token.trim().split("."); if (p.length !== 3) throw new UserError("A JWT has three dot-separated parts");
   const header = jparse(p[0]), payload = jparse(p[1]);
   return { header, payload, signature: p[2], issuedAt: iso(payload.iat), notBefore: iso(payload.nbf), expires: iso(payload.exp), ...(typeof payload.exp === "number" && { expired: payload.exp * 1000 < Date.now() }) };
 };
@@ -49,7 +50,7 @@ const timingEq = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.re
 const LOWER = "abcdefghijkmnopqrstuvwxyz", UPPER = "ABCDEFGHJKLMNPQRSTUVWXYZ", DIGITS = "23456789", SYMBOLS = "!@#$%^&*()-_=+[]{};:,.?/~";
 const password = (len: number, symbols: boolean, similar: boolean) => {
   const sets = [similar ? LOWER + "l" : LOWER, similar ? UPPER + "IO" : UPPER, similar ? DIGITS + "01" : DIGITS, ...(symbols ? [SYMBOLS] : [])];
-  if (len < sets.length) throw new Error(`Length must be at least ${sets.length}`);
+  if (len < sets.length) throw new UserError("Length must be at least {a0}", { a0: sets.length });
   const all = sets.join("");
   return shuffle([...sets.map((s) => pick([...s])), ...Array.from({ length: len - sets.length }, () => all[randInt(all.length)])]).join("");
 };
@@ -94,14 +95,14 @@ export const tools: Tool[] = [
       [{ input: file("m", "what do ya want for nothing?"), key: "Jefe", algo: "sha512" }, "164b7a7bfcf819e2e395fbe73b56e0a387bd64222e831fd610270cd7ea2505549758bf75c05a994a6d034f65f8f0e6fdcaeab1a34d4a6b4b636e070a38bce737"],
       [{ input: file("m", "what do ya want for nothing?"), key: "Jefe", algo: "md5" }, "750c783e6ab0b503eaa86e310a5db738"]]),
   T("security.pbkdf2", "Derive Key (PBKDF2)", "crypto", "PBKDF2-HMAC key from a password and salt.", [sec("password"), txt("salt"), nf("iterations", 600000), nf("length", 32, { label: "Length (bytes)" }), ch("hash", ["sha256", "sha512", "sha1"]), ch("format", ["hex", "base64"])],
-    (i) => { const c = N(i.iterations, 600000); if (c < 1 || c > 10_000_000) throw new Error("Iterations must be 1–10,000,000"); return hashOut(pbkdf2(HM[S(i.hash, "sha256") as "sha1"], utf8(S(i.password)), utf8(S(i.salt)), { c, dkLen: Math.min(1024, Math.max(1, N(i.length, 32))) }), S(i.format, "hex")); },
+    (i) => { const c = N(i.iterations, 600000); if (c < 1 || c > 10_000_000) throw new UserError("Iterations must be 1–10,000,000"); return hashOut(pbkdf2(HM[S(i.hash, "sha256") as "sha1"], utf8(S(i.password)), utf8(S(i.salt)), { c, dkLen: Math.min(1024, Math.max(1, N(i.length, 32))) }), S(i.format, "hex")); },
     [[{ password: "password", salt: "salt", iterations: 1, length: 32 }, "120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b"],
       [{ password: "password", salt: "salt", iterations: 4096, length: 32 }, "c5e478d59288c841aa530db6845c4c8d962893a001ce4e11a4963873aa98134a"],
       [{ password: "password", salt: "salt", iterations: 2, length: 20, hash: "sha1" }, "ea6c014dc72d6f8ccd1ed92ace1d41f0d8de8957"]]),
   T("security.totp", "2FA Code (TOTP / HOTP)", "crypto", "Time-based (RFC 6238) or counter-based (RFC 4226) one-time codes from a Base32 secret; can also check a code.", [sec("secret", { hint: "Base32, e.g. JBSWY3DPEHPK3PXP" }), ch("digits", ["6", "8"]), nf("period", 30), ch("algo", ["sha1", "sha256", "sha512"]), nf("counter", undefined, { hint: "set for HOTP" }), nf("at", undefined, { label: "At (Unix seconds)", hint: "default: now" }), txt("check", "", { label: "Code to check" })],
     (i) => {
       const key = unbase32(S(i.secret)), digits = N(i.digits, 6), algo = S(i.algo, "sha1") as "sha1", period = Math.max(1, N(i.period, 30));
-      if (!key.length) throw new Error("Enter the Base32 secret");
+      if (!key.length) throw new UserError("Enter the Base32 secret");
       const hotpMode = Number.isFinite(N(i.counter, NaN)), at = N(i.at, Date.now() / 1000), ctr = hotpMode ? N(i.counter, 0) : Math.floor(at / period);
       const out: Record<string, unknown> = { code: hotp(key, ctr, digits, algo), counter: ctr, ...(!hotpMode && { secondsLeft: period - Math.floor(at % period) }) };
       const want = S(i.check).replace(/\s/g, "");
@@ -121,7 +122,7 @@ export const tools: Tool[] = [
         { header: { typ: "JWT", alg: "HS256" }, payload: { iss: "joe", exp: 1300819380, "http://example.com/is_root": true }, signature: "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk", expires: "2011-03-22T18:43:00.000Z", expired: true }]]),
   T("dev.jwt-sign", "Sign JWT (HMAC)", "dev", "Create an HS256/384/512 JWT from JSON claims; adds iat, and exp when an expiry is set.", [sec("key"), long("claims", '{"sub":"me"}'), ch("alg", ["HS256", "HS384", "HS512"]), nf("expires_in", 3600, { label: "Expires in (seconds, 0 = never)" }), ch("key_format", ["text", "base64url", "hex"])],
     (i) => {
-      let claims: Record<string, unknown>; try { claims = JSON.parse(S(i.claims, "{}")); } catch { throw new Error("Claims must be a JSON object"); }
+      let claims: Record<string, unknown>; try { claims = JSON.parse(S(i.claims, "{}")); } catch { throw new UserError("Claims must be a JSON object"); }  // error-ok: the cause adds nothing for the reader, the fixed sentence is the message
       const alg = S(i.alg, "HS256"), now = Math.floor(Date.now() / 1000), exp = N(i.expires_in, 0);
       claims = { ...claims, ...(claims.iat === undefined && { iat: now }) };
       if (exp > 0 && claims.exp === undefined) claims.exp = (claims.iat as number) + exp;
@@ -168,7 +169,7 @@ export const tools: Tool[] = [
     [[{ length: 4, count: 200 }, (o) => String(o).split("\n").every((p) => /^\d{4}$/.test(p) && !weakPin(p))], [{ length: 6 }, (o) => /^\d{6}$/.test(String(o))]]),
   T("files.encrypt", "Encrypt File (password)", "crypto", "AES-256-CBC with a PBKDF2-SHA256 key (600k rounds); OpenSSL-compatible. Not authenticated: keep a checksum if tampering matters.", [fil("input"), sec("password")],
     (i) => {
-      const f = i.input as Bytes, pw = S(i.password); if (!pw) throw new Error("Enter a password");
+      const f = i.input as Bytes, pw = S(i.password); if (!pw) throw new UserError("Enter a password");
       const salt = rand(8), [k, iv] = deriveKeyIv(pw, salt);
       return file(`${f.name}.enc`, cat(MAGIC, salt, cbc(k, iv).encrypt(f.data)));
     },
@@ -176,9 +177,9 @@ export const tools: Tool[] = [
   T("files.decrypt", "Decrypt File (password)", "crypto", "Decrypt a file made by Encrypt File (or by openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -md sha256).", [fil("input"), sec("password")],
     (i) => {
       const f = i.input as Bytes, d = f.data;
-      if (d.length < 32 || str(d.subarray(0, 8)) !== "Salted__") throw new Error("Not an encrypted file (missing Salted__ header)");
+      if (d.length < 32 || str(d.subarray(0, 8)) !== "Salted__") throw new UserError("Not an encrypted file (missing Salted__ header)");
       const [k, iv] = deriveKeyIv(S(i.password), d.subarray(8, 16));
-      try { return file(f.name.replace(/\.enc$/i, "") || "decrypted", cbc(k, iv).decrypt(d.subarray(16))); } catch { throw new Error("Wrong password, or the file is damaged"); }
+      try { return file(f.name.replace(/\.enc$/i, "") || "decrypted", cbc(k, iv).decrypt(d.subarray(16))); } catch { throw new UserError("Wrong password, or the file is damaged"); }  // error-ok: the cause adds nothing for the reader, the fixed sentence is the message
     },
     [[{ input: file("n.txt.enc", unb64("U2FsdGVkX18BAgMEBQYHCGdsiMuw1jPgQdeXDZzlyCc=")), password: "secret" }, file("n.txt", "hello world\n")]]),
   T("encode", "Encode", "encode", "Base64, URL and HTML encoding/decoding, hex, and common hashes of text.", [ch("op", ENCODE_OPS), long("text")],
@@ -203,7 +204,7 @@ export const tools: Tool[] = [
       [{ op: "sha1", text: "abc" }, "a9993e364706816aba3e25717850c26c9cd0d89d"], [{ op: "base64url decode", text: "aMOpbGxv" }, "héllo"]]),
   T("regex", "Regex", "dev", "Test a regular expression: every match with its position and groups, plus an optional replace preview.", [txt("pattern", "\\b(\\w)(\\w*)\\b"), txt("flags", "g"), long("text"), txt("replace", "", { hint: "optional, e.g. $2$1" })],
     (i) => {
-      let re: RegExp; try { re = new RegExp(S(i.pattern), S(i.flags, "g").replace(/[^dgimsuyv]/g, "").replace(/g|$/, "g")); } catch (e) { throw new Error(`Bad pattern: ${(e as Error).message}`); }
+      let re: RegExp; try { re = new RegExp(S(i.pattern), S(i.flags, "g").replace(/[^dgimsuyv]/g, "").replace(/g|$/, "g")); } catch (e) { throw new UserError("Bad pattern: {a0}", { a0: (e as Error).message }); }
       const s = S(i.text), matches = [...s.matchAll(re)].slice(0, 1000).map((m) => ({ match: m[0], index: m.index, ...(m.length > 1 && { groups: m.slice(1) }), ...(m.groups && { named: { ...m.groups } }) }));
       return { count: matches.length, matches, ...(i.replace !== undefined && S(i.replace) !== "" && { replaced: s.replace(new RegExp(re.source, S(i.flags, "g")), S(i.replace)) }) };
     },

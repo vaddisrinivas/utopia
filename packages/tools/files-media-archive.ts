@@ -1,5 +1,6 @@
 // Archive containers: zip, tar (ustar/GNU/pax), ar/deb, cpio, ISO 9660 (with Joliet), cab (MSZIP), and single-file
 // compressors (gzip, bzip2, xz, lzma, zstd, lz4, brotli). Readers give entries with lazy data; zip and tar have writers.
+import { UserError } from "@utopia/util/say";
 import { Zip, ZipPassThrough, deflateSync, gunzipSync, inflateSync } from "fflate";
 import { unbrotli } from "./files-media-brotli";
 import { bunzip2 } from "./files-media-bzip2";
@@ -48,7 +49,7 @@ export function decompress(d: Uint8Array, k: Kind): Uint8Array {
     case "lz4": return unlz4(d);
     case "lzma": return unlzma(d);
     case "br": return unbrotli(d);
-    default: throw new Error(`Not a compressed stream: ${k}`);
+    default: throw new UserError("Not a compressed stream: {a0}", { a0: k });
   }
 }
 
@@ -78,7 +79,7 @@ export function readTar(d: Uint8Array): Entry[] {
   let off = 0, long: string | undefined, longLink: string | undefined, pax: Record<string, string> = {};
   while (off + 512 <= d.length) {
     if (d.subarray(off, off + 512).every((b) => !b)) break;
-    if (!tarSum(d, off)) throw new Error("Corrupt tar header");
+    if (!tarSum(d, off)) throw new UserError("Corrupt tar header");
     const h = d.subarray(off, off + 512), type = String.fromCharCode(h[156] || 48);
     let name = cstr(h, 0, 100);
     if (at(h, 257, "ustar")) { const pre = cstr(h, 345, 155); if (pre) name = `${pre}/${name}`; }
@@ -156,12 +157,12 @@ const METHODS: Record<number, string> = { 0: "stored", 8: "deflate", 9: "deflate
 export function readZip(d: Uint8Array): Entry[] {
   let e = d.length - 22;
   while (e >= Math.max(0, d.length - 65557) && u32(d, e) !== 0x06054b50) e--;
-  if (e < 0 || u32(d, e) !== 0x06054b50) throw new Error("Not a zip file (no central directory)");
+  if (e < 0 || u32(d, e) !== 0x06054b50) throw new UserError("Not a zip file (no central directory)");
   let count = u16(d, e + 10), cd = u32(d, e + 16);
   if ((count === 0xffff || cd === 0xffffffff) && u32(d, e - 20) === 0x07064b50) { const z = u64(d, e - 12); count = u64(d, z + 32); cd = u64(d, z + 48); }
   const out: Entry[] = [];
   for (let k = 0, p = cd; k < count; k++) {
-    if (u32(d, p) !== 0x02014b50) throw new Error("Corrupt zip central directory");
+    if (u32(d, p) !== 0x02014b50) throw new UserError("Corrupt zip central directory");
     const flags = u16(d, p + 8), method = u16(d, p + 10), crc = u32(d, p + 16), nl = u16(d, p + 28), xl = u16(d, p + 30), cl = u16(d, p + 32);
     let packed = u32(d, p + 20), size = u32(d, p + 24), local = u32(d, p + 42);
     const name = flags & 0x800 ? str(d.subarray(p + 46, p + 46 + nl)) : String.fromCharCode(...d.subarray(p + 46, p + 46 + nl));
@@ -177,11 +178,11 @@ export function readZip(d: Uint8Array): Entry[] {
     out.push({
       path: name, size, packed, crc, mtime, mode, dir: name.endsWith("/") || (mode !== undefined && (mode & 0o170000) === 0o040000), method: METHODS[method] ?? `method ${method}`,
       read: () => {
-        if (flags & 1) throw new Error(`${name} is encrypted`);
+        if (flags & 1) throw new UserError("{a0} is encrypted", { a0: name });
         const raw = d.subarray(at0, at0 + packed);
         const data = method === 0 ? raw : method === 8 ? inflateSync(raw) : method === 12 ? bunzip2(raw) : method === 14 ? lzmaRaw(raw, 4 + u16(raw, 2), raw[4], size) : method === 93 ? unzstd(raw) : method === 95 ? unxz(raw) : null;
-        if (!data) throw new Error(`${name} uses ${METHODS[method] ?? `compression method ${method}`}, which isn't supported`);
-        if (crc32(data) !== crc) throw new Error(`${name}: CRC mismatch (damaged)`);
+        if (!data) throw new UserError("{a0} uses {a1}, which isn't supported", { a0: name, a1: METHODS[method] ?? `compression method ${method}` });
+        if (crc32(data) !== crc) throw new UserError("{a0}: CRC mismatch (damaged)", { a0: name });
         return data;
       },
     });
@@ -292,7 +293,7 @@ function readCab(d: Uint8Array): Entry[] {
       const size = u16(d, q + 4), raw = d.subarray(q + 8 + rData, q + 8 + rData + size);
       if (f.type === 0) out.bytes(raw);
       else if (f.type === 1) out.bytes(inflateSync(raw.subarray(2), { dictionary: out.a.subarray(Math.max(0, out.n - 32768), out.n) }));
-      else throw new Error(`This cab uses ${f.type === 2 ? "Quantum" : "LZX"} compression, which isn't supported`);
+      else throw new UserError("This cab uses {a0} compression, which isn't supported", { a0: f.type === 2 ? "Quantum" : "LZX" });
       q += 8 + rData + size;
     }
     return (f.data = out.done());
@@ -317,9 +318,9 @@ export function readArchive(d: Uint8Array, name = ""): Entry[] {
     case "cpio": return readCpio(d);
     case "iso": return readIso(d);
     case "cab": return readCab(d);
-    case "7z": throw new Error("7-Zip archives aren't supported yet");
-    case "rar": throw new Error("RAR archives aren't supported (proprietary compression)");
-    case null: throw new Error("Not an archive this tool understands");
+    case "7z": throw new UserError("7-Zip archives aren't supported yet");
+    case "rar": throw new UserError("RAR archives aren't supported (proprietary compression)");
+    case null: throw new UserError("Not an archive this tool understands");
     default: {
       const inner = decompress(d, k), ik = kind(inner);
       if (ik === "tar" || ik === "cpio") return readArchive(inner);

@@ -1,5 +1,6 @@
 // PDF tools: inspect, reorganize pages, protect/unlock. pdf-lib reads and writes the file, pdf.js decodes images and text;
 // passwords (pdf-crypt) are the library's, linearization (pdf-linear) is ours.
+import { UserError } from "@utopia/util/say";
 import { encode as pngEncode } from "fast-png";
 import { decodePDFRawStream, degrees, PDFArray, PDFBool, PDFDict, PDFDocument, PDFContext, PDFHexString, PDFInvalidObject, PDFName, PDFNumber, PDFObjectParser, PDFXRefStreamParser, PDFRawStream, PDFRef, PDFStream, PDFString, type PDFObject, type PDFPage } from "@cantoo/pdf-lib";
 import { file, isBytes, stem, type Bytes, type Tool } from "./kit";
@@ -112,9 +113,9 @@ export function xrefWarnings(b: Uint8Array): string[] {
         for (const key of ["XRefStm", "Prev"]) { const m = new RegExp(`/${key}\\s+(\\d+)`).exec(tr); if (m) todo.push(+m[1]); }
       } else {
         const m = /^\s*\d+\s+\d+\s+obj/.exec(head);
-        if (!m) throw new Error(`no xref at byte ${at}`);
+        if (!m) throw new UserError("no xref at byte {a0}", { a0: at });
         const ctx = PDFContext.create(), s = PDFObjectParser.forBytes(b.subarray(at + m[0].length), ctx).parseObject();
-        if (!(s instanceof PDFRawStream) || name(get(s.dict, "Type")) !== "XRef") throw new Error(`object at byte ${at} isn't a cross-reference stream`);
+        if (!(s instanceof PDFRawStream) || name(get(s.dict, "Type")) !== "XRef") throw new UserError("object at byte {a0} isn't a cross-reference stream", { a0: at });
         for (const e of PDFXRefStreamParser.forStream(s).parseIntoContext()) if (!e.deleted && !e.inObjectStream && !offsets.has(e.ref.objectNumber)) offsets.set(e.ref.objectNumber, e.offset);
         const prev = s.dict.lookup(PDFName.of("Prev"));
         if (prev instanceof PDFNumber) todo.push(prev.asNumber());
@@ -163,7 +164,7 @@ export function inspect(doc: PDFDocument, b: Uint8Array, strict: boolean, enc?: 
       if (!sub) add("error", `object ${n}: font without /Subtype`);
       else if (sub !== "Type3" && !base) add("error", `object ${n}: ${sub} font without /BaseFont`);
       if (sub === "Type0" && !arr(doc, get(o, "DescendantFonts")).length) add("error", `object ${n}: Type0 font without /DescendantFonts`);
-      if ((sub === "Type1" || sub === "TrueType") && !get(o, "Widths") && !/^(Times|Helvetica|Courier|Symbol|ZapfDingbats)/.test(base)) add("warning", `object ${n}: font ${base} has no /Widths`);
+      if ((sub === "Type1" || sub === "TrueType") && !get(o, "Widths") && !/^(Times|Helvetica|Courier|Symbol|ZapfDingbats)/.test(base)) add("warning", `object ${n}: font ${base} has no /Widths`);  // error-ok: a regex test or fixed label, not an error message
     }
   }
   if (!(ctx.lookup(ctx.trailerInfo.Root) instanceof PDFDict)) add("warning", "no document catalog via xref; rebuilt by scanning");
@@ -317,7 +318,7 @@ export const tools: Tool[] = [
   T("pdf.attachment-extract", "Extract PDF Attachment", "Save one embedded file (by name; empty = the first).", [PDF_IN, { name: "key", label: "Attachment name", hint: "e.g. invoice.xml" }],
     async (i) => {
       const a = attachments(await open(i)), key = String(i.key ?? "").trim(), hit = key ? a.find((x) => x.name === key) ?? a.find((x) => x.name.toLowerCase().includes(key.toLowerCase())) : a[0];
-      if (!hit) throw new Error(a.length ? `No attachment “${key}”. Available: ${a.map((x) => x.name).join(", ")}` : "This PDF has no attachments");
+      if (!hit) throw new UserError("{m}", { m: a.length ? `No attachment “${key}”. Available: ${a.map((x) => x.name).join(", ")}` : "This PDF has no attachments" });
       return file(hit.name, hit.data(), hit.mime);
     },
     () => [[I({ pdf: sample("att", ["Has a file"], { attach: true }), key: "notes.txt" }), file("notes.txt", "hello notes", "text/plain")], [I({ pdf: sample("att", ["Has a file"], { attach: true }) }), (o) => isBytes(o) && latin1(o.data) === "hello notes"],
@@ -362,7 +363,7 @@ export const tools: Tool[] = [
   T("pdf.merge", "Merge PDFs", "Combine PDFs into one, in the order given.", [{ name: "pdfs", label: "PDFs", kind: "files", accept: "application/pdf" }],
     async (i) => {
       const files = (Array.isArray(i.pdfs) ? i.pdfs : [i.pdfs]).filter(isBytes) as Bytes[];
-      if (!files.length) throw new Error("Choose the PDFs to merge");
+      if (!files.length) throw new UserError("Choose the PDFs to merge");
       const docs = await Promise.all(files.map((f) => open({ pdf: f })));
       return pdfFile(files[0], "merged", await assemble(docs.map((d) => [d, d.getPageIndices()])));
     },
@@ -382,9 +383,9 @@ export const tools: Tool[] = [
   T("pdf.delete-pages", "Delete PDF Pages", "Remove pages (e.g. 3 or 2-4,7).", [PDF_IN, PAGES_IN("", "pages to delete, e.g. 2-4")],
     async (i) => {
       const doc = await open(i), del = new Set(pageList(i.pages || i.range, doc.getPageCount()));
-      if (!String(i.pages ?? i.range ?? "").trim()) throw new Error("Say which pages to delete");
+      if (!String(i.pages ?? i.range ?? "").trim()) throw new UserError("Say which pages to delete");
       const keep = doc.getPageIndices().filter((k) => !del.has(k));
-      if (!keep.length) throw new Error("That would delete every page");
+      if (!keep.length) throw new UserError("That would delete every page");
       return pdfFile(bytesIn(i), "trimmed", await assemble([[doc, keep]]));
     },
     () => [[I({ pdf: three(), pages: "2" }), isPdf((p) => same(titles(p), ["Page 1", "Page 3"]))], [I({ pdf: nPages(5), pages: "2-4" }), isPdf((p) => same(titles(p), ["Page 1", "Page 5"]))]]),
@@ -399,13 +400,13 @@ export const tools: Tool[] = [
   T("pdf.rotate", "Rotate PDF Pages", "Turn pages clockwise by 90, 180 or 270 degrees.", [PDF_IN, { name: "angle", kind: "choice", options: ["90", "180", "270"], value: "90" }, PAGES_IN("")],
     async (i) => {
       const doc = await open(i), all = doc.getPages(), a = Number(i.angle ?? 90);
-      if (![90, 180, 270, -90].includes(a)) throw new Error("Angle must be 90, 180 or 270");
+      if (![90, 180, 270, -90].includes(a)) throw new UserError("Angle must be 90, 180 or 270");
       for (const k of pageList(i.pages, all.length)) all[k].setRotation(degrees((rot(all[k]) + a + 360) % 360));
       return pdfFile(bytesIn(i), "rotated", await save(doc));
     },
     () => [[I({ pdf: three(), angle: "90", pages: "2" }), isPdf((p) => same(p.pages.map(rot), [0, 90, 0]))], [I({ pdf: sample("rot", ["A"], { size: [595.28, 841.89], rotate: 90 }), angle: "270" }), isPdf((p) => rot(p.pages[0]) === 0 && titles(p)[0] === "A")]]),
   T("pdf.odd-even", "Odd or Even Pages", "Keep only the odd or the even pages.", [PDF_IN, { name: "parity", kind: "choice", options: ["odd", "even"], value: "odd" }],
-    async (i) => { const doc = await open(i), keep = doc.getPageIndices().filter((k) => (k % 2 === 0) === (i.parity !== "even")); if (!keep.length) throw new Error("No pages of that kind"); return pdfFile(bytesIn(i), String(i.parity ?? "odd"), await assemble([[doc, keep]])); },
+    async (i) => { const doc = await open(i), keep = doc.getPageIndices().filter((k) => (k % 2 === 0) === (i.parity !== "even")); if (!keep.length) throw new UserError("No pages of that kind"); return pdfFile(bytesIn(i), String(i.parity ?? "odd"), await assemble([[doc, keep]])); },
     () => [[I({ pdf: nPages(5), parity: "odd" }), isPdf((p) => same(titles(p), ["Page 1", "Page 3", "Page 5"]))], [I({ pdf: nPages(5), parity: "even" }), isPdf((p) => same(titles(p), ["Page 2", "Page 4"]))]]),
   T("pdf.interleave", "Merge Front & Back Scans", "Interleave a fronts PDF with a backs PDF: front 1, back 1, front 2… (backs may be in reverse order).",
     [{ name: "front", label: "Fronts PDF", kind: "file", accept: "application/pdf" }, { name: "back", label: "Backs PDF", kind: "file", accept: "application/pdf" }, { name: "back_order", label: "Backs order", kind: "choice", options: ["z-1", "1-z"], value: "z-1", hint: "z-1 = backs were scanned last-to-first" }],
@@ -421,7 +422,7 @@ export const tools: Tool[] = [
     [PDF_IN, { name: "password", label: "New password", kind: "secret" }, { name: "algorithm", kind: "choice", options: ["aes-256", "aes-128", "rc4-128"], value: "aes-256", hint: "use AES-128/RC4 only for very old readers" }],
     async (i) => {
       const pw = String(i.password ?? "");
-      if (!pw) throw new Error("Choose a password");
+      if (!pw) throw new UserError("Choose a password");
       return pdfFile(bytesIn(i), "protected", await saveEncrypted(await open(i, "pdf", ""), newSecurity(pw, pw, Object.keys(PERMS), (i.algorithm ?? "aes-256") as Algo)));
     },
     () => [[I({ pdf: three(), password: "s3cret" }), async (o) => (await asPdf(o).then(() => false, () => true)) && same((await asPdf(o, "s3cret")).titles, ["Page 1", "Page 2", "Page 3"]) && (await asPdf(o, "s3cret")).sec?.r === 6],
@@ -435,13 +436,13 @@ export const tools: Tool[] = [
         [I({ pdf: sample("lin-14", ["Old", "Two"], { version: "1.4" }) }), async (o) => { const p = await asPdf(o); return (await ok(p, 2)) && latin1(p.data.subarray(0, 9)) === "%PDF-1.4\n"; }]];
     }),
   T("pdf.unlock", "Unlock PDF", "Remove a PDF's password and restrictions (you must know the password).", [PDF_IN, { name: "password", kind: "secret" }],
-    async (i) => { const { doc, sec } = await openFull(i); if (!sec) throw new Error("This PDF isn't encrypted"); return pdfFile(bytesIn(i), "unlocked", await save(doc)); },
+    async (i) => { const { doc, sec } = await openFull(i); if (!sec) throw new UserError("This PDF isn't encrypted"); return pdfFile(bytesIn(i), "unlocked", await save(doc)); },
     () => [[I({ pdf: PROTECTED(), password: "secret" }), isPdf((p) => !p.sec && same(titles(p), ["Page 1", "Page 2", "Page 3"]))], [I({ pdf: PROTECTED(), password: "owner" }), isPdf((p) => !p.sec && texts(p)[0].includes("Alpha"))]]),
   T("pdf-change-password", "Change PDF Password", "Re-encrypt a PDF with a new password (needs the current one).",
     [PDF_IN, { name: "password", label: "Current password", kind: "secret" }, { name: "new_password", label: "New password", kind: "secret" }],
     async (i) => {
       const { doc, sec } = await openFull(i), np = String(i.new_password ?? "");
-      if (!np) throw new Error("Choose a new password");
+      if (!np) throw new UserError("Choose a new password");
       const allowed = sec && !sec.owner ? permList(sec.p).filter(([, v]) => v).map(([k]) => k) : Object.keys(PERMS);
       return pdfFile(bytesIn(i), "repassworded", await saveEncrypted(doc, newSecurity(np, sec?.owner || !sec ? np : `${np}\u0000owner`, allowed)));
     },
@@ -451,7 +452,7 @@ export const tools: Tool[] = [
     [PDF_IN, { name: "owner_password", label: "Owner password", kind: "secret" }, { name: "print", label: "Allow printing", kind: "bool", value: true }, { name: "copy", label: "Allow copying text", kind: "bool", value: false }, { name: "modify", label: "Allow editing", kind: "bool", value: false }, { name: "annotate", label: "Allow comments & form filling", kind: "bool", value: false }, { name: "assemble", label: "Allow page assembly", kind: "bool", value: false }],
     async (i) => {
       const op = String(i.owner_password ?? "");
-      if (!op) throw new Error("Choose an owner password");
+      if (!op) throw new UserError("Choose an owner password");
       const allowed = ["accessibility", ...(i.print ? ["print", "print-high"] : []), ...(i.copy ? ["copy"] : []), ...(i.modify ? ["modify"] : []), ...(i.annotate ? ["annotate", "forms"] : []), ...(i.assemble ? ["assemble"] : [])];
       return pdfFile(bytesIn(i), "restricted", await saveEncrypted(await open(i, "pdf", ""), newSecurity("", op, allowed)));
     },

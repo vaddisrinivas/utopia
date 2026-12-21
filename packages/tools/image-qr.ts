@@ -1,11 +1,12 @@
 // QR code matrices from the qrcode package (ISO/IEC 18004: numeric/alphanumeric/byte modes, versions 1–40, levels L/M/Q/H).
+import { UserError } from "@utopia/util/say";
 import { create } from "qrcode/lib/core/qrcode";
 
 export const LEVELS = ["L", "M", "Q", "H"] as const;
 
 /** Encode text (or raw bytes, in byte mode) as a QR matrix (true = dark), smallest version that fits at the given level. */
 export function qr(data: string | Uint8Array, level: (typeof LEVELS)[number] = "M", mask?: number): boolean[][] {
-  if (!LEVELS.includes(level)) throw new Error("Error correction must be L, M, Q or H");
+  if (!LEVELS.includes(level)) throw new UserError("Error correction must be L, M, Q or H");
   let m: { size: number; data: Uint8Array };
   try { m = create(typeof data === "string" && data ? data : [{ data: typeof data === "string" ? new Uint8Array() : data, mode: "byte" }], { errorCorrectionLevel: level, maskPattern: mask }).modules; }
   catch (e) { throw /too big/i.test((e as Error).message) ? new Error("Too much data for a QR code") : e; }

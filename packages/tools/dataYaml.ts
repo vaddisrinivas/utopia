@@ -1,10 +1,11 @@
 // YAML 1.2 via the `yaml` library (anchors, merge keys, tags, multi-document streams), plus a yamllint-style linter.
+import { UserError } from "@utopia/util/say";
 import { parseAllDocuments, parseDocument, Scalar, stringify, type YAMLError } from "yaml";
 import type { Json } from "./dataLib";
 
 type Dup = (key: string, line: number, col: number) => void;
 
-const fail = (e: YAMLError): never => { const [{ line, col }] = e.linePos ?? [{ line: 1, col: 1 }]; throw new Error(`YAML error at line ${line}, column ${col}: ${e.message.split(" at line")[0]}`); };
+const fail = (e: YAMLError): never => { const [{ line, col }] = e.linePos ?? [{ line: 1, col: 1 }]; throw new UserError("YAML error at line {a0}, column {a1}: {a2}", { a0: line, a1: col, a2: e.message.split(" at line")[0] }); };
 
 /** Every document in a YAML stream. `dup` collects duplicate keys instead of failing. */
 export function parseYamlAll(src: string, dup?: Dup): Json[] {
@@ -40,7 +41,7 @@ export function lintYaml(src: string, relaxed = false): string {
   try { parseYamlAll(text, (k, l, c) => add(l, c, "error", `duplication of key "${k}" in mapping`, "key-duplicates")); }
   catch (e) { const m = /line (\d+), column (\d+): (.*)/.exec((e as Error).message); add(m ? +m[1] : 1, m ? +m[2] : 1, "error", `syntax error: ${m ? m[3] : (e as Error).message}`, "syntax"); }
   const ls = text.replace(/\r\n?/g, "\n").split("\n"), max = relaxed ? 120 : 80;
-  if (!relaxed && !/^\s*(#.*\n|%.*\n|\s*\n)*---/.test(text) && text.trim()) add(1, 1, "warning", 'missing document start "---"', "document-start");
+  if (!relaxed && !/^\s*(#.*\n|%.*\n|\s*\n)*---/.test(text) && text.trim()) add(1, 1, "warning", 'missing document start "---"', "document-start");  // error-ok: a regex test or fixed label, not an error message
   let blank = 0, unit = 0, inBlock = -1;
   const levels = [0];
   ls.forEach((line, i) => {
@@ -62,18 +63,18 @@ export function lintYaml(src: string, relaxed = false): string {
     }
     const cm = line.slice(code.length);
     if (cm) {
-      if (!/^#(\s|!|$)/.test(cm.trimStart()) && !relaxed) add(n, code.length + 2, "warning", "missing starting space in comment", "comments");
+      if (!/^#(\s|!|$)/.test(cm.trimStart()) && !relaxed) add(n, code.length + 2, "warning", "missing starting space in comment", "comments");  // error-ok: a regex test or fixed label, not an error message
       if (code.trim() && !/\s{2,}$/.test(code) && !relaxed) add(n, code.length + 1, "warning", "too few spaces before comment", "comments");
     }
     const hy = /^(\s*)-( {2,})\S/.exec(code);
     if (hy) add(n, hy[1].length + 2, "error", "too many spaces after hyphen", "hyphens");
     const kv = /^(\s*(?:- +)*)((?:"[^"]*"|'[^']*'|[^\s#'"{\[,][^#]*?))(\s*):( *)(\S?)/.exec(code);
     if (kv && /\S/.test(kv[2])) {
-      if (kv[3] && !/^(<<|\?)$/.test(kv[2])) add(n, kv[1].length + kv[2].length + 1, "error", "too many spaces before colon", "colons");
+      if (kv[3] && !/^(<<|\?)$/.test(kv[2])) add(n, kv[1].length + kv[2].length + 1, "error", "too many spaces before colon", "colons");  // error-ok: a regex test or fixed label, not an error message
       if (kv[4].length > 1 && kv[5] && kv[5] !== "#") add(n, kv[1].length + kv[2].length + kv[3].length + 3, "error", "too many spaces after colon", "colons");
     }
     const val = /^(?:\s*(?:- +)*(?:[^\s#'"][^#]*?|"[^"]*"|'[^']*')\s*:\s+|\s*- +)(.+?)\s*$/.exec(code);
-    if (val && !relaxed && /^(yes|no|on|off|y|n|Yes|No|YES|NO|On|Off|ON|OFF|True|TRUE|False|FALSE)$/.test(val[1])) add(n, code.lastIndexOf(val[1]) + 1, "warning", "truthy value should be one of [false, true]", "truthy");
+    if (val && !relaxed && /^(yes|no|on|off|y|n|Yes|No|YES|NO|On|Off|ON|OFF|True|TRUE|False|FALSE)$/.test(val[1])) add(n, code.lastIndexOf(val[1]) + 1, "warning", "truthy value should be one of [false, true]", "truthy");  // error-ok: a regex test or fixed label, not an error message
     for (const [re, what] of [[/\{( +)[^}]|[^{]( +)\}/, "braces"], [/\[( +)[^\]]|[^\[]( +)\]/, "brackets"]] as const) if (re.test(code.replace(/"[^"]*"|'[^']*'/g, '""'))) add(n, 1, "error", `too many spaces inside ${what}`, what);
     if (/,\S/.test(code.replace(/"[^"]*"|'[^']*'/g, '""')) && /[\[{]/.test(code)) add(n, 1, "error", "too few spaces after comma", "commas");
     if (BLOCK_HEADER.test(code.trimEnd())) inBlock = lead;

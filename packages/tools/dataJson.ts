@@ -1,4 +1,5 @@
 // JSON tools: format, validate, diff, flatten, JSONPath, gron, schema & TypeScript inference, conversions.
+import { UserError } from "@utopia/util/say";
 import { JSONPath } from "jsonpath-plus";
 import { tool, type Check, type Field, type Inputs, type Out, type Tool } from "./kit";
 import { isObj, jsonTable, markdownTable, objectsToTable, parseJson, sqlId, sqlLit, tableCsv, type Json } from "./dataLib";
@@ -23,7 +24,7 @@ function flatten(v: Json, sep: string, arrays = true, pre = "", out: Record<stri
   return out;
 }
 function unflatten(o: Json, sep: string): Json {
-  if (!isObj(o)) throw new Error("Expected an object of flat keys");
+  if (!isObj(o)) throw new UserError("Expected an object of flat keys");
   const root: Record<string, Json> = {};
   for (const [key, v] of Object.entries(o)) {
     const parts = sep ? key.split(sep) : [key];
@@ -77,7 +78,7 @@ function fromGron(text: string): Json {
     const m = /^json((?:\.[A-Za-z_$][\w$]*|\[\d+\]|\["(?:[^"\\]|\\.)*"\])*)\s*=\s*(.*?);?$/.exec(l);
     if (!m) throw new Error(`Line ${n + 1}: expected "json.path = value;"`);
     let value: Json;
-    try { value = JSON.parse(m[2]); } catch { throw new Error(`Line ${n + 1}: bad value ${m[2]}`); }
+    try { value = JSON.parse(m[2]); } catch { throw new UserError("Line {a0}: bad value {a1}", { a0: n + 1, a1: m[2] }); }  // error-ok: the cause adds nothing for the reader, the fixed sentence is the message
     const keys = [...m[1].matchAll(/\.([A-Za-z_$][\w$]*)|\[(\d+)\]|\[("(?:[^"\\]|\\.)*")\]/g)].map((x) => (x[1] ?? (x[2] !== undefined ? +x[2] : JSON.parse(x[3])))) as (string | number)[];
     if (!keys.length) { root = value; any = true; return; }
     if (!any) { root = typeof keys[0] === "number" ? [] : {}; any = true; }
@@ -142,7 +143,7 @@ function toTypeScript(v: Json, rootName: string): string {
     const parts = [...s.types].map((t) => {
       if (t === "integer" || t === "number") return "number";
       if (t === "object") return s.props && s.props.size ? iface(s, name) : "Record<string, unknown>";
-      if (t === "array") { if (!s.items) return "unknown[]"; const it = type(s.items, single(name)); return /[|&]/.test(it) ? `(${it})[]` : `${it}[]`; }
+      if (t === "array") { if (!s.items) return "unknown[]"; const it = type(s.items, single(name)); return /[|&]/.test(it) ? `(${it})[]` : `${it}[]`; }  // error-ok: a regex test or fixed label, not an error message
       return t;
     });
     return [...new Set(parts)].sort((a, b) => +(a === "null") - +(b === "null")).join(" | ");
@@ -181,7 +182,7 @@ export function jsonPath(json: Json, path: string): { path: string; value: Json 
 }
 
 const describe = (v: Json) => (Array.isArray(v) ? `array with ${v.length} item${v.length === 1 ? "" : "s"}` : isObj(v) ? `object with ${Object.keys(v).length} key${Object.keys(v).length === 1 ? "" : "s"}` : v === null ? "null" : typeof v);
-const jsonl = (s: string): Json[] => String(s ?? "").split(/\r?\n/).map((l, n) => [l, n] as const).filter(([l]) => l.trim()).map(([l, n]) => { try { return JSON.parse(l); } catch (e) { throw new Error(`Line ${n + 1}: ${(e as Error).message}`); } });
+const jsonl = (s: string): Json[] => String(s ?? "").split(/\r?\n/).map((l, n) => [l, n] as const).filter(([l]) => l.trim()).map(([l, n]) => { try { return JSON.parse(l); } catch (e) { throw new UserError("Line {a0}: {a1}", { a0: n + 1, a1: (e as Error).message }); } });
 const toCsvRows = (list: Json, flat: boolean) => { const arr = Array.isArray(list) ? list : [list]; return tableCsv(objectsToTable(flat ? arr.map((o) => (isObj(o) ? flatten(o, ".", false) : o)) : arr)); };
 function insertSql(list: Json, table: string, create: boolean) {
   const t = jsonTable(list), name = sqlId(table || "data");
@@ -245,7 +246,7 @@ export const tools: Tool[] = [
   tool({
     id: "data.json-unescape", name: "Unescape JSON String", summary: "Turn a JSON string literal back into plain text.", group: "data",
     in: [{ name: "json", label: "JSON string", kind: "long" }],
-    run: (i) => { const s = String(i.json ?? "").trim(), v = parseJson(/^".*"$/s.test(s) ? s : `"${s}"`); if (typeof v !== "string") throw new Error("That's not a JSON string"); return v; },
+    run: (i) => { const s = String(i.json ?? "").trim(), v = parseJson(/^".*"$/s.test(s) ? s : `"${s}"`); if (typeof v !== "string") throw new UserError("That's not a JSON string"); return v; },
     tests: [[{ json: '"say \\"hi\\"\\n\\u00e9"' }, 'say "hi"\né'], [{ json: "a\\tb" }, "a\tb"]],
   }),
   jsonTool("data.json-unflatten", "Unflatten JSON", "Dotted keys back into nested objects (numeric keys become arrays).", [{ name: "separator", value: "." }], (v, i) => unflatten(v, String(i.separator ?? ".") || ".") as Out, [
@@ -268,7 +269,7 @@ export const tools: Tool[] = [
     tests: [[{ jsonl: '{"a":1}\n[2]\n"x"' }, [{ a: 1 }, [2], "x"]], [{ jsonl: "" }, []]],
   }),
   jsonTool("json-path", "JSONPath Tester", "Run a JSONPath query ($.store.book[?(@.price < 10)].title) and see the matches.", [{ name: "path", label: "JSONPath", value: "$..*" }, { name: "withPaths", label: "Show the path of each match", kind: "bool" }], (v, i) => {
-    if (!String(i.path ?? "$").trim().startsWith("$")) throw new Error("A JSONPath starts with $");
+    if (!String(i.path ?? "$").trim().startsWith("$")) throw new UserError("A JSONPath starts with $");
     const hits = jsonPath(v, String(i.path ?? "$").trim());
     return i.withPaths ? hits.map((h) => ({ path: h.path, value: h.value })) : hits.map((h) => h.value);
   }, [

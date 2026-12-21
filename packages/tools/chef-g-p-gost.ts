@@ -1,4 +1,5 @@
 // @ts-expect-error crypto-gost-js (MIT) ships no types
+import { UserError } from "@utopia/util/say";
 import { GostEngine } from "@wavesenterprise/crypto-gost-js/index.js";
 import { hex, unhex, type Tool } from "./kit";
 import { concat, dataIn, decode, encode, fmtIn, inBytes, mk } from "./chef-g-p-lib";
@@ -24,16 +25,16 @@ const pad = (d: Uint8Array, n: number, how: string) => {
   const k = n - (d.length % n); return concat(d, new Uint8Array(k).fill(k));
 };
 const unpad = (d: Uint8Array, how: string) => {
-  if (how === "PKCS5") { const k = d[d.length - 1]; if (!k || k > d.length || d.subarray(d.length - k).some((x) => x !== k)) throw new Error("Bad PKCS#5 padding (wrong key?)"); return d.subarray(0, d.length - k); }
-  if (how === "BIT") { const k = d.lastIndexOf(0x80); if (k < 0 || d.subarray(k + 1).some(Boolean)) throw new Error("Bad bit padding"); return d.subarray(0, k); }
+  if (how === "PKCS5") { const k = d[d.length - 1]; if (!k || k > d.length || d.subarray(d.length - k).some((x) => x !== k)) throw new UserError("Bad PKCS#5 padding (wrong key?)"); return d.subarray(0, d.length - k); }
+  if (how === "BIT") { const k = d.lastIndexOf(0x80); if (k < 0 || d.subarray(k + 1).some(Boolean)) throw new UserError("Bad bit padding"); return d.subarray(0, k); }
   if (how === "ZERO") { let k = d.length; while (k && !d[k - 1]) k--; return d.subarray(0, k); }
   return d;
 };
 export function cryptModes(c: Block, mode: string, data: Uint8Array, iv: Uint8Array, decrypt: boolean, padding: string) {
   const n = c.size, stream = mode === "CFB" || mode === "OFB" || mode === "CTR";
-  if (mode !== "ECB" && iv.length !== n && !(mode === "CTR" && iv.length === n / 2)) throw new Error(`IV must be ${mode === "CTR" ? `${n / 2} or ${n}` : n} bytes for ${mode}`);
+  if (mode !== "ECB" && iv.length !== n && !(mode === "CTR" && iv.length === n / 2)) throw new UserError("IV must be {a0} bytes for {a1}", { a0: mode === "CTR" ? `${n / 2} or ${n}` : n, a1: mode });
   const d = stream || decrypt ? data : pad(data, n, padding);
-  if (!stream && d.length % n) throw new Error(`Data must be a multiple of ${n} bytes (choose a padding)`);
+  if (!stream && d.length % n) throw new UserError("Data must be a multiple of {a0} bytes (choose a padding)", { a0: n });
   const out = new Uint8Array(d.length);
   let reg: Uint8Array = iv.length < n ? concat(iv, new Uint8Array(n / 2)) : iv.slice();
   for (let o = 0; o < d.length; o += n) {
@@ -66,9 +67,9 @@ const gostCrypt = (i: Record<string, unknown>, decrypt: boolean) => {
 };
 const kw = (i: Record<string, unknown>, ukm: Uint8Array) => GostEngine.getGostCipher({ version: 1989, length: 64, mode: "KW", keyWrapping: i.variant === "CryptoPro" ? "CP" : "NO", sBox: box(i.sbox), ukm });
 const keyWrap = (i: Record<string, unknown>) => { const ukm = decode(i.ukm, "Hex"); return hex(concat(ukm, u8(kw(i, ukm).wrapKey(decode(i.kek, "Hex"), decode(i.key, "Hex"))))); };
-const keyUnwrap = (i: Record<string, unknown>) => { const w = decode(i.wrapped, "Hex"); if (w.length !== 44) throw new Error("A wrapped key is 44 bytes: UKM (8) + key (32) + MAC (4)"); return hex(u8(kw(i, w.subarray(0, 8)).unwrapKey(decode(i.kek, "Hex"), w.subarray(8)))); };
+const keyUnwrap = (i: Record<string, unknown>) => { const w = decode(i.wrapped, "Hex"); if (w.length !== 44) throw new UserError("A wrapped key is 44 bytes: UKM (8) + key (32) + MAC (4)"); return hex(u8(kw(i, w.subarray(0, 8)).unwrapKey(decode(i.kek, "Hex"), w.subarray(8)))); };
 const CURVES: Record<string, string> = { "CryptoPro A (tc26 256 B)": "S-256-A", "CryptoPro B (tc26 256 C)": "S-256-B", "CryptoPro C (tc26 256 D)": "S-256-C", "tc26 512 A": "T-512-A", "tc26 512 B": "T-512-B", "Test curve (RFC 7091)": "S-256-TEST" };
-const signer = (curve: unknown, ukm?: Uint8Array) => GostEngine.getGostSign({ name: "GOST R 34.10", version: 2012, namedCurve: CURVES[String(curve)] ?? (() => { throw new Error(`Unknown curve ${curve}`); })(), ...(ukm && { ukm }) });
+const signer = (curve: unknown, ukm?: Uint8Array) => GostEngine.getGostSign({ name: "GOST R 34.10", version: 2012, namedCurve: CURVES[String(curve)] ?? (() => { throw new UserError("Unknown curve {a0}", { a0: String(curve) }); })(), ...(ukm && { ukm }) });
 /** The library hashes nothing: it gets α as little-endian bytes (the digest as is; "None" means the input is α in hex). */
 const alpha = (i: Record<string, unknown>) => { const m = inBytes(i); return i.digest === "None" ? rev(m) : streebog(m, i.digest === "Streebog-512" ? 512 : 256); };
 const gostPublic = (curve: string, d: Uint8Array) => hex(rev2(u8(signer(curve, rev(d)).generateKey().publicKey)));

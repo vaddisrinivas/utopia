@@ -1,5 +1,6 @@
 // PNG: decode via fast-png (plus the one case it misses); our encoder picks the smallest lossless kind and filters rows
 // (fast-png writes unfiltered only), with chunks and CRC. zlib via fflate.
+import { UserError } from "@utopia/util/say";
 import { convertIndexedToRgb, decode, type DecodedPng } from "fast-png";
 import { unzlibSync, zlibSync } from "fflate";
 import { ascii, be16, be32, Buf, concat, newImg, opaque, type Img } from "./image-core";
@@ -11,11 +12,11 @@ export const crc32 = (b: Uint8Array, s = 0, e = b.length, c = -1) => { for (let 
 export type Chunk = { type: string; data: Uint8Array };
 export const isPng = (b: Uint8Array) => PNG_SIG.every((v, i) => b[i] === v);
 export function pngChunks(b: Uint8Array): Chunk[] {
-  if (!isPng(b)) throw new Error("Not a PNG");
+  if (!isPng(b)) throw new UserError("Not a PNG");
   const out: Chunk[] = [];
   for (let o = 8; o + 8 <= b.length; ) {
     const len = be32(b, o), type = ascii(b, o + 4, 4);
-    if (o + 12 + len > b.length) throw new Error("PNG is truncated");
+    if (o + 12 + len > b.length) throw new UserError("PNG is truncated");
     out.push({ type, data: b.subarray(o + 8, o + 8 + len) });
     o += 12 + len;
     if (type === "IEND") break;
