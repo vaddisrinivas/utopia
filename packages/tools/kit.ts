@@ -30,13 +30,12 @@ export const tool = (t: Tool) => t;
 export const isBytes = (v: unknown): v is Bytes => !!v && typeof v === "object" && (v as Bytes).data instanceof Uint8Array;
 
 // Small helpers tools share.
-export const utf8 = (s: string) => new TextEncoder().encode(s);
+import { b64, unb64, utf8 } from "@utopia/util/bytes"; export { b64, unb64, utf8 }; // exported for the tool pack (tools branch)
 export const str = (b: Uint8Array) => new TextDecoder().decode(b);
 export const file = (name: string, data: Uint8Array | string, mime = "application/octet-stream"): Bytes => ({ name, mime, data: typeof data === "string" ? utf8(data) : data });
 export const lines = (s: string) => String(s ?? "").split(/\r?\n/);
 export { hex } from "@utopia/util/hash";
 export const unhex = (s: string) => { const t = s.replace(/[^0-9a-f]/gi, ""); return Uint8Array.from({ length: t.length >> 1 }, (_, i) => parseInt(t.slice(i * 2, i * 2 + 2), 16)); };
-export { b64, unb64 } from "@utopia/runtime/toolhost";
 export const stem = (name: string) => name.replace(/\.[^.]+$/, "");
 export const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
 export const localName = (n: string) => n.replace(/^[^:]*:/, "");

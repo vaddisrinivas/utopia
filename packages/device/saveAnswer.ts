@@ -1,5 +1,5 @@
-import { library } from "@utopia/device/device";
-import { drop, dropTargets } from "@utopia/device/home";
+import { library } from "./device";
+import { drop, dropTargets } from "./home";
 import { acceptsOf, initialData, type UtopiaPackage } from "@utopia/runtime/package";
 
 /** The idea Create starts from: what was asked and what came back. Kept short enough for a route param. */

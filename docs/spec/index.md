@@ -26,7 +26,7 @@ Each contract has a published schema per version in `docs/contracts/<id>/` and g
 | `app.session` | 1.0.0 | app | packages/runtime/session/session.ts |
 | `app.scene3d` | 1.2.0 | app | packages/blocks/scene3d.ts |
 | `app.game` | 1.0.0 | app | packages/blocks/gameDef.ts |
-| `app.web-game` | 1.0.0 | app | src/games/entry.ts |
+| `app.web-game` | 1.0.0 | app | packages/spec/gameEntry.ts |
 | `game.live` | 1.0.0 | game | packages/sync/live.ts |
 | `game.stack` | 1.0.0 | game | games/stack/schema.ts |
 | `game.build` | 1.0.0 | game | games/build/schema.ts |

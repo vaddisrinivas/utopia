@@ -10,8 +10,8 @@ import { widgetsSnapshot, type WidgetsSnapshot } from "@utopia/device/widgetNode
 import { page } from "@utopia/device/page";
 import { onHome, widgetSnapshot, type WidgetSnapshot } from "@utopia/device/home";
 import { palettes } from "@utopia/theme/theme";
-import { link } from "../../src/brand";
-import { NAME, quickKey, startActions, type ActionProps, type Tap } from "../../src/shell/actionWidget";
+import { link } from "@utopia/util/brand";
+import { NAME, quickKey, startActions, type ActionProps, type Tap } from "./actionWidget";
 
 /** The shell's colours for light and dark: the widget can't read theme.ts, so they go in its props. */
 const look = Object.fromEntries((["light", "dark"] as const).map((k) => [k, { bg: palettes[k].bg, text: palettes[k].text, muted: palettes[k].muted }])) as Record<"light" | "dark", { bg: string; text: string; muted: string }>;

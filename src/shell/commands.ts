@@ -9,7 +9,7 @@ import { FISCAL_KEY, WEEK_START_KEY, WEEKEND_KEY } from "@utopia/core/week";
 import { dismiss, forgetDismissed, undismissed } from "./dismissed";
 import { GROUPS, keepTrial, reset, revertTrial, startTrial } from "@utopia/core/trial";
 import { ACCENTS, ACCENT_KEY, DENSITIES, DENSITY_KEY, FONTS, FONT_KEY, HIGH_CONTRAST_KEY, LOOK_KEY, LOOKS, REDUCE_MOTION, REDUCE_MOTION_KEY, TEXT_SCALES, TEXT_SCALE_KEY, THEME_KEY, THEME_PACK_KEY, themePacks } from "@utopia/theme/theme";
-import { BRAND } from "../brand";
+import { BRAND } from "@utopia/util/brand";
 import { ran } from "@utopia/sync/channel";
 import { library, linkFor } from "@utopia/device/device";
 import type { UtopiaPackage } from "@utopia/runtime/package";
@@ -71,14 +71,14 @@ export const COMMANDS: Command[] = [
     run: async (p) => {
       const l = await catalogApp(s(p.id));
       if (!l) return tw("No app {p1} in the catalog", { p1: s(p.id) });
-      library.install(await library.fetchApp(l));
+      library.install(await library.fetchApp(l), undefined, true);
       return tw("Installed {name}", { name: l.name });
     } },
   { id: "update_app", title: "Update an app", about: "Get an installed app's newest version from the catalog; its data stays.", params: app, destructive: true,
     run: async (p) => {
       const a = appOf(p.app), l = await catalogApp(a.utopia.id);
       if (!l) return tw("{name} isn't in the catalog: nothing to update from", { name: a.name });
-      library.install(await library.fetchApp(l));
+      library.install(await library.fetchApp(l), undefined, true);
       return tw("Updated {name}", { name: a.name });
     } },
   { id: "create_app", title: "Make an app", about: "Make a new app from a description, and install it.", params: { description: { type: "string", about: "what the app is for" } }, destructive: true,
@@ -108,11 +108,11 @@ export const COMMANDS: Command[] = [
       return tw("Put the new model in {name}", { name: a.name });
     } },
   { id: "remove_app", title: "Remove an app", about: "Uninstall an app; it and its data leave this device.", params: app, destructive: true,
-    run: async (p) => { const a = appOf(p.app); (await import("./undo")).removeApp(a.utopia.id); return tw("Removed {name}", { name: a.name }); } },
+    run: async (p) => { const a = appOf(p.app); (await import("@utopia/device/undo")).removeApp(a.utopia.id); return tw("Removed {name}", { name: a.name }); } },
   { id: "clear_app_data", title: "Clear an app's data", about: "Empty one app's data so it starts as new; History keeps a copy.", params: app, destructive: true,
-    run: async (p) => { const a = appOf(p.app); (await import("./undo")).resetData(a.utopia.id); return tw("Cleared {name}'s data", { name: a.name }); } },
+    run: async (p) => { const a = appOf(p.app); (await import("@utopia/device/undo")).resetData(a.utopia.id); return tw("Cleared {name}'s data", { name: a.name }); } },
   { id: "clear_all_data", title: "Clear all data", about: "Empty every app's data; each keeps a copy in its History.", destructive: true,
-    run: async () => { const { resetData } = await import("./undo"); library.ids().forEach(resetData); return tw("Cleared the data of {length} apps", { length: library.ids().length }); } },
+    run: async () => { const { resetMany } = await import("@utopia/device/undo"); resetMany(library.ids()); return tw("Cleared the data of {length} apps", { length: library.ids().length }); } },
   { id: "restore_version", title: "Undo an app's last change", about: "Put an app's data back as it was before its last change (from its History).", params: app, destructive: true,
     run: (p) => { const a = appOf(p.app), h = library.history(a.utopia.id)[0]; if (!h) return tw("{name} has no History yet", { name: a.name }); library.restore(a.utopia.id, h.at); return tw("{name} is back as it was {p2}", { name: a.name, p2: new Date(h.at).toLocaleString(locale()) }); } },
   { id: "undo_ai_edit", title: "Undo an AI edit", about: "Put an app back (file and data) as it was before its last AI edit.", params: app, destructive: true,
@@ -158,7 +158,7 @@ export const COMMANDS: Command[] = [
       const v = f.type === "switch" ? /^(on|true|yes|1)$/i.test(s(p.value)) : f.type === "number" ? Number(s(p.value)) : o.choices(f).find((c) => c.label.toLowerCase() === s(p.value).toLowerCase())?.value ?? s(p.value);
       if (!o.setOption(a, a.utopia.id, f, v)) return tw("{p1} can't be {p2}", { p1: f.label, p2: s(p.value) });
       if (f.run) await (await import("@utopia/runner/headless")).runHeadless(a.utopia.id, f.run);
-      (await import("./undo")).tell();
+      (await import("@utopia/util/changes")).tell();
       return tw("{p1} of {name} is {p2}", { p1: f.label, name: a.name, p2: s(p.value) });
     } },
   { id: "action_links", title: "Action links for an app", about: "Let links (Shortcuts, Tasker, NFC tags) run an app's actions, or stop them.", params: { ...app, ...on }, destructive: true,

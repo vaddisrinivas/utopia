@@ -4,7 +4,7 @@ import { Dimensions, Platform } from "react-native";
 import { isTV } from "@utopia/util/tv";
 import { boot, deviceOf, type Boot, type Device, type Manifest } from "@utopia/device/bootstrap";
 import { record } from "@utopia/device/crash";
-import { readCar } from "./car";
+import { readCar } from "@utopia/native/car";
 import { theme } from "@utopia/theme/theme";
 import car from "../../bootstrap/car.utopia.json";
 import desktop from "../../bootstrap/desktop.utopia.json";

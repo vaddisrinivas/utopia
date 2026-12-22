@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { check, lint, rowLists, type UtopiaPackage } from "@utopia/runtime/package";
 import { v1to2 } from "@utopia/spec/src/v1to2";
-import { schemaUrl } from "../../src/brand";
+import { schemaUrl } from "@utopia/util/brand";
 import { useCatalog, applied, loadPart, loadTemplate, type Variant, compose } from "@utopia/ai/family";
 export * from "@utopia/ai/family";
 const partFile = (id: string) => `catalog/parts/${id}.json`;

@@ -3,7 +3,7 @@ import { AnthropicFoundry } from "@anthropic-ai/foundry-sdk";
 import { writeFileSync } from "node:fs";
 import { MODEL, client, generate, type AI } from "@utopia/ai/ai";
 import { v1to2 } from "@utopia/spec/src/v1to2";
-import { schemaUrl } from "../src/brand";
+import { schemaUrl } from "@utopia/util/brand";
 
 /** Foundry has no browser path, so the script brings its own SDK. */
 const foundry = (f = new AnthropicFoundry()): AI => ({

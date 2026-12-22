@@ -2,7 +2,7 @@
 // At 375 (phone) and 1440 (desktop): typing finds installed apps by name and by purpose and Enter opens the first; an app that isn't installed shows under Get, installs, then opens;
 // text inside apps is found; Ask and Create rows appear; ⌘K / Ctrl+K opens the box; pasting an app link opens it and pasting a sync pairing pairs; Esc goes back.
 import type { BrowserContext, Page } from "@playwright/test";
-import { allowIfAsked, body, check, relay, step, test, textHas, url } from "./fixtures";
+import { allowIfAsked, body, check, confirmSync, relay, step, test, textHas, url } from "./fixtures";
 
 const VIEWPORTS = [{ name: "phone 375", width: 375, height: 812 }, { name: "desktop 1440", width: 1440, height: 900 }];
 const HEADS = ["Recent", "Apps", "Get", "In your apps", "Suggestions"];
@@ -131,7 +131,7 @@ for (const vp of VIEWPORTS) test(`the one box at ${vp.name}`, async ({ person })
       await openFresh(c.page); await type(c.page, `utopia-sync:${JSON.stringify({ relay: relay, code })}`);
       check(at("a pasted sync pairing is offered as 'Pair this device for sync'"), await textHas(c.page, "Pair this device for sync"));
       await c.page.keyboard.press("Enter");
-      await c.page.waitForURL(/\/settings\/storage/, { timeout: 15000 });
+      await confirmSync(c.page);
       const taken = c.page.getByLabel("Sync code");
       await c.page.getByText("All your devices", { exact: true }).click();
       await c.page.getByLabel("More", { exact: true }).click();

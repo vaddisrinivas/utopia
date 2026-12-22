@@ -1,3 +1,4 @@
+import { decimalText } from "./decimal";
 import { lazyLib } from "@utopia/util/lazyLib";
 import { pad2, ymd } from "@utopia/util/date";
 const chronoLib = lazyLib(() => import("chrono-node")); // 0.5 MB of date parsers in a dozen languages: loaded after Home or at the first line typed (ADR 0063)
@@ -70,8 +71,8 @@ export function parseQuick(input: string, now = new Date(), lang = "en"): Row {
   if (first) out.date = ymd(first); // the first of the listed weekdays, today included
   if (rule) { out.rule = rule; out.repeat = /^FREQ=(\w+)$/.test(rule) ? { DAILY: "day", WEEKLY: "week", MONTHLY: "month", YEARLY: "year" }[rule.slice(5)] : rule; out.date ??= ymd(now); }
   // an amount: $4.50, 4.50 EUR, or a bare number with cents
-  [s, m] = take(s, new RegExp(`([$€£¥₹])\\s?(\\d[\\d,]*(?:\\.\\d+)?)|(?<=\\s)(\\d[\\d,]*(?:\\.\\d+)?)\\s?(${CODES})(?=\\s)|(?<=\\s)(\\d+\\.\\d{1,2})(?=\\s)`, "i"));
-  if (m) { out.amount = (m[2] ?? m[3] ?? m[5]).replace(/,/g, ""); if (m[1] || m[4]) out.currency = m[1] ? SYMBOL[m[1]] : m[4].toUpperCase(); }
+  [s, m] = take(s, new RegExp(`([$€£¥₹])\\s?(\\d(?:[\\d.,]*\\d)?)|(?<=\\s)(\\d(?:[\\d.,]*\\d)?)\\s?(${CODES})(?=\\s)|(?<=\\s)(\\d+\\.\\d{1,2})(?=\\s)`, "i"));
+  if (m) { out.amount = decimalText(m[2] ?? m[3] ?? m[5]); if (m[1] || m[4]) out.currency = m[1] ? SYMBOL[m[1]] : m[4].toUpperCase(); }
   if (tags.length) out.tags = tags;
   if (people.length) out.people = people;
   const title = s.replace(/\s+/g, " ").replace(/\s*[,;]\s*$/, "").replace(/\s+(?:on|at|by|from|due|for|until|every|next)\s*$/i, "").trim();

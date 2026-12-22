@@ -3,7 +3,7 @@
 // or Sign in with Notion (your own OAuth client, pasted in this screen: none is baked in). The token and client live with the other connector secrets, never in an app.
 import { Platform } from "react-native";
 import { toast } from "@utopia/core/ui";
-import { tell } from "../undo";
+import { tell } from "@utopia/util/changes";
 import { library } from "@utopia/device/device";
 import { cred, setCred } from "@utopia/runtime/connectors";
 import { redirectUri } from "@utopia/runtime/oauth";

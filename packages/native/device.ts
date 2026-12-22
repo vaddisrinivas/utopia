@@ -1,4 +1,4 @@
-import { UserError } from "@utopia/util/say";
+import { UserError, speechTag, w } from "@utopia/util/say";
 import { AudioModule, RecordingPresets, createAudioPlayer, requestRecordingPermissionsAsync, setAudioModeAsync, type AudioRecorder } from "expo-audio";
 import * as Battery from "expo-battery";
 import * as Brightness from "expo-brightness";
@@ -28,7 +28,6 @@ import { requireOptionalNativeModule } from "expo-modules-core"; // what "expo" 
 import { webPasskey } from "@utopia/sync/webPasskey";
 import { isLocked } from "@utopia/sync/applock";
 import { setHardware } from "@utopia/runtime/descriptor";
-import { speechTag } from "../../src/shell/strings";
 import { webHeading, webMotion } from "./webSensors";
 import { parsePackage, type UtopiaPackage } from "@utopia/runtime/package";
 import { v1to2 } from "@utopia/spec/src/v1to2";
@@ -43,13 +42,12 @@ import { remind } from "./reminders";
 import "./calendarContacts";
 import { b64, unb64 } from "@utopia/util/bytes";
 import { runTool, ToolStopped, type FileIO, type Shown } from "@utopia/runtime/toolhost";
-import { w } from "../../src/shell/strings/localize";
 import { runConnector } from "@utopia/runtime/connectors";
 import { daysBack, healthConnect, healthKit, HEALTH_TYPES, type HealthType } from "./health";
 import { makePicture, type PictureArgs } from "./picture";
 import { ocrImage, search as searchMedia, thumbnail, type MediaItem } from "./media";
 import type { Solo } from "@utopia/device/solo"; // the runtime pieces load lazily in addToLauncher: solo.ts pulls the theme, which some node tests don't mock
-import { link } from "../../src/brand";
+import { link } from "@utopia/util/brand";
 import { sendFile } from "@utopia/sync/files";
 import { giveFile, showPlaying } from "@utopia/sync/browser";
 import { desktop, desktopFile, fileUrl, onDesktop } from "@utopia/sync/desktop";
@@ -891,4 +889,4 @@ const stopped = (e: ToolStopped) => {
     : e.why === "output" ? w("The tool was making more than {n} MB of files, so it was stopped.", { n })
     : w("The tool's text result was longer than {n} characters, so it was stopped.", { n });
 };
-setNative(native); // ai/chat.ts reaches the bridge through the port (ADR 0097)
+setNative(native); // device/chat.ts reaches the bridge through the port (ADR 0097)

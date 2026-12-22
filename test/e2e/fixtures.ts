@@ -76,6 +76,13 @@ export async function sample(p: Page, timeout = 6000) {
   const b = p.getByRole("button", { name: "Try with sample data" });
   if (await b.waitFor({ timeout }).then(() => true, () => false)) { await b.click(); await p.waitForTimeout(500); }
 }
+/** A pasted sync code asks first (nothing is paired before the yes): answer it. */
+export async function confirmSync(p: Page) {
+  await p.getByText("Sync with this code?", { exact: true }).waitFor({ timeout: 15000 });
+  if (/settings\/storage/.test(p.url())) throw new Error("paired before the person said yes");
+  await p.getByRole("button", { name: "Use this code", exact: true }).click();
+  await p.waitForURL(/\/settings\/storage/, { timeout: 15000 });
+}
 export async function allowIfAsked(p: Page, timeout = 8000) {
   const b = p.getByRole("button", { name: "Allow & open" });
   await b.waitFor({ timeout }).then(() => b.click(), () => undefined);

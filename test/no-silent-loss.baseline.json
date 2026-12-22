@@ -1,4 +1,4 @@
 {
-  "src/shell/undo.ts": { "count": 1, "why": "removeApp: the person's own, confirmed Remove. Its Undo closure holds the file, data, consent and History for as long as the screen offers it; a removal is not a sync, so no conflict is recorded." },
+  "packages/device/undo.ts": { "count": 1, "why": "removeApp: the person's own, confirmed Remove. Its Undo closure holds the file, data, consent and History for as long as the screen offers it; a removal is not a sync, so no conflict is recorded." },
   "packages/device/device.ts": { "count": 1, "why": "syncShared: applies what the share's members merged into this one app; the data the other members overwrote is recorded by the share's own round (shared.ts), and the app's History is kept by library.save when the data version changes." }
 }

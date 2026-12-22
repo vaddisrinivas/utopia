@@ -2,7 +2,7 @@
 // In the app it is played on shared data (the moves list is append-only, so two phones never overwrite each other); the live version on a TV with phones as controllers is the sealed
 // Party engine (games/party). Generated: `npx tsx scripts/showcase-party.mts`.
 import { readFileSync } from "node:fs";
-import { schemaUrl } from "../../src/brand";
+import { schemaUrl } from "@utopia/util/brand";
 import { F, P, btn, card, col, field, iconBtn, list, row, stat, surface, text, type J } from "./kit.mts";
 
 const CHIME = readFileSync("scripts/showcase/party-chime.txt", "utf8").trim();

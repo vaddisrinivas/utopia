@@ -12,7 +12,7 @@ const { parsePackage } = await import("@utopia/runtime/package");
 const { AppRuntime } = await import("@utopia/runtime/runtime");
 const { library } = await import("@utopia/device/device");
 const { asLink } = await import("@utopia/runtime/session/findcode");
-const { BRAND } = await import("../src/brand");
+const { BRAND } = await import("@utopia/util/brand");
 
 it("shows each place's panel and runs the relay's ops", async () => {
   const rt = new AppRuntime(parsePackage(storage.app, true), undefined, {

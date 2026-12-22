@@ -1,5 +1,6 @@
 // Games on this device (docs/decisions/0026-sealed-web-games.md): the pinned files (kept in the device's big-key storage, never in synced app data), what the person agreed to,
 // and one backend per game that gives its bridge saves, scores and rooms through hidden apps, so sync, backup and conflict handling work unchanged.
+import { relay } from "@utopia/device/relay";
 import { randomBytes } from "@noble/hashes/utils.js";
 import { b64, unb64 } from "@utopia/util/bytes";
 import { defaultRelay } from "@utopia/device/bundle";
@@ -8,7 +9,7 @@ import { admit, type Signed } from "@utopia/spec/sign";
 import { append, type SessionEvent } from "@utopia/runtime/session/session";
 import { joinShare, shareText } from "@utopia/runtime/session/shared";
 import { ROOM_MAX, ROOM_PEOPLE, type Backend, type Json } from "./bridge";
-import { gameId, hex, MAX_BYTES, parseEntry, type GameEntry } from "./entry";
+import { gameId, hex, MAX_BYTES, parseEntry, type GameEntry } from "@utopia/spec/gameEntry";
 import { allowOf, verifyFiles, type Needs } from "./sandbox";
 import type { UtopiaPackage } from "@utopia/spec/src/format";
 import { netFetch } from "@utopia/net/fetch";
@@ -91,8 +92,6 @@ export const agree = (id: string, e: GameEntry, needs: Needs) => write(OK(id), {
 export const allowFor = (id: string, e: GameEntry) => allowOf(e.needs, agreed(id, e) ?? {});
 
 // ---- the backend
-/** The relay a game's rooms and live play go through: the person's own, else the build's default. */
-export const relay = () => { const r = library.syncConfig()?.relay ?? ""; return /^https?:\/\//.test(r) ? r : /^https?:\/\//.test(defaultRelay()) ? defaultRelay() : ""; };
 const NO_RELAY = "Rooms and shared scores need a relay: set up Sync in Settings first";
 /** A STUN server the person added for live play (none by default, and nothing baked in). */
 export const liveStun = () => read<string>("utopia:livestun", "");
@@ -151,7 +150,7 @@ export function backendFor(gameKey: string): Backend & { flush(): void } {
       const app = appOf(kind), c = joinShare(invite); // throws "That isn't a Utopia share link"
       if (c.app !== app) throw new Error("That invite is for another game");
       if (library.shareOf(app)) { if (kind === "scores") throw new Error("You already share these scores"); await library.leave(app); }
-      await library.join(invite);
+      await library.join(invite, undefined, "merge");
       library.install(hiddenPkg(app, kind === "room" ? "room" : "scores"), ""); // the app file is always this one, whatever the other side sent
     },
     room: {

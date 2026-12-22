@@ -5,7 +5,7 @@
 // and the inbox (`messages`: read aloud as messaging notifications, answered by voice).
 import { day, installed, lists, widget } from "./home";
 import { library } from "./device";
-import { BRAND } from "../../src/brand";
+import { BRAND } from "@utopia/util/brand";
 import { risky } from "@utopia/runtime/registry";
 import { voiceIndex } from "./voice";
 import { nodesOf } from "./nodes";

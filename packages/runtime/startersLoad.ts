@@ -1,5 +1,5 @@
 import type { UtopiaPackage } from "@utopia/runtime/package";
-import { tell } from "../../src/shell/undo";
+import { tell } from "@utopia/util/changes";
 import starters from "./starters.json";
 
 /** The starter apps are 800 KB of JSON: they load as their own chunk (PERF2), after the layout starts, not inside the entry bundle. */

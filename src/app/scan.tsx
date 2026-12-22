@@ -3,12 +3,12 @@ import { Stack, router } from "expo-router";
 import { useEffect, useRef } from "react";
 import { Linking, View } from "react-native";
 import { toast } from "@utopia/core/ui";
-import { howToFix } from "../shell/failure";
+import { howToFix } from "@utopia/util/failure";
 import { codeKind, openCode } from "../shell/incoming";
 import { SysApp } from "../shell/sys";
 import { camera, lookAt } from "../shell/sys/scan";
 import { w } from "../shell/strings/localize";
-import { tell } from "../shell/undo";
+import { tell } from "@utopia/util/changes";
 import { qrCollector } from "../../packages/blocks/qr";
 
 /** The camera bridge: only the frame and what it reads. The hint line and the ask for the camera are the `scan` system app drawn over it. */

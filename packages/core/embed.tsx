@@ -9,7 +9,7 @@ import { custom, dataFor, findWidget, forSize, mayShow, widgetPackage, type Widg
 import { run } from "@utopia/runtime/capabilities";
 import type { UtopiaPackage } from "@utopia/runtime/package";
 import { AppRuntime } from "@utopia/runtime/runtime";
-import { link } from "../../src/brand";
+import { link } from "@utopia/util/brand";
 import { w as tw } from "./host";
 import { A2uiSurface, type ComponentRenderer, type RendererCatalog } from "./Surface";
 import { InWidget, AppLookProvider } from "./look";

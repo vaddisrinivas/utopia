@@ -11,7 +11,7 @@ const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
 const { library } = await import("@utopia/device/device");
 const { comingUp, find, installed, widget, widgetSnapshot } = await import("@utopia/device/home");
-const { removeApp } = await import("../src/shell/undo");
+const { removeApp } = await import("@utopia/device/undo");
 const { AppRuntime } = await import("@utopia/runtime/runtime");
 
 const load = (id: string): UtopiaPackage => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));

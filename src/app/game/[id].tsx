@@ -10,7 +10,8 @@ import { whoAmI } from "../../../packages/device/device";
 import { isWeb } from "@utopia/util/platform";
 import { SysApp } from "../../shell/sys";
 import { w } from "../../shell/strings/localize";
-import { allowFor, backendFor, filesOf, gameOf, liveStun, relay } from "../../games/store";
+import { allowFor, backendFor, filesOf, gameOf, liveStun } from "../../games/store";
+import { relay } from "@utopia/device/relay";
 
 /** The game itself: sealed frame, with the bridge to its own saves, scores and rooms. */
 function Player({ id }: { id: string }) {

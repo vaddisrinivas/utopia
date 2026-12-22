@@ -5,7 +5,8 @@ import { Box, Circle, Edge, Vec2, World, type Body } from "planck";
 import { basicFunctions, evaluate, ExpressionError, ROOT_SCOPE, toBoolean, type A2uiFunction } from "@utopia/a2ui";
 import { gameFns } from "./gameFns";
 import { expandPreset } from "./gamePresets";
-import { GAME_FUNCTIONS, isObj, LIMITS, type Binding, type Effect, type EntityDef, type Frame, type GameDef, type Rule, type Sprite } from "./gameDef";
+import { GAME_FUNCTIONS, LIMITS, type Binding, type Effect, type EntityDef, type Frame, type GameDef, type Rule, type Sprite } from "./gameDef";
+import { isObj } from "@utopia/util/obj";
 
 /** The fixed step: physics and rules always advance in 1/60 s ticks, whatever the screen's frame rate. */
 export const DT = 1 / 60;

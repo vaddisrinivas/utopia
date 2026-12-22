@@ -1,4 +1,4 @@
-import { schemaUrl } from "../../src/brand";
+import { schemaUrl } from "@utopia/util/brand";
 // Notion catalog for A2UI (ADR 0073): data only, in the shape of spec/a2ui-v1.0/basic_catalog.json entries.
 // The renderer lanes (R3/R4) implement these component types; nothing here renders.
 export const NOTION_CATALOG_ID = `${schemaUrl().split("/contracts/")[0]}/contracts/a2ui/notion/v1/catalog.json`;

@@ -3,7 +3,7 @@ import * as Clipboard from "expo-clipboard";
 import { toast } from "@utopia/core/ui";
 import { appPrivacy, connCalls, connCsv, forgetCalls } from "@utopia/runtime/connectors";
 import { library } from "@utopia/device/device";
-import { isGameApp } from "../../games/entry";
+import { isGameApp } from "@utopia/spec/gameEntry";
 import { relockMin, setRelockMin } from "@utopia/sync/applock";
 import { FLOWS } from "@utopia/runtime/leaves";
 import { clearEgress, egressByDay } from "@utopia/net/fetch";
@@ -11,7 +11,8 @@ import { managed } from "@utopia/net/egress";
 import { auditCsv, perms, usedThisWeek } from "@utopia/runtime/perms";
 import { createMetrics } from "@utopia/device/metrics";
 import { exportBackup } from "@utopia/device/backup";
-import { removeMany, tell } from "../undo";
+import { removeMany } from "@utopia/device/undo";
+import { tell } from "@utopia/util/changes";
 import { ops, provide, system } from "../capabilities";
 
 import { w, nm } from "../strings/localize";

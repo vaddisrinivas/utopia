@@ -5,8 +5,8 @@
 // 2. The Board engine with Phones as hands: four phones in, Start, the seat to move taps a tile on its map twice, the board moves on and the next phone's map goes live.
 import { readFileSync } from "node:fs";
 import type { Frame, Page } from "@playwright/test";
-import { gameId, hex } from "../../src/games/entry";
-import { boardPage, check, relay, test, url } from "./fixtures";
+import { gameId, hex } from "@utopia/spec/gameEntry";
+import { boardPage, check, confirmSync, relay, test, url } from "./fixtures";
 
 const pct = (xs: number[], q: number) => [...xs].sort((a, b) => a - b)[Math.min(xs.length - 1, Math.floor(q * xs.length))] ?? NaN;
 const game = (p: Page): Frame => p.frames().find((f) => f !== p.mainFrame())!;
@@ -45,7 +45,7 @@ test(`play together live: four phones and a host (${scheme})`, async ({ person }
   await host.goto(`${url}/find`, { waitUntil: "load" });
   await host.getByLabel("Search your apps", { exact: true }).fill(`utopia-sync:${JSON.stringify({ relay, code: "0123-4567-89ab-cdef-0123-4567" })}`);
   await host.keyboard.press("Enter");
-  await host.waitForURL(/settings\/storage/);
+  await confirmSync(host);
   const pads = await Promise.all([1, 2, 3, 4].map(() => mk(375, 812)));
   const names = ["Ana", "Bo", "Cy", "Di"];
 

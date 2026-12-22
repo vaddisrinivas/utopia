@@ -3,18 +3,18 @@
 import { Chat } from "@ai-sdk/react";
 import { DirectChatTransport, getToolName, isToolUIPart, lastAssistantMessageIsCompleteWithApprovalResponses, type ChatTransport, type UIMessage } from "ai";
 import { router } from "expo-router";
-import { screenApp } from "./genui";
-import { assistant, asking, lastBrain, reversible, type Changed } from "./agent";
-import { cloudAlways, cloudSet, probeDevice } from "./brain";
+import { screenApp } from "@utopia/ai/genui";
+import { assistant, asking, lastBrain, reversible, type Changed } from "@utopia/ai/agent";
+import { cloudAlways, cloudSet, probeDevice } from "@utopia/ai/brain";
 import { library } from "@utopia/util/libraryPort";
 import { native } from "@utopia/util/nativePort";
-import { meter, meterText, type Meter } from "./freehand";
+import { meter, meterText, type Meter } from "@utopia/ai/freehand";
 import { addSpend, spendOf, spendText } from "@utopia/runtime/spend";
-import { howToFix } from "../../src/shell/failure";
-import { createRoute, noteTargets, saveNote } from "../../src/shell/saveAnswer";
+import { howToFix } from "@utopia/util/failure";
+import { createRoute, noteTargets, saveNote } from "./saveAnswer";
 import { toast } from "@utopia/util/toast";
-import { tell } from "../../src/shell/undo";
-import { w } from "../../src/shell/strings/localize";
+import { tell } from "@utopia/util/changes";
+import { w } from "@utopia/util/say";
 
 export { assistant }; // voice.ts asks through here, so the AI SDK has one lazy home (this chunk) instead of a shared chunk that loads at start-up
 /** A fresh assistant per message, so apps installed mid-chat bring their actions; its words pick its tools and its brain. Each answer carries its meter: tokens, cost, time. */

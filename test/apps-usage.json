@@ -86,6 +86,10 @@
  "test/dataloss/concurrency.test.ts": "all",
  "test/dataloss/crash.test.ts": "all",
  "test/dataloss/destructive.test.ts": "all",
+ "test/dataloss/fixdata-poll.test.ts": [
+  "habits"
+ ],
+ "test/dataloss/fixdata.test.ts": "all",
  "test/dataloss/restore.test.ts": "all",
  "test/dataloss/safety.test.ts": [
   "habits"
@@ -142,6 +146,7 @@
   "money",
   "notes"
  ],
+ "test/fixsec.test.ts": "all",
  "test/flows.test.ts": [
   "workflows"
  ],

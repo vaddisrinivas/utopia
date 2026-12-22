@@ -9,7 +9,7 @@ vi.mock("@utopia/device/device", () => ({
   library: { get: (id: string) => mem.apps.get(id) ?? null, all: () => [...mem.apps.values()], data: (id: string) => mem.data.get(id), save: (id: string, d: unknown) => void mem.data.set(id, d), granted: (id: string) => mem.allowed.has(id), usage: () => ({}), note: () => undefined },
   native: async () => undefined,
 }));
-const { ideaOf, createRoute, noteTargets, saveNote } = await import("../src/shell/saveAnswer");
+const { ideaOf, createRoute, noteTargets, saveNote } = await import("@utopia/device/saveAnswer");
 
 type Row = Record<string, unknown>;
 const load = (id: string) => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));

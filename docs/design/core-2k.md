@@ -140,7 +140,7 @@ Also within `src/`: shell strings en.ts/es.ts → en.json/es.json (202 lines, no
 
 | Library | Version | Licence | Use |
 | --- | --- | --- | --- |
-| zod | 4.6.7 (already a dependency) | MIT | brand.json check (src/brandErrors.ts) |
+| zod | 4.6.7 (already a dependency) | MIT | brand.json check (packages/util/brandErrors.ts) |
 | tinybase | 10.1.0 | MIT | tried for sync, not swapped in (owner: no feature loss); uninstalled again |
 
 ### Goldens and baselines

@@ -1,4 +1,5 @@
 import { gcm } from "@noble/ciphers/aes.js";
+import { tryParse } from "@utopia/util/json";
 import { shaHex } from "@utopia/util/hash";
 import { bytesToHex, bytesToUtf8, hexToBytes, randomBytes, utf8ToBytes } from "@noble/ciphers/utils.js";
 import * as LocalAuth from "expo-local-authentication";
@@ -8,6 +9,7 @@ import { desktop } from "./desktop";
 import { secret, setSecret } from "@utopia/net/secrets";
 import { setShutCheck } from "@utopia/runtime/shut";
 import { space } from "@utopia/runtime/session/sync";
+import { overlay } from "@utopia/runtime/session/crdt";
 import { passkeyOn, webPasskey, webPasskeySupported } from "./webPasskey";
 import { ls } from "@utopia/util/store";
 
@@ -20,7 +22,7 @@ import { ls } from "@utopia/util/store";
  * devices get K wrapped by the sync key (snapshot `locks`); the web keeps only that wrap. No recovery: lose every copy, lose the data.
  */
 /** Sealed data as it is stored and synced. `$k` names the key (a short hash); `$files` the media files it names, so no clean-up drops them. */
-export type Sealed = { $sealed: string; $k: string; $files?: string[] };
+export type Sealed = { $sealed: string; $k: string; $files?: string[]; $edits?: unknown };
 /** A lock as snapshots carry it: K wrapped (`w`) by the sync key that `s` names; neither when the locking device had no sync code. */
 export type Lock = { s?: string; w?: string };
 /** What library.data gives for a locked app that isn't open: other apps, flows, search and the AI read this, not its data. */
@@ -69,7 +71,8 @@ export const sealWith = (id: string, k: Uint8Array, v: unknown): Sealed => {
 };
 const openWith = (id: string, k: Uint8Array, v: Sealed): unknown => {
   if (v.$k !== kid(k)) throw new Error("Sealed under another key");
-  return JSON.parse(bytesToUtf8(unbox(k, "data", id, v.$sealed)));
+  const data = JSON.parse(bytesToUtf8(unbox(k, "data", id, v.$sealed)));
+  return v.$edits === undefined ? data : overlay(data, v.$edits); // edits a device made before it saw the lock (crdt.ts)
 };
 
 // K at rest: phones only (Keychain / Keystore via secrets.ts, read fresh each time, never cached there)
@@ -98,7 +101,8 @@ export function view(id: string, v: unknown): unknown {
   if (!k) return { ...LOCKED };
   if (!isSealed(v)) return v;
   try {
-    if (plain.get(id)?.box !== v.$sealed) plain.set(id, { box: v.$sealed, json: JSON.stringify(openWith(id, k, v)) });
+    const at = v.$sealed + (v.$edits === undefined ? "" : JSON.stringify(v.$edits));
+    if (plain.get(id)?.box !== at) plain.set(id, { box: at, json: JSON.stringify(openWith(id, k, v)) });
     return JSON.parse(plain.get(id)!.json);
   } catch {
     return { ...LOCKED }; // sealed under a key this device doesn't hold (two devices locked it at once)
@@ -204,6 +208,9 @@ async function check(reason: string) {
   return passkeyOn() && (await webPasskey()) === "ok";
 }
 
+/** A new sync code takes the app locks with it (`snapLocks`), so changing code on a device with locks needs its check first. */
+export const mayMoveLocks = async (ids: string[]) => !ids.some(isLocked) || !(await canCheck()) || check("Move your app locks to the new sync code");
+
 /** Turns the lock on after the device's check: a new K, kept (phones) and wrapped by the sync key. Returns K to seal the data with. */
 export async function newLock(id: string, name = id): Promise<Uint8Array> {
   if (!(await canCheck())) throw new Error(web() ? "Here nothing can check it's you: turn on Touch ID or Windows Hello in Settings, or lock it on your phone or Mac" : "Set a passcode on this phone first");
@@ -228,6 +235,8 @@ export async function unlock(id: string, name = id): Promise<boolean> {
   if (!k) throw new Error(`${name}'s key isn't on this device: sync with a device that has it`);
   if (other(id, k)) throw new Error(`${name} was locked on another device with another key: open it there`);
   open.set(id, k);
+  const v = tryParse<unknown>(raw(id) || null, undefined); // plain edits that rode along with the sealed data are sealed in with it now
+  if (isSealed(v) && v.$edits !== undefined) ls().setItem(`utopia:data:${id}`, JSON.stringify(sealWith(id, k, openWith(id, k, v))));
   watch();
   tell();
   return true;

@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { hex, parseEntry, type GameEntry } from "../../src/games/entry";
+import { hex, parseEntry, type GameEntry } from "@utopia/spec/gameEntry";
 
 /** Every file under `dir`, as paths relative to it. */
 export const walk = (dir: string, at = ""): string[] =>

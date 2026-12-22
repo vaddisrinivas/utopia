@@ -12,7 +12,6 @@ import { majorOf, v1to2, v2to1 } from "./src/v1to2";
  */
 export type Signature = { key: string; sig: string; keys?: KeyNote[] };
 export type Signed = UtopiaPackage & { signature?: Signature };
-export { canon };
 /** The file an app was compiled from (package.ts `upgrade` records it): a signature and a rev are over that exact file, never a converted copy of it. */
 const files = new WeakMap<object, object>();
 export const fileOf = (compiled: object, file: object) => void files.set(compiled, file);

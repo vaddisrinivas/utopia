@@ -1,7 +1,7 @@
 // SC7: the Live hub showcase app (chat, calls, watch party, car, presence) and its family, as JSON (ADR 0073, 0077). Reuse: docs/roadmap/lanes/SC7.reuse.md.
 //   npx tsx scripts/showcase-livehub.mts      writes apps/live-hub*.utopia.json and apps/demos/live-hub*.demo.json (deterministic: a rerun is the same files)
 // Chat, presence, calls and the party's play state are shared lists: the relay sync (ADR 0069) moves them; nothing here opens a socket or touches the core.
-import { schemaUrl } from "../src/brand";
+import { schemaUrl } from "@utopia/util/brand";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { F, P, btn, col, field, flat, iconBtn, list, member, notionList, row, save, stat, surface, text, type J } from "./showcase/kit.mts";
 

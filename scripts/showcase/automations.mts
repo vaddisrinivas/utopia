@@ -1,7 +1,7 @@
 // SC6: the Automations showcase app: rules (trigger -> steps), history, dry run, undo, and what each rule may touch in plain words.
 //   npx tsx scripts/showcase/automations.mts      writes apps/automations*.utopia.json (the app and five family members) and their demo tracks
 // The rules are the Workflows app's rules as words (packages/runner/flows.ts, ADR 0078 level 4); nothing here touches the core.
-import { schemaUrl } from "../../src/brand";
+import { schemaUrl } from "@utopia/util/brand";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { F, P, btn, card, col, field, flat, iconBtn, list, member, notionList, row, save, screen, stat, surface, text, type J } from "./kit.mts";
 

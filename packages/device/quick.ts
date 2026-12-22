@@ -3,7 +3,7 @@ import { shortId } from "@utopia/util/id";
 // values fixed, so a tap runs it outside Utopia's screens — the Actions widget (src/shell/widget.*.tsx), Android launcher shortcuts and
 // Routines (modules/utopia-voice pushes them), and links. Each is a voice request (voice.ts), run as a tap on this device: a destructive
 // one still opens the confirm screen. Kept per device (`utopia:quick`), like reminders; never synced.
-import { link } from "../../src/brand";
+import { link } from "@utopia/util/brand";
 import type { Command } from "../../src/shell/commands";
 import { contributors, shortcutsOf, type Quick } from "@utopia/runtime/contributes";
 import { library } from "./device";

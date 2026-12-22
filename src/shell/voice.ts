@@ -11,7 +11,7 @@ import { watchAsks, watchGlanceTo } from "./watch";
 import { startWatchMail } from "./watchmail";
 import { once, type WatchAsk } from "@utopia/device/watch";
 import { voice, voiceIndex, type VoiceAsk, type VoiceDone } from "@utopia/device/voice";
-import { BRAND } from "../brand";
+import { BRAND } from "@utopia/util/brand";
 import { toast } from "@utopia/core/ui";
 import { t } from "./strings";
 
@@ -20,7 +20,7 @@ type Native = { setIndex(json: string, scheme: string): void; setGlance?(json: s
 const mod = requireOptionalNativeModule<Native>("UtopiaVoice");
 
 /** The assistant's answer (this device's model first, brain.ts), when there is an AI: Siri says it. */
-const ai = async (text: string) => (await (await import("@utopia/ai/chat")).assistant({ messages: [{ role: "user", content: text }] })?.generate({ prompt: text }))?.text || null; // on demand: the AI SDK stays out of the first load
+const ai = async (text: string) => (await (await import("@utopia/device/chat")).assistant({ messages: [{ role: "user", content: text }] })?.generate({ prompt: text }))?.text || null; // on demand: the AI SDK stays out of the first load
 
 const carWords = () => ({ today: t("car.today"), apps: t("car.apps"), actions: t("car.actions"), numbers: t("car.numbers"), open: t("car.open"), phone: t("car.phone"), confirm: t("car.confirm"), empty: t("car.empty"), nothing: t("car.nothing") });
 

@@ -3,7 +3,7 @@
 import type { TokenResponse } from "expo-auth-session";
 import { Platform } from "react-native";
 import type { Connector, Cred } from "./connector";
-import { link } from "../../src/brand";
+import { link } from "@utopia/util/brand";
 
 /** The redirect URI to register with the service: this site's /oauth, or utopia://oauth on phones. */
 export const redirectUri = () => (Platform.OS === "web" ? `${globalThis.location.origin}${process.env.EXPO_BASE_URL ?? ""}/oauth` : link("oauth"));

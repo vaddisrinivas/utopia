@@ -1,4 +1,5 @@
 import { gcm } from "@noble/ciphers/aes.js";
+import { parseJson } from "@utopia/util/json";
 import { bytesToHex, hexToBytes, randomBytes } from "@noble/curves/utils.js";
 import { ed25519, x25519 } from "@noble/curves/ed25519.js";
 import { hkdf } from "@noble/hashes/hkdf.js";
@@ -7,7 +8,7 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { shaHex } from "@utopia/util/hash";
 import * as crdt from "@utopia/runtime/session/crdt";
 import type { DeviceDescriptor as Desc } from "@utopia/runtime/descriptor";
-import { canon } from "@utopia/spec/sign";
+import { canon } from "@utopia/util/json";
 import { openDelta } from "@utopia/runtime/session/deltas";
 import { codeMaster, open, openFor, seal, setRoot, type Io, type Space } from "@utopia/runtime/session/sync";
 
@@ -175,6 +176,14 @@ export async function approve(keep: Keep, io: Rooms, id: string, now = Date.now(
   await edit<Record<string, Request>>(io(s), s, (all) => (all?.[id] ? Object.fromEntries(Object.entries(all).filter(([k]) => k !== id)) : undefined));
   keep.set(next);
   return next;
+}
+
+/** Every content key this device knows for `code`, current first: its own, the ones it saw before, and the ring's history (a device that joined late). */
+export function contentKeys(st: State | null, code: string): Uint8Array[] {
+  if (!st || st.code !== code || !st.key) return [];
+  let hist: string[] = [];
+  try { const b = unhex(st.ring!.hist!); hist = parseJson<string[]>(dec.decode(gcm(keyOf(st), b.slice(0, 12)).decrypt(b.slice(12)))); } catch { /* no history: nothing before this key */ }
+  return [...new Set([st.key, ...(st.old ?? []), ...hist])].map(unhex);
 }
 
 /** Retires a device (or this one's recovery key): a new epoch with a fresh K', wrapped for everyone else. The removed device cannot read what is written from now on. */

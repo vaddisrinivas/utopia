@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { MessageProcessor } from "@utopia/a2ui";
 
 const car = vi.hoisted(() => ({ on: false, width: 390 }));
-vi.mock("../src/shell/car", () => ({ readCar: () => ({ car: car.on, restricted: false, passenger: false }) }));
+vi.mock("@utopia/native/car", () => ({ readCar: () => ({ car: car.on, restricted: false, passenger: false }) }));
 vi.mock("react-native", async (orig) => { const o = await orig<typeof import("react-native")>(); const at = () => ({ width: car.width, height: 720, scale: 1, fontScale: 1 }); return { ...o, useWindowDimensions: at, Dimensions: { ...o.Dimensions, get: at } }; });
 afterEach(() => { vi.unstubAllGlobals(); cleanup(); vi.resetModules(); car.on = false; car.width = 390; });
 

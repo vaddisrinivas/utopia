@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { bridge, fromFrame, ROOM_MAX, SAVE_MAX, type Backend } from "../src/games/bridge";
-import { asks, gameId, hex, isGameApp, LICENCES, MAX_BYTES, parseEntry } from "../src/games/entry";
+import { asks, gameId, hex, isGameApp, LICENCES, MAX_BYTES, parseEntry } from "@utopia/spec/gameEntry";
 import { allowOf, csp, frameDoc, SANDBOX, verifyFiles } from "../src/games/sandbox";
 import { readGames } from "../scripts/lib/games";
 

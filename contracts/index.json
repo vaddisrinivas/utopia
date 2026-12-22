@@ -159,7 +159,7 @@
       "surface": "app",
       "title": "Web game entry (games/<id>/entry.json)",
       "version": "1.0.0",
-      "owner": "src/games/entry.ts",
+      "owner": "packages/spec/gameEntry.ts",
       "carries": "games/<id>/entry.json, the games index's entries, \"Add a game\"",
       "schema": "docs/contracts/app.web-game/1.0.0.schema.json",
       "url": "https://apps.thetechcruise.com/contracts/app.web-game/1.0.0.schema.json",

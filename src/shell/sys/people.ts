@@ -7,10 +7,10 @@ import { can, type Role } from "@utopia/runtime/session/session";
 import { shareLink } from "@utopia/runtime/session/shared";
 import { fingerprint, keyOf } from "@utopia/spec/sign";
 import { UserError } from "@utopia/util/say";
-import { BRAND } from "../../brand";
+import { BRAND } from "@utopia/util/brand";
 import { ops, provide } from "../capabilities";
 import { nm, w } from "../strings/localize";
-import { tell } from "../undo";
+import { tell } from "@utopia/util/changes";
 
 const id = (p?: Record<string, string>) => p?.id ?? "";
 const rekeying = new Set<string>(); // apps whose code is being replaced after a removal: the old link is dead, the new one is not there yet

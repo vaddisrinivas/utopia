@@ -271,16 +271,16 @@ enum Check {
     expect(!fm.fileExists(atPath: root.appendingPathComponent("tmp-left").path) && !fm.fileExists(atPath: root.appendingPathComponent("web.prev").path), "launch removes a half download and web.prev")
 
     // Calendar repeat rules (ops/Calendar.swift): parse, text and EventKit round trip, with no calendar touched.
-    let weekly = try? RepeatRule.parse(["freq": "Weekly", "interval": 2.0, "days": [2.0, 4.0], "count": 5.0] as [String: Any])
-    expect(weekly?.text == "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE;COUNT=5", "a repeat parses to an RRULE-style string (\(weekly?.text ?? "nil"))")
-    expect(weekly.map { RepeatRule($0.ek) } == weekly, "a rule survives the trip through EventKit")
+    let repeatWeekly = try? RepeatRule.parse(["freq": "Weekly", "interval": 2.0, "days": [2.0, 4.0], "count": 5.0] as [String: Any])
+    expect(repeatWeekly?.text == "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE;COUNT=5", "a repeat parses to an RRULE-style string (\(repeatWeekly?.text ?? "nil"))")
+    expect(repeatWeekly.map { RepeatRule($0.ek) } == repeatWeekly, "a rule survives the trip through EventKit")
     expect((try? RepeatRule.parse(nil)) == .some(nil), "no repeat is no rule")
     expect((try? RepeatRule.parse(["freq": "hourly"] as [String: Any])) == nil, "an unknown freq is refused")
     expect((try? RepeatRule.parse(["freq": "daily", "interval": 0.0] as [String: Any])) == nil, "interval 0 is refused")
     expect((try? RepeatRule.parse(["freq": "daily", "count": 2.0, "until": 1_700_000_000_000.0] as [String: Any])) == nil, "count and until together are refused")
     expect((try? RepeatRule.parse(["freq": "weekly", "days": [8.0]] as [String: Any])) == nil, "a weekday outside 1-7 is refused")
-    let monthly = try? RepeatRule.parse(["freq": "monthly", "until": 1_700_000_000_000.0] as [String: Any])
-    expect(monthly??.text == "FREQ=MONTHLY;UNTIL=1700000000", "until is written in seconds")
+    let repeatMonthly = try? RepeatRule.parse(["freq": "monthly", "until": 1_700_000_000_000.0] as [String: Any])
+    expect(repeatMonthly?.text == "FREQ=MONTHLY;UNTIL=1700000000", "until is written in seconds")
 
     print("bridge check: \(passed) passed, \(failed) failed")
     exit(failed == 0 ? 0 : 1)

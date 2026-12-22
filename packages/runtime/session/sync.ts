@@ -41,11 +41,15 @@ export function setRoot(code: string, root?: Uint8Array) {
   if (root) roots.set(code, root); else roots.delete(code);
   spaces2.delete(code);
 }
+/** The `space2` encryption key a master secret (a content key, or the code's own) gives. */
+export const keySpace = (master: Uint8Array) => hkdf(sha256, master, undefined, enc.encode("utopia/sync/v2/key"), 32);
+/** The same from the code alone: what `space2` gave before device keys, for reading what was sealed then. */
+export const codeSpace = (code: string) => keySpace(codeMaster(code));
 export function space2(code: string): Space {
   let s = spaces2.get(code);
   if (!s) {
     const root = roots.get(code), master = root ?? codeMaster(code);
-    s = { id: bytesToHex(hkdf(sha256, master, undefined, enc.encode("utopia/sync/v2/space-id"), 16)), key: hkdf(sha256, master, undefined, enc.encode("utopia/sync/v2/key"), 32), ...(!root && { old: space(code) }) };
+    s = { id: bytesToHex(hkdf(sha256, master, undefined, enc.encode("utopia/sync/v2/space-id"), 16)), key: keySpace(master), ...(!root && { old: space(code) }) };
     spaces2.set(code, s);
   }
   return s;

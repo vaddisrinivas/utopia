@@ -10,7 +10,7 @@
 | [`app.session`](app.session.md) | 1.0.0 | app | `packages/runtime/session/session.ts` | add optional | migration + no-loss test |
 | [`app.scene3d`](app.scene3d.md) | 1.2.0 | app | `packages/blocks/scene3d.ts` | add optional | migration + no-loss test |
 | [`app.game`](app.game.md) | 1.0.0 | app | `packages/blocks/gameDef.ts` | add optional | migration + no-loss test |
-| [`app.web-game`](app.web-game.md) | 1.0.0 | app | `src/games/entry.ts` | add optional | migration + no-loss test |
+| [`app.web-game`](app.web-game.md) | 1.0.0 | app | `packages/spec/gameEntry.ts` | add optional | migration + no-loss test |
 | [`game.live`](game.live.md) | 1.0.0 | game | `packages/sync/live.ts` | add optional | migration + no-loss test |
 | [`game.stack`](game.stack.md) | 1.0.0 | game | `games/stack/schema.ts` | add optional | migration + no-loss test |
 | [`game.build`](game.build.md) | 1.0.0 | game | `games/build/schema.ts` | add optional | migration + no-loss test |

@@ -79,4 +79,3 @@ export function refreshToolApps(lib: { all(): UtopiaPackage[]; install(p: Utopia
   return stale.length;
 }
 
-export { b64, unb64 } from "@utopia/util/bytes";

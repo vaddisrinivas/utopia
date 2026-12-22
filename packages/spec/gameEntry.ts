@@ -3,6 +3,7 @@
 import { slug as slugOf } from "@utopia/util/text";
 import { shaHex } from "@utopia/util/hash";
 const slug = (s: string) => slugOf(s, { max: 40, fallback: "game" });
+import { UserError } from "@utopia/util/say";
 import { z } from "zod";
 
 /** Permissive licences only (ADR 0026), as SPDX ids. */
@@ -12,7 +13,7 @@ export const MAX_BYTES = 64 * 2 ** 20;
 const MAX_FILES = 2000;
 
 /** A path inside the game: relative, no `..`, no backslash or scheme. */
-const path = z.string().min(1).max(200).refine((p) => !/^\/|\\|:|(^|\/)\.\.?(\/|$)|\/\/|\/$|[\0-\x1f?#]/.test(p), "must be a plain relative path");
+const path = z.string().min(1).max(200).refine((p) => !/^\/|\\|:|(^|\/)\.\.?(\/|$)|\/\/|\/$|[\0-\x1f?#]/.test(p), "must be a plain relative path"); // error-ok: one schema rule with one message, not several causes folded
 /** A host the game may reach: a lowercase DNS name, no scheme, port or wildcard. */
 const host = z.string().max(253).regex(/^(?!-)[a-z0-9-]+(\.[a-z0-9-]+)+$/, "must be a plain host name such as cdn.example.com");
 
@@ -44,10 +45,10 @@ export type GameEntry = z.infer<typeof gameEntry>;
 export function parseEntry(input: unknown): GameEntry {
   let v = input;
   if (typeof v === "string") {
-    try { v = JSON.parse(v); } catch { throw new Error("That isn't a game entry: it isn't JSON"); }
+    try { v = JSON.parse(v); } catch { throw new UserError("That isn't a game entry: it isn't JSON"); } // error-ok: the JSON parser's position means nothing to a person
   }
   const r = gameEntry.safeParse(v);
-  if (!r.success) { const i = r.error.issues[0]; throw new Error(`That isn't a usable game entry: ${i.path.length ? `${i.path.join(".")} ` : ""}${i.message}`); }
+  if (!r.success) { const i = r.error.issues[0]; throw new UserError("That isn't a usable game entry: {where}{why}", { where: i.path.length ? `${i.path.join(".")} ` : "", why: i.message }); }
   return r.data;
 }
 

@@ -8,7 +8,7 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 // @ts-expect-error -- tsx runs this; the import names the .ts file like the other scripts
 import { appIds, missingApps } from "./bundle-apps.mts";
-import { brandErrors, HIDEABLE, schemaUrlOf, type Brand } from "../src/brandErrors.ts";
+import { brandErrors, HIDEABLE, schemaUrlOf, type Brand } from "../packages/util/brandErrors.ts";
 
 const FILE = "brand.json";
 const old = JSON.parse(readFileSync(FILE, "utf8")) as Brand & { $comment?: string };

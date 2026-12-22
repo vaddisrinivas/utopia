@@ -21,7 +21,7 @@ describe("an app that replaces another (ADR 0093)", () => {
   beforeEach(() => { library.install(habits()); library.save("habits", mine); library.grant("habits"); library.setFlows("habits", true); library.opened("habits"); });
 
   it("takes data, history, grants, flows and opens; keeps the old file in History; old id is an alias", () => {
-    library.install(folded());
+    library.install(folded(), undefined, true); // as the catalog installs it
     expect(library.data("routines")).toMatchObject(mine);
     expect(library.history("routines").map((k) => [k.why, k.pkg.utopia.id])).toContainEqual(["Replaced by routines", "habits"]);
     expect(library.granted("routines")).toBe(true);
@@ -34,15 +34,15 @@ describe("an app that replaces another (ADR 0093)", () => {
   });
 
   it("never adds a permission: a fold that asks for more is not granted", () => {
-    library.install(folded({ permissions: [...(habits().utopia.permissions ?? []), "camera"] as never }));
+    library.install(folded({ permissions: [...(habits().utopia.permissions ?? []), "camera"] as never }), undefined, true);
     expect(library.granted("routines")).toBe(false);
   });
 
   it("an unknown old id is ignored, and a second install changes nothing", () => {
-    library.install(folded({ replaces: ["nothing-here"] }));
+    library.install(folded({ replaces: ["nothing-here"] }), undefined, true);
     expect(library.get("habits")).not.toBeNull();
     store.clear(); library.install(habits()); library.save("habits", mine);
-    library.install(folded()); library.save("routines", { habits: [{ id: "z", name: "New" }] }); library.install(folded());
+    library.install(folded(), undefined, true); library.save("routines", { habits: [{ id: "z", name: "New" }] }); library.install(folded(), undefined, true);
     expect(library.data("routines")).toMatchObject({ habits: [{ id: "z" }] });
     expect(library.history("routines").filter((k) => k.why === "Replaced by routines").length).toBe(1);
   });

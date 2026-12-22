@@ -6,6 +6,8 @@ Back to the [maintainer guide](index.md). Why one gated release: [ADR 0015](../d
 
 A release does not test: it ships a commit `scripts/mirror.sh` already proved. mirror.sh runs every check on this Mac (static checks, every test, the web build, the browser checks) and pushes the snapshot only if all pass; `release.yml` refuses a tag whose commit has no `Mirror-Of` trailer, and builds with the tools commit in its `Tools-Of` trailer. Before a release, also run the device checks locally (`scripts/devices/ios.sh`, `android.sh`, `mac.mts`; [device matrix](devices.md)).
 
+The tool pack imports its byte helpers (`b64`, `unb64`, `utf8`, `hex`) from `packages/tools/kit.ts`: that export list is a public surface, so a util cleanup on `master` keeps it.
+
 Core is gated by `docs/decisions/core-allow.yaml` ([ADR 0090](../decisions/0090-core-ratchet.md)): owner-only entries per lane, a `src` line ceiling that only ratchets down (`docs/roadmap/prep/merge-lane.sh` lowers it after a merge that shrank core). `size:code` in the gate fails a raise without an owner entry.
 
 ## One command

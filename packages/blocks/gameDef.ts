@@ -5,7 +5,7 @@ import { b64 } from "@utopia/util/bytes";
 import type { Cmd } from "./draw";
 import { expandPreset, PRESET_KEYS, PRESETS } from "./gamePresets";
 import { isObj } from "@utopia/util/obj";
-export { isObj } from "@utopia/util/obj";
+
 
 type Obj = Record<string, unknown>;
 

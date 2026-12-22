@@ -96,7 +96,7 @@ export function leanTools(): ToolSet {
           },
           search: (q: string) => searchIndex(buildIndex(), q, 20).map((i) => ({ app: i.appId, list: i.key, id: i.id, title: i.title, fields: i.fields })),
           find: host(async (q: string) => { const w = q.toLowerCase().split(/\s+/); return (await catalog()).filter((a) => w.every((x) => `${a.name} ${a.description}`.toLowerCase().includes(x))).slice(0, 10).map((a) => ({ id: a.utopia.id, name: a.name, description: a.description })); }),
-          install: host(async (id: string) => { tap(`Installing ${id}`); const l = (await catalog()).find((x) => x.utopia.id === id); if (!l) return `No app ${id} in the catalog`; library.install(await library.fetchApp(l)); return `Installed ${l.name}`; }),
+          install: host(async (id: string) => { tap(`Installing ${id}`); const l = (await catalog()).find((x) => x.utopia.id === id); if (!l) return `No app ${id} in the catalog`; library.install(await library.fetchApp(l), undefined, true); return `Installed ${l.name}`; }),
           make: host(async (description: string) => { tap("Making an app"); const pkg = await generate(library.ai()!, description); library.install(pkg); return `Made ${pkg.name} (${pkg.utopia.id})`; }),
           open: (path: string) => (router.push(path as never), `Opened ${path}`),
           servers: () => ops().map((d) => ({ id: d.id, name: d.name, ops: Object.fromEntries(Object.entries(d.ops).map(([op, o]) => [op, { about: o.about ?? o.name, ro: !!o.ro, input: o.input }])) })),

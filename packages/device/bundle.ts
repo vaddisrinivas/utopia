@@ -1,5 +1,5 @@
 // What a fork ships with (brand.json "bundle", docs/guide/fork.md): applied once, at first run, then it's the user's to change.
-import { BRAND } from "../../src/brand";
+import { BRAND } from "@utopia/util/brand";
 import { STARTER_IDS } from "@utopia/runtime/startersLoad";
 import slim from "@utopia/profiles/slim.json";
 

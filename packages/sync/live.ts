@@ -21,7 +21,7 @@ export const NO_ROUTE = "Couldn't connect directly. Both devices need to be on t
 
 // ---- the code and how a code is read are the one invite's (invite.ts)
 export { newLiveCode, parseLive, showCode };
-const utf8 = (s: string) => new TextEncoder().encode(s);
+import { utf8 } from "@utopia/util/bytes";
 /** What the relay sees instead of the code. */
 export const roomOf = (code: string) => shaHex(utf8(`utopia-live/room/${code}`), 32);
 const keyOf = (code: string) => sha256(utf8(`utopia-live/key/${code}`));

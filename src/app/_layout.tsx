@@ -38,7 +38,7 @@ import { isTV } from "@utopia/util/tv";
 import { startWidget } from "../../packages/native/widget";
 import { startVoice } from "../shell/voice";
 import { startSyncWake } from "../../packages/sync/syncWake";
-import { useCar } from "../shell/car";
+import { useCar } from "@utopia/native/car";
 import { SysApp } from "../shell/sys";
 import { startModes } from "../../packages/device/modes";
 import { startNearby, stopNearby } from "../../packages/sync/nearbyHere";
@@ -99,7 +99,7 @@ export default function RootLayout() {
   const [up, setUp] = useState(!boot), v = useSyncExternalStore(onLang, langVersion); // a new language: the screens start over in it, no reload
   useEffect(() => void boot?.then(() => setUp(true)), []);
   useEffect(() => library.onSynced(refreshLang), []); // the language another device chose
-  const { restricted } = useCar(); // in a car that says no to this screen: the lock, and no shell under it (src/shell/car.tsx)
+  const { restricted } = useCar(); // in a car that says no to this screen: the lock, and no shell under it (packages/native/car.ts)
   return <View style={[{ flex: 1, backgroundColor: c.bg }, theme.look.ambient]}>{up && (restricted ? <View style={{ flex: 1, justifyContent: "center" }}><SysApp id="car" /></View> : <Shell key={v} />)}<SaveBanner key={`b${v}`} />{up && <KeepNote key={`k${v}`} />}</View>;
 }
 

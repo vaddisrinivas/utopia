@@ -61,6 +61,7 @@ export function parseAmount(v: unknown): number | null {
   if (!/\d/.test(s)) return null;
   const lc = s.lastIndexOf(","), ld = s.lastIndexOf(".");
   if (lc > ld && s.length - lc - 1 <= 2) s = s.replace(/\./g, "").replace(",", "."); // 1.234,56
+  else if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ""); // 1.234 is thousands: money has no third decimal
   else s = s.replace(/,/g, "");
   const n = Number(s);
   return Number.isFinite(n) ? Math.round((neg ? -n : n) * 100) / 100 : null;

@@ -1,25 +1,20 @@
 {
   "cycleNodes": 0,
   "srcImports": {
-    "ai": 6,
-    "blocks": 3,
-    "core": 3,
-    "device": 17,
-    "kit": 1,
-    "native": 12,
-    "runner": 1,
-    "runtime": 5,
-    "sync": 3,
-    "tools": 1
+    "ai": 1,
+    "core": 1,
+    "device": 4,
+    "native": 1,
+    "runner": 1
   },
   "relCross": 0,
   "coreUp": {
-    "src/shell": 85,
+    "src/shell": 82,
     "packages/kit": 1
   },
   "utilCopies": {
-    "exports": 7,
-    "locals": 54,
-    "siblingImports": 23
+    "exports": 6,
+    "locals": 53,
+    "siblingImports": 6
   }
 }

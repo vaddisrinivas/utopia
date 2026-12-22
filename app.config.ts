@@ -1,10 +1,10 @@
-// app.json holds everything but who the app is; brand.json says that (src/brand.ts, docs/guide/fork.md). Expo calls this with app.json's config.
+// app.json holds everything but who the app is; brand.json says that (packages/util/brand.ts, docs/guide/fork.md). Expo calls this with app.json's config.
 import type { ConfigContext, ExpoConfig } from "expo/config";
 import { readFileSync } from "node:fs";
 // @ts-expect-error -- Node runs this file directly, so the import names the .ts file
 import { OPS_2_8 } from "./packages/native/registry.ts";
 // @ts-expect-error -- Node runs this file directly, so the import names the .ts file (as the scripts do)
-import { brandErrors, type Brand } from "./src/brandErrors.ts";
+import { brandErrors, type Brand } from "./packages/util/brandErrors.ts";
 
 const b: Brand = JSON.parse(readFileSync(`${__dirname}/brand.json`, "utf8"));
 

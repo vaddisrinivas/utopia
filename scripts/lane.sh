@@ -14,7 +14,7 @@ root=$(git rev-parse --path-format=absolute --git-common-dir | sed 's#/.git$##')
 wt="$root/.claude/worktrees/$id"; br="lane/$id"
 # Generated files: lanes never commit them; the merge regenerates them once.
 GEN='^(test/golden/catalog\.txt|packages/docs/content\.gen\.ts|packages/ai/skills\.gen\.ts|\.claude/skills/utopia-[a-z]+/SKILL\.md|docs/reference/.*|contracts/index\.json|packages/spec/v2/(capabilities|functions\.catalog)\.json|packages/spec/utopia-v1\.schema\.json|packages/spec/src/language\.gen\.ts|packages/capabilities/registry\.gen\.ts|src/renderer/capabilities\.gen\.ts|test/golden/catalog\.txt)$'
-CORE='^(packages/core/|packages/a2ui/|src/renderer/|src/a2ui/|src/app/|src/brand\.ts|src/brandErrors\.ts|app\.config\.ts|packages/native/registry\.ts)'
+CORE='^(packages/core/|packages/a2ui/|src/renderer/|src/a2ui/|src/app/|packages/util/brand\.ts|packages/util/brandErrors\.ts|app\.config\.ts|packages/native/registry\.ts)'
 CONTRACT='^(spec/v3/|contracts/schemas\.ts)'
 port() { echo $((8100 + $(echo "$id" | tr -cd '0-9' | sed 's/^0*//;s/^$/0/') + $([[ $id == R* ]] && echo 80 || echo 0))); }
 changed() { git -C "$1" diff --name-only master...HEAD; git -C "$1" diff --name-only HEAD; }

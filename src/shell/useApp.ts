@@ -31,7 +31,7 @@ import { onSolo, showAsOne, soloApp, tint, wantsSolo } from "@utopia/device/solo
 import { AppRuntime } from "@utopia/runtime/runtime";
 import { isToolApp } from "@utopia/runtime/toolhost";
 import { useShut } from "./LockedApp";
-import { listen } from "./undo";
+import { listen } from "@utopia/util/changes";
 import { stamp } from "@utopia/runtime/appsettings";
 import { lang } from "./strings";
 import { localize, nm } from "./strings/localize";
@@ -45,9 +45,9 @@ export function useApp(id: string, soloQ?: string, screen?: string) {
     setMissing(false); // eslint-disable-line react-hooks/set-state-in-effect -- Try again starts the load over
     const listed = catalog().then((l) => l.find((p) => p.utopia.id === id) ?? retiredApp(id));
     if (!pkg) void listed.then((p) => p ? library.fetchApp(p) : Promise.reject())
-      .then((p) => (library.install(p), setPkg(p))).catch(() => setMissing(true));
+      .then((p) => (library.install(p, undefined, true), setPkg(p))).catch(() => setMissing(true));
     else if (library.signer(id)) void listed.then((p) => p && (rev(p) !== rev(pkg) || (!!p.utopia.computed && !pkg.utopia.computed)) ? library.fetchApp(p) : undefined)
-      .then((p) => p && !asksMore(pkg.utopia, p.utopia) && (library.install(p), setPkg(p))).catch(() => undefined); // install refuses another publisher's copy; an installed copy stored raw (no compiled `computed`, same rev) is fetched again to compile
+      .then((p) => p && !asksMore(pkg.utopia, p.utopia) && (library.install(p, undefined, true), setPkg(p))).catch(() => undefined); // install refuses another publisher's copy; an installed copy stored raw (no compiled `computed`, same rev) is fetched again to compile
   }, [id, tries]); // eslint-disable-line react-hooks/exhaustive-deps
   const [granted, setGranted] = useState(() => library.granted(id));
   const [locked, setLocked] = useState(lockedApp() === id), isOne = () => !lockedApp() && soloApp() === id, [one, setOne] = useState(isOne); // shown as one app (solo.ts): not a lock

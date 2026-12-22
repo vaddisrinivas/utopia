@@ -489,7 +489,7 @@
           {"id": "newsRow", "component": "Row", "align": "stretch", "children": ["newsG", "newsCol", "newsHide"]},
           {"id": "newsG", "component": "Glyph", "name": "gift-outline", "size": 18, "@accessibility": {"hidden": true}},
           {"id": "newsCol", "component": "Column", "weight": 1, "children": ["newsT1", "newsT2"]},
-          {"id": "newsT1", "component": "Text", "text": "What's new in Utopia 2.8.6"},
+          {"id": "newsT1", "component": "Text", "text": "What's new in Utopia 2.8.7"},
           {"id": "newsT2", "component": "Text", "text": "Demos in every app, a clear start, a better Notes.", "variant": "caption"},
           {"id": "newsHide", "component": "Text", "text": "See", "variant": "caption"},
           {"id": "away", "component": "Column", "children": {"componentId": "awayBtn", "path": "/$sys/feed/away"}},

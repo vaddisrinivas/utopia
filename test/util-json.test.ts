@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canon as signCanon } from "@utopia/spec/sign";
+import { canon as signCanon } from "@utopia/util/json";
 import { canon, clone, same } from "@utopia/util/json";
 
 const VECTORS: [unknown, string][] = [

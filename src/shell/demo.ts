@@ -7,7 +7,7 @@ import { autoTrack, demoCount, withoutDemo, withSample } from "@utopia/runtime/d
 import { w } from "./strings/localize";
 import { netFetch } from "@utopia/net/fetch";
 const fetch = netFetch("shell"); // demo tracks come from this build's own catalog
-import { tell } from "./undo";
+import { tell } from "@utopia/util/changes";
 
 declare const require: { context?: (d: string, deep: boolean, re: RegExp) => { keys(): string[]; (k: string): unknown } };
 const ctx = (() => { try { return require.context?.("../../apps/demos", false, /\.demo\.json$/); } catch { return undefined; } })(); // Metro bundles them; a test run has no context

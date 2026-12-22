@@ -8,7 +8,7 @@ import { Platform } from "react-native";
 import { ops, provide, system } from "../capabilities";
 import { asked, publisher, summary } from "../Consent";
 import { localize, nm, w } from "../strings/localize";
-import { tell } from "../undo";
+import { tell } from "@utopia/util/changes";
 import { tile, lazyApp } from "./kit";
 const consentApp = lazyApp("consent");
 const lockedApp = lazyApp("locked");

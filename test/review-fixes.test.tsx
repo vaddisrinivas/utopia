@@ -14,7 +14,7 @@ const { AppRuntime } = await import("@utopia/runtime/runtime");
 const { AppView } = await import("@utopia/core/AppView");
 const { PlainText } = await import("@utopia/kit/catalog/basicCatalog");
 const { LISTING, library } = await import("@utopia/device/device");
-const { listen } = await import("../src/shell/undo");
+const { listen } = await import("@utopia/util/changes");
 const { lockedApp } = await import("@utopia/device/lock");
 const { readFileSync } = await import("node:fs");
 

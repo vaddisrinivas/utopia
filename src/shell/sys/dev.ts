@@ -6,7 +6,7 @@ import { deviceAI, onDevice } from "@utopia/ai/ai";
 import { PROMPTS, TIERS, markdown, runOne, type Run, type Scorecard } from "@utopia/ai/appEval";
 import { ACCENTS, theme, variants } from "@utopia/theme/theme";
 import { ops, provide, system } from "../capabilities";
-import { tell } from "../undo";
+import { tell } from "@utopia/util/changes";
 import { lazyApp } from "./kit";
 const designApp = lazyApp("design");
 const evalApp = lazyApp("eval");

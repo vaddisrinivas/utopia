@@ -6,7 +6,7 @@ import { shortId } from "@utopia/util/id";
 // Utopia itself is one more entry, id `shell`: its actions are the shell commands (src/shell/commands.ts: sync, backup, clear data, settings…).
 // A destructive one, or an app action that clears or deletes, always opens the confirm screen naming the app and the action.
 import type { Json } from "@utopia/a2ui/types";
-import { BRAND } from "../../src/brand";
+import { BRAND } from "@utopia/util/brand";
 import { COMMANDS, command, type Command } from "../../src/shell/commands";
 import { isShut } from "@utopia/sync/applock";
 import { library } from "./device";

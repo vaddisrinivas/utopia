@@ -14,5 +14,10 @@
     { "icon": "shield-check-outline", "title": "Sharing and sync, fixed and clearer", "text": "Share links no longer break, the Sync screen says plainly when sync is off, and weak sync codes are refused before anything is sent." },
     { "icon": "stethoscope", "title": "Plain words, not developer text", "text": "When an app can't do something here it says so in one sentence, and the counters in Settings tell one story." },
     { "icon": "backup-restore", "title": "Your data is kept safer", "text": "A damaged settings file is set aside instead of wiped, and the assistant follows your provider and daily budget limits." }
+  ],
+  "2.8.7": [
+    { "icon": "shield-check-outline", "title": "Utopia asks you first", "text": "A link, code or shared app from someone else now asks before it changes your sync, your sharing, your app data or a sign-in." },
+    { "icon": "backup-restore", "title": "Fewer ways to lose data", "text": "Undo, clearing, imports and app locks keep your data, and files of apps in Recently removed stay on the device." },
+    { "icon": "numeric", "title": "Amounts read correctly", "text": "Numbers written with a decimal comma, such as 4,50, are no longer read a hundred times too big." }
   ]
 }

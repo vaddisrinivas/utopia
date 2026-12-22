@@ -3,7 +3,7 @@
 // collection (Notion schema + rows) and one A2UI screen per view; the loose pages an app with one screen per page. Pure.
 import { slug as slugOf } from "@utopia/util/text";
 const kebab = (s: string) => slugOf(s, { fallback: "x" });
-import { schemaUrl } from "../../src/brand";
+import { schemaUrl } from "@utopia/util/brand";
 import { NOTION_COMPONENT_TYPES } from "./notionCatalog";
 import { databaseToA2ui, toA2ui, type Component } from "./toA2ui";
 import { fromA2ui } from "./fromA2ui";

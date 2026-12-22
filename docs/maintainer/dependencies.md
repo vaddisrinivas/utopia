@@ -69,6 +69,10 @@ Vendored schemas under `spec/a2ui-v1.0/` are Apache-2.0 (a2ui-project/a2ui); kee
 - Expo and React Native follow the SDK ([Expo upgrade playbook](expo-upgrade.md)).
 - `npx vitest run test/deps-policy.test.ts` enforces the exact list. A new package in the list needs a line here.
 
+## Security overrides
+
+- `plist` is overridden to `5.0.1` (GHSA-rwwr-mcmf-whxp). It only reaches prebuild tooling (`xcode` > `simple-plist`), not app bundles. `test/plist-override.test.ts` proves `simple-plist` still works on the ESM-only release (needs Node's `require(esm)`; the repo requires Node 26). Drop the override once `simple-plist` depends on `plist` >= 5.0.1.
+
 ## Deprecations and skipped tests
 
 - Deprecated app-file keys: [deprecation policy](deprecation.md).

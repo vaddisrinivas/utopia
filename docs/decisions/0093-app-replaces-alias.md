@@ -15,6 +15,10 @@
 3. `check()` (packages/runtime/package.ts): `replaces` is a known utopia key; lint: each id kebab, none equals own id, lists named in the old app (when known) exist in this one.
 4. Permissions are never widened by a fold: the new app's grants are the intersection with what the old one held, the rest are asked as for a new install.
 
+## Amendment (ADR 0111 release, security)
+
+The old id is taken over only when the file is one this build ships (`library.install(pkg, why, true)`: built-in catalog, first run), when both are pinned to one publisher, or when the person says yes on `/open` (`Choice.fold`). Any other file that names an installed app in `replaces` (link, file, QR, pasted text, a source's listing, a share) leaves it untouched. Stored formats are unchanged.
+
 ## Core diff (not applied; line counts are estimates from the code read)
 
 - packages/device/device.ts: +24 (a `migrate(old, new)` helper over the key families `data history had grant flows opens signer lock`, called from `install`; `alias(id)` map read from `utopia:alias`), 0 removed.

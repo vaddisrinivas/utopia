@@ -3,8 +3,8 @@
 // An endpoint gets the report sealed to the brand's public key; a GitHub or mailto link opens prefilled for you to send yourself.
 import { Linking, Platform } from "react-native";
 import { shaHex } from "@utopia/util/hash";
-import { BRAND } from "../../src/brand";
-import { crashKind } from "../../src/brandErrors";
+import { BRAND } from "@utopia/util/brand";
+import { crashKind } from "@utopia/util/brandErrors";
 import { sealTo } from "@utopia/net/hookbox";
 import { build, clean } from "@utopia/net/log";
 import { netFetch } from "@utopia/net/fetch";

@@ -1,4 +1,4 @@
-import { tell } from "../undo";
+import { tell } from "@utopia/util/changes";
 import { router } from "expo-router";
 import { Platform } from "react-native";
 import { toast } from "@utopia/core/ui";
@@ -7,7 +7,7 @@ import { secret, setSecret } from "@utopia/net/secrets";
 import { keepStorage, storageState } from "@utopia/sync/persist";
 import { sizeText } from "@utopia/sync/syncStatus";
 import { webPasskeySupported } from "@utopia/sync/webPasskey";
-import { BRAND } from "../../brand";
+import { BRAND } from "@utopia/util/brand";
 import { asLink } from "@utopia/runtime/session/findcode";
 import { connectorProblems, type Connector } from "@utopia/runtime/connector";
 import { defaultRelay } from "@utopia/device/bundle";

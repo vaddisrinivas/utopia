@@ -1,8 +1,9 @@
+import { isLocked } from "@utopia/sync/applock";
 import { Inflate, strFromU8, strToU8 } from "fflate";
 import { unb64 } from "@utopia/util/bytes";
 import { fullApp } from "@utopia/blocks/shortForm";
 import { parseText } from "@utopia/blocks/yaml";
-import { BRAND } from "../../src/brand";
+import { BRAND } from "@utopia/util/brand";
 import { LIMITS, breaksFor, extraAsks, validatePackage, type UtopiaPackage } from "@utopia/runtime/package";
 import { autofix } from "@utopia/ai/autofix";
 import { downloadText, hostName } from "./appFile";
@@ -105,7 +106,7 @@ export async function installPipeline(s: Source, how: Choice = {}): Promise<stri
 export const counts = (d?: JsonObject) => Object.entries(d ?? {}).flatMap(([k, v]) => (Array.isArray(v) ? [[k, v.length] as const] : []));
 
 /** An incoming app next to what's installed: new, the same, an update from its pinned publisher, or another app on the same id. */
-export type Incoming = { kind: "new" | "same" | "update" | "other"; have: UtopiaPackage | null; more: ReturnType<typeof extraAsks>; breaks: ReturnType<typeof breaksFor>; replace: boolean; copy: string };
+export type Incoming = { kind: "new" | "same" | "update" | "other"; have: UtopiaPackage | null; more: ReturnType<typeof extraAsks>; breaks: ReturnType<typeof breaksFor>; replace: boolean; copy: string; /** installed apps this file says it `replaces` and is not their publisher: their data moves only on a yes */ folds: string[] };
 export function incoming(pkg: UtopiaPackage): Incoming {
   const id = pkg.utopia.id, have = library.get(id), pinned = library.signer(id), signer = admit(pkg as Signed, ""); // throws if tampered
   const own = !!pinned && !!signer && follows(pinned, signer); // its publisher, maybe on a key it moved to
@@ -113,10 +114,10 @@ export function incoming(pkg: UtopiaPackage): Incoming {
   let n = 2;
   while (library.get(`${id}-${n}`)) n++;
   // a pinned app can only be replaced by its own publisher; anyone can sit beside it
-  return { kind, have, more: extraAsks(have?.utopia ?? {}, pkg.utopia), breaks: have ? breaksFor(have, pkg, library.all()) : [], replace: !pinned || own, copy: `${id}-${n}` };
+  return { kind, have, more: extraAsks(have?.utopia ?? {}, pkg.utopia), breaks: have ? breaksFor(have, pkg, library.all()) : [], replace: !pinned || own, copy: `${id}-${n}`, folds: kind === "same" ? [] : (pkg.utopia.replaces ?? []).filter((old) => old !== id && !!library.get(old) && !isLocked(old) && !(signer && library.signer(old) && follows(library.signer(old), signer))) };
 }
 /** The person's answer: another app on an installed id replaces it or sits beside it; data it carries is added, swapped in, or left out. */
-export type Choice = { app?: "replace" | "both"; data?: "add" | "replace" | "ignore" };
+export type Choice = { app?: "replace" | "both"; data?: "add" | "replace" | "ignore"; /** yes: move the data of the apps it says it replaces into it */ fold?: boolean };
 /** Take in something shared, as chosen. Nothing replaces another app without `app`, and data is only kept when `data` says so. Returns where it landed. */
 export const receive = ({ pkg, data, why }: Shared, how: Choice = {}) => {
   const what = incoming(pkg), app = what.kind === "other" ? how.app : undefined;
@@ -126,7 +127,7 @@ export const receive = ({ pkg, data, why }: Shared, how: Choice = {}) => {
     const { signature: _, ...copy } = pkg as Signed; // its signature covered the old id
     library.install({ ...copy, name: `${pkg.name} ${id.slice(pkg.utopia.id.length + 1)}`, utopia: { ...pkg.utopia, id } });
   } else if (what.kind !== "same") {
-    library.install(pkg, why ?? (app === "replace" ? "Before a replace" : "Before an update")); // keeps the old app and data; refuses to replace a pinned app with another publisher's
+    library.install(pkg, why ?? (app === "replace" ? "Before a replace" : "Before an update"), how.fold); // keeps the old app and data; refuses to replace a pinned app with another publisher's
     if (app === "replace") library.revoke(id); // your data stays; the new app asks again
   }
   if (what.kind === "same" && data && (how.data === "add" || how.data === "replace")) library.keep(id, "Before an import"); // a new file was kept above (or there was nothing)

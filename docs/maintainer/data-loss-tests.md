@@ -33,6 +33,12 @@ Files: `test/dataloss/*.test.ts` (shared setup: `env.ts`, a `localStorage` that 
 - Merging a backup recorded no conflicts (it compared the wrong shape): fixed.
 - Removing an app was permanent after its few seconds of Undo: removed apps are now kept 30 days on the device (Settings → Backup → Recently removed).
 
+## 2.8.7 findings (`fixdata*.test.ts`)
+
+- Reset data is stored as `{}` (read as no data), so it reaches other devices and the folder.
+- A locked app's sealed data edited on a device that hadn't seen the lock keeps those edits as `$edits`, opened over the data and sealed in at the next unlock. Until then they are not sealed.
+- Folder, cloud and encrypted backup files are read with the current, earlier or code-only key; written with the current one.
+
 ## Known gaps (not yet covered)
 
 - Fault points are at the `localStorage` layer, which every library write goes through. Media files, the folder store, a storage move and a key re-seal are not yet injected separately; their tests belong beside `crash.test.ts` when those paths gain journals.

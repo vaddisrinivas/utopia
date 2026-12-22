@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } f
 import { ScrollView, View } from "react-native";
 import { lang, localize, nm, w } from "@utopia/core/host";
 import { closeIntro, closed, introDue, markIntro, opened } from "../shell/introState";
-import { listen } from "../shell/undo";
+import { listen } from "@utopia/util/changes";
 import { parsePackage } from "@utopia/runtime/package";
 import { AppRuntime } from "@utopia/runtime/runtime";
 import { SYSTEM, useLoaded } from "../shell/sys/registry";

@@ -1,11 +1,12 @@
 // Share journeys (QUIRK1), at phone and desktop size: what an owner reports by hand is checked here. The link and the QR are one real https URL (a camera opens it),
 // a QR is read back from its pixels, and a short code carries a share through the relay into the one box. share.spec.ts covers the live-share conversation between four
 // people; it never asked what the link or the QR said, and the app's own "Share link" was only matched with /^https?:\/\/\S+\/open#/ (any host, so a localhost link passed).
+import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import jsQR from "jsqr";
 import type { Page } from "@playwright/test";
-import { allowIfAsked, check, relay, sample, step, test, url } from "./fixtures";
+import { allowIfAsked, check, confirmSync, relay, sample, step, test, url } from "./fixtures";
 import { httpMail } from "../../packages/sync/live";
 import { putShort } from "../../packages/sync/shortcode";
 
@@ -63,9 +64,9 @@ for (const size of SIZES) {
       const code = await putShort((c) => httpMail(relay, `short/${c}`, undefined, 0), [invite]); // what the share sheet does for a code
       // A code needs this device's relay (no relay is built in, so a code never guesses one): pair it like a person would, with a sync link in the one box.
       await b.page.goto(`${url}/find`, { waitUntil: "load" });
-      await b.page.getByLabel("Search your apps", { exact: true }).fill(`utopia-sync:${JSON.stringify({ relay, code: "0123-4567-89ab-cdef-0123-4567" })}`);
+      await b.page.getByLabel("Search your apps", { exact: true }).fill(`utopia-sync:${JSON.stringify({ relay, code: `friend-${randomUUID()}` })}`); // a code of its own: a shared one would sync another run's apps onto this "new" friend
       await b.page.keyboard.press("Enter");
-      await b.page.waitForURL(/settings\/storage/);
+      await confirmSync(b.page);
       await b.page.goto(url, { waitUntil: "networkidle" });
       await b.page.getByRole("button", { name: /^(Search your apps, get one, ask Utopia, or make an app|Search, ask or make)$/ }).first().click();
       await b.page.getByLabel("Search your apps", { exact: true }).fill(`${code.slice(0, 4)}-${code.slice(4)}`.toLowerCase());

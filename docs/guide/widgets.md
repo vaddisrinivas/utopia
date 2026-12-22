@@ -23,7 +23,7 @@ New widget → Ask: "a water tracker with a +1 button". The assistant fills a sm
 
 ## Tap round trip
 
-A saved widget's buttons are added to the Quick actions widget (`src/shell/actionWidget.ts`): tap → `runQuick` (the app's op) → data store → the widgets redraw. On Android the tap runs at once; on iOS expo-widgets keeps the tap in the widget's props and Utopia runs it when it wakes (see below).
+A saved widget's buttons are added to the Quick actions widget (`packages/native/actionWidget.ts`): tap → `runQuick` (the app's op) → data store → the widgets redraw. On Android the tap runs at once; on iOS expo-widgets keeps the tap in the widget's props and Utopia runs it when it wakes (see below).
 
 ## Share
 

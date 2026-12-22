@@ -24,6 +24,12 @@ Sending someone an app file is different. That is covered in [Making apps](makin
 
 You are now the owner. **People** shows a **QR** code and a **Copy link** button. **Copy link** and the QR give an `https://<your domain>/open#utopia-invite:...` link: tap it and Utopia joins the share. The invite sits after the `#`, which browsers never send to a server. The old `utopia-invite:` text still works when pasted. You can paste a whole message: Utopia finds the first Utopia link or code in it (invite, share, sync pairing, live play, workspace), even with words, line breaks or a trailing full stop around it. If there is none, it says "I couldn't find a Utopia link in that text" and tells you to ask the sender to copy the link again (`packages/runtime/session/findcode.ts`). Only send it to people you want to share with.
 
+**Utopia asks first when a code would change what you have.**
+- **A sync pairing code** (scanned, pasted or opened from a link) shows its relay and what will happen: your apps and data are uploaded there, and it replaces the sync code this device uses. Nothing changes until you tap **Use this code**. If you lock apps, the device checks it is you first, because their keys move to the new code.
+- **A share of an app you already have** is not joined by itself. **Keep mine as a copy and join** keeps yours as a separate app (`<id>-2`, with its data and History); nothing of yours is sent to the person sharing.
+- **An app that says it replaces one of yours** takes its data only when you tap **Move my data**, unless both come from the same publisher or the file is one your Utopia ships.
+- **An update that changes where an app's own account signs in** asks for consent again, and the stored sign-in is not sent to the new address: reconnect it in **Settings → Connections**.
+
 Every code kind has this one https form, on `/open#` or `/join#`: invite, share, sync pairing, live play and workspace codes. A share with no relay, or one being re-keyed after you remove someone, shows no link and a one-line reason instead of a dead **Copy link**.
 
 To give a share to someone else, the owner hands it over to a member (`library.handOver`): the share moves to a new code that member owns, everyone follows on their next sync, and you stay on as an editor. There is no People button for it yet.

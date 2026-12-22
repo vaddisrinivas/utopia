@@ -13,7 +13,7 @@ import { netFetch } from "@utopia/net/fetch";
 import { Platform } from "react-native";
 import { makeMcpServer, workspaceAgent } from "./mcp";
 import { COMMANDS, command, commandOf, schemaOf } from "../../src/shell/commands";
-import { replyIn } from "../../src/shell/strings";
+import { replyIn } from "@utopia/util/say";
 import { DEVICE, known, mayUse } from "./ai";
 import { aiUsed } from "@utopia/net/build";
 import { isShut } from "@utopia/runtime/shut";

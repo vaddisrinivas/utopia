@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@utopia/core/ui", () => ({ toast: vi.fn() }));
-vi.mock("../src/shell/undo", () => ({ tell: vi.fn() }));
+vi.mock("@utopia/util/changes", () => ({ tell: vi.fn() }));
 vi.mock("@utopia/device/device", () => ({ library: { get: () => ({}), keep: vi.fn(), save: vi.fn(), data: () => ({}) } }));
 vi.mock("@utopia/runtime/demoData", () => ({ autoTrack: () => null, demoCount: () => 0, withoutDemo: (d: unknown) => d, withSample: (p: unknown) => p }));
 vi.mock("@utopia/net/fetch", () => ({ netFetch: () => () => Promise.resolve({ ok: false }) }));

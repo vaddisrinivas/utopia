@@ -12,10 +12,10 @@ vi.doMock("react-native", async (orig) => ({ ...(await orig<typeof import("react
 vi.doMock("expo-local-authentication", () => ({ getEnrolledLevelAsync: async () => 2, authenticateAsync: async () => ({ success: true }) }));
 vi.doMock("expo-notifications", () => ({ setNotificationHandler() {} }));
 const hold = vi.hoisted(() => ({ url: "https://relay.example.test" }));
-vi.doMock("@utopia/runtime/connectors", () => ({ myRelay: () => hold.url }));
+vi.doMock("@utopia/runtime/connectors", () => ({ myRelay: () => hold.url, pinCreds: () => undefined }));
 const { library } = await import("@utopia/device/device");
 const { isLocked, relock, unlock } = await import("@utopia/sync/applock");
-const { removeApp, resetData } = await import("../../src/shell/undo");
+const { removeApp, resetData } = await import("@utopia/device/undo");
 const { isPublished, revoke, setFormat, stateOf } = await import("@utopia/sync/publish");
 library.syncSoon = (() => undefined) as never;
 const app = () => parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8")));

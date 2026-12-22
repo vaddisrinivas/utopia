@@ -71,7 +71,7 @@ export function sccs(map) {
 }
 
 // ADR 0110: core (L10) imports only packages that do not depend on core. Packages that do (transitively, per package.json) are computed, plus src/shell and apps. CORE mirrors scripts/core-guard.mts (a .mts, not loadable here).
-const CORE = ["packages/core/", "packages/a2ui/", "src/app/", "src/renderer/", "src/a2ui/", "src/brand.ts", "src/brandErrors.ts", "app.config.ts", "packages/native/registry.ts", "bootstrap/"];
+const CORE = ["packages/core/", "packages/a2ui/", "src/app/", "src/renderer/", "src/a2ui/", "packages/util/brand.ts", "packages/util/brandErrors.ts", "app.config.ts", "packages/native/registry.ts", "bootstrap/"];
 const FIXED_ABOVE = ["src/shell", "apps"];
 // packages whose @utopia deps reach @utopia/core (transitively), from their package.json
 export function aboveCore(root) {

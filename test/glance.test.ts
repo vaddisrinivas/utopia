@@ -10,7 +10,7 @@ vi.mock("@utopia/device/home", () => ({
 }));
 vi.mock("@utopia/device/device", () => ({ library: { pinned: () => mem.pinned, inbox: () => mem.inbox } }));
 vi.mock("@utopia/runtime/registry", () => ({ risky: (a: string) => /^(delete|remove|clear)/.test(a) }));
-vi.mock("../src/brand", () => ({ BRAND: { name: "Utopia" }, schemaUrl: () => "https://example.com/contracts/app.file/v2.schema.json" }));
+vi.mock("@utopia/util/brand", () => ({ BRAND: { name: "Utopia" }, schemaUrl: () => "https://example.com/contracts/app.file/v2.schema.json" }));
 vi.mock("@utopia/device/voice", () => ({
   voiceIndex: () => ({ v: 1, apps: mem.apps.filter((p) => p.utopia.id !== "vault").map((p) => ({ id: p.utopia.id, name: p.name, actions: p.utopia.id === "water" ? [{ id: "water_up", name: "Water up", args: [] }, { id: "log", name: "Log", args: ["ml"] }, { id: "clear_log", name: "Clear log", args: [] }] : [] })) }),
 }));

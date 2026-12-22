@@ -1,4 +1,5 @@
 import { createMergeableStore, getHash, getHlcFunctions, getRowHash, getTableHash, getTablesHash, type MergeableStore } from "tinybase";
+import { parseJson } from "@utopia/util/json";
 import { w } from "@utopia/util/say";
 import { isObj } from "@utopia/util/obj";
 import { clone } from "@utopia/util/json";
@@ -76,7 +77,45 @@ export function unflatten(rows: Record<string, Record<string, unknown>>): Json {
     for (const [s, k] of n.kids) o[s as string] = build(k);
     return o;
   };
-  return build(root);
+  const out = build(root), data = root.kids.find(([s]) => s === "data")?.[1];
+  // A locked app's sealed cell next to plain rows: a device that hadn't seen the lock edited it. The rows can't replace the sealed data
+  // (that dropped everything else and the lock with it): they ride along as `$edits`, laid over it when it is opened (applock.ts).
+  for (const [id] of data?.kids ?? []) {
+    const cell = data!.cells[id as string], v = cell === undefined ? undefined : parseJson(cell), o = out as { data: Obj; locks?: Obj };
+    if (sealed(v) && o.locks?.[id as string]) o.data[id as string] = { ...(v as Obj), $edits: overlay((v as Obj).$edits, o.data[id as string]) };
+  }
+  return out;
+}
+
+/** `edits` (a partial copy: only what changed) laid over `base`: objects key by key, list items by id (new ones first, none dropped). */
+export function overlay(base: Json, edits: Json): Json {
+  if (base === undefined) return edits;
+  if (idList(base) && Array.isArray(edits)) {
+    const by = new Map((edits as { id: string | number }[]).map((x) => [x.id, x]));
+    return [...[...by.values()].filter((x) => !base.some((b) => b.id === x.id)), ...base.map((b) => (by.has(b.id) ? overlay(b, by.get(b.id)) : b))];
+  }
+  if (isObj(base) && isObj(edits)) return { ...base, ...Object.fromEntries(Object.entries(edits).map(([k, v]) => [k, overlay((base as Obj)[k], v)])) };
+  return edits;
+}
+
+/**
+ * After a merge: rows now carried inside a sealed value (`unflatten`, `$edits`) become part of its one cell and leave the store, so they
+ * aren't laid over later saves again. Stamped just after what they replace: any real edit made elsewhere still wins.
+ */
+export function foldEdits(s: MergeableStore, merged: Json) {
+  const held = tables(s.getMergeableContent())[T]?.[0] ?? {}, by = new Map<number, Cell[]>();
+  const add = (r: string, c: string, v: string | null) => {
+    const seen = held[r]?.[0][c], at = seen ? decodeHlc(seen[1])[0] + 1 : Date.now();
+    by.set(at, [...(by.get(at) ?? []), [r, c, v]]);
+  };
+  for (const [id, v] of Object.entries((merged as { data?: Obj })?.data ?? {})) {
+    if (!sealed(v)) continue;
+    const own = JSON.stringify(["data", id]).slice(0, -1), mine = Object.entries(rows(s)).filter(([r]) => r.startsWith(`${own}]`) || r.startsWith(`${own},`));
+    if (!mine.length) continue;
+    for (const [r, cells] of mine) for (const c of Object.keys(cells)) add(r, c, null);
+    add('["data"]', id, JSON.stringify(v));
+  }
+  for (const [at, cells] of by) stamp(s, at, cells);
 }
 
 export type Content = unknown;

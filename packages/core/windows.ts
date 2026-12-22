@@ -1,6 +1,6 @@
 // Multi-window (ADR 0070, R4): one app in its own window. The desktop apps ask their shell; the web opens a new tab/window on the app's link. Windows of one app share its data through the
 // storage adapter, so a change made in one shows in the other without anything here.
-import { link } from "../../src/brand";
+import { link } from "@utopia/util/brand";
 import { desktop } from "@utopia/sync/desktop";
 
 export const windowUrl = (app: string, base = globalThis.location?.href ?? "") => { try { const u = new URL(base); u.hash = `#/app/${encodeURIComponent(app)}`; return u.toString(); } catch { return link(`app/${encodeURIComponent(app)}`); } };

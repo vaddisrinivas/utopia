@@ -1,15 +1,12 @@
 // Remove, Reset data and Clear data, undoable: each returns an Undo holding what it took away, in memory only.
 // The toast that offers it holds it for UNDO_MS (renderer/ui.tsx); when the toast goes, so does the Undo.
-import type { JsonObject } from "@utopia/a2ui";
-import { library } from "@utopia/device/device";
+import { UserError } from "@utopia/util/say";
+import { tell } from "@utopia/util/changes";
+import { library, raw } from "./device";
+import { isShut } from "@utopia/sync/applock";
 import { perms } from "@utopia/runtime/perms";
 import { ls } from "@utopia/util/store";
 
-const changes = new Set<() => void>();
-/** Screens that list apps redraw after a remove, a reset or an undo. */
-export const listen = (f: () => void) => (changes.add(f), () => void changes.delete(f));
-/** Tell every screen that lists apps that Utopia changed under it (a restore, an import, a sync), so it reads again. */
-export const tell = () => changes.forEach((f) => f());
 
 const once = (back: () => void) => {
   let used = false;
@@ -22,28 +19,22 @@ const once = (back: () => void) => {
   };
 };
 
-/** Puts an installed app's data and place back through apply, as a sync does: no save listeners, so workflows don't take its items for new ones. */
-function put(id: string, at: number, data: JsonObject | undefined) {
-  const s = library.snapshot(), order = s.order.filter((x) => x !== id);
-  order.splice(Math.max(0, at), 0, id);
-  library.apply({ ...s, order, data: data ? { ...s.data, [id]: data } : s.data });
-}
-
 /** Removes an app. Its Undo puts back all Remove deletes: the file, publisher pin, data, consent, permission switches, use log and History, in the same place. */
-export function removeApp(id: string) {
+/** `since`: the Recently removed list keeps everything removed from then on, so one Undo of a bulk remove has them all. */
+export function removeApp(id: string, since?: number) {
   const pkg = library.get(id);
   if (!pkg) return () => undefined;
-  const data = library.data(id), granted = library.granted(id), at = library.ids().indexOf(id), denied = perms.denied(id), uses = perms.uses().filter((u) => u.app === id);
+  const data = raw(id), lock = library.snapshot().locks?.[id], granted = library.granted(id), at = library.ids().indexOf(id), denied = perms.denied(id), uses = perms.uses().filter((u) => u.app === id);
   const history = ls().getItem(`utopia:history:${id}`); // no library call writes these two back: their keys, as they were
-  library.remove(id);
+  library.remove(id, since);
   tell();
   return once(() => {
     if (library.get(id)) return; // got again meanwhile: keep that one
     const kept = library.trash().find((t) => t.id === id);
-    if (kept) { library.untrash(kept.at); put(id, at, undefined); } // the recoverable copy, key and all (a locked app unlocks again), then its place
+    if (kept) { library.untrash(kept.at); library.place(id, at); } // the recoverable copy, key and all (a locked app unlocks again), then its place
     else {
       library.install(pkg, ""); // pins the publisher again from its signature
-      put(id, at, data);
+      library.place(id, at, data, lock);
       if (granted) library.grant(id);
       if (history) ls().setItem(`utopia:history:${id}`, history);
     }
@@ -54,22 +45,27 @@ export function removeApp(id: string) {
 
 /** Empties an app's data (kept in History first); it starts as new. Its Undo puts the data back. */
 export function resetData(id: string) {
-  const data = library.data(id);
-  library.keep(id, "Before Reset data");
-  library.save(id, {}); // so the reset syncs
-  ls().removeItem(`utopia:data:${id}`);
+  const data = library.reset(id);
   tell();
-  return once(() => void (library.get(id) && data && put(id, library.ids().indexOf(id), data)));
+  return once(() => void (data && library.get(id) && library.place(id, library.ids().indexOf(id), data)));
 }
 
 /** Removes several apps at once; one Undo puts them all back, each with its data, in its place (last removed first, so the order comes back). */
 export function removeMany(ids: string[]) {
-  const undos = ids.map(removeApp);
+  const since = Date.now(), undos: (() => void)[] = [];
+  try {
+    for (const id of ids) undos.push(removeApp(id, since));
+  } catch (e) { // one couldn't be kept: put back the ones already removed, as there is no Undo to offer
+    [...undos].reverse().forEach((u) => u());
+    throw e;
+  }
   return once(() => [...undos].reverse().forEach((u) => u()));
 }
 
 /** Empties several apps' data (each kept in History first); one Undo puts it all back. */
 export function resetMany(ids: string[]) {
+  const shut = ids.find(isShut);
+  if (shut) throw new UserError("{name} is locked: unlock it first", { name: library.get(shut)?.name ?? shut }); // before anything is reset
   const undos = ids.map(resetData);
   return once(() => [...undos].reverse().forEach((u) => u()));
 }

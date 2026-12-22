@@ -4,8 +4,8 @@ import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import type { Frame, Page } from "@playwright/test";
-import { gameId } from "../../src/games/entry";
-import { check, relay, sample, test, url } from "./fixtures";
+import { gameId } from "@utopia/spec/gameEntry";
+import { check, confirmSync, relay, sample, test, url } from "./fixtures";
 
 const SHOTS = join(homedir(), ".cache/utopia-shots/SC2");
 const game = (p: Page): Frame => p.frames().find((f) => f !== p.mainFrame())!;
@@ -25,7 +25,7 @@ test("Odd Pack: two phones play six rounds against the TV", async ({ person }) =
   await host.goto(`${url}/find`, { waitUntil: "load" });
   await host.getByLabel("Search your apps", { exact: true }).fill(`utopia-sync:${JSON.stringify({ relay, code: "0123-4567-89ab-cdef-0123-4567" })}`);
   await host.keyboard.press("Enter");
-  await host.waitForURL(/settings\/storage/);
+  await confirmSync(host);
   const pads = await Promise.all([1, 2].map(() => mk(375, 812)));
   const names = ["Ana", "Bo"];
 

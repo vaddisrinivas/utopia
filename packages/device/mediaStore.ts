@@ -43,8 +43,8 @@ const mediaPhone = {
 /** This device's media files, by name. */
 const media = () => pick({ web: mediaWeb, native: mediaPhone });
 export const kept = { get: (n: string) => media().get(n), put: (n: string, b: Uint8Array, mime: string) => media().put(n, b, mime), url: (n: string) => media().url(n), drop: (n: string) => media().drop(n) };
-/** Media files named here: app data and sync clashes; `all` adds History, which keeps this device's copy for a restore. */
-export const named = (all: boolean) => filesIn([library.ids().map((id) => [raw(id), all && library.history(id)]), library.conflicts()]); // sealed data lists its files
+/** Media files named here: app data and sync clashes; `all` adds History and Recently removed, which keep this device's copy for a restore. */
+export const named = (all: boolean) => filesIn([library.ids().map((id) => [raw(id), all && library.history(id)]), all && library.trash().map((t) => [t.data, t.history]), library.conflicts()]); // sealed data lists its files
 /** Drops media files no data here names any more: from the store, given `rm`, and from this device unless History names them. Returns the names to check next round. */
 export async function sweep(names: Iterable<string>, rm?: (n: string) => Promise<void>) {
   const data = named(false), next = [...data];

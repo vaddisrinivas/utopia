@@ -5,7 +5,8 @@ import { bytesToHex, hexToBytes, randomBytes } from "@noble/curves/utils.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import type { z } from "zod";
 import type { sessionInvite } from "../../../contracts/schemas";
-import { canon, keyOf } from "@utopia/spec/sign";
+import { keyOf } from "@utopia/spec/sign";
+import { canon } from "@utopia/util/json";
 import { open, seal } from "@utopia/runtime/session/sync";
 
 export type Invite = z.infer<typeof sessionInvite> & { /** read from an old share link or live code: unsigned, never expires */ legacy?: true };

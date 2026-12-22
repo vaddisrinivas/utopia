@@ -17,7 +17,7 @@ import { ops, provide, system } from "../capabilities";
 import { demoState, dismissAsk, loadSample, startDemo, startFresh } from "../demo";
 import { t } from "../strings";
 import { localize, nm, w } from "../strings/localize";
-import { tell } from "../undo";
+import { tell } from "@utopia/util/changes";
 import "./library";
 import { STATE } from "./sync";
 import { one, tile, lazyApp } from "./kit";

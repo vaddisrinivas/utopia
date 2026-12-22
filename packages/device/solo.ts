@@ -4,7 +4,7 @@ import { Platform } from "react-native";
 import { contrast, theme } from "@utopia/theme/theme";
 import { textMark } from "@utopia/blocks/mark";
 import type { UtopiaPackage } from "@utopia/runtime/package";
-import { BRAND, link } from "../../src/brand";
+import { BRAND, link } from "@utopia/util/brand";
 
 /**
  * Shown as one app: Utopia opens straight into one app and wears its name, colour and icon (the tab, the browser bar, Install, the app's top bar).

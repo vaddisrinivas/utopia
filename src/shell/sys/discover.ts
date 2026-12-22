@@ -52,7 +52,7 @@ const say = (at: string) => (fail?.at === at ? [{ msg: fail.msg }] : []);
 const open = async (p: Listing) => {
   fail = null;
   try {
-    if (label(p) !== "Open") library.install(await details(p));
+    if (label(p) !== "Open") library.install(await details(p), undefined, shipped.includes(p)); // only the build's own files may take over another app unasked
     router.push({ pathname: "/app/[id]", params: { id: p.utopia.id } });
   } catch (e) {
     fail = { at: "app", msg: tw("Couldn't get {name}: {p2}", { name: p.name, p2: line(e) }) };

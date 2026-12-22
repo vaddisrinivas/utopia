@@ -2,7 +2,8 @@
 // (scripts/bootstrap-sign.mts writes it); a file whose hash doesn't match is refused, reported, and the next one in line boots: the device's own, then the phone's.
 // Pure (no React, no platform): src/shell/bootstrap.ts holds the files and the device detection.
 import { sha256hex } from "@utopia/util/hash";
-import { canon, verify } from "@utopia/spec/sign";
+import { verify } from "@utopia/spec/sign";
+import { canon } from "@utopia/util/json";
 
 export const DEVICES = ["phone", "tablet", "desktop", "watch", "tv", "car"] as const;
 export type Device = (typeof DEVICES)[number];

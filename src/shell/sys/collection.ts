@@ -2,13 +2,13 @@
 // Settings › Apps and an app's own settings use it; removing and clearing keep an Undo in the toast (undo.ts).
 import { sizeText } from "@utopia/sync/syncStatus";
 import { toast } from "@utopia/core/ui";
-import { isGameApp } from "../../games/entry";
+import { isGameApp } from "@utopia/spec/gameEntry";
 import { openedAt } from "@utopia/runtime/appsettings";
 import { library } from "@utopia/device/device";
 import { people } from "@utopia/runtime/session/shared";
 import { ops, provide } from "../capabilities";
 import { nm, w } from "../strings/localize";
-import { removeMany, resetMany } from "../undo";
+import { removeMany, resetMany } from "@utopia/device/undo";
 import { tile } from "./kit";
 
 const DAY = 86_400_000;

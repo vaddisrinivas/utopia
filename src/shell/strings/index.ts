@@ -1,3 +1,4 @@
+import { hook } from "@utopia/util/say";
 import * as Localization from "expo-localization";
 import { pluralCategory } from "@utopia/a2ui/functions";
 import { en, type Str, type StringKey } from "./en";
@@ -143,3 +144,5 @@ export const strings = (): Record<string, string> => Object.fromEntries(Object.e
 /** Indian scripts stack vowel signs above and below the line, so a fixed line height needs a fifth more room (or matras clip), and letter-spacing must be 0 (it pulls conjuncts apart). Both read the language at each draw, so a switch needs no reload. */
 export const lh = (n: number) => (INDIC.includes(lang()) ? Math.round(n * 1.2) : n);
 export const track = (n: number) => (INDIC.includes(lang()) ? 0 : n);
+// packages say these through @utopia/util/say: they may not import the shell (ADR 0110)
+Object.assign(hook, { t, speechTag, replyIn });

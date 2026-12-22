@@ -1,5 +1,5 @@
 import { isObj } from "@utopia/util/obj";
-export { isObj } from "@utopia/util/obj";
+
 // Levels (ADR 0078): every UI piece and action comes at several heights, each a YAML shorthand for the one below; only level 0 reaches the renderer.
 // A node is `{use: "Name", id, ...props}` among the components of a screen (UI), or an action written as a Step list / Action / Flow / Automation (actions).
 // `long:` on a node drops one level: an array replaces what the node would expand to, an object is merged onto its first component.

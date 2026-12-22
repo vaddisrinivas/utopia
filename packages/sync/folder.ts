@@ -1,3 +1,4 @@
+import type { HomeFolder } from "@utopia/util/homeFolder";
 import { UserError } from "@utopia/util/say";
 import { shaHex } from "@utopia/util/hash";
 // Your library as a folder: every app and its data is a plain JSON file, merged both ways with whatever the folder holds.
@@ -27,7 +28,6 @@ export type Snapshot = {
   workspaces?: Record<string, { id: string; owner: string; groups: Record<string, string[]>; people: Record<string, string[]>; devices: Record<string, { person: string; only?: string[] }>; used?: string[] }>;
 };
 /** A folder of apps on the home screen. Its name is your text: synced as data, never part of a file name. */
-export type HomeFolder = { id: string; name: string; apps: string[] };
 /** Folders as they arrive (another device, a backup, a hand-edited index): well-formed, ids once, each app in one folder at most (the first). */
 export const homeFolders = (x: unknown): HomeFolder[] => {
   const ids = new Set<string>(), seen = new Set<string>();

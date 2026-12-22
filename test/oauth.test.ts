@@ -9,7 +9,7 @@ vi.mock("expo-auth-session", () => ({
   exchangeCodeAsync: (...a: unknown[]) => req.trade(...a),
 }));
 vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), AccessibilityInfo: { isReduceTransparencyEnabled: async () => false, addEventListener: () => ({ remove() {} }) }, ...(({ Platform: { OS: "ios" } })) }));
-vi.mock("../src/brand", async (orig) => ({ ...(await orig<typeof import("../src/brand")>()), ...(({ link: (p: string) => `utopia://${p}` })) }));
+vi.mock("@utopia/util/brand", async (orig) => ({ ...(await orig<typeof import("@utopia/util/brand")>()), ...(({ link: (p: string) => `utopia://${p}` })) }));
 
 const lin = { id: "linear", name: "Linear", base: "https://api.linear.app", auth: { type: "oauth", oauth: { authorize: "https://linear.app/oauth/authorize", token: "https://api.linear.app/oauth/token", clientId: "ask", scopes: ["read", "issues:create"], separator: ",", params: { prompt: "consent" } } }, ops: {} } as unknown as Connector;
 beforeEach(() => { req.result = { type: "success", params: { code: "c1" } }; req.trade.mockReset(); });

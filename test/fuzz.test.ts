@@ -9,7 +9,8 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { evaluate, formatString, ROOT_SCOPE, type EvalContext } from "@utopia/a2ui/expressions";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 import { utopiaFunctions } from "@utopia/runtime/functions";
-import { canon, keygen, sign, verify } from "@utopia/spec/sign";
+import { keygen, sign, verify } from "@utopia/spec/sign";
+import { canon } from "@utopia/util/json";
 import { open, seal, space2 } from "@utopia/runtime/session/sync";
 import { parseText } from "@utopia/blocks/yaml";
 

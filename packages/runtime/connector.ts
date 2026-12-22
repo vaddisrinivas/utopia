@@ -24,10 +24,12 @@ const fetch = netFetch("connector", { kind: "mcp" });
  * What you entered when connecting: the token or key (and a user name for basic, a base URL when it is "ask"). Google: `user` is the client id, the token lives in memory (drive.ts).
  * Signed in with OAuth (`oauth: true`): `user` is the client id, `refresh` the refresh token, `until` when the token expires (ms).
  */
-export type Cred = { token?: string; user?: string; base?: string; oauth?: true; refresh?: string; until?: number };
+export type Cred = { token?: string; user?: string; base?: string; oauth?: true; refresh?: string; until?: number; /** an app's own connector: the service and sign-in address this was given to (`boundTo`) */ to?: string };
 
 const ID = /^[a-z0-9][a-z0-9-]*$/, METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "PROPFIND"], AUTH = ["none", "bearer", "header", "basic", "query", "google", "oauth"];
 const local = (u: URL) => ["localhost", "127.0.0.1", "[::1]"].includes(u.hostname);
+/** Where a stored sign-in may be sent: the service's origin and the address refresh tokens are posted to. */
+export const boundTo = (c: Connector) => `${/^https?:\/\/[^/?#]+/i.exec(c.base)?.[0].toLowerCase() ?? c.base} ${c.auth.oauth?.token ?? ""}`;
 /** A base URL a token may go to: https, or http on this machine (a local n8n). */
 export const baseOk = (b: string) => {
   try {

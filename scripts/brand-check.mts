@@ -32,7 +32,7 @@ for (const f of files) {
   });
 }
 if (hits.length) {
-  console.error(`brand:check: ${hits.length} place(s) name the app outside brand.json. Read it from brand.json (src/brand.ts in the app):\n${hits.join("\n")}`);
+  console.error(`brand:check: ${hits.length} place(s) name the app outside brand.json. Read it from brand.json (@utopia/util/brand in the app):\n${hits.join("\n")}`);
   process.exit(1);
 }
 console.log(`brand:check: ${files.length} files, nothing names the app outside brand.json`);

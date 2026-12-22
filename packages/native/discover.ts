@@ -9,7 +9,7 @@ import { folderOf, folders, moveTo, newFolder } from "@utopia/device/home";
 import { categoryOf, initialData, type UtopiaPackage } from "@utopia/runtime/package";
 import { parsePack, ruleApps, type Pack } from "./pack";
 import { fingerprint, type Signed } from "@utopia/spec/sign";
-import { w as tw, nm } from "../../src/shell/strings/localize";
+import { w as tw, nm } from "@utopia/util/say";
 
 const fetch = netFetch("shell");
 declare const require: { context(dir: string, deep: boolean, re: RegExp): { keys(): string[]; (k: string): unknown } };

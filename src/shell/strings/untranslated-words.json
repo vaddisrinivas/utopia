@@ -32,7 +32,8 @@
   "Rule that refused it",
   "Why it was refused",
   "What the last refused open saw, the rule that refused it, and what you can do. Nothing is uploaded.",
-  "Keys and tokens stay on this device. On a new device, add them again."
+  "Keys and tokens stay on this device. On a new device, add them again.",
+  "Relay: {relay}"
  ],
  "es": [
   "Install",
@@ -119,7 +120,8 @@
   "Rule that refused it",
   "Why it was refused",
   "What the last refused open saw, the rule that refused it, and what you can do. Nothing is uploaded.",
-  "Keys and tokens stay on this device. On a new device, add them again."
+  "Keys and tokens stay on this device. On a new device, add them again.",
+  "Relay: {relay}"
  ],
  "ru": [
   "Install",

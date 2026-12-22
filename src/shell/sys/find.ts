@@ -10,7 +10,7 @@ import { boxHits, type DataHit, type Hit } from "@utopia/runtime/onebox";
 import type { UtopiaPackage } from "@utopia/runtime/package";
 import { buildIndex, osItems } from "@utopia/runtime/search";
 import { ops, provide, system } from "../capabilities";
-import { howToFix } from "../failure";
+import { howToFix } from "@utopia/util/failure";
 import { openCode } from "../incoming";
 import { t as tr } from "../strings";
 import { localize, w } from "../strings/localize";
@@ -61,7 +61,7 @@ const pick = async (h?: Hit) => {
     if (!h) return;
     const line = q.trim(), to = (path: "/chat" | "/create", key: string) => router.push(line ? { pathname: path, params: { [key]: line } } : path);
     if (h.kind === "app" || h.kind === "data") go(h.kind === "app" ? h.app.utopia.id : h.hit.app.utopia.id);
-    else if (h.kind === "get") { library.install(await library.fetchApp(h.app)); go(h.app.utopia.id); }
+    else if (h.kind === "get") { library.install(await library.fetchApp(h.app), undefined, true); go(h.app.utopia.id); }
     else if (h.kind === "ask") to("/chat", "q");
     else if (h.kind === "create") to("/create", "d");
     else if (h.kind === "code") await openCode(line);

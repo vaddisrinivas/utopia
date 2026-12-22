@@ -3,6 +3,9 @@ type Vars = Record<string, string | number | undefined>;
 export const hook = {
   w: (s: string, v: Vars = {}) => s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? "")),
   locale: (): string | undefined => undefined,
+  t: (key: string): string => key,
+  speechTag: (): string => "en-US",
+  replyIn: (): string => "",
   nm: (p?: { name?: string } | null, or = "") => p?.name ?? or,
 };
 export const w = (s: string, v?: Vars) => hook.w(s, v);
@@ -11,6 +14,10 @@ const DEV = /\bNo capability\b|is not declared in this app's capabilities|is onl
 /** A toast or banner line for a person: developer-only text becomes one plain sentence; everything else is unchanged. */
 export const plain = (m: string): string => (DEV.test(m) ? w("This app can't do that here.") : m);
 export const locale = () => hook.locale();
+export const speechTag = () => hook.speechTag();
+export const replyIn = () => hook.replyIn();
+/** A shell string by its key (src/shell/strings/en.ts). */
+export const t = (key: string) => hook.t(key);
 export const nm = (p?: { name?: string } | null, or = "") => hook.nm(p, or);
 /** An error a person reads: the English template and its values travel with it; the shell renders it through w() where it shows it (`said`, src/shell/strings/localize.ts). `message` is the filled English, so logs and tests read it as before. */
 export class UserError extends Error {

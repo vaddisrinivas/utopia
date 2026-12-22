@@ -1,5 +1,5 @@
 import { sha256hex as hash } from "@utopia/util/hash";
-import { canon } from "@utopia/spec/sign";
+import { canon } from "@utopia/util/json";
 
 // Transparency log for signed catalog indexes (H088): catalog/transparency.log, one JSON line per publish {at, sha256, prev}.
 // `sha256` is over the index's canonical JSON; `prev` is the previous line's hash-of-line, so rewriting history breaks every later line.

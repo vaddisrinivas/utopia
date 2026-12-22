@@ -1,7 +1,7 @@
 // Workspace templates (ADR 0073, T2): a plain record app (lists of rows, an add/edit form, a list) as a blueprint, and a blueprint as a Workspace app:
 // the rows stay exactly as saved (same list names, same field names), a Notion database is projected from them (notionDb) and drawn by the Notion views,
 // the same add / edit / delete actions go through append, merge and remove-item (which D1 routes through data.write). Everything here is pure and re-runnable.
-import { schemaUrl } from "../../src/brand";
+import { schemaUrl } from "@utopia/util/brand";
 import type { RowProp, RowSpec } from "./notionRows";
 import { btn, call, cap, expandUI, P, slug } from "./levels";
 import { calc } from "./calc";

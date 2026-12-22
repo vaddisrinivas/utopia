@@ -1,4 +1,4 @@
-import { plain, w } from "@utopia/util/say";
+import { plain, w } from "./say";
 
 /**
  * A failure said so the person knows what to do, in one line. The browser's and the AI SDK's own words ("Failed to fetch", "Load failed", a 401 body) say nothing

@@ -2,7 +2,7 @@
 // categories), the shell profile, and that nothing a system screen owns can be replaced.
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { brandErrors } from "../src/brandErrors";
+import { brandErrors } from "@utopia/util/brandErrors";
 import { categoryOf, initialData, lint, shapeOf, type UtopiaPackage } from "@utopia/runtime/package";
 import { checkV1 as check } from "./support/v1";
 import { TYPE_IDS, typeShape } from "@utopia/blocks/types";

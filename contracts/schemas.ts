@@ -7,7 +7,7 @@ import type { McpTool } from "../packages/ai/mcp";
 import type { Shown } from "../packages/runtime/toolhost";
 import type { RunLink } from "../packages/runtime/runlink";
 import type { Conflict } from "../packages/runtime/session/crdt";
-import { gameEntry } from "../src/games/entry";
+import { gameEntry } from "@utopia/spec/gameEntry";
 import { readFileSync } from "node:fs";
 import { CAMERA_KINDS, ENVIRONMENTS, LIGHT_KINDS, NODE_KINDS, PRESETS } from "../packages/blocks/scene3d";
 
@@ -145,7 +145,7 @@ export const scene3d = obj({
   scene: sceneDoc.optional().describe("a scene in the one scene format (ADR 0072, spec/v3/scene.schema.json): entities, anchors, assets, interactions; draws in place of `nodes` and opens in AR/VR"),
 });
 
-/** app.web-game: a sealed web game's entry (src/games/entry.ts, docs/decisions/0026-sealed-web-games.md): source and licence, pinned files with their SHA-256, hosts, needs and targets. */
+/** app.web-game: a sealed web game's entry (packages/spec/gameEntry.ts, docs/decisions/0026-sealed-web-games.md): source and licence, pinned files with their SHA-256, hosts, needs and targets. */
 export const webGame = gameEntry;
 
 // ---- the glue (ADR 0041-0047): declared as contracts first; nothing reads them yet

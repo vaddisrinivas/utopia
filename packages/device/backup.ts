@@ -1,10 +1,12 @@
 import { UserError } from "@utopia/util/say";
+import { parseJson } from "@utopia/util/json";
 import { localDay } from "@utopia/util/date";
 import type { JsonObject } from "@utopia/a2ui";
-import { isSealed } from "@utopia/sync/applock";
+import { isSealed, isShut } from "@utopia/sync/applock";
 import { library } from "@utopia/util/libraryPort";
-import { counts } from "@utopia/device/device";
-import { homeFolders, type HomeFolder, type Snapshot } from "@utopia/sync/folder";
+import { counts, raw, write } from "@utopia/device/device";
+import { homeFolders, type Snapshot } from "@utopia/sync/folder";
+import type { HomeFolder } from "@utopia/util/homeFolder";
 import { HOMES } from "@utopia/device/home";
 import { parsePackage } from "@utopia/runtime/package";
 import { v1to2 } from "@utopia/spec/src/v1to2";
@@ -13,7 +15,8 @@ import { hkdf } from "@noble/hashes/hkdf.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { utf8ToBytes } from "@noble/hashes/utils.js";
 import { differ, union } from "@utopia/runtime/session/crdt";
-import { open, seal, space, space2 } from "@utopia/runtime/session/sync";
+import { open, seal, space } from "@utopia/runtime/session/sync";
+import { fileSpaces } from "@utopia/sync/devicesync";
 import { pickText, sendFile } from "@utopia/sync/files";
 import { isObj } from "@utopia/util/obj";
 import { ls } from "@utopia/util/store";
@@ -38,14 +41,14 @@ export const backupName = (d = new Date()) => `utopia-backup-${localDay(d.getTim
  * "Encrypt with my sync code": a key of its own from your sync code (not the relay's or the vault's), so any device of yours opens it.
  * New backups use the v2 key (Argon2id then labelled HKDF, sync.ts `space2`, marked `k: 2`); an older sealed file (no `k`) still opens under the v1 key.
  */
-const backupKey = (v2 = true) => {
+const backupKeys = (v2 = true) => {
   const code = library.vaultCode();
-  return v2 ? hkdf(sha256, space2(code).key, undefined, utf8ToBytes("utopia/backup/v2"), 32) : sha256(new Uint8Array([...space(code).key, 4]));
+  return v2 ? fileSpaces(code).map((k) => hkdf(sha256, k, undefined, utf8ToBytes("utopia/backup/v2"), 32)) : [sha256(new Uint8Array([...space(code).key, 4]))];
 };
 /** The file's text: the backup as is, or `sealed` (its `at` still readable, for the date). */
 export const backupText = (sealed = false) => {
   const b = makeBackup();
-  return JSON.stringify(sealed ? { utopia: "backup", v: 1, k: 2, at: b.at, sealed: seal(backupKey(), b) } : b, null, 1);
+  return JSON.stringify(sealed ? { utopia: "backup", v: 1, k: 2, at: b.at, sealed: seal(backupKeys()[0], b) } : b, null, 1);
 };
 
 /** Reads a backup file; every app must be a valid package with an intact signature (a backup file is untrusted input). */
@@ -57,11 +60,12 @@ export function parseBackup(text: string): Backup {
     throw new UserError("That isn't a Utopia backup");
   }
   if (isObj(b) && b.utopia === "backup" && typeof b.sealed === "string") {
+    const sealed = b.sealed, k2 = b.k === 2;
+    b = undefined;
     try {
-      b = open(backupKey(b.k === 2), b.sealed);
-    } catch {
-      throw new UserError("This backup is encrypted with another sync code. Join your other devices with that code (Settings → Storage), then try again.");
-    }
+      for (const key of backupKeys(k2)) try { b = open(key, sealed); break; } catch { /* sealed before the key changed */ }
+    } catch { /* no sync code here: no key to try */ }
+    if (b === undefined) throw new UserError("This backup is encrypted with another sync code. Join your other devices with that code (Settings → Storage), then try again.");
   }
   if (!isObj(b) || b.utopia !== "backup" || b.v !== 1 || !isObj(b.apps)) throw new UserError("That isn't a Utopia backup");
   const apps: Backup["apps"] = {};
@@ -97,12 +101,16 @@ export const preview = (b: Backup) => ({
 export function restoreBackup(b: Backup, how: "merge" | "replace") {
   const mine = library.snapshot(), ids = library.ids(), replace = how === "replace";
   if (replace) for (const id of ids) if (b.apps[id]) admit(b.apps[id] as Signed, library.signer(id)); // a backup can't move an app to another publisher; checked before anything changes
+  // a backup made before a lock would take the lock and the data with it, with no check that it is you: unlock first
+  const shut = replace ? ids.find((id) => isShut(id) && !isSealed(b.data[id])) : undefined;
+  if (shut) throw new UserError("{name} is locked: unlock it first", { name: library.get(shut)?.name ?? shut });
   ids.filter((id) => replace || b.apps[id]).forEach((id) => library.keep(id, "Before an import"));
   const stash = ids.filter((id) => replace && !b.apps[id]).map((id) => [id, library.history(id)] as const); // remove() would take the history of an app the backup lacks
   const apps = replace ? b.apps : { ...b.apps, ...mine.apps }, order = replace ? b.order : [...new Set([...mine.order, ...b.order])];
   const folders = replace ? b.folders : [...(mine.folders ?? []), ...b.folders.filter((f) => !mine.folders?.some((x) => x.id === f.id))]; // apply keeps an app in the first folder that has it
+  const synced = parseJson<{ data?: object }>(ls().getItem("utopia:syncBase") ?? "{}").data ?? {};
   if (replace) for (const id of ids) { // apply only adds: clear what the backup doesn't have
-    if (!b.data[id]) ls().removeItem(`utopia:data:${id}`);
+    if (!b.data[id]) { if (id in synced && raw(id)) write(`utopia:data:${id}`, {}); else ls().removeItem(`utopia:data:${id}`); } // synced: as Reset data, an absent entry would not reach the other devices
     if (!b.grants[id]) library.revoke(id);
   }
   for (const id of order) { // pin each new app's publisher, as an install would
@@ -131,7 +139,6 @@ export function restoreApp(b: Backup, id: string) {
   library.keep(id, "Before a restore");
   if (!library.get(id)) library.install(pkg, "");
   library.save(id, data ?? {});
-  if (!data) ls().removeItem(`utopia:data:${id}`); // it had no data then: like Reset data
   library.syncSoon();
 }
 

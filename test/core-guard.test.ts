@@ -5,7 +5,7 @@ import { accepted, isCore, linked } from "../scripts/core-guard.mts";
 
 describe("core guard", () => {
   it("knows core from the rest", () => {
-    expect(["src/renderer/Surface.tsx", "src/a2ui/processor.ts", "src/app/_layout.tsx", "packages/native/registry.ts", "src/brand.ts"].map(isCore)).toEqual([true, true, true, true, true]);
+    expect(["src/renderer/Surface.tsx", "src/a2ui/processor.ts", "src/app/_layout.tsx", "packages/native/registry.ts", "packages/util/brand.ts"].map(isCore)).toEqual([true, true, true, true, true]);
     expect(["src/shell/NavSlot.tsx", "packages/runtime/runtime.ts", "apps/system/nav.utopia.json", "packages/native/device.ts", "test/layout.test.tsx"].map(isCore)).toEqual([false, false, false, false, false]);
   });
   it("reads the ADRs a text links", () => {

@@ -1,6 +1,6 @@
 import "./nav";
 import * as Clipboard from "expo-clipboard";
-import { BRAND } from "../../brand";
+import { BRAND } from "@utopia/util/brand";
 import { library } from "@utopia/device/device";
 import { report, diag, waiting, type SyncState, type Why } from "@utopia/sync/syncStatus";
 import { ops, provide, system } from "../capabilities";

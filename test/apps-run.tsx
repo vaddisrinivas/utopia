@@ -9,7 +9,7 @@ import { loadTypes } from "@utopia/runtime/typefns";
 import { fakeDevice } from "./fakeDevice";
 import "./sandbox";
 import { readdirSync, readFileSync } from "node:fs";
-import { schemaUrl } from "../src/brand";
+import { schemaUrl } from "@utopia/util/brand";
 import { componentTypes, exactIds, renderSample } from "./golden/select";
 
 const PRESS_REST = 5; // buttons pressed per screen on an app that is not a flagship or a family's first

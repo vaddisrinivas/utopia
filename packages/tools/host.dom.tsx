@@ -3,7 +3,8 @@
 // Jobs come in through an imperative handle (JSON); results and the file reads/writes a tool asks for go out through async function props.
 import { useDOMImperativeHandle, type DOMImperativeFactory, type DOMProps } from "expo/dom";
 import { useEffect, type Ref } from "react";
-import { b64, unb64, type Shown } from "@utopia/runtime/toolhost";
+import { type Shown } from "@utopia/runtime/toolhost";
+import { b64, unb64 } from "@utopia/util/bytes";
 import { runRemote } from "@utopia/runtime/toolload";
 
 export type Job = { id: number; tool: string; form: Record<string, unknown> };

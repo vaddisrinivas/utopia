@@ -2,7 +2,7 @@
 // caption); collage; export and share; a library with albums. Everything is the app's own JSON over existing natives (pickImage, pickVideo, record, pickFile, folder, thumbnail,
 // ocr, mediaSearch, dictate, play, picture, savePhoto, shareFile, share) and components (Skia, Image, Video, AudioPlayer, Media); nothing here touches the core.
 //   npx tsx scripts/showcase-media.mts      writes apps/media-studio*.utopia.json and apps/demos/media-studio*.demo.json
-import { schemaUrl } from "../src/brand";
+import { schemaUrl } from "@utopia/util/brand";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { deflateSync, crc32 } from "node:zlib";
 import { F, P, btn, card, col, field, flat, fs, iconBtn, list, member, notionList, row, screen, stat, surface, text, type J } from "./showcase/kit.mts";

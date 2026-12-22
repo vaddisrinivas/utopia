@@ -2,7 +2,7 @@
 // API with plain fetch. Sign-in is the connectors' OAuth with PKCE (oauth.ts): a public client, no secret anywhere. The
 // client id is brand.json's `connectors.onedrive` / `connectors.dropbox`, else one you register and paste in Settings.
 // The tokens are kept as the `clouds` secret, and stay on this device (secrets never sync, commit 8d577fb5d).
-import { BRAND } from "../../src/brand";
+import { BRAND } from "@utopia/util/brand";
 import type { Connector, Cred } from "@utopia/runtime/connector";
 import type { Store } from "./folder";
 import { signIn } from "@utopia/runtime/oauth";

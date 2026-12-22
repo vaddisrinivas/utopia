@@ -16,7 +16,7 @@ ops("nav", {
 });
 
 /** Gets the app behind a catalog listing if it isn't installed. */
-export const have = async (p: Listing) => void (library.get(p.utopia.id) || library.install(await library.fetchApp(p)));
+export const have = async (p: Listing) => void (library.get(p.utopia.id) || library.install(await library.fetchApp(p), undefined, true));
 /** Opens a listing's app, getting it first; a failure is toasted. */
 export const getAndOpen = async (p: Listing) => {
   try { await have(p); router.push({ pathname: "/app/[id]", params: { id: p.utopia.id } }); } catch (e) { toast(w("Couldn't get {name}: {p2}", { name: nm(p), p2: String((e as Error).message).split("\n")[0] })); }

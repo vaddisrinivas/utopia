@@ -8,7 +8,7 @@ import { parsePackage } from "@utopia/runtime/package";
 import { codeOf } from "@utopia/runtime/onebox";
 import { MailError, type Letter, type Mail } from "@utopia/sync/live";
 import { putShort, readShort, shortLink, shortOf, takeShort } from "@utopia/sync/shortcode";
-import { BRAND } from "../src/brand";
+import { BRAND } from "@utopia/util/brand";
 
 vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));

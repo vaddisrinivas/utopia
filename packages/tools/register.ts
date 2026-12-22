@@ -6,7 +6,7 @@ import { toolApps } from "./app";
 import list from "./list.json";
 import { runInHost, ToolHostView } from "./host";
 import { watchTools } from "@utopia/native/toolUses";
-import { tell } from "../../src/shell/undo";
+import { tell } from "@utopia/util/changes";
 
 const shelf = new Map(toolApps().map((a, i) => { const g = list[i].group; return [a.utopia.id, g === "pdf" ? "PDF" : g[0].toUpperCase() + g.slice(1)]; }));
 registerTools({

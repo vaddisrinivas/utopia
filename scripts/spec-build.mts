@@ -3,7 +3,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { check, lint, rowLists, type UtopiaPackage } from "@utopia/runtime/package";
 import { v1to2, v2to1 } from "@utopia/spec/src/v1to2";
-import { schemaUrl } from "../src/brand";
+import { schemaUrl } from "@utopia/util/brand";
 import { compose, hashOf, MARK, type Variant } from "./lib/familygen.mjs";
 import { CLASSES, devices } from "./lib/familyDevices.mjs";
 import type { AppTest } from "./devkit.mts";

@@ -9,7 +9,7 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { utf8ToBytes } from "@noble/hashes/utils.js";
 import { b64, unb64 } from "@utopia/util/bytes";
 import { fileOf, type Store } from "./folder";
-import { space2 } from "@utopia/runtime/session/sync";
+import { fileSpaces } from "./devicesync";
 import { ls } from "@utopia/util/store";
 
 const TEXT = "utopia-sealed-1:", MAGIC = utf8ToBytes("UTS1"), dec = new TextDecoder();
@@ -18,7 +18,10 @@ const own = (n: string) => n === "utopia.json" || n === "utopia.crdt.json" || /\
 const binary = (n: string) => !!fileOf(`media:${n}`);
 
 /** Storage's own key: from the sync code (Argon2id, sync.ts), labelled so it opens nothing else. */
-export const storeKey = (code: string) => hkdf(sha256, space2(code).key, undefined, utf8ToBytes("utopia/storage/v1"), 32);
+const labelled = (k: Uint8Array) => hkdf(sha256, k, undefined, utf8ToBytes("utopia/storage/v1"), 32);
+export const storeKey = (code: string) => labelled(fileSpaces(code)[0]);
+/** Current first, then every earlier one: what is written uses the first, what is read may be under any. */
+const storeKeys = (code: string) => fileSpaces(code).map(labelled);
 export const readable = () => ls().getItem("utopia:storePlain") === "1";
 
 /** nonce + AES-GCM ciphertext, the file's name as additional data: a sealed file opens only as the file it was sealed for. */
@@ -28,36 +31,34 @@ const lock = (key: Uint8Array, n: string, b: Uint8Array) => {
   out.set(ct, 12);
   return out;
 };
-const unlock = (key: Uint8Array, n: string, b: Uint8Array) => {
-  try {
-    return gcm(key, b.slice(0, 12), utf8ToBytes(n)).decrypt(b.slice(12));
-  } catch {
-    throw new Error(`${n} is sealed with another sync code (or was changed). Join your other devices with that code under Storage, then try again.`);
-  }
+const unlock = (keys: Uint8Array[], n: string, b: Uint8Array) => {
+  for (const key of keys) try { return gcm(key, b.slice(0, 12), utf8ToBytes(n)).decrypt(b.slice(12)); } catch { /* sealed under an earlier key */ }
+  throw new Error(`${n} is sealed with another sync code (or was changed). Join your other devices with that code under Storage, then try again.`);
 };
 const startsMagic = (b: Uint8Array) => MAGIC.every((x, i) => b[i] === x);
 const pack = (key: Uint8Array, n: string, b: Uint8Array) => (binary(n) ? Uint8Array.from([...MAGIC, ...lock(key, n, b)]) : utf8ToBytes(TEXT + b64(lock(key, n, b)))); // the bytes a sealed file holds
 
 /** `s` with the library's files sealed on the way in and opened on the way out. `plain`: written as they are (still reads sealed ones). */
-export const sealedStore = (s: Store, key: Uint8Array, plain = false): Store => ({
+export const sealedStore = (s: Store, key: Uint8Array | Uint8Array[], plain = false): Store => sealedWith(s, Array.isArray(key) ? key : [key], plain);
+const sealedWith = (s: Store, keys: Uint8Array[], plain: boolean): Store => ({
   ...s,
   read: async (n) => {
     const t = await s.read(n);
-    return t?.startsWith(TEXT) && own(n) ? dec.decode(unlock(key, n, unb64(t.slice(TEXT.length)))) : t;
+    return t?.startsWith(TEXT) && own(n) ? dec.decode(unlock(keys, n, unb64(t.slice(TEXT.length)))) : t;
   },
   readBytes: async (n) => {
     const b = await s.readBytes(n);
-    return b && own(n) && startsMagic(b) ? unlock(key, n, b.slice(MAGIC.length)) : b;
+    return b && own(n) && startsMagic(b) ? unlock(keys, n, b.slice(MAGIC.length)) : b;
   },
-  write: (n, t) => s.write(n, plain || !own(n) ? t : dec.decode(pack(key, n, utf8ToBytes(t)))),
-  writeBytes: (n, b, mime) => (plain || !own(n) ? s.writeBytes(n, b, mime) : s.writeBytes(n, pack(key, n, b), "application/octet-stream")),
+  write: (n, t) => s.write(n, plain || !own(n) ? t : dec.decode(pack(keys[0], n, utf8ToBytes(t)))),
+  writeBytes: (n, b, mime) => (plain || !own(n) ? s.writeBytes(n, b, mime) : s.writeBytes(n, pack(keys[0], n, b), "application/octet-stream")),
 });
 
 /**
  * Moves the files already in `s` to the mode wanted (sealed, or plain with `plain`), one at a time, each read back before the next.
  * One that doesn't read back as it was is put back as it was and the move stops: nothing is lost, and the next round tries again.
  */
-export async function convert(s: Store, key: Uint8Array, plain: boolean) {
+export async function convert(s: Store, key: Uint8Array | Uint8Array[], plain: boolean) {
   const to = sealedStore(s, key, plain);
   let moved = 0;
   for (const n of (await s.list()).filter(own)) {
@@ -83,7 +84,7 @@ export async function convert(s: Store, key: Uint8Array, plain: boolean) {
 /** The store as the library should use it: sealed (or readable, by the setting) with the key from `code`; the files already there are moved first, once per store. */
 export async function homeStore(s: Store | null, code: string): Promise<Store | null> {
   if (!s) return null;
-  const plain = readable(), key = storeKey(code), mark = `utopia:storeMode:${s.name}`, want = plain ? "plain" : "sealed";
+  const plain = readable(), key = storeKeys(code), mark = `utopia:storeMode:${s.name}`, want = plain ? "plain" : "sealed";
   if (ls().getItem(mark) !== want) {
     await convert(s, key, plain);
     ls().setItem(mark, want);

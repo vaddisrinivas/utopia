@@ -4,7 +4,7 @@
 // A profile can only take things away or add declared options: nothing here can switch off signing, encryption or the permission gate.
 // Run by tsx (scripts/custom.mts) and tests; app.config.ts and metro.config.js only read the environment the CLI sets.
 import { z } from "zod";
-import { brandErrors, type Brand } from "../src/brandErrors";
+import { brandErrors, type Brand } from "../packages/util/brandErrors";
 import { ROUTES } from "../packages/sync/routes";
 import { CAP_BUILD } from "../packages/capabilities";
 import { PERMISSIONS } from "../packages/spec/src/format";

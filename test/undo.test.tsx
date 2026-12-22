@@ -10,7 +10,7 @@ for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-cam
 const { library } = await import("@utopia/device/device");
 const { startFlows } = await import("@utopia/runner/flows");
 const { checkNative, perms } = await import("@utopia/runtime/perms");
-const { removeApp, resetData } = await import("../src/shell/undo");
+const { removeApp, resetData } = await import("@utopia/device/undo");
 const { Menu, Toasts, toast, UNDO_MS } = await import("@utopia/core/ui");
 
 const load = (id: string) => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));

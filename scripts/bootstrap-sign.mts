@@ -4,7 +4,8 @@
 // Signing with the release key (SIGN1): set BOOTSTRAP_SIGN_KEY (hex ed25519 secret) and the manifest gets `signature`; verification is enforced once `releaseKey.pinned` is set (packages/device/bootstrap.ts).
 import { readFileSync, writeFileSync } from "node:fs";
 import { DEVICES, hashOf, type Manifest } from "@utopia/device/bootstrap";
-import { canon, sign } from "@utopia/spec/sign";
+import { sign } from "@utopia/spec/sign";
+import { canon } from "@utopia/util/json";
 
 const dir = new URL("../bootstrap/", import.meta.url), at = (f: string) => new URL(f, dir);
 const manifest: Manifest = { version: 1, files: Object.fromEntries(DEVICES.map((d) => [d, { sha256: hashOf(JSON.parse(readFileSync(at(`${d}.utopia.json`), "utf8"))) }])) };

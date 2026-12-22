@@ -7,7 +7,7 @@ import { check, initialData, lint, type UtopiaPackage } from "@utopia/runtime/pa
 import { forge, variantsOf, type Spec } from "@utopia/ai/forge";
 import { forgePlay, playVariants, type PlaySpec } from "@utopia/forge/play";
 import { v1to2, v2to1 } from "@utopia/spec/src/v1to2";
-import { schemaUrl } from "../src/brand";
+import { schemaUrl } from "@utopia/util/brand";
 
 
 /** --rebuild: give apps forged before a forge change what it now adds, without re-forging them (many were edited or improved since):

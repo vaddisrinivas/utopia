@@ -1,5 +1,5 @@
 import { ops, provide, system } from "../capabilities";
-import { tell } from "../undo";
+import { tell } from "@utopia/util/changes";
 import { lazyApp } from "./kit";
 const app = lazyApp("scan");
 

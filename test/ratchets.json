@@ -107,7 +107,7 @@
     "pattern": "JSON\\.parse\\(",
     "scope": ["src", "packages"],
     "excludes": ["packages/util/json\\.ts"],
-    "count": 237,
+    "count": 236,
     "why": "untrusted text is parsed through one checked parser (size cap, typed error); lowered by PARSE-C"
   }
 }

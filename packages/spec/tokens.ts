@@ -1,7 +1,8 @@
 import { newId } from "@utopia/util/id";
 import { ed25519 } from "@noble/curves/ed25519.js";
 import { bytesToHex, hexToBytes } from "@noble/curves/utils.js";
-import { canon, keyOf } from "./sign";
+import { keyOf } from "./sign";
+import { canon } from "@utopia/util/json";
 import { ls } from "@utopia/util/store";
 
 // ADR 0047 part 1: capability tokens (auth.token). A UCAN-style token says "`aud` may run these capabilities, for this long", signed by `iss`'s device key.

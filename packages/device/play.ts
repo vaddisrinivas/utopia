@@ -1,7 +1,7 @@
 // Play logic moved out of the shell (ADR 0079): the value most games share, and joining a live game from a scanned link.
 // src/shell/sys/play.ts keeps the screens' state and ops.
-import { relay } from "../../src/games/store";
-import { w } from "../../src/shell/strings/localize";
+import { relay } from "./relay";
+import { w } from "@utopia/util/say";
 import { parseLive } from "@utopia/sync/live";
 
 /** The value most games share: a row shows only what differs from it (the page says what all of them do), so a catalog of games that all run in 2D, 3D, AR and VR doesn't repeat that on every row. */

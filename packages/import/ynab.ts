@@ -1,8 +1,9 @@
 // YNAB register export (CSV) → transaction rows. Pure. Handles both the classic (Outflow/Inflow) and the newer (Amount) layouts.
 import { parseCsvRows } from "@utopia/runtime/formats/csv";
 import type { ImportRow } from ".";
+import { decimalText } from "@utopia/util/decimal";
 
-const num = (v: unknown) => Number(String(v ?? "").replace(/[^\d.-]/g, "")) || 0;
+const num = (v: unknown) => Number(decimalText(String(v ?? "").replace(/[^\d.,-]/g, ""))) || 0;
 
 /** One row per transaction: name (payee), amount (inflow positive, outflow negative), date, category, notes (memo), account. */
 export function parseYnab(text: string): ImportRow[] {

@@ -2,11 +2,11 @@
 // the host fills it, signs it with the account you connected, and sends it to that service only. Apps never see a token.
 import { trimSlash } from "@utopia/util/url";
 import { has } from "@utopia/net/build";
-import { callConnector, callSignedIn, connectorProblems, type Connector, type Cred } from "./connector";
+import { boundTo, callConnector, callSignedIn, connectorProblems, type Connector, type Cred } from "./connector";
 import { googleAccess } from "./session/drive";
 import { secret, setSecret } from "@utopia/net/secrets";
 import { hostAllowed, relayAllowed } from "@utopia/net/egress";
-import { w } from "@utopia/util/say";
+import { UserError, w } from "@utopia/util/say";
 import type { Role } from "./session/session";
 import { BUILT_INS } from "./builtins";
 import { netFetch } from "@utopia/net/fetch";
@@ -120,6 +120,12 @@ export function setServer(id: string, def: Connector | null) {
   else ls().removeItem(MINE);
   if (!def) setCred(id, null);
 }
+/** Before an app's file changes or goes: its stored sign-ins not yet bound are bound to where the old file sent them, so a new file can't point them elsewhere. */
+export const pinCreds = (app: string, list: unknown) => (Array.isArray(list) ? list : []).forEach((d: Connector | string) => {
+  if (typeof d !== "object" || !d?.auth || typeof d.base !== "string") return;
+  const k = `${app}.${d.id}`, c = cred(k);
+  if (c && !c.to) setCred(k, { ...c, to: boundTo(d) });
+});
 /** A new server's id from its name: "mcp-<name>", made unique among yours. */
 export const serverId = (name: string) => {
   const b = `mcp-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").replace(/^mcp-/, "") || "server"}`;
@@ -156,6 +162,7 @@ export const relayFor = (def: Connector) => (def.browser === false && typeof doc
 /** One call on an account, for `app` (an app id, or "workflows"): only once you connected it and allowed that app. */
 export async function runAs(app: string, u: Use, op: string, args: Record<string, unknown>, f0: typeof fetch = (...x) => fetch(...x)) {
   const c = cred(u.key), a = u.def.auth, via = relayFor(u.def), host = hostOf(u.def.base);
+  if (c?.to && c.to !== boundTo(u.def)) throw new UserError("Reconnect {name} in Settings → Connections: this app changed where it signs in", { name: u.def.name });
   if (!hostAllowed(u.def.base)) throw new Error(w("Your administrator doesn't allow calls to {host}", { host }));
   if (via && !relayAllowed(via)) throw new Error(w("Your administrator doesn't allow that relay"));
   let bytes = 0;
@@ -165,7 +172,7 @@ export async function runAs(app: string, u: Use, op: string, args: Record<string
   try {
     // one attempted call (http or MCP, direct or via relay), logged value-free once it settles
     const out = c?.oauth
-      ? await callSignedIn(u.def, op, args, c, (n) => setCred(u.key, n), f, via) // refreshed tokens are kept as they come
+      ? await callSignedIn(u.def, op, args, c, (n) => setCred(u.key, { ...n, ...(c.to && { to: c.to }) }), f, via) // refreshed tokens are kept as they come
       : await callConnector(u.def, op, args, a.type === "google" ? { token: await googleAccess(c!.user ?? "", a.scopes!, u.def.name) } : c ?? {}, f, via);
     logCall(app, u.key, op, true, host, bytes || undefined);
     return out;

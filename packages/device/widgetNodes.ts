@@ -2,7 +2,7 @@
 // allowed to read (grants), written to the App Group / Glance snapshot; no app code ever runs in the widget process.
 import type { JsonObject } from "@utopia/a2ui";
 import { nodesOf, type Node } from "./nodes";
-import { link } from "../../src/brand";
+import { link } from "@utopia/util/brand";
 import { page } from "./page";
 import { library } from "./device";
 import { aiUse } from "./aiBudget";

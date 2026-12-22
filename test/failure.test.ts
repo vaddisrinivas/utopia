@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.doMock("expo-localization", () => ({ getLocales: () => [] }));
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: () => null, setItem() {}, removeItem() {} } });
-const failureMod = await import("../src/shell/failure");
+const failureMod = await import("@utopia/util/failure");
 const say = await import("@utopia/util/say");
 const { howToFix } = failureMod;
 

@@ -4,7 +4,7 @@
 // @ts-expect-error tsx-only script path (a .mts import)
 import { F, P, btn, col, fmt, iconBtn, row, screen, stat, surface, text, type J } from "./kit.mts";
 import { writeFileSync } from "node:fs";
-import { schemaUrl } from "../../src/brand";
+import { schemaUrl } from "@utopia/util/brand";
 import { toneUri } from "@utopia/blocks/gameDef";
 
 export const TILE = 28, COLS = 12, ROWS = 16;

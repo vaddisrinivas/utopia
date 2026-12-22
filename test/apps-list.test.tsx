@@ -17,7 +17,7 @@ Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
 const { library } = await import("@utopia/device/device");
 const { SYSTEM } = await import("../src/shell/sys");
 const { AppRuntime } = await import("@utopia/runtime/runtime");
-const { removeMany, resetMany } = await import("../src/shell/undo");
+const { removeMany, resetMany } = await import("@utopia/device/undo");
 const { stamp } = await import("@utopia/runtime/appsettings");
 const { Toasts } = await import("@utopia/core/ui");
 

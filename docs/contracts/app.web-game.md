@@ -6,7 +6,7 @@
 | --- | --- |
 | id | `app.web-game` |
 | version | **1.0.0** |
-| owner | `src/games/entry.ts` |
+| owner | `packages/spec/gameEntry.ts` |
 | carried by | games/<id>/entry.json, the games index's entries, "Add a game" |
 | schema | [1.0.0](app.web-game/1.0.0.schema.json) · [latest](app.web-game/latest.schema.json) · `https://apps.thetechcruise.com/contracts/app.web-game/1.0.0.schema.json` |
 | goldens | `contracts/goldens/app.web-game/` |

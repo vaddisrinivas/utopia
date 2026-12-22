@@ -2,7 +2,7 @@
 // floor-map nodes and a scene document (packages/scene shapes, `persist` keeps the pins), and tags, voice, geolock are existing native ops.  Run: npx tsx scripts/showcase/home-finder.mts
 import { CAT, F, P, btn, card, col, field, flat, fmt, fs, list, row, surface, text, type J } from "./kit.mts";
 import { writeFileSync } from "node:fs";
-import { schemaUrl } from "../../src/brand";
+import { schemaUrl } from "@utopia/util/brand";
 
 const ROOMS: Record<string, [number, number]> = { Kitchen: [-2.5, -1.5], Hall: [0, 2.2], Study: [2.8, -2], Bedroom: [3, 1.5], Garage: [-3.3, 2.3] };
 const THINGS = [

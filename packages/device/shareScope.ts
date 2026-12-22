@@ -4,7 +4,7 @@ import { shareLink, shareText } from "@utopia/runtime/session/shared";
 import { putShort, shortLink, shortMail, takeShort } from "@utopia/sync/shortcode";
 import { UserError } from "@utopia/util/say";
 import { defaultRelay } from "./bundle";
-import { library } from "./device";
+import { library, SameApp } from "./device";
 import { webBase } from "./sharing";
 import { PERSONAL, holds } from "./workspace";
 
@@ -21,11 +21,11 @@ export async function shareScope(s: Scope, relay?: string): Promise<{ code: stri
   const code = await putShort(shortMail(r), texts);
   return { code, url: shortLink(new URL(webBase()).host, code), apps };
 }
-/** A code or its link, from a typed box, a camera or a scan: joins every share it carries (skipping any this device already shares) and returns the app ids. */
-export async function joinCode(text: string, relay?: string): Promise<string[]> {
+/** A code or its link, from a typed box, a camera or a scan: joins every share it carries (skipping any this device already shares) and returns the app ids; an app this device has but doesn't share goes to `ask` instead. */
+export async function joinCode(text: string, relay?: string, ask: SameApp[] = []): Promise<string[]> {
   const out: string[] = [];
   for (const t of await takeShort(shortMail(relayFor(relay)), text)) {
-    try { out.push((await library.join(t)).app); } catch (e) { if (!(e instanceof UserError && /already share/.test(e.message))) throw e; } // an app this device already shares stays as it is
+    try { out.push((await library.join(t)).app); } catch (e) { if (e instanceof SameApp) ask.push(e); else if (!(e instanceof UserError && /already share/.test(e.message))) throw e; } // an app this device already shares stays as it is; one it only has waits for a yes (`ask`)
   }
   return out;
 }

@@ -1,7 +1,7 @@
 import { trimSlash } from "@utopia/util/url";
 import presets from "./mcp-presets.json";
 import { Platform } from "react-native";
-import { accounts, allowApp, appsFor, baseOk, callConnector, cred, mcpOAuth, mcpOps, mcpTools, myRelay, myServers, relayFor, relayOn, serverId, setCred, setRelayOn, setServer, type Connector, type Cred, type Use } from "@utopia/runtime/connectors";
+import { accounts, allowApp, appsFor, baseOk, boundTo, callConnector, cred, mcpOAuth, mcpOps, mcpTools, myRelay, myServers, relayFor, relayOn, serverId, setCred, setRelayOn, setServer, type Connector, type Cred, type Use } from "@utopia/runtime/connectors";
 import { installConnector } from "@utopia/runtime/connectorPlugin";
 import { library } from "@utopia/device/device";
 import { forgetGoogle, googleAccess, googleClientId } from "@utopia/runtime/session/drive";
@@ -170,7 +170,7 @@ ops("connections", {
         await load();
         return w("{name} wants you to sign in: tap “Sign in with {name2}”", { name: u.def.name, name2: u.def.name });
       }
-      setCred(u.key, next);
+      setCred(u.key, { ...next, ...(u.own && { to: boundTo(u.def) }) });
       users(u).forEach((id) => allowApp(u.key, id)); // the apps that list it asked at install; you can switch each off
       await load();
       return w("{name} connected", { name: u.def.name });

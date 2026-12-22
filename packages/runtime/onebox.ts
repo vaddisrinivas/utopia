@@ -1,10 +1,11 @@
 // The one box (home, sidebar, /find): what a typed line finds, in the order it is shown.
+import type { HomeFolder } from "@utopia/util/homeFolder";
 import type { UtopiaPackage } from "./package";
-import type { Shelf as Folder } from "../../src/shell/Folders";
 import { read, shortOf } from "./session/invite";
 import { UserError } from "@utopia/util/say";
 import { fold, searchApps } from "./search";
 import { findCode } from "@utopia/runtime/session/findcode";
+type Folder = HomeFolder & { list: UtopiaPackage[] }; // a home folder with its apps (src/shell/Folders.ts)
 export { findCode }; // re-exported so shell callers take one import (src must not grow)
 
 /** A match inside an app's list (device/home.ts `find`). */

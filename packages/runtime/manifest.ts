@@ -1,6 +1,6 @@
 import { manifest as validateManifest } from "@utopia/util/validators.gen.js"; // precompiled at build time (ADR 0048): no `new Function` under the web CSP
 import { ed25519 } from "@noble/curves/ed25519.js";
-import { canon } from "@utopia/spec/sign";
+import { canon } from "@utopia/util/json";
 import { b64, unb64 } from "@utopia/util/bytes";
 import { satisfies } from "./modules";
 import type { PackageManifest } from "../../spec/v3/package";

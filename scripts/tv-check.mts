@@ -6,7 +6,7 @@
 import { execFileSync, spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
-import { gameId, parseEntry } from "../src/games/entry.ts";
+import { gameId, parseEntry } from "@utopia/spec/gameEntry";
 
 const [mode = "web", arg1, arg2] = process.argv.slice(2), out = "review/tv";
 mkdirSync(out, { recursive: true });

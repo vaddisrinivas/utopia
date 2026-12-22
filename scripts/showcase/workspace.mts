@@ -1,6 +1,6 @@
 // Workspace showcase (SC1): the Notion-style app is the Notes app (Tiptap editor, databases, formulas, synced blocks, templates, ADR 0073) plus five
 // template databases (tasks, calendar, people, money, documents) with a board, a time grid, charts, import/export and sharing; five family members are small screens over the same lists.
-import { link, schemaUrl } from "../../src/brand";
+import { link, schemaUrl } from "@utopia/util/brand";
 import { F, P, btn, card, col, field, flat, list, member, notionList, putSurface, row, screen, seedOf, stat, surface, text, uniq, type J } from "./kit.mts";
 
 const fsx = (value: string) => F("formatString", { value });

@@ -3,17 +3,18 @@
 import { router } from "expo-router";
 import { Share } from "react-native";
 import { theme } from "@utopia/theme/theme";
-import { asks, parseEntry } from "../../games/entry";
+import { asks, parseEntry } from "@utopia/spec/gameEntry";
 import { isPinned, listed, openParams, progressFor, queuePick, togglePin, type Progress } from "../../games/hub";
-import { addGame, agree, backendFor, fromCatalog, gameOf, held, installedGames, relay, removeGame } from "../../games/store";
-import { common, joining } from "@utopia/sync/play";
+import { addGame, agree, backendFor, fromCatalog, gameOf, held, installedGames, removeGame } from "../../games/store";
+import { relay } from "@utopia/device/relay";
+import { common, joining } from "@utopia/device/play";
 export { joining }; // the /play route reads it from here
 import { asKey, canHost, hostRoom, type Room } from "@utopia/device/tvRoom";
 import { ops, provide, system } from "../capabilities";
-import { readCar } from "../car";
+import { readCar } from "@utopia/native/car";
 import { w } from "../strings/localize";
 import { tvKey } from "../tvKeys";
-import { tell } from "../undo";
+import { tell } from "@utopia/util/changes";
 import { lazyApp } from "./kit";
 const gamesApp = lazyApp("games");
 const backseatApp = lazyApp("backseat");

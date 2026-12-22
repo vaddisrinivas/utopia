@@ -7,10 +7,10 @@ import { isLocked } from "./shut";
 import { library } from "@utopia/util/libraryPort";
 import { shapeOf, type UtopiaPackage } from "./package";
 import { TYPES, typeOfList } from "@utopia/blocks/types";
-import { link } from "../../src/brand";
+import { link } from "@utopia/util/brand";
 import { nearby } from "./embed";
 import MiniSearch from "minisearch";
-import { isGameApp } from "../../src/games/entry";
+import { isGameApp } from "@utopia/spec/gameEntry";
 import { startData } from "./demoData";
 import { isObj } from "@utopia/util/obj";
 

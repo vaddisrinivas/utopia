@@ -2,10 +2,10 @@
 // The same places as the web app's shortcuts (public/manifest.webmanifest) and the Mac Dock menu; each runs the shell's `open` command (src/shell/commands.ts).
 import * as QuickActions from "expo-quick-actions";
 import { osName } from "@utopia/util/platform";
-import { t, type StringKey } from "../../src/shell/strings";
+import { t } from "@utopia/util/say";
 
 /** [title key, screen, iOS system icon] */
-export const PLACES = [["nav.create", "/create", "compose"], ["nav.discover", "/discover", "search"], ["nav.inbox", "/inbox", "mail"], ["nav.chat", "/chat", "message"]] as const satisfies readonly (readonly [StringKey, string, string])[];
+export const PLACES = [["nav.create", "/create", "compose"], ["nav.discover", "/discover", "search"], ["nav.inbox", "/inbox", "mail"], ["nav.chat", "/chat", "message"]] as const satisfies readonly (readonly [string, string, string])[];
 
 /** Shows the places on the icon and opens the one tapped (also the one that launched the app). Returns what stops listening. */
 export function startQuickActions(): () => void {

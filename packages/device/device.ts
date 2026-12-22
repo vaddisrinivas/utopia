@@ -10,6 +10,7 @@ import type { JsonObject } from "@utopia/a2ui";
 import type { Listing } from "@utopia/runtime/package";
 import { asksAny, asksMore, catalogFile, extraAsks, parsePackage, type UtopiaMeta, type UtopiaPackage } from "@utopia/runtime/package";
 import { forget, workspaces } from "@utopia/runtime/perms";
+import { pinCreds } from "@utopia/runtime/connectors";
 import { admit, follows, keyOf, learn, rev, ring, stolen, verify, type Ring, type Signed, type Signature } from "@utopia/spec/sign";
 import { filesIn, homeFolders, putFiles, syncFolder, type Snapshot } from "@utopia/sync/folder";
 import { openFolder } from "@utopia/sync/store";
@@ -117,15 +118,35 @@ onChanged(() => synced.forEach((f) => f())); // another tab saved (web): reload 
 const saved = new Set<(id: string, before: JsonObject | undefined, after: JsonObject) => void>();
 /** An inbox note. `src` says where it came from (attention.ts), `key` names what it is about (a reminder: "app/id") so it can be dropped when that is done, `expires` when it stops being news, `info` that it needs nothing from you (listed, never counted in the badge). */
 export type Note = { app: string; title: string; body: string; at: number; src?: Source; key?: string; expires?: number; info?: boolean };
-/** ADR 0093: an app that `replaces` an installed one takes over its data, history, grants, flows and opens (only where it has none yet); the old file stays in History and the old id becomes an alias. A locked old app stays as it is (its data is sealed to its own id). Never adds a permission: a grant carries over only when this app asks for nothing more. */
-function migrate(old: string, pkg: UtopiaPackage) {
+/** ADR 0093: an app that `replaces` an installed one takes over its data, history, grants, flows and opens (only where it has none yet); the old file stays in History and the old id becomes an alias. A locked old app stays as it is (its data is sealed to its own id). Never adds a permission: a grant carries over only when this app asks for nothing more. Only when `vouched` (this build ships the file, or the person said yes) or both are pinned to one publisher: any other file naming your app takes nothing. */
+function migrate(old: string, pkg: UtopiaPackage, vouched: boolean) {
   const id = pkg.utopia.id, was = library.get(old);
-  if (old === id || !was || isLocked(old)) return;
+  if (old === id || !was || isLocked(old) || !(vouched || samePublisher(old, id))) return;
   library.keep(old, `Replaced by ${id}`);
   for (const k of ["data", "history", "flows", "opens"]) { const v = ls().getItem(`utopia:${k}:${old}`); if (v != null && ls().getItem(`utopia:${k}:${id}`) == null) ls().setItem(`utopia:${k}:${id}`, v); }
   if (!library.granted(id) && library.granted(old) && !asksMore(was.utopia, pkg.utopia)) library.grant(id);
   library.remove(old);
   write("utopia:alias", { ...read<Record<string, string>>("utopia:alias", {}), [old]: id });
+}
+/** Both pinned, and `next` to the key `old` is pinned to (or one its publisher moved to). */
+export const samePublisher = (old: string, next: string) => { const a = library.signer(old), b = library.signer(next); return !!a && !!b && follows(a, b); };
+/** An app with that id is here: a share of it is joined only after the person chooses (sys/open.ts). */
+export class SameApp extends UserError {
+  constructor(readonly invite: string, readonly app: string, readonly title: string) { super("You already have {name}: open the invite link to choose what happens to yours", { name: title }); }
+}
+/** Keeps the app here as its own copy (`<id>-2`, with its data and History) and takes it off `id`, so a share can land there without reading or writing yours. Returns the way back. */
+function setAside(id: string) {
+  const pkg = library.get(id)!;
+  if (isLocked(id)) throw new UserError("{name} is locked: unlock it and turn its lock off first", { name: pkg.name });
+  let n = 2;
+  while (library.get(`${id}-${n}`)) n++;
+  const copy = `${id}-${n}`, { signature: _, ...rest } = pkg as Signed, data = library.data(id), history = library.history(id), granted = library.granted(id); // the signature covered the old id
+  library.install({ ...rest, name: `${pkg.name} ${n}`, utopia: { ...pkg.utopia, id: copy, replaces: undefined } } as UtopiaPackage);
+  if (data) library.save(copy, data);
+  if (history.length) write(`utopia:history:${copy}`, history);
+  if (granted) library.grant(copy);
+  library.remove(id);
+  return () => { library.untrash(library.trash().find((t) => t.id === id)!.at); library.remove(copy); };
 }
 /** An app removed from this device, kept for 30 days (`library.trash`). */
 /** The parts of an app file that ask the person for something: what an update is compared with. */
@@ -183,6 +204,7 @@ const crdtCommit = (s: MergeableStore) => {
   crdt.record(m, legacyConflicts());
   if (began.has(s)) crdt.edit(m, began.get(s), library.snapshot(), watOf()); // what was saved while the round was away goes in, so applying the merge can't undo it
   const merged = crdt.snapshot(m) as Snapshot, lost = crdt.open(m).filter((c) => !had.has(c.id)); // clashes this round found (crdt.ts), and the ones other devices sent
+  crdt.foldEdits(m, merged);
   crdt.compact(m);
   write("utopia:crdt", m.getMergeableContent()); // the store first: if applying stops half way, the next round finds the library behind the store, not the store behind the library
   ls().removeItem("utopia:conflicts"); // (now in the store)
@@ -219,11 +241,12 @@ export const library = {
   },
   all: () => library.ids().map(library.get).filter((p): p is UtopiaPackage => !!p),
   /** Installs or updates. Refuses tampered packages, and updates not signed by the key this device first saw for the app. A changed file keeps the old one and its data in History first (`why` names it; "" when the caller kept already). */
-  install(pkg: UtopiaPackage, why = "Before an update") {
+  install(pkg: UtopiaPackage, why = "Before an update", vouched = false) {
     if (!appAllowed(pkg.utopia.id) && !library.get(pkg.utopia.id)) throw new UserError("{name} can't be installed: this build allows only the apps it lists", { name: pkg.name });
     if (!library.get(pkg.utopia.id) && library.ids().length >= (limit("maxApps") ?? Infinity)) throw new UserError("This build holds at most {n} apps: remove one first", { n: limit("maxApps") });
     const had = library.get(pkg.utopia.id), signer = admit(pkg as Signed, library.signer(pkg.utopia.id));
     if (had && why && rev(had) !== rev(pkg)) library.keep(pkg.utopia.id, why);
+    if (had) pinCreds(pkg.utopia.id, had.utopia.connectors); // a stored sign-in stays bound to where it was made
     write(`utopia:pkg:${pkg.utopia.id}`, pkg);
     if (JSON.stringify(library.get(pkg.utopia.id)) !== JSON.stringify(pkg)) throw new UserError(had ? "{name} wasn't updated: this device couldn't save it, so the version you have is kept" : "{name} wasn't installed: this device couldn't save it", { name: pkg.name }); // atomic: the file is stored whole before anything else changes
     if (signer) ls().setItem(`utopia:signer:${pkg.utopia.id}`, signer);
@@ -232,7 +255,7 @@ export const library = {
       library.revoke(id);
       if (approved) write(`utopia:had:${id}`, approved);
     }
-    (pkg.utopia.replaces ?? []).forEach((old) => migrate(old, pkg)); // ADR 0093: folded duplicates bring their data along
+    (pkg.utopia.replaces ?? []).forEach((old) => migrate(old, pkg, vouched)); // ADR 0093: folded duplicates bring their data along
     if (!library.ids().includes(pkg.utopia.id)) write("utopia:apps", [pkg.utopia.id, ...library.ids()]); // an update keeps its place
     if (!had) tally("create.done");
     heard.forEach((f) => f());
@@ -250,9 +273,15 @@ export const library = {
     if (!t) throw new UserError("That app isn't kept any more");
     if (library.get(t.id)) throw new UserError("An app with that id is installed already");
     library.install(t.pkg, "");
+    try { // stored and read back before the entry, the only other copy, is dropped
+      if (t.data !== undefined) commit(`utopia:data:${t.id}`, t.data);
+      if (t.history.length) commit(`utopia:history:${t.id}`, t.history);
+    } catch (e) {
+      ["pkg", "data", "signer", "history"].forEach((k) => ls().removeItem(`utopia:${k}:${t.id}`));
+      write("utopia:apps", library.ids().filter((i) => i !== t.id));
+      throw e;
+    }
     if (t.lock) unparkLock(t.id, `trash.${t.at}`, t.lock); // its key comes back with it: unlocking works again
-    if (t.data !== undefined) write(`utopia:data:${t.id}`, t.data);
-    if (t.history.length) write(`utopia:history:${t.id}`, t.history);
     if (t.granted) library.grant(t.id);
     write("utopia:trash", library.trash().filter((x) => x.at !== at));
     synced.forEach((f) => f());
@@ -265,11 +294,12 @@ export const library = {
     gone.forEach((t) => dropParked(`trash.${t.at}`));
     if (media.size) void sweep(media).catch(() => undefined);
   },
-  remove(id: string) {
+  remove(id: string, since?: number) {
     const was = library.get(id), all = read<Trashed[]>("utopia:trash", []), keep = library.trash();
+    if (was) pinCreds(id, was.utopia.connectors); // another file on this id must not inherit the sign-in
     if (was) { // the recovery copy first, with its key, stored and read back: if that fails nothing is removed
       const at = Math.max(Date.now(), (keep[0]?.at ?? 0) + 1), lock = parkLock(id, `trash.${at}`);
-      try { commit("utopia:trash", [{ id, at, pkg: was, data: raw(id), history: library.history(id), granted: library.granted(id), ...(lock && { lock }) }, ...keep].slice(0, 5)); } catch (e) { dropParked(`trash.${at}`); throw e; }
+      try { commit("utopia:trash", [{ id, at, pkg: was, data: raw(id), history: library.history(id), granted: library.granted(id), ...(lock && { lock }) }, ...keep].filter((t, i) => i < 5 || (since !== undefined && t.at >= since))); } catch (e) { dropParked(`trash.${at}`); throw e; }
     }
     const left = new Set(library.trash().map((t) => t.at)), media = filesIn(all.filter((t) => !left.has(t.at)).flatMap((t) => [t.data, t.history])); // what fell out of the trash (too old, or the sixth)
     ["pkg", "data", "grant", "had", "signer", "history", "opens"].forEach((k) => ls().removeItem(`utopia:${k}:${id}`));
@@ -281,8 +311,25 @@ export const library = {
     if (media.size) void sweep(media).catch(() => undefined); // its media files on this device, unless another app names them
     heard.forEach((f) => f());
   },
+  /** Puts an installed app's place (and `data` as stored, `lock` with it) back through apply, as a sync does: no save listeners, so workflows don't take its items for new ones. */
+  place(id: string, at: number, data?: JsonObject, lock?: unknown) {
+    if (data) ls().removeItem(`utopia:data:${id}`); // so apply doesn't keep what is there (a reset's {}) in History
+    const s = library.snapshot(), order = s.order.filter((x) => x !== id);
+    order.splice(Math.max(0, at), 0, id);
+    library.apply({ ...s, order, data: data ? { ...s.data, [id]: data } : s.data, ...(lock ? { locks: { ...s.locks, [id]: lock as never } } : {}) });
+  },
+  /** Empties an app's data, kept in History first; returns it as it was stored (a locked app's sealed), for Undo. */
+  reset(id: string): JsonObject | undefined {
+    const data = raw(id);
+    library.keep(id, "Before Reset data");
+    if (data) library.save(id, {}); // stays stored as {} (read as no data): an absent entry would not reach the other devices
+    return data;
+  },
   /** A locked app's data while it's open; while it's shut, `{$locked: true}` (applock.ts), never its data. */
-  data: (id: string): JsonObject | undefined => view(id, raw(id)) as JsonObject | undefined,
+  data: (id: string): JsonObject | undefined => {
+    const v = view(id, raw(id)) as JsonObject | undefined;
+    return v && !Object.keys(v).length ? undefined : v; // {}: the data was reset
+  },
   /** Refuses a locked app that isn't open (`… is locked`); seals a locked app's data. */
   save(id: string, data: JsonObject) {
     const before = library.data(id);
@@ -311,7 +358,6 @@ export const library = {
     library.keep(id, "Before a restore");
     if (app) library.install(k.pkg, "");
     library.save(id, data ?? {});
-    if (!k.data) ls().removeItem(`utopia:data:${id}`); // it had no data yet: like Reset data
   },
   /** Listeners on every save (the workflow engine). */
   onSave: (f: (id: string, before: JsonObject | undefined, after: JsonObject) => void) => (saved.add(f), () => void saved.delete(f)),
@@ -417,7 +463,7 @@ export const library = {
    */
   apply(s: Snapshot): Snapshot {
     const ids = [...new Set([...(s.order ?? []), ...Object.keys(s.apps ?? {})])].filter((id) => s.apps?.[id]);
-    library.ids().filter((id) => !ids.includes(id)).forEach(library.remove); // removed on another device
+    const since = Date.now(); library.ids().filter((id) => !ids.includes(id)).forEach((id) => library.remove(id, since)); // kept: removed on another device, so remove() puts every one in Recently removed (not just the last 5)
     const took = ids.filter((id) => {
       const pkg = s.apps[id], had = library.get(id), d = raw(id), pinned = library.signer(id);
       let same = false;
@@ -670,12 +716,17 @@ export const library = {
     await library.syncShared(id);
     return c;
   },
-  /** Joins from a share link; brings the app if this device hasn't got it. */
-  async join(text: string, name = whoAmI()): Promise<LiveShare> {
+  /** Joins from a share link; brings the app if this device hasn't got it. When it has, `mine` says what happens to yours: kept as a copy ("aside"), or merged into the share ("merge": the games' own score and room files). Without it, `SameApp`. */
+  async join(text: string, name = whoAmI(), mine?: "aside" | "merge"): Promise<LiveShare> {
     const c = { ...joinShare(text), name: name.trim() || whoAmI() };
     if (library.shareOf(c.app)) throw new UserError("You already share this app: leave first to join another share of it");
+    const have = library.get(c.app);
+    if (have && !mine) throw new SameApp(text, c.app, have.name);
+    const back = have && mine === "aside" ? setAside(c.app) : undefined;
     library.setShare(c.app, c);
-    await library.syncShared(c.app).catch((e) => { library.setShare(c.app, null); throw e; });
+    await library.syncShared(c.app)
+      .then(() => { if (back && !library.get(c.app)) throw new UserError("That share has nothing in it yet: ask its owner to open the app, then try again"); })
+      .catch((e) => { library.setShare(c.app, null); back?.(); throw e; });
     return c;
   },
   /**
@@ -687,20 +738,29 @@ export const library = {
     if (!c) return false;
     if (isLocked(id)) throw new UserError("{name} is locked, so it isn't shared any more until you unlock it", { name });
     const s = (keys[c.code] ??= space(c.code)), seen = `utopia:syncRev:${s.id}@${c.relay}`;
-    let part: Slice;
+    let part: Slice, sent: Slice;
     const roster = c.role === "owner" ? passes(c, members ?? library.sharedBase(id).members ?? {}, ringSigner() ?? c.key) : members; // each guest's pass is made or renewed with the roster (ADR 0047)
     try {
-      part = await syncShare(c, library.sharedBase(id), { ...slice(library.snapshot(), id), ...(roster && Object.keys(roster).length && { members: roster }) }, s, { get: () => read<number>(seen, 0), set: (n) => write(seen, Math.max(n, read<number>(seen, 0))) }, leave);
+      part = await syncShare(c, library.sharedBase(id), { ...(sent = slice(library.snapshot(), id)), ...(roster && Object.keys(roster).length && { members: roster }) }, s, { get: () => read<number>(seen, 0), set: (n) => write(seen, Math.max(n, read<number>(seen, 0))) }, leave);
     } catch (e) {
       if (!(e instanceof Closed)) throw e;
       library.setShare(id, null);
       library.note({ app: id, title: `${name} isn't shared any more`, body: "Its owner closed the share or removed you. Your copy stays on this device." });
       return false;
     }
-    const before = JSON.stringify([library.get(id), raw(id)]), now = library.apply(within(library.snapshot(), id, part));
+    const before = JSON.stringify([library.get(id), raw(id)]), mine = slice(library.snapshot(), id);
+    // edited while the round was on the network: those edits go on top of what came, or applying it would drop them
+    const edited = !!part.apps?.[id] && JSON.stringify(mine) !== JSON.stringify(sent!);
+    let take = part;
+    if (edited) {
+      const store = crdt.seed(slice(part, id));
+      crdt.edit(store, sent!, mine);
+      take = { ...part, ...(crdt.snapshot(store) as Slice) };
+    }
+    const now = library.apply(within(library.snapshot(), id, take));
     const held = new Set(library.conflicts().map((x) => x.id));
     library.keepBoth((part.conflicts ?? []).filter((x) => !held.has(x.id))); // two people edited one field: the other version is kept, as everywhere else (ADR 0022)
-    write(`utopia:shareBase:${id}`, { ...slice(now, id), members: part.members, roster: part.roster });
+    write(`utopia:shareBase:${id}`, { ...slice(now, id), ...(edited && { data: slice(part, id).data }), members: part.members, roster: part.roster }); // data: what the space holds, so the next round sends what was edited meanwhile
     if (c.role === "owner") {
       write(`utopia:shareAsks:${id}`, part.asks ?? {});
       const reqs = makeRequests(ls()); // recipients' requests (WR6): listed once by id, never decided here

@@ -1,7 +1,8 @@
 // Short form (ADR 0077): an app as its lists, fields, views and a few actions, ~50 lines of YAML. expand() fills the rest: the same Blueprint -> build() path
 // the Workspace templates use (workspaceTemplate.ts), with the defaults on (search, undo, export, empty states, accessibility, ₹ and lakh/crore). `long` overrides any part.
 import { build, holes, saved, type Alert, type Blueprint, type Field, type Kind, type Link, type Listing, type Stat } from "./workspaceTemplate";
-import { cap, expandApp, hasLevels, isObj, LevelError, merge } from "./levels";
+import { cap, expandApp, hasLevels, LevelError, merge } from "./levels";
+import { isObj } from "@utopia/util/obj";
 
 type J = Record<string, unknown>;
 /** An error in a short file: `path` is where in the file (lists.fees.fields.amount), `message` says how to fix it. */

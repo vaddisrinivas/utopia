@@ -11,7 +11,7 @@ Utopia is a thin shell that runs apps written as JSON (A2UI v1.0 plus a `utopia`
 5. **One way per thing.** If a second way to do something appears, fold it into the first.
 6. **ADR before building** anything architectural. Reversing an accepted ADR needs a new ADR.
 7. **No data loss, no security traded away, the relay is never trusted** (ADR 0020, 0022).
-8. **Core is frozen** (ADR 0059): `src/renderer`, `src/a2ui`, `src/app` (boot and routes), `src/brand*.ts`, `src/profile.ts` and `packages/native/registry.ts` never change for a feature. New features are JSON apps (`apps/`) or packages (`packages/`), never core; a core change needs an Accepted ADR named `ADR NNNN` in the commit message (`scripts/core-guard.mts` fails otherwise).
+8. **Core is frozen** (ADR 0059): `src/renderer`, `src/a2ui`, `src/app` (boot and routes), `packages/util/brand*.ts`, `src/profile.ts` and `packages/native/registry.ts` never change for a feature. New features are JSON apps (`apps/`) or packages (`packages/`), never core; a core change needs an Accepted ADR named `ADR NNNN` in the commit message (`scripts/core-guard.mts` fails otherwise).
 
 ## Commands
 

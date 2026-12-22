@@ -1,8 +1,8 @@
 import { secret, setSecret } from "@utopia/net/secrets";
-import { approve, enable, ownCheck, requests, retire, revoke, round, addRecovery, recover, devices as listed, descriptors, publish, roots as ringRoots, signer as ringSigner, hasRecovery, status, type Keep, type Rooms, type State } from "./devicekeys";
+import { approve, enable, ownCheck, requests, retire, revoke, round, addRecovery, recover, devices as listed, descriptors, publish, roots as ringRoots, signer as ringSigner, hasRecovery, status, type Keep, type Rooms, type State, contentKeys } from "./devicekeys";
 import { thisDevice } from "@utopia/runtime/descriptor";
 import { isNostr, nostrIo } from "./nostrRoute";
-import { httpIo, setRoot, space, space2 } from "@utopia/runtime/session/sync";
+import { codeSpace, httpIo, keySpace, setRoot, space, space2 } from "@utopia/runtime/session/sync";
 import { UserError } from "@utopia/util/say";
 import { ls } from "@utopia/util/store";
 
@@ -26,6 +26,15 @@ export function apply(code: string): boolean {
   const st = keep.get(), on = !!st && st.code === code && !!st.key && !st.revoked;
   setRoot(code, on ? Uint8Array.from(st!.key!.match(/../g)!.map((x) => parseInt(x, 16))) : undefined);
   return on;
+}
+/**
+ * The keys your own files (folder, cloud, encrypted backups) may be sealed under, the one to write with first. Turning device keys on or
+ * removing a device changes the key; what was sealed before stays openable. New writes go under the current one.
+ */
+export function fileSpaces(code: string): Uint8Array[] {
+  apply(code); // after a restart, before any relay round, the content key still applies
+  const st = keep.get();
+  return [space2(code).key, ...contentKeys(st, code).map((k) => keySpace(k)), codeSpace(code)];
 }
 /** Before a relay round: follow the device list. A device that never turned the keys on asks the relay at most every 10 minutes whether the group did. */
 export async function follow(c: Cfg, name: string): Promise<void> {

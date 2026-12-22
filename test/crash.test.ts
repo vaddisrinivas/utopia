@@ -1,6 +1,6 @@
 // Crash reports: values scrubbed, one bug one group, nothing sent unless the brand names a place and the user asks (or turned on auto).
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { brandErrors } from "../src/brandErrors";
+import { brandErrors } from "@utopia/util/brandErrors";
 import { auto, crashes, destination, forget, frame, groupId, record, report, scrub, send, setAuto, shape } from "@utopia/device/crash";
 import { hookIdOf, newHook, openBox } from "@utopia/net/hookbox";
 

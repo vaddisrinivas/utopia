@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error tsx-only script path
 import { appIds, missingApps } from "../scripts/bundle-apps.mts";
-import { BRAND, brandErrors, link, repoUrl, type Brand } from "../src/brand";
+import { BRAND, brandErrors, link, repoUrl, type Brand } from "@utopia/util/brand";
 
 const ok: Brand = {
   name: "Kitchen Pal", slug: "kitchen-pal", id: "io.github.someone.kitchenpal", macId: "io.github.someone.kitchenpal.mac", scheme: "kitchenpal",

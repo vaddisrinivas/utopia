@@ -7,7 +7,7 @@ import { parsePackage } from "@utopia/runtime/package";
 const { library } = await import("@utopia/device/device");
 const crdt = await import("@utopia/runtime/session/crdt");
 const { makeBackup, parseBackup, restoreBackup } = await import("@utopia/device/backup");
-const { removeApp, resetData } = await import("../../src/shell/undo");
+const { removeApp, resetData } = await import("@utopia/device/undo");
 const { backupTo, listBackups } = await import("@utopia/device/backups");
 const app = (f: string) => parsePackage(JSON.parse(readFileSync(`apps/${f}.utopia.json`, "utf8")));
 const MINE = { habits: [{ id: "a", name: "Run" }, { id: "b", name: "Read" }] };

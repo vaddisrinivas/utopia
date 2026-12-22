@@ -2,7 +2,7 @@
 export type Said = { msg: string; undo?: () => void };
 let said: Said | null = null;
 const hosts = new Set<(x: Said | null) => void>();
-/** How long Undo stays offered: what it needs is held by the toast (src/shell/undo.ts) and goes with it. */
+/** How long Undo stays offered: what it needs is held by the toast (packages/device/undo.ts) and goes with it. */
 export const UNDO_MS = 8000;
 /** Says something is done, from any screen: one note at a time at the bottom, gone after a moment. `undo` adds an Undo button and keeps it up for UNDO_MS. */
 export const toast = (msg: string, undo?: () => void) => ((said = msg ? { msg, undo } : null), hosts.forEach((f) => f(said)));

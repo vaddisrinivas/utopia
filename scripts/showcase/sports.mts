@@ -1,6 +1,6 @@
 // SC4: the AR sports showcase app (hoop, mini putt, darts), six family members (ADR 0073). Three Game blocks (planck.js physics, flick to throw), an AR/3D "in my room" screen, and
 // rounds, live scores and a leaderboard on append-only shared data (so two phones never overwrite each other). Generated: `npx tsx scripts/showcase-sports.mts`.
-import { schemaUrl } from "../../src/brand";
+import { schemaUrl } from "@utopia/util/brand";
 import { darts, hoop, putt } from "./sports-games.mts";
 import { F, P, btn, field, iconBtn, list, row, stat, surface, text, type J } from "./kit.mts";
 

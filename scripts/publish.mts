@@ -14,7 +14,7 @@ import { check, type UtopiaPackage } from "@utopia/runtime/package";
 import { writePacks } from "./packs.mts";
 import { compile, fullFiles, KINDS, presetFiles, type Kind } from "./lib/catalog";
 import { readGames } from "./lib/games";
-import { gameId } from "../src/games/entry";
+import { gameId } from "@utopia/spec/gameEntry";
 import { withPresets } from "@utopia/runtime/presets";
 const REPO = (JSON.parse(readFileSync("brand.json", "utf8")) as { repo: string }).repo; // who this build is (docs/guide/fork.md)
 import { score } from "./score.mts";

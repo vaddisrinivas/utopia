@@ -13,7 +13,7 @@ import { GridAdd, gridcell, GridCell, GridRemove, GridTotals, useGridKeys, type 
 import { theme } from "@utopia/theme/theme";
 import { useWindowClass } from "@utopia/core/layout";
 import { w } from "@utopia/core/host";
-import { readCar } from "../../../src/shell/car";
+import { readCar } from "@utopia/native/car";
 
 const { color: c, size: t, space: s, fontFamily: f, round: r } = theme;
 type Act = { label?: unknown; icon?: string; danger?: boolean; action?: unknown; visible?: unknown; a11y?: unknown }; // `visible`: who sees it, read in the item's scope; `a11y`: the button's screen reader name, when the label alone isn't enough ("Edit campaign")

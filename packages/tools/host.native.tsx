@@ -3,7 +3,8 @@
 import { useEffect, useReducer, useRef } from "react";
 import { View } from "react-native";
 import type { DOMImperativeFactory } from "expo/dom";
-import { b64, unb64, type FileIO, type Shown } from "@utopia/runtime/toolhost";
+import { type FileIO, type Shown } from "@utopia/runtime/toolhost";
+import { b64, unb64 } from "@utopia/util/bytes";
 import Engine, { type Job, type Reply } from "./host.dom";
 
 const waiting = new Map<number, { job: Job; io: FileIO; ok: (r: Reply) => void }>(), wake = new Set<() => void>();

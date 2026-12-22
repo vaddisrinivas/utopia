@@ -23,7 +23,8 @@ import "./nav";
 import { TOOLS_ID, shelve } from "../Folders";
 import { ago, t } from "../strings";
 import { localize, nm, w } from "../strings/localize";
-import { removeApp, tell } from "../undo";
+import { removeApp } from "@utopia/device/undo";
+import { tell } from "@utopia/util/changes";
 import { tile } from "./kit";
 import { STATE } from "./sync";
 

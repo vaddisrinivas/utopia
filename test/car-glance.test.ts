@@ -11,7 +11,7 @@ vi.mock("@utopia/device/quick", () => ({ linkOf: () => "", onQuick: () => () => 
 vi.mock("../src/shell/watch", () => ({ watchAsks: () => () => undefined, watchGlanceTo: () => undefined }));
 vi.mock("../src/shell/watchmail", () => ({ startWatchMail: () => () => undefined }));
 vi.mock("@utopia/device/voice", () => ({ voiceIndex: () => ({ apps: [] }), voice: async (_r: unknown, _h: boolean, _a: unknown, _s: boolean, via: string) => (m.via.push(via), { ...m.done }) }));
-vi.mock("../src/brand", async (orig) => ({ ...(await orig<typeof import("../src/brand")>()), ...(({ BRAND: { scheme: "utopia" } })) }));
+vi.mock("@utopia/util/brand", async (orig) => ({ ...(await orig<typeof import("@utopia/util/brand")>()), ...(({ BRAND: { scheme: "utopia" } })) }));
 vi.mock("@utopia/core/ui", () => ({ toast: () => undefined }));
 vi.mock("../src/shell/strings", async (orig) => ({ ...(await orig<object>()), t: (k: string) => `<${k}>` })); // the rest stays real: the renderer host reads lh, locale, track
 const { startVoice } = await import("../src/shell/voice");

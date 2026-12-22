@@ -9,10 +9,10 @@ import { library } from "@utopia/util/libraryPort";
 import { withPictures } from "./widgetPics";
 import { onHome, widgetSnapshot, type WidgetSnapshot } from "@utopia/device/home";
 import { palettes, theme } from "@utopia/theme/theme";
-import { link } from "../../src/brand";
+import { link } from "@utopia/util/brand";
 import { requireOptionalNativeModule } from "expo";
 import { widgetsSnapshot, type WidgetsSnapshot } from "@utopia/device/widgetNodes";
-import { NAME, quickKey, startActions, type ActionProps, type Tap } from "../../src/shell/actionWidget";
+import { NAME, quickKey, startActions, type ActionProps, type Tap } from "./actionWidget";
 
 /** The shell's colours, text sizes and radius: the widget can't read theme.ts, so they ride in its props (iOS passes `look` the same way). */
 const look = Object.fromEntries((["light", "dark"] as const).map((k) => [k, { bg: palettes[k].bg, text: palettes[k].text, muted: palettes[k].muted }])) as Record<"light" | "dark", { bg: string; text: string; muted: string }>;

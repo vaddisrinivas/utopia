@@ -1,6 +1,6 @@
 {
   "name": "utopia-next",
-  "version": "2.8.6",
+  "version": "2.8.7",
   "license": "PolyForm-Noncommercial-1.0.0",
   "main": "expo-router/entry",
   "workspaces": [
@@ -264,7 +264,8 @@
     "tinybase": {
       "react": "$react",
       "react-dom": "$react-dom"
-    }
+    },
+    "plist": "5.0.1"
   },
   "engines": {
     "node": ">=26"

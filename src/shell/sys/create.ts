@@ -14,7 +14,7 @@ import { fixRequest, parseReply, promptText, type Parsed } from "../create/reply
 import { ops, provide, system } from "../capabilities";
 import { take } from "../incoming";
 import { nm, w } from "../strings/localize";
-import { tell } from "../undo";
+import { tell } from "@utopia/util/changes";
 import { one, tile, lazyApp } from "./kit";
 import { getAndOpen, have } from "./nav";
 const app = lazyApp("create");

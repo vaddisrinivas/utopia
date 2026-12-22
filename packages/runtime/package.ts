@@ -1,3 +1,4 @@
+import { decimalText } from "@utopia/util/decimal";
 import { BASIC_COMPONENT_TYPES, MessageProcessor, basicFunctions, getAt, parsePointer, setAt, type CatalogSpec, type JsonObject } from "@utopia/a2ui";
 import { aboutProblems } from "./about";
 import { isStepList } from "@utopia/spec/src/migrate";
@@ -15,7 +16,8 @@ import { authoringLint, isExtensionKey } from "./authoring";
 import { missing, modelOf, modelProblems, problems, flat } from "./model";
 import { knownType, TYPE_IDS, typeAccepts, typeShape } from "@utopia/blocks/types";
 import { contributesProblems, pointersOf } from "./contributes";
-import { targetProblems, type Op, type UtopiaMeta, CATEGORIES, categoryOf, FIELD_TYPES, type FieldType, type Shape, ROLES, type Accepts, type UtopiaPackage, EVERY, CATALOG_ID, UTOPIA_COMPONENTS, KIT_COMPONENTS, PERMISSIONS, type Permission, OPS, KEYS, DATA_OPS, DATA_VERSION, LEVEL, LIMITS, repeatOf, needsScreen, connectorIds, connectorAsks, isObj, kb, HHMM, SETTING_TYPES, type SettingField } from "@utopia/spec/src/format";
+import { targetProblems, type Op, type UtopiaMeta, CATEGORIES, categoryOf, FIELD_TYPES, type FieldType, type Shape, ROLES, type Accepts, type UtopiaPackage, EVERY, CATALOG_ID, UTOPIA_COMPONENTS, KIT_COMPONENTS, PERMISSIONS, type Permission, OPS, KEYS, DATA_OPS, DATA_VERSION, LEVEL, LIMITS, repeatOf, needsScreen, connectorIds, connectorAsks, kb, HHMM, SETTING_TYPES, type SettingField } from "@utopia/spec/src/format";
+import { isObj } from "@utopia/util/obj";
 import { majorOf, PERMISSION_V2, v2to1 } from "@utopia/spec/src/v1to2";
 import { v3to2 } from "@utopia/spec/src/deprecated";
 import { fileOf, follows, revOf, verify, type Signed } from "@utopia/spec/sign";
@@ -375,12 +377,12 @@ export function neededPerms(p: UtopiaPackage): Set<string> {
   });
   return need;
 }
-const NUM = /^-?\d[\d,]*(\.\d+)?$|^-?\.\d+$/;
+const NUM = /^-?\d[\d,]*(\.\d+)?$|^-?\.\d+$|^-?\d{1,3}(\.\d{3})*,\d+$/;
 /** Text into a field of a declared type (an AI answer, a CSV cell): "1,200" is 1200 ("007" is not a number, and an `id` is never one), a cell that is a missing-value marker ({"missing":"unknown"}) is that marker, "yes" is true, "[…]" a choice list; anything else stays as it came. */
 export function coerce(v: unknown, t: string | undefined): unknown {
   if (typeof v !== "string") return v;
   const s = v.trim();
-  if (t === "number" && NUM.test(s) && !/^-?0\d/.test(s)) return Number(s.replace(/,/g, ""));
+  if (t === "number" && NUM.test(s) && !/^-?0\d/.test(s)) return Number(decimalText(s));
   if (/^\{\s*"missing"/.test(s)) try { const m = JSON.parse(s); if (missing(m) && missing(m) !== "unset") return m; } catch { /* plain text */ }
   if (t === "bool") return /^(yes|true)$/i.test(s) ? true : /^(no|false)$/i.test(s) ? false : v;
   if (t === "choice" && s.startsWith("[")) try { const a = JSON.parse(s); if (Array.isArray(a)) return a; } catch { /* plain text */ }

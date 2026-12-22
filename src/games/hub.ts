@@ -2,7 +2,7 @@
 // (read from its engine's save slot), the pins on the home screen, and opening a game in its engine.
 import { ENGINES, type CatalogGame, type Engine } from "../../games/catalog";
 import { read, write } from "@utopia/device/device";
-import { gameId } from "./entry";
+import { gameId } from "@utopia/spec/gameEntry";
 import { backendFor } from "./store";
 
 export type Listed = CatalogGame & { engine: Engine; key: string };
