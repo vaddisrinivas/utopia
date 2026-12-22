@@ -6,11 +6,11 @@ import { catalogApps, catalogV2 } from "../scripts/lib/catalog";
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
-vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, Linking: {}, Share: {}, AppState: { addEventListener: () => ({ remove() {} }) } }));
-vi.mock("expo", () => ({ requireOptionalNativeModule: () => null }));
+vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), Platform: { OS: "web" }, Alert: {}, Linking: {}, Share: {}, AppState: { addEventListener: () => ({ remove() {} }) } }));
+vi.mock("expo", () => ({ requireOptionalNativeModule: () => null, isRunningInExpoGo: () => false, reloadAppAsync: async () => undefined }));
 // ids an app makes (uid, new rows) are random in use; here they count from 1 per test, so a walk records the same text every run
 const ids = vi.hoisted(() => ({ n: 0 }));
-vi.mock("@utopia/util/id", () => ({ newId: () => (++ids.n).toString(16).padStart(16, "0") }));
+vi.mock("@utopia/util/id", async (orig) => ({ ...(await orig<typeof import("@utopia/util/id")>()), newId: () => (++ids.n).toString(16).padStart(16, "0"), newUuid: () => (++ids.n).toString(16).padStart(16, "0") }));
 beforeEach(() => { ids.n = 0; });
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 // the headless path's device natives are the fake device too, gated by the app's own permissions

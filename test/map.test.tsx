@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppView } from "@utopia/core/AppView";
-import { fitView, mapPins } from "@utopia/core/kit";
+import { fitView, mapPins } from "@utopia/kit/components/standard";
 import { CATALOG_ID } from "@utopia/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 import { AppRuntime } from "@utopia/runtime/runtime";
@@ -34,9 +34,9 @@ describe("Map pins", () => {
 });
 
 describe("Map component", () => {
-  const show = (map: object, rows: unknown[] = PLACES) => {
+  const show = (map: object, rows: unknown[] = PLACES, hosts = ["openstreetmap.org"]) => {
     const pkg = parsePackage({
-      name: "T", description: "t", utopia: { v: 1, id: "t", permissions: ["web"], hosts: ["openstreetmap.org"], actions: { pick: [] } },
+      name: "T", description: "t", utopia: { v: 1, id: "t", permissions: ["web"], hosts, actions: { pick: [] } },
       messages: [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: CATALOG_ID, dataModel: { places: rows }, components: [{ id: "root", component: "Column", children: ["m"] }, { id: "m", component: "Map", ...map }] } }],
     });
     expect(check(pkg)).toEqual([]);
@@ -51,6 +51,11 @@ describe("Map component", () => {
     show({ lat: 1, lng: 1 });
     expect(document.querySelectorAll("img").length).toBe(9);
     expect(screen.getByLabelText("Map at 1, 1")).toBeTruthy();
+  });
+  it("a map whose tiles are not allowed says so in plain words, not in developer terms", () => {
+    show({ lat: 1, lng: 1 }, PLACES, []);
+    expect(screen.getByText("Map unavailable")).toBeTruthy();
+    expect(screen.queryByText(/hosts/)).toBeNull();
   });
   it("a pin per valid item, tiles from OpenStreetMap, attribution kept", () => {
     show(many);

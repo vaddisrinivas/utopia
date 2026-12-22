@@ -423,7 +423,12 @@
                 "serialClose",
                 "background",
                 "agent",
-                "arStart"
+                "arStart",
+                "webrtc.call",
+                "media.render",
+                "media.trim",
+                "audio.spatial",
+                "video.seek"
               ]
             },
             "args": {},

@@ -1735,5 +1735,45 @@
    "messages"
   ],
   "unstamped": true
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "sessions": [
+     {
+      "name": "x",
+      "seed": "x",
+      "players": "x"
+     }
+    ],
+    "moves": [
+     {
+      "sid": "x",
+      "n": 0,
+      "by": "x",
+      "type": "x",
+      "data": "x"
+     }
+    ],
+    "scenes": [
+     {
+      "title": "x",
+      "text": "x",
+      "alt": "x",
+      "altIf": "x"
+     }
+    ],
+    "choices": [
+     {
+      "scene": "x",
+      "label": "x",
+      "to": "x",
+      "gives": "x",
+      "needs": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

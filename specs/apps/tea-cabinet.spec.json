@@ -325,5 +325,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "teas": [
+     {
+      "tea": "x",
+      "type": "x",
+      "temp": 0,
+      "low": false
+     }
+    ]
+   }
+  }
+ ]
 }

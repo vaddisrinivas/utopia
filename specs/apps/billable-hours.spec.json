@@ -9749,5 +9749,78 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "entries": [
+     {
+      "task": "x",
+      "client": "x",
+      "project": "x",
+      "hours": 0,
+      "rate": 0,
+      "date": "2026-01-01",
+      "invoiced": false
+     }
+    ],
+    "invoices": [
+     {
+      "num": "x",
+      "kind": "x",
+      "client": "x",
+      "email": "x",
+      "currency": "x",
+      "issued": "2026-01-01",
+      "due": "2026-01-01",
+      "status": "x",
+      "sent": false,
+      "tax": 0,
+      "subtotal": 0,
+      "taxAmt": 0,
+      "amount": 0
+     }
+    ],
+    "lines": [
+     {
+      "inv": "x",
+      "what": "x",
+      "qty": 0,
+      "price": 0,
+      "total": 0,
+      "src": "x"
+     }
+    ],
+    "clients": [
+     {
+      "name": "x",
+      "email": "x",
+      "currency": "x",
+      "rate": 0
+     }
+    ],
+    "projects": [
+     {
+      "name": "x",
+      "client": "x",
+      "rate": 0,
+      "budget": 0,
+      "by": "x"
+     }
+    ],
+    "expenses": [
+     {
+      "what": "x",
+      "amount": 0,
+      "client": "x",
+      "date": "2026-01-01",
+      "billable": false,
+      "invoiced": false,
+      "photo": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -589,5 +589,21 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "sessions": [
+     {
+      "task": "x",
+      "client": "x",
+      "date": "2026-01-01",
+      "hours": 0,
+      "billable": false
+     }
+    ]
+   }
+  }
+ ]
 }

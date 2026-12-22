@@ -3,12 +3,11 @@ import { Animated, Linking, ScrollView, View, type HostInstance, type ScrollView
 import { pick } from "@utopia/util/platform";
 import { CATALOG_IDS, type UtopiaPackage } from "@utopia/runtime/package";
 import { AppRuntime } from "@utopia/runtime/runtime";
-import { VirtualPage, type Page } from "./basicCatalog";
+import { baseCatalog, VirtualPage, type Page } from "./baseCatalog";
 import { A2uiSurface, type ComponentRenderer, type RendererCatalog } from "./Surface";
 import { AppKeys } from "./appKeys";
 import { Explainable } from "./ExplainSheet";
 import { KitBridge, KitHosts } from "./kit";
-import { utopiaRendererCatalog } from "./utopiaCatalog";
 import { locale, nm } from "./host";
 import { WidgetHost, embedRenderer } from "./embed";
 import { GridLayout } from "./gridlayout";
@@ -22,8 +21,8 @@ const AppPreview: ComponentRenderer = ({ def, node }) => {
   const rt = useMemo(() => (text ? new AppRuntime(JSON.parse(text) as UtopiaPackage, undefined, { save: () => undefined, toast: () => undefined }) : undefined), [text]);
   return rt ? <View style={[{ width: "100%", height: 520, borderWidth: 1, borderColor: theme.color.border, borderRadius: theme.round.lg, overflow: "hidden" }, node.style]} {...node.a11y}><AppView runtime={rt} /></View> : null;
 };
-const OWN = { ...utopiaRendererCatalog, components: { ...utopiaRendererCatalog.components, AppPreview, GridLayout, Embed: embedRenderer(() => CATALOGS, utopiaRendererCatalog.components.Embed!) } };
-const CATALOGS: RendererCatalog[] = CATALOG_IDS.map((id) => ({ ...OWN, id })); // every catalog id an app may declare (ADR 0073) has every Utopia component
+let built: RendererCatalog[] | undefined; // built at first draw: the catalog is installed by the composition root (ADR 0110)
+const catalogs = (): RendererCatalog[] => built ??= ((base) => CATALOG_IDS.map((id) => ({ ...base, id, components: { ...base.components, AppPreview, GridLayout, Embed: embedRenderer(catalogs, base.components.Embed!) } })))(baseCatalog()); // every catalog id an app may declare (ADR 0073) has every Utopia component
 const HOST = { openUrl: (url: string) => void Linking.openURL(url) };
 
 /** A screen arriving: it fades in and settles up a few points. Nothing moves with reduced motion. It fills its host's height (flexGrow, so a page that scrolls still takes its own height): a surface with a weighted root, such as the sidebar, can then pin its last row to the bottom (ADR 0063). */
@@ -39,7 +38,7 @@ export function AppView({ runtime }: { runtime: AppRuntime }) {
     <AppLookProvider name={nm(runtime.pkg)} color={runtime.pkg.utopia.color}>
       <KitHosts.Provider value={runtime.pkg.utopia.hosts ?? []}>
         <KitBridge.Provider value={runtime}><WidgetHost.Provider value={runtime.pkg.utopia.id}>
-          <AppKeys runtime={runtime}><Explainable runtime={runtime}><Arrive key={current}><A2uiSurface processor={runtime.processor} surfaceId={current} catalogs={CATALOGS} onAction={(m) => void runtime.onAction(m)} host={HOST} locale={locale()} /></Arrive></Explainable></AppKeys>
+          <AppKeys runtime={runtime}><Explainable runtime={runtime}><Arrive key={current}><A2uiSurface processor={runtime.processor} surfaceId={current} catalogs={catalogs()} onAction={(m) => void runtime.onAction(m)} host={HOST} locale={locale()} /></Arrive></Explainable></AppKeys>
         </WidgetHost.Provider></KitBridge.Provider>
       </KitHosts.Provider>
     </AppLookProvider>

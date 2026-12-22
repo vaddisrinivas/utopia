@@ -1,1 +1,1 @@
-export { KeepNote } from "@utopia/core/shellFrames";
+export { KeepNote } from "../shellui/frames";

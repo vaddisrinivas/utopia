@@ -1,6 +1,6 @@
 // Game sound entries may buzz and speak (ADR 0087): cueOps maps them to haptic/speak ops, the haptic op honours kind and pattern.
 import { describe, expect, it } from "vitest";
-import { cueOps } from "@utopia/core/game";
+import { cueOps } from "@utopia/kit/capabilities/game/renderer";
 
 describe("game cues", () => {
   it("maps haptic kinds, patterns and speech to ops", () => {

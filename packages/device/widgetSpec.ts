@@ -29,7 +29,8 @@ export const specJsonSchema = () => z.toJSONSchema(WidgetSpec, { io: "input" }) 
 const GLASS = `<svg viewBox="0 0 60 80" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="g"><path d="M8 6h44l-6 66H14z"/></clipPath></defs><g clip-path="url(#g)"><rect x="0" y="{{y}}" width="60" height="80" fill="#38bdf8"/><rect x="0" y="{{y}}" width="60" height="3" fill="#7dd3fc"/></g><path d="M8 6h44l-6 66H14z" fill="none" stroke="#64748b" stroke-width="3" stroke-linejoin="round"/></svg>`;
 const PLANE = `<svg viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg"><path d="M6 52C30 8 80 8 108 30" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="3 6" stroke-linecap="round"/><circle cx="6" cy="52" r="4" fill="#4f46e5"/><path d="M108 30l-14-3 3 6-9 7 4 3 8-5 4 5 4-1-2-9z" fill="#4f46e5"/></svg>`;
 const id = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "widget";
-const cap = (s: string) => s.replace(/[-_]/g, " ").replace(/^./, (c) => c.toUpperCase());
+import { cap as capText } from "@utopia/util/text";
+const cap = (s: string) => capText(s.replace(/[-_]/g, " "));
 
 /** The spec as a widget. Each read is mounted at `/<app><path>`; `own` is the app a lone-source widget belongs to (named only for the button check). */
 export function compose(s: WidgetSpec, _own?: string): WidgetDef {

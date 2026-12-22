@@ -2,6 +2,7 @@
 // The relay's /signal mailbox only introduces them, and it can't read what it carries: the room id is a hash of the code, and every offer, answer and name is sealed with a key from the code.
 // Pure of the browser: `rtc` (RTCPeerConnection) and `mail` are passed in, so tests run with fakes. The wire format below is the contract `game.live` (a watch companion speaks it too).
 import { sha256 } from "@noble/hashes/sha2.js";
+import { shaHex } from "@utopia/util/hash";
 import { bytesToHex, randomBytes } from "@noble/hashes/utils.js";
 import { z } from "zod";
 import { newLiveCode, parseLive, showCode } from "@utopia/runtime/session/invite";
@@ -22,7 +23,7 @@ export const NO_ROUTE = "Couldn't connect directly. Both devices need to be on t
 export { newLiveCode, parseLive, showCode };
 const utf8 = (s: string) => new TextEncoder().encode(s);
 /** What the relay sees instead of the code. */
-export const roomOf = (code: string) => bytesToHex(sha256(utf8(`utopia-live/room/${code}`))).slice(0, 32);
+export const roomOf = (code: string) => shaHex(utf8(`utopia-live/room/${code}`), 32);
 const keyOf = (code: string) => sha256(utf8(`utopia-live/key/${code}`));
 /** A name as plain text: no control or direction-changing characters, at most 24. */
 export const cleanName = (s: unknown) => String(s ?? "").replace(/[\u0000-\u001f\u007f-\u009f‪-‮⁦-⁩]/g, "").trim().slice(0, NAME_MAX) || "Player";
@@ -122,7 +123,7 @@ export function httpMail(relay: string, code: string, f: typeof fetch = (...a) =
     poll: async (box, after) => ((await (await go(`/${box}?after=${after}&wait=${wait}`)).json()) as { msgs: Letter[] }).msgs,
   };
 }
-const nap = (ms: number) => new Promise((r) => setTimeout(r, ms));
+import { sleep } from "@utopia/util/time";
 async function pump(mail: Mail, box: string, on: (l: Letter) => void, alive: () => boolean, gone: (e: MailError) => void) {
   let after = 0, bad = 0;
   while (alive()) {
@@ -132,7 +133,7 @@ async function pump(mail: Mail, box: string, on: (l: Letter) => void, alive: () 
     } catch (e) {
       if (e instanceof MailError && e.gone) return gone(e);
       if (++bad > 30) return gone(e as MailError);
-      await nap(Math.min(1000 * bad, 5000));
+      await sleep(Math.min(1000 * bad, 5000));
     }
   }
 }

@@ -268,5 +268,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "pieces": [
+     {
+      "piece": "x",
+      "stage": "x",
+      "glaze": "x",
+      "gift": false
+     }
+    ]
+   }
+  }
+ ]
 }

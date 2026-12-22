@@ -46,7 +46,7 @@ describe("Home page on GridLayout", () => {
   });
   it("select, move later, remove, then Undo brings it back", async () => {
     await open();
-    await act(async () => fireEvent.click(await screen.findByRole("button", { name: "Select Today" })));
+    await act(async () => fireEvent.click(await screen.findByRole("group", { name: "Select Today" })));
     await act(async () => fireEvent.click(await screen.findByRole("button", { name: "Move later" })));
     await waitFor(() => expect(blocks().map((b) => b.id)).toEqual(["t", "h", "w"]));
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Remove" })));
@@ -58,7 +58,7 @@ describe("Home page on GridLayout", () => {
   });
   it("a widget grows and shrinks among the sizes it offers", async () => {
     await open();
-    await act(async () => fireEvent.click(await screen.findByRole("button", { name: /^Select (Glance|Money|w|widget)/i })));
+    await act(async () => fireEvent.click(await screen.findByRole("group", { name: /^Select (Glance|Money|w|widget)/i })));
     await act(async () => fireEvent.click(await screen.findByRole("button", { name: "Larger" })));
     await waitFor(() => expect((blocks().find((b) => b.id === "w") as { size: string }).size).not.toBe("m"));
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Smaller" })));

@@ -1,7 +1,7 @@
 # deep-clean — Deep Clean
 
 ## data
-start #1994f37ab2 jobs:[3] draft:object ui:object view:object $me:object
+start #8683970cd0 jobs:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "due"
 computed /view/desc = false
 computed /view/list = [{"done":false,"due":"2026-11-22","id":"s1","job":"Cle…#5b3bf960ae
@@ -66,7 +66,7 @@ newer data kept: 2
   Column#root
     Text#title text="## New job"
     TextField#in_job label="Job" variant="shortText" value="" placeholder="e.g. Clean oven" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#689a77b4e1
-    TextField#in_room label="Room" variant="shortText" value=["Kitchen"] placeholder="e.g. Kitchen"
+    TextField#in_room label="Room" variant="shortText" value="Kitchen" placeholder="e.g. Kitchen"
     DateTimeInput#in_due label="Due" enableDate=true quick=false value=""
     CheckBox#in_done label="Done" value=false
     Button#save variant="primary" action=save{}
@@ -78,7 +78,7 @@ newer data kept: 2
   Column#root
     Text#title text="## Edit job"
     TextField#in_job label="Job" variant="shortText" value="" placeholder="e.g. Clean oven" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#689a77b4e1
-    TextField#in_room label="Room" variant="shortText" value=["Kitchen"] placeholder="e.g. Kitchen"
+    TextField#in_room label="Room" variant="shortText" value="Kitchen" placeholder="e.g. Kitchen"
     DateTimeInput#in_due label="Due" enableDate=true quick=false value=""
     CheckBox#in_done label="Done" value=false
     Text#f_hist_h text="### History"
@@ -114,13 +114,12 @@ dup button={"done":false,"due":"2026-11-22","id":"s1","job":"Clean oven","room":
   /view/list = [{"at":"2026-03-14T15:09:26.000Z","done":false,"due":"…#0db0c633f1
   /view/md = "# Deep Clean\n\n- Clean oven\n- Clean oven\n- Descale…#0589bfa934
   /view/s/count = 4
-  headless ok "Job copied" #238868073c
+  headless ok "Job copied" #19c5fbd515
 edit button={"id":"s1"} →edit
   /draft/due = "2026-11-22"
   /draft/id = "s1"
   /draft/job = "Clean oven"
   /draft/remind = ∅
-  /draft/room = "Kitchen"
   /ui/editing = "s1"
   /view/history/0/item = {"done":false,"due":"2026-11-22","id":"s1","job":"Clea…#2dd306483c
   headless ok "Done" #e12a2c567e

@@ -360,5 +360,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "policies": [
+     {
+      "policy": "x",
+      "premium": 0,
+      "renewal": "2026-01-01",
+      "compared": false
+     }
+    ]
+   }
+  }
+ ]
 }

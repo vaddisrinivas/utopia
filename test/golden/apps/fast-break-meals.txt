@@ -1,7 +1,7 @@
 # fast-break-meals — Fast-breaking Meals
 
 ## data
-start #9a2ef679c5 meals:[3] draft:object ui:object view:object $me:object
+start #4bf46baeba meals:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "date"
 computed /view/desc = true
 computed /view/list = [{"date":"2026-12-05","felt":"Heavy","id":"s3","kcal":…#1b38a26754
@@ -72,7 +72,7 @@ newer data kept: 2
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Eggs and avocado" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
     DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
     TextField#in_kcal label="Kcal" variant="number" value=0
-    TextField#in_felt label="Felt" variant="shortText" value=["Great"] placeholder="e.g. Great"
+    TextField#in_felt label="Felt" variant="shortText" value="Great" placeholder="e.g. Great"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#cancel variant="borderless" action=cancel{}
@@ -86,7 +86,7 @@ newer data kept: 2
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Eggs and avocado" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
     DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
     TextField#in_kcal label="Kcal" variant="number" value=0
-    TextField#in_felt label="Felt" variant="shortText" value=["Great"] placeholder="e.g. Great"
+    TextField#in_felt label="Felt" variant="shortText" value="Great" placeholder="e.g. Great"
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
@@ -133,7 +133,7 @@ dup button={"date":"2026-12-05","felt":"Heavy","id":"s3","kcal":900,"name":"Big 
   /view/s/count = 4
   /view/s/total = 2470
   /view/s/week = 4
-  headless ok "Meal copied" #bd159cfbee
+  headless ok "Meal copied" #ea79c3abc5
 edit button={"id":"s3"} →edit
   /draft/date = "2026-12-05"
   /draft/felt = "Heavy"

@@ -1734,33 +1734,12 @@
        }
       ],
       "guesses": [],
-      "history": [
-       {
-        "id": "h0",
-        "tries": 4,
-        "date": "2026-12-01"
-       },
-       {
-        "id": "h1",
-        "tries": 3,
-        "date": "2026-12-02"
-       },
-       {
-        "id": "h2",
-        "tries": 5,
-        "date": "2026-12-03"
-       },
-       {
-        "id": "h3",
-        "tries": 4,
-        "date": "2026-12-05"
-       }
-      ],
+      "history": [],
       "stats": {
-       "played": 4,
-       "wins": 4,
-       "streak": 4,
-       "best": 4
+       "played": 0,
+       "wins": 0,
+       "streak": 0,
+       "best": 0
       },
       "ui": {
        "word": [
@@ -2743,5 +2722,18 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "history": [
+     {
+      "tries": 0,
+      "date": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -1104,5 +1104,29 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "p": [
+     {
+      "name": "x",
+      "score": 0
+     }
+    ],
+    "rolls": [
+     {
+      "v": 0
+     }
+    ],
+    "games": [
+     {
+      "winner": "x",
+      "date": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

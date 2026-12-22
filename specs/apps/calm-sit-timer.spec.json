@@ -7591,5 +7591,42 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "sits": [
+     {
+      "name": "x",
+      "date": "2026-01-01",
+      "mins": 0,
+      "style": "x",
+      "via": "x",
+      "before": 0,
+      "after": 0,
+      "note": "x"
+     }
+    ],
+    "program": [
+     {
+      "day": 0,
+      "title": "x",
+      "mins": 0,
+      "style": "x",
+      "text": "x",
+      "done": false
+     }
+    ],
+    "library": [
+     {
+      "name": "x",
+      "style": "x",
+      "mins": 0,
+      "tip": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

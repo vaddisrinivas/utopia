@@ -5,7 +5,7 @@ import home from "./fixtures/a2ui-home.json";
 import { BASIC_CATALOG_ID, MessageProcessor, basicCatalogSpec, parseScreenFile } from "@utopia/a2ui";
 import { AppPage } from "@utopia/core/AppView";
 import { A2uiSurface } from "@utopia/core/Surface";
-import { basicRendererCatalog } from "@utopia/core/basicCatalog";
+import { basicRendererCatalog } from "@utopia/kit/catalog/basicCatalog";
 vi.mock("expo", async () => ({ ...(await vi.importActual<object>("expo-modules-core")), requireOptionalNativeModule: () => null, reloadAppAsync: async () => undefined, isRunningInExpoGo: () => false })); // Home's widgets reach the device library, whose lock imports expo; its entry starts Metro's hot reload in a window
 
 afterEach(cleanup);

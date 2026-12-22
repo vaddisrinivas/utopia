@@ -353,5 +353,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "lots": [
+     {
+      "name": "x",
+      "line": "x",
+      "price": 0,
+      "mins": 0
+     }
+    ]
+   }
+  }
+ ]
 }

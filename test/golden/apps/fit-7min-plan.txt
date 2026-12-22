@@ -1,7 +1,7 @@
 # fit-7min-plan — Seven Minute Plan
 
 ## data
-start #0ec61f6387 moves:[5] draft:object ui:object view:object $me:object
+start #b1f60f0cf1 moves:[5] draft:object ui:object view:object $me:object
 computed /view/sortBy = "name"
 computed /view/desc = false
 computed /view/list = [{"area":"Core","done":false,"id":"s4","name":"Crunche…#f2daec2020
@@ -70,7 +70,7 @@ newer data kept: 2
     Text#title text="## New move"
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Jumping jacks" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
     TextField#in_secs label="Secs" variant="number" value=10
-    TextField#in_area label="Area" variant="shortText" value=["Legs"] placeholder="e.g. Full body"
+    TextField#in_area label="Area" variant="shortText" value="Legs" placeholder="e.g. Full body"
     CheckBox#in_done label="Done" value=false
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
@@ -82,7 +82,7 @@ newer data kept: 2
     Text#title text="## Edit move"
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Jumping jacks" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
     TextField#in_secs label="Secs" variant="number" value=10
-    TextField#in_area label="Area" variant="shortText" value=["Legs"] placeholder="e.g. Full body"
+    TextField#in_area label="Area" variant="shortText" value="Legs" placeholder="e.g. Full body"
     CheckBox#in_done label="Done" value=false
     Text#f_hist_h text="### History"
     List#f_hist
@@ -122,7 +122,7 @@ dup button={"area":"Core","done":false,"id":"s4","name":"Crunches","secs":30} to
   /view/s/count = 6
   /view/s/pct = 33
   /view/s/total = 180
-  headless ok "Move copied" #7741c6e6e9
+  headless ok "Move copied" #4f062f5ce1
 edit button={"id":"s4"} →edit
   /draft/area = "Core"
   /draft/id = "s4"

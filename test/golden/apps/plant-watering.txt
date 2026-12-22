@@ -189,13 +189,13 @@ feed button={"every":7,"feedEvery":30,"id":"p1","name":"Monstera Deliciosa…#8e
   /view/plantLog = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#7b11ff1918
   /view/upcoming/0/lastFed = "2026-03-14"
   /view/upcoming/0/nextFed = "2026-04-13"
-  headless ok "🌱 Fed Sample" #6418cadabb
+  headless ok "🌱 Fed Sample" #7ba69ce613
 log_care button={} toast=["Added to the timeline"] native=[["haptic",null]]
-  /log = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#966528e7d7
+  /log = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#262d8d7322
   /view/chart/care/29/value = 1
-  /view/plantLog = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#966528e7d7
+  /view/plantLog = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#262d8d7322
   /view/s/week = 4
-  headless ok "Added to the timeline" #9661c9c83a
+  headless ok "Added to the timeline" #6ff8f81776
 new button={} →add
   /draft/lastWatered = "2026-03-14"
   headless ok "Done" #c2bea58d1e
@@ -209,17 +209,17 @@ share button={} native=[["share","🪴 Plant Watering: 5 plants, 0 to water toda
 tips button={} toast=["Name the plant first"]
   headless ok "Name the plant first" #67e19d7b69
 water button={"every":7,"feedEvery":30,"id":"p1","name":"Monstera Deliciosa…#8e56375a2d toast=["💧 Watered Monstera Deliciosa"] native=[["notify",{"at":"2026-03-21","body":"Living room: due today.","id":"water-p1","title":"💧 Water Monstera Deliciosa"}],["haptic",null]]
-  /log = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#05a0ce6acf
+  /log = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#ca935423d2
   /plants/0/lastWatered = "2026-03-14"
   /plants/0/nextWatered = "2026-03-21"
   /view/chart/care/29/value = 1
   /view/list/0/lastWatered = "2026-03-14"
   /view/list/0/nextWatered = "2026-03-21"
-  /view/plantLog = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#05a0ce6acf
+  /view/plantLog = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#ca935423d2
   /view/s/week = 4
   /view/upcoming/0/lastWatered = "2026-03-14"
   /view/upcoming/0/nextWatered = "2026-03-21"
-  headless ok "💧 Watered Sample" #08c20b61c4
+  headless ok "💧 Watered Sample" #527146f840
 weather button={} native=[["location",null],["fetch",{"url":"https://api.open-meteo.com/v1/forecast?latitude=47.6062&longitude=-122.3321&daily=precipitation_sum,temper…#6e4af709cf
   /ui/loc/lat = 47.6062
   /ui/loc/lng = -122.3321

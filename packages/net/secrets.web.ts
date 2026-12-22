@@ -1,6 +1,7 @@
 import { createStore, del, get, set, type UseStore } from "idb-keyval";
 import type { Secret } from "@utopia/net/secrets";
 import { saveFailed } from "./failed";
+import { ls } from "@utopia/util/store";
 
 /**
  * Web: no Keychain. Values are AES-GCM encrypted under a key made non-extractable and kept in IndexedDB, so a copied
@@ -15,7 +16,6 @@ const ALL: Secret[] = ["key", "sync", "dav", "drime", "conn", "share", "hook", "
 const old = (n: Secret) => `utopia:${n}`; // where plain copies were kept
 const MARK = "utopia:secretsHave"; // names held, in real localStorage: if one reads empty later, site data was cleared (names only, never values)
 const mark = () => ls()?.setItem(MARK, [...mem.keys()].join(","));
-const ls = () => globalThis.localStorage;
 type Sealed = { iv: Uint8Array<ArrayBuffer>; ct: ArrayBuffer };
 const mem = new Map<Secret, string>();
 let ready: { db: UseStore; key: CryptoKey } | null = null;

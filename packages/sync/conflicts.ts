@@ -4,6 +4,8 @@ import { smallAI } from "@utopia/ai/brain";
 import type { Conflict } from "@utopia/runtime/session/crdt";
 import { extractJson } from "@utopia/ai/extract";
 import { w } from "@utopia/util/say";
+import { isObj } from "@utopia/util/obj";
+import { same } from "@utopia/util/json";
 
 /**
  * Showing two versions of one record, and the ways a person settles them (crdt.ts keeps both; device.ts `settle` writes the choice).
@@ -11,14 +13,12 @@ import { w } from "@utopia/util/say";
  * A locked app's versions are sealed like all its data: they open only while the app is unlocked, and the AI is never offered for them.
  */
 type Json = unknown;
-const isObj = (v: Json): v is Record<string, Json> => !!v && typeof v === "object" && !Array.isArray(v);
 export type Field = { label: string; keep: string; other: string };
 /** `locked`: the app is shut, nothing can be shown yet. `same`: both versions say the same (a locked app sealed twice). */
 export type View = { locked?: boolean; same?: boolean; fields: Field[] };
 
 /** A version as text: strings as they are, everything else compact JSON; undefined is a delete. */
 const show = (v: Json, gone: boolean) => (gone || v === undefined ? "" : typeof v === "string" ? v : JSON.stringify(v));
-const same = (a: Json, b: Json) => JSON.stringify(a) === JSON.stringify(b);
 /** Fields that differ, one per changed key (objects are walked two levels down; everything else is one field). */
 function walk(a: Json, b: Json, label = "", depth = 0, out: [string, Json, Json][] = []) {
   if (isObj(a) && isObj(b) && depth < 2) {

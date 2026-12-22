@@ -813,5 +813,19 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "stat lines": [
+     {
+      "name": "x",
+      "goals": 0,
+      "assists": 0
+     }
+    ]
+   }
+  }
+ ]
 }

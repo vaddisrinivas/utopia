@@ -1,5 +1,5 @@
 import { Inflate, strFromU8, strToU8 } from "fflate";
-import { unb64 } from "@utopia/blocks/base64";
+import { unb64 } from "@utopia/util/bytes";
 import { fullApp } from "@utopia/blocks/shortForm";
 import { parseText } from "@utopia/blocks/yaml";
 import { BRAND } from "../../src/brand";

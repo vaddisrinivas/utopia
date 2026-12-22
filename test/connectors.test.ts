@@ -1,6 +1,6 @@
 // Connectors (docs/design/connectors.md): outside services as data, called on your account, only where you allowed it.
-import { readFileSync, readdirSync } from "node:fs";
-import { CONNECTORS as BUILT_IN } from "@utopia/connectors";
+import { readFileSync } from "node:fs";
+import { BUILT_INS as BUILT_IN } from "@utopia/runtime/builtins";
 import { CONNECTORS } from "./fixtures/connectors";
 // @ts-expect-error tsx-only script path
 import { fromOpenApi } from "../scripts/connector.mts";
@@ -47,7 +47,6 @@ const make = (id: string, connectors: unknown, extra: Record<string, unknown> = 
 describe("built-in connectors", () => {
   it("there are none: MCP servers you add (and an app's own) are the connectors", async () => {
     expect(BUILT_IN).toEqual({});
-    expect(readdirSync("packages/connectors").filter((f) => f.endsWith(".json") && f !== "package.json")).toEqual([]);
     for (const c of Object.values(CONNECTORS)) expect(connectorProblems(c)).toEqual([]); // the old ones, kept as REST test data
   });
 

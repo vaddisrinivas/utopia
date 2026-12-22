@@ -4,6 +4,7 @@ import type { Device, Input, Targets, UtopiaPackage } from "@utopia/spec/src/for
 import { capOf, specOf } from "@utopia/capabilities";
 import { thisDevice, type DeviceDescriptor } from "@utopia/runtime/descriptor";
 import { w } from "@utopia/util/say";
+import { isObj } from "@utopia/util/obj";
 
 export type Fit = Required<Omit<Targets, "surfaces" | "transport" | "notOn">> & Pick<Targets, "surfaces" | "transport" | "notOn">;
 /** The devices "everywhere" means (a headset is named, never assumed). */
@@ -11,7 +12,6 @@ const EVERYWHERE: readonly Device[] = ["phone", "tablet", "desktop", "web"];
 /** Input that is best on some devices: tilt wants a phone or tablet, a gamepad wants a computer. Touch and keyboard work nearly anywhere, so they prefer nothing. */
 const PREFERS: Partial<Record<Input, Device[]>> = { tilt: ["phone", "tablet"], gamepad: ["desktop", "web"] };
 const both = <T,>(a: readonly T[], b: readonly T[]) => a.filter((x) => b.includes(x));
-const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 
 /** What each building block in the app says (devices, input), once per component it uses. */
 const uses = (p: UtopiaPackage) => (p.messages ?? []).flatMap((m) => ("createSurface" in m ? Object.values(m.createSurface.components ?? {}) : [])).flatMap((def) => {

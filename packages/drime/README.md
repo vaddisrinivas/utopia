@@ -6,13 +6,13 @@ Drime cloud client and store: REST client typed from openapi.yaml.
 
 Modules other packages, `src/`, scripts or tests import (`@utopia/drime/<path>`, importer count):
 
-- `store` (5)
+- `store` (6)
 - `client` (2, tests only)
 
 ## Dependencies
 
-- Imports: `net`
-- Imported by: `sync`
+- Imports: `net`, `util`
+- Imported by: `runtime`, `sync`
 
 ## Injected / ported
 

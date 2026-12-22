@@ -34,7 +34,7 @@ const player = (u: URL): string | null => {
   const m = /(^|\.)vimeo\.com$/.test(h) ? u.pathname.match(/(\d+)\s*$/) : null; return m ? `https://player.vimeo.com/video/${m[1]}?autoplay=1` : null;
 };
 const LinkCard = ({ url, title }: { url: string; title: string }) => {
-  const [on, setOn] = useState(false); let u: URL; try { u = new URL(url); } catch { return <div className="opaque" contentEditable={false}><span className="card">{url}</span></div>; }
+  const [on, setOn] = useState(false); let u: URL; try { u = new URL(url); } catch { return <div className="opaque" contentEditable={false}><span className="card">{url}</span></div>; } // error-ok: render fallback, not a message
   const src = player(u), host = u.hostname.replace(/^www\./, ""), path = decodeURIComponent(u.pathname + u.search).replace(/[/?&=_-]+/g, " ").trim();
   return <div className="opaque linkcard" data-opaque="link" contentEditable={false}>
     {on && src ? <iframe src={src} title={title || host} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" style={{ width: "100%", aspectRatio: "16/9", border: 0, borderRadius: 6 }} /> : null}

@@ -2,7 +2,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readdirSync, readFileSync, exist
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { edges, measure, sccs } from "../scripts/pkg-graph.mjs";
+import { coreUp, edges, measure, sccs, utilCopies } from "../scripts/pkg-graph.mjs";
 
 function tree(files: Record<string, string>) {
   const root = mkdtempSync(join(tmpdir(), "pkg-graph-"));
@@ -61,9 +61,45 @@ describe("pkg-graph", () => {
     }
   });
 
+  it("ratchet (ADR 0110): core files import nothing above them, per target, may only fall", () => {
+    const root = join(__dirname, "..");
+    const base = JSON.parse(readFileSync(join(root, "scripts/pkg-graph-baseline.json"), "utf8")).coreUp;
+    for (const [t, n] of Object.entries(coreUp(root))) expect(n, `core imports ${t}`).toBeLessThanOrEqual(base[t] ?? 0);
+  });
+
+  it("coreUp counts imports of packages that depend on core (transitively), src/shell and apps; ignores below-core packages and tests", () => {
+    const root = tree({
+      "packages/core/a.ts": 'import "../kit/k";import "@utopia/wrap/x";import "@utopia/blocks/x";import "../util/u";import "../../src/shell/s";',
+      "packages/core/a.test.ts": 'import "../kit/k";',
+      "packages/kit/package.json": '{"dependencies":{"@utopia/core":"*"}}',
+      "packages/wrap/package.json": '{"dependencies":{"@utopia/kit":"*"}}',
+      "packages/blocks/package.json": '{"dependencies":{"@utopia/util":"*"}}',
+      "packages/util/package.json": "{}",
+      "packages/core/package.json": '{"dependencies":{"@utopia/blocks":"*"}}',
+    });
+    expect(coreUp(root)).toEqual({ "packages/kit": 1, "packages/wrap": 1, "src/shell": 1 });
+  });
+
   it("no cross-package relative import in a fresh tree: only the package name is public", () => {
     const root = tree({ "packages/a/x.ts": 'import "../b/y";import "@utopia/b/y";', "packages/b/y.ts": "export {};", "packages/b/package.json": "{}" });
     expect([...edges(root, { rel: true }).get("a")!]).toEqual([["b", 1]]);
     expect([...edges(root).get("a")!]).toEqual([["b", 2]]);
+  });
+});
+
+describe("util guard (ADR 0111 clause 4)", () => {
+  const util = { "packages/util/obj.ts": "export const isObj = (v: unknown) => !!v;\nexport const ls = () => 1;", "packages/util/package.json": "{}" };
+  it("fails on a local copy, a same-name export and a sibling import of a util helper", () => {
+    const root = tree({ ...util, "packages/a/x.ts": 'const isObj = (v: unknown) => !!v;\nexport const ls = () => 2;\nexport function g() {}', "packages/b/y.ts": 'import { isObj } from "@utopia/a/x";import { ok } from "@utopia/util/obj";' });
+    expect(utilCopies(root)).toEqual({ exports: 1, locals: 1, siblingImports: 1 });
+  });
+  it("the current tree stays within its baseline", () => {
+    const root = join(__dirname, "..");
+    const base = JSON.parse(readFileSync(join(root, "scripts/pkg-graph-baseline.json"), "utf8")).utilCopies;
+    for (const [rule, n] of Object.entries(utilCopies(root))) expect(n, `util copies: ${rule}`).toBeLessThanOrEqual(base[rule]);
+  });
+  it("removing a copy lowers the count; util's own definitions and tests never count", () => {
+    const root = tree({ ...util, "packages/a/x.ts": "export const ok = 1;", "packages/a/x.test.ts": "const isObj = 1;" });
+    expect(utilCopies(root)).toEqual({ exports: 0, locals: 0, siblingImports: 0 });
   });
 });

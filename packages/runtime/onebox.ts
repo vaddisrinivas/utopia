@@ -55,6 +55,15 @@ export const codeOf = (q: string): "share" | "sync" | "app" | "live" | "code" | 
 /** A link from a chat app carries the invite after `#` on /join or /open: that is the code. */
 export const inviteIn = (url: string) => /#(utopia-(?:invite|share|sync|live|ws):.+)$/.exec(url)?.[1] ?? url;
 
+/** `/open?url=<file>`: the address of an app file on this machine (localhost, 127.0.0.1, [::1] over http or https), for `npm run dev <file>` and a port in progress (ADR 0106). Any other host is ignored: a link must not make Utopia fetch from the network. */
+export const localFileIn = (link: string): string | undefined => {
+  try {
+    const raw = new URL(link).searchParams.get("url");
+    const u = raw ? new URL(raw) : undefined;
+    return u && /^https?:$/.test(u.protocol) && ["localhost", "127.0.0.1", "[::1]"].includes(u.hostname) ? u.href : undefined;
+  } catch { return undefined; } // error-ok: not a URL, so not a local file link
+};
+
 /** What is wrong with a /join link before anything is tried: no code after `#`, or something that is not a Utopia code. Null when the code looks right (or the link is not /join). */
 export const linkProblem = (url: string): UserError | null => {
   const m = /^[^#]*\/join\/?(?:\?[^#]*)?(?:#(.*))?$/.exec(url.trim());

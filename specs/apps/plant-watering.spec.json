@@ -3131,5 +3131,37 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "plants": [
+     {
+      "name": "x",
+      "room": "x",
+      "intervalDays": 0,
+      "lastWatered": "2026-01-01",
+      "nextWatered": "2026-01-01",
+      "feedEvery": 0,
+      "lastFed": "2026-01-01",
+      "nextFed": "2026-01-01",
+      "remind": false,
+      "photo": "x",
+      "notes": "x"
+     }
+    ],
+    "log": [
+     {
+      "plant": "x",
+      "name": "x",
+      "kind": "x",
+      "date": "2026-01-01",
+      "note": "x",
+      "photo": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

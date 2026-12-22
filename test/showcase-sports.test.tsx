@@ -55,7 +55,7 @@ describe("a match plays out", () => {
     const { rt } = make("ar-sports");
     rt.write("/ui/me", "Dee"); rt.write("/draft/name", "Test match");
     await call(rt, "host");
-    expect(keys(rt).rooms).toHaveLength(2);
+    expect(keys(rt).rooms).toHaveLength(1); // no demo match any more: only the one just hosted
     await call(rt, "endHoop", { score: 9, outcome: "won" });
     await call(rt, "endDarts", { score: 85, outcome: "won" });
     expect(keys(rt).view.mytot).toBe(94);

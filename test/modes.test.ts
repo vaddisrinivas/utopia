@@ -2,7 +2,7 @@
 // an iPhone Focus maps to a mode; the OS triggers (osModes.ts: wifi, bluetooth, focus) fire Workflows rules whose step is enter_mode.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("react-native", () => ({ Platform: { OS: "android", Version: 36 }, PermissionsAndroid: { request: async () => "granted" }, AppState: { addEventListener: () => ({ remove() {} }) } }));
+vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), AccessibilityInfo: { isReduceTransparencyEnabled: async () => false, addEventListener: () => ({ remove() {} }) }, ...(({ Platform: { OS: "android", Version: 36 }, PermissionsAndroid: { request: async () => "granted" }, AppState: { addEventListener: () => ({ remove() {} }) } })) }));
 const os = vi.hoisted(() => ({ state: { focus: "off", bluetooth: [] as string[] } as { focus: string; mode?: string; at?: number; bluetooth: string[] }, ssid: "Home", told: [] as string[], heard: [] as (() => void)[] }));
 vi.mock("expo-modules-core", () => ({ requireOptionalNativeModule: () => ({ state: async () => os.state, setModes: (j: string) => void os.told.push(j), addListener: (_: string, f: () => void) => (os.heard.push(f), { remove() {} }) }) }));
 vi.mock("@react-native-community/netinfo", () => ({ default: { configure() {}, fetch: async () => ({ type: "wifi", details: { ssid: os.ssid } }), addEventListener: () => () => undefined } }));

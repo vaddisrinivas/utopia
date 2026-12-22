@@ -17,7 +17,12 @@ const openApp = async (p: Page) => { await p.goto(`${url}/app/${APP}`, { waitUnt
 const menu = async (p: Page, item: string) => { await p.getByRole("button", { name: "App menu" }).click(); await p.getByText(item, { exact: true }).click(); };
 /** The text a QR on screen says, read from its pixels the way a camera would. */
 const readQr = async (p: Page) => {
-  const box = p.locator("svg").filter({ has: p.locator("path") }).last(), png = PNG.sync.read(await box.screenshot());
+  const svg = await p.locator("svg").filter({ has: p.locator("path") }).last().evaluate((e) => e.outerHTML);
+  // The sheet draws a ~1000-character link at ~1.3 px per module, which no decoder reads; a camera held close sees the same code large, so the code is redrawn big on a white page.
+  const big = await p.context().newPage();
+  await big.setContent(`<body style="margin:0;background:#fff;padding:60px"><div style="width:1200px;height:1200px">${svg.replace(/<svg /, '<svg style="width:100%;height:100%" ')}</div>`);
+  const png = PNG.sync.read(await big.screenshot({ fullPage: true }));
+  await big.close();
   return jsQR(new Uint8ClampedArray(png.data), png.width, png.height)?.data ?? "";
 };
 /** The address the camera opens, on this test's own server instead of the public one. */
@@ -56,6 +61,11 @@ for (const size of SIZES) {
       await a.page.getByRole("button", { name: "Copy link" }).click();
       const invite = (await clip(a.page)).replace(/^https?:\/\/[^#]+#/, "");
       const code = await putShort((c) => httpMail(relay, `short/${c}`, undefined, 0), [invite]); // what the share sheet does for a code
+      // A code needs this device's relay (no relay is built in, so a code never guesses one): pair it like a person would, with a sync link in the one box.
+      await b.page.goto(`${url}/find`, { waitUntil: "load" });
+      await b.page.getByLabel("Search your apps", { exact: true }).fill(`utopia-sync:${JSON.stringify({ relay, code: "0123-4567-89ab-cdef-0123-4567" })}`);
+      await b.page.keyboard.press("Enter");
+      await b.page.waitForURL(/settings\/storage/);
       await b.page.goto(url, { waitUntil: "networkidle" });
       await b.page.getByRole("button", { name: /^(Search your apps, get one, ask Utopia, or make an app|Search, ask or make)$/ }).first().click();
       await b.page.getByLabel("Search your apps", { exact: true }).fill(`${code.slice(0, 4)}-${code.slice(4)}`.toLowerCase());

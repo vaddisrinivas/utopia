@@ -1,6 +1,6 @@
 {
   "name": "utopia-next",
-  "version": "2.8.5",
+  "version": "2.8.6",
   "license": "PolyForm-Noncommercial-1.0.0",
   "main": "expo-router/entry",
   "workspaces": [
@@ -189,7 +189,7 @@
   },
   "scripts": {
     "start": "expo start",
-    "web": "expo start --web",
+    "web": "tsx scripts/embed-build.mts && expo start --web",
     "ios": "expo run:ios",
     "android": "expo run:android",
     "test": "vitest run",
@@ -209,7 +209,7 @@
     "gen:family": "tsx scripts/gen-family.mts",
     "gen:words": "tsx scripts/gen-words.mts",
     "gen:sysapps": "tsx scripts/gen-sys-apps.mts",
-    "gen:check": "npx tsx scripts/to-templates.mts --check && npx tsx scripts/docs-ref.mts --check && npx tsx scripts/features.mts --check && npx tsx scripts/first-class.mts --check && npx tsx scripts/spec-docs.mts --check && npx tsx scripts/gen-words.mts --check && npx tsx scripts/families.mts --check && npm run -s contracts:check",
+    "gen:check": "npx tsx scripts/to-templates.mts --check && npx tsx scripts/docs-ref.mts --check && npx tsx scripts/features.mts --check && npx tsx scripts/first-class.mts --check && npx tsx scripts/spec-docs.mts --check && npx tsx scripts/gen-app-tests.mts --check && npx tsx scripts/gen-words.mts --check && npx tsx scripts/families.mts --check && npm run -s contracts:check",
     "prove": "vitest run test/apps.[0-9].test.tsx",
     "golden": "vitest run test/golden.[0-9].test.ts",
     "golden:update": "vitest run test/golden.[0-9].test.ts -u",
@@ -235,7 +235,7 @@
     "docs:shots": "tsx scripts/docs-shots.mts",
     "store:shots": "tsx scripts/store-shots.mts",
     "build:editor": "node scripts/build-editor.mts",
-    "build:web": "npm run build:editor && npm run catalog && expo export -p web && node scripts/pwa.mjs && node scripts/pages.mjs && tsx scripts/gallery.mts dist",
+    "build:web": "npm run build:editor && tsx scripts/embed-build.mts && npm run catalog && expo export -p web && node scripts/pwa.mjs && node scripts/pages.mjs && tsx scripts/gallery.mts dist",
     "lint": "expo lint",
     "knip": "knip",
     "setup": "node scripts/setup.mjs",

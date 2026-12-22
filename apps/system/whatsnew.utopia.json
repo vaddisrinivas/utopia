@@ -40,7 +40,7 @@
             "id": "head",
             "component": "Text",
             "variant": "h2",
-            "text": "What's new in Utopia 2.7"
+            "text": "What's new in Utopia 2.8.6"
           },
           {
             "id": "list",

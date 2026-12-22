@@ -2,6 +2,7 @@
 // The mesh is a port: Trystero's joinRoom (WebRTC, found through public signalling) is one adapter, a test pipe another. Over it each pair of
 // devices speaks nearby.ts's lanIo/serve, so the sealed blobs, the code proof and the CRDT merge are the ones the relay and the LAN already use.
 import { hmac } from "@noble/hashes/hmac.js";
+import { shaHex } from "@utopia/util/hash";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
 import { findCode } from "@utopia/runtime/session/findcode";
@@ -15,7 +16,7 @@ export type Wire = { send(lane: 0 | 1, line: string): void; onLine(lane: 0 | 1, 
 export type Mesh = { self: string; join(room: string, onPeer: (peer: string, wire: Wire) => void): () => void };
 
 /** The room only your devices can name: derived from the sync key with its own tag byte, so it reveals nothing about the code and is not the data key. */
-export const roomOf = (key: Uint8Array) => `utopia-${bytesToHex(sha256(new Uint8Array([...key, 4]))).slice(0, 32)}`;
+export const roomOf = (key: Uint8Array) => `utopia-${shaHex(new Uint8Array([...key, 4]), 32)}`;
 
 const chanOn = (w: Wire, lane: 0 | 1, wait?: number): Chan => {
   const ch = lines((l) => w.send(lane, l), () => undefined, wait);

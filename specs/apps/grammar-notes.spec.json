@@ -342,5 +342,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "rules": [
+     {
+      "rule": "x",
+      "example": "x",
+      "lang": "x",
+      "clear": false
+     }
+    ]
+   }
+  }
+ ]
 }

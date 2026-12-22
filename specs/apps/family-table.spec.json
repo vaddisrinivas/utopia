@@ -1132,5 +1132,33 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "members": [
+     {
+      "name": "x"
+     }
+    ],
+    "items": [
+     {
+      "name": "x",
+      "qty": "x",
+      "aisle": "x",
+      "who": "x",
+      "got": false
+     }
+    ],
+    "meals": [
+     {
+      "day": "x",
+      "dish": "x",
+      "cook": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

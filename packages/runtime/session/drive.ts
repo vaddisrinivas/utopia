@@ -1,14 +1,15 @@
+import { shortId } from "@utopia/util/id";
+import { shaHex } from "@utopia/util/hash";
 // Google Drive as your folder: one folder named Utopia, through Drive's own API with plain fetch.
 // Scope drive.file only: Utopia sees the files it made and nothing else in your Drive. A public client: no secret anywhere.
 // Also the one Google token (one sign-in, docs/guide/storage.md) that Drive, your Google account's sync and any later Google feature share (googleAccess).
-import { sha256 } from "@noble/hashes/sha2.js";
-import { bytesToHex } from "@noble/hashes/utils.js";
 import Constants from "expo-constants";
 import { Platform } from "react-native";
 import type { Store } from "@utopia/drime/store";
 import { Retryable, type Io } from "@utopia/runtime/session/sync";
 import { secret, setSecret } from "@utopia/net/secrets";
 import { netFetch } from "@utopia/net/fetch";
+import { tryParse } from "@utopia/util/json";
 const fetch = netFetch("drive");
 
 const API = "https://www.googleapis.com/drive/v3/files", UPLOAD = "https://www.googleapis.com/upload/drive/v3/files", DIR = "application/vnd.google-apps.folder";
@@ -56,7 +57,7 @@ export const driveStore = (token: string, memo: { folder?: string } = {}): Store
     return id ? call(`${API}/${id}?alt=media`).then(as, (e) => (e.status === 404 ? null : Promise.reject(e))) : null;
   };
   const put = async (n: string, data: string | Uint8Array, type: string) => {
-    const id = await idOf(n), b = `utopia-${Math.random().toString(36).slice(2)}`;
+    const id = await idOf(n), b = `utopia-${shortId(11)}`;
     const meta = id ? {} : { name: n, parents: [await folder()] };
     const head = `--${b}\r\ncontent-type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\ncontent-type: ${type}\r\n\r\n`, tail = `\r\n--${b}--`;
     const body = typeof data === "string" ? head + data + tail : new Blob([head, data as Uint8Array<ArrayBuffer>, tail]); // a media file's bytes go up as they are
@@ -233,8 +234,8 @@ export function storeIo(s: Store, name = "utopia-sync.json", wait = 1000): Io {
     if (t == null) return null;
     try { return JSON.parse(t); } catch { throw new Retryable("The sync file in your storage couldn't be read. Try again in a moment"); }
   };
-  const mine = (): { rev: number; h: string } | null => { try { return JSON.parse(ls()?.getItem(MINE) ?? "null"); } catch { return null; } };
-  const hash = (b: string) => bytesToHex(sha256(new TextEncoder().encode(b))).slice(0, 32);
+  const mine = (): { rev: number; h: string } | null => { return tryParse(ls()?.getItem(MINE), null); };
+  const hash = (b: string) => shaHex(new TextEncoder().encode(b), 32);
   return {
     async get() {
       const f = await read(), m = mine();

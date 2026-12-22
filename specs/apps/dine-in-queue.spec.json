@@ -438,5 +438,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "bookings": [
+     {
+      "name": "x",
+      "when": "2026-01-01",
+      "party": 0,
+      "status": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

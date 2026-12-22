@@ -1,7 +1,7 @@
 # project-board — Project Board
 
 ## data
-start #7f2c8c8587 tasks:[3] draft:object ui:object view:object $me:object
+start #4525ac7e35 tasks:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "due"
 computed /view/desc = false
 computed /view/list = [{"blocked":false,"due":"2026-12-09","id":"s1","status…#e6f0f1163e
@@ -71,7 +71,7 @@ newer data kept: 2
   Column#root
     Text#title text="## New task"
     TextField#in_task label="Task" variant="shortText" value="" placeholder="e.g. Draft landing page" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e73f10823d
-    TextField#in_status label="Status" variant="shortText" value=["Backlog"] placeholder="e.g. Doing"
+    TextField#in_status label="Status" variant="shortText" value="Backlog" placeholder="e.g. Doing"
     DateTimeInput#in_due label="Due" enableDate=true quick=false value=""
     CheckBox#in_blocked label="Blocked" value=false
     Button#save variant="primary" action=save{}
@@ -83,7 +83,7 @@ newer data kept: 2
   Column#root
     Text#title text="## Edit task"
     TextField#in_task label="Task" variant="shortText" value="" placeholder="e.g. Draft landing page" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e73f10823d
-    TextField#in_status label="Status" variant="shortText" value=["Backlog"] placeholder="e.g. Doing"
+    TextField#in_status label="Status" variant="shortText" value="Backlog" placeholder="e.g. Doing"
     DateTimeInput#in_due label="Due" enableDate=true quick=false value=""
     CheckBox#in_blocked label="Blocked" value=false
     Text#f_hist_h text="### History"
@@ -121,7 +121,7 @@ dup button={"blocked":false,"due":"2026-12-09","id":"s1","status":"Doing"…#9ca
   /view/md = "# Project Board\n\n- Draft landing page\n- Draft land…#4e3022458d
   /view/s/count = 4
   /view/s/pct = 25
-  headless ok "Task copied" #48597078d1
+  headless ok "Task copied" #f539f1bca1
 edit button={"id":"s1"} →edit
   /draft/due = "2026-12-09"
   /draft/id = "s1"

@@ -282,5 +282,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "neighbours": [
+     {
+      "name": "x",
+      "house": "x",
+      "phone": "x",
+      "note": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -1,5 +1,8 @@
+import { shortId } from "@utopia/util/id";
+import { utcDay } from "@utopia/util/date";
 // Spec → Utopia package compiler. A spec is a compact app idea (fields + seed rows); forge lays it out as plain A2UI with the Utopia catalog.
 // scripts/forge.mts runs it over specs/*.jsonl; guided generation (ai.ts) has a model fill a spec and forges it on the device.
+import { cap } from "@utopia/util/text";
 import { CATEGORIES, neededPerms, type Accepts, type UtopiaPackage } from "@utopia/runtime/package";
 import { presetOf, type Preset } from "@utopia/runtime/presets";
 
@@ -205,7 +208,6 @@ const PHOTO = /plant|garden|wine|beer|coffee|tea|book|recipe|meal|dish|wardrobe|
 const PLACE = /spot|place|restaurant|cafe|bar\b|hike|trail|trip|travel|visit|park|beach|camp|fish|bird|route|city|museum|gallery|venue|picnic|surf|ski|climb|landmark|view|walk|run\b|ride|pub|brewer|shop|store|market/;
 const PERSON = /contact|client|friend|people|person|guest|lead|network|alumni|referral|mentor|tenant|student|player|neighbor|vendor|supplier|candidate|recruit|family|sitter|tutor|coach|doctor|dentist|birthday|santa|outreach|crm|customer|member|roster|attendee|rsvp|invite|volunteer|landlord|contractor|plumber|babysit/;
 const SCAN = /book(?!ing)|wine|beer|pantry|inventory|product|barcode|grocer|vinyl|record|board.?game|video.?game|warranty|package|parcel|ticket|coupon|loyalty|asset|library|whisk|medic|pill|supplement|cosmetic|skincare|lego|collect|spare|parts|stock/;
-const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
 
 // --- Guided generation: a model fills this small spec (its output held to the schema), then forge builds the app. Small enough for on-device models. ---
 
@@ -239,7 +241,7 @@ const word = (s: string, or: string) => (String(s ?? "").toLowerCase().match(/[a
 type Filled = { name: string; icon: string; color: string; category: string; desc: string; item: string; items: string; kind: string; tip: string; fields: { key: string; label: string; type: string; options: string[]; unit: string }[]; seed: string[][] };
 
 /** A model's spec → a forge spec, mended where a small model slips: names made into keys, values typed, a text field first. */
-export function fromFilled(f: Filled, today = new Date().toISOString().slice(0, 10)): Spec {
+export function fromFilled(f: Filled, today = utcDay()): Spec {
   const keys = new Set<string>();
   let fields: Field[] = (f.fields ?? []).slice(0, 6).map((x, i) => {
     let key = word(x.key || x.label, `f${i}`);
@@ -264,7 +266,7 @@ export function fromFilled(f: Filled, today = new Date().toISOString().slice(0, 
   if (["view", "ui", "draft"].includes(items) || items === item) items = `${item}_list`;
   const name = String(f.name || "My App").slice(0, 30);
   return {
-    id: `${word(name, "app").replace(/_/g, "-")}-${Math.random().toString(36).slice(2, 6)}`, name, icon: String(f.icon || "creation").slice(0, 32),
+    id: `${word(name, "app").replace(/_/g, "-")}-${shortId(4)}`, name, icon: String(f.icon || "creation").slice(0, 32),
     color: /^#[0-9a-f]{6}$/i.test(f.color) ? f.color : "#5b7cfa", category: (CATEGORIES as readonly string[]).includes(f.category) ? f.category : undefined,
     desc: String(f.desc || name), item, items, fields, seed, kind: ["list", "checklist", "log", "counter"].includes(f.kind) ? (f.kind as Spec["kind"]) : undefined, ...(f.tip ? { tip: String(f.tip) } : {}),
   };

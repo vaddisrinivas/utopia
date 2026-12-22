@@ -3,6 +3,7 @@
 // the Data Layer) and gives it a room name and an ask key only the two of them know. The relay sees sizes and times, never words (ADR 0020). The watch is not
 // in the device ring: the ring's history and key epochs are a port of devicekeys.ts to Swift and Kotlin for no gain here, and unpairing is a new pairing.
 import { hmac } from "@noble/hashes/hmac.js";
+import { shaHex } from "@utopia/util/hash";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, hexToBytes, randomBytes } from "@noble/hashes/utils.js";
 import { newKey, openWithKey, sealToKey } from "@utopia/sync/devicekeys";
@@ -17,7 +18,7 @@ const mac = (key: string, text: string) => bytesToHex(hmac(sha256, hexToBytes(ke
 export function pair(watchPub: string, relay: string): Paired | null {
   if (!/^[0-9a-f]{64}$/.test(watchPub) || !/^https?:\/\//.test(relay)) return null;
   const k = newKey();
-  return { id: bytesToHex(sha256(hexToBytes(watchPub))).slice(0, 16), pub: watchPub, secret: k.secret, phone: k.pub, mac: bytesToHex(randomBytes(32)), relay };
+  return { id: shaHex(hexToBytes(watchPub), 16), pub: watchPub, secret: k.secret, phone: k.pub, mac: bytesToHex(randomBytes(32)), relay };
 }
 /** The mailbox's room, from the ask key: only the phone and the watch can name it. */
 export const code = (p: Paired) => `watch:${p.mac}`;

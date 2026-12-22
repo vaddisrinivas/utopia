@@ -10,6 +10,7 @@ import { typeCallProblems } from "./typefns";
 import { NOTION_CATALOG_ID, NOTION_COMPONENT_TYPES } from "@utopia/blocks/notionCatalog";
 import { keysProblems } from "@utopia/blocks/hotkeys";
 import { sessionProblems } from "./session/session";
+import COMPONENT_PROPS from "@utopia/spec/component-props.json";
 import { authoringLint, isExtensionKey } from "./authoring";
 import { missing, modelOf, modelProblems, problems, flat } from "./model";
 import { knownType, TYPE_IDS, typeAccepts, typeShape } from "@utopia/blocks/types";
@@ -571,6 +572,12 @@ export function lint(p: UtopiaPackage, provider?: (app: string) => UtopiaPackage
   }
   for (const s of creates(p)) for (const d of isObj(s) && Array.isArray(s.components) ? s.components : []) // an unknown TextField variant shows as plain text
     if (isObj(d) && d.component === "TextField" && typeof d.variant === "string" && !TEXT_VARIANTS.includes(d.variant)) out.push(`TextField ${d.id}: unknown variant "${d.variant}", shown as plain text; ${suggest(d.variant, TEXT_VARIANTS)}`);
+  const everyone = ["id", "component", "weight", "visible", "only", "animate", "from", "exit", "transition", "width", "align", "pin", "maxWidth"]; // the keys any component takes
+  for (const s of creates(p)) for (const d of isObj(s) && Array.isArray(s.components) ? s.components : []) { // a key no renderer reads is ignored without a word (ADR 0106): name the nearest real one
+    const known = isObj(d) ? (COMPONENT_PROPS as Record<string, string[] | string>)[String(d.component)] : undefined;
+    if (!isObj(d) || !Array.isArray(known)) continue;
+    for (const k of Object.keys(d)) if (!k.startsWith("@") && !everyone.includes(k) && !known.includes(k) && !CHROME.test(k)) out.push(`${d.component} ${d.id}: unknown key "${k}", ignored; ${suggest(k, [...known, ...(k === "checks" ? ["@checks"] : [])])}`);
+  }
   for (const s of creates(p)) for (const d of isObj(s) && Array.isArray(s.components) ? s.components : []) { // an app's look is the platform's theme (and its accent): no type or chrome of its own
     if (!isObj(d) || CANVAS.includes(String(d.component))) continue; // a canvas draws its own picture
     const own = Object.keys(d).filter((k) => CHROME.test(k));

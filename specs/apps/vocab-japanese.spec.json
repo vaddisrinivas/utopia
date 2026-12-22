@@ -155,5 +155,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "kanji": [
+     {
+      "kanji": "x",
+      "reading": "x",
+      "recall": 0,
+      "review": false
+     }
+    ]
+   }
+  }
+ ]
 }

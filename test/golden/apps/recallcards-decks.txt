@@ -1,7 +1,7 @@
 # recallcards-decks — Recall Cards
 
 ## data
-start #b9c095a656 cards:[3] draft:object ui:object view:object $me:object
+start #3d8f743298 cards:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "front"
 computed /view/desc = false
 computed /view/list = [{"back":"2x","deck":"Maths","front":"Derivative of x …#1007ad7f54
@@ -63,7 +63,7 @@ newer data kept: 2
     Text#title text="## New card"
     TextField#in_front label="Front" variant="shortText" value="" placeholder="e.g. Powerhouse of the cell?" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a2f1a97ea5
     TextField#in_back label="Back" variant="shortText" value="" placeholder="e.g. Mitochondria"
-    TextField#in_deck label="Deck" variant="shortText" value=["Biology"] placeholder="e.g. Biology"
+    TextField#in_deck label="Deck" variant="shortText" value="Biology" placeholder="e.g. Biology"
     CheckBox#in_mastered label="Mastered" value=false
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
@@ -77,7 +77,7 @@ newer data kept: 2
     Text#title text="## Edit card"
     TextField#in_front label="Front" variant="shortText" value="" placeholder="e.g. Powerhouse of the cell?" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a2f1a97ea5
     TextField#in_back label="Back" variant="shortText" value="" placeholder="e.g. Mitochondria"
-    TextField#in_deck label="Deck" variant="shortText" value=["Biology"] placeholder="e.g. Biology"
+    TextField#in_deck label="Deck" variant="shortText" value="Biology" placeholder="e.g. Biology"
     CheckBox#in_mastered label="Mastered" value=false
     Text#f_hist_h text="### History"
     List#f_hist
@@ -115,7 +115,7 @@ dup button={"back":"2x","deck":"Maths","front":"Derivative of x squared?"…#c2f
   /view/md = "# Recall Cards\n\n- Derivative of x squared?\n- Deriv…#ec4b5e7711
   /view/s/count = 4
   /view/s/pct = 50
-  headless ok "Card copied" #6a37459841
+  headless ok "Card copied" #3964729507
 edit button={"id":"s3"} →edit
   /draft/back = "2x"
   /draft/deck = "Maths"

@@ -1,17 +1,17 @@
 # ar-sports — AR Sports
 
 ## data
-start #8b41fc2b3f rooms:[1] throws:[5] draft:object ui:object sc_hoop:number sc_putt:number sc_darts:number $me:object view:object
-computed /view/cur = {"id":1,"name":"Friday hoops"}
+start #ae1f332b13 rooms:[0] throws:[0] draft:object ui:object sc_hoop:number sc_putt:number sc_darts:number $me:object view:object
+computed /view/cur = ∅
 computed /view/mine = []
 computed /view/rn = 1
 computed /view/mytot = 0
-computed /view/tot = [{"label":"Ana","value":94},{"label":"Cy","value":60},…#fbddab5519
-computed /view/all = [{"label":"Ana","value":94},{"label":"Cy","value":60},…#fbddab5519
-computed /view/lead = {"label":"Ana","value":94}
+computed /view/tot = []
+computed /view/all = []
+computed /view/lead = ∅
 computed /view/best = 0
-computed /view/hoopTot = [{"label":"Ana","value":9},{"label":"Bo","value":12}]
-computed /view/bySport = [{"label":"hoop","value":21},{"label":"darts","value":…#ab1e2a546c
+computed /view/hoopTot = []
+computed /view/bySport = []
 reload same; reopen same
 without /rooms: filled
 migrate 0→1: /$golden = 55; /$version = 1
@@ -40,11 +40,7 @@ newer data kept: 2
       Text#hb_t text="Start a match"
     Text#hr text="Matches" variant="caption"
     List#rl item={"view":"rl_r"}
-      rows /rooms ×1
-        Row#rl_r align="center"
-          Text#rl_r_n text="Friday hoops" weight=1
-          Button#rl_r_o action=open{"id":1} variant="primary"
-            Text#rl_r_o_t text="Open"
+      rows /rooms ×0
     Button#inv action=invite{}
       Text#inv_t text="Invite friends"
     Text#tot text="Round 1 · banked 0 · best 0" variant="caption"
@@ -110,8 +106,8 @@ newer data kept: 2
       Button#sh_b action=close{} variant="borderless" @accessibility={"label":"Back"}
         Icon#sh_b_i name="arrow-left"
       Text#sh_t text="# Leaderboard" weight=1
-    Chart#sb variant="columns" title="This match" data=[{"label":"Ana","value":94},{"label":"Cy","value":60},…#fbddab5519
-    Text#sl text="Leading: Ana" variant="caption"
+    Chart#sb variant="columns" title="This match" data=[]
+    Text#sl text="Leading: " variant="caption"
     Button#sx action=share{}
       Text#sx_t text="Share results"
 
@@ -122,35 +118,38 @@ arTap args={} toast=["Add your name first"]
 close button={}
   headless ok "Done" #67e19d7b69
 endDarts args={} toast=["Round done:  points"] native=[["haptic",null]]
-  /throws = [{"pts":9,"room":1,"round":1,"sport":"hoop","who":"Ana…#f8502ab4b2
-  /view/all = [{"label":"Ana","value":94},{"label":"Cy","value":60},…#acd68feee1
-  /view/tot = [{"label":"Ana","value":94},{"label":"Cy","value":60},…#acd68feee1
-  headless ok "Round done: 3 points" #1cf8ff4e5b
+  /throws = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#d282602f4a
+  /view/all = [{"label":"","value":0}]
+  /view/bySport = [{"label":"darts","value":0}]
+  /view/lead = {"label":"","value":0}
+  /view/tot = [{"label":"","value":0}]
+  headless ok "Round done: 3 points" #e4f13e1b22
 endHoop args={} toast=["Round done:  points"] native=[["haptic",null]]
-  /throws = [{"pts":9,"room":1,"round":1,"sport":"hoop","who":"Ana…#92e646f8d9
-  /view/all = [{"label":"Ana","value":94},{"label":"Cy","value":60},…#acd68feee1
-  /view/hoopTot = [{"label":"Ana","value":9},{"label":"Bo","value":12},{…#ca7ee36b8c
-  /view/tot = [{"label":"Ana","value":94},{"label":"Cy","value":60},…#acd68feee1
-  headless ok "Round done: 3 points" #dea60d7fe8
+  /throws = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#71a43cb99f
+  /view/all = [{"label":"","value":0}]
+  /view/bySport = [{"label":"hoop","value":0}]
+  /view/hoopTot = [{"label":"","value":0}]
+  /view/lead = {"label":"","value":0}
+  /view/tot = [{"label":"","value":0}]
+  headless ok "Round done: 3 points" #a29ba4e8a0
 endPutt args={} toast=["Round done:  points"] native=[["haptic",null]]
-  /throws = [{"pts":9,"room":1,"round":1,"sport":"hoop","who":"Ana…#fa9066ed80
-  /view/all = [{"label":"Ana","value":94},{"label":"Cy","value":60},…#acd68feee1
-  /view/tot = [{"label":"Ana","value":94},{"label":"Cy","value":60},…#acd68feee1
-  headless ok "Round done: 3 points" #7f4fd70f40
+  /throws = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#c50a4b41db
+  /view/all = [{"label":"","value":0}]
+  /view/bySport = [{"label":"putt","value":0}]
+  /view/lead = {"label":"","value":0}
+  /view/tot = [{"label":"","value":0}]
+  headless ok "Round done: 3 points" #589a5dc20b
 host button={} native=[["haptic",null]]
   /draft/id = 11803582
-  /rooms = [{"id":1,"name":"Friday hoops"},{"at":"2026-03-14T15:0…#fc3d0680b8
+  /rooms = [{"at":"2026-03-14T15:09:26.000Z","id":11803582,"name":"Game night"}]
   /ui/room = 11803582
-  /view/cur/at = "2026-03-14T15:09:26.000Z"
-  /view/cur/id = 11803582
-  /view/cur/name = "Game night"
-  /view/lead = ∅
-  /view/tot = []
-  headless ok "Done" #f96438a202
+  /view/cur = {"at":"2026-03-14T15:09:26.000Z","id":11803582,"name":"Game night"}
+  headless ok "Done" #db81f1a23a
 invite button={} native=[["invite",null]]
-open button={"id":1}
-  headless ok "Done" #70fbf66f59
-share button={} native=[["shareFile",{"name":"ar-sports-scores.csv","text":"who,points\nAna\nCy\nBo"}]]
+open args={}
+  /ui/room = ∅
+  headless ok "Done" #f168686a12
+share button={} native=[["shareFile",{"name":"ar-sports-scores.csv","text":"who,points\n"}]]
 
 ## expressions ×51
 {"@call":"add","args":{"a":{"@call":"count…#651757527a → 1
@@ -164,23 +163,23 @@ share button={} native=[["shareFile",{"name":"ar-sports-scores.csv","text":"who,
 {"@call":"clamp","args":{"max":5,"min":1,"…#cb0ac42987 → ! Unknown function clamp
 {"@call":"clamp","args":{"max":520,"min":-…#3c7e64bbf9 → ! Unknown function clamp
 {"@call":"clamp","args":{"max":520,"min":-…#6c3744a7a7 → ! Unknown function clamp
-{"@call":"concat","args":{"values":["who,p…#3ba2536096 → "who,points\nAna\nCy\nBo"
+{"@call":"concat","args":{"values":["who,p…#3ba2536096 → "who,points\n"
 {"@call":"eq","args":{"a":{"@path":"/e/bal…#fa082cf7d5 → false
 {"@call":"eq","args":{"a":{"@path":"/e/ball/v/held"},"b":1}} → false
 {"@call":"eq","args":{"a":{"@path":"/e/dart/v/held"},"b":1}} → false
 {"@call":"eq","args":{"a":{"@path":"/self/v/age"},"b":20}} → false
 {"@call":"eq","args":{"a":{"@path":"/self/v/held"},"b":0}} → false
 {"@call":"eq","args":{"a":{"@path":"/self/v/held"},"b":1}} → false
-{"@call":"find","args":{"id":{"@path":"/ui…#5fb9d0234a → {"id":1,"name":"Friday hoops"}
-{"@call":"first","args":{"value":{"@path":"/view/tot"}}} → {"label":"Ana","value":94}
-{"@call":"formatString","args":{"value":"L…#a2610ff1be → "Leading: Ana"
+{"@call":"find","args":{"id":{"@path":"/ui…#5fb9d0234a → null
+{"@call":"first","args":{"value":{"@path":"/view/tot"}}} → null
+{"@call":"formatString","args":{"value":"L…#a2610ff1be → "Leading: "
 {"@call":"formatString","args":{"value":"R…#801b4be802 → "Round 1 · banked 0 · best 0"
 {"@call":"formatString","args":{"value":"R…#10c066c615 → "Round 1 · this game 0 · banked 0 · best 0"
 {"@call":"formatString","args":{"value":"R…#d1bcfb698d → "Round 1 · this game 0 · banked 0 · best 0"
 {"@call":"formatString","args":{"value":"R…#3a74420cf0 → "Round 1 · this game 0 · banked 0 · best 0"
 {"@call":"formatString","args":{"value":"R…#626160f021 → "Round done:  points"
-{"@call":"groupSum","args":{"by":"sport","…#7f7d7bf465 → [{"label":"hoop","value":21},{"label":"darts",…#ab1e2a546c
-{"@call":"groupSum","args":{"by":"who","fi…#48fe4cab3e → [{"label":"Ana","value":9},{"label":"Bo","value":12}]
+{"@call":"groupSum","args":{"by":"sport","…#7f7d7bf465 → []
+{"@call":"groupSum","args":{"by":"who","fi…#48fe4cab3e → []
 {"@call":"gt","args":{"a":{"@call":"random…#a9aeb3d9da → true
 {"@call":"gt","args":{"a":{"@path":"/self/v/age"},"b":40}} → false
 {"@call":"gte","args":{"a":{"@path":"/v/shots"},"b":5}} → ! Unknown function gte
@@ -201,6 +200,6 @@ share button={} native=[["shareFile",{"name":"ar-sports-scores.csv","text":"who,
 {"@call":"mul","args":{"a":{"@path":"/self/vx"},"b":0.985}} → 0
 {"@call":"mul","args":{"a":{"@path":"/self/vy"},"b":0.985}} → 0
 {"@call":"random","args":{"max":999999999,"min":100000}} → 699058802
-{"@call":"sort","args":{"by":"value","desc…#766a64fa4c → [{"label":"Ana","value":94},{"label":"Cy","val…#fbddab5519
-{"@call":"sort","args":{"by":"value","desc…#b87f73214b → [{"label":"Ana","value":94},{"label":"Cy","val…#fbddab5519
+{"@call":"sort","args":{"by":"value","desc…#766a64fa4c → []
+{"@call":"sort","args":{"by":"value","desc…#b87f73214b → []
 {"@call":"sum","args":{"field":"pts","list…#4679741177 → 0

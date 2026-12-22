@@ -1,4 +1,5 @@
 import { ed25519, x25519 } from "@noble/curves/ed25519.js";
+import { shaHex } from "@utopia/util/hash";
 import { bytesToHex, hexToBytes, randomBytes } from "@noble/curves/utils.js";
 import { parseJson } from "@utopia/util/json";
 import { UserError } from "@utopia/util/say";
@@ -11,6 +12,7 @@ import { can, left, type Members, type Role } from "./session";
 import * as crdt from "@utopia/runtime/session/crdt";
 import { newCode, open, seal, space, syncCrdt, wholeIo, type Wrap } from "@utopia/runtime/session/sync";
 import { netFetch } from "@utopia/net/fetch";
+import { isNostr, nostrIo } from "./nostrPort";
 import type { z } from "zod";
 import type { recordRoles } from "../../../contracts/schemas";
 const fetch = netFetch("sync", { gate: "relays" });
@@ -127,9 +129,11 @@ function vet(c: Share, s: { id: string }, t: unknown, rev: number): Slice & { cr
 const url = (relay: string, id: string) => `${relay.replace(/\/$/, "")}/s/${id}`;
 type Space = ReturnType<typeof space>;
 /** Where devices ask the owner to add them: a space of its own, derived from the code without another slow key stretch. */
-const inbox = (s: Space): Space => ({ id: bytesToHex(sha256(new Uint8Array([...s.key, 2]))).slice(0, 32), key: sha256(new Uint8Array([...s.key, 3])) });
+const inbox = (s: Space): Space => ({ id: shaHex(new Uint8Array([...s.key, 2]), 32), key: sha256(new Uint8Array([...s.key, 3])) });
+/** The public Nostr relays ("nostr", "nostr:wss://…") are not an HTTP base URL: they have their own transport. */
+const nostrOf = (relay: string, s: Space) => (isNostr(relay) ? nostrIo(relay, s) : undefined);
 const pull = async (relay: string, s: Space) => {
-  const got = (await fetch(url(relay, s.id)).then((r) => r.json())) as { rev: number; blob?: string };
+  const n = nostrOf(relay, s), got = n ? await n.get() : ((await fetch(url(relay, s.id)).then((r) => r.json())) as { rev: number; blob?: string });
   return { rev: got.rev, t: got.blob ? open(s.key, got.blob, s.id, got.rev) : undefined };
 };
 /** What a store holds, with the vetted roster: the slice. */
@@ -154,7 +158,7 @@ export async function syncShare(c: Share, base: Slice, mine: Slice, s = space(c.
         stale: () => JSON.stringify([got?.members, got?.roster]) !== JSON.stringify([members, roster]), // a new roster is published though the content is the same
       };
       crdt.edit(store, lib(base), lib(mine));
-      await syncCrdt(c.relay, s, store, seen, wrap);
+      await syncCrdt(nostrOf(c.relay, s) ?? c.relay, s, store, seen, wrap);
     };
     if (role === "owner") {
       const box = await inboxOf(c, s), asks = (box.asks ?? {}) as Asks, members: Members = { ...demoted(mine.members ?? base.members, c.me), [c.me]: { role: "owner", key: c.owner, ...(c.name && { name: c.name }) } };
@@ -191,22 +195,23 @@ async function inboxOf(c: Share, s: Space) {
 async function postAsk(c: Share, s: Space, ask: Asks[string]) {
   const store = crdt.load();
   crdt.edit(store, { asks: {} }, { asks: { [c.me]: ask } }); // (an empty base would only fill gaps)
-  await syncCrdt(wholeIo(c.relay, inbox(s).id), inbox(s), store); // the owner reads it as one blob (asked)
+  await syncCrdt(nostrOf(c.relay, inbox(s)) ?? wholeIo(c.relay, inbox(s).id), inbox(s), store); // the owner reads it as one blob (asked)
 }
 
 /** A recipient's request for a change, posted to the owner's inbox on the share's own relay (no new server); the owner's next round returns it in `Slice.requests`. The same id twice is one request. */
 export async function sendRequest(c: Share, req: { id: string }, s = space(c.code)) {
   const store = crdt.load();
   crdt.edit(store, { requests: {} }, { requests: { [req.id]: req } });
-  await syncCrdt(wholeIo(c.relay, inbox(s).id), inbox(s), store);
+  await syncCrdt(nostrOf(c.relay, inbox(s)) ?? wholeIo(c.relay, inbox(s).id), inbox(s), store);
 }
 
 /** Overwrites a space with a signed {closed: true}: nothing more reaches it, and every device still on it is told. `next` moves the members who stay to a new code. */
 export async function close(c: Share, s = space(c.code), next?: { code: string; members: Members; owner?: string }) {
   const to = next && Object.fromEntries(Object.entries(next.members).filter(([k]) => k !== c.me).map(([k, m]) => [k, seal(dh(c.key, m.key), next.owner ? `${next.code}\n${next.owner}\n${JSON.stringify(next.members)}` : next.code)]));
   for (let tries = 0; tries < 4; tries++) {
-    const got = (await fetch(url(c.relay, s.id)).then((r) => r.json())) as { rev: number };
+    const n = nostrOf(c.relay, s), got = n ? await n.get() : ((await fetch(url(c.relay, s.id)).then((r) => r.json())) as { rev: number });
     const blob = seal(s.key, envelope(c, s, { closed: true, ...(to && { next: to }) }, got.rev + 1), s.id, got.rev + 1);
+    if (n) { if (await n.put(got.rev, blob)) return; continue; }
     const put = await fetch(url(c.relay, s.id), { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ rev: got.rev, blob }) });
     if (put.ok) return;
     if (put.status !== 409) throw new Error(`Sync relay said ${put.status}`);

@@ -469,5 +469,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "players": [
+     {
+      "name": "x",
+      "age": 0,
+      "team": "x",
+      "forms": false
+     }
+    ]
+   }
+  }
+ ]
 }

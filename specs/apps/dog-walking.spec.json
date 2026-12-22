@@ -570,5 +570,21 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "clients": [
+     {
+      "dog": "x",
+      "owner": "x",
+      "slot": "x",
+      "fee": 0,
+      "notes": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

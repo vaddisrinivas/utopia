@@ -1,3 +1,5 @@
+import { fold } from "@utopia/util/text";
+export const norm = (s: string) => fold(s).trim();
 import type { StringKey } from "../strings";
 import map from "./map.json";
 
@@ -26,7 +28,6 @@ export const ACTIONS = map.actions as { id: string; icon: string; title: string;
 export const listed = (extra: SectionMeta[], hide: (what: string) => boolean): SectionMeta[] => [...SECTION_META.filter((m) => !hide(`settings/${m.id}`) && !(m.debug && !m.href)), ...extra];
 
 /** Fold case and accents so "idioma" matches "Idioma" and a search for "cafe" finds "café". */
-export const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 
 /** A section matches when every whitespace-separated query term starts a whole word of its title or keywords ("cat" never finds "locate"). */
 export const matches = (m: Pick<SectionMeta, "title" | "keywords">, query: string): boolean => {

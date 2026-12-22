@@ -156,8 +156,8 @@ open args={} →play
   /ui/sid = ∅
   headless ok "Done" #75c689d23f
 saveChoice button={}
-  /choices = [{"gives":"lantern","id":"a1-1","label":"Take it","nee…#d3231c7e92
-  headless ok "Done" #83c01dbf73
+  /choices = [{"gives":"lantern","id":"a1-1","label":"Take it","nee…#6cddd3ea40
+  headless ok "Done" #97d3dca0eb
 saveScene button={}
   /scenes = [{"alt":"","altIf":"","id":"a1","text":"You find a lan…#1f67dd90c5
   headless ok "Done" #fa3be99fac

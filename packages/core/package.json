@@ -10,15 +10,10 @@
     "@utopia/blocks": "*",
     "@utopia/capabilities": "*",
     "@utopia/device": "*",
-    "@utopia/editor": "*",
-    "@utopia/import": "*",
-    "@utopia/kit": "*",
-    "@utopia/native": "*",
-    "@utopia/net": "*",
     "@utopia/runtime": "*",
-    "@utopia/scene": "*",
     "@utopia/sync": "*",
     "@utopia/theme": "*",
-    "@utopia/util": "*"
+    "@utopia/util": "*",
+    "@utopia/ui": "*"
   }
 }

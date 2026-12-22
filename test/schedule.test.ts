@@ -4,7 +4,7 @@ import { CATALOG_ID, KEYS, lint, scheduleOf, schedules, type UtopiaPackage } fro
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 
 const fg = vi.hoisted(() => ({ on: (_: string) => undefined as unknown }));
-vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, Linking: {}, Share: {}, AppState: { addEventListener: (_: string, f: (s: string) => unknown) => ((fg.on = f), { remove() {} }) } }));
+vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), AccessibilityInfo: { isReduceTransparencyEnabled: async () => false, addEventListener: () => ({ remove() {} }) }, ...(({ Platform: { OS: "web" }, Alert: {}, Linking: {}, Share: {}, AppState: { addEventListener: (_: string, f: (s: string) => unknown) => ((fg.on = f), { remove() {} }) } })) }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 
 const store = new Map<string, string>();

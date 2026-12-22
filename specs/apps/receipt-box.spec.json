@@ -490,5 +490,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "receipts": [
+     {
+      "store": "x",
+      "total": 0,
+      "date": "2026-01-01",
+      "returnable": false
+     }
+    ]
+   }
+  }
+ ]
 }

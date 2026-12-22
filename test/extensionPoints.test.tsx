@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { Text } from "react-native";
 import { BASIC_CATALOG_ID, MessageProcessor, basicCatalogSpec } from "@utopia/a2ui";
 import { A2uiSurface, type RendererCatalog } from "@utopia/core/Surface";
-import { basicRendererCatalog } from "@utopia/core/basicCatalog";
+import { basicRendererCatalog } from "@utopia/kit/catalog/basicCatalog";
 import { shows, withMotion } from "@utopia/core/animate";
 import { defineComponent, components, layouts, renderers } from "@utopia/kit";
 import { theme } from "@utopia/theme/theme";

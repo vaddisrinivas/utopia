@@ -340,5 +340,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "games": [
+     {
+      "game": "x",
+      "result": "x",
+      "moves": 0,
+      "notes": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

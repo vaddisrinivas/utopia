@@ -1,6 +1,6 @@
 // Hooks (scripts/hooks, docs/contributor/hooks.md): hermetic, temp repos and fake hook JSON on stdin.
 import { spawnSync } from "node:child_process";
-import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
@@ -18,35 +18,7 @@ function repo(dir: string) {
   git(dir, "add", "scripts/lane.sh"); git(dir, "commit", "-qm", "init");
   return dir;
 }
-const lane = repo((mkdirSync(join(tmp, "r/.claude/worktrees/T9"), { recursive: true }), join(tmp, "r/.claude/worktrees/T9")));
 const plain = repo((mkdirSync(join(tmp, "plain")), join(tmp, "plain")));
-
-describe("pre-commit", () => {
-  const pre = join(hooks, "pre-commit");
-  it("refuses a staged generated file in a lane worktree, with the way out", () => {
-    mkdirSync(join(lane, "gen"), { recursive: true }); writeFileSync(join(lane, "gen/x.txt"), "x");
-    git(lane, "add", "gen/x.txt");
-    const r = run("bash", [pre], lane);
-    expect(r.status).toBe(1); expect(r.stderr).toContain("gen/x.txt"); expect(r.stderr).toContain("git restore --staged");
-  });
-  it("allows ordinary files in a lane and generated files outside a lane", () => {
-    writeFileSync(join(lane, "ok.md"), "ok"); git(lane, "reset", "-q"); git(lane, "add", "ok.md");
-    expect(run("bash", [pre], lane).status).toBe(0);
-    writeFileSync(join(plain, "a.gen.ts"), "x"); git(plain, "add", "a.gen.ts");
-    expect(run("bash", [pre], plain).status).toBe(0);
-  });
-  it("skips the secret scan with a note when gitleaks is missing", () => {
-    const r = run("bash", [pre], plain);
-    expect(r.stderr).toMatch(/gitleaks/);
-  });
-  it("blocks a staged secret when gitleaks says so", () => {
-    mkdirSync(join(tmp, "bin"), { recursive: true });
-    writeFileSync(join(tmp, "bin/gitleaks"), "#!/bin/sh\nexit 1\n"); chmodSync(join(tmp, "bin/gitleaks"), 0o755);
-    const r = run("bash", [pre], plain);
-    rmSync(join(tmp, "bin/gitleaks"));
-    expect(r.status).toBe(1); expect(r.stderr).toContain("secret");
-  });
-});
 
 describe("post-merge", () => {
   const post = join(hooks, "post-merge");
@@ -68,7 +40,7 @@ describe("install.sh", () => {
   it("sets core.hooksPath and is idempotent", () => {
     const r2 = join(tmp, "inst"); mkdirSync(join(r2, "scripts"), { recursive: true }); git(r2, "init", "-q");
     mkdirSync(join(r2, "scripts/hooks"));
-    for (const f of ["install.sh", "commit-msg", "pre-commit", "post-merge"]) copyFileSync(join(hooks, f), join(r2, "scripts/hooks", f));
+    for (const f of ["install.sh", "post-merge"]) copyFileSync(join(hooks, f), join(r2, "scripts/hooks", f));
     for (let i = 0; i < 2; i++) expect(run("bash", [join(r2, "scripts/hooks/install.sh")], r2).status).toBe(0);
     expect(git(r2, "config", "core.hooksPath").stdout.trim()).toBe("scripts/hooks");
   });

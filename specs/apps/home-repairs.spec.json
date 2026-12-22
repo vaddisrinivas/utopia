@@ -322,5 +322,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "repairs": [
+     {
+      "issue": "x",
+      "room": "x",
+      "urgency": 0,
+      "fixed": false
+     }
+    ]
+   }
+  }
+ ]
 }

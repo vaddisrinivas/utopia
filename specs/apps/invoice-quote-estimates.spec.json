@@ -437,5 +437,21 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "estimates": [
+     {
+      "title": "x",
+      "client": "x",
+      "amount": 0,
+      "valid": "2026-01-01",
+      "state": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

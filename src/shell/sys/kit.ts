@@ -7,6 +7,7 @@ import { resolveIcon } from "@utopia/device/home";
 import type { UtopiaPackage } from "@utopia/runtime/package";
 import { pref } from "../commands";
 import { strings } from "../strings";
+import { clone } from "@utopia/util/json";
 export { lazyApp, type Lazy, type SysPkg } from "./lazyApp";
 
 export type Args = Record<string, unknown>;
@@ -27,7 +28,7 @@ export const apps = () => library.all().map((a) => ({ id: a.utopia.id, name: nm(
 export const common = (): JsonObject => ({ os: Platform.OS, apps: apps(), t: strings() });
 /** The package with its first screen's starting data over `data`: fields that open on what is saved (read each time it opens). */
 export const seeded = (app: unknown, data: JsonObject) => {
-  const p = JSON.parse(JSON.stringify(app)) as { messages: { createSurface?: { dataModel?: JsonObject } }[] }, s = p.messages[0].createSurface!;
+  const p = clone(app) as { messages: { createSurface?: { dataModel?: JsonObject } }[] }, s = p.messages[0].createSurface!;
   return (s.dataModel = { ...s.dataModel, ...data }), p;
 };
 

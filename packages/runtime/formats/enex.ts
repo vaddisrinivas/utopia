@@ -3,11 +3,11 @@
 // Size: the export is cut into <note> blocks with indexOf and each block parsed alone, so memory is the text plus one note at a time.
 import { XMLParser } from "fast-xml-parser";
 import type { ImportRow } from "./formats";
+import { asObj as obj } from "@utopia/util/obj";
 
 type Node = Record<string, unknown>;
 const str = (v: unknown) => (v == null ? "" : String(v));
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : v == null || v === "" ? [] : [v]);
-const obj = (v: unknown): Node => (v && typeof v === "object" && !Array.isArray(v) ? (v as Node) : {});
 
 const note = new XMLParser({ ignoreAttributes: false, parseTagValue: false, trimValues: false, cdataPropName: "#cdata", isArray: (n) => ["tag", "resource"].includes(n) });
 const body = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: "@_", preserveOrder: true, parseTagValue: false, trimValues: false });

@@ -1455,5 +1455,20 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "finished books": [
+     {
+      "title": "x",
+      "finished": "2026-01-01",
+      "rating": 0,
+      "genre": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

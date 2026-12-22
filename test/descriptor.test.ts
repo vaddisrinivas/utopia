@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 const rn = vi.hoisted(() => ({ Platform: { OS: "ios" as string }, Dimensions: { get: () => ({ width: 400, height: 900, scale: 3 }) } }));
-vi.mock("react-native", () => rn);
+vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), AccessibilityInfo: { isReduceTransparencyEnabled: async () => false, addEventListener: () => ({ remove() {} }) }, ...(rn) }));
 
 describe("thisDevice", () => {
   it("is a valid device.descriptor for a phone, longest side first, with no battery or online", async () => {

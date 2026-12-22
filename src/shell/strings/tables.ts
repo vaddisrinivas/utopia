@@ -56,3 +56,13 @@ export const loadWords = (l: string): Promise<boolean> => {
   started.add(l);
   return Promise.all([f(), SHELL[l]()]).then(([m, t]) => { Object.assign(LANGUAGES[l as Lang][2], m.default); Object.assign(LANGUAGES[l as Lang][1], t); return true; });
 };
+
+/** Share (0..1) of the English common words (words/more.json) that a language's words file has; measured from the data, so a catalog that falls behind shows as Partial without a hand list. */
+export const wordCoverage = async (l: string): Promise<number> => {
+  const f = WORDS[l];
+  if (!f) return 1;
+  const [more, own] = await Promise.all([import("./words/more.json"), f()]);
+  const have = own.default as Words, list = more.default as string[];
+  return list.length ? list.filter((w) => w in have).length / list.length : 1;
+};
+export const PARTIAL_BELOW = 0.5;

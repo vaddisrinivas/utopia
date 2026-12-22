@@ -17,6 +17,7 @@ export const te: Partial<Record<StringKey, Str>> = {
   "cat.workspaces": "వర్క్‌స్పేస్‌లు",
   "language.title": "భాష",
   "language.device": "పరికరం భాష",
+  "language.partial": "పాక్షికం",
   "language.pack": "భాషను జోడించండి",
   "language.paste": "భాషా ప్యాక్ (JSON) అతికించండి",
   "language.install": "ఇన్‌స్టాల్ చేసి ఉపయోగించండి",

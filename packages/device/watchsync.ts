@@ -4,10 +4,10 @@
 // Which apps a watch carries: the apps that say `targets.devices` has "watch", delivered once per version as `app` letters. Pure, with the device's store passed in.
 import { acked, appLetters, mergeData, outLetters, outbox, revOf, takeData, wipes, type Clash } from "@utopia/runtime/watchSync";
 import type { Conflict } from "@utopia/runtime/session/crdt";
+import { isObj } from "@utopia/util/obj";
 
 type Json = unknown;
 type Obj = Record<string, Json>;
-const isObj = (v: Json): v is Obj => !!v && typeof v === "object" && !Array.isArray(v);
 export type Io = {
   /** The app's data on this phone (undefined: none, or a locked app: nothing here reads a sealed app). */
   data(app: string): Obj | undefined;

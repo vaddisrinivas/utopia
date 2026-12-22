@@ -14,10 +14,10 @@ One tree, feature > subfeature > setting, read from the code (capabilities, comp
 | | |
 | --- | --- |
 | Features | 11 |
-| Subfeatures | 183 |
-| Settings | 264 |
-| Rows a showcase app must use | 891 |
-| Used by no showcase app | 762 |
+| Subfeatures | 184 |
+| Settings | 267 |
+| Rows a showcase app must use | 899 |
+| Used by no showcase app | 770 |
 
 Showcase apps (found by app id): workspace (6 files), fitness (6 files), food (5 files), party-game (4 files), home-finder (3 files), ar-sports (4 files), media-studio (4 files), automations (4 files), live-hub (4 files), echo-game (1 file).
 
@@ -343,6 +343,7 @@ The last failures and runs, this build's contracts and custom rules, and the cra
 | `forgetAll` | Forget every crash report |  | N | N | N | W | W | W | · | N | **M** |  |
 | `read` | Open or close one crash report to read what would be sent (id) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `refresh` | Read the lists again |  | N | N | N | W | W | W | · | N | **M** |  |
+| `save` | Save the diagnostics as a file with no content in it, to share by hand |  | N | N | N | W | W | W | · | N | **M** |  |
 | `send` | Send one crash report (id) |  | N | N | N | W | W | W | · | N | **M** |  |
 
 ### discover
@@ -355,6 +356,7 @@ Every app you can get, the built-in catalog plus your app sources, best first:. 
 
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `checkLink` | Check the paste box as you type: (link) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `close` | Close the open sheet |  | N | N | N | W | W | W | · | N | **M** |  |
 | `file` | Pick an app file from this device |  | N | N | N | W | W | W | · | N | **M** |  |
 | `get` | Get the app on the open sheet (or update it) and open it |  | N | N | N | W | W | W | · | N | **M** |  |
@@ -377,6 +379,19 @@ Help pages (the user guide and the generated reference, bundled):. Used by: none
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `link` | Follow a link in a Help page: (href) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `search` | Set the words searched for in Help (q) |  | N | N | N | W | W | W | · | N | **M** |  |
+
+### doctor
+
+What the last refused open saw, the rule that refused it, and the fixes that apply. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| doctor | N | N | N | W | W | W | **M** | N | **M** |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `clear` | Forget the last refused open |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `fix` | Run one fix: copy what was read, or the direct address to retry (id) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 
 ### embed
 
@@ -1292,6 +1307,7 @@ the utopia component list. Used by: workspace, fitness, food, party-game, ar-spo
 | `Board` |  |  | N | N | N | W | W | W | · | N | **M** | workspace |
 | `Page` |  |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `Section` |  |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `Disclosure` |  |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `GridLayout` |  |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `AppPreview` |  |  | N | N | N | W | W | W | · | N | **M** |  |
 
@@ -1303,11 +1319,11 @@ the OS API behind these ops. Used by: home-finder, ar-sports.
 
 | Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ar | N | N | N | · | · | W | · | · | · |
+| ar | N | N | N | · | · | **M** | · | · | · |
 
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `arStart` | ARCore + SceneView |  | N | N | N | · | · | W | · | · | · | home-finder, ar-sports |
+| `arStart` | ARCore + SceneView |  | N | N | N | · | · | **M** | · | · | · | home-finder, ar-sports |
 
 ### audio
 
@@ -1943,6 +1959,209 @@ AppSearch / ShortcutManager. Used by: none.
 
 ## Settings
 
+### you / You
+
+Your name, once, for every app and share. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| you / You | N | N | N | N | N | N | · | N | · |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `save` |  |  | N | N | N | N | N | N | · | N | · |  |
+
+### you / Devices
+
+Remove a lost device, add a new one. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| you / Devices | N | N | N | N | N | N | · | N | · |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `enable` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `remove` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `approve` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `refresh` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `recovery` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `recover` |  |  | N | N | N | N | N | N | · | N | · |  |
+
+### workspaces / Workspaces
+
+Personal, family, team: each workspace has its own Home, apps and widgets.. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| workspaces / Workspaces | N | N | N | N | N | N | · | N | · |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `switch` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `create` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `rename` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `ask` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `keep` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `delete` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `leave` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `add` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `drop` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `addAgent` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `grant` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `revoke` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `pause` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `resume` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `removeAgent` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `tokenCopy` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `tokenDone` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `invite` |  |  | N | N | N | N | N | N | · | N | · |  |
+
+### workspaces / Home screen
+
+Layout, grid, background. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| workspaces / Home screen | N | N | N | N | N | N | · | N | · |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `style` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `size` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `labels` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `big` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `color` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `noBg` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `image` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `cover` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `noCover` |  |  | N | N | N | N | N | N | · | N | · |  |
+
+### workspaces / Requests
+
+Changes people you share with asked you to make. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| workspaces / Requests | N | N | N | N | N | N | · | N | · |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `goTo` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `accept` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `decline` |  |  | N | N | N | N | N | N | · | N | · |  |
+
+### look / Appearance
+
+Light or dark, colour, font. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| look / Appearance | N | N | N | N | N | N | · | N | · |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `install` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `remove` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `set.look` |  | classic, glass, bento, spatial, paper | N | N | N | N | N | N | · | N | · |  |
+| `set.accent` |  | wallpaper, default, blue, violet, teal, green, amber, rose, slate | N | N | N | N | N | N | · | N | · |  |
+| `set.mode` |  | system, light, dark | N | N | N | N | N | N | · | N | · |  |
+| `set.density` |  | comfortable, compact | N | N | N | N | N | N | · | N | · |  |
+| `set.font` |  | system, serif, mono | N | N | N | N | N | N | · | N | · |  |
+| `set.pack` |  | none, (an installed theme pack) | N | N | N | N | N | N | · | N | · |  |
+
+### look / Language
+
+The language Utopia speaks. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| look / Language | N | N | N | N | N | N | · | N | · |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `install` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `remove` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `set.lang` |  | device, (a language code) | N | N | N | N | N | N | · | N | · |  |
+| `set.digits` |  | native, latin | N | N | N | N | N | N | · | N | · |  |
+
+### look / Design
+
+Every colour, size and component. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| look / Design | N | N | N | N | N | N | · | N | · |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `none` |  |  | N | N | N | N | N | N | · | N | · |  |
+
+### access / Accessibility
+
+Text size, contrast, motion. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| access / Accessibility | N | N | N | N | N | N | · | N | · |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `large` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `set.scale` |  | small, default, large, larger, largest | N | N | N | N | N | N | · | N | · |  |
+| `set.contrast` |  | on, off | N | N | N | N | N | N | · | N | · |  |
+| `set.motion` |  | system, on, off | N | N | N | N | N | N | · | N | · |  |
+| `set.target` |  | default, large | N | N | N | N | N | N | · | N | · |  |
+| `set.eink` |  | on, off | N | N | N | N | N | N | · | N | · |  |
+
+### access / Keyboard shortcuts
+
+Keys for a keyboard. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| access / Keyboard shortcuts | N | N | N | N | N | N | · | N | · |
+
+### privacy / Privacy
+
+What each app may use, read and send. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| privacy / Privacy | N | N | N | N | N | N | · | N | · |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `goTo` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `relock` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `open` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `forgetAll` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `copyEgress` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `copyAudit` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `copyShares` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `exportMine` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `deleteMine` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `metricsToggle` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `copyMetrics` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `clearMetrics` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `more` |  |  | N | N | N | N | N | N | · | N | · |  |
+
+### privacy / One app only
+
+Lock Utopia to a single app. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| privacy / One app only | N | N | N | N | N | N | · | N | · |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `more` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `pick` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `lock` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `all` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `hello` |  |  | N | N | N | N | N | N | · | N | · |  |
+
 ### sync / Storage
 
 Where your apps and data live. Used by: none.
@@ -1983,64 +2202,6 @@ Where your apps and data live. Used by: none.
 | `clientFile` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `clientDrop` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `noop` |  |  | N | N | N | N | N | N | · | N | · |  |
-
-### you / You
-
-Your name, once, for every app and share. Used by: none.
-
-| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| you / You | N | N | N | N | N | N | · | N | · |
-
-| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `save` |  |  | N | N | N | N | N | N | · | N | · |  |
-
-### you / Workspaces
-
-Personal, family, team: each workspace has its own Home, apps and widgets.. Used by: none.
-
-| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| you / Workspaces | N | N | N | N | N | N | · | N | · |
-
-| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `switch` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `create` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `rename` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `ask` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `keep` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `delete` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `leave` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `add` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `drop` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `addAgent` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `grant` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `revoke` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `pause` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `resume` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `removeAgent` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `tokenCopy` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `tokenDone` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `invite` |  |  | N | N | N | N | N | N | · | N | · |  |
-
-### you / Devices
-
-Remove a lost device, add a new one. Used by: none.
-
-| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| you / Devices | N | N | N | N | N | N | · | N | · |
-
-| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `enable` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `remove` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `approve` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `refresh` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `recovery` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `recover` |  |  | N | N | N | N | N | N | · | N | · |  |
 
 ### sync / Sync
 
@@ -2087,33 +2248,6 @@ Back up and restore. Used by: none.
 | `moment` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `putback` |  |  | N | N | N | N | N | N | · | N | · |  |
 
-### assistant / Connections
-
-Your MCP servers. Used by: none.
-
-| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| assistant / Connections | N | N | N | N | N | N | · | N | · |
-
-| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `more` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `pkg` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `add` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `edit` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `cancel` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `preset` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `auth` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `save` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `reload` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `remove` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `open` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `allow` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `relay` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `off` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `connect` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `help` |  |  | N | N | N | N | N | N | · | N | · |  |
-
 ### sync / Import
 
 From Notion, Keep, Todoist or CSV. Used by: none.
@@ -2155,39 +2289,6 @@ Import and export with Notion. Used by: none.
 | `json` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `toNotion` |  |  | N | N | N | N | N | N | · | N | · |  |
 
-### sync / Your data
-
-Every app's data and workflows. Used by: none.
-
-| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| sync / Your data | N | N | N | N | N | N | · | N | · |
-
-| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `open` |  |  | N | N | N | N | N | N | · | N | · |  |
-
-### assistant / AI
-
-Your key, server or this device's AI. Used by: none.
-
-| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| assistant / AI | N | N | N | N | N | N | · | N | · |
-
-| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `cloud` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `agent` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `notes` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `skillAdd` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `skillDrop` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `undo` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `lean` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `more` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `save` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `use` |  |  | N | N | N | N | N | N | · | N | · |  |
-
 ### apps / Apps
 
 Every app, how much room it takes; open one for its settings. Used by: none.
@@ -2195,6 +2296,18 @@ Every app, how much room it takes; open one for its settings. Used by: none.
 | Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | apps / Apps | N | N | N | N | N | N | · | N | · |
+
+### apps / Your data
+
+Every app's data and workflows. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| apps / Your data | N | N | N | N | N | N | · | N | · |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `open` |  |  | N | N | N | N | N | N | · | N | · |  |
 
 ### apps / App sources
 
@@ -2207,26 +2320,6 @@ Where new apps come from. Used by: none.
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `save` |  |  | N | N | N | N | N | N | · | N | · |  |
-
-### look / Home screen
-
-Layout, grid, background. Used by: none.
-
-| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| look / Home screen | N | N | N | N | N | N | · | N | · |
-
-| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `style` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `size` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `labels` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `big` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `color` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `noBg` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `image` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `cover` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `noCover` |  |  | N | N | N | N | N | N | · | N | · |  |
 
 ### apps / Show as one app
 
@@ -2264,19 +2357,6 @@ Work, Sleep, Drive: apps, quiet, triggers. Used by: none.
 | `turnOff` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `remove` |  |  | N | N | N | N | N | N | · | N | · |  |
 
-### you / Phone features
-
-Try camera, NFC, push, widgets. Used by: none.
-
-| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| you / Phone features | N | N | N | N | N | N | · | N | · |
-
-| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `test` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `play` |  |  | N | N | N | N | N | N | · | N | · |  |
-
 ### apps / Quick actions
 
 Widget, notification and shortcut buttons. Used by: none.
@@ -2295,128 +2375,53 @@ Widget, notification and shortcut buttons. Used by: none.
 | `cancel` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `add` |  |  | N | N | N | N | N | N | · | N | · |  |
 
-### access / Accessibility
+### assistant / AI
 
-Text size, contrast, motion. Used by: none.
+Your key, server or this device's AI. Used by: none.
 
 | Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| access / Accessibility | N | N | N | N | N | N | · | N | · |
+| assistant / AI | N | N | N | N | N | N | · | N | · |
 
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `large` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `set.scale` |  | small, default, large, larger, largest | N | N | N | N | N | N | · | N | · |  |
-| `set.contrast` |  | on, off | N | N | N | N | N | N | · | N | · |  |
-| `set.motion` |  | system, on, off | N | N | N | N | N | N | · | N | · |  |
-| `set.target` |  | default, large | N | N | N | N | N | N | · | N | · |  |
-| `set.eink` |  | on, off | N | N | N | N | N | N | · | N | · |  |
+| `cloud` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `agent` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `notes` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `skillAdd` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `skillDrop` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `undo` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `lean` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `more` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `save` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `use` |  |  | N | N | N | N | N | N | · | N | · |  |
 
-### access / Keyboard shortcuts
+### assistant / Connections
 
-Keys for a keyboard. Used by: none.
-
-| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| access / Keyboard shortcuts | N | N | N | N | N | N | · | N | · |
-
-### privacy / Privacy
-
-What each app may use, read and send. Used by: none.
+Your MCP servers. Used by: none.
 
 | Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| privacy / Privacy | N | N | N | N | N | N | · | N | · |
+| assistant / Connections | N | N | N | N | N | N | · | N | · |
 
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `relock` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `more` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `pkg` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `add` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `edit` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `cancel` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `preset` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `auth` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `save` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `reload` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `remove` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `open` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `forgetAll` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `copyEgress` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `copyAudit` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `copyShares` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `exportMine` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `deleteMine` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `metricsToggle` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `copyMetrics` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `clearMetrics` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `more` |  |  | N | N | N | N | N | N | · | N | · |  |
-
-### privacy / Requests
-
-Changes people you share with asked you to make. Used by: none.
-
-| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| privacy / Requests | N | N | N | N | N | N | · | N | · |
-
-| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `accept` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `decline` |  |  | N | N | N | N | N | N | · | N | · |  |
-
-### privacy / One app only
-
-Lock Utopia to a single app. Used by: none.
-
-| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| privacy / One app only | N | N | N | N | N | N | · | N | · |
-
-| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `more` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `pick` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `lock` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `all` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `hello` |  |  | N | N | N | N | N | N | · | N | · |  |
-
-### look / Appearance
-
-Light or dark, colour, font. Used by: none.
-
-| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| look / Appearance | N | N | N | N | N | N | · | N | · |
-
-| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `install` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `remove` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `set.look` |  | classic, glass, bento, spatial, paper | N | N | N | N | N | N | · | N | · |  |
-| `set.accent` |  | wallpaper, default, blue, violet, teal, green, amber, rose, slate | N | N | N | N | N | N | · | N | · |  |
-| `set.mode` |  | system, light, dark | N | N | N | N | N | N | · | N | · |  |
-| `set.density` |  | comfortable, compact | N | N | N | N | N | N | · | N | · |  |
-| `set.font` |  | system, serif, mono | N | N | N | N | N | N | · | N | · |  |
-| `set.pack` |  | none, (an installed theme pack) | N | N | N | N | N | N | · | N | · |  |
-
-### look / Design
-
-Every colour, size and component. Used by: none.
-
-| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| look / Design | N | N | N | N | N | N | · | N | · |
-
-| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `none` |  |  | N | N | N | N | N | N | · | N | · |  |
-
-### look / Language
-
-The language Utopia speaks. Used by: none.
-
-| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| look / Language | N | N | N | N | N | N | · | N | · |
-
-| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `install` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `remove` |  |  | N | N | N | N | N | N | · | N | · |  |
-| `set.lang` |  | device, (a language code) | N | N | N | N | N | N | · | N | · |  |
-| `set.digits` |  | native, latin | N | N | N | N | N | N | · | N | · |  |
+| `allow` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `relay` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `off` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `connect` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `help` |  |  | N | N | N | N | N | N | · | N | · |  |
 
 ### about / Help
 
@@ -2443,6 +2448,19 @@ What changed in this release. Used by: none.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `seen` |  |  | N | N | N | N | N | N | · | N | · |  |
 
+### about / Phone features
+
+Try camera, NFC, push, widgets. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| about / Phone features | N | N | N | N | N | N | · | N | · |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `test` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `play` |  |  | N | N | N | N | N | N | · | N | · |  |
+
 ### about / Diagnostics
 
 Version, logs, crash reports. Used by: none.
@@ -2455,6 +2473,7 @@ Version, logs, crash reports. Used by: none.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `copy` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `refresh` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `save` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `read` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `auto` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `send` |  |  | N | N | N | N | N | N | · | N | · |  |
@@ -2620,7 +2639,7 @@ Used by: none.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `backup_now` | Back up every app and its data now, to the place chosen in Settings → Backup. |  | N | N | N | W | W | W | · | N | **M** |  |
 | `backup_every` | How often to back up by itself. (value) | off, day, week | N | N | N | W | W | W | · | N | **M** |  |
-| `backup_to` | Where backups go: a file, a folder, OneDrive or Dropbox (a cloud asks you to connect it in Backup). (value) | file, folder, onedrive, dropbox | N | N | N | W | W | W | · | N | **M** |  |
+| `backup_to` | Where backups go: a file, a folder, OneDrive, Dropbox or Google Drive (a cloud asks you to connect it in Backup). (value) | file, folder, onedrive, dropbox, google | N | N | N | W | W | W | · | N | **M** |  |
 | `restore_backup` | Open Backup to pick a backup file and restore it (merge or replace). |  | N | N | N | W | W | W | · | N | **M** |  |
 | `import_data` | Open Import: bring in data from Notion, Keep, Todoist or a CSV file. |  | N | N | N | W | W | W | · | N | **M** |  |
 | `publish_list` | Open Publish: a read-only web page, RSS, calendar or JSON link of one list. |  | N | N | N | W | W | W | · | N | **M** |  |
@@ -2771,7 +2790,7 @@ Used by: none.
 
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `utopia.keys` | an app binds keys to its own actions; ? lists them (src/renderer/appKeys.tsx) |  | · | · | · | W | W | N | · | · | · | automations, live-hub |
+| `utopia.keys` | an app binds keys to its own actions; ? lists them (packages/core/appKeys.tsx) |  | · | · | · | W | W | N | · | · | · | automations, live-hub |
 
 ## Voice commands
 

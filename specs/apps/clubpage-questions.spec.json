@@ -311,5 +311,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "questions": [
+     {
+      "question": "x",
+      "book": "x",
+      "ask": false,
+      "by": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -1,5 +1,6 @@
 // Connectors: outside services as data (docs/design/connectors.md). An app or a Workflow names an op ("notion.search");
 // the host fills it, signs it with the account you connected, and sends it to that service only. Apps never see a token.
+import { trimSlash } from "@utopia/util/url";
 import { has } from "@utopia/net/build";
 import { callConnector, callSignedIn, connectorProblems, type Connector, type Cred } from "./connector";
 import { googleAccess } from "./session/drive";
@@ -9,6 +10,7 @@ import { w } from "@utopia/util/say";
 import type { Role } from "./session/session";
 import { BUILT_INS } from "./builtins";
 import { netFetch } from "@utopia/net/fetch";
+import { ls } from "@utopia/util/store";
 const fetch = netFetch("connector");
 
 const hostOf = (u: string) => { try { return new URL(u).host; } catch { return u; } };
@@ -18,7 +20,7 @@ export * from "./connector";
 export type Use = { key: string; def: Connector; own: boolean };
 
 // Accounts: one secret ("conn"), a map from account key to what you entered. Which apps may use each: per device, not secret.
-const ls = () => globalThis.localStorage, APPS = "utopia:connApps";
+const APPS = "utopia:connApps";
 const all = (): Record<string, Cred> => {
   try {
     return JSON.parse(secret("conn") || "{}");
@@ -91,7 +93,7 @@ export function appPrivacy(id: string, reads: Record<string, number>, calls: Con
   return { id, reads, calls: mine, accounts: [...new Set(mine.map((c) => c.account))], share };
 }
 
-// The built-in connectors (packages/connectors): loaded the first time one is needed. A Utopia without that package has none.
+// The built-in connectors (packages/runtime/builtins.ts): loaded the first time one is needed. A Utopia without that package has none.
 let builtins: Promise<Record<string, Connector>> | undefined;
 let load = async () => BUILT_INS;
 export const builtIn = () => (builtins ??= load().then((b) => (known = b)));
@@ -100,7 +102,7 @@ let known: Record<string, Connector> = {}; // what builtIn() gave, for the Workf
 export const setBuiltIns = (c: Record<string, Connector>) => ((load = async () => c), (builtins = undefined));
 
 // MCP servers you added by hand (Settings → Connections): connectors with transport "mcp", keyed "mcp-<name>", their ops made from the
-// server's tool list when you connect. Not secret (the token is in "conn"), so a setting that travels in the vault (vault.ts).
+// server's tool list when you connect. Not secret (the token is in "conn"), so a setting that should sync (follow-up, ADR 0108).
 const MINE = "utopia:mcpServers";
 export const myServers = (): Connector[] => {
   try {
@@ -138,7 +140,7 @@ export async function usesOf(app: string, list: unknown): Promise<Use[]> {
 /** The relay set for sync (Settings → Storage), or "": it also forwards calls (`/fwd`) and takes webhooks (`/hook`). */
 export const myRelay = (): string => {
   try {
-    const r = String((JSON.parse(secret("sync")) as { relay?: unknown }).relay ?? "").trim().replace(/\/+$/, "");
+    const r = trimSlash(String((JSON.parse(secret("sync")) as { relay?: unknown }).relay ?? "").trim());
     return /^https?:\/\//.test(r) && relayAllowed(r) ? r : ""; // your own relay passes calls on; the public Nostr relays (sync's default) can't
   } catch {
     return "";

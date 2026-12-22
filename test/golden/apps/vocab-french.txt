@@ -1,7 +1,7 @@
 # vocab-french — French Phrases
 
 ## data
-start #20958572e3 phrases:[3] draft:object ui:object view:object $me:object
+start #a7adee10d6 phrases:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "phrase"
 computed /view/desc = false
 computed /view/list = [{"english":"The bill, please","id":"s2","learned":fal…#f6d6657794
@@ -63,7 +63,7 @@ newer data kept: 2
     Text#title text="## New phrase"
     TextField#in_phrase label="Phrase" variant="shortText" value="" placeholder="e.g. Où est la gare ?" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#49cd0f9ddd
     TextField#in_english label="English" variant="shortText" value="" placeholder="e.g. Where is the station?"
-    TextField#in_topic label="Topic" variant="shortText" value=["Travel"] placeholder="e.g. Travel"
+    TextField#in_topic label="Topic" variant="shortText" value="Travel" placeholder="e.g. Travel"
     CheckBox#in_learned label="Learned" value=false
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
@@ -75,7 +75,7 @@ newer data kept: 2
     Text#title text="## Edit phrase"
     TextField#in_phrase label="Phrase" variant="shortText" value="" placeholder="e.g. Où est la gare ?" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#49cd0f9ddd
     TextField#in_english label="English" variant="shortText" value="" placeholder="e.g. Where is the station?"
-    TextField#in_topic label="Topic" variant="shortText" value=["Travel"] placeholder="e.g. Travel"
+    TextField#in_topic label="Topic" variant="shortText" value="Travel" placeholder="e.g. Travel"
     CheckBox#in_learned label="Learned" value=false
     Text#f_hist_h text="### History"
     List#f_hist
@@ -110,7 +110,7 @@ dup button={"english":"The bill, please","id":"s2","learned":false,"phras…#005
   /view/md = "# French Phrases\n\n- L'addition, s'il vous plaît\n- …#fa9a1e9bbc
   /view/s/count = 4
   /view/s/pct = 25
-  headless ok "Phrase copied" #8dcbf734f2
+  headless ok "Phrase copied" #f68726a04e
 edit button={"id":"s2"} →edit
   /draft/english = "The bill, please"
   /draft/id = "s2"

@@ -14,7 +14,7 @@ export default defineCapability({
       check: (def, { at, meta }) => sceneProblems({ ...def, id: at.split(" component ")[1] }, Array.isArray(meta.hosts) ? meta.hosts : []), // nodes, model sources and sizes, each problem with its fix
     },
   },
-  // its renderer is in packages/core/draw.tsx with the other drawing blocks, which the catalog already spreads
+  // its renderer is in packages/kit/components/draw.tsx with the other drawing blocks, which the catalog already spreads
   skill: "skill.md",
   when: "\\b(3\\s?d|three.?d|solar system|planets?|VR|virtual reality|headset|cardboard|glb|gltf)\\b",
   fallback: "3D needs WebGL2 or WebGPU; without it the scene shows a one-line note instead. \"View in your room\" needs an iPhone (AR Quick Look), or Android Chrome with Google Play Services for AR (the phone app or the web); Mac and Windows say so; VR needs a headset browser with WebXR, or a phone for the cardboard split screen",

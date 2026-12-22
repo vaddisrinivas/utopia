@@ -1061,5 +1061,20 @@
    "messages"
   ],
   "unstamped": true
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "bills": [
+     {
+      "name": "x",
+      "amount": 0,
+      "due": "2026-01-01",
+      "paid": false
+     }
+    ]
+   }
+  }
+ ]
 }

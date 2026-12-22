@@ -147,7 +147,7 @@ const m = vi.hoisted(() => ({
   player: null as null | Record<string, any>, haptic: vi.fn(), play: vi.fn(), event: vi.fn(async () => ({ action: "saved" })), clip: vi.fn(async () => true), speak: vi.fn(), schedule: vi.fn(async () => "n1"), copy: vi.fn(),
 }));
 const open = vi.hoisted(() => vi.fn());
-vi.mock("react-native", () => ({ Platform: os, AppState: { addEventListener: () => ({ remove() {} }) }, Share: { share: vi.fn(async () => ({})) }, Linking: { openURL: open }, Alert: { alert: (_t: string, _m: unknown, b: { onPress: () => void }[]) => b[0].onPress() } }));
+vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), AccessibilityInfo: { isReduceTransparencyEnabled: async () => false, addEventListener: () => ({ remove() {} }) }, ...(({ Platform: os, AppState: { addEventListener: () => ({ remove() {} }) }, Share: { share: vi.fn(async () => ({})) }, Linking: { openURL: open }, Alert: { alert: (_t: string, _m: unknown, b: { onPress: () => void }[]) => b[0].onPress() } })) }));
 vi.mock("expo-haptics", () => ({ impactAsync: m.haptic, ImpactFeedbackStyle: { Light: "light" } }));
 vi.mock("expo-clipboard", () => ({ setStringAsync: m.clip }));
 vi.mock("expo-speech", () => ({ speak: m.speak }));

@@ -1100,5 +1100,19 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "lesson days": [
+     {
+      "day": "2026-01-01",
+      "lessons": 0,
+      "lang": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

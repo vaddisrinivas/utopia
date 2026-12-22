@@ -1,7 +1,7 @@
 # framelist-edits — Edit Queue
 
 ## data
-start #b4ddfe47c7 photos:[3] draft:object ui:object view:object $me:object
+start #9ca022cd3f photos:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "due"
 computed /view/desc = false
 computed /view/list = [{"count":300,"due":"2026-12-08","id":"s2","name":"Fam…#a219e9f6b1
@@ -69,7 +69,7 @@ newer data kept: 2
     Text#title text="## New photo"
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Harbour walk" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
     DateTimeInput#in_due label="Due" enableDate=true quick=false value=""
-    TextField#in_status label="Status" variant="shortText" value=["To cull"] placeholder="e.g. Editing"
+    TextField#in_status label="Status" variant="shortText" value="To cull" placeholder="e.g. Editing"
     TextField#in_count label="Count" variant="number" value=0
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
@@ -83,7 +83,7 @@ newer data kept: 2
     Text#title text="## Edit photo"
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Harbour walk" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
     DateTimeInput#in_due label="Due" enableDate=true quick=false value=""
-    TextField#in_status label="Status" variant="shortText" value=["To cull"] placeholder="e.g. Editing"
+    TextField#in_status label="Status" variant="shortText" value="To cull" placeholder="e.g. Editing"
     TextField#in_count label="Count" variant="number" value=0
     Text#f_hist_h text="### History"
     List#f_hist
@@ -127,7 +127,7 @@ dup button={"count":300,"due":"2026-12-08","id":"s2","name":"Family portr…#114
   /view/s/avg = 405
   /view/s/count = 4
   /view/s/total = 1620
-  headless ok "Photo copied" #ca0d3cc8c4
+  headless ok "Photo copied" #d8440f6343
 edit button={"id":"s2"} →edit
   /draft/count = 300
   /draft/due = "2026-12-08"
@@ -135,7 +135,6 @@ edit button={"id":"s2"} →edit
   /draft/name = "Family portrait"
   /draft/photo = ∅
   /draft/remind = ∅
-  /draft/status = "To cull"
   /ui/editing = "s2"
   /view/history/0/item = {"count":300,"due":"2026-12-08","id":"s2","name":"Fami…#114f96de4c
   headless ok "Done" #e12a2c567e

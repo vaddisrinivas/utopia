@@ -1,7 +1,7 @@
 # todo-daily-focus — Daily Three
 
 ## data
-start #aed0365312 tasks:[3] draft:object ui:object view:object $me:object
+start #ef6c8984fe tasks:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "due"
 computed /view/desc = false
 computed /view/list = [{"done":false,"due":"2026-12-07","id":"s1","prio":"hi…#cd9206c620
@@ -72,7 +72,7 @@ newer data kept: 2
     TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Reply to landlord" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
     DateTimeInput#in_due label="Due" enableDate=true quick=false value=""
     CheckBox#in_done label="Done" value=false
-    TextField#in_prio label="Prio" variant="shortText" value=["low"] placeholder="e.g. high"
+    TextField#in_prio label="Prio" variant="shortText" value="low" placeholder="e.g. high"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#cancel variant="borderless" action=cancel{}
@@ -84,7 +84,7 @@ newer data kept: 2
     TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Reply to landlord" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
     DateTimeInput#in_due label="Due" enableDate=true quick=false value=""
     CheckBox#in_done label="Done" value=false
-    TextField#in_prio label="Prio" variant="shortText" value=["low"] placeholder="e.g. high"
+    TextField#in_prio label="Prio" variant="shortText" value="low" placeholder="e.g. high"
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
@@ -120,7 +120,7 @@ dup button={"done":false,"due":"2026-12-07","id":"s1","prio":"high","titl…#c60
   /view/md = "# Daily Three\n\n- Reply to landlord\n- Reply to land…#be108071cc
   /view/s/count = 4
   /view/s/pct = 25
-  headless ok "Task copied" #a930d8f9b1
+  headless ok "Task copied" #4e0cd22a49
 edit button={"id":"s1"} →edit
   /draft/due = "2026-12-07"
   /draft/id = "s1"

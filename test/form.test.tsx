@@ -21,7 +21,7 @@ const form = (photo: string) => [
   ...btn("save", "Save", "save", "primary"), ...btn("cancel", "Cancel", "cancel", "borderless"),
 ];
 async function mount(photo: string, surfaceId = "add") {
-  const { utopiaRendererCatalog } = await import("@utopia/core/utopiaCatalog");
+  const { utopiaRendererCatalog } = await import("@utopia/kit/catalog/utopiaCatalog");
   const { CATALOG_ID, utopiaCatalogSpec } = await import("@utopia/runtime/package");
   const processor = new MessageProcessor({ catalogs: [utopiaCatalogSpec] });
   processor.process([{ version: "1.0", createSurface: { surfaceId, catalogId: CATALOG_ID, components: form(photo), dataModel: { draft: { name: "", body: "", photo } } } }]);
@@ -51,7 +51,7 @@ describe("shared add/edit form", () => {
     expect(screen.queryByText("Remove photo")).not.toBeNull();
   });
   it("a picker with no options still shows, and a stored 0 reads as the placeholder", async () => {
-    const { utopiaRendererCatalog } = await import("@utopia/core/utopiaCatalog");
+    const { utopiaRendererCatalog } = await import("@utopia/kit/catalog/utopiaCatalog");
     const { CATALOG_ID, utopiaCatalogSpec } = await import("@utopia/runtime/package");
     const processor = new MessageProcessor({ catalogs: [utopiaCatalogSpec] });
     processor.process([{ version: "1.0", createSurface: { surfaceId: "s", catalogId: CATALOG_ID, dataModel: { d: { n: 0, c: [] } }, components: [

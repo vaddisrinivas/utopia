@@ -403,5 +403,19 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "milestones": [
+     {
+      "milestone": "x",
+      "date": "2026-01-01",
+      "state": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

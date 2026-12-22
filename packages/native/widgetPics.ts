@@ -4,9 +4,10 @@ import { Directory, File } from "expo-file-system";
 import { widgetsDirectory } from "expo-widgets";
 import type { WidgetSnapshot } from "@utopia/device/home";
 import { library } from "@utopia/util/libraryPort";
+import { x31 } from "@utopia/util/hash";
 import { makePicture } from "./picture";
 
-const name = (s: string) => `pic-${[...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7).toString(36)}-${s.length}.png`;
+const name = (s: string) => `pic-${x31(s, 7)}-${s.length}.png`;
 const made = new Map<string, Promise<string | undefined>>();
 
 /** The snapshot with each picture line's `pic` drawn into `image` (a file uri); a drawing that fails leaves its line out. */

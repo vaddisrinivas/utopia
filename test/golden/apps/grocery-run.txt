@@ -253,7 +253,7 @@ stock button={"aisle":"Bakery","name":"Bagels"} toast=["Added Bagels"] native=[[
   /view/s/count = 11
   /view/s/left = 8
   /view/todo = [{"aisle":"Bakery","at":"2026-03-14T15:09:26.000Z","co…#bec1b8c3cc
-  headless ok "Added Sample" #ce6a58fae1
+  headless ok "Added Sample" #88adb9799d
 toggle button={"id":"i3","v":false} native=[["haptic",null]]
   /items/2/got = true
   /view/byaisle = [{"label":"Produce","value":2},{"label":"Dairy","value…#881a1404a0

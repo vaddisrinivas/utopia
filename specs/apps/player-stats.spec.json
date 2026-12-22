@@ -1229,5 +1229,27 @@
     "player": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "stats": [
+     {
+      "player": "x",
+      "team": "x",
+      "opponent": "x",
+      "season": "x",
+      "date": "2026-01-01",
+      "pts": 0,
+      "reb": 0,
+      "ast": 0,
+      "stl": 0,
+      "min": 0,
+      "notes": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

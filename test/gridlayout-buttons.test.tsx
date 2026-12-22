@@ -32,3 +32,17 @@ it("a button in a GridLayout cell runs its action", async () => {
   await act(async () => void fireEvent.click(b));
   expect((rt.data as { tasks: { title: string }[] }).tasks[0].title).toBe("Hit");
 });
+
+// Edit mode: the select cell wraps the cell's own buttons; a button inside a button is invalid HTML (validateDOMNesting on shell:debug/design/eval, ar-sports).
+it("edit-mode cell does not nest a button inside a button", async () => {
+  const editApp = parsePackage(JSON.parse(JSON.stringify(base).replace('"edit":false', '"edit":true')));
+  const errs: string[] = [], orig = console.error;
+  console.error = (...a: unknown[]) => void errs.push(a.map(String).join(" "));
+  try {
+    const rt = new AppRuntime(editApp, undefined, { toast: () => undefined, native: (async () => undefined) as never });
+    const { container } = render(<AppView runtime={rt} />);
+    await act(() => new Promise((r) => setTimeout(r, 50)));
+    expect(container.querySelector('button button, [role="button"] [role="button"], button [role="button"], [role="button"] button')).toBeNull();
+    expect(errs.filter((e) => /validateDOMNesting|cannot contain a nested|descendant of <button>/.test(e))).toEqual([]);
+  } finally { console.error = orig; }
+});

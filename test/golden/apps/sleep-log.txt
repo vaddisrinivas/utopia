@@ -377,22 +377,22 @@ quick button={"hours":8,"quality":"Great"} →add
 remove button={} toast=["Entry deleted"]
   headless ok "Entry deleted" #d5c7bb19f8
 save button={} toast=["Night saved"] native=[["haptic",null]]
-  /nights = [{"alcohol":false,"at":"2026-03-14T15:09:26.000Z","bed…#3e7bfab1bd
+  /nights = [{"alcohol":false,"at":"2026-03-14T15:09:26.000Z","bed…#2619c0e72a
   /view/byq/0/label = "Good"
   /view/byq/0/value = 7
   /view/byq/1/label = "Fair"
-  /view/fx/alcohol/without = [{"alcohol":false,"at":"2026-03-14T15:09:26.000Z","bed…#e039160137
-  /view/fx/caffeine/without = [{"alcohol":false,"at":"2026-03-14T15:09:26.000Z","bed…#4a6bb59fb1
+  /view/fx/alcohol/without = [{"alcohol":false,"at":"2026-03-14T15:09:26.000Z","bed…#eaf98d8de4
+  /view/fx/caffeine/without = [{"alcohol":false,"at":"2026-03-14T15:09:26.000Z","bed…#02d6583653
   /view/fx/chart/2/value = -0.4
-  /view/fx/exercise/without = [{"alcohol":false,"at":"2026-03-14T15:09:26.000Z","bed…#2bc75d4fd7
+  /view/fx/exercise/without = [{"alcohol":false,"at":"2026-03-14T15:09:26.000Z","bed…#289877abb3
   /view/fx/screen/b = 7.7
   /view/fx/screen/diff = -0.4
   /view/fx/screen/text = "📱 Late screen: **7.3 h** with vs 7.7 h without (-0.4 h)"
-  /view/fx/screen/without = [{"alcohol":false,"at":"2026-03-14T15:09:26.000Z","bed…#246526be42
-  /view/fx/stress/without = [{"alcohol":false,"at":"2026-03-14T15:09:26.000Z","bed…#dfffa225bb
-  /view/list = [{"alcohol":false,"bed":"22:55","bedm":655,"caffeine":…#f2e7143db4
-  /view/main = [{"alcohol":false,"at":"2026-03-14T15:09:26.000Z","bed…#ebf15fa876
-  headless ok "Night saved" #624e6366b7
+  /view/fx/screen/without = [{"alcohol":false,"at":"2026-03-14T15:09:26.000Z","bed…#30c68f4cf2
+  /view/fx/stress/without = [{"alcohol":false,"at":"2026-03-14T15:09:26.000Z","bed…#06d9b7b927
+  /view/list = [{"alcohol":false,"bed":"22:55","bedm":655,"caffeine":…#9add9b5636
+  /view/main = [{"alcohol":false,"at":"2026-03-14T15:09:26.000Z","bed…#414bb4462f
+  headless ok "Night saved" #773608beb7
 save_settings args={} toast=["Reminders saved"] native=[["notify",{"at":"2026-03-14T22:45","body":"Dim the lights and put the phone away.","id":"bedtime","repeat":"day","title":"😴 Time to wind down…#8a30c774d8
   headless ok "Reminders saved" #d5c7bb19f8
 share button={} native=[["share","😴 Sleep Log: avg 7.6 h over the last 7 nights (goal 8 h), score 85. Sleep debt: 6.5 h this week."]]

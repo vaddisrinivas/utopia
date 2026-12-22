@@ -77,8 +77,9 @@ describe("remote content obeys the app's hosts", () => {
     expect(screen.getByText(/No page called constructor/)).toBeTruthy();
     const frame = await vi.waitFor(() => { const f = document.querySelector("iframe"); if (!f) throw new Error("not loaded yet"); return f; });
     expect(frame.getAttribute("sandbox")).toBe("allow-scripts");
-    expect(frame.getAttribute("srcdoc")).toContain("Content-Security-Policy");
-    expect(frame.getAttribute("srcdoc")).toContain('id="apply"');
+    // EMBED1 (ADR 0107): the frame loads the static embed.html (its CSP is asserted in test/embed-frame.test.ts); no srcdoc, so no inherited page CSP
+    expect(frame.getAttribute("srcdoc")).toBeNull();
+    expect(frame.getAttribute("src")).toMatch(/embed\.html/);
   });
   it("Map tiles", () => {
     show([], [{ component: "Map", lat: 1, lng: 1 }]);

@@ -412,5 +412,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "reactions": [
+     {
+      "trigger": "x",
+      "date": "2026-01-01",
+      "sev": 0,
+      "type": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

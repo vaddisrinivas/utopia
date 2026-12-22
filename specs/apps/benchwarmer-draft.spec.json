@@ -270,5 +270,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "prospects": [
+     {
+      "player": "x",
+      "tier": "x",
+      "round": 0,
+      "taken": false
+     }
+    ]
+   }
+  }
+ ]
 }

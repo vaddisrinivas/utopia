@@ -272,5 +272,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "games": [
+     {
+      "title": "x",
+      "min": 0,
+      "max": 0,
+      "weight": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

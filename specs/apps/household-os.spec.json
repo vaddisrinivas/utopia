@@ -11318,7 +11318,6 @@
        "children": {
         "path": "/view/board"
        },
-       "score": true,
        "item": {
         "view": "r15"
        },
@@ -11847,8 +11846,7 @@
        "children": {
         "componentId": "t22",
         "path": "/view/board"
-       },
-       "score": true
+       }
       },
       {
        "id": "t24",
@@ -13866,5 +13864,202 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "members": [
+     {
+      "name": "x",
+      "order": 0,
+      "points": 0,
+      "color": "x",
+      "emoji": "x",
+      "kid": false
+     }
+    ],
+    "rooms": [
+     {
+      "name": "x",
+      "emoji": "x"
+     }
+    ],
+    "chores": [
+     {
+      "title": "x",
+      "who": "x",
+      "every": "x",
+      "points": 0,
+      "next": "2026-01-01",
+      "last": "2026-01-01",
+      "room": "x",
+      "turn": "x"
+     }
+    ],
+    "chorelog": [
+     {
+      "chore": "x",
+      "who": "x",
+      "whoid": "x",
+      "date": "2026-01-01",
+      "points": 0,
+      "room": "x"
+     }
+    ],
+    "rewards": [
+     {
+      "title": "x",
+      "cost": 0,
+      "emoji": "x"
+     }
+    ],
+    "claims": [
+     {
+      "reward": "x",
+      "who": "x",
+      "cost": 0,
+      "date": "2026-01-01"
+     }
+    ],
+    "events": [
+     {
+      "title": "x",
+      "date": "2026-01-01",
+      "time": "x",
+      "who": "x",
+      "place": "x"
+     }
+    ],
+    "notes": [
+     {
+      "title": "x",
+      "text": "x",
+      "by": "x",
+      "pinned": false,
+      "kind": "x"
+     }
+    ],
+    "shopping": [
+     {
+      "name": "x",
+      "qty": 0,
+      "unit": "x",
+      "got": false,
+      "src": "x",
+      "list": "x"
+     }
+    ],
+    "items": [
+     {
+      "name": "x",
+      "room": "x",
+      "brand": "x",
+      "value": 0,
+      "bought": "2026-01-01",
+      "warranty": "2026-01-01",
+      "code": "x",
+      "serial": "x",
+      "qty": 0,
+      "min": 0,
+      "low": false,
+      "photo": "x",
+      "receipt": "x",
+      "note": "x"
+     }
+    ],
+    "upkeep": [
+     {
+      "title": "x",
+      "every": "x",
+      "next": "2026-01-01",
+      "last": "2026-01-01",
+      "who": "x",
+      "room": "x",
+      "cost": 0,
+      "note": "x"
+     }
+    ],
+    "upkeeplog": [
+     {
+      "title": "x",
+      "date": "2026-01-01",
+      "cost": 0,
+      "who": "x"
+     }
+    ],
+    "accounts": [
+     {
+      "name": "x",
+      "kind": "x",
+      "balance": 0,
+      "owner": "x"
+     }
+    ],
+    "txns": [
+     {
+      "date": "2026-01-01",
+      "what": "x",
+      "amount": 0,
+      "account": "x",
+      "cat": "x",
+      "kind": "x",
+      "who": "x",
+      "month": "x"
+     }
+    ],
+    "budgets": [
+     {
+      "cat": "x",
+      "limit": 0
+     }
+    ],
+    "bills": [
+     {
+      "name": "x",
+      "amount": 0,
+      "next": "2026-01-01",
+      "every": "x",
+      "account": "x",
+      "cat": "x"
+     }
+    ],
+    "recipes": [
+     {
+      "title": "x",
+      "serves": 0,
+      "minutes": 0,
+      "tags": "x",
+      "steps": "x"
+     }
+    ],
+    "ingredients": [
+     {
+      "recipe": "x",
+      "name": "x",
+      "qty": 0,
+      "unit": "x"
+     }
+    ],
+    "pantry": [
+     {
+      "name": "x",
+      "qty": 0,
+      "unit": "x",
+      "min": 0,
+      "where": "x",
+      "low": false
+     }
+    ],
+    "meals": [
+     {
+      "date": "2026-01-01",
+      "slot": "x",
+      "recipe": "x",
+      "title": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

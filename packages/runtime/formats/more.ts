@@ -1,5 +1,5 @@
 // The importers of the other apps' own files, as formats for the registry in formats.ts (so `readFile` and Settings › Import find them): Anki, Evernote, Garmin/Strava TCX, Things 3, TickTick. Read only.
-import { unb64 } from "@utopia/blocks/base64";
+import { unb64 } from "@utopia/util/bytes";
 import type { Format } from "@utopia/runtime/formats/formats";
 import { parseApkg } from "./apkg";
 import { parseEnex } from "./enex";

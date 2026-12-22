@@ -3006,5 +3006,28 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "blocks": [
+     {
+      "title": "x",
+      "day": "2026-01-01",
+      "start": "x",
+      "mins": 0,
+      "time": "x",
+      "kind": "x",
+      "place": "x",
+      "repeat": "x",
+      "lead": "x",
+      "task": false,
+      "done": false,
+      "notes": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -201,7 +201,7 @@ describe("the page", () => {
     expect(getAt(library.data("tiny"), ["cfg", "mins"])).toBe(60);
   });
   it("turns logs and timings on for one app from its page: nothing is kept until then (ADR 0067)", async () => {
-    const { enabled, traces, note, trace } = await import("@utopia/obs");
+    const { enabled, traces, note, trace } = await import("@utopia/device/obs");
     library.install(make({ actions: { ring: [{ set: "/cfg/x", to: 1 }] } }));
     const p = page("tiny");
     expect((p.d().switches as { what: string; key: string }[]).filter((x) => x.what === "obs").map((x) => x.key)).toEqual(["logs", "crashes", "traces"]);
@@ -211,6 +211,12 @@ describe("the page", () => {
     const rt = new AppRuntime(library.get("tiny")!, library.data("tiny"), { timed: (n, ms) => void trace("tiny", n, ms) });
     await rt.onAction({ action: { name: "ring", context: {} } } as never);
     expect(traces("tiny").map((t) => t.name)).toEqual(["ring"]);
+  });
+  it("shows no permission switch ON before the app is allowed, and never says 'Not allowed yet'", () => {
+    library.install(make({ permissions: ["camera"] }));
+    const sw = (page("tiny").d().switches as { what: string; on: boolean; title: string }[]);
+    expect(sw.filter((x) => x.what === "perm").map((x) => x.on)).toEqual([false]);
+    expect(sw.find((x) => x.what === "grant")?.title).not.toMatch(/Not allowed yet/);
   });
   it("switches a permission off and the call is refused; the approval switch takes consent back", async () => {
     library.install(make({ permissions: ["camera"], actions: { shoot: [{ native: "scan", args: {} }] } }));

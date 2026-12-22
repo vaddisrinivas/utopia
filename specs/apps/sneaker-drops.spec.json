@@ -419,5 +419,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "drops": [
+     {
+      "shoe": "x",
+      "release": "2026-01-01",
+      "retail": 0,
+      "entered": false
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -1,5 +1,6 @@
 // The phone's calendar and contacts: the natives that read or add events and pick a contact, and the repeat <-> RRULE bridge they use.
 import * as Calendar from "expo-calendar/legacy";
+import { utcDay } from "@utopia/util/date";
 import * as Contacts from "expo-contacts/legacy";
 import { parseRule, ruleText, type Rule } from "@utopia/blocks/calendar";
 import { defineNative, type Call } from "./registry";
@@ -15,7 +16,7 @@ const recurrence = (rule: unknown): Calendar.RecurrenceRule | undefined => {
 const rrule = (x: Calendar.RecurrenceRule | null | undefined): string => {
   const f = x && (Object.keys(FREQ) as (keyof typeof FREQ)[]).find((k) => FREQ[k] === x.frequency);
   if (!x || !f) return "";
-  const r: Rule = { freq: f, interval: x.interval || 1, ...(x.occurrence ? { count: x.occurrence } : {}), ...(x.endDate ? { until: new Date(x.endDate).toISOString().slice(0, 10) } : {}),
+  const r: Rule = { freq: f, interval: x.interval || 1, ...(x.occurrence ? { count: x.occurrence } : {}), ...(x.endDate ? { until: utcDay(new Date(x.endDate)) } : {}),
     ...(x.daysOfTheWeek?.length ? { byday: x.daysOfTheWeek.map((d) => ({ n: d.weekNumber ?? 0, d: d.dayOfTheWeek - 1 })) } : {}), ...(x.daysOfTheMonth?.length ? { bymonthday: x.daysOfTheMonth } : {}), ...(x.monthsOfTheYear?.length ? { bymonth: x.monthsOfTheYear.map(Number) } : {}) };
   return ruleText(r);
 };

@@ -626,5 +626,19 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "customers": [
+     {
+      "name": "x",
+      "stamps": 0,
+      "redeemed": false
+     }
+    ]
+   }
+  }
+ ]
 }

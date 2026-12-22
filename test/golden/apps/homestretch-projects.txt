@@ -1,7 +1,7 @@
 # homestretch-projects — Project Planner
 
 ## data
-start #587c551823 milestones:[3] draft:object ui:object view:object $me:object
+start #dfff373deb milestones:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "due"
 computed /view/desc = false
 computed /view/list = [{"due":"2026-12-04","id":"s1","project":"Volcano mode…#0888df7a7c
@@ -63,7 +63,7 @@ newer data kept: 2
     TextField#in_step label="Step" variant="shortText" value="" placeholder="e.g. Research" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#80ed1f95cf
     TextField#in_project label="Project" variant="shortText" value="" placeholder="e.g. Volcano model"
     DateTimeInput#in_due label="Due" enableDate=true quick=false value=""
-    TextField#in_status label="Status" variant="shortText" value=["To do"] placeholder="e.g. Done"
+    TextField#in_status label="Status" variant="shortText" value="To do" placeholder="e.g. Done"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#cancel variant="borderless" action=cancel{}
@@ -75,7 +75,7 @@ newer data kept: 2
     TextField#in_step label="Step" variant="shortText" value="" placeholder="e.g. Research" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#80ed1f95cf
     TextField#in_project label="Project" variant="shortText" value="" placeholder="e.g. Volcano model"
     DateTimeInput#in_due label="Due" enableDate=true quick=false value=""
-    TextField#in_status label="Status" variant="shortText" value=["To do"] placeholder="e.g. Done"
+    TextField#in_status label="Status" variant="shortText" value="To do" placeholder="e.g. Done"
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
@@ -109,7 +109,7 @@ dup button={"due":"2026-12-04","id":"s1","project":"Volcano model","statu…#844
   /view/list = [{"at":"2026-03-14T15:09:26.000Z","due":"2026-12-04","…#684f79a239
   /view/md = "# Project Planner\n\n- Research\n- Research\n- Build\n- Poster"
   /view/s/count = 4
-  headless ok "Milestone copied" #4a694bc559
+  headless ok "Milestone copied" #49feb83520
 edit button={"id":"s1"} →edit
   /draft/due = "2026-12-04"
   /draft/id = "s1"

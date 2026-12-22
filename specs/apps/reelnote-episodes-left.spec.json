@@ -364,5 +364,19 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "seriess": [
+     {
+      "show": "x",
+      "left": 0,
+      "service": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

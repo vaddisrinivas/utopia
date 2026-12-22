@@ -2,11 +2,11 @@
 // Pure and platform-light (no React Native imports), so apps and tests use it directly; the native arms in
 // device.ts wire it to the phone — see the "thumbnail", "ocr" and "mediaSearch" cases there. Speech-to-text
 // stays the existing "dictate" native (live mic); "record" plus these cover attachments end to end.
+import { fold } from "@utopia/util/text";
 import { netFetch } from "@utopia/net/fetch";
 const fetch = netFetch("shell");
 
 /** Case- and accent-blind text, for matching. */
-const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 /** The words (2+ letters or digits, folded) a string is cut into: the unit both the index and a query share. */
 export const tokens = (s: unknown): string[] => fold(String(s ?? "")).match(/[\p{L}\p{N}]{2,}/gu) ?? [];
 

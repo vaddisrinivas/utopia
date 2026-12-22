@@ -121,7 +121,7 @@ dup button={"amount":1800,"client":"Northwind Studio","due":"2026-11-30",…#6c2
   /view/s/done = 2
   /view/s/pct = 50
   /view/s/total = 6450
-  headless ok "Invoice copied" #feba2dbf2e
+  headless ok "Invoice copied" #6f6c9e2948
 edit button={"id":"s1"} →edit
   /draft/amount = 1800
   /draft/client = "Northwind Studio"

@@ -554,5 +554,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "clients": [
+     {
+      "client": "x",
+      "newprice": 0,
+      "effective": "2026-01-01",
+      "told": false
+     }
+    ]
+   }
+  }
+ ]
 }

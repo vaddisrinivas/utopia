@@ -3,10 +3,19 @@
   "version": "0.0.0",
   "private": true,
   "dependencies": {
+    "@utopia/a2ui": "*",
+    "@utopia/blocks": "*",
+    "@utopia/capabilities": "*",
     "@utopia/core": "*",
     "@utopia/device": "*",
+    "@utopia/editor": "*",
+    "@utopia/import": "*",
     "@utopia/native": "*",
+    "@utopia/net": "*",
+    "@utopia/runtime": "*",
+    "@utopia/scene": "*",
     "@utopia/theme": "*",
+    "@utopia/ui": "*",
     "@utopia/util": "*"
   },
   "exports": {

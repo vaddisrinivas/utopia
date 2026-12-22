@@ -1,7 +1,7 @@
 // The native boundary (packages/sync/osSearch.ts): a no-op until a build registers an indexer, and it never throws.
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("react-native", () => ({ Platform: { OS: "ios" } }));
+vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), AccessibilityInfo: { isReduceTransparencyEnabled: async () => false, addEventListener: () => ({ remove() {} }) }, ...(({ Platform: { OS: "ios" } })) }));
 const { registerOSIndexer, osSearchAvailable, publishOSIndex, clearOSIndex } = await import("@utopia/sync/osSearch");
 const items = [{ id: "a/1", app: "a", appName: "A", title: "t", subtitle: "s", url: "utopia://app/a?item=1", keywords: ["A"] }];
 

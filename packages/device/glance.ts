@@ -66,7 +66,7 @@ function found(p: { utopia: { id: string } }, rows: [string, Record<string, unkn
     }
 }
 
-const clamp = (n: number) => Math.min(1, Math.max(0, n));
+import { clamp01 as clamp } from "@utopia/util/math";
 const series = (rows: Record<string, unknown>[], f: string) => rows.map((r) => r[f]).filter((v): v is number => typeof v === "number" && Number.isFinite(v));
 const SKIP = new Set(["id", "at", "lat", "lon", "lng"]);
 /** What a wrist can use beyond reading, from the app's own rows: its first number series as a chart, and each one-value action as a stepper (the field holds numbers) or a text box. */

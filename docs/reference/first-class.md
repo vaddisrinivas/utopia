@@ -15,17 +15,17 @@ Check: `npx tsx scripts/first-class.mts --check`. `test/first-class.test.ts` fai
 
 | Platform | native | web | fallback | missing | n/a |
 | --- | --- | --- | --- | --- | --- |
-| android | 216 | 0 | 0 | 3 | 3 |
-| ios | 212 | 0 | 0 | 3 | 7 |
-| ipados | 206 | 0 | 0 | 3 | 13 |
-| web | 0 | 206 | 0 | 6 | 10 |
-| mac | 58 | 142 | 0 | 4 | 18 |
-| windows | 23 | 172 | 0 | 7 | 20 |
-| linux | 24 | 171 | 0 | 5 | 22 |
-| tv | 86 | 2 | 84 | 1 | 49 |
-| watch | 18 | 1 | 1 | 99 | 103 |
-| car | 2 | 0 | 5 | 167 | 48 |
-| headset | 34 | 144 | 0 | 3 | 41 |
+| android | 218 | 0 | 0 | 3 | 3 |
+| ios | 214 | 0 | 0 | 3 | 7 |
+| ipados | 208 | 0 | 0 | 3 | 13 |
+| web | 0 | 207 | 0 | 7 | 10 |
+| mac | 58 | 144 | 0 | 4 | 18 |
+| windows | 23 | 174 | 0 | 7 | 20 |
+| linux | 24 | 173 | 0 | 5 | 22 |
+| tv | 87 | 2 | 85 | 1 | 49 |
+| watch | 18 | 1 | 1 | 101 | 103 |
+| car | 2 | 0 | 5 | 169 | 48 |
+| headset | 34 | 146 | 0 | 3 | 41 |
 
 ## Gaps by bridge (fewest bridges that fill the most cells, least code first on a tie)
 
@@ -38,8 +38,8 @@ A gap is a cell below native where the platform has a native API for the feature
 | 3 | react-native-tvos for a native Apple TV build | 18 | 4 | react-native-tvos, @react-native-tvos/config-tv (MIT) |
 | 4 | Thin own Expo modules over system SDKs (modules/utopia-*) | 7 | 3 | expo-modules-core (MIT); system SDKs |
 | 5 | expo-widgets (installed): widget families, Live Activities, lock-screen and watch widgets | 3 | 2 | expo-widgets, @expo/ui (MIT) |
-| 6 | @bacons/apple-targets (installed): extra Apple targets (Share extension, App Intents, watch complications) | 2 | 3 | @bacons/apple-targets (MIT) |
-| 7 | Browser standard APIs (no library) | 1 | 1 | Web platform: Web Share, Web NFC, Web Bluetooth, Web Serial, Wake Lock, Badging, Contact Picker |
+| 6 | Browser standard APIs (no library) | 2 | 1 | Web platform: Web Share, Web NFC, Web Bluetooth, Web Serial, Wake Lock, Badging, Contact Picker |
+| 7 | @bacons/apple-targets (installed): extra Apple targets (Share extension, App Intents, watch complications) | 2 | 3 | @bacons/apple-targets (MIT) |
 | 8 | WebXR on headset browsers | 1 | 1 | three (MIT, installed) |
 
 ### 1. Tauri 2 desktop shell for Windows and Linux (the Mac web view could follow)
@@ -62,13 +62,13 @@ ActivityKit, App Intents, AppFunctions, Health Services bits not in a library. F
 
 already a dependency; add the missing families and a Live Activity. Fills: `surface widgets` (mac); `surface live-activities` (ios, ipados).
 
-### 6. @bacons/apple-targets (installed): extra Apple targets (Share extension, App Intents, watch complications)
+### 6. Browser standard APIs (no library)
+
+feature-detect and use; no install. Fills: `op folder` (web); `op arStart` (web).
+
+### 7. @bacons/apple-targets (installed): extra Apple targets (Share extension, App Intents, watch complications)
 
 targets/watch already uses it. Fills: `surface assistant` (mac, watchos).
-
-### 7. Browser standard APIs (no library)
-
-feature-detect and use; no install. Fills: `op folder` (web).
 
 ### 8. WebXR on headset browsers
 
@@ -102,6 +102,7 @@ scene3d lane. Fills: `op folder` (headset).
 | `Board` | shell | N | N | N | W | W | W | W | N | · | **M** | W |
 | `Page` | shell | N | N | N | W | W | W | W | N | **M** | **M** | W |
 | `Section` | shell | N | N | N | W | W | W | W | N | **M** | **M** | W |
+| `Disclosure` | shell | N | N | N | W | W | W | W | N | **M** | **M** | W |
 | `GridLayout` | shell | N | N | N | W | W | W | W | N | **M** | **M** | W |
 | `AppPreview` | shell | N | N | N | W | W | W | W | N | · | **M** | W |
 | `Glyph` | shell | N | N | N | W | W | W | W | N | **M** | **M** | W |
@@ -219,7 +220,7 @@ scene3d lane. Fills: `op folder` (headset).
 | `serialClose` | serial | N | · | · | W | N | N | N | · | · | · | · |
 | `background` | background | N | N | N | W | N | N | N | N | **M** | **M** | N |
 | `agent` | core | N | N | N | W | W | W | W | N | **M** | **M** | W |
-| `arStart` | ar | N | N | N | W | · | · | · | · | · | · | N |
+| `arStart` | ar | N | N | N | **M** | · | · | · | · | · | · | N |
 
 ## Shell capability families (packages/spec/v2/capabilities.json)
 
@@ -246,6 +247,7 @@ scene3d lane. Fills: `op folder` (headset).
 | `diagnostics` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
 | `discover` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
 | `docs` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
+| `doctor` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `embed` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
 | `features` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
 | `feed` | shell | N | N | N | W | W | W | W | F | · | **M** | W |

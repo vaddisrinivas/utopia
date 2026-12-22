@@ -2706,5 +2706,31 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "entries": [
+     {
+      "mood": "x",
+      "score": 0,
+      "note": "x",
+      "body": "x",
+      "tags": "x",
+      "photo": "x",
+      "place": "x",
+      "weather": "x",
+      "date": "2026-01-01",
+      "locked": false
+     }
+    ],
+    "prompts": [
+     {
+      "text": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

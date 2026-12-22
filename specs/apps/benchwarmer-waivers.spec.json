@@ -298,5 +298,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "targets": [
+     {
+      "player": "x",
+      "why": "x",
+      "rank": 0,
+      "claimed": false
+     }
+    ]
+   }
+  }
+ ]
 }

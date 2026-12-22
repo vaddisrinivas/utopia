@@ -17,7 +17,7 @@ afterEach(cleanup);
 
 const mount = async (host: string, widget = "cash", app = "money") => {
   const { A2uiSurface } = await import("@utopia/core/Surface");
-  const { utopiaRendererCatalog } = await import("@utopia/core/utopiaCatalog");
+  const { utopiaRendererCatalog } = await import("@utopia/kit/catalog/utopiaCatalog");
   const { WidgetHost, embedRenderer } = await import("@utopia/core/embed");
   const { CATALOG_ID, utopiaCatalogSpec } = await import("@utopia/runtime/package");
   const cats: never[] = [];

@@ -107,7 +107,7 @@ newer data kept: 2
 
 ## actions
 add_by_voice args={} toast=["Say what to add"]
-  headless ok "Done" #7713650257
+  headless ok "Done" #709637cd49
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🍿 "}]]
   /ui/added = "added"
 cancel button={}
@@ -126,15 +126,15 @@ dictate button={} native=[["dictate",null]]
   /draft/note = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
 dup button={"day":"2026-12-04","id":"s3","note":"Sharp","stars":4,"title":"Parasite"} toast=["Entry copied"] native=[["haptic",null]]
-  /entrys = [{"at":"2026-03-14T15:09:26.000Z","day":"2026-12-04","…#9994f99df7
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","day":"2026-12-04","…#9994f99df7
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","day":"2026-12-04","…#3ab71fac29
+  /entrys = [{"at":"2026-03-14T15:09:26.000Z","day":"2026-12-04","…#dde5d18f59
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","day":"2026-12-04","…#dde5d18f59
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","day":"2026-12-04","…#8862d0d583
   /view/md = "# Film Diary\n\n- Parasite\n- Parasite\n- Paddington 2\n- Arrival"
   /view/s/avg = 4.5
   /view/s/count = 4
   /view/s/total = 18
   /view/s/week = 18
-  headless ok "Entry copied" #649644578f
+  headless ok "Entry copied" #a1f72665b0
 edit button={"id":"s3"} →edit
   /draft/day = "2026-12-04"
   /draft/id = "s3"
@@ -160,10 +160,10 @@ save button={} toast=["Film is required"]
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"reelnote-diary.md","text":"# Film Diary\n\n- Parasite\n- Paddington 2\n- Arrival"}]]
 share button={} native=[["share","🍿 Film Diary\n• Parasite\n• Paddington 2\n• Arrival"]]
 speak_add button={} native=[["dictate",null],["haptic",null]]
-  /entrys = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#a9146daac7
+  /entrys = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#a71a702470
   /ui/said = "two lattes and a croissant"
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#a9146daac7
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#be26719bf7
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#a71a702470
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#7f22649007
   /view/md = "# Film Diary\n\n- two lattes and a croissant\n- Paras…#296b225256
   /view/s/count = 4
 

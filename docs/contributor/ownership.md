@@ -25,7 +25,7 @@ A lane may change core (the paths in `scripts/core-guard.mts`) only if `docs/dec
 
 ## Core fitness ratchets (CORE3)
 
-`test/core-fitness.test.ts` freezes the shape of the core (`packages/core`, `packages/a2ui`, `src/app`, `src/brand*.ts`, `src/profile.ts`, `app.config.ts`, `packages/native/registry.ts`) at today's numbers. Ceilings and a `why` each live in `test/core-fitness.json`; counting is plain line regexes over `git ls-files` (tests and `.gen.` files excluded), about 1 s.
+`test/core-fitness.test.ts` freezes the shape of the core (`packages/core`, `packages/a2ui`, `src/app`, `src/brand*.ts`, `scripts/profile.ts`, `app.config.ts`, `packages/native/registry.ts`) at today's numbers. Ceilings and a `why` each live in `test/core-fitness.json`; counting is plain line regexes over `git ls-files` (tests and `.gen.` files excluded), about 1 s.
 - Line limit: no core file over 500 lines, except frozen ones (`fileLines`), which may only shrink; a frozen entry that no longer matches the file fails the test, so lower it.
 - Ceilings: shell imports (renderer, app), `Platform.OS`, literal style numbers and hex colours (outside `theme.ts`), DOM access in the renderer (outside `*.web.*`). `packages/a2ui` may import only itself, `packages/spec` and npm packages.
 - Lowering a ceiling is free. Raising one needs an owner-signed `core-allow.yaml` entry (CORE1) and an ADR. Keep this test in CORE1's always-run list.

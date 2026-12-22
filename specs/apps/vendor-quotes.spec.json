@@ -280,5 +280,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "quotes": [
+     {
+      "vendor": "x",
+      "price": 0,
+      "notes": "x",
+      "chosen": false
+     }
+    ]
+   }
+  }
+ ]
 }

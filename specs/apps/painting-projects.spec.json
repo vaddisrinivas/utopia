@@ -267,5 +267,19 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "paintings": [
+     {
+      "title": "x",
+      "medium": "x",
+      "stage": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

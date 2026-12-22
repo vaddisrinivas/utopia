@@ -121,7 +121,7 @@ dup button={"date":"2026-12-03","id":"s3","name":"Olive oil","price":7.9,"store"
   /view/s/count = 4
   /view/s/total = 33.5
   /view/s/week = 4
-  headless ok "Quote copied" #6ec8ae4bab
+  headless ok "Quote copied" #992df4000a
 edit button={"id":"s3"} →edit
   /draft/date = "2026-12-03"
   /draft/id = "s3"

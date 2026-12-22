@@ -6,6 +6,10 @@ export const hook = {
   nm: (p?: { name?: string } | null, or = "") => p?.name ?? or,
 };
 export const w = (s: string, v?: Vars) => hook.w(s, v);
+/** Developer wording that must never reach a person: capability checks ("nav.go is not declared…", "No capability x.y"). */
+const DEV = /\bNo capability\b|is not declared in this app's capabilities|is only for Utopia's own apps|\bis not an op\b/;
+/** A toast or banner line for a person: developer-only text becomes one plain sentence; everything else is unchanged. */
+export const plain = (m: string): string => (DEV.test(m) ? w("This app can't do that here.") : m);
 export const locale = () => hook.locale();
 export const nm = (p?: { name?: string } | null, or = "") => hook.nm(p, or);
 /** An error a person reads: the English template and its values travel with it; the shell renders it through w() where it shows it (`said`, src/shell/strings/localize.ts). `message` is the filled English, so logs and tests read it as before. */

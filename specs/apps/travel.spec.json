@@ -20205,5 +20205,119 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "trips": [
+     {
+      "name": "x",
+      "dest": "x",
+      "start": "2026-01-01",
+      "end": "2026-01-01",
+      "emoji": "x",
+      "kind": "x",
+      "cur": "x",
+      "budget": 0,
+      "travelers": 0,
+      "lat": 0,
+      "lng": 0,
+      "laundry": false,
+      "wlo": 0,
+      "whi": 0,
+      "wrain": 0,
+      "wsrc": "x",
+      "note": "x"
+     }
+    ],
+    "plan": [
+     {
+      "trip": "x",
+      "date": "2026-01-01",
+      "time": "x",
+      "end": "x",
+      "at": "x",
+      "title": "x",
+      "kind": "x",
+      "place": "x",
+      "to": "x",
+      "until": "2026-01-01",
+      "ref": "x",
+      "cost": 0,
+      "booked": false,
+      "lat": 0,
+      "lng": 0,
+      "note": "x"
+     }
+    ],
+    "places": [
+     {
+      "trip": "x",
+      "name": "x",
+      "kind": "x",
+      "lat": 0,
+      "lng": 0,
+      "note": "x",
+      "seen": false
+     }
+    ],
+    "pack": [
+     {
+      "trip": "x",
+      "name": "x",
+      "cat": "x",
+      "qty": 0,
+      "done": false,
+      "who": "x"
+     }
+    ],
+    "spend": [
+     {
+      "trip": "x",
+      "title": "x",
+      "amt": 0,
+      "cat": "x",
+      "date": "2026-01-01",
+      "who": "x",
+      "shared": false
+     }
+    ],
+    "people": [
+     {
+      "trip": "x",
+      "name": "x"
+     }
+    ],
+    "docs": [
+     {
+      "title": "x",
+      "kind": "x",
+      "ref": "x",
+      "expires": "2026-01-01",
+      "photo": "x",
+      "note": "x",
+      "who": "x"
+     }
+    ],
+    "notes": [
+     {
+      "trip": "x",
+      "title": "x",
+      "body": "x"
+     }
+    ],
+    "tpl": [
+     {
+      "tpl": "x",
+      "name": "x",
+      "cat": "x",
+      "per": 0,
+      "cap": 0,
+      "when": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

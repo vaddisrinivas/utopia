@@ -370,5 +370,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "nights": [
+     {
+      "game": "x",
+      "date": "2026-01-01",
+      "players": 0,
+      "hosted": false
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -7,11 +7,12 @@ import { randomBytes } from "@noble/ciphers/utils.js";
 import { hkdf } from "@noble/hashes/hkdf.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { utf8ToBytes } from "@noble/hashes/utils.js";
-import { b64, unb64 } from "@utopia/blocks/base64";
+import { b64, unb64 } from "@utopia/util/bytes";
 import { fileOf, type Store } from "./folder";
 import { space2 } from "@utopia/runtime/session/sync";
+import { ls } from "@utopia/util/store";
 
-const ls = () => globalThis.localStorage, TEXT = "utopia-sealed-1:", MAGIC = utf8ToBytes("UTS1"), dec = new TextDecoder();
+const TEXT = "utopia-sealed-1:", MAGIC = utf8ToBytes("UTS1"), dec = new TextDecoder();
 /** The files Utopia itself keeps: the index, app and data files, the merge's content, media, backups. Never a name of yours. */
 const own = (n: string) => n === "utopia.json" || n === "utopia.crdt.json" || /\.(?:utopia|data)\.json$/.test(n) || /^utopia-backup-/.test(n) || !!fileOf(`media:${n}`);
 const binary = (n: string) => !!fileOf(`media:${n}`);

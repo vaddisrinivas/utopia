@@ -7,7 +7,7 @@ summary: Generated from the code: the app file format and everything apps can us
 
 # Reference
 
-These pages are written by `scripts/docs-ref.mts` from the code, so they match this build.
+These pages are kept in step with the app, so they match this version.
 
 - [App file](app-file.md): every field of a `.utopia.json` file.
 - [Components](components.md): what screens are made of, and functions.

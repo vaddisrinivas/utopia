@@ -272,5 +272,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "lines": [
+     {
+      "item": "x",
+      "amount": 0,
+      "payday": "x",
+      "funded": false
+     }
+    ]
+   }
+  }
+ ]
 }

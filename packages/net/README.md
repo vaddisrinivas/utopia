@@ -6,15 +6,15 @@ Network and egress layer: fetch guard and policy, logging, secrets, push, RTC/si
 
 Modules other packages, `src/`, scripts or tests import (`@utopia/net/<path>`, importer count):
 
-- `fetch` (37)
-- `secrets` (18)
-- `log` (14)
+- `fetch` (38)
+- `log` (18)
+- `secrets` (17)
 - `egress` (11)
+- `build` (10)
 - `guard` (10)
-- `build` (9)
 - `hookbox` (5)
+- `failed` (4)
 - `secrets.web` (4)
-- `failed` (2)
 - `push` (2)
 - `lan` (1, tests only)
 - `policy` (1, tests only)
@@ -22,8 +22,8 @@ Modules other packages, `src/`, scripts or tests import (`@utopia/net/<path>`, i
 
 ## Dependencies
 
-- Imports: `spec`
-- Imported by: `ai`, `blocks`, `device`, `drime`, `native`, `obs`, `runner`, `runtime`, `sync`
+- Imports: `spec`, `util`
+- Imported by: `ai`, `device`, `drime`, `kit`, `native`, `runner`, `runtime`, `sync`
 
 ## Injected / ported
 

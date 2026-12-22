@@ -21,7 +21,7 @@ it("shows each place's panel and runs the relay's ops", async () => {
   });
   const d = () => rt.data as Record<string, unknown[]>, act = (name: string, context = {}) => rt.onAction({ action: { name, context } } as never);
   expect([d().pick, d().deviceOn.length, d().relayOn, d().googleOn, d().folderOn]).toEqual(["device", 1, [], [], []]);
-  expect((storage.state!() as { inUse: string }).inUse).toBe("This device only, nothing leaves it");
+  expect((storage.state!() as { inUse: string }).inUse).toBe("This device only: sync is off, nothing has left it");
   await act("choose", { id: "folder" });
   expect([d().deviceOn, d().folderOn.length, d().moreOn]).toEqual([[], 1, []]);
   await act("more");
@@ -57,4 +57,19 @@ it("shows each place's panel and runs the relay's ops", async () => {
   expect(d().fstate).toBe("✗ That isn't a web address");
   expect(library.syncConfig()).toBeNull();
   expect(storage.state!({ only: "relay" })).toMatchObject({ whole: [], only: [{}] }); // the welcome's pair step
+});
+
+describe("trust wording and defaults (APPFIX4)", () => {
+  it("a weak code is refused for the public relay before sync is set up; the default order has no nostr", async () => {
+    const said = await storage.ops!.relaySync({ relay: "nostr", code: "abc" } as never);
+    expect(String(said)).toMatch(/Nothing was sent/);
+    expect(library.syncConfig()).toBeNull();
+    expect(library.routes()).not.toContain("nostr");
+  });
+  it("the sync code field is masked and the backup copy does not promise sealed secrets", async () => {
+    const { readFileSync } = await import("node:fs");
+    expect(readFileSync("apps/system/storage.utopia.json", "utf8")).toMatch(/"id": "code",\s*"component": "TextField",\s*"variant": "obscured"/);
+    const { en } = await import("../src/shell/strings/en");
+    expect(en["backup.about"]).not.toMatch(/sealed/);
+  });
 });

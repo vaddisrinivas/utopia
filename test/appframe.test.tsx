@@ -50,6 +50,7 @@ describe("the ⋯ menu", () => {
   });
 
   it("QR code shows the link; Icon sets an emoji and Reset takes it away", async () => {
+    vi.spyOn(library, "syncShared").mockResolvedValue(false); // the open shared app polls its relay: none here
     const asked = vi.spyOn(library, "share").mockImplementation(async (id) => { const c = newShare("nostr", id); library.setShare(id, c); return c; }); // Habits is too big for a camera: its QR carries the live-share link (no network here)
     render(<AppScreen />);
     await settle();

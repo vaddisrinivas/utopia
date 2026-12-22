@@ -196,7 +196,7 @@ newer data kept: 2
 
 ## actions
 add_by_voice args={} toast=["Say what to add"]
-  headless ok "Done" #0663bd154c
+  headless ok "Done" #4f732ef251
 after_save args={}
   headless ok "Done" #67e19d7b69
 ai_next_do button={}
@@ -227,24 +227,24 @@ dictate button={} native=[["dictate",null]]
   /draft/notes = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
 dup button={"date":"2026-12-17","game":"Hollow Knight","hours":35,"id":"s…#da39a6ba2c toast=["Game copied"] native=[["haptic",null]]
-  /games = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-17",…#2641de7da7
+  /games = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-17",…#a2e4bd9475
   /view/ai_names = "Hollow Knight, Hollow Knight, Elden Ring, Hades II"
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-17",…#2641de7da7
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-17",…#a2e4bd9475
   /view/chart/0/label = "Switch"
   /view/chart/0/value = 70
   /view/chart/1/label = "PC"
   /view/chart/1/value = 30
   /view/chart/2/label = "PS5"
   /view/chart/2/value = 100
-  /view/day = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-17",…#2641de7da7
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-17",…#e6173cee12
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-17",…#a2e4bd9475
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-17",…#2f07d00cf6
   /view/md = "# Game Backlog\n\n- Hollow Knight\n- Hollow Knight\n-…#045755474e
   /view/s/avg = 50
   /view/s/count = 4
   /view/s/pct = 25
   /view/s/total = 200
   /view/s/week = 4
-  headless ok "Game copied" #c2dff41b53
+  headless ok "Game copied" #b768b24f6d
 edit button={} →edit
   /draft = ∅
   /ui/editing = ∅
@@ -313,18 +313,18 @@ record button={} native=[["record",null]]
 remove button={} toast=["Game deleted"]
   headless ok "Game deleted" #67e19d7b69
 row_add args={} native=[["haptic",null]]
-  /games = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#30664f9082
+  /games = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#406a6aacf6
   /view/ai_names = "Hollow Knight, Elden Ring, Hades II, New game"
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#30664f9082
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#406a6aacf6
   /view/chart/0/value = 31
-  /view/day = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#30664f9082
-  /view/list = [{"date":"2026-12-17","game":"Hollow Knight","hours":3…#91682d05cd
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#406a6aacf6
+  /view/list = [{"date":"2026-12-17","game":"Hollow Knight","hours":3…#afe3c3a801
   /view/md = "# Game Backlog\n\n- Hollow Knight\n- Elden Ring\n- Ha…#18d55fd238
   /view/s/avg = 41.5
   /view/s/count = 4
   /view/s/pct = 25
   /view/s/total = 166
-  headless ok "Done" #dede8dd9b0
+  headless ok "Done" #5014f895bc
 save button={} toast=["Game is required"]
   headless ok "Game is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
@@ -334,13 +334,13 @@ share button={} native=[["share","Game Backlog\n• Hollow Knight\n• Elden Rin
 speak button={"more":"","text":"Hollow Knight"} native=[["speak","Hollow Knight. "]]
   headless ok "Done" #67e19d7b69
 speak_add button={} native=[["dictate",null],["haptic",null]]
-  /games = [{"at":"2026-03-14T15:09:26.000Z","game":"two lattes a…#70f6cd1bfe
+  /games = [{"at":"2026-03-14T15:09:26.000Z","game":"two lattes a…#b4a50937d6
   /ui/said = "two lattes and a croissant"
   /view/ai_names = "two lattes and a croissant, Hollow Knight, Elden Ring, Hades II"
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","game":"two lattes a…#70f6cd1bfe
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","game":"two lattes a…#b4a50937d6
   /view/chart = [{"label":"—","value":0},{"label":"PC","value":30},{"l…#995cdf7a0e
-  /view/day = [{"at":"2026-03-14T15:09:26.000Z","game":"two lattes a…#70f6cd1bfe
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","game":"two lattes a…#05f13c1d15
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","game":"two lattes a…#b4a50937d6
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","game":"two lattes a…#76a132bdb2
   /view/md = "# Game Backlog\n\n- two lattes and a croissant\n- Hol…#c09988544c
   /view/s/count = 4
   /view/s/pct = 25

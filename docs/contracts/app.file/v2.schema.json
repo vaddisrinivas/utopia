@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://apps.thetechcruise.com/contracts/app.file/2.14.0.schema.json",
+  "$id": "https://apps.thetechcruise.com/contracts/app.file/2.16.0.schema.json",
   "title": "Utopia app file (v2)",
   "description": "One .utopia.json file, spec 2 (ADR 0037): the screens (`messages`, ui) and a `utopia` block split into parts: data, actions, functions, tools, triggers, permissions, theme, capabilities. The keys that did not change from v1 (id, icon, color, category, rev, needs, wants, strings, targets, about, widget, contributes, blocks, session) are defined in utopia-v1.schema.json, which this file references; a v1 file is converted to this shape by packages/spec/src/v1to2.ts.",
   "type": "object",
@@ -3924,7 +3924,12 @@
                     "serialClose",
                     "background",
                     "agent",
-                    "arStart"
+                    "arStart",
+                    "webrtc.call",
+                    "media.render",
+                    "media.trim",
+                    "audio.spatial",
+                    "video.seek"
                   ]
                 },
                 "args": {},
@@ -4552,7 +4557,12 @@
                     "serialClose",
                     "background",
                     "agent",
-                    "arStart"
+                    "arStart",
+                    "webrtc.call",
+                    "media.render",
+                    "media.trim",
+                    "audio.spatial",
+                    "video.seek"
                   ]
                 },
                 "args": {},
@@ -5169,6 +5179,7 @@
           "Board": "Columns of cards from one list (`data`, column in `field`): drag cards between columns and places, add/rename/reorder columns with WIP limits (`columns` bound to data), several boards (`board`), labels, due dates, checklist progress (`checks`), and workflow `rules` on a move.",
           "Page": "The screen as a page: `children` in one column no wider than the theme's page width (1200), centred, with the theme's padding. Make it the root of an app that should read well on a desktop.",
           "Section": "A titled part of a page: `title`, `children`; with an `action`, a \"See all\" button on the title line runs it, so give it a `context` with the section's `id`. Put a card List inside and \"See all\" can open the whole collection.",
+          "Disclosure": "A `title` line that opens and closes its `child` (ADR 0106); closed at first. `open` bound to a boolean path keeps the state in the app's data, else the screen keeps it. Reads as a button with aria-expanded.",
           "GridLayout": "Cells on a 4, 8 or 12 column grid by window width (ADR 0079): `items` (a bound list of `{id, label, cols, rows}`; `full: true` takes the whole width), `template` (the component each item draws, in its own scope). With `edit` a tap selects a cell (written to the bound `selected`) and a drag moves it: `onMove` runs with `$event.id` and `$event.to`. Resizing, removing and Undo are the app's own actions on the selected cell.",
           "AppPreview": "A live app inside a screen, never saving: `app` is the bound app file as JSON text (an object in the data would have its own paths read as the screen's), shown at its own starting data; it starts again when the file changes. For a screen that shows a draft before it is installed."
         },

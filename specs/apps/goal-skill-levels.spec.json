@@ -350,5 +350,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "skills": [
+     {
+      "skill": "x",
+      "level": 0,
+      "target": 0,
+      "next": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

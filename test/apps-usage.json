@@ -104,6 +104,9 @@
  "test/e2-reference.test.ts": "none",
  "test/e2e/apps.spec.ts": "none",
  "test/e2e/crawl.spec.ts": "all",
+ "test/e2e/embed.spec.ts": [
+  "workspace-simple"
+ ],
  "test/e2e/fixtures.ts": "all",
  "test/e2e/limits.spec.ts": [
   "habits"
@@ -111,6 +114,9 @@
  "test/e2e/os.spec.ts": "none",
  "test/e2e/party.spec.ts": [
   "party-game"
+ ],
+ "test/e2e/paste-install.spec.ts": [
+  "habits"
  ],
  "test/e2e/shell.spec.ts": "none",
  "test/e2e/shop.spec.ts": "all",
@@ -132,6 +138,10 @@
  ],
  "test/find.test.ts": "all",
  "test/fitness.test.ts": "all",
+ "test/fix2-layout.test.ts": [
+  "money",
+  "notes"
+ ],
  "test/flows.test.ts": [
   "workflows"
  ],
@@ -150,6 +160,9 @@
  "test/game.test.ts": "none",
  "test/gen3.test.ts": "all",
  "test/golden-run.ts": "none",
+ "test/gradient-ink.test.ts": [
+  "lexi-hunt"
+ ],
  "test/gridlayout-buttons.test.tsx": [
   "workspace-simple"
  ],
@@ -189,6 +202,7 @@
   "habits"
  ],
  "test/linked.test.ts": "all",
+ "test/lint-props.test.ts": "all",
  "test/lists.test.ts": [
   "habits"
  ],
@@ -226,7 +240,11 @@
  "test/notes-templates-n3.test.ts": [
   "notes"
  ],
+ "test/notion-web.test.ts": [
+  "system/notion"
+ ],
  "test/one-home.test.ts": "all",
+ "test/one-search-box.test.ts": "all",
  "test/pack-links.test.ts": "all",
  "test/packs.test.ts": "none",
  "test/pads.test.ts": "all",
@@ -252,6 +270,9 @@
   "tip-and-split",
   "trip-pot",
   "trip-split"
+ ],
+ "test/paste-any-file.test.ts": [
+  "habits"
  ],
  "test/perf-budget.test.ts": "all",
  "test/perf.test.tsx": [
@@ -284,6 +305,10 @@
  ],
  "test/secrets.test.ts": [
   "notes"
+ ],
+ "test/seed-not-real.test.ts": [
+  "ar-sports",
+  "pair-up"
  ],
  "test/selfcheck.test.ts": [
   "client-jobs"
@@ -321,6 +346,9 @@
  ],
  "test/sports-sim.test.ts": [
   "ar-sports"
+ ],
+ "test/storage-app.test.tsx": [
+  "system/storage"
  ],
  "test/storage-backends.test.ts": [
   "habits"

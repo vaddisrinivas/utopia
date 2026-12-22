@@ -2,7 +2,7 @@
 // the generated reference and the bundle are current, and every link between pages lands on a page.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { CONNECTORS } from "@utopia/connectors";
+import { BUILT_INS as CONNECTORS } from "@utopia/runtime/builtins";
 import { NATIVE, PERMISSIONS } from "@utopia/runtime/package";
 import { HELP } from "../src/shell/docs/help";
 import { docHref, resolveLink, searchDocs } from "../src/shell/docs/links";

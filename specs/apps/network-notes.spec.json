@@ -459,5 +459,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "contacts": [
+     {
+      "name": "x",
+      "context": "x",
+      "followup": "2026-01-01",
+      "done": false
+     }
+    ]
+   }
+  }
+ ]
 }

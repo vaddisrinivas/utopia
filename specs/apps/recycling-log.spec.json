@@ -1853,5 +1853,22 @@
   "known": [
    "icon button with no label at r_edit"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "drops": [
+     {
+      "note": "x",
+      "material": "x",
+      "kg": 0,
+      "date": "2026-01-01",
+      "intentionalFuture": false,
+      "search": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -360,5 +360,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "emails": [
+     {
+      "subject": "x",
+      "to": "x",
+      "nudge": "2026-01-01",
+      "replied": false
+     }
+    ]
+   }
+  }
+ ]
 }

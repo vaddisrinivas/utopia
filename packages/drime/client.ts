@@ -1,3 +1,4 @@
+import { shortId } from "@utopia/util/id";
 // The few Drime routes the store uses (documented ones, packages/drime/openapi.yaml), over plain fetch. Not the owner's
 // drime-toolkit SDK: its upload wraps bytes in a Blob, which React Native can't make (and Drime runs on phones only).
 import { netFetch } from "@utopia/net/fetch";
@@ -12,7 +13,7 @@ type Req = { query?: Record<string, string | number | number[] | undefined>; jso
 const enc = new TextEncoder();
 /** multipart/form-data as bytes: RN's FormData can't take a Uint8Array, its Blob can't be made from one. */
 function multipart(form: Record<string, Part>) {
-  const b = `drime-${Math.random().toString(36).slice(2)}`, parts: Uint8Array[] = [];
+  const b = `drime-${shortId(11)}`, parts: Uint8Array[] = [];
   for (const [k, v] of Object.entries(form)) {
     if (v === undefined) continue;
     const file = v instanceof Uint8Array, name = String(form.relativePath ?? k).split("/").pop()!;

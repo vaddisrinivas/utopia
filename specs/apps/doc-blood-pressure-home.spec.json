@@ -404,5 +404,21 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "readings": [
+     {
+      "name": "x",
+      "date": "2026-01-01",
+      "sys": 0,
+      "dia": 0,
+      "pulse": 0
+     }
+    ]
+   }
+  }
+ ]
 }

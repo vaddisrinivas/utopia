@@ -659,5 +659,40 @@
    "messages",
    "utopia"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "log": [
+     {
+      "date": "2026-01-01",
+      "slot": "x",
+      "slotn": 0,
+      "name": "x",
+      "kcal": 0,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 0,
+      "fiber": 0,
+      "sodium": 0,
+      "sugar": 0
+     }
+    ],
+    "saved": [
+     {
+      "name": "x",
+      "items": "x",
+      "kcal": 0,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 0,
+      "fiber": 0,
+      "sodium": 0,
+      "sugar": 0
+     }
+    ]
+   }
+  }
+ ]
 }

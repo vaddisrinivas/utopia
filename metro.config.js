@@ -3,7 +3,7 @@
 const { getDefaultConfig } = require("expo/metro-config");
 const config = getDefaultConfig(__dirname);
 const resolve = config.resolver.resolveRequest;
-const STUB = (process.env.UTOPIA_STUB ?? "").split(",").filter(Boolean); // libraries a profile leaves out (src/profile.ts); each becomes scripts/off.cjs
+const STUB = (process.env.UTOPIA_STUB ?? "").split(",").filter(Boolean); // libraries a profile leaves out (scripts/profile.ts); each becomes scripts/off.cjs
 // Apple TV (scripts/tv.mts, ADR 0055): libraries with no tvOS build are not linked, so the tvOS bundle gets an inert stand-in (scripts/tv-off.cjs) for each
 const TVOS_OFF = process.env.EXPO_TV === "1" ? require("./scripts/tvos-off.json") : [];
 const CONDITIONS = { "@anthropic-ai/sdk": ["require", "react-native", "browser"], "jsonpath-plus": ["browser"], "bwip-js": ["browser"] }; // bwip-js: its react-native build imports react-zlib-js, which is not installed

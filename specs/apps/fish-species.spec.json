@@ -349,5 +349,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "fish": [
+     {
+      "species": "x",
+      "best": 0,
+      "where": "x",
+      "pb": false
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -432,5 +432,19 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "products": [
+     {
+      "item": "x",
+      "price": 0,
+      "out": false
+     }
+    ]
+   }
+  }
+ ]
 }

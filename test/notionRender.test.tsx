@@ -28,7 +28,7 @@ const BLOCKS: Block[] = [
 ];
 const mount = async (components: unknown[], dataModel: unknown = {}) => {
   const { A2uiSurface } = await import("@utopia/core/Surface");
-  const { utopiaRendererCatalog } = await import("@utopia/core/utopiaCatalog");
+  const { utopiaRendererCatalog } = await import("@utopia/kit/catalog/utopiaCatalog");
   const { utopiaCatalogSpec } = await import("@utopia/runtime/package");
   const spec = { ...utopiaCatalogSpec, id: NOTION_CATALOG_ID, components: new Set([...utopiaCatalogSpec.components, ...NOTION_COMPONENT_TYPES]) };
   const processor = new MessageProcessor({ catalogs: [spec] }), onAction = vi.fn();

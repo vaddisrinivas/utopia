@@ -359,5 +359,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "trips": [
+     {
+      "place": "x",
+      "depart": "2026-01-01",
+      "seats": 0,
+      "set": false
+     }
+    ]
+   }
+  }
+ ]
 }

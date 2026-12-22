@@ -7969,8 +7969,7 @@
         "fo_lnk"
        ],
        "justify": "start",
-       "maxWidth": 860,
-       "gap": 0
+       "maxWidth": 860
       },
       {
        "id": "fo_sp",
@@ -10847,5 +10846,100 @@
    "Row p_below: gap would restyle the platform's look; the theme sets type, spacing and corners (an app's own colour is its accent)",
    "lists pages: props has an unknown type \"text (unsupported: type, items)\"; use text, longtext, number, choice, bool, date, image, url, id"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "pages": [
+     {
+      "icon": "x",
+      "title": "x",
+      "body": "x",
+      "tags": "x",
+      "pinned": false,
+      "locked": false,
+      "photo": "x",
+      "remind": "2026-01-01",
+      "updated": "2026-01-01",
+      "created": "2026-01-01",
+      "deleted": "2026-01-01",
+      "folder": "x",
+      "props": "x",
+      "color": "x",
+      "sketch": "x",
+      "archived": false,
+      "trashed": false,
+      "children": "x",
+      "parent": "x",
+      "blocks": "x"
+     }
+    ],
+    "checks": [
+     {
+      "page": "x",
+      "text": "x",
+      "done": false
+     }
+    ],
+    "images": [
+     {
+      "page": "x",
+      "url": "x",
+      "text": "x"
+     }
+    ],
+    "views": [
+     {
+      "name": "x",
+      "q": "x",
+      "tag": "x",
+      "folder": "x"
+     }
+    ],
+    "tagset": [
+     {
+      "name": "x",
+      "key": "x"
+     }
+    ],
+    "templates": [
+     {
+      "icon": "x",
+      "name": "x",
+      "desc": "x",
+      "title": "x",
+      "body": "x",
+      "tags": "x",
+      "stamp": false,
+      "blocks": "x"
+     }
+    ],
+    "books": [
+     {
+      "title": "x",
+      "author": "x",
+      "shelf": "x",
+      "pages": 0,
+      "page": 0,
+      "rating": 0,
+      "tags": "x",
+      "cover": "x",
+      "review": "x",
+      "finished": "2026-01-01"
+     }
+    ],
+    "quotes": [
+     {
+      "book": "x",
+      "note": "x",
+      "page": 0,
+      "kind": "x",
+      "tags": "x",
+      "fav": false
+     }
+    ]
+   }
+  }
+ ]
 }

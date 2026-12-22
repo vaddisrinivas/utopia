@@ -2,6 +2,7 @@
 // network with the same syncOnce and the same sealed blobs as the relay, and a new device paired with a 6-digit number both show.
 // Pure: the radios are the native module's (nearbyNative.ts); here are the tag, the pairing and the LAN Io, all testable.
 import { x25519 } from "@noble/curves/ed25519.js";
+import { shaHex } from "@utopia/util/hash";
 import { hmac } from "@noble/hashes/hmac.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { equalBytes } from "@noble/ciphers/utils.js";
@@ -54,7 +55,7 @@ export type Ask = (name: string, number: string) => Promise<boolean>;
  */
 export async function offerPair(ch: Chan, name: string, secret: { relay: string; code: string }, ask: Ask): Promise<boolean> {
   const sk = x25519.utils.randomSecretKey(), pk = x25519.getPublicKey(sk);
-  ch.send({ t: "hello", c: bytesToHex(sha256(pk)), n: name });
+  ch.send({ t: "hello", c: shaHex(pk), n: name });
   const r = await want(ch, "pk"), theirs = hexToBytes(String(r.pk));
   ch.send({ t: "reveal", pk: bytesToHex(pk) });
   const shared = x25519.getSharedSecret(sk, theirs), ok = want(ch, "ok");
@@ -69,7 +70,7 @@ export async function acceptPair(ch: Chan, name: string, ask: Ask): Promise<{ re
   const h = await want(ch, "hello"), sk = x25519.utils.randomSecretKey(), pk = x25519.getPublicKey(sk);
   ch.send({ t: "pk", pk: bytesToHex(pk), n: name });
   const theirs = hexToBytes(String((await want(ch, "reveal")).pk));
-  if (bytesToHex(sha256(theirs)) !== h.c) throw new UserError("The other device changed its key mid-pairing: not paired");
+  if (shaHex(theirs) !== h.c) throw new UserError("The other device changed its key mid-pairing: not paired");
   const shared = x25519.getSharedSecret(sk, theirs);
   if (!(await ask(String(h.n ?? "Your device"), sas(shared, theirs, pk)))) return ch.send({ t: "no" }), null;
   ch.send({ t: "ok" });

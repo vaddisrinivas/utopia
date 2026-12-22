@@ -1,7 +1,7 @@
 # okr-company-priorities — Priority Stack
 
 ## data
-start #446440b587 priorities:[3] draft:object ui:object view:object $me:object
+start #8dd6d425e1 priorities:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "title"
 computed /view/desc = false
 computed /view/list = [{"id":"s2","owner":"Raj","rank":2,"status":"At risk",…#26323f41d0
@@ -67,7 +67,7 @@ newer data kept: 2
     TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Launch v2" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
     TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Ana"
     TextField#in_rank label="Rank" variant="number" value=1
-    TextField#in_status label="Status" variant="shortText" value=["On track"] placeholder="e.g. On track"
+    TextField#in_status label="Status" variant="shortText" value="On track" placeholder="e.g. On track"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#cancel variant="borderless" action=cancel{}
@@ -79,7 +79,7 @@ newer data kept: 2
     TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Launch v2" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
     TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Ana"
     TextField#in_rank label="Rank" variant="number" value=1
-    TextField#in_status label="Status" variant="shortText" value=["On track"] placeholder="e.g. On track"
+    TextField#in_status label="Status" variant="shortText" value="On track" placeholder="e.g. On track"
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
@@ -113,7 +113,7 @@ dup button={"id":"s2","owner":"Raj","rank":2,"status":"At risk","title":"Cut cos
   /view/md = "# Priority Stack\n\n- Cut costs\n- Cut costs\n- Hire two\n- Launch v2"
   /view/s/count = 4
   /view/s/total = 8
-  headless ok "Priority copied" #81af3c1a42
+  headless ok "Priority copied" #6f8167788e
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/owner = "Raj"

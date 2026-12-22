@@ -1,7 +1,7 @@
 # fuel-budget — Fuel Budget
 
 ## data
-start #d5eb6e94ff spends:[3] draft:object ui:object view:object $me:object
+start #c251298037 spends:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "date"
 computed /view/desc = true
 computed /view/list = [{"cost":25,"date":"2026-12-09","id":"s3","note":"Erra…#43fa4d1907
@@ -68,7 +68,7 @@ newer data kept: 2
     TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Commute week" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dda9940469
     DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
     TextField#in_cost label="Cost ($)" variant="number" value=0
-    TextField#in_type label="Type" variant="shortText" value=["Commute"] placeholder="e.g. Commute"
+    TextField#in_type label="Type" variant="shortText" value="Commute" placeholder="e.g. Commute"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#cancel variant="borderless" action=cancel{}
@@ -80,7 +80,7 @@ newer data kept: 2
     TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Commute week" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dda9940469
     DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
     TextField#in_cost label="Cost ($)" variant="number" value=0
-    TextField#in_type label="Type" variant="shortText" value=["Commute"] placeholder="e.g. Commute"
+    TextField#in_type label="Type" variant="shortText" value="Commute" placeholder="e.g. Commute"
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
@@ -125,7 +125,7 @@ dup button={"cost":25,"date":"2026-12-09","id":"s3","note":"Errands","type":"Err
   /view/s/count = 4
   /view/s/total = 170
   /view/s/week = 170
-  headless ok "Spend copied" #a45ac96260
+  headless ok "Spend copied" #d5906e913b
 edit button={"id":"s3"} →edit
   /draft/cost = 25
   /draft/date = "2026-12-09"

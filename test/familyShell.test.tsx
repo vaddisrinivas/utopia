@@ -14,7 +14,7 @@ afterEach(() => { vi.unstubAllGlobals(); cleanup(); vi.resetModules(); car.on = 
 const rows = [{ id: "a", name: "Alpha", note: "SUBTEXT" }];
 async function mount() {
   const { A2uiSurface } = await import("@utopia/core/Surface");
-  const { utopiaRendererCatalog } = await import("@utopia/core/utopiaCatalog");
+  const { utopiaRendererCatalog } = await import("@utopia/kit/catalog/utopiaCatalog");
   const { CATALOG_ID, utopiaCatalogSpec } = await import("@utopia/runtime/package");
   const processor = new MessageProcessor({ catalogs: [utopiaCatalogSpec] });
   processor.process([{ version: "1.0", createSurface: { surfaceId: "s", catalogId: CATALOG_ID, components: [{ id: "root", component: "List", children: { path: "/rows" }, item: { title: "name", meta: [{ field: "note", label: "Note" }] } }], dataModel: { rows } } }]);

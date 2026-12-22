@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { parsePackage } from "@utopia/runtime/package";
 
-vi.mock("expo", () => ({ reloadAppAsync: async () => undefined }));
+vi.mock("expo", async () => ({ ...(await vi.importActual<object>("expo-modules-core")), isRunningInExpoGo: () => false, reloadAppAsync: async () => undefined, requireNativeView: () => () => null }));
 vi.mock("expo-router", () => ({ router: { push: vi.fn() } }));
 vi.mock("@utopia/device/lock", () => ({ lockedApp: () => null, settingsOpen: () => true, showAll: () => undefined, lockTo: () => undefined }));
 vi.mock("@utopia/runtime/bundled", () => ({ catalog: async () => [] }));

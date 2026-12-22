@@ -2,9 +2,9 @@
 // Each fix is logged in `fixes` (shown in the eval rows and the repair prompt). Pure; works on the runtime shape generate() keeps.
 import { lint, neededPerms, PERMISSIONS, upgrade, type UtopiaPackage } from "@utopia/runtime/package";
 import { HHMM } from "@utopia/spec/src/format";
+import { isObj } from "@utopia/util/obj";
 
 type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.isArray(v);
 
 /** "7:5" -> "07:05", "25:99" -> "23:59", "7pm" -> "19:00"; anything unreadable -> undefined. */
 export function clampTime(v: unknown): string | undefined {

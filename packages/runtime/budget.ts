@@ -1,11 +1,11 @@
 import { saveFailed } from "@utopia/net/failed";
+import { ls } from "@utopia/util/store";
 
 // Call budgets per app: a sliding window per app and kind, in memory (a reload resets it). Only `ask` also has a daily cap,
 // kept as bare timestamps under one key (never prompts) so a reload can't reset it.
 const MIN = 60_000, DAY = 86_400_000, DAILY = 200, KEY = "utopia:askday";
 const PER_MINUTE: Record<string, number> = { notify: 10, fetch: 60, speak: 20, ask: 20 };
 const hits = new Map<string, number[]>(); // "app\0kind" -> call times inside the last minute
-const ls = () => globalThis.localStorage;
 const day = (): Record<string, number[]> => {
   try {
     return JSON.parse(ls().getItem(KEY) ?? "") ?? {};

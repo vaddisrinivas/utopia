@@ -359,5 +359,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "ferments": [
+     {
+      "ferment": "x",
+      "started": "2026-01-01",
+      "days": 0,
+      "ready": false
+     }
+    ]
+   }
+  }
+ ]
 }

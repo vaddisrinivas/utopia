@@ -413,5 +413,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "earnings": [
+     {
+      "source": "x",
+      "amount": 0,
+      "channel": "x",
+      "date": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

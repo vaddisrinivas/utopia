@@ -2805,5 +2805,39 @@
    "messages",
    "utopia"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "prompts": [
+     {
+      "n": 0,
+      "q": "x",
+      "a": "x",
+      "b": "x",
+      "c": "x",
+      "d": "x"
+     }
+    ],
+    "rooms": [
+     {
+      "code": "x",
+      "name": "x",
+      "seed": 0
+     }
+    ],
+    "moves": [
+     {
+      "room": "x",
+      "type": "x",
+      "round": 0,
+      "who": "x",
+      "opt": 0,
+      "pts": 0
+     }
+    ]
+   }
+  }
+ ]
 }

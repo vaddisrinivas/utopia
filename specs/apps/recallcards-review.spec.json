@@ -1223,5 +1223,19 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "review days": [
+     {
+      "day": "2026-01-01",
+      "cards": 0,
+      "correct": 0
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -8,7 +8,7 @@ import { createHash } from "node:crypto";
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { basename, join, relative } from "node:path";
 import { createInterface } from "node:readline/promises";
-import { profileErrors, planOf, schemaText, summary, AI, NATIVES, PLATFORMS, type Plan, type Profile } from "../src/profile";
+import { profileErrors, planOf, schemaText, summary, AI, NATIVES, PLATFORMS, type Plan, type Profile } from "./profile";
 import { ROUTES } from "@utopia/sync/routes";
 import { fingerprint, keyOf, keygen, sign } from "@utopia/spec/sign";
 

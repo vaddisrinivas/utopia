@@ -1,7 +1,8 @@
 import { ed25519 } from "@noble/curves/ed25519.js";
+import { shaHex } from "@utopia/util/hash";
 import { bytesToHex, hexToBytes } from "@noble/curves/utils.js";
-import { sha256 } from "@noble/hashes/sha2.js";
 import type { UtopiaPackage } from "./src/format";
+import { canon } from "@utopia/util/json";
 import { majorOf, v1to2, v2to1 } from "./src/v1to2";
 
 /**
@@ -11,10 +12,7 @@ import { majorOf, v1to2, v2to1 } from "./src/v1to2";
  */
 export type Signature = { key: string; sig: string; keys?: KeyNote[] };
 export type Signed = UtopiaPackage & { signature?: Signature };
-export const canon = (v: unknown): string =>
-  Array.isArray(v) ? `[${v.map(canon).join(",")}]`
-  : v && typeof v === "object" ? `{${Object.keys(v).sort().filter((k) => (v as Record<string, unknown>)[k] !== undefined).map((k) => `${JSON.stringify(k)}:${canon((v as Record<string, unknown>)[k])}`).join(",")}}`
-  : JSON.stringify(v);
+export { canon };
 /** The file an app was compiled from (package.ts `upgrade` records it): a signature and a rev are over that exact file, never a converted copy of it. */
 const files = new WeakMap<object, object>();
 export const fileOf = (compiled: object, file: object) => void files.set(compiled, file);
@@ -38,10 +36,10 @@ const bodies = (v: object) => {
 };
 const body = (v: object) => bodies(v).at(-1)!;
 /** Content revision: the first 12 hex of sha256 over the app as authored (no rev, no signature). Equal revs = same app. */
-export const revOf = (file: object) => { const { signature: _, cosigs: __, $schema: ____, ...pkg } = file as { signature?: unknown; cosigs?: unknown; $schema?: unknown; utopia?: { rev?: unknown } }; const { rev: ___, ...utopia } = pkg.utopia ?? {}; return bytesToHex(sha256(new TextEncoder().encode(canon({ ...pkg, utopia })))).slice(0, 12); };
+export const revOf = (file: object) => { const { signature: _, cosigs: __, $schema: ____, ...pkg } = file as { signature?: unknown; cosigs?: unknown; $schema?: unknown; utopia?: { rev?: unknown } }; const { rev: ___, ...utopia } = pkg.utopia ?? {}; return shaHex(new TextEncoder().encode(canon({ ...pkg, utopia })), 12); };
 const revs = new WeakMap<object, string>();
 export const rev = (p: Signed) => {
-  if (!revs.has(p)) revs.set(p, p.utopia.rev ?? bytesToHex(sha256(bare(files.get(p) ?? asFile(p)))).slice(0, 12));
+  if (!revs.has(p)) revs.set(p, p.utopia.rev ?? shaHex(bare(files.get(p) ?? asFile(p)), 12));
   return revs.get(p)!;
 };
 

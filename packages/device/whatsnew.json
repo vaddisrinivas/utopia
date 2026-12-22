@@ -9,5 +9,10 @@
     { "icon": "backup-restore", "title": "Backups on by default", "text": "Utopia keeps a weekly copy of your apps on this device and shows when it last ran." },
     { "icon": "stethoscope", "title": "Save diagnostics", "text": "Settings › Diagnostics saves a file with no content in it that you can share when something breaks." },
     { "icon": "shield-check-outline", "title": "Why an app is empty or slow", "text": "Each app's settings say what it last failed at, in plain words." }
+  ],
+  "2.8.6": [
+    { "icon": "shield-check-outline", "title": "Sharing and sync, fixed and clearer", "text": "Share links no longer break, the Sync screen says plainly when sync is off, and weak sync codes are refused before anything is sent." },
+    { "icon": "stethoscope", "title": "Plain words, not developer text", "text": "When an app can't do something here it says so in one sentence, and the counters in Settings tell one story." },
+    { "icon": "backup-restore", "title": "Your data is kept safer", "text": "A damaged settings file is set aside instead of wiped, and the assistant follows your provider and daily budget limits." }
   ]
 }

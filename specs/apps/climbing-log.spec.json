@@ -513,5 +513,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "routes": [
+     {
+      "route": "x",
+      "date": "2026-01-01",
+      "grade": 0,
+      "style": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

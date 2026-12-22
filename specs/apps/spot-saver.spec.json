@@ -1952,5 +1952,10 @@
    "image with no description at preview",
    "image with no description at preview"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data"
+  }
+ ]
 }

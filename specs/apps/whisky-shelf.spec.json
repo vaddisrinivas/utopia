@@ -422,5 +422,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "bottles": [
+     {
+      "name": "x",
+      "kind": "x",
+      "fill": 0,
+      "rating": 0
+     }
+    ]
+   }
+  }
+ ]
 }

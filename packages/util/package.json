@@ -4,8 +4,5 @@
   "private": true,
   "exports": {
     "./*": "./*"
-  },
-  "dependencies": {
-    "@utopia/a2ui": "*"
   }
 }

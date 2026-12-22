@@ -420,5 +420,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "paints": [
+     {
+      "color": "x",
+      "brand": "x",
+      "left": 0,
+      "rebuy": false
+     }
+    ]
+   }
+  }
+ ]
 }

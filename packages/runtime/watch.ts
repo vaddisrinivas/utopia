@@ -4,6 +4,7 @@ import { blockMap, expandMessages } from "@utopia/spec/src/blocks";
 import { AppRuntime } from "./runtime";
 import type { UtopiaPackage } from "./package";
 import { acked, assemble, mergeData, outbox, outLetters, syncStatus, takeData, wipes } from "./watchSync";
+import { isObj } from "@utopia/util/obj";
 
 /**
  * The watch's headless runtime (ADR 0074, ADR 0071): the same AppRuntime every device runs, under quickjs-ng, built into one file by scripts/watch-bundle.mjs.
@@ -29,7 +30,6 @@ type Def = { id: string; component: string; [k: string]: unknown };
 const MAX_NODES = 300, MAX_ROWS = 40;
 let rt: AppRuntime | undefined, pkg: UtopiaPackage | undefined, appId = "", events = new Map<number, { name: string; context: Record<string, unknown> }>(), nextEv = 1;
 const queue = outbox(host);
-const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 
 /** Opens an app (a compiled package, as JSON) on its saved data. */
 function open(pkgJson: string, dataJson?: string | null) {

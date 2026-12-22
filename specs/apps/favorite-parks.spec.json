@@ -516,5 +516,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "parks": [
+     {
+      "name": "x",
+      "date": "2026-01-01",
+      "rating": 0,
+      "feature": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

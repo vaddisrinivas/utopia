@@ -149,5 +149,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "crews": [
+     {
+      "zone": "x",
+      "lead": "x",
+      "bags": 0,
+      "done": false
+     }
+    ]
+   }
+  }
+ ]
 }

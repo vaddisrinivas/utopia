@@ -1,7 +1,7 @@
+import { isObj } from "@utopia/util/obj";
 // Spec deprecation (ADR 0067, 0069): spec 2 -> 3 and the table of deprecated fields. A deprecated field stays readable for 2 releases after its
 // replacement ships (DEPRECATION_MIN_RELEASES in spec/v3/sync.ts); utopia-check warns with the release it goes away in.
 type J = Record<string, unknown>;
-const isObj = (v: unknown): v is J => !!v && typeof v === "object" && !Array.isArray(v);
 
 export type Deprecated = { path: string; when?: (v: unknown) => boolean; replacedBy: string; since: string; removeIn: string; version?: true /** the whole spec version: shown only when asked for (utopia-check --deprecations), so spec 2 apps stay quiet until spec 3 is the default */ };
 export const DEPRECATED: Deprecated[] = [

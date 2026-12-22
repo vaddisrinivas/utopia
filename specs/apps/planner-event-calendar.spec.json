@@ -7775,5 +7775,48 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "events": [
+     {
+      "title": "x",
+      "date": "2026-01-01",
+      "time": "x",
+      "mins": 0,
+      "kind": "x",
+      "place": "x",
+      "repeat": "x",
+      "lead": "x",
+      "task": false,
+      "done": false,
+      "notes": "x",
+      "end": "2026-01-01",
+      "link": "x",
+      "rule": "x",
+      "tz": "x",
+      "lead2": "x",
+      "file": "x",
+      "uid": "x",
+      "updated": "x",
+      "src": "x",
+      "gid": "x",
+      "organizer": "x",
+      "rsvp": "x",
+      "invite": false
+     }
+    ],
+    "calendars": [
+     {
+      "name": "x",
+      "dot": "x",
+      "label": "x",
+      "value": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

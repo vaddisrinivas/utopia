@@ -373,5 +373,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "loans": [
+     {
+      "name": "x",
+      "bal": 0,
+      "rate": 0,
+      "payoff": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

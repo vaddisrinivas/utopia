@@ -3093,5 +3093,35 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "contacts": [
+     {
+      "name": "x",
+      "company": "x",
+      "role": "x",
+      "phone": "x",
+      "email": "x",
+      "group": "x",
+      "last": "2026-01-01",
+      "next": "2026-01-01",
+      "every": 0,
+      "note": "x",
+      "photo": "x"
+     }
+    ],
+    "touches": [
+     {
+      "contact": "x",
+      "date": "2026-01-01",
+      "kind": "x",
+      "note": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

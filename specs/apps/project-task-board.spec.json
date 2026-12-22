@@ -2871,5 +2871,35 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "tasks": [
+     {
+      "title": "x",
+      "stage": "x",
+      "priority": "x",
+      "priorityRank": 0,
+      "project": "x",
+      "owner": "x",
+      "hours": 0,
+      "due": "2026-01-01",
+      "cycle": 0,
+      "done": "2026-01-01",
+      "blocked": false,
+      "photo": "x"
+     }
+    ],
+    "checks": [
+     {
+      "task": "x",
+      "text": "x",
+      "done": false
+     }
+    ]
+   }
+  }
+ ]
 }

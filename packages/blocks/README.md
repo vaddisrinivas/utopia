@@ -6,28 +6,28 @@ Block (component) implementations and the rendering helpers the renderer compose
 
 Modules other packages, `src/`, scripts or tests import (`@utopia/blocks/<path>`, importer count):
 
-- `notion` (24)
-- `base64` (22)
+- `notion` (26)
+- `yaml` (22)
 - `scene3d` (21)
-- `yaml` (20)
 - `shortForm` (11)
+- `csvText` (10)
 - `editor` (9)
-- `live` (9)
 - `notionCatalog` (9)
 - `types` (9)
-- `csv` (8)
-- `csvText` (8)
 - `gameDef` (8)
-- … 48 more
+- `calendar` (6)
+- `game` (6)
+- `notionView` (6)
+- … 45 more
 
 ## Dependencies
 
-- Imports: `device`, `net`, `runner`, `runtime`, `spec`, `sync`, `types`, `util`
-- Imported by: `ai`, `capabilities`, `device`, `editor`, `import`, `native`, `runner`, `runtime`, `scene`, `sync`, `tools`
+- Imports: `a2ui`, `spec`, `types`, `util`
+- Imported by: `ai`, `capabilities`, `core`, `device`, `editor`, `import`, `kit`, `native`, `runner`, `runtime`, `scene`, `sync`, `tools`, `ui`
 
 ## Injected / ported
 
-- Injection seams (exported setters/registrars): `setCell (notionEdit.ts)`, `setWip (board.ts)`, `withItems (csv.ts)`, `withLinks (richtext.ts)`, `withOption (notionEdit.ts)`
+- Injection seams (exported setters/registrars): `setCell (notionEdit.ts)`, `setGameFns (gameFns.ts)`, `setProp (noteProps.ts)`, `setWip (board.ts)`, `withLinks (richtext.ts)`, `withOption (notionEdit.ts)`
 - Platform variants: none
 - Generated, do not edit: `workflows/page.gen.ts`
 

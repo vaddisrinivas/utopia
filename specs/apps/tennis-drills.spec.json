@@ -414,5 +414,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "drills": [
+     {
+      "name": "x",
+      "date": "2026-01-01",
+      "rally": 0,
+      "skill": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

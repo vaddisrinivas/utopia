@@ -1,3 +1,4 @@
+import { shortId } from "@utopia/util/id";
 // The approval inbox (RELEASE-2.7 §16, ADR 0065): a step an agent may not take unattended (send, delete, pay, share, publish) waits here for a person's
 // tap instead of failing. Approve runs it once, as the person's own yes; reject drops it. Per device, newest first, the last 100, args kept as given.
 import { audit, type Entry } from "@utopia/runtime/safety";
@@ -14,7 +15,7 @@ export const inbox = {
   hold: (who: string, cap: string, args: unknown, now = Date.now()): Held => {
     const same = read().find((h) => h.status === "waiting" && h.who === who && h.cap === cap && JSON.stringify(h.args) === JSON.stringify(args));
     if (same) return same;
-    const h: Held = { id: `h${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`, who, cap, args, at: now, status: "waiting" };
+    const h: Held = { id: `h${now.toString(36)}${shortId(4)}`, who, cap, args, at: now, status: "waiting" };
     write([h, ...read()]);
     return h;
   },

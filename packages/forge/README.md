@@ -8,11 +8,15 @@ Modules other packages, `src/`, scripts or tests import (`@utopia/forge/<path>`,
 
 - `collection` (3)
 - `play` (3)
+- `sdk/src` (3, tests only)
 - `devkit` (2, tests only)
+- `sdk/src/validate` (2, tests only)
+- `sdk/examples/tiny` (1, tests only)
+- `sdk/src/decompile` (1, tests only)
 
 ## Dependencies
 
-- Imports: `runtime`, `sdk`, `spec`, `sync`
+- Imports: `runtime`, `spec`, `util`
 - Imported by: none
 
 ## Injected / ported

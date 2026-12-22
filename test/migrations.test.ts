@@ -4,7 +4,7 @@ import { CATALOG_ID, initialData, KEYS, lint, ownData, type Op, type UtopiaPacka
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 import { AppRuntime } from "@utopia/runtime/runtime";
 
-vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
+vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 
 const store = new Map<string, string>();

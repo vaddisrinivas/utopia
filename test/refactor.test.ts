@@ -10,7 +10,7 @@ const jobs = app("client-jobs");
 
 describe("canonical order (U079)", () => {
   it("is idempotent, keeps content, and orders keys the same whatever the input order", () => {
-    const c = canonical(jobs), shuffled = { utopia: jobs.utopia, messages: jobs.messages, description: jobs.description, name: jobs.name };
+    const c = canonical(jobs), shuffled = Object.fromEntries(Object.entries(jobs).reverse()) as typeof jobs; // every key the app has (it grew `tests`, ADR 0109), in the opposite order
     expect(canonical(c)).toEqual(c);
     expect(JSON.stringify(canonical(shuffled))).toBe(JSON.stringify(c));
     expect(Object.keys(c).slice(0, 4)).toEqual(["name", "description", "messages", "utopia"]);

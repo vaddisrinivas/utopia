@@ -194,7 +194,7 @@ newer data kept: 2
 
 ## actions
 add_by_voice args={} toast=["Say what to add"]
-  headless ok "Done" #8bb9615b59
+  headless ok "Done" #7625a98a40
 after_save args={}
   headless ok "Done" #67e19d7b69
 ai_next_do button={}
@@ -224,15 +224,15 @@ dictate button={} native=[["dictate",null]]
   /view/words = 26
 directions button={} toast=["No place saved for this one"]
 dup button={"date":"2026-12-03","folder":"Ideas","id":"s3","notes":"","th…#1d53fa1153 toast=["Entry copied"] native=[["haptic",null]]
-  /entries = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-03",…#3852f7707f
+  /entries = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-03",…#882f3a1082
   /view/ai_names = "Sunny commute, Sunny commute, Sister called, Warm coffee"
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-03",…#3852f7707f
-  /view/day = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-03",…#3852f7707f
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-03",…#86b291d2d4
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-03",…#882f3a1082
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-03",…#882f3a1082
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-03",…#ceed217110
   /view/md = "# Gratitude Jar\n\n- Sunny commute\n- Sunny commute\n…#8193a4dc21
   /view/s/count = 4
   /view/s/week = 4
-  headless ok "Entry copied" #85c88a28ff
+  headless ok "Entry copied" #3b26111adc
 edit button={"id":"s3"} →edit
   /draft/audio = ∅
   /draft/date = "2026-12-03"
@@ -312,14 +312,14 @@ record button={} native=[["record",null]]
 remove button={} toast=["Entry deleted"]
   headless ok "Entry deleted" #67e19d7b69
 row_add args={} native=[["haptic",null]]
-  /entries = [{"at":"2026-03-14T15:09:26.000Z","audio":"","date":""…#0e9519a1e2
+  /entries = [{"at":"2026-03-14T15:09:26.000Z","audio":"","date":""…#fdb50ee555
   /view/ai_names = "Sunny commute, Sister called, Warm coffee, New entry"
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","audio":"","date":""…#0e9519a1e2
-  /view/day = [{"at":"2026-03-14T15:09:26.000Z","audio":"","date":""…#0e9519a1e2
-  /view/list = [{"date":"2026-12-03","folder":"Ideas","id":"s3","note…#0410bcd999
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","audio":"","date":""…#fdb50ee555
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","audio":"","date":""…#fdb50ee555
+  /view/list = [{"date":"2026-12-03","folder":"Ideas","id":"s3","note…#c47e112838
   /view/md = "# Gratitude Jar\n\n- Sunny commute\n- Sister called\n…#88826077cd
   /view/s/count = 4
-  headless ok "Done" #6980efd9fe
+  headless ok "Done" #ddeb3e16c1
 save button={} toast=["Grateful for is required"]
   headless ok "Grateful for is required" #67e19d7b69
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"journal-gratitude-jar.md","text":"# Gratitude Jar\n\n- Sunny commute\n- Sister called\n- Warm coffee"}]]
@@ -327,12 +327,12 @@ share button={} native=[["share","Gratitude Jar\n• Sunny commute\n• Sister c
 speak button={"more":"","text":"Sunny commute"} native=[["speak","Sunny commute. "]]
   headless ok "Done" #67e19d7b69
 speak_add button={} native=[["dictate",null],["haptic",null]]
-  /entries = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#6ced551f11
+  /entries = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#652e503fe8
   /ui/said = "two lattes and a croissant"
   /view/ai_names = "two lattes and a croissant, Sunny commute, Sister called, Warm coffee"
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#6ced551f11
-  /view/day = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#6ced551f11
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#926ddb3d81
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#652e503fe8
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#652e503fe8
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#3e8b1acddf
   /view/md = "# Gratitude Jar\n\n- two lattes and a croissant\n- Su…#cb63dafcc7
   /view/s/count = 4
 unlock button={} native=[["unlock",null]]

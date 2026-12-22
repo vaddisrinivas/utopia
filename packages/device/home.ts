@@ -1,4 +1,6 @@
 // What the home screen shows across apps: widgets, what's coming up, and where a shared thing can go.
+import { fold } from "@utopia/util/text";
+import { ymd } from "@utopia/util/date";
 import { isShut } from "@utopia/runtime/shut";
 import { textMark } from "@utopia/blocks/mark";
 import { isGameApp } from "../../src/games/entry";
@@ -138,7 +140,8 @@ export const widgetSnapshot = (apps: UtopiaPackage[] = installed(), pinned: stri
     .map(({ app, stats }) => ({ id: app.utopia.id, name: app.name, icon: textMark(app.utopia.icon), color: app.utopia.color ?? "#4f7cff", url: link(`app/${encodeURIComponent(app.utopia.id)}`), stats: stats.map(({ pct, pic, label, value }) => ({ label, value, ...(pct !== undefined && { pct }), ...(pic && { pic }) })) })),
 });
 
-export const day = (offset: number) => new Date(Date.now() + offset * 864e5 - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+/** Calendar arithmetic, not +24h: across a daylight-saving change a day is 23 or 25 hours, and the old offset-of-now trick kept the day right. */
+export const day = (offset: number) => { const d = new Date(); d.setDate(d.getDate() + offset); return ymd(d); };
 export const when = (d: string) => (d === day(0) ? w("Today") : d === day(1) ? w("Tomorrow") : new Date(`${d}T12:00`).toLocaleDateString(locale(), { weekday: "short", month: "short", day: "numeric" }));
 export const isToday = (d: string) => d === day(0);
 
@@ -173,7 +176,6 @@ export function dropTargets(apps: UtopiaPackage[], s: Shared = {}, recent: (app:
 }
 
 type Hit = DataHit;
-const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 /** Folded text with, for each folded char, where it sits in the original (so a snippet keeps its accents). */
 const folded = (s: string) => {
   let f = ""; const at: number[] = [];

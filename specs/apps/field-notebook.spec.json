@@ -7902,5 +7902,95 @@
     }
    ]
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "templates": [
+     {
+      "title": "x",
+      "kind": "x"
+     }
+    ],
+    "questions": [
+     {
+      "template": "x",
+      "order": 0,
+      "prompt": "x",
+      "type": "x",
+      "required": false
+     }
+    ],
+    "records": [
+     {
+      "template": "x",
+      "ttitle": "x",
+      "asset": "x",
+      "site": "x",
+      "inspector": "x",
+      "date": "2026-01-01",
+      "status": "x",
+      "located": false,
+      "lat": 0,
+      "lng": 0,
+      "score": 0,
+      "signature": "x",
+      "notes": "x"
+     }
+    ],
+    "answers": [
+     {
+      "record": "x",
+      "prompt": "x",
+      "type": "x",
+      "value": "x",
+      "res": "x",
+      "done": false
+     }
+    ],
+    "photos": [
+     {
+      "record": "x",
+      "image": "x",
+      "caption": "x",
+      "lat": 0,
+      "lng": 0,
+      "at": "x"
+     }
+    ],
+    "assets": [
+     {
+      "code": "x",
+      "name": "x",
+      "kind": "x",
+      "site": "x",
+      "lat": 0,
+      "lng": 0,
+      "status": "x",
+      "last": "2026-01-01",
+      "every": 0,
+      "next": "2026-01-01",
+      "notes": "x"
+     }
+    ],
+    "tracks": [
+     {
+      "name": "x",
+      "started": "2026-01-01",
+      "running": false
+     }
+    ],
+    "points": [
+     {
+      "track": "x",
+      "label": "x",
+      "lat": 0,
+      "lng": 0,
+      "at": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

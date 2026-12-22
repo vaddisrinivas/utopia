@@ -412,5 +412,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "quotes": [
+     {
+      "project": "x",
+      "amount": 0,
+      "status": "x",
+      "sent": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

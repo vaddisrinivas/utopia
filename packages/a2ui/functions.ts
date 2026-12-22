@@ -15,6 +15,7 @@ import { te } from "date-fns/locale/te";
 import { zhCN } from "date-fns/locale/zh-CN";
 import "./pluralrules";
 import { ExpressionError, formatString, toBoolean, type A2uiFunction } from "./expressions";
+import regions from "./currency-regions.json";
 
 /** The plural category of `n` (Intl.PluralRules, polyfilled on Hermes by ./pluralrules). */
 export const pluralCategory = (n: number, locale?: string): Intl.LDMLPluralRule => new Intl.PluralRules(locale).select(n);
@@ -69,6 +70,12 @@ function formatDate(value: unknown, pattern: string, locale?: string): string {
   }
 }
 
+/** The currency of a locale's region, for `currency: "auto"`: the device's own, else dollars. */
+export const currencyOf = (locale: string | undefined): string => {
+  let region = "";
+  try { region = new Intl.Locale(locale ?? "").maximize().region ?? ""; } catch { /* a tag Intl doesn't know */ }
+  return regions.euro.includes(region) ? "EUR" : (regions.region as Record<string, string>)[region] ?? "USD";
+};
 const numberFormat = (args: Record<string, unknown>, locale: string | undefined, extra: Intl.NumberFormatOptions = {}) => {
   const decimals = args.decimals === undefined ? undefined : num(args.decimals);
   const nf = new Intl.NumberFormat(locale?.replace(/-nu-\w+/, "-nu-latn"), {
@@ -125,7 +132,7 @@ export const basicFunctions: Record<string, A2uiFunction> = {
   formatNumber: { returnType: "string", run: (args, ctx) => numberFormat(args, ctx.locale).format(num(args.value)) },
   formatCurrency: {
     returnType: "string",
-    run: (args, ctx) => numberFormat(args, ctx.locale, { style: "currency", currency: str(args.currency) }).format(num(args.value)),
+    run: (args, ctx) => numberFormat(args, ctx.locale, { style: "currency", currency: str(args.currency) === "auto" ? currencyOf(ctx.locale) : str(args.currency) }).format(num(args.value)),
   },
   formatDate: { returnType: "string", run: ({ value, format }, ctx) => formatDate(value, str(format), ctx.locale) },
   pluralize: {

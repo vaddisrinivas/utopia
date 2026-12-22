@@ -16585,5 +16585,136 @@
    "messages",
    "utopia"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "expenses": [
+     {
+      "name": "x",
+      "amount": 0,
+      "cat": "x",
+      "date": "2026-01-01",
+      "note": "x",
+      "photo": "x",
+      "account": "x",
+      "ref": "x",
+      "split": "x",
+      "cleared": false,
+      "who": "x",
+      "cur": "x",
+      "orig": 0,
+      "flag": "x"
+     }
+    ],
+    "budgets": [
+     {
+      "cat": "x",
+      "icon": "x",
+      "tag": "x",
+      "limit": 0,
+      "kind": "x"
+     }
+    ],
+    "bills": [
+     {
+      "name": "x",
+      "amount": 0,
+      "day": 0,
+      "cat": "x",
+      "paid": "x",
+      "auto": false,
+      "remind": false
+     }
+    ],
+    "goals": [
+     {
+      "name": "x",
+      "target": 0,
+      "saved": 0,
+      "by": "2026-01-01"
+     }
+    ],
+    "accounts": [
+     {
+      "name": "x",
+      "kind": "x",
+      "balance": 0,
+      "cur": "x",
+      "base": 0
+     }
+    ],
+    "deposits": [
+     {
+      "name": "x",
+      "amount": 0,
+      "date": "2026-01-01",
+      "account": "x",
+      "ref": "x"
+     }
+    ],
+    "transfers": [
+     {
+      "name": "x",
+      "amount": 0,
+      "date": "2026-01-01",
+      "account": "x",
+      "ref": "x"
+     }
+    ],
+    "rules": [
+     {
+      "match": "x",
+      "cat": "x",
+      "rename": "x"
+     }
+    ],
+    "presets": [
+     {
+      "name": "x",
+      "preset": "x",
+      "date": "x",
+      "payee": "x",
+      "amount": "x",
+      "debit": "x",
+      "credit": "x",
+      "memo": "x",
+      "dates": "x",
+      "flip": false
+     }
+    ],
+    "people": [
+     {
+      "name": "x"
+     }
+    ],
+    "rates": [
+     {
+      "cur": "x",
+      "rate": 0
+     }
+    ],
+    "worthlog": [
+     {
+      "month": "x",
+      "label": "x",
+      "assets": 0,
+      "debts": 0,
+      "net": 0
+     }
+    ],
+    "templates": [
+     {
+      "tpl": "x",
+      "cat": "x",
+      "icon": "x",
+      "tag": "x",
+      "share": 0,
+      "kind": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

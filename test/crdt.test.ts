@@ -83,7 +83,7 @@ describe("two devices that edit offline", () => {
     expect(n).toEqual(b.lib.data.n);
     expect(["A:a", "B:b"]).toContain(`${n.$sealed}:${n.iv}`);
   });
-  it("a vault from an older device is ignored: it never enters the merge and is never sent on (ADR 0097)", async () => {
+  it("a vault from an older device is ignored: it never enters the merge and is never sent on (the secrets decision (ADR 0108))", async () => {
     const box = mailbox(), a = device(lib([], { vault: { "s:key": { at: 10, blob: "old-device-ciphertext" } } })), b = device(lib([]));
     await a.sync(box.io);
     await b.sync(box.io);

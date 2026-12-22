@@ -1,7 +1,7 @@
 # crm-client-touchpoints — Touchpoints
 
 ## data
-start #b4a29fe6cb touches:[3] draft:object ui:object view:object $me:object
+start #66b28afdba touches:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "date"
 computed /view/desc = true
 computed /view/list = [{"client":"Orbit","date":"2026-12-04","id":"s3","kind…#75efc65c03
@@ -73,7 +73,7 @@ newer data kept: 2
     Text#title text="## New touche"
     TextField#in_client label="Client" variant="shortText" value="" placeholder="e.g. Nova" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#922ef210cf
     DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
-    TextField#in_kind label="Kind" variant="shortText" value=["Call"] placeholder="e.g. Call"
+    TextField#in_kind label="Kind" variant="shortText" value="Call" placeholder="e.g. Call"
     TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Scope chat"
     Text#f_contact variant="caption" text=""
     Button#f_who action=who{}
@@ -91,7 +91,7 @@ newer data kept: 2
     Text#title text="## Edit touche"
     TextField#in_client label="Client" variant="shortText" value="" placeholder="e.g. Nova" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#922ef210cf
     DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
-    TextField#in_kind label="Kind" variant="shortText" value=["Call"] placeholder="e.g. Call"
+    TextField#in_kind label="Kind" variant="shortText" value="Call" placeholder="e.g. Call"
     TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Scope chat"
     Text#f_contact variant="caption" text=""
     Button#f_who action=who{}
@@ -121,7 +121,7 @@ newer data kept: 2
 
 ## actions
 add_by_voice args={} toast=["Say what to add"]
-  headless ok "Done" #df7ebffcea
+  headless ok "Done" #cb2f37d1a7
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💬 "}]]
   /ui/added = "added"
 call button={} toast=["No phone number saved — pick from contacts"]
@@ -140,17 +140,17 @@ dictate button={} native=[["dictate",null]]
   /draft/note = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
 dup button={"client":"Orbit","date":"2026-12-04","id":"s3","kind":"Meetin…#a98ae20ae5 toast=["Touche copied"] native=[["haptic",null]]
-  /touches = [{"at":"2026-03-14T15:09:26.000Z","client":"Orbit","da…#3b82395b20
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","client":"Orbit","da…#3b82395b20
+  /touches = [{"at":"2026-03-14T15:09:26.000Z","client":"Orbit","da…#957da2b7af
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","client":"Orbit","da…#957da2b7af
   /view/chart/0/label = "Meeting"
   /view/chart/0/value = 2
   /view/chart/1/label = "Call"
   /view/chart/2/label = "Email"
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","client":"Orbit","da…#48d4f2e2b1
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","client":"Orbit","da…#47d076af5b
   /view/md = "# Touchpoints\n\n- Orbit\n- Orbit\n- Acme\n- Nova"
   /view/s/count = 4
   /view/s/week = 4
-  headless ok "Touche copied" #9d97de6322
+  headless ok "Touche copied" #798e8bfc26
 edit button={"id":"s3"} →edit
   /draft/client = "Orbit"
   /draft/contact = ∅
@@ -172,23 +172,23 @@ print button={} native=[["print",{"text":"# Touchpoints\n\n- Orbit\n- Acme\n- No
 remove button={} toast=["Touch deleted"]
   headless ok "Touch deleted" #67e19d7b69
 row_add args={} native=[["haptic",null]]
-  /touches = [{"at":"2026-03-14T15:09:26.000Z","client":"New touche…#2299950f67
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","client":"New touche…#2299950f67
+  /touches = [{"at":"2026-03-14T15:09:26.000Z","client":"New touche…#a1a261b374
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","client":"New touche…#a1a261b374
   /view/chart = [{"label":"","value":1},{"label":"Call","value":1},{"l…#6e44943f48
-  /view/list = [{"client":"Orbit","date":"2026-12-04","id":"s3","kind…#ad22878625
+  /view/list = [{"client":"Orbit","date":"2026-12-04","id":"s3","kind…#13cab2f0af
   /view/md = "# Touchpoints\n\n- Orbit\n- Acme\n- Nova\n- New touche"
   /view/s/count = 4
-  headless ok "Done" #e68a30e44f
+  headless ok "Done" #dc0fe3c85e
 save button={} toast=["Client is required"]
   headless ok "Client is required" #67e19d7b69
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"crm-client-touchpoints.md","text":"# Touchpoints\n\n- Orbit\n- Acme\n- Nova"}]]
 share button={} native=[["share","💬 Touchpoints\n• Orbit\n• Acme\n• Nova"]]
 speak_add button={} native=[["dictate",null],["haptic",null]]
-  /touches = [{"at":"2026-03-14T15:09:26.000Z","client":"two lattes…#db86304a14
+  /touches = [{"at":"2026-03-14T15:09:26.000Z","client":"two lattes…#940d64c9d4
   /ui/said = "two lattes and a croissant"
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","client":"two lattes…#db86304a14
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","client":"two lattes…#940d64c9d4
   /view/chart = [{"label":"—","value":1},{"label":"Call","value":1},{"…#ffc79b7348
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","client":"two lattes…#3b3821db71
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","client":"two lattes…#e85197bde4
   /view/md = "# Touchpoints\n\n- two lattes and a croissant\n- Orbit\n- Acme\n- Nova"
   /view/s/count = 4
 text button={} toast=["No phone number saved — pick from contacts"]

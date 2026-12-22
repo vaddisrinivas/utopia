@@ -7,14 +7,15 @@ The one scene format: types, validator, spatial and audio helpers and adapters f
 Modules other packages, `src/`, scripts or tests import (`@utopia/scene/<path>`, importer count):
 
 - `(package root)` (9)
+- `math` (2, tests only)
 - `audio` (1, tests only)
-- `math` (1, tests only)
 - `native` (1)
+- `shared` (1, tests only)
 
 ## Dependencies
 
-- Imports: `blocks`, `capabilities`
-- Imported by: none
+- Imports: `blocks`, `capabilities`, `util`
+- Imported by: `kit`
 
 ## Injected / ported
 

@@ -5,11 +5,11 @@
       "id": "app.file",
       "surface": "app",
       "title": "App file (.utopia.json)",
-      "version": "2.14.0",
+      "version": "2.16.0",
       "owner": "packages/spec/src/format.ts",
       "carries": "apps/*.utopia.json, the catalog, share and install, backups",
-      "schema": "docs/contracts/app.file/2.14.0.schema.json",
-      "url": "https://apps.thetechcruise.com/contracts/app.file/2.14.0.schema.json",
+      "schema": "docs/contracts/app.file/2.16.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/app.file/2.16.0.schema.json",
       "published": [
         "1.6.1",
         "1.7.0",
@@ -35,7 +35,9 @@
         "2.11.0",
         "2.12.0",
         "2.13.0",
-        "2.14.0"
+        "2.14.0",
+        "2.15.0",
+        "2.16.0"
       ],
       "compat": {
         "minor": "Add an optional field, op, component, permission or capability; widen what a field accepts. An older Utopia still opens the app (`needs`/`wants` name what it lacks).",

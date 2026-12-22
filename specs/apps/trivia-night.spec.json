@@ -441,5 +441,19 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "teams": [
+     {
+      "team": "x",
+      "pts": 0,
+      "paid": false
+     }
+    ]
+   }
+  }
+ ]
 }

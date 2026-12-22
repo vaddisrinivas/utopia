@@ -371,5 +371,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "races": [
+     {
+      "name": "x",
+      "date": "2026-01-01",
+      "km": 0,
+      "signed": false
+     }
+    ]
+   }
+  }
+ ]
 }

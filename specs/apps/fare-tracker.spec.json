@@ -413,5 +413,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "fares": [
+     {
+      "route": "x",
+      "date": "2026-01-01",
+      "price": 0,
+      "airline": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

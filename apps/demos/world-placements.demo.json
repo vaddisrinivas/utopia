@@ -1,10 +1,10 @@
 {
  "version": 1,
- "title": "World Placements tour",
+ "title": "Placements tour",
  "steps": [
   {
    "do": "caption",
-   "text": "World Placements: Objects you placed in real rooms."
+   "text": "Placements: Objects you placed in real rooms."
   },
   {
    "do": "open",

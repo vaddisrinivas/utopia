@@ -239,10 +239,10 @@ play_item button={} native=[["play",{"title":"","uri":""}]]
 read_text button={} toast=["No text found"] native=[["ocr",{"uri":""}]]
   headless ok "No text found" #67e19d7b69
 rec button={} toast=["Recording saved"] native=[["record",{}]]
-  /media = [{"album":"Voice","at":"2026-03-14T15:09:26.000Z","cap…#c5ab8f39a3
+  /media = [{"album":"Voice","at":"2026-03-14T15:09:26.000Z","cap…#7c8b7e5788
   /ui/new = "file:///docs/note.m4a"
   /view/audio = 2
-  /view/list = [{"album":"Trip","caption":"Last light over the bay","…#c108543443
+  /view/list = [{"album":"Trip","caption":"Last light over the bay","…#c4a2c44011
   /view/n = 9
 save_item button={} toast=["Saved"]
   headless ok "Saved" #67e19d7b69

@@ -1592,5 +1592,33 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "people": [
+     {
+      "name": "x"
+     }
+    ],
+    "packing": [
+     {
+      "item": "x",
+      "who": "x",
+      "packed": false
+     }
+    ],
+    "costs": [
+     {
+      "what": "x",
+      "amount": 0,
+      "paid": "x",
+      "cat": "x",
+      "date": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

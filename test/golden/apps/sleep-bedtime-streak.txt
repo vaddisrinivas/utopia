@@ -128,7 +128,7 @@ dup button={"date":"2026-12-04","hours":7,"id":"s4","name":"Thursday","ontime":t
   /view/s/pct = 80
   /view/s/total = 36
   /view/s/week = 5
-  headless ok "Night copied" #77410d75eb
+  headless ok "Night copied" #8278b45c94
 edit button={"id":"s4"} →edit
   /draft/date = "2026-12-04"
   /draft/hours = 7

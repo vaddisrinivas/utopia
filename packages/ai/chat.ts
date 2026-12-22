@@ -72,7 +72,7 @@ export const act = {
   allow: (m: string) => waiting(find(m)).forEach((p) => void chat.addToolApprovalResponse({ id: p.approval.id, approved: true })),
   undo: (m: string, j: number) => { const p = find(m).parts[j]; if (isToolUIPart(p) && p.state === "output-available") [(p.output as Changed).undo ?? []].flat().forEach((u) => library.restore(u.app, u.at)); },
   cloud: () => void (cloudNow = !cloudNow),
-  dictate: async () => { const heard = String((await native("dictate", undefined)) ?? ""); if (heard) await send(heard); },
+  dictate: async () => { try { const heard = String((await native("dictate", {})) ?? ""); if (heard) await send(heard); } catch (e) { toast(howToFix(e)); } }, // a mic that fails says why in plain words, never the raw error
   speak: (m: string) => void native("speak", said(find(m))),
   make: (m: string, prev: string) => router.push(createRoute(prev, said(find(m)))),
   saving: (m: string) => void (saving = m),

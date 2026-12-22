@@ -20,9 +20,9 @@ import nextBills from "../../catalog/widgets/next-bills.widget.json";
 import quotes from "../../catalog/widgets/quote-of-the-day.widget.json";
 import spending from "../../catalog/widgets/spending-buckets.widget.json";
 import actions from "../../catalog/widgets/todays-actions.widget.json";
+import { ls } from "@utopia/util/store";
 
 const KEY = "utopia:page", HIST = "utopia:page:history", SEEN = new Set<() => void>();
-const ls = () => globalThis.localStorage;
 const read = <T,>(k: string, d: T): T => { try { return (JSON.parse(ls().getItem(k) ?? "null") as T) ?? d; } catch { return d; } };
 
 export const templates = [focus, family, fitness, minimal, classic] as unknown as Template[];

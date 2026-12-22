@@ -9,7 +9,7 @@ import { join } from "node:path";
 import yaml from "js-yaml";
 import { fileURLToPath } from "node:url";
 import { BASIC_COMPONENT_TYPES } from "@utopia/a2ui/catalog";
-import { CONNECTORS } from "@utopia/connectors";
+import { BUILT_INS as CONNECTORS } from "@utopia/runtime/builtins";
 import { EVERY, FIELD_TYPES, KEYS, KIT_COMPONENTS, LEVEL, LIMITS, NATIVE, OPS, PERMISSIONS, ROLES, SCREEN, UTOPIA_COMPONENTS, utopiaCatalogSpec } from "@utopia/runtime/package";
 import { registerOps2_8 } from "@utopia/native/registry";
 import { STARTERS } from "@utopia/runtime/starters";
@@ -238,7 +238,7 @@ ${FIELD_TYPES.join(", ")}. An \`id\` is text that is never turned into a number,
 `);
 
 const index = page("Reference", "Generated from the code: the app file format and everything apps can use.", `
-These pages are written by \`scripts/docs-ref.mts\` from the code, so they match this build.
+These pages are kept in step with the app, so they match this version.
 
 - [App file](app-file.md): every field of a \`.utopia.json\` file.
 - [Components](components.md): what screens are made of, and functions.

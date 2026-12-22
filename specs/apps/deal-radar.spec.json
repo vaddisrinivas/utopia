@@ -374,5 +374,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "deals": [
+     {
+      "name": "x",
+      "now": 0,
+      "target": 0,
+      "ends": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

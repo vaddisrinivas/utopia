@@ -1,6 +1,7 @@
 // Plot3D (ADR 0023, lane 5): a list as a 3D scatter, bar grid or surface, worked out here as a `Scene` the one Scene3D engine draws. Pure: no React, no three.
 // Layout: x runs left to right, y front to back, and the value z up. Everything sits in a 4 x 4 floor and 2.5 high, centred on the origin.
 import type { Instances, Look, Part, Scene, Vec3 } from "./scene3d";
+import { isObj as obj } from "@utopia/util/obj";
 
 export const PLOT3D_KINDS = ["scatter", "bars", "surface"] as const;
 type Plot3DKind = (typeof PLOT3D_KINDS)[number];
@@ -15,7 +16,6 @@ export type PlotOptions = { kind: Plot3DKind; xKey: string; yKey: string; zKey: 
 export type Plot = { scene: Scene; /** The data row a tap on this picked id (`points:12`) means, or undefined. */ row(id: string): number | undefined; shown: number; total: number };
 
 type Row = Record<string, unknown>;
-const obj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 const bound = (v: unknown) => obj(v) && ("@path" in v || "call" in v);
 
 /** What is wrong with a Plot3D's own props, each as a sentence that says how to fix it (check() reports these). Values bound to app data are skipped. */

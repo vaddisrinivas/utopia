@@ -714,5 +714,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "runs": [
+     {
+      "driver": "x",
+      "day": "2026-01-01",
+      "leg": "x",
+      "confirmed": false
+     }
+    ]
+   }
+  }
+ ]
 }

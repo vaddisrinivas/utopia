@@ -237,5 +237,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "garages": [
+     {
+      "name": "x",
+      "area": "x",
+      "hr": 0,
+      "day": 0
+     }
+    ]
+   }
+  }
+ ]
 }

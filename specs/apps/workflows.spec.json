@@ -2947,5 +2947,10 @@
   "known": [
    "action remind: no button triggers it"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data"
+  }
+ ]
 }

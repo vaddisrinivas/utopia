@@ -17,6 +17,7 @@ export const kn: Partial<Record<StringKey, Str>> = {
   "cat.workspaces": "ವರ್ಕ್‌ಸ್ಪೇಸ್‌ಗಳು",
   "language.title": "ಭಾಷೆ",
   "language.device": "ಸಾಧನದ ಭಾಷೆ",
+  "language.partial": "ಭಾಗಶಃ",
   "language.pack": "ಭಾಷೆ ಸೇರಿಸಿ",
   "language.paste": "ಭಾಷಾ ಪ್ಯಾಕ್ (JSON) ಅಂಟಿಸಿ",
   "language.install": "ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ ಬಳಸಿ",

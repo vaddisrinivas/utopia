@@ -370,5 +370,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "goals": [
+     {
+      "goal": "x",
+      "saved": 0,
+      "target": "2026-01-01",
+      "reached": false
+     }
+    ]
+   }
+  }
+ ]
 }

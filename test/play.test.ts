@@ -11,7 +11,7 @@ import { compile, fullFiles, presetFiles } from "../scripts/lib/catalog";
 const catalog = withPresets(fullFiles().map((f) => f.pkg), presetFiles().map((p) => p.preset)).map(compile);
 const sorted = (v: unknown): unknown => (Array.isArray(v) ? v.map(sorted) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted((v as Record<string, unknown>)[k])])) : v);
 // SPEC3 marks compiled apps with utopia["x-utopia-generated"]; the forge output has no mark.
-const withoutMark = (p: UtopiaPackage): unknown => { const { "x-utopia-generated": _m, ...u } = p.utopia as Record<string, unknown>; return { ...p, utopia: u }; };
+const withoutMark = (p: UtopiaPackage): unknown => { const { "x-utopia-generated": _m, ...u } = p.utopia as Record<string, unknown>, { tests: _t, ...rest } = p as unknown as Record<string, unknown>; return { ...rest, utopia: u }; /* tests are generated from the data schema (ADR 0109), not from the play spec */ };
 const load = (id: string) => catalog.find((p) => p.utopia.id === id)!;
 const top = readFileSync("specs/play-1.jsonl", "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as PlaySpec);
 const specs = top.flatMap(({ variants = [], ...b }) => [b, ...variants.map((v) => ({ ...b, ...v }))]) as PlaySpec[];

@@ -1427,5 +1427,22 @@
     "out": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "items": [
+     {
+      "name": "x",
+      "where": "x",
+      "group": "x",
+      "qty": 0,
+      "ok": false,
+      "photo": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

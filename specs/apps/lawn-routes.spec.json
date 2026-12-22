@@ -377,5 +377,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "stops": [
+     {
+      "addr": "x",
+      "svc": "x",
+      "price": 0,
+      "done": false
+     }
+    ]
+   }
+  }
+ ]
 }

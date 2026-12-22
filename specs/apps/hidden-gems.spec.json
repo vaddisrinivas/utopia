@@ -372,5 +372,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "gems": [
+     {
+      "name": "x",
+      "city": "x",
+      "found": "2026-01-01",
+      "rating": 0
+     }
+    ]
+   }
+  }
+ ]
 }

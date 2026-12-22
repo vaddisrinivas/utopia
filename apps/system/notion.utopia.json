@@ -165,11 +165,7 @@
               "info",
               "web",
               "state",
-              "linkBox",
-              "tokenBox",
-              "oauthBox",
-              "pickBox",
-              "outBox",
+              "native",
               "links"
             ]
           },
@@ -612,6 +608,25 @@
               "componentId": "msg",
               "path": "/$sys/notion/links"
             }
+          },
+          {
+            "id": "native",
+            "component": "Column",
+            "children": {
+              "componentId": "nativeBox",
+              "path": "/$sys/notion/native"
+            }
+          },
+          {
+            "id": "nativeBox",
+            "component": "Column",
+            "children": [
+              "linkBox",
+              "tokenBox",
+              "oauthBox",
+              "pickBox",
+              "outBox"
+            ]
           }
         ]
       }

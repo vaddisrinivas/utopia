@@ -8,7 +8,7 @@ import { BackHandler } from "react-native";
 import { clearHere, setHere } from "@utopia/ai/here";
 import { restoreInto, useKeepPlace } from "./useResume";
 import type { Resume } from "@utopia/device/resume";
-import { toast } from "@utopia/core/ui";
+import { toast } from "@utopia/core/ui"; import { plain } from "@utopia/util/say";
 import { theme } from "@utopia/theme/theme";
 import { ask } from "@utopia/ai/ai";
 import { loadTypes } from "@utopia/runtime/typefns";
@@ -20,7 +20,7 @@ import { versionsOf } from "@utopia/device/restore";
 import { people } from "@utopia/runtime/session/shared";
 import { checkBudget } from "@utopia/runtime/budget";
 import { run } from "@utopia/runtime/capabilities";
-import { note, trace } from "@utopia/obs";
+import { note, trace } from "@utopia/device/obs";
 import { rev } from "@utopia/spec/sign";
 import { asksMore, ownData } from "@utopia/runtime/package";
 import { onRan } from "@utopia/runner/headless";
@@ -79,7 +79,7 @@ export function useApp(id: string, soloQ?: string, screen?: string) {
     rt = new AppRuntime(localize(pkg), prepare(pkg, library.data(id)), { // seed rows are demo data: a fresh install starts empty (ADR 0077) // in the person's language: shipped common words + this device's translations
       save: (d) => (building ? queueMicrotask(() => ch.save(d)) : ch.save(d)),
       lang: lang(),
-      toast,
+      toast: (m) => toast(plain(m)),
       failed: (kind, m) => { if (!(kind === "action" && note(id, m))) log(id, kind, m); }, // an app that turned logs on (Settings › its page) keeps the line through obs
       timed: (name, ms) => void trace(id, name, ms),
       ask: smallAI() ? (p) => {

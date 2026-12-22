@@ -1,10 +1,10 @@
 // ADR 0077 §5: seed rows are demo data. Tagged `$demo: true`, loaded only when a demo is kept or the person asks for sample data; "start fresh" deletes only tagged rows.
 import type { JsonObject } from "@utopia/a2ui";
 import { initialData, surfaces, type UtopiaPackage } from "./package";
+import { isObj } from "@utopia/util/obj";
 
 /** Root marker: this app's data has been through the demo tagging (a fresh start, or an existing install's seed rows tagged once). */
 export const TAGGED = "$demoTagged";
-const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 const isRows = (v: unknown): v is Record<string, unknown>[] => Array.isArray(v) && v.length > 0 && v.every((r) => isObj(r) && typeof r.id === "string");
 export const isDemo = (r: unknown) => isObj(r) && r.$demo === true;
 

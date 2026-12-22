@@ -1,6 +1,6 @@
 import { gcm } from "@noble/ciphers/aes.js";
+import { shaHex } from "@utopia/util/hash";
 import { bytesToHex, bytesToUtf8, hexToBytes, randomBytes, utf8ToBytes } from "@noble/ciphers/utils.js";
-import { sha256 } from "@noble/hashes/sha2.js";
 import * as LocalAuth from "expo-local-authentication";
 import { AppState, Platform } from "react-native";
 import { filesIn } from "./folder";
@@ -9,6 +9,7 @@ import { secret, setSecret } from "@utopia/net/secrets";
 import { setShutCheck } from "@utopia/runtime/shut";
 import { space } from "@utopia/runtime/session/sync";
 import { passkeyOn, webPasskey, webPasskeySupported } from "./webPasskey";
+import { ls } from "@utopia/util/store";
 
 /**
  * Per-app lock (docs/roadmap/design/app-lock.md, section 7). A locked app's data is sealed (AES-256-GCM, the app id as extra data)
@@ -26,7 +27,7 @@ export type Lock = { s?: string; w?: string };
 const LOCKED = { $locked: true } as const;
 
 const KEY = "utopia:locks", AFTER = "utopia:relockMin";
-const ls = () => globalThis.localStorage, web = () => Platform.OS === "web";
+const web = () => Platform.OS === "web";
 let cache: [string, Record<string, Lock>] = ["", {}]; // read on every data read: parse only when it changed
 const locks = (): Record<string, Lock> => {
   const t = ls()?.getItem(KEY) ?? "{}"; // no storage (tests, a worker): nothing is locked
@@ -39,7 +40,7 @@ const tell = () => heard.forEach((f) => f());
 /** Lock, unlock, relock or a sync's locks: screens that show an app's lock redraw. */
 export const onLocks = (f: () => void) => (heard.add(f), () => void heard.delete(f));
 
-const kid = (k: Uint8Array, n = 0) => bytesToHex(sha256(new Uint8Array([...k, n]))).slice(0, 8);
+const kid = (k: Uint8Array, n = 0) => shaHex(new Uint8Array([...k, n]), 8);
 const aad = (what: string, id: string) => utf8ToBytes(`utopia-${what}:${id}`);
 const box = (k: Uint8Array, what: string, id: string, b: Uint8Array) => { const n = randomBytes(12); return bytesToHex(n) + bytesToHex(gcm(k, n, aad(what, id)).encrypt(b)); };
 const unbox = (k: Uint8Array, what: string, id: string, hex: string) => { const b = hexToBytes(hex); return gcm(k, b.slice(0, 12), aad(what, id)).decrypt(b.slice(12)); };

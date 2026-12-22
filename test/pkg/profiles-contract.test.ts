@@ -1,7 +1,7 @@
-// @utopia/profiles contract: every shipped build profile passes the profile validator (src/profile.ts), and the shell-hide profile is well formed.
+// @utopia/profiles contract: every shipped build profile passes the profile validator (scripts/profile.ts), and the shell-hide profile is well formed.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { profileErrors, profileSchema } from "../../src/profile";
+import { profileErrors, profileSchema } from "../../scripts/profile";
 
 const presets = readdirSync("profiles").filter((f) => f.endsWith(".json") && f !== "profile.schema.json").sort();
 const json = (p: string) => JSON.parse(readFileSync(p, "utf8"));

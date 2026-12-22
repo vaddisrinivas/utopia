@@ -243,5 +243,19 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "habits": [
+     {
+      "habit": "x",
+      "days": 0,
+      "best": 0
+     }
+    ]
+   }
+  }
+ ]
 }

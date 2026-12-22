@@ -1,7 +1,7 @@
 # treasurebin-comics — Comic Stack
 
 ## data
-start #fca3b17936 issues:[3] draft:object ui:object view:object $me:object
+start #1583b3fe41 issues:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "series"
 computed /view/desc = false
 computed /view/list = [{"cond":"Worn","id":"s3","num":1,"read":true,"series"…#d6a4025687
@@ -66,7 +66,7 @@ newer data kept: 2
     Text#title text="## New issue"
     TextField#in_series label="Series" variant="shortText" value="" placeholder="e.g. Star Rangers" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#185bae135d
     TextField#in_num label="Num" variant="number" value=1
-    TextField#in_cond label="Cond" variant="shortText" value=["Mint"] placeholder="e.g. Mint"
+    TextField#in_cond label="Cond" variant="shortText" value="Mint" placeholder="e.g. Mint"
     CheckBox#in_read label="Read" value=false
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
@@ -78,7 +78,7 @@ newer data kept: 2
     Text#title text="## Edit issue"
     TextField#in_series label="Series" variant="shortText" value="" placeholder="e.g. Star Rangers" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#185bae135d
     TextField#in_num label="Num" variant="number" value=1
-    TextField#in_cond label="Cond" variant="shortText" value=["Mint"] placeholder="e.g. Mint"
+    TextField#in_cond label="Cond" variant="shortText" value="Mint" placeholder="e.g. Mint"
     CheckBox#in_read label="Read" value=false
     Text#f_hist_h text="### History"
     List#f_hist
@@ -122,7 +122,7 @@ dup button={"cond":"Worn","id":"s3","num":1,"read":true,"series":"Night Fox"} to
   /view/s/done = 3
   /view/s/pct = 75
   /view/s/total = 27
-  headless ok "Issue copied" #0992e9d9f4
+  headless ok "Issue copied" #a288d10bb8
 edit button={"id":"s3"} →edit
   /draft/cond = "Worn"
   /draft/id = "s3"

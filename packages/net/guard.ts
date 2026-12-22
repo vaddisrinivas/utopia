@@ -4,20 +4,21 @@
 //  3. budgets: runs per minute/hour per workflow and per trigger kind, steps and time per run;
 //  4. incoming webhooks: HMAC signature, replay window, size limit.
 import { hmac } from "@noble/hashes/hmac.js";
+import { shaHex } from "@utopia/util/hash";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
 import { UserError } from "@utopia/util/say";
 import { LIMITS, bytesOf } from "@utopia/spec/src/format";
+import { isObj } from "@utopia/util/obj";
+import { ls } from "@utopia/util/store";
 
 type Rec = Record<string, unknown>;
-const isObj = (v: unknown): v is Rec => !!v && typeof v === "object" && !Array.isArray(v);
-const ls = () => globalThis.localStorage;
 const read = <T,>(k: string, d: T): T => { const raw = ls().getItem(k); if (raw == null) return d; try { return JSON.parse(raw) as T; } catch { return d; } };
 
 // ---- 1. needs and approval ----
 const COSMETIC = ["name", "alias", "ui", "enabled", "device", "id", "from", "initial_state"]; // changing these needs no new approval
 /** Everything about a workflow that changes what it does, as a short hash. */
-export const fingerprint = (f: Rec): string => bytesToHex(sha256(new TextEncoder().encode(JSON.stringify(strip(f))))).slice(0, 16);
+export const fingerprint = (f: Rec): string => shaHex(new TextEncoder().encode(JSON.stringify(strip(f))), 16);
 const strip = (v: unknown, top = true): unknown => Array.isArray(v) ? v.map((x) => strip(x, false)) : isObj(v) ? Object.fromEntries(Object.entries(v).filter(([k]) => !(top && COSMETIC.includes(k))).sort(([a], [b]) => a.localeCompare(b)).map(([k, x]) => [k, strip(x, false)])) : v;
 
 const SEND = /(^|[._/-])(send|pay|charge|transfer|post|publish|tweet|email|sms|text|message|purchase|order|refund|delete|remove|erase|wipe|clear)/i;

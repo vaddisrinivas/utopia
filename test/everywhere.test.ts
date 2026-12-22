@@ -1,10 +1,9 @@
-// Your devices hold the same secrets and connector settings (vault.ts), sync through public Nostr relays (nostr.ts), and take
+// Your devices sync through public Nostr relays (nostr.ts), and take
 // your own Google client JSON (drive.ts). docs/design/everywhere.md
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Event, Filter } from "nostr-tools";
-import { newCode, seal, space, type Vault } from "@utopia/runtime/session/sync";
-import { mergeSnapshots, syncOnce } from "./folderRound";
-import { vaultIn, vaultOut } from "@utopia/sync/vault";
+import { newCode, seal, space } from "@utopia/runtime/session/sync";
+import { syncOnce } from "./folderRound";
 import { nostrIo, type Pool } from "@utopia/sync/nostr";
 import { myGoogleClient, parseGoogleClient, setGoogleClient } from "@utopia/runtime/session/drive";
 import { secret, setSecret } from "@utopia/net/secrets";
@@ -21,63 +20,6 @@ const device = (n: string) => {
 };
 beforeEach(() => stores.clear());
 
-describe("vault", () => {
-  const key = space(newCode()).key;
-
-  it("carries secrets and settings, sealed, to another device", () => {
-    device("phone");
-    setSecret("key", "sk-ant-secret");
-    localStorage.setItem("utopia:ai-url", "https://my.ai/v1");
-    setSecret("sync", '{"relay":"nostr","code":"x"}');
-    const v = vaultOut(key);
-    expect(Object.keys(v).sort()).toEqual(["l:utopia:ai-url", "s:key"]); // never the sync code itself
-    expect(JSON.stringify(v)).not.toContain("sk-ant-secret");
-    device("mac");
-    vaultIn(v, key);
-    expect(secret("key")).toBe("sk-ant-secret");
-    expect(localStorage.getItem("utopia:ai-url")).toBe("https://my.ai/v1");
-  });
-
-  it("MCP servers you added, and their tokens, ride the vault", () => {
-    device("phone");
-    localStorage.setItem("utopia:mcpServers", '[{"id":"mcp-mine","name":"Mine","transport":"mcp","base":"https://mcp.example.com/mcp","auth":{"type":"bearer"},"ops":{}}]');
-    setSecret("conn", '{"mcp-mine":{"token":"t"}}');
-    const v = vaultOut(key);
-    expect(Object.keys(v)).toContain("l:utopia:mcpServers");
-    device("mac");
-    vaultIn(v, key);
-    expect(JSON.parse(localStorage.getItem("utopia:mcpServers")!)[0].id).toBe("mcp-mine");
-    expect(JSON.parse(secret("conn"))["mcp-mine"]).toEqual({ token: "t" });
-  });
-
-  it("an unchanged vault is the same bytes, so nothing is pushed again", () => {
-    device("phone");
-    setSecret("conn", '{"notion":{"token":"t"}}');
-    expect(vaultOut(key)).toEqual(vaultOut(key));
-  });
-
-  it("two devices' vaults never merge: the merge drops them (ADR 0097)", () => {
-    device("phone");
-    setSecret("key", "phone-key");
-    const phone = vaultOut(key);
-    device("mac");
-    setSecret("key", "mac-key");
-    const mac = vaultOut(key);
-    const merged = mergeSnapshots({}, { vault: phone, order: ["a"] }, { vault: mac }) as Record<string, unknown>;
-    expect("vault" in merged).toBe(false);
-    expect(merged.order).toEqual(["a"]);
-    expect(secret("key")).toBe("mac-key"); // nothing local is touched
-  });
-
-  it("another code's vault is ignored", () => {
-    device("phone");
-    setSecret("key", "mine");
-    const v = vaultOut(key);
-    device("stranger");
-    vaultIn(v, space(newCode()).key);
-    expect(secret("key")).toBe("");
-  });
-});
 
 /** Public Nostr relays in memory: replaceable events (kind 30078 per author + d), signatures as given. */
 const relays = () => {
@@ -94,7 +36,6 @@ const relays = () => {
   } as Pool;
   return { pool, ev, setDrop: (f: (e: Event) => boolean) => (drop = f) };
 };
-
 describe("nostr mailbox", () => {
   const s = space(newCode());
 

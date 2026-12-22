@@ -2,6 +2,7 @@ import { LIMITS } from "./package";
 import type { AppRuntime } from "./runtime";
 import { parseJson } from "@utopia/util/json";
 import { UserError } from "@utopia/util/say";
+import { isObj } from "@utopia/util/obj";
 
 /**
  * The bridge between an app and a page it carries itself (Embed with `html`): the page reads and writes the app's data and runs its
@@ -22,11 +23,17 @@ run:function(name,args){return call("run",{name:name,args:args})},native:functio
 const CSP = "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; worker-src blob:; form-action 'none'; base-uri 'none'";
 /** The page as the app's own document: lockdown first, then the client, then the app's HTML. */
 export const bridgedPage = (html: string) => `<meta http-equiv="Content-Security-Policy" content="${CSP}"><script>${CLIENT}</script>${html}`;
+/** Web (ADR 0107): a `srcdoc` frame inherits the app's page policy, so its inline scripts are blocked in production. The frame is instead the static embed.html (own policy, the client as external embed.js);
+ *  the page's html arrives once by postMessage from the parent and is inserted so its scripts run. Both files are generated from this module (scripts/embed-build.mts). */
+const LOADER = `var d0;addEventListener("message",function(e){var d=e.data;if(d0||e.source!==parent||!d||d.utopiaEmbed!==1||typeof d.html!=="string")return;d0=1;document.body.append(document.createRange().createContextualFragment(d.html))});parent.postMessage({utopiaEmbed:1},"*");`;
+export const embedFiles = () => ({
+  "embed.html": `<!doctype html><meta http-equiv="Content-Security-Policy" content="${CSP.replace("script-src ", "script-src 'self' ")}"><body><script src="embed.js"></script>\n`,
+  "embed.js": `${CLIENT}\n${LOADER}\n`,
+});
 
 /** Pages the shell carries for apps to embed (`Embed {asset: "blocks"}`), loaded only when one is shown: an app file stays small (512 KB) and the page works offline. */
 export const ASSETS: Record<string, () => Promise<string>> = { blocks: () => import("@utopia/blocks/workflows/page.gen").then((m) => m.default) };
 
-const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 const KB = LIMITS.bridgeKB * 1024;
 /** Handles one message from the page; the reply as a string, or null when it isn't a bridge message at all. */
 export async function answer(rt: Bridged | null, raw: unknown): Promise<string | null> {

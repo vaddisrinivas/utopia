@@ -1107,5 +1107,20 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "entries": [
+     {
+      "what": "x",
+      "date": "2026-01-01",
+      "amt": 0,
+      "kind": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { inflateSync } from "fflate";
 import { run } from "@utopia/blocks/playground";
 import { fromLink } from "@utopia/device/device";
-import { unb64 } from "@utopia/blocks/base64";
+import { unb64 } from "@utopia/util/bytes";
 
 const out = mkdtempSync(join(tmpdir(), "gallery-"));
 const files = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(join(d, e.name)) : [join(d, e.name)]));

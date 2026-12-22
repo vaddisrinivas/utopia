@@ -207,7 +207,7 @@ newer data kept: 2
 
 ## actions
 add_by_voice args={} toast=["Say what to add"]
-  headless ok "Done" #7f344a8b91
+  headless ok "Done" #3843380680
 after_save args={}
   headless ok "Done" #67e19d7b69
 ai_next_do button={}
@@ -245,18 +245,18 @@ dictate button={} native=[["dictate",null]]
   /ui/heard = "two lattes and a croissant"
 directions button={} toast=["No place saved for this one"]
 dup button={"cat":"Activities","cost":60,"day":"2026-12-27","id":"s3","no…#0db3ad98af toast=["Expense copied"] native=[["haptic",null]]
-  /expenses = [{"at":"2026-03-14T15:09:26.000Z","cat":"Activities","…#634ab690c3
+  /expenses = [{"at":"2026-03-14T15:09:26.000Z","cat":"Activities","…#4fbd020828
   /view/ai_names = "Museum tickets, Museum tickets, Apartment, Flights"
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","cat":"Activities","…#634ab690c3
-  /view/cat = [{"at":"2026-03-14T15:09:26.000Z","cat":"Activities","…#d751f590ba
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","cat":"Activities","…#4fbd020828
+  /view/cat = [{"at":"2026-03-14T15:09:26.000Z","cat":"Activities","…#85da756f70
   /view/chart/0/label = "Activities"
   /view/chart/0/value = 120
   /view/chart/1/label = "Transport"
   /view/chart/1/value = 620
   /view/chart/2/label = "Stay"
   /view/chart/2/value = 480
-  /view/day = [{"at":"2026-03-14T15:09:26.000Z","cat":"Activities","…#634ab690c3
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","cat":"Activities","…#a2060c7576
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","cat":"Activities","…#4fbd020828
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","cat":"Activities","…#839b62b045
   /view/md = "# Trip Budget\n\n- Museum tickets\n- Museum tickets\n…#5765f8f275
   /view/s/avg = 305
   /view/s/count = 4
@@ -268,7 +268,7 @@ dup button={"cat":"Activities","cost":60,"day":"2026-12-27","id":"s3","no…#0db
   /view/s/round = "1220"
   /view/s/total = 1220
   /view/s/week = 4
-  headless ok "Expense copied" #2f18102ed4
+  headless ok "Expense copied" #6a09bba351
 edit button={"id":"s3"} →edit
   /draft/cat = "Activities"
   /draft/cost = 60
@@ -359,16 +359,16 @@ quick button={} toast=["Type what to add"]
 remove button={} toast=["Expense deleted"]
   headless ok "Expense deleted" #67e19d7b69
 row_add args={} native=[["haptic",null]]
-  /expenses = [{"at":"2026-03-14T15:09:26.000Z","cat":"Transport","c…#a088232511
+  /expenses = [{"at":"2026-03-14T15:09:26.000Z","cat":"Transport","c…#af49d4df8f
   /view/ai_names = "Museum tickets, Apartment, Flights, New expense"
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","cat":"Transport","c…#a088232511
-  /view/cat = [{"at":"2026-03-14T15:09:26.000Z","cat":"Transport","c…#b0d2c227ee
-  /view/day = [{"at":"2026-03-14T15:09:26.000Z","cat":"Transport","c…#a088232511
-  /view/list = [{"cat":"Activities","cost":60,"day":"2026-12-27","id"…#d9c4356ee3
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","cat":"Transport","c…#af49d4df8f
+  /view/cat = [{"at":"2026-03-14T15:09:26.000Z","cat":"Transport","c…#47c0444f88
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","cat":"Transport","c…#af49d4df8f
+  /view/list = [{"cat":"Activities","cost":60,"day":"2026-12-27","id"…#f9c4f2fdf9
   /view/md = "# Trip Budget\n\n- Museum tickets\n- Apartment\n- Fli…#4c1e35b310
   /view/s/avg = 290
   /view/s/count = 4
-  headless ok "Done" #92e08e62f6
+  headless ok "Done" #1f0edafcd9
 save button={} toast=["Expense is required"]
   headless ok "Expense is required" #67e19d7b69
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"trip-budget.md","text":"# Trip Budget\n\n- Museum tickets\n- Apartment\n- Flights"}]]
@@ -376,14 +376,14 @@ share button={} native=[["share","Trip Budget\n• Museum tickets\n• Apartment
 speak button={"more":"","text":"Museum tickets"} native=[["speak","Museum tickets. "]]
   headless ok "Done" #67e19d7b69
 speak_add button={} native=[["dictate",null],["haptic",null]]
-  /expenses = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#f584d8aaf0
+  /expenses = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#6cdc2aa6db
   /ui/said = "two lattes and a croissant"
   /view/ai_names = "two lattes and a croissant, Museum tickets, Apartment, Flights"
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#f584d8aaf0
-  /view/cat = [{"at":"2026-03-14T15:09:26.000Z","cat":"","id":"00000…#1cd65f3dd4
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#6cdc2aa6db
+  /view/cat = [{"at":"2026-03-14T15:09:26.000Z","cat":"","id":"00000…#0f56073adf
   /view/chart = [{"label":"—","value":0},{"label":"Transport","value":…#018ff0ace0
-  /view/day = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#f584d8aaf0
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#af06869820
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#6cdc2aa6db
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#bd0590668d
   /view/md = "# Trip Budget\n\n- two lattes and a croissant\n- Muse…#e4654b6429
   /view/s/count = 4
 stmt_add button={} toast=["Statement added"]

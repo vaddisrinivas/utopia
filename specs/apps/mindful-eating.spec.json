@@ -461,5 +461,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "meals": [
+     {
+      "meal": "x",
+      "date": "2026-01-01",
+      "hunger": 0,
+      "pace": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

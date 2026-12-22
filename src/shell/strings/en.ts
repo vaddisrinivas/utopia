@@ -20,6 +20,7 @@ export const en = {
   // Language
   "language.title": "Language",
   "language.device": "Match device",
+  "language.partial": "Partial",
   "language.pack": "Add a language",
   "language.paste": "Paste a language pack (JSON)",
   "language.install": "Install and use",
@@ -100,7 +101,7 @@ export const en = {
   "data.link": "Your data & workflows",
   // Backup
   "backup.title": "Backup",
-  "backup.about": "Every app and its data in one file. Your keys and logins go in sealed with your sync code; never the code itself.",
+  "backup.about": "Every app and its data in one file. Never your keys, logins or sync code: those stay on this device.",
   "backup.export": "Back up now",
   "backup.exported": "Backed up to {to}",
   "backup.to": "Back up to",

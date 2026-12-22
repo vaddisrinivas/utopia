@@ -513,5 +513,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "skills": [
+     {
+      "skill": "x",
+      "level": 0,
+      "path": "x",
+      "goal": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

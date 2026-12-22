@@ -1,7 +1,7 @@
 # med-caregiver-doses — Caregiver Dose Sheet
 
 ## data
-start #9aa3cefc5e doses:[4] draft:object ui:object view:object $me:object
+start #1e57c3121f doses:[4] draft:object ui:object view:object $me:object
 computed /view/sortBy = "time"
 computed /view/desc = true
 computed /view/list = [{"given":true,"id":"s1","name":"Blood thinner","patie…#d733790acc
@@ -73,7 +73,7 @@ newer data kept: 2
   Column#root
     Text#title text="## New dose"
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Blood thinner" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
-    TextField#in_patient label="Patient" variant="shortText" value=["Dad"] placeholder="e.g. Dad"
+    TextField#in_patient label="Patient" variant="shortText" value="Dad" placeholder="e.g. Dad"
     DateTimeInput#in_time label="Time" enableDate=true quick=false value=""
     CheckBox#in_given label="Given" value=false
     Button#save variant="primary" action=save{}
@@ -87,7 +87,7 @@ newer data kept: 2
   Column#root
     Text#title text="## Edit dose"
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Blood thinner" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
-    TextField#in_patient label="Patient" variant="shortText" value=["Dad"] placeholder="e.g. Dad"
+    TextField#in_patient label="Patient" variant="shortText" value="Dad" placeholder="e.g. Dad"
     DateTimeInput#in_time label="Time" enableDate=true quick=false value=""
     CheckBox#in_given label="Given" value=false
     Text#f_hist_h text="### History"
@@ -133,12 +133,11 @@ dup button={"given":true,"id":"s1","name":"Blood thinner","patient":"Dad"…#59f
   /view/s/done = 3
   /view/s/pct = 60
   /view/s/week = 5
-  headless ok "Dose copied" #229fbed532
+  headless ok "Dose copied" #38216dbb75
 edit button={"id":"s1"} →edit
   /draft/given = true
   /draft/id = "s1"
   /draft/name = "Blood thinner"
-  /draft/patient = "Dad"
   /draft/photo = ∅
   /draft/remind = ∅
   /draft/time = "2026-12-01"

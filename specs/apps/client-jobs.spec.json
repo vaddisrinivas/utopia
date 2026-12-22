@@ -1110,5 +1110,29 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "clients": [
+     {
+      "name": "x",
+      "email": "x",
+      "ref": "x"
+     }
+    ],
+    "jobs": [
+     {
+      "title": "x",
+      "client": "x",
+      "date": "2026-01-01",
+      "due": "2026-01-01",
+      "amount": 0,
+      "status": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

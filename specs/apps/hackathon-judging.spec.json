@@ -220,5 +220,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "scores": [
+     {
+      "project": "x",
+      "judge": "x",
+      "score": 0,
+      "comments": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

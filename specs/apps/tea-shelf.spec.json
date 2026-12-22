@@ -328,5 +328,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "teas": [
+     {
+      "name": "x",
+      "kind": "x",
+      "steep": 0,
+      "rating": 0
+     }
+    ]
+   }
+  }
+ ]
 }

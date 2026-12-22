@@ -1,5 +1,6 @@
 // Health data beyond today's steps (native "health"): Health Connect on Android, HealthKit on iPhone and iPad, the same shapes from both.
 import type * as HealthConnect from "react-native-health-connect";
+import { pad2, ymd } from "@utopia/util/date";
 import type * as HealthKit from "@kingstinct/react-native-healthkit";
 
 export const HEALTH_TYPES = ["steps", "distance", "sleep", "heartRate", "weight", "workouts", "activeEnergy"] as const;
@@ -20,8 +21,6 @@ const DAILY = {
 const RECORD = { ...Object.fromEntries(Object.entries(DAILY).map(([k, v]) => [k, v.hc])), sleep: "SleepSession", workouts: "ExerciseSession" } as Record<HealthType, HealthConnect.RecordType>;
 const HK_TYPE = { ...Object.fromEntries(Object.entries(DAILY).map(([k, v]) => [k, v.hk])), sleep: "HKCategoryTypeIdentifierSleepAnalysis", workouts: "HKWorkoutTypeIdentifier" } as Record<HealthType, HealthKit.ObjectTypeIdentifier>;
 
-const pad = (n: number) => String(n).padStart(2, "0");
-const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const round = (n: number) => Math.round(n * 10) / 10;
 /** "traditionalStrengthTraining" / "STRENGTH_TRAINING" → "traditional strength training" / "strength training". */
 const words = (s: string) => s.replace(/_/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();

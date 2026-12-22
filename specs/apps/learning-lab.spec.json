@@ -8813,21 +8813,7 @@
         "#ddd6fe",
         "#bfdbfe"
        ],
-       "child": "col11",
-       "vis": {
-        "@call": "gt",
-        "args": {
-         "a": {
-          "@call": "length",
-          "args": {
-           "value": {
-            "@path": "/courses"
-           }
-          }
-         },
-         "b": 0
-        }
-       }
+       "child": "col11"
       },
       {
        "id": "ring13",
@@ -13145,25 +13131,6 @@
        "label": "Search cards",
        "value": {
         "@path": "/ui/cq"
-       },
-       "vis": {
-        "@call": "gt",
-        "args": {
-         "a": {
-          "@call": "count",
-          "args": {
-           "list": {
-            "@path": "/cards"
-           },
-           "where": {
-            "course": {
-             "@path": "/ui/course"
-            }
-           }
-          }
-         },
-         "b": 5
-        }
        }
       },
       {
@@ -14422,30 +14389,6 @@
        "label": "Type your answer (optional)",
        "value": {
         "@path": "/ui/typed"
-       },
-       "vis": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@call": "eq",
-           "args": {
-            "a": {
-             "@path": "/settings/typed"
-            },
-            "b": true
-           }
-          },
-          {
-           "@call": "not",
-           "args": {
-            "value": {
-             "@path": "/ui/show"
-            }
-           }
-          }
-         ]
-        }
        }
       },
       {
@@ -22348,5 +22291,6 @@
    ],
    "tests": []
   }
- }
+ },
+ "tests": []
 }

@@ -1,9 +1,10 @@
 // Walking a note's block tree (ADR 0073, N3): the databases and synced blocks inside it, and a copy-on-write map over it. Pure.
 import type { Block } from "./notion";
 import type { Db } from "./notionCalc";
+import { isObj } from "@utopia/util/obj";
+export { isObj } from "@utopia/util/obj";
 
 export type Rec = Record<string, unknown>;
-export const isObj = (v: unknown): v is Rec => !!v && typeof v === "object" && !Array.isArray(v);
 type Note = Rec & { id?: string; children?: Block[] };
 export type DbBlock = Block & { child_database: Rec & { title?: string; views?: Rec[]; database: Db; buttons?: Rec[]; automations?: Rec[] } };
 export const isDb = (b: unknown): b is DbBlock => isObj(b) && b.type === "child_database" && isObj(b.child_database) && isObj((b.child_database as Rec).database);

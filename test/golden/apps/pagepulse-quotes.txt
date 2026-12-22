@@ -103,7 +103,7 @@ newer data kept: 2
 
 ## actions
 add_by_voice args={} toast=["Say what to add"]
-  headless ok "Done" #867765f6a3
+  headless ok "Done" #e03192ee8e
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"✨ "}]]
   /ui/added = "added"
 cancel button={}
@@ -122,15 +122,15 @@ dictate button={} native=[["dictate",null]]
   /draft/quote = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
 dup button={"book":"Wonder","id":"s3","page":90,"quote":"Be kind","saved":"2026-12-04"} toast=["Highlight copied"] native=[["haptic",null]]
-  /highlights = [{"at":"2026-03-14T15:09:26.000Z","book":"Wonder","id"…#4040fb59db
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","book":"Wonder","id"…#4040fb59db
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","book":"Wonder","id"…#df2b6a4bac
+  /highlights = [{"at":"2026-03-14T15:09:26.000Z","book":"Wonder","id"…#088582bbb5
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","book":"Wonder","id"…#088582bbb5
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","book":"Wonder","id"…#c77949ad28
   /view/md = "# Highlight Vault\n\n- Be kind\n- Be kind\n- It does …#2881edd99b
   /view/s/avg = 98.8
   /view/s/count = 4
   /view/s/total = 395
   /view/s/week = 4
-  headless ok "Highlight copied" #c6e3a54bc7
+  headless ok "Highlight copied" #ac4b13b96d
 edit button={"id":"s3"} →edit
   /draft/book = "Wonder"
   /draft/id = "s3"
@@ -154,10 +154,10 @@ save button={} toast=["Book is required"]
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"pagepulse-quotes.md","text":"# Highlight Vault\n\n- Be kind\n- It does not do to dwell on dreams…#04c4c08a18
 share button={} native=[["share","✨ Highlight Vault\n• Wonder\n• Harry Potter 1\n• The Fellowship of the Ring"]]
 speak_add button={} native=[["dictate",null],["haptic",null]]
-  /highlights = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#b439bcfe6b
+  /highlights = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#444ed79142
   /ui/said = "two lattes and a croissant"
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#b439bcfe6b
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#4b206a69b5
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#444ed79142
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#329e33ec2d
   /view/md = "# Highlight Vault\n\n- two lattes and a croissant\n- …#28805dd3c9
   /view/s/count = 4
 

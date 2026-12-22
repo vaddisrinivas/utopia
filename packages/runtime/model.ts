@@ -2,9 +2,9 @@
 // delete rules, unique fields, cross-field checks, draft vs submitted records, and process states. Pure: data in, answers out.
 // Missing values live here too: a field can be unset, "unknown" or "n/a" (all different from 0, false and ""), see `missing`.
 import type { Shape } from "./package";
+import { isObj } from "@utopia/util/obj";
 
 type Row = Record<string, unknown>;
-const isObj = (v: unknown): v is Row => !!v && typeof v === "object" && !Array.isArray(v);
 
 // ── Missing values ──────────────────────────────────────────────────────────
 /** What a value says about whether it was answered: nothing there (null, absent), "unknown" (asked, don't know) or "n/a" (doesn't apply). Anything else, 0, false and "" included, is an answer. */

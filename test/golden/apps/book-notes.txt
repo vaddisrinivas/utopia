@@ -264,7 +264,7 @@ add_found args={} toast=[": added to Want to read"]
   /view/byShelf/2/label = "Reading"
   /view/byShelf/2/value = 2
   /view/shelf = [{"at":"2026-03-14T15:09:26.000Z","finished":"","id":"…#7cefe40135
-  headless ok "Sample: added to Want to read" #e3fc26aa2a
+  headless ok "Sample: added to Want to read" #6d0f2c8b05
 book_cancel button={}
   headless ok "Done" #9fd17b9663
 book_edit button={} →book_edit

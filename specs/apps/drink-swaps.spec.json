@@ -356,5 +356,19 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "swaps": [
+     {
+      "name": "x",
+      "from": "x",
+      "count": 0
+     }
+    ]
+   }
+  }
+ ]
 }

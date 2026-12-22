@@ -1,23 +1,24 @@
 # catalog https://utopia.dev/catalog/v1: apps using each
 
-## components ×58
+## components ×59
 ARScene 8
 AppPreview 0
 AudioPlayer 47
 Avatar 39
 Badge 80
 Board 64
-Button 968
-Calendar 102
+Button 967
+Calendar 101
 Card 74
-Carousel 43
+Carousel 42
 Chart 47
-CheckBox 561
-ChoicePicker 903
-Column 969
-Confetti 430
+CheckBox 560
+ChoicePicker 902
+Column 968
+Confetti 429
 Countdown 42
-DateTimeInput 596
+DateTimeInput 595
+Disclosure 0
 Divider 9
 Embed 3
 Game 7
@@ -25,10 +26,10 @@ Glass 2
 Glyph 18
 Gradient 34
 GridLayout 0
-Heatmap 562
-Icon 891
+Heatmap 561
+Icon 890
 Image 106
-List 957
+List 956
 Lottie 2
 Map 49
 Markdown 21
@@ -36,26 +37,26 @@ Media 52
 Modal 3
 Pad 1
 Page 0
-Plot 524
+Plot 523
 Plot3D 0
 Progress 74
 QR 39
 RichText 15
-Ring 444
+Ring 443
 Rive 1
-Row 961
+Row 960
 Scene3D 20
 Section 0
 Sketch 21
 Skia 3
 Slider 59
-Stat 913
+Stat 912
 Svg 26
-Tabs 857
-Text 969
-TextField 952
+Tabs 856
+Text 968
+TextField 951
 Thumb3D 0
-TimeGrid 38
+TimeGrid 37
 VegaChart 57
 Video 4
 Waveform 1
@@ -63,23 +64,26 @@ DocPage 1 (not in the catalog: a block)
 NavBar 1 (not in the catalog: a block)
 Tree 1 (not in the catalog: a block)
 
-## functions ×164
+## functions ×170
 add: number 131
-addDays: string 601
+addDays: string 600
 addLink: string 1
 addSeconds: string 28
 ageOfMoney: number 2
 agendaText: string 2
-and: boolean 820
+and: boolean 819
 answered: number 0
 avg: number 594
 bankPresets: any 8
 barcode: string 25
+base64Decode: string 0
+base64Encode: string 0
+capitalize: string 0
 categorize: any 8
-concat: string 921
-count: number 658
+concat: string 920
+count: number 657
 csv: string 0
-daily: any 488
+daily: any 487
 dateAdd: string 0
 dateAt: string 0
 dateDiff: any 14
@@ -87,7 +91,7 @@ dateIn: string 6
 dateKind: string 0
 dateRangeCheck: validationResult 0
 dateSub: string 0
-daysBetween: number 570
+daysBetween: number 569
 dbButtons: any 1
 dbDaily: any 1
 dbDerive: any 0
@@ -107,18 +111,18 @@ describeRule: string 1
 div: number 56
 drafts: any 0
 email: validationResult 5
-eq: boolean 890
+eq: boolean 889
 exclude: any 6
 fieldError: validationResult 6
 fileFormats: any 0
-filter: any 947
-find: any 915
-first: any 922
+filter: any 946
+find: any 914
+first: any 921
 folders: any 9
 formatCurrency: string 11
 formatDate: string 49
 formatNumber: string 8
-formatString: string 963
+formatString: string 962
 freeSlots: any 2
 fromDevice: any 1
 fromGoogle: any 1
@@ -126,20 +130,20 @@ fsrs: any 1
 fsrsNext: any 1
 groupCount: any 250
 groupSum: any 383
-gt: boolean 624
-guestList: any 15
+gt: boolean 623
+guestList: any 14
 hereZone: string 7
 idCheck: validationResult 0
-if: any 953
+if: any 952
 importIcs: any 15
 inFolder: any 9
-isEmpty: boolean 956
+isEmpty: boolean 955
 isSet: boolean 0
 isValid: boolean 7
-itemHistory: any 816
-join: string 892
-length: number 921
-linksTo: any 22
+itemHistory: any 815
+join: string 891
+length: number 920
+linksTo: any 21
 lt: boolean 51
 makeRule: string 1
 max: number 30
@@ -157,9 +161,10 @@ monthly: any 11
 moveOne: any 2
 mul: number 60
 neq: boolean 23
+newId: string 0
 nextDate: string 9
 nextStart: string 1
-not: boolean 574
+not: boolean 573
 notifyRepeat: any 1
 notionDb: any 0
 now: string 43
@@ -167,17 +172,17 @@ numeric: validationResult 14
 occurrences: any 3
 openUrl: void (needs a tap) 0
 options: any 12
-or: boolean 731
-parseText: any 383
+or: boolean 730
+parseText: any 382
 payee: string 8
-percent: number 406
+percent: number 405
 phoneCheck: validationResult 0
 phoneFormat: string 0
 phoneParse: any 0
 phoneValid: boolean 0
 pick: any 27
 pickIn: any 1
-pluck: any 899
+pluck: any 898
 pluralize: string 0
 random: number 19
 range: any 3
@@ -185,7 +190,7 @@ readFile: any 0
 readIcs: any 2
 recordErrors: any 0
 regex: validationResult 2
-required: validationResult 892
+required: validationResult 891
 rollover: any 2
 round: number 638
 ruleForm: any 1
@@ -197,7 +202,8 @@ sessionShuffle: any 1
 sessionState: any 6
 shuffle: any 6
 skipOne: any 1
-sort: any 928
+slug: string 0
+sort: any 927
 startOf: string 6
 statement: any 8
 statementColumns: any 2
@@ -210,10 +216,10 @@ t: string 1
 take: any 53
 targets: any 2
 textCut: string 3
-textLen: number 21
+textLen: number 20
 textSort: any 0
 toGoogle: any 1
-today: string 635
+today: string 634
 transliterate: string 0
 tree: any 1
 uid: string 3
@@ -222,9 +228,10 @@ unitFormat: string 0
 upiLink: string 0
 upsert: any 4
 urlCheck: validationResult 0
+uuid: string 0
 view: any 0
 waLink: string 0
-weekday: string 523
+weekday: string 522
 worthTrend: any 1
 writeFile: string 0
 writeIcs: string 18

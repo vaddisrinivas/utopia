@@ -5,7 +5,7 @@ import type { UtopiaPackage } from "@utopia/runtime/package";
 
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) } });
-const { enabled, note, report, setEnabled, trace, traces } = await import("@utopia/obs");
+const { enabled, note, report, setEnabled, trace, traces } = await import("@utopia/device/obs");
 const pkg = (id: string, contributes: unknown) => ({ name: id, description: "", utopia: { v: 1, id, contributes } }) as unknown as UtopiaPackage;
 beforeEach(() => store.clear());
 

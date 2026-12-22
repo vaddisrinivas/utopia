@@ -377,5 +377,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "trails": [
+     {
+      "trail": "x",
+      "distance": 0,
+      "difficulty": "x",
+      "done": false
+     }
+    ]
+   }
+  }
+ ]
 }

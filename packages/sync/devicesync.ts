@@ -4,6 +4,7 @@ import { thisDevice } from "@utopia/runtime/descriptor";
 import { isNostr, nostrIo } from "./nostrRoute";
 import { httpIo, setRoot, space, space2 } from "@utopia/runtime/session/sync";
 import { UserError } from "@utopia/util/say";
+import { ls } from "@utopia/util/store";
 
 /** Device keys wired to this device's secrets and the relay in use (devicekeys.ts has the rules). Nothing here runs for a device that never turned them on. */
 const keep: Keep = {
@@ -18,7 +19,7 @@ const need = (c: Cfg | null) => { const r = c && rooms(c.relay); if (!c || !r) t
 function snapshot() {
   try { const v = ls()?.getItem("utopia:crdt"); if (v) ls().setItem("utopia:crdt:beforeKeys", v); } catch { /* a full disk: the store itself is untouched */ }
 }
-const ls = () => globalThis.localStorage, ASKED = "utopia:deviceKeysAt";
+const ASKED = "utopia:deviceKeysAt";
 
 /** Puts this device's content key to work for `code` (sync.ts setRoot), or takes it away if the state is for another code or the device was removed. */
 export function apply(code: string): boolean {

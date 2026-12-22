@@ -386,5 +386,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "messages": [
+     {
+      "from": "x",
+      "topic": "x",
+      "due": "2026-01-01",
+      "prio": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

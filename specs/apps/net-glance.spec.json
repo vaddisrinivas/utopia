@@ -407,5 +407,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "accounts": [
+     {
+      "name": "x",
+      "kind": "x",
+      "balance": 0,
+      "updated": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

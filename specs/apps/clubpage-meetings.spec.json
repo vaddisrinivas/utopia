@@ -386,5 +386,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "meetings": [
+     {
+      "book": "x",
+      "meets": "2026-01-01",
+      "host": "x",
+      "status": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -10,8 +10,7 @@
     "@utopia/native": "*",
     "@utopia/net": "*",
     "@utopia/spec": "*",
-    "@utopia/util": "*",
-    "@utopia/wasm": "*"
+    "@utopia/util": "*"
   },
   "exports": {
     "./*": "./*"

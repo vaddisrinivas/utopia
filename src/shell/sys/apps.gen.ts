@@ -89,7 +89,7 @@ export const CAPS: Record<string, string[]> = {
   "design": ["design"],
   "devices": ["devices","devices.approve","devices.asks","devices.enable","devices.recover","devices.recovery","devices.remove"],
   "diagnostics": ["diagnostics","t","diagnostics.auto","diagnostics.copy","diagnostics.forget","diagnostics.forgetAll","diagnostics.read","diagnostics.refresh","diagnostics.save","diagnostics.send"],
-  "discover": ["discover","discover.pick","discover.load","discover.get","discover.close","discover.showPack","discover.getPack","discover.file","discover.paste","discover.scan","nav.go"],
+  "discover": ["discover","discover.pick","discover.load","discover.get","discover.close","discover.showPack","discover.getPack","discover.file","discover.paste","discover.scan","discover.checkLink","nav.go"],
   "docs": ["docs","docs.search","docs.link","nav.go"],
   "doctor": ["doctor","doctor.clear","doctor.fix"],
   "eval": ["eval","eval.tier","eval.run","eval.stop","eval.download"],

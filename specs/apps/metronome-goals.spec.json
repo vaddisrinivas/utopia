@@ -360,5 +360,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "passages": [
+     {
+      "passage": "x",
+      "current": 0,
+      "deadline": "2026-01-01",
+      "hit": false
+     }
+    ]
+   }
+  }
+ ]
 }

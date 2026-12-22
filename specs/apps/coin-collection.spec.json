@@ -419,5 +419,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "coins": [
+     {
+      "coin": "x",
+      "year": 0,
+      "grade": "x",
+      "slabbed": false
+     }
+    ]
+   }
+  }
+ ]
 }

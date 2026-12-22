@@ -2,8 +2,8 @@
 // Apps never carry any of this; the renderer applies it, so a new app gets it too.
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { Text, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
-import { EMOJI_GLYPHS } from "./emojiGlyphs";
-import { glyph } from "./glyph";
+import { EMOJI_GLYPHS } from "@utopia/ui/emojiGlyphs";
+import { glyph } from "@utopia/ui/glyph";
 import { theme, tinted } from "@utopia/theme/theme";
 import { useWindowClass, type WindowClass } from "./layout";
 

@@ -1,6 +1,6 @@
+import { foldStrict as fold } from "@utopia/util/text";
 // Type-ahead (field-suggest): the values a text field offers as you type. `source` is a bound list of strings, or of rows with `key` (the app's own past values: every payee used so far);
 // an array in a row's field (tags) counts each tag. Matches that start with what you typed come before ones that only contain it; ties go to the most used, then the first seen.
-const fold = (s: string) => s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
 
 /** Distinct values of `source` with how often each occurs. */
 const tally = (source: unknown, key?: string): Map<string, { text: string; n: number; at: number }> => {

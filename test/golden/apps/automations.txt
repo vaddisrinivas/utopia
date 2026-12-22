@@ -100,13 +100,13 @@ ai_step button={}
   /ui/draft/then = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
 call_hook args={} native=[["connector",{"message":" ran","use":"hook.ping"}]]
-  headless ok "Done" #fd79c6a692
+  headless ok "Done" #63cb47b2e3
 clear_history button={} toast=["History cleared"]
   /history = []
-  headless ok "History cleared" #fd79c6a692
+  headless ok "History cleared" #0e6b7d789e
 daily_check args={}
   /history = [{"at":"2026-03-14","id":"0000000000000001","kind":"ra…#373933004d
-  headless ok "Done" #31ed1a4fb6
+  headless ok "Done" #b47130a4a2
 down button={"id":"r1"}
   /rules/0/detail = "Every 15 minutes"
   /rules/0/id = "r2"
@@ -122,51 +122,51 @@ down button={"id":"r1"}
   /rules/1/runs = 4
   /rules/1/then = "Notify with today's list"
   /rules/1/when = "time"
-  headless ok "Done" #fd79c6a692
+  headless ok "Done" #63cb47b2e3
 drop_rule button={"id":"r1"} toast=["Rule removed"]
   /rules = [{"cond":"","detail":"Every 15 minutes","enabled":true…#d26aaf6670
   /view/n = 10
   /view/on = 2
-  headless ok "Rule removed" #fd79c6a692
+  headless ok "Rule removed" #63cb47b2e3
 dry_run button={"name":"Morning briefing","perms":"Sends you a notification",…#b6317a1210 →dry
-  /history = [{"at":"2026-03-14","id":"0000000000000003","kind":"dr…#f4ceb7f782
+  /history = [{"at":"2026-03-14","id":"0000000000000004","kind":"dr…#f160f0d484
   /ui/plan = "If this ran now: Notify with today's list. It would: …#dc10aa09b8
-  headless ok "Done" #fc96552e81
+  headless ok "Done" #155ae364da
 duplicate_rule args={} toast=["Copied, off until you turn it on"]
-  /rules = [{"at":"2026-03-14T15:09:26.000Z","enabled":false,"id"…#845922a4fa
+  /rules = [{"at":"2026-03-14T15:09:26.000Z","enabled":false,"id"…#26dae4fada
   /view/n = 12
-  headless ok "Copied, off until you turn it on" #6025d1f19b
+  headless ok "Copied, off until you turn it on" #a3118c2d26
 new_rule button={} →new
-  headless ok "Done" #fd79c6a692
+  headless ok "Done" #63cb47b2e3
 pause_all button={} toast=["Every rule paused"]
   /rules/0/enabled = false
   /rules/1/enabled = false
   /rules/2/enabled = false
   /view/on = 0
-  headless ok "Every rule paused" #fd79c6a692
+  headless ok "Every rule paused" #87eee1e05d
 run_now button={"id":"r1","name":"Morning briefing","runs":4,"then":"Notify with today's list"} native=[["notify",{"title":"Morning briefing ran"}],["haptic",null],["connector",{"message":"Morning briefing ran","use":"hook.ping"}]]
-  /history = [{"at":"2026-03-14","id":"0000000000000007","kind":"ra…#887c8398c7
+  /history = [{"at":"2026-03-14","id":"000000000000000a","kind":"ra…#97328e195e
   /rules/0/runs = 5
   /ui/last = "Morning briefing"
   /ui/ran = 2
-  headless ok "Done" #7b819eab1f
+  headless ok "Done" #18f3c5c6e4
 save_rule button={} toast=["Name the rule first"]
-  headless ok "Name the rule first" #fd79c6a692
+  headless ok "Name the rule first" #63cb47b2e3
 show_history button={} →history
-  headless ok "Done" #fd79c6a692
+  headless ok "Done" #63cb47b2e3
 show_more button={}
   /ui/more = true
-  headless ok "Done" #46a3302d1b
+  headless ok "Done" #656af89024
 switch_rule button={"enabled":true,"id":"r1","name":"Morning briefing","perms":"S…#9629d8f730 toast=["Morning briefing: Sends you a notification"]
   /rules/0/enabled = false
   /view/on = 2
-  headless ok "Sample: Line one\nLine two" #fd79c6a692
+  headless ok "Sample: Line one\nLine two" #63cb47b2e3
 undo_last button={} toast=["Nothing to undo"]
-  headless ok "Nothing to undo" #fd79c6a692
+  headless ok "Nothing to undo" #63cb47b2e3
 up button={"id":"r1"}
-  headless ok "Done" #fd79c6a692
+  headless ok "Done" #63cb47b2e3
 words button={} toast=["Name the rule first"]
-  headless ok "Name the rule first" #fd79c6a692
+  headless ok "Name the rule first" #63cb47b2e3
 
 ## expressions ×18
 {"@call":"add","args":{"a":{"@path":"/$event/runs"},"b":1}} → 1

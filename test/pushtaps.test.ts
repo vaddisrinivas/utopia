@@ -6,11 +6,12 @@ const plat = vi.hoisted(() => ({ OS: "ios" as string }));
 const mem = vi.hoisted(() => ({ apps: new Map<string, unknown>(), runs: [] as unknown[][], lock: null as string | null, granted: true }));
 const nt = vi.hoisted(() => ({ last: null as unknown, listener: null as ((r: unknown) => void) | null }));
 
-vi.mock("react-native", () => ({ Platform: plat }));
+vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), AccessibilityInfo: { isReduceTransparencyEnabled: async () => false, addEventListener: () => ({ remove() {} }) }, ...(({ Platform: plat })) }));
 vi.mock("@utopia/device/device", () => ({ library: { get: (id: string) => mem.apps.get(id) ?? null, all: () => [...mem.apps.values()] } }));
 vi.mock("@utopia/runner/headless", () => ({ allowed: () => mem.granted, runHeadless: async (...a: unknown[]) => (mem.runs.push(a.slice(0, 3).filter((x) => x !== undefined)), { ok: true, text: "Done" }) }));
 vi.mock("@utopia/runtime/soloLock", () => ({ lockedApp: () => mem.lock }));
 vi.mock("expo-notifications", () => ({
+  setNotificationHandler: () => {},
   getLastNotificationResponseAsync: vi.fn(async () => nt.last),
   addNotificationResponseReceivedListener: (f: (r: unknown) => void) => ((nt.listener = f), { remove: vi.fn() }),
 }));

@@ -34,7 +34,7 @@ describe("composeGate", () => {
 });
 
 async function mount(components: unknown[], data: Record<string, unknown> = {}) {
-  const { basicRendererCatalog } = await import("@utopia/core/basicCatalog");
+  const { basicRendererCatalog } = await import("@utopia/kit/catalog/basicCatalog");
   const processor = new MessageProcessor({ catalogs: [basicCatalogSpec] });
   const actions: unknown[] = [];
   processor.process([{ version: "1.0", createSurface: { surfaceId: "s", catalogId: BASIC_CATALOG_ID, components, dataModel: data } }]);

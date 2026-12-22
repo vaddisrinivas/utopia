@@ -393,5 +393,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "recipients": [
+     {
+      "name": "x",
+      "address": "x",
+      "region": "x",
+      "sent": false
+     }
+    ]
+   }
+  }
+ ]
 }

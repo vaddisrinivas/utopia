@@ -2,12 +2,13 @@
 // Policy runs first (build limits, admin lists); each call, allowed or not, appends an egress.entry: a host, never a path, query or body.
 // The log is local, capped and never synced. ESLint forbids a bare `fetch` anywhere else.
 import { allowedFor, type Gate } from "./egress";
+import { localDay } from "@utopia/util/date";
+import { ls } from "@utopia/util/store";
 
 export type EgressEntry = { at: number; app: string; caller: { kind: "app" | "flow" | "ai" | "mcp" | "link" | "guest" | "job"; id: string }; host: string; method: string; out: number; in: number; status?: number; allowed: boolean; via?: string; why?: string };
 type Opts = { kind?: EgressEntry["caller"]["kind"]; gate?: Gate; via?: string; real?: typeof fetch };
 
 const KEY = "utopia:egress", MAX = 2000;
-const ls = () => globalThis.localStorage as Storage | undefined;
 let mem: EgressEntry[] | undefined;
 
 /** The log, oldest first. */
@@ -26,9 +27,9 @@ export const clearEgress = () => { mem = []; try { ls()?.removeItem(KEY); } catc
 export function egressByDay(l: EgressEntry[] = egressLog()) {
   const days = new Map<string, Map<string, { n: number; blocked: number }>>();
   for (const e of [...l].reverse()) {
-    const d = days.get(new Date(e.at).toLocaleDateString("en-CA")) ?? new Map(), h = d.get(e.host) ?? { n: 0, blocked: 0 };
+    const d = days.get(localDay(e.at)) ?? new Map(), h = d.get(e.host) ?? { n: 0, blocked: 0 };
     h.n++; if (!e.allowed) h.blocked++;
-    d.set(e.host, h); days.set(new Date(e.at).toLocaleDateString("en-CA"), d);
+    d.set(e.host, h); days.set(localDay(e.at), d);
   }
   return [...days].map(([day, h]) => ({ day, hosts: [...h].map(([host, v]) => ({ host, ...v })).sort((a, b) => b.n - a.n) }));
 }
@@ -43,7 +44,7 @@ const idem = (m: string) => m === "GET" || m === "HEAD";
 const gone = (e: unknown) => (e as Error)?.name === "AbortError" && !/took too long/.test(String((e as Error)?.message));
 const shared = new Map<string, { p: Promise<Response>; n: number }>();
 const copyable = (r: Response) => typeof r.clone === "function" && !!r.body && !r.bodyUsed && !(Number(r.headers?.get("content-length") ?? NaN) >= 2_000_000) && !/event-stream|octet-stream|video|audio|zip/.test(r.headers?.get("content-type") ?? ""); // a big or streaming body is not held twice
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+import { sleep } from "@utopia/util/time";
 const offline = () => globalThis.navigator?.onLine === false;
 
 async function once(real: typeof fetch, input: Parameters<typeof fetch>[0], init: RequestInit | undefined, ms: number): Promise<Response> {

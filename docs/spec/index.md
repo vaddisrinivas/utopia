@@ -20,7 +20,7 @@ Each contract has a published schema per version in `docs/contracts/<id>/` and g
 
 | Id | Version | Surface | Owner |
 | --- | --- | --- | --- |
-| `app.file` | 2.14.0 | app | packages/spec/src/format.ts |
+| `app.file` | 2.16.0 | app | packages/spec/src/format.ts |
 | `app.pack` | 1.0.0 | app | packages/native/pack.ts |
 | `app.preset` | 1.0.0 | app | packages/runtime/presets.ts |
 | `app.session` | 1.0.0 | app | packages/runtime/session/session.ts |

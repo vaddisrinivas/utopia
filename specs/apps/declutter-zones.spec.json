@@ -359,5 +359,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "zones": [
+     {
+      "zone": "x",
+      "mins": 0,
+      "due": "2026-01-01",
+      "done": false
+     }
+    ]
+   }
+  }
+ ]
 }

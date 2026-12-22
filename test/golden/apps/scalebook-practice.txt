@@ -1,7 +1,7 @@
 # scalebook-practice — Practice Journal
 
 ## data
-start #a815e1533f sessions:[3] draft:object ui:object view:object $me:object
+start #e7bda5aacb sessions:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "day"
 computed /view/desc = true
 computed /view/list = [{"day":"2026-12-04","focus":"Sight-reading","id":"s3"…#676ffdd5eb
@@ -68,7 +68,7 @@ newer data kept: 2
     TextField#in_piece label="Piece" variant="shortText" value="" placeholder="e.g. Clair de Lune" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#46245b083b
     DateTimeInput#in_day label="Day" enableDate=true quick=false value=""
     TextField#in_mins label="Mins" variant="number" value=0
-    TextField#in_focus label="Focus" variant="shortText" value=["Scales"] placeholder="e.g. Repertoire"
+    TextField#in_focus label="Focus" variant="shortText" value="Scales" placeholder="e.g. Repertoire"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#cancel variant="borderless" action=cancel{}
@@ -84,7 +84,7 @@ newer data kept: 2
     TextField#in_piece label="Piece" variant="shortText" value="" placeholder="e.g. Clair de Lune" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#46245b083b
     DateTimeInput#in_day label="Day" enableDate=true quick=false value=""
     TextField#in_mins label="Mins" variant="number" value=0
-    TextField#in_focus label="Focus" variant="shortText" value=["Scales"] placeholder="e.g. Repertoire"
+    TextField#in_focus label="Focus" variant="shortText" value="Scales" placeholder="e.g. Repertoire"
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
@@ -135,7 +135,7 @@ dup button={"day":"2026-12-04","focus":"Sight-reading","id":"s3","mins":2…#5c0
   /view/s/count = 4
   /view/s/total = 95
   /view/s/week = 95
-  headless ok "Session copied" #0bf184a262
+  headless ok "Session copied" #dd21fa4428
 edit button={"id":"s3"} →edit
   /draft/code = ∅
   /draft/day = "2026-12-04"

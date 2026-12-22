@@ -1,7 +1,7 @@
 # pixelpile-achievements — Trophy Case
 
 ## data
-start #81948640b8 achievements:[3] draft:object ui:object view:object $me:object
+start #9f87588d4c achievements:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "name"
 computed /view/desc = false
 computed /view/list = [{"game":"Hollow Depths","got":true,"id":"s1","name":"…#7ed049b31a
@@ -67,7 +67,7 @@ newer data kept: 2
     Text#title text="## New achievement"
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. First blood" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
     TextField#in_game label="Game" variant="shortText" value="" placeholder="e.g. Hollow Depths"
-    TextField#in_rare label="Rare" variant="shortText" value=["Common"] placeholder="e.g. Common"
+    TextField#in_rare label="Rare" variant="shortText" value="Common" placeholder="e.g. Common"
     CheckBox#in_got label="Got" value=false
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
@@ -79,7 +79,7 @@ newer data kept: 2
     Text#title text="## Edit achievement"
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. First blood" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
     TextField#in_game label="Game" variant="shortText" value="" placeholder="e.g. Hollow Depths"
-    TextField#in_rare label="Rare" variant="shortText" value=["Common"] placeholder="e.g. Common"
+    TextField#in_rare label="Rare" variant="shortText" value="Common" placeholder="e.g. Common"
     CheckBox#in_got label="Got" value=false
     Text#f_hist_h text="### History"
     List#f_hist
@@ -114,13 +114,12 @@ dup button={"game":"Hollow Depths","got":true,"id":"s1","name":"First blo…#1aa
   /view/s/count = 4
   /view/s/done = 2
   /view/s/pct = 50
-  headless ok "Achievement copied" #b6c5bc7f30
+  headless ok "Achievement copied" #21044bb8ce
 edit button={"id":"s1"} →edit
   /draft/game = "Hollow Depths"
   /draft/got = true
   /draft/id = "s1"
   /draft/name = "First blood"
-  /draft/rare = "Common"
   /ui/editing = "s1"
   /view/history/0/item = {"game":"Hollow Depths","got":true,"id":"s1","name":"F…#1aadfe6ee7
   headless ok "Done" #e12a2c567e

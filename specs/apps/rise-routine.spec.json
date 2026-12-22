@@ -1323,5 +1323,26 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "steps": [
+     {
+      "title": "x",
+      "mins": 0,
+      "icon": "x",
+      "done": false
+     }
+    ],
+    "log": [
+     {
+      "date": "2026-01-01",
+      "mins": 0
+     }
+    ]
+   }
+  }
+ ]
 }

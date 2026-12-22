@@ -10220,5 +10220,95 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "circuits": [
+     {
+      "name": "x",
+      "level": "x",
+      "min": 0,
+      "fav": false,
+      "kind": "x",
+      "work": 0,
+      "rest": 0,
+      "rounds": 0,
+      "warm": 0,
+      "cool": 0,
+      "m1": "x",
+      "m2": "x",
+      "m3": "x",
+      "m4": "x",
+      "n": 0,
+      "last": 0,
+      "runs": 0
+     }
+    ],
+    "moves": [
+     {
+      "name": "x",
+      "muscle": "x",
+      "kg": 0,
+      "reps": 0,
+      "pr": 0,
+      "e1rm": 0,
+      "prdate": "2026-01-01",
+      "custom": false
+     }
+    ],
+    "lifts": [
+     {
+      "name": "x",
+      "date": "2026-01-01",
+      "kg": 0,
+      "reps": 0,
+      "sets": 0,
+      "muscle": "x",
+      "rpe": 0,
+      "e1rm": 0,
+      "vol": 0,
+      "warm": false
+     }
+    ],
+    "sessions": [
+     {
+      "name": "x",
+      "date": "2026-01-01",
+      "mins": 0,
+      "kind": "x",
+      "rounds": 0,
+      "rpe": 0,
+      "score": 0
+     }
+    ],
+    "programs": [
+     {
+      "name": "x",
+      "level": "x",
+      "days": 0,
+      "note": "x"
+     }
+    ],
+    "plan": [
+     {
+      "program": "x",
+      "day": 0,
+      "circuit": "x",
+      "note": "x"
+     }
+    ],
+    "body": [
+     {
+      "date": "2026-01-01",
+      "weight": 0,
+      "waist": 0,
+      "chest": 0,
+      "arm": 0
+     }
+    ]
+   }
+  }
+ ]
 }

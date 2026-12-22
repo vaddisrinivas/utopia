@@ -6574,5 +6574,25 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "runs": [
+     {
+      "name": "x",
+      "date": "2026-01-01",
+      "km": 0,
+      "mins": 0,
+      "pace": 0,
+      "ptxt": "x",
+      "type": "x",
+      "feel": "x",
+      "notes": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

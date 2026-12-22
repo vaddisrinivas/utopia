@@ -21,6 +21,7 @@ import { Meter, adopt, allow, approve, held, irreversible, needs, revoke, standi
 import { firstRun, explain, finish, labelOf, newTrace, retry, type Trace } from "./trace";
 import { netFetch } from "@utopia/net/fetch";
 import { OS_WHENS } from "@utopia/device/osModes";
+import { tryParse } from "@utopia/util/json";
 const fetch = netFetch("flow", { kind: "flow" });
 
 /**
@@ -471,7 +472,7 @@ const pollOnce = async (p: NonNullable<Flow["poll"]>): Promise<unknown> => {
   if (!r.ok) throw new Error(`${u.host} said ${r.status}`);
   const t = await r.text();
   if (t.length > 1e6) throw new Error(`${u.host} sent more than 1 MB`);
-  try { return JSON.parse(t); } catch { return t; }
+  return tryParse(t, t);
 };
 addWhen("template", {
   each: true,

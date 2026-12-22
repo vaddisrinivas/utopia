@@ -29,11 +29,11 @@ vi.mock("expo-widgets", () => ({
   addUserInteractionListener: (cb: (e: { source: string; target: string }) => void) => ((tapHandler = cb), { remove: vi.fn() }),
 }));
 vi.mock("../src/shell/actionWidget", () => ({ NAME: "UtopiaActions", quickKey: () => undefined, startActions: () => () => undefined }));
-vi.mock("expo", () => ({ requireOptionalNativeModule: () => null }));
-vi.mock("react-native", () => ({ Appearance: { addChangeListener: () => ({ remove: vi.fn() }) }, AppState: { addEventListener: () => ({ remove: vi.fn() }) }, Linking: { openURL } }));
+vi.mock("expo", async () => ({ ...(await vi.importActual<object>("expo-modules-core")), isRunningInExpoGo: () => false, reloadAppAsync: async () => undefined, requireNativeView: () => () => null, ...(({ requireOptionalNativeModule: () => null })) }));
+vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), AccessibilityInfo: { isReduceTransparencyEnabled: async () => false, addEventListener: () => ({ remove() {} }) }, ...(({ Appearance: { addChangeListener: () => ({ remove: vi.fn() }) }, AppState: { addEventListener: () => ({ remove: vi.fn() }) }, Linking: { openURL } })) }));
 vi.mock("@utopia/device/device", () => ({ library: { onSave: (cb: () => void) => ((saveCb = cb), () => undefined), pinned: () => ["todo", "water_intake"] } }));
 vi.mock("@utopia/device/home", () => ({ widgetSnapshot: widgetSnapshotMock, onHome: () => () => undefined }));
-vi.mock("@utopia/theme/theme", () => ({ palettes: { light: { bg: "#fff", text: "#000", muted: "#888" }, dark: { bg: "#000", text: "#fff", muted: "#aaa" } }, theme: { size: { xs: 11, sm: 13, md: 14, lg: 16, xl: 22 }, round: { md: 12 } } }));
+vi.mock("@utopia/theme/theme", async (orig) => { const o = await orig<typeof import("@utopia/theme/theme")>(); return { ...o, palettes: { light: { bg: "#fff", text: "#000", muted: "#888" }, dark: { bg: "#000", text: "#fff", muted: "#aaa" } }, theme: { ...o.theme, size: { ...o.theme.size, xs: 11, sm: 13, md: 14, lg: 16, xl: 22 }, round: { ...o.theme.round, md: 12 } } }; });
 
 const { appUrlForTarget, startWidget } = await import("@utopia/native/widget.android");
 

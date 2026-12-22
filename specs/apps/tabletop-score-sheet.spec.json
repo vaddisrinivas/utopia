@@ -813,5 +813,19 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "score lines": [
+     {
+      "player": "x",
+      "points": 0,
+      "round": 0
+     }
+    ]
+   }
+  }
+ ]
 }

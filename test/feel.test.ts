@@ -20,7 +20,7 @@ describe("haptics table", () => {
   });
   it("the phone's haptic op reads this table, and the game cue kinds are all in it", () => {
     expect(readFileSync("packages/native/device.ts", "utf8")).toContain("HAPTIC_MS");
-    const kinds = /haptic\?: ((?:"\w+" \| )+)/.exec(readFileSync("packages/core/game.tsx", "utf8"))?.[1].match(/"(\w+)"/g)?.map((x) => x.slice(1, -1)) ?? [];
+    const kinds = /const KINDS = \[((?:"\w+",? ?)+)\]/.exec(readFileSync("packages/kit/capabilities/game/renderer.tsx", "utf8"))?.[1].match(/"(\w+)"/g)?.map((x) => x.slice(1, -1)) ?? [];
     expect(kinds.length).toBeGreaterThan(0);
     for (const k of kinds) expect(isHaptic(k), k).toBe(true);
   });

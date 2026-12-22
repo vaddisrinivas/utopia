@@ -17,6 +17,7 @@ export const hi: Partial<Record<StringKey, Str>> = {
   "cat.workspaces": "वर्कस्पेस",
   "language.title": "भाषा",
   "language.device": "डिवाइस जैसी",
+  "language.partial": "आंशिक",
   "language.note": "Utopia तुरंत बदल जाता है। ऐप्स के आम शब्द भी बदलते हैं; बाकी के लिए ऐप के मेनू में ‘इस ऐप का अनुवाद करें’ चुनें।",
   "language.pack": "भाषा जोड़ें",
   "language.paste": "भाषा पैक (JSON) पेस्ट करें",

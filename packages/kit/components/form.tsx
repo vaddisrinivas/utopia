@@ -4,11 +4,11 @@ import { type ReactNode } from "react";
 import { Pressable, View, useWindowDimensions } from "react-native";
 import { isWeb } from "@utopia/util/platform";
 import { glyph } from "@utopia/core/kit";
-import { FormLabel, InForm } from "@utopia/core/form";
-import { RichText } from "@utopia/core/richtext";
+import { FormLabel, InForm } from "./formContext";
+import { RichText } from "./richtext";
 import type { NodeApi } from "@utopia/core/Surface";
 import { theme } from "@utopia/theme/theme";
-import { w as tw } from "../../../src/shell/strings/localize";
+import { w as tw } from "@utopia/core/host";
 import { defineLayout } from "../registry";
 
 const c = theme.color;

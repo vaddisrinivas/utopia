@@ -3,6 +3,7 @@
 import { parseTarget } from "@utopia/runtime/connector";
 import { isExtensionKey } from "@utopia/runtime/authoring";
 import type { Flow } from "@utopia/runner/flows";
+import { isObj } from "@utopia/util/obj";
 
 /** A pack. `rules` are Workflows rules (flows.ts Flow). A pack grants nothing: each app still asks for itself, and each rule waits for you. */
 export type Pack = { id: string; name: string; icon: string; description: string; apps: string[]; folder: string; rules: Flow[]; ext?: Record<string, unknown> };
@@ -10,7 +11,6 @@ export type Pack = { id: string; name: string; icon: string; description: string
 const ID = /^[a-z0-9][a-z0-9-]*$/, LIST = /^[a-z0-9][a-z0-9-]*\/[A-Za-z0-9_]+$/;
 const KEYS = ["id", "name", "icon", "description", "apps", "folder", "rules"], RULE_KEYS = ["id", "name", "when", "on", "field", "is", "every", "at", "days", "below", "above", "charging", "lat", "lng", "radius", "then", "set", "run", "item", "text", "enabled"];
 const ON = ["added", "changed", "removed"];
-const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 const said = (v: unknown) => typeof v === "string" && v.trim() !== "";
 /** The apps a rule needs: where it reads, the app it runs and, unless it notifies or speaks, where it adds. */
 export const ruleApps = (r: Flow) => [r.on, r.then, r.run].flatMap((x) => (x?.startsWith("connector:") ? (x.slice(10).split("/")[0].includes(".") ? [x.slice(10).split(".")[0]] : []) : x && x.includes("/") ? [x.split("/")[0]] : []));

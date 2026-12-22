@@ -360,5 +360,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "concerts": [
+     {
+      "band": "x",
+      "day": "2026-01-01",
+      "city": "x",
+      "ticket": false
+     }
+    ]
+   }
+  }
+ ]
 }

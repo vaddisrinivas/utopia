@@ -121,7 +121,7 @@ dup button={"back":false,"id":"s2","since":"2026-11-10","tool":"Hedge tri…#ac0
   /view/s/count = 4
   /view/s/pct = 25
   /view/s/week = 4
-  headless ok "Tool copied" #52b492997b
+  headless ok "Tool copied" #a22cb08243
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/photo = ∅

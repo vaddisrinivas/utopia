@@ -17,6 +17,7 @@ export const mr: Partial<Record<StringKey, Str>> = {
   "cat.workspaces": "वर्कस्पेस",
   "language.title": "भाषा",
   "language.device": "डिव्हाइसची भाषा",
+  "language.partial": "आंशिक",
   "language.pack": "भाषा जोडा",
   "language.paste": "भाषा पॅक (JSON) पेस्ट करा",
   "language.install": "इन्स्टॉल करा आणि वापरा",

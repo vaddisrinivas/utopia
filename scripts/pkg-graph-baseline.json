@@ -3,7 +3,7 @@
   "srcImports": {
     "ai": 6,
     "blocks": 3,
-    "core": 14,
+    "core": 3,
     "device": 17,
     "kit": 1,
     "native": 12,
@@ -12,5 +12,14 @@
     "sync": 3,
     "tools": 1
   },
-  "relCross": 0
+  "relCross": 0,
+  "coreUp": {
+    "src/shell": 85,
+    "packages/kit": 1
+  },
+  "utilCopies": {
+    "exports": 7,
+    "locals": 54,
+    "siblingImports": 23
+  }
 }

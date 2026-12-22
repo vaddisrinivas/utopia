@@ -383,5 +383,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "gigs": [
+     {
+      "title": "x",
+      "stage": "x",
+      "fee": 0,
+      "deadline": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

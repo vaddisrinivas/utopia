@@ -15457,5 +15457,99 @@
    "messages",
    "utopia"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "groups": [
+     {
+      "label": "x",
+      "value": "x",
+      "emoji": "x",
+      "kind": "x",
+      "currency": "x",
+      "start": "2026-01-01",
+      "end": "2026-01-01",
+      "budget": 0,
+      "archived": false
+     }
+    ],
+    "people": [
+     {
+      "label": "x",
+      "value": "x",
+      "group": "x"
+     }
+    ],
+    "expenses": [
+     {
+      "expKey": "x",
+      "what": "x",
+      "amount": 0,
+      "currency": "x",
+      "rate": 0,
+      "base": 0,
+      "payer": "x",
+      "payers": "x",
+      "participants": "x",
+      "splitMethod": "x",
+      "group": "x",
+      "cat": "x",
+      "date": "2026-01-01",
+      "note": "x",
+      "photo": "x",
+      "repeat": "x",
+      "next": "2026-01-01",
+      "settled": false
+     }
+    ],
+    "splits": [
+     {
+      "exp": "x",
+      "name": "x",
+      "w": 0,
+      "owed": 0,
+      "paid": 0,
+      "group": "x"
+     }
+    ],
+    "debts": [
+     {
+      "expKey": "x",
+      "what": "x",
+      "debtor": "x",
+      "creditor": "x",
+      "amount": 0,
+      "group": "x",
+      "date": "2026-01-01",
+      "settled": false,
+      "note": "x"
+     }
+    ],
+    "comments": [
+     {
+      "exp": "x",
+      "who": "x",
+      "text": "x",
+      "group": "x"
+     }
+    ],
+    "activity": [
+     {
+      "group": "x",
+      "icon": "x",
+      "text": "x"
+     }
+    ],
+    "rates": [
+     {
+      "label": "x",
+      "value": "x",
+      "rate": 0
+     }
+    ]
+   }
+  }
+ ]
 }

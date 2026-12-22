@@ -8,7 +8,7 @@ import { disk, fresh, secrets } from "./env";
 import { parsePackage } from "@utopia/runtime/package";
 
 // A phone: the device check passes, and keys live in the Keychain (secrets, from env.ts).
-vi.doMock("react-native", () => ({ Platform: { OS: "ios" }, Alert: {}, AppState: { addEventListener: () => ({ remove() {} }) }, Linking: {}, Share: {} }));
+vi.doMock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), AccessibilityInfo: { isReduceTransparencyEnabled: async () => false, addEventListener: () => ({ remove() {} }) }, ...({ Platform: { OS: "ios" }, Alert: {}, AppState: { addEventListener: () => ({ remove() {} }) }, Linking: {}, Share: {} }) }));
 vi.doMock("expo-local-authentication", () => ({ getEnrolledLevelAsync: async () => 2, authenticateAsync: async () => ({ success: true }) }));
 vi.doMock("expo-notifications", () => ({ setNotificationHandler() {} }));
 const hold = vi.hoisted(() => ({ url: "https://relay.example.test" }));

@@ -1,7 +1,7 @@
 # sym-daily-severity — Symptom Severity Log
 
 ## data
-start #02b9cfe289 symptoms:[4] draft:object ui:object view:object $me:object
+start #642bd026cf symptoms:[4] draft:object ui:object view:object $me:object
 computed /view/sortBy = "date"
 computed /view/desc = true
 computed /view/list = [{"area":"Skin","date":"2026-12-05","id":"s4","level":…#c4040a1896
@@ -72,7 +72,7 @@ newer data kept: 2
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Headache" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
     DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
     TextField#in_level label="Level" variant="number" value=0
-    TextField#in_area label="Area" variant="shortText" value=["Head"] placeholder="e.g. Head"
+    TextField#in_area label="Area" variant="shortText" value="Head" placeholder="e.g. Head"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#cancel variant="borderless" action=cancel{}
@@ -84,7 +84,7 @@ newer data kept: 2
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Headache" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
     DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
     TextField#in_level label="Level" variant="number" value=0
-    TextField#in_area label="Area" variant="shortText" value=["Head"] placeholder="e.g. Head"
+    TextField#in_area label="Area" variant="shortText" value="Head" placeholder="e.g. Head"
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
@@ -130,7 +130,7 @@ dup button={"area":"Skin","date":"2026-12-05","id":"s4","level":3,"name":"Rash"}
   /view/s/count = 5
   /view/s/total = 21
   /view/s/week = 21
-  headless ok "Symptom copied" #2228dfcb1e
+  headless ok "Symptom copied" #2b1399647d
 edit button={"id":"s4"} →edit
   /draft/area = "Skin"
   /draft/date = "2026-12-05"

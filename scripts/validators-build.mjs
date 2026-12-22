@@ -1,6 +1,6 @@
 // ADR 0048: the production web build's Content-Security-Policy has no 'unsafe-eval', and Ajv's runtime compile uses `new Function`. So every schema the shell validates with
 // at boot is compiled HERE, at build time, into plain code (Ajv standalone) that the app imports: no eval on web or native.
-//   node scripts/validators-build.mjs           writes packages/validators.gen.js
+//   node scripts/validators-build.mjs           writes packages/util/validators.gen.js
 //   node scripts/validators-build.mjs --check   exits 1 when the file is stale (test/validators.test.ts)
 // Add a schema: put it in SCHEMAS. A schema that arrives at runtime (a person's own) cannot be compiled here: see packages/validators.ts.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
@@ -9,7 +9,7 @@ import { Ajv2020 } from "ajv/dist/2020.js";
 import standaloneCode from "ajv/dist/standalone/index.js";
 
 const root = new URL("..", import.meta.url).pathname;
-const out = `${root}packages/validators.gen.js`;
+const out = `${root}packages/util/validators.gen.js`;
 /** name -> schema file; the options match the runtime ones the callers used. */
 export const SCHEMAS = { manifest: "spec/v3/package.schema.json", scene: "spec/v3/scene.schema.json" };
 

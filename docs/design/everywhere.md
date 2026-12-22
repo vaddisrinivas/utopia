@@ -10,7 +10,7 @@ Goal: whatever devices are *yours* hold the same apps, data, connected accounts 
 
 ## What travels
 
-One CRDT store (`packages/runtime/session/crdt.ts`, TinyBase `MergeableStore`), built from the library: apps, data, grants, folders, locks, push tokens, plus `vault`: your secrets and connector settings, each sealed separately with the code's key (so a folder, Drive or backup holding the content sees only ciphertext):
+One CRDT store (`packages/runtime/session/crdt.ts`, TinyBase `MergeableStore`), built from the library: apps, data, grants, folders, locks, push tokens, plus a legacy `vault` row that an older device wrote (ignored: secrets and connector settings stay on the device, commit 8d577fb5d):
 
 - secrets: AI key, connected accounts (`conn`), WebDAV, Drime, webhook key, shared-app codes, your Google OAuth client (`google`)
 - settings: AI server and model, which apps may use each account
@@ -63,7 +63,7 @@ Your devices find each other on the local network or by Bluetooth LE and sync di
 
 ## Google: your own OAuth client
 
-Settings › Connections takes Google's downloaded client JSON (pasted or picked): `{ "web": { client_id, … } }` or `{ "installed": { client_id, client_secret } }`. It is kept as the `google` secret, travels in the vault, and is used ahead of `app.json`'s `googleClientId`. One token serves Drive, your Google account's sync and any later Google feature (drive.ts `googleAccess`): each request asks for the scopes held plus the new ones (`include_granted_scopes`), so Google keeps adding to one grant. Web signs in with Google's script; phones with `expo-auth-session` (PKCE, the app id as redirect scheme `dev.utopia.app:/oauth`, a refresh token kept on the device only). Restricted scopes (a paid yearly assessment) only with your own client.
+Settings › Connections takes Google's downloaded client JSON (pasted or picked): `{ "web": { client_id, … } }` or `{ "installed": { client_id, client_secret } }`. It is kept as the `google` secret, on this device only (it does not travel), and is used ahead of `app.json`'s `googleClientId`. One token serves Drive, your Google account's sync and any later Google feature (drive.ts `googleAccess`): each request asks for the scopes held plus the new ones (`include_granted_scopes`), so Google keeps adding to one grant. Web signs in with Google's script; phones with `expo-auth-session` (PKCE, the app id as redirect scheme `dev.utopia.app:/oauth`, a refresh token kept on the device only). Restricted scopes (a paid yearly assessment) only with your own client.
 
 ## Why not …
 

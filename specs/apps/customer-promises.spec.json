@@ -544,5 +544,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "promises": [
+     {
+      "promise": "x",
+      "customer": "x",
+      "due": "2026-01-01",
+      "kept": false
+     }
+    ]
+   }
+  }
+ ]
 }

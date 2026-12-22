@@ -445,5 +445,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "supplements": [
+     {
+      "name": "x",
+      "dose": 0,
+      "time": "x",
+      "done": false
+     }
+    ]
+   }
+  }
+ ]
 }

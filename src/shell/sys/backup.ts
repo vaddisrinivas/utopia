@@ -36,7 +36,7 @@ const there = async (name?: string) => {
 
 /**
  * Settings › Backup: everything in one file, kept where you choose (a file here, your Storage folder, OneDrive or Dropbox), by hand or
- * daily or weekly. Bring one back from that place or any file, by merging it in or replacing what's here. Keys go in sealed with the sync code, never the code.
+ * daily or weekly. Bring one back from that place or any file, by merging it in or replacing what's here. Never the keys, logins or sync code: those stay on the device.
  */
 provide("backup", "The backup plan (where, how often, sealed), the backups found there and the picked one to restore", () => {
   const p = plan(), c = cloud(), name = c ? accountName(c) : "";

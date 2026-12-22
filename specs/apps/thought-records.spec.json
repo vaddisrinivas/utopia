@@ -619,5 +619,21 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "thoughts": [
+     {
+      "thought": "x",
+      "date": "2026-01-01",
+      "belief": 0,
+      "distortion": "x",
+      "reframe": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

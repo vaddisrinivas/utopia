@@ -513,5 +513,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "assets": [
+     {
+      "name": "x",
+      "value": 0,
+      "condition": "x",
+      "bought": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -378,5 +378,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "places": [
+     {
+      "name": "x",
+      "country": "x",
+      "season": "x",
+      "visited": false
+     }
+    ]
+   }
+  }
+ ]
 }

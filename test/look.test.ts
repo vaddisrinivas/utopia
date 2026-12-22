@@ -1,8 +1,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { gridCols, plain, spaced } from "@utopia/core/look";
-import { currencyOf, money } from "@utopia/core/money";
-import { contrast, palettes, readable, theme, tinted } from "@utopia/theme/theme";
+import { currencyOf } from "@utopia/a2ui/functions";
+import { money } from "@utopia/kit/components/money";
+import { accentOf, contrast, palettes, readable, theme, tinted } from "@utopia/theme/theme";
 
 // The shared look (packages/core/look.tsx): one rule in the renderer, so no app has to carry it.
 describe("look", () => {
@@ -52,6 +53,7 @@ describe("look", () => {
       expect(contrast(own!.accent, palettes[theme.mode].raised), `${hex} on raised`).toBeGreaterThanOrEqual(4.4);
       expect(contrast(own!.accentText, own!.accent), `${hex} text`).toBeGreaterThanOrEqual(4.5);
     }
+    expect(accentOf("#0ea5e9", "light").accentText).toBe("#ffffff"); // a mid sky blue keeps white text on a darkened fill, not black on a washed-out one
     expect(tinted(undefined)).toBeNull();
     expect(tinted("red")).toBeNull();
   });

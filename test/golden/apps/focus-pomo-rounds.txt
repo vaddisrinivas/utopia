@@ -169,7 +169,7 @@ bump button={"id":"s1","project":"Writing","task":"Write chapter","v":3} native=
   /view/today = 25
   /view/todayRounds = 1
   /view/week = 350
-  headless ok "Done" #ca291a19c1
+  headless ok "Done" #f96051d457
 cancel button={}
   headless ok "Done" #0528f613c5
 edit button={"id":"s1"} →edit

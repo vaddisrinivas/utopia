@@ -2,6 +2,7 @@
 // Drive, whichever Storage uses), OneDrive or Dropbox (clouds.ts). By hand, or daily or weekly on their own: checked with
 // the schedules (schedule.ts: at start, on return, every minute) and in phones' background runs (background.ts).
 import { backupText, exportBackup, parseBackup } from "@utopia/device/backup";
+import { localDay, pad2 } from "@utopia/util/date";
 import { appData, googleClientId, googleOn, signInGoogle } from "@utopia/runtime/session/drive";
 import { bakedClient, CLOUDS, cloudOn, connectCloud, forgetCloud, openCloud, type Cloud } from "@utopia/sync/clouds";
 import { library } from "@utopia/util/libraryPort";
@@ -10,6 +11,7 @@ import { log } from "@utopia/net/log";
 import { homeStore } from "@utopia/sync/sealed";
 import { openFolder } from "@utopia/sync/store";
 import { UserError } from "@utopia/util/say";
+import { ls } from "@utopia/util/store";
 
 export type Account = Cloud | "google";
 export type Target = "file" | "folder" | Account;
@@ -18,7 +20,6 @@ export const TARGETS: Target[] = ["file", "folder", "onedrive", "dropbox", "goog
 export type Plan = { to: Target; every: "off" | "day" | "week"; keep: number; seal: boolean; last?: { at: number; to: string; verified?: boolean }; fail?: { at: number; msg: string } };
 const KEY = "utopia:autoBackup", HOUR = 3_600_000, PERIOD = { day: 24 * HOUR, week: 7 * 24 * HOUR };
 
-const ls = () => globalThis.localStorage;
 export function plan(): Plan {
   let p: Partial<Plan> = {};
   try { p = JSON.parse(ls().getItem(KEY) ?? "{}") ?? {}; } catch { /* a damaged one starts over */ }
@@ -55,9 +56,8 @@ export async function connectAccount(t: Account, client: string) {
 export const forgetAccount = (t: Account) => (t === "google" ? setPlan({ to: "file" }) : forgetCloud(t));
 
 const NAME = /^utopia-backup-\d{4}-\d\d-\d\d(?:-\d{6})?\.json$/;
-const pad = (n: number) => String(n).padStart(2, "0");
 /** One per run, to the second, in local time: utopia-backup-2026-12-09-071500.json. A day's file from Export sorts as that midnight. */
-export const timedName = (d = new Date()) => `utopia-backup-${d.toLocaleDateString("en-CA")}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.json`;
+export const timedName = (d = new Date()) => `utopia-backup-${localDay(d.getTime())}-${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}.json`;
 const stamp = (n: string) => n.replace(/\D/g, "").padEnd(14, "0");
 /** The backups in a store, newest first. Nothing else there (the library's own files, your files) counts. */
 export const listBackups = async (s: Store) => (await s.list()).filter((n) => NAME.test(n)).sort((a, b) => stamp(b).localeCompare(stamp(a)));

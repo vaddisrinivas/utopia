@@ -1,7 +1,8 @@
+import { shortId } from "@utopia/util/id";
 /** Anything as QR codes: one code when it fits, else frames "UTQ:i/n:tag:chunk" shown in a loop and collected by the scanner. */
 export const qrFrames = (text: string, size = 800) => {
   if (text.length <= 1200) return [text];
-  const tag = Math.random().toString(36).slice(2, 6), n = Math.ceil(text.length / size);
+  const tag = shortId(4), n = Math.ceil(text.length / size);
   return Array.from({ length: n }, (_, i) => `UTQ:${i + 1}/${n}:${tag}:${text.slice(i * size, (i + 1) * size)}`);
 };
 

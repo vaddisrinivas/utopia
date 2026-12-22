@@ -2800,5 +2800,37 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "cards": [
+     {
+      "name": "x",
+      "title": "x",
+      "company": "x",
+      "phone": "x",
+      "email": "x",
+      "website": "x",
+      "met": "2026-01-01",
+      "note": "x",
+      "raw": "x",
+      "tag": "x",
+      "follow": "2026-01-01",
+      "every": 0,
+      "last": "2026-01-01"
+     }
+    ],
+    "log": [
+     {
+      "card": "x",
+      "date": "2026-01-01",
+      "kind": "x",
+      "text": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

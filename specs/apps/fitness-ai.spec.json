@@ -474,5 +474,41 @@
    "messages",
    "utopia"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "lifts": [
+     {
+      "name": "x",
+      "date": "2026-01-01",
+      "kg": 0,
+      "reps": 0,
+      "sets": 0,
+      "muscle": "x",
+      "rpe": 0,
+      "e1rm": 0,
+      "vol": 0,
+      "warm": false
+     }
+    ],
+    "sessions": [
+     {
+      "name": "x",
+      "date": "2026-01-01",
+      "mins": 0,
+      "kind": "x",
+      "rounds": 0,
+      "rpe": 0,
+      "score": 0,
+      "note": "x",
+      "kcal": 0,
+      "hr": 0,
+      "done": false
+     }
+    ]
+   }
+  }
+ ]
 }

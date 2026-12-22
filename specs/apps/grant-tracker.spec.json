@@ -429,5 +429,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "grants": [
+     {
+      "funder": "x",
+      "status": "x",
+      "amt": 0,
+      "due": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

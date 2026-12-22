@@ -18,3 +18,12 @@ describe("extras carry what differs (CONV2)", () => {
   });
   it("the gate names what a spec lost", () => expect(lost(orig as never, made as never)).toEqual(["action:rate", "computed:/view/r", "default:ui.heard"]));
 });
+
+describe("a list default that is an array never reaches a text input (NIGHTFIX 13)", () => {
+  const made = (picker: boolean) => ({ utopia: { id: "t", lists: {}, permissions: [] }, messages: [{ createSurface: { surfaceId: "home", components: picker ? [{ id: "k", component: "ChoicePicker", value: { "@path": "/draft/kind" } }] : [{ id: "k", component: "TextField", value: { "@path": "/draft/kind" } }], dataModel: { draft: {} } } }] });
+  const draft = (picker: boolean) => withExtras(made(picker), { data: { draft: { kind: ["Meat"] } } } as never).messages[0].createSurface.dataModel.draft;
+  it("text input gets the first value, a ChoicePicker keeps the array", () => {
+    expect(draft(false)).toEqual({ kind: "Meat" });
+    expect(draft(true)).toEqual({ kind: ["Meat"] });
+  });
+});

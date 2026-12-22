@@ -383,5 +383,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "slots": [
+     {
+      "player": "x",
+      "pos": "x",
+      "game": "x",
+      "date": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

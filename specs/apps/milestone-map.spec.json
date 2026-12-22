@@ -387,5 +387,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "milestones": [
+     {
+      "name": "x",
+      "date": "2026-01-01",
+      "owner": "x",
+      "done": false
+     }
+    ]
+   }
+  }
+ ]
 }

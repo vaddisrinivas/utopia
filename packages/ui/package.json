@@ -1,0 +1,13 @@
+{
+  "name": "@utopia/ui",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "@utopia/theme": "*",
+    "@utopia/blocks": "*",
+    "@utopia/util": "*"
+  },
+  "exports": {
+    "./*": "./*"
+  }
+}

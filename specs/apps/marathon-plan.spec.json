@@ -9228,5 +9228,40 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "workouts": [
+     {
+      "name": "x",
+      "day": "2026-01-01",
+      "km": 0,
+      "mins": 0,
+      "target": 0,
+      "type": "x",
+      "done": false,
+      "akm": 0,
+      "amins": 0,
+      "apace": 0,
+      "notes": "x",
+      "wk": 0,
+      "auto": false
+     }
+    ],
+    "template": [
+     {
+      "wk": 0,
+      "off": 0,
+      "name": "x",
+      "km": 0,
+      "mins": 0,
+      "target": 0,
+      "type": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

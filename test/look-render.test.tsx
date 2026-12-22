@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { figures } from "@utopia/core/money";
+import { figures } from "@utopia/kit/components/money";
 import { prettyDates, when } from "@utopia/core/when";
 
 describe("dates as people read them", () => {
@@ -25,7 +25,7 @@ describe("the renderer's shared layout", () => {
   const mount = async (components: object[], data: Record<string, unknown>, width = 1400) => {
     const { cleanup, render, screen } = await import("@testing-library/react");
     const { A2uiSurface } = await import("@utopia/core/Surface");
-    const { utopiaRendererCatalog } = await import("@utopia/core/utopiaCatalog");
+    const { utopiaRendererCatalog } = await import("@utopia/kit/catalog/utopiaCatalog");
     const { MessageProcessor } = await import("@utopia/a2ui");
     const { CATALOG_ID, utopiaCatalogSpec } = await import("@utopia/runtime/package");
     const { Dimensions } = await import("react-native");

@@ -3,6 +3,7 @@ import { Platform } from "react-native";
 import { bindSvg, cleanSvg, parseDraw, vegaSpec } from "@utopia/blocks/draw";
 import { vegaSvg } from "@utopia/blocks/vega";
 import { skiaReady } from "./skiaReady";
+import { unb64 } from "@utopia/util/bytes";
 
 /** What a picture is made of: one of `svg` (markup; `values` fill its `{{name}}`s), `skia` (drawing commands) or `chart` (a Vega-Lite spec, with `data`). */
 export type PictureArgs = { svg?: string; values?: unknown; skia?: unknown; chart?: unknown; data?: unknown; width?: number; height?: number; background?: string };
@@ -43,6 +44,6 @@ export async function makePicture(a: PictureArgs, hosts: readonly string[] = [])
   if (Platform.OS === "web") return `data:image/png;base64,${b64}`;
   const file = new File(Paths.cache, `picture-${Date.now().toString(36)}.png`);
   file.create();
-  file.write(Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0)));
+  file.write(unb64(b64));
   return file.uri;
 }

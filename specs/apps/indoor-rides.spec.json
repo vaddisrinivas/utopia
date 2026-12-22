@@ -515,5 +515,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "rides": [
+     {
+      "name": "x",
+      "date": "2026-01-01",
+      "watts": 0,
+      "min": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

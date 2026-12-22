@@ -3424,5 +3424,49 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "services": [
+     {
+      "name": "x",
+      "vehicle": "x",
+      "date": "2026-01-01",
+      "km": 0,
+      "cost": 0,
+      "photo": "x",
+      "nextDate": "2026-01-01",
+      "nextKm": 0,
+      "remind": false,
+      "notes": "x"
+     }
+    ],
+    "fillups": [
+     {
+      "station": "x",
+      "litres": 0,
+      "odometer": 0,
+      "tripKm": 0,
+      "day": "2026-01-01",
+      "full": false,
+      "fuel": "x",
+      "pricePerL": 0,
+      "cost": 0,
+      "economy": 0,
+      "notes": "x",
+      "vehicle": "x",
+      "photo": "x"
+     }
+    ],
+    "vehicles": [
+     {
+      "label": "x",
+      "value": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -55,3 +55,5 @@ A shared file is kept in the app's own storage until you save it.
 - One shared item at a time on iPhone.
 - If no app has a list yet, the screen says "No app has a list to keep this in yet".
 - Files other than images, video and JSON may not show Utopia in the Android Share menu.
+
+Relay "nostr" (the default when none is typed) and "nostr:wss://..." run through the Nostr transport (packages/sync/nostrRoute.ts) for every live-share call, including the inbox and close; only an http(s) relay uses `/s/<id>` URLs.

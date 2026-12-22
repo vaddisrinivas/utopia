@@ -506,5 +506,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "vaccines": [
+     {
+      "name": "x",
+      "given": "2026-01-01",
+      "next": "2026-01-01",
+      "done": false
+     }
+    ]
+   }
+  }
+ ]
 }

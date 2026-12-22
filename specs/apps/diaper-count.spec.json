@@ -451,5 +451,19 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "days": [
+     {
+      "note": "x",
+      "date": "2026-01-01",
+      "changes": 0
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -379,5 +379,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "places": [
+     {
+      "name": "x",
+      "food": "x",
+      "until": "x",
+      "fee": 0
+     }
+    ]
+   }
+  }
+ ]
 }

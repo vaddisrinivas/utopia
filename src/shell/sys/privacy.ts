@@ -9,7 +9,7 @@ import { FLOWS } from "@utopia/runtime/leaves";
 import { clearEgress, egressByDay } from "@utopia/net/fetch";
 import { managed } from "@utopia/net/egress";
 import { auditCsv, perms, usedThisWeek } from "@utopia/runtime/perms";
-import { createMetrics } from "@utopia/metrics";
+import { createMetrics } from "@utopia/device/metrics";
 import { exportBackup } from "@utopia/device/backup";
 import { removeMany, tell } from "../undo";
 import { ops, provide, system } from "../capabilities";

@@ -326,5 +326,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "activities": [
+     {
+      "name": "x",
+      "energy": "x",
+      "min": 0,
+      "fav": false
+     }
+    ]
+   }
+  }
+ ]
 }

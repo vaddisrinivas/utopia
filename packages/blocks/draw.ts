@@ -1,4 +1,4 @@
-// Drawing as data (Svg, Skia, VegaChart, Rive; packages/core/draw.tsx): the pure half. No React, so apps' checks and tests use it directly.
+// Drawing as data (Svg, Skia, VegaChart, Rive; packages/kit/components/draw.tsx): the pure half. No React, so apps' checks and tests use it directly.
 
 /** A host an app listed (subdomains included), over https. */
 export const hostOk = (url: string, hosts: readonly string[]) => {

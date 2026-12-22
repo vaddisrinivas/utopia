@@ -1299,5 +1299,33 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "members": [
+     {
+      "name": "x"
+     }
+    ],
+    "chores": [
+     {
+      "title": "x",
+      "who": "x",
+      "pts": 0,
+      "done": false
+     }
+    ],
+    "log": [
+     {
+      "who": "x",
+      "title": "x",
+      "pts": 0,
+      "date": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

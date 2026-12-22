@@ -542,5 +542,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "clients": [
+     {
+      "name": "x",
+      "status": "x",
+      "lastContact": "2026-01-01",
+      "notes": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -1,0 +1,5 @@
+{
+  "_note": "currency: \"auto\" in formatCurrency: a region's own currency (the euro countries are in `euro`); any other region gets USD. Add a country here, not in code.",
+  "region": { "US": "USD", "GB": "GBP", "IN": "INR", "CA": "CAD", "AU": "AUD", "NZ": "NZD", "JP": "JPY", "CN": "CNY", "KR": "KRW", "BR": "BRL", "MX": "MXN", "CH": "CHF", "SE": "SEK", "NO": "NOK", "DK": "DKK", "PL": "PLN", "ZA": "ZAR", "SG": "SGD", "HK": "HKD", "AE": "AED", "TR": "TRY", "RU": "RUB", "ID": "IDR", "TH": "THB", "PH": "PHP", "NG": "NGN", "EG": "EGP", "PK": "PKR", "BD": "BDT", "SA": "SAR", "IL": "ILS" },
+  "euro": ["DE", "FR", "ES", "IT", "NL", "BE", "AT", "PT", "IE", "FI", "GR", "SK", "SI", "LV", "LT", "EE", "LU", "MT", "CY", "HR"]
+}

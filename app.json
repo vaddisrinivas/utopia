@@ -1,6 +1,6 @@
 {
   "expo": {
-    "version": "2.8.5",
+    "version": "2.8.6",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -243,7 +243,7 @@
                 "configuration": {
                   "title": "Which widget",
                   "description": "Pick which widget on your Utopia Home this one shows.",
-                  "parameters": { "slot": { "type": "enum", "title": "Widget", "default": "auto", "values": [{ "value": "auto", "title": "Home order" }, { "value": "slot1", "title": "Widget 1" }, { "value": "slot2", "title": "Widget 2" }, { "value": "slot3", "title": "Widget 3" }, { "value": "slot4", "title": "Widget 4" }, { "value": "slot5", "title": "Widget 5" }, { "value": "slot6", "title": "Widget 6" }, { "value": "slot7", "title": "Widget 7" }, { "value": "slot8", "title": "Widget 8" }] } }
+                  "parameters": { "slot": { "type": "enum", "title": "Widget", "default": "auto", "values": [{ "value": "auto", "name": "Home order" }, { "value": "slot1", "name": "Widget 1" }, { "value": "slot2", "name": "Widget 2" }, { "value": "slot3", "name": "Widget 3" }, { "value": "slot4", "name": "Widget 4" }, { "value": "slot5", "name": "Widget 5" }, { "value": "slot6", "name": "Widget 6" }, { "value": "slot7", "name": "Widget 7" }, { "value": "slot8", "name": "Widget 8" }] } }
                 }
               },
               "android": {

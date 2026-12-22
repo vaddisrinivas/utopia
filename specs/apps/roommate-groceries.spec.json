@@ -437,5 +437,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "purchases": [
+     {
+      "item": "x",
+      "buyer": "x",
+      "cost": 0,
+      "split": false
+     }
+    ]
+   }
+  }
+ ]
 }

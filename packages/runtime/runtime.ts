@@ -9,6 +9,7 @@ import { appFunctions } from "./functions";
 import { live } from "@utopia/blocks/notionLive";
 import { runSandboxed } from "./toolhost";
 import { coerce, computedOrder, DATA_OPS, DATA_VERSION, dataVersionOf, initialData, LIMITS, migrationsDue, ownData, shapeOf, surfaces, type Shape, type Op, type UtopiaPackage, appStrings, catalogFor } from "./package";
+import { isObj } from "@utopia/util/obj";
 
 /** What the device provides to a running app. Everything is optional; missing pieces fail soft with a toast. */
 export type RuntimeHost = {
@@ -30,7 +31,6 @@ export type RuntimeHost = {
   lang?: string;
 };
 
-const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 /** Saved data over the app's defaults at every depth: an update's new settings appear, what you saved wins. */
 const fill = (base: unknown, mine: unknown): unknown =>
   isObj(base) && isObj(mine) ? Object.fromEntries([...new Set([...Object.keys(base), ...Object.keys(mine)])].map((k) => [k, k in mine ? fill(base[k], mine[k]) : base[k]])) : mine === undefined ? base : mine;

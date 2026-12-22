@@ -1,7 +1,7 @@
 import ExpoModulesCore
 
 /// Installs globalThis.__utopiaSandbox (cpp/UtopiaSandbox.cpp) when the JS runtime is up. The API lives on that global, not on
-/// this module: packages/wasm/native.ts talks to it directly (JSI, synchronous). TODO(native lane): confirm the runtime pointer accessor for the pinned expo-modules-core.
+/// this module: packages/runtime/wasm/native.ts talks to it directly (JSI, synchronous). TODO(native lane): confirm the runtime pointer accessor for the pinned expo-modules-core.
 public class UtopiaSandboxModule: Module {
   public func definition() -> ModuleDefinition {
     Name("UtopiaSandbox")

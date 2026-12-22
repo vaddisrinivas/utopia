@@ -2,6 +2,7 @@
 // `$version` pattern), synced with the library (device.ts PREFS) and reached through the capabilities config.read / config.write (capabilities.ts).
 // The old switches stay readable: localStorage `utopia:debug` and EXPO_PUBLIC_UTOPIA_DEBUG feed `debug`.
 import { z } from "zod";
+import { ls } from "@utopia/util/store";
 
 export const CONFIG_KEY = "utopia:config";
 export const ConfigDoc = z.looseObject({ $version: z.number().int().min(0), debug: z.boolean(), lang: z.string().optional(), digits: z.string().optional(), calendar: z.string().optional(), look: z.string().optional(), ai: z.looseObject({ prompt: z.string().max(4000).optional(), skills: z.array(z.object({ name: z.string().regex(/^[a-z0-9][a-z0-9-]*$/).max(40), description: z.string().max(200).default(""), body: z.string().max(4000) })).max(8).optional() }).optional() });
@@ -15,7 +16,6 @@ export const MIGRATIONS: ((d: Doc) => Doc)[] = [
   (d) => ({ ...d, debug: typeof d.debug === "boolean" ? d.debug : false }), // 0 -> 1: the document starts with the debug flag
 ];
 export const VERSION = MIGRATIONS.length;
-const ls = () => globalThis.localStorage;
 const stored = (): Doc => { try { const v = JSON.parse(ls()?.getItem(CONFIG_KEY) ?? "null"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch { return {}; } };
 /** A document of any older version, brought to the current one. */
 export function migrate(d: Doc): Doc {

@@ -2,6 +2,7 @@
 // widget, shortcuts and shared types or Discover categories. Only apps the person installed AND allowed contribute, and only additions: an app
 // can't replace or hide a system screen, a built-in type or a built-in category. A part an older Utopia doesn't know is ignored.
 import { parsePointer } from "@utopia/a2ui";
+import { isObj } from "@utopia/util/obj";
 /** A spoken or typed request (device/voice.ts answers it). */
 export type VoiceAsk = { do: "open" | "run" | "add" | "ask" | "check" | "say"; app?: string; action?: string; text?: string; item?: string; args?: Record<string, string> };
 /** A Quick action: a command or app action the person picked (device/quick.ts). */
@@ -12,7 +13,6 @@ export type { Contributes, Draw, Part };
 
 const LIMITS = { widget: 6, shortcuts: 8, types: 8, categories: 4 };
 const KINDS = ["stat", "progress", "text", "list", "picture"], KEYS = ["settings", "home", "widget", "shortcuts", "types", "categories", "slots", "fills"];
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /** Why `utopia.contributes` is wrong, for check/lint. The app's own screens and actions, and what is built in, are passed in so this file stays free of package.ts. */
 export function contributesProblems(c: unknown, screens: string[], actions: string[], fieldTypes: readonly string[], builtinTypes: string[] = [], builtinCats: readonly string[] = []): string[] {

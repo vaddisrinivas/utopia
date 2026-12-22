@@ -365,5 +365,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "boxes": [
+     {
+      "label": "x",
+      "room": "x",
+      "fragile": false,
+      "contents": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

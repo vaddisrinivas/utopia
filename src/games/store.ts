@@ -1,7 +1,7 @@
 // Games on this device (docs/decisions/0026-sealed-web-games.md): the pinned files (kept in the device's big-key storage, never in synced app data), what the person agreed to,
 // and one backend per game that gives its bridge saves, scores and rooms through hidden apps, so sync, backup and conflict handling work unchanged.
 import { randomBytes } from "@noble/hashes/utils.js";
-import { b64, unb64 } from "@utopia/blocks/base64";
+import { b64, unb64 } from "@utopia/util/bytes";
 import { defaultRelay } from "@utopia/device/bundle";
 import { library, read, whoAmI, write } from "@utopia/device/device";
 import { admit, type Signed } from "@utopia/spec/sign";

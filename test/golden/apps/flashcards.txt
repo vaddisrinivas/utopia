@@ -164,7 +164,7 @@ again button={} toast=["All done for now 🎉"] native=[["haptic",null]]
   /reviews = [{"date":"2026-12-01","id":"v12010","ok":true},{"date"…#e312066b02
   /view/s/today = 1
   /view/trend/13/value = 1
-  headless ok "All done for now 🎉" #b3dc5c4e6f
+  headless ok "All done for now 🎉" #fa7bce5d76
 ahead button={} toast=["Studying ahead: every card counts"]
   /ui/ahead = true
   /view/cur = {"answer":"Augustus","deck":"History","due":"2026-12-0…#1ae0ff9d8f
@@ -178,11 +178,11 @@ dictate button={} native=[["dictate",null]]
   /draft/answer = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
 easy button={} toast=["All done for now 🎉"] native=[["haptic",null]]
-  /reviews = [{"date":"2026-12-01","id":"v12010","ok":true},{"date"…#f42709e0e5
+  /reviews = [{"date":"2026-12-01","id":"v12010","ok":true},{"date"…#d2ef0eaa36
   /view/s/right = 1
   /view/s/today = 1
   /view/trend/13/value = 1
-  headless ok "All done for now 🎉" #8e460175fa
+  headless ok "All done for now 🎉" #bce10c72e4
 edit button={"id":"s6"} →edit
   /draft/answer = "Lima"
   /draft/deck = "Geography"
@@ -195,11 +195,11 @@ edit button={"id":"s6"} →edit
   /ui/editing = "s6"
   headless ok "Done" #e12a2c567e
 good button={} toast=["All done for now 🎉"] native=[["haptic",null]]
-  /reviews = [{"date":"2026-12-01","id":"v12010","ok":true},{"date"…#5591c90c62
+  /reviews = [{"date":"2026-12-01","id":"v12010","ok":true},{"date"…#b9ffb1ff08
   /view/s/right = 1
   /view/s/today = 1
   /view/trend/13/value = 1
-  headless ok "All done for now 🎉" #df4a5d55b3
+  headless ok "All done for now 🎉" #169420bd5b
 new button={} →add
   headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
@@ -232,11 +232,11 @@ quiz_pick args={} toast=["✓ Right"] native=[["haptic",null]]
   /quiz/picked = ∅
   /quiz/right = 1
   /quiz/total = 1
-  /reviews = [{"date":"2026-12-01","id":"v12010","ok":true},{"date"…#0c8bec3c01
+  /reviews = [{"date":"2026-12-01","id":"v12010","ok":true},{"date"…#46c66bc8a7
   /view/s/right = 1
   /view/s/today = 1
   /view/trend/13/value = 1
-  headless ok "✗ It's “”" #46aaea360e
+  headless ok "✗ It's “”" #807757eaac
 remove button={} toast=["Card deleted"]
   headless ok "Card deleted" #67e19d7b69
 save button={} toast=["Write the question first"]

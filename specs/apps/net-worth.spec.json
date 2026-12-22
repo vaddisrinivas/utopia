@@ -415,5 +415,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "accounts": [
+     {
+      "name": "x",
+      "balance": 0,
+      "kind": "x",
+      "updated": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

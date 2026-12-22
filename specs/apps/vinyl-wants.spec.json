@@ -392,5 +392,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "records": [
+     {
+      "album": "x",
+      "artist": "x",
+      "cap": 0,
+      "found": false
+     }
+    ]
+   }
+  }
+ ]
 }

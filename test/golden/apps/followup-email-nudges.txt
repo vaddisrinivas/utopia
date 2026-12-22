@@ -117,7 +117,7 @@ dup button={"id":"s2","nudge":"2026-12-09","replied":false,"subject":"Intro","to
   /view/s/count = 4
   /view/s/pct = 25
   /view/s/week = 4
-  headless ok "Email copied" #0c1cbe297f
+  headless ok "Email copied" #1e8b21881b
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/nudge = "2026-12-09"

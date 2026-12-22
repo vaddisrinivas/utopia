@@ -533,5 +533,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "walks": [
+     {
+      "route": "x",
+      "dog": "x",
+      "mins": 0,
+      "day": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

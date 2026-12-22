@@ -1,0 +1,126 @@
+{
+ "_note": "Keys each basic component reads, besides the ones every component takes (id, component, weight, visible, only, animate, from, exit, transition, width, align, pin, @-keys). Read by lint() to warn on a key nothing reads (a typo is otherwise silent). Extracted from packages/core/basicCatalog.tsx plus the keys the shipped apps use. Add a prop here when its renderer starts reading it.",
+ "Text": [
+  "color",
+  "markdown",
+  "maxLines",
+  "text",
+  "variant"
+ ],
+ "Image": [
+  "description",
+  "fit",
+  "url",
+  "variant"
+ ],
+ "Icon": [
+  "name"
+ ],
+ "Video": [
+  "height",
+  "url"
+ ],
+ "AudioPlayer": [
+  "url"
+ ],
+ "Row": [
+  "children",
+  "columns",
+  "justify",
+  "stackBelow",
+  "wrap"
+ ],
+ "Column": [
+  "children"
+ ],
+ "List": [
+  "actions",
+  "cards",
+  "children",
+  "depth",
+  "direction",
+  "drag",
+  "empty",
+  "emptyIcon",
+  "grid",
+  "item",
+  "keys",
+  "primary",
+  "rows",
+  "scope",
+  "select",
+  "tap"
+ ],
+ "Card": [
+  "child",
+  "depth"
+ ],
+ "Tabs": [
+  "tabs"
+ ],
+ "Modal": [
+  "content",
+  "onClose",
+  "open",
+  "side",
+  "trigger",
+  "wide"
+ ],
+ "Divider": [
+  "axis"
+ ],
+ "Button": [
+  "action",
+  "child",
+  "hold",
+  "size",
+  "variant"
+ ],
+ "TextField": [
+  "action",
+  "autoFocus",
+  "label",
+  "multiline",
+  "onPaste",
+  "onSubmit",
+  "pasteTo",
+  "placeholder",
+  "quickAdd",
+  "quickFields",
+  "selectOnFocus",
+  "suggest",
+  "suggestKey",
+  "value",
+  "variant"
+ ],
+ "CheckBox": [
+  "action",
+  "label",
+  "value",
+  "variant"
+ ],
+ "ChoicePicker": [
+  "direction",
+  "displayStyle",
+  "filterable",
+  "label",
+  "options",
+  "value",
+  "variant"
+ ],
+ "Slider": [
+  "label",
+  "max",
+  "min",
+  "size",
+  "steps",
+  "value"
+ ],
+ "DateTimeInput": [
+  "enableDate",
+  "enableTime",
+  "label",
+  "quick",
+  "value"
+ ]
+}

@@ -1455,5 +1455,33 @@
   "known": [
    "action clear_history: no button triggers it"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "rules": [
+     {
+      "name": "x",
+      "when": "x",
+      "detail": "x",
+      "cond": "x",
+      "then": "x",
+      "perms": "x",
+      "enabled": false,
+      "runs": 0
+     }
+    ],
+    "history": [
+     {
+      "rule": "x",
+      "at": "2026-01-01",
+      "kind": "x",
+      "result": "x",
+      "undone": false
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -361,5 +361,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "retainers": [
+     {
+      "client": "x",
+      "amount": 0,
+      "next": "2026-01-01",
+      "active": false
+     }
+    ]
+   }
+  }
+ ]
 }

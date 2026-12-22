@@ -1,7 +1,7 @@
 # coin-collection — Coin Collection
 
 ## data
-start #952d2202fd coins:[3] draft:object ui:object view:object $me:object
+start #d7a319f116 coins:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "coin"
 computed /view/desc = false
 computed /view/list = [{"coin":"Morgan dollar","grade":"XF","id":"s1","slabb…#d3c79a6406
@@ -66,7 +66,7 @@ newer data kept: 2
     Text#title text="## New coin"
     TextField#in_coin label="Coin" variant="shortText" value="" placeholder="e.g. Morgan dollar" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bb0c31b02f
     TextField#in_year label="Year" variant="number" value=1700
-    TextField#in_grade label="Grade" variant="shortText" value=["Poor"] placeholder="e.g. XF"
+    TextField#in_grade label="Grade" variant="shortText" value="Poor" placeholder="e.g. XF"
     CheckBox#in_slabbed label="Slabbed" value=false
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
@@ -82,7 +82,7 @@ newer data kept: 2
     Text#title text="## Edit coin"
     TextField#in_coin label="Coin" variant="shortText" value="" placeholder="e.g. Morgan dollar" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bb0c31b02f
     TextField#in_year label="Year" variant="number" value=1700
-    TextField#in_grade label="Grade" variant="shortText" value=["Poor"] placeholder="e.g. XF"
+    TextField#in_grade label="Grade" variant="shortText" value="Poor" placeholder="e.g. XF"
     CheckBox#in_slabbed label="Slabbed" value=false
     Text#f_hist_h text="### History"
     List#f_hist
@@ -127,7 +127,7 @@ dup button={"coin":"Morgan dollar","grade":"XF","id":"s1","slabbed":true,"year":
   /view/s/done = 3
   /view/s/pct = 75
   /view/s/total = 7721
-  headless ok "Coin copied" #f56936ce35
+  headless ok "Coin copied" #f8a43482c9
 edit button={"id":"s1"} →edit
   /draft/code = ∅
   /draft/coin = "Morgan dollar"

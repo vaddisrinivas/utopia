@@ -2086,5 +2086,10 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data"
+  }
+ ]
 }

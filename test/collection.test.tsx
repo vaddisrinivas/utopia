@@ -16,7 +16,7 @@ const EDIT = { label: "Edit", visible: { "@path": "mine" }, a11y: { "@call": "co
 const mount = async (list: Record<string, unknown>, width = 1200, data: unknown = ROWS) => {
   win.width = width;
   const { A2uiSurface } = await import("@utopia/core/Surface");
-  const { utopiaRendererCatalog } = await import("@utopia/core/utopiaCatalog");
+  const { utopiaRendererCatalog } = await import("@utopia/kit/catalog/utopiaCatalog");
   const { CATALOG_ID, utopiaCatalogSpec } = await import("@utopia/runtime/package");
   const components = [{ id: "root", component: "List", children: { path: "/rows" }, item: { title: "name", meta: [{ field: "price", label: "Price" }] }, ...list }];
   const processor = new MessageProcessor({ catalogs: [utopiaCatalogSpec] });
@@ -113,7 +113,7 @@ describe("Escape in a list with a selection", () => {
   it("clears the selection and says it handled the key, so the global Escape doesn't also go back", async () => {
     win.width = 1200;
     const { A2uiSurface } = await import("@utopia/core/Surface");
-    const { utopiaRendererCatalog } = await import("@utopia/core/utopiaCatalog");
+    const { utopiaRendererCatalog } = await import("@utopia/kit/catalog/utopiaCatalog");
     const { CATALOG_ID, utopiaCatalogSpec } = await import("@utopia/runtime/package");
     const components = [{ id: "root", component: "List", children: { componentId: "row", path: "/rows" }, select: { "@path": "/picked" } }, { id: "row", component: "Text", text: { "@path": "name" } }];
     const processor = new MessageProcessor({ catalogs: [utopiaCatalogSpec] });

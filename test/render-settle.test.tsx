@@ -16,7 +16,7 @@ class RO { constructor(private cb: (e: unknown[]) => void) {} observe(t: Element
 (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = RO;
 
 const { SysApp } = await import("../src/shell/sys");
-const { NavSlot } = await import("@utopia/core/shellFrames");
+const { NavSlot } = await import("../src/shellui/frames");
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 async function commits(ui: ReactNode, ready: string | RegExp) {

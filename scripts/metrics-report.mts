@@ -1,7 +1,7 @@
 // Usage: tsx scripts/metrics-report.mts export1.json [export2.json ...]  -> retention table (TOON-ish lines), files only, no network.
 import { readFileSync } from "node:fs";
-import { retention } from "@utopia/metrics";
-import { MetricsExport } from "@utopia/metrics/schema";
+import { retention } from "@utopia/device/metrics";
+import { MetricsExport } from "@utopia/device/metrics/schema";
 
 const files = process.argv.slice(2);
 if (!files.length) { console.error("usage: metrics-report.mts <export.json>..."); process.exit(2); }

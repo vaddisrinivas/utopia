@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { MessageProcessor } from "@utopia/a2ui";
 import { NOTION_CATALOG_ID, NOTION_COMPONENT_TYPES } from "@utopia/blocks/notionCatalog";
 import { propText } from "@utopia/blocks/notionView";
-import { cellText, fmtDate, fmtWhen } from "@utopia/core/cells";
+import { cellText, fmtDate, fmtWhen } from "@utopia/kit/components/doc/cells";
 import "./stubs/layout";
 afterEach(cleanup);
 
@@ -28,7 +28,7 @@ const tasks = {
 };
 const mount = async () => {
   const { A2uiSurface } = await import("@utopia/core/Surface");
-  const { utopiaRendererCatalog } = await import("@utopia/core/utopiaCatalog");
+  const { utopiaRendererCatalog } = await import("@utopia/kit/catalog/utopiaCatalog");
   const { utopiaCatalogSpec } = await import("@utopia/runtime/package");
   const spec = { ...utopiaCatalogSpec, id: NOTION_CATALOG_ID, components: new Set([...utopiaCatalogSpec.components, ...NOTION_COMPONENT_TYPES]) };
   const processor = new MessageProcessor({ catalogs: [spec] });
@@ -71,7 +71,7 @@ describe("the saved Tasks and Projects workspace", () => {
     const x = JSON.parse(readFileSync("test/fixtures/notion/tasks-projects.json", "utf8")) as { databases: { database: { id: string; properties: Record<string, { type: string }> }; rows: unknown[] }[] };
     const withRelation = x.databases.find((d) => Object.values(d.database.properties).some((p) => p.type === "relation"))!, dbs = Object.fromEntries(x.databases.map((d) => [d.database.id, { schema: d.database, rows: d.rows }]));
     const { A2uiSurface } = await import("@utopia/core/Surface");
-    const { utopiaRendererCatalog } = await import("@utopia/core/utopiaCatalog");
+    const { utopiaRendererCatalog } = await import("@utopia/kit/catalog/utopiaCatalog");
     const { utopiaCatalogSpec } = await import("@utopia/runtime/package");
     const spec = { ...utopiaCatalogSpec, id: NOTION_CATALOG_ID, components: new Set([...utopiaCatalogSpec.components, ...NOTION_COMPONENT_TYPES]) };
     const processor = new MessageProcessor({ catalogs: [spec] });

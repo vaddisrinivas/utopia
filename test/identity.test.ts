@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+vi.hoisted(() => { const m = new Map<string, string>(); Object.defineProperty(globalThis, "localStorage", { configurable: true, writable: true, value: { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, String(v)), removeItem: (k: string) => void m.delete(k), clear: () => m.clear() } }); }); // the key ring is stored by device.ts, which package.ts pulls in
 import { add, attest, create, follows, handOver, join, learn, notes, parentOf, phrase, publicOf, recover, reset, rotate, takeOver } from "@utopia/sync/identity";
 import { newKey } from "@utopia/sync/devicekeys";
 import { stolen } from "@utopia/spec/sign";

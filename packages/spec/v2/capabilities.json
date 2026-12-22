@@ -28,7 +28,7 @@
     },
     {
       "name": "apps",
-      "description": "Installed apps, most used first: id, name, icon, glyph, color, url (its look on the home), pinned, archived, folder (id, or empty) and loose, fav (the dock: pinned, else the 4 most used), uses, at (last used), ago",
+      "description": "Installed apps, most used first: id, name, icon, glyph, color, url (its look on the home), pinned, archived, folder (id, or empty) and loose, fav (the dock: pinned, else the 4 most used), recent (shown under Recent, not in the grid), uses, at (last used), ago",
       "mount": "/$sys/apps",
       "privileged": true
     },
@@ -120,6 +120,12 @@
       "name": "docs",
       "description": "Help pages (the user guide and the generated reference, bundled): the page asked for, its neighbours, the contents and search hits",
       "mount": "/$sys/docs",
+      "privileged": true
+    },
+    {
+      "name": "doctor",
+      "description": "What the last refused open saw, the rule that refused it, and the fixes that apply",
+      "mount": "/$sys/doctor",
       "privileged": true
     },
     {
@@ -2405,6 +2411,18 @@
       }
     },
     {
+      "name": "diagnostics.save",
+      "description": "Save the diagnostics as a file with no content in it, to share by hand",
+      "native": "sys.diagnostics.save",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "diagnostics.send",
       "description": "Send one crash report",
       "native": "sys.diagnostics.send",
@@ -2418,6 +2436,24 @@
         },
         "required": [
           "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "discover.checkLink",
+      "description": "Check the paste box as you type: what Install would do, or what is wrong (offline for pasted text; an address is only recognised)",
+      "native": "sys.discover.checkLink",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "link": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "link"
         ],
         "additionalProperties": false
       }
@@ -2581,6 +2617,36 @@
         },
         "required": [
           "q"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "doctor.clear",
+      "description": "Forget the last refused open",
+      "native": "sys.doctor.clear",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "doctor.fix",
+      "description": "Run one fix: copy what was read, or the direct address to retry",
+      "native": "sys.doctor.fix",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
         ],
         "additionalProperties": false
       }

@@ -116,7 +116,7 @@ dup button={"bought":false,"cost":25,"for":"Dad","id":"s2","idea":"Gardening glo
   /view/s/count = 4
   /view/s/pct = 25
   /view/s/total = 140
-  headless ok "Gift copied" #792482b944
+  headless ok "Gift copied" #0eaf184f30
 edit button={"id":"s2"} →edit
   /draft/cost = 25
   /draft/for = "Dad"

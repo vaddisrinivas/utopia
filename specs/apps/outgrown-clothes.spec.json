@@ -326,5 +326,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "garments": [
+     {
+      "item": "x",
+      "fate": "x",
+      "size": 0,
+      "sorted": false
+     }
+    ]
+   }
+  }
+ ]
 }

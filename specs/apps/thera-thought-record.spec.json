@@ -573,5 +573,21 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "records": [
+     {
+      "name": "x",
+      "date": "2026-01-01",
+      "thought": "x",
+      "balanced": "x",
+      "belief": 0
+     }
+    ]
+   }
+  }
+ ]
 }

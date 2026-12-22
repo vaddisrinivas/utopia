@@ -1,8 +1,8 @@
+import { ls } from "@utopia/util/store";
 // Pick up where you left off (docs/guide/resume.md): the screen an app was on, a note when you parked it, and what changed while you were away.
 // Selected record, draft and form text already live in the app's saved data; this keeps the one thing that was not: where in the app you were.
 export type Resume = { stack: string[]; at: number; note?: string; parked?: boolean };
 const KEY = (id: string) => `utopia:resume:${id}`, PARKED = "utopia:parked", VISIT = "utopia:lastVisit", HIDDEN = "utopia:awayHidden";
-const ls = () => globalThis.localStorage;
 const read = <T,>(k: string, d: T): T => { try { return (JSON.parse(ls().getItem(k) ?? "null") as T) ?? d; } catch { return d; } };
 
 /** Where an app was left: its screens, innermost last. Only kept when it is deeper than its first screen (or parked), so a fresh open stays fresh. */

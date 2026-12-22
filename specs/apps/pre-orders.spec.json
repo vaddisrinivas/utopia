@@ -264,5 +264,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "preorders": [
+     {
+      "customer": "x",
+      "item": "x",
+      "qty": 0,
+      "paid": false
+     }
+    ]
+   }
+  }
+ ]
 }

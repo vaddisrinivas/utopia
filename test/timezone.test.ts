@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { UtopiaPackage } from "@utopia/runtime/package";
 
 vi.mock("@utopia/runtime/runtime", () => ({ AppRuntime: class {} }));
-vi.mock("react-native", () => ({ Platform: { OS: "web" }, AppState: { addEventListener: () => ({ remove() {} }) }, Share: {}, Linking: {}, Alert: {} }));
+vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), AccessibilityInfo: { isReduceTransparencyEnabled: async () => false, addEventListener: () => ({ remove() {} }) }, ...(({ Platform: { OS: "web" }, AppState: { addEventListener: () => ({ remove() {} }) }, Share: {}, Linking: {}, Alert: {} })) }));
 // device.ts imports every Expo module; none is used by the pure helpers under test
 vi.mock("expo-audio", () => ({}));
 vi.mock("expo-battery", () => ({}));
@@ -30,7 +30,7 @@ vi.mock("expo-notifications", () => ({}));
 vi.mock("expo-sensors", () => ({}));
 vi.mock("expo-sharing", () => ({}));
 vi.mock("expo-speech", () => ({}));
-vi.mock("react-native-markdown-display", () => ({ MarkdownIt: () => ({}) }));
+vi.mock("react-native-markdown-display", () => ({ default: () => null, MarkdownIt: () => ({}) }));
 
 import { comingUp, isToday, when } from "@utopia/device/home";
 import { utopiaFunctions as fn } from "@utopia/runtime/functions";

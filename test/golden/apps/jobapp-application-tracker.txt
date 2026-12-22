@@ -1,7 +1,7 @@
 # jobapp-application-tracker — Job Tracker
 
 ## data
-start #25c6ea30a7 applications:[3] draft:object ui:object view:object $me:object
+start #5e6a5fe3b3 applications:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "applied"
 computed /view/desc = true
 computed /view/list = [{"applied":"2026-12-03","company":"Acme","id":"s2","r…#2d7a7df2e2
@@ -65,7 +65,7 @@ newer data kept: 2
     TextField#in_company label="Company" variant="shortText" value="" placeholder="e.g. Nova" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#056ab1da23
     TextField#in_role label="Role" variant="shortText" value="" placeholder="e.g. Designer"
     DateTimeInput#in_applied label="Applied" enableDate=true quick=false value=""
-    TextField#in_status label="Status" variant="shortText" value=["Applied"] placeholder="e.g. Interview"
+    TextField#in_status label="Status" variant="shortText" value="Applied" placeholder="e.g. Interview"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#cancel variant="borderless" action=cancel{}
@@ -79,7 +79,7 @@ newer data kept: 2
     TextField#in_company label="Company" variant="shortText" value="" placeholder="e.g. Nova" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#056ab1da23
     TextField#in_role label="Role" variant="shortText" value="" placeholder="e.g. Designer"
     DateTimeInput#in_applied label="Applied" enableDate=true quick=false value=""
-    TextField#in_status label="Status" variant="shortText" value=["Applied"] placeholder="e.g. Interview"
+    TextField#in_status label="Status" variant="shortText" value="Applied" placeholder="e.g. Interview"
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
@@ -119,7 +119,7 @@ dup button={"applied":"2026-12-03","company":"Acme","id":"s2","role":"Eng…#67d
   /view/md = "# Job Tracker\n\n- Acme\n- Acme\n- Orbit\n- Nova"
   /view/s/count = 4
   /view/s/week = 4
-  headless ok "Application copied" #f9bcc02796
+  headless ok "Application copied" #3d8d9fefec
 edit button={"id":"s2"} →edit
   /draft/applied = "2026-12-03"
   /draft/company = "Acme"
@@ -127,7 +127,6 @@ edit button={"id":"s2"} →edit
   /draft/photo = ∅
   /draft/remind = ∅
   /draft/role = "Engineer"
-  /draft/status = "Applied"
   /ui/editing = "s2"
   /view/history/0/item = {"applied":"2026-12-03","company":"Acme","id":"s2","ro…#67dfe16877
   headless ok "Done" #e12a2c567e

@@ -349,5 +349,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "skills": [
+     {
+      "skill": "x",
+      "milestone": "x",
+      "level": 0,
+      "achieved": false
+     }
+    ]
+   }
+  }
+ ]
 }

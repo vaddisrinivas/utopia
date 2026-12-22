@@ -6,12 +6,12 @@ import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, re
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { planOf, profileErrors, profileSchema, schemaText, summary, type Profile } from "../src/profile";
+import { planOf, profileErrors, profileSchema, schemaText, summary, type Profile } from "../scripts/profile";
 import { keygen, verify } from "@utopia/spec/sign";
 // @ts-expect-error tsx-only script path
 import { build, steps, sums } from "../scripts/custom.mts";
 
-vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
+vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
@@ -151,7 +151,7 @@ describe("the bundle", () => {
     expect(on.hit).toBe(false);
     expect(off.hit).toBe(true);
     expect(off.n).toBeLessThan(on.n * 0.8); // the library is gone from the bundle, not hidden
-  }, 120_000);
+  }, 600_000); // a cold Metro bundle of the whole app: measured 200 s+ on an idle M-series Mac (2026-12-21)
 });
 
 describe("the app enforces its manifest", () => {

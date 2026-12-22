@@ -365,5 +365,19 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "breaks": [
+     {
+      "idea": "x",
+      "taken": 0,
+      "kind": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

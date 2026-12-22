@@ -4,8 +4,8 @@
   "private": true,
   "dependencies": {
     "@utopia/runtime": "*",
-    "@utopia/sdk": "*",
-    "@utopia/spec": "*"
+    "@utopia/spec": "*",
+    "@utopia/util": "*"
   },
   "exports": {
     "./*": "./*"

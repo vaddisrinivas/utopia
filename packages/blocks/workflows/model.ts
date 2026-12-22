@@ -1,3 +1,6 @@
+import { isObj } from "@utopia/util/obj";
+import { tryParse } from "@utopia/util/json";
+import { x31 } from "@utopia/util/hash";
 /**
  * The blocks of the visual workflow editor, as data: each block is a template of the Home Assistant automation it stands for, so the same
  * table makes the block, writes the automation (`toAutomation`) and reads one back into blocks (`fromAutomation`). Pure: no Blockly import.
@@ -59,7 +62,6 @@ export function holes(tpl: any): { kind: string; tag?: string; name: string }[] 
 }
 
 const list = (v: any): any[] => (v == null ? [] : Array.isArray(v) ? v : [v]);
-const isObj = (v: unknown): v is Record<string, any> => !!v && typeof v === "object" && !Array.isArray(v);
 const empty = (v: unknown) => v === undefined || v === "" || (Array.isArray(v) && !v.length) || (isObj(v) && !Object.keys(v).length);
 function clean(v: any): any {
   if (Array.isArray(v)) return v.map(clean);
@@ -71,7 +73,7 @@ const chain = (s: any): any[] => { const o = []; for (let x = s?.block; x; x = x
 function value(tag: string | undefined, text: string): unknown {
   if (text === "") return undefined;
   if (tag === "n") return Number.isFinite(+text) ? +text : text;
-  if (tag === "j") { try { return JSON.parse(text); } catch { return text; } }
+  if (tag === "j") { return tryParse(text, text); }
   return text;
 }
 /** A value as field text; a string that would read back as something else (a number, JSON) keeps its quotes. */
@@ -137,7 +139,5 @@ export function fromAutomation(a: any): any {
 /** The automation without its layout (`ui`), and a short fingerprint of it: layout is trusted only while the workflow is as it was saved. */
 export const bare = ({ ui: _ui, ...a }: Record<string, any>) => a;
 export function fingerprint(a: Record<string, any>): string {
-  let h = 0;
-  for (const c of JSON.stringify(bare(a))) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0;
-  return (h >>> 0).toString(36);
+  return x31(JSON.stringify(bare(a)));
 }

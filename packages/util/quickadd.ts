@@ -1,11 +1,12 @@
 import { lazyLib } from "@utopia/util/lazyLib";
+import { pad2, ymd } from "@utopia/util/date";
 const chronoLib = lazyLib(() => import("chrono-node")); // 0.5 MB of date parsers in a dozen languages: loaded after Home or at the first line typed (ADR 0063)
-import type { A2uiFunction } from "@utopia/a2ui";
 
 // Quick add: one typed or spoken line ("dinner with Sam fri 7pm #home !2", "coffee 4.50", "pay rent every month") becomes fields.
 // Dates are chrono-node (MIT, a dozen languages); the rest is a few marks: #tag, @person, !1 priority, an amount with a currency, and "every ...".
 // `parseText(text, fields)` fills only the fields the list has, matched by name (a date goes to due, date, when...), so any list can take it. Offline; `ask` stays the smarter option.
 type Row = Record<string, unknown>;
+type QuickFn = { returnType: "any"; run(args: Record<string, unknown>, ctx?: { locale?: string }): unknown }; // structurally an A2uiFunction; util must not import @utopia/a2ui
 
 const LANGS = ["de", "es", "fr", "ja", "nl", "pt", "ru", "zh", "sv", "uk", "it", "fi", "vi", "id", "ar"] as const;
 const CODES = "USD|EUR|GBP|JPY|INR|CAD|AUD|CHF|CNY|MXN|BRL|KRW|SEK|NZD";
@@ -27,8 +28,6 @@ const FILLS: Record<string, string[]> = {
   rule: ["rule"],
   repeat: ["repeat"],
 };
-const pad = (n: number) => String(n).padStart(2, "0");
-const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 /** Takes the first match of `re` out of `s`; the rest and the match. */
 const take = (s: string, re: RegExp): [string, RegExpExecArray | null] => { const m = re.exec(s); return m ? [(s.slice(0, m.index) + " " + s.slice(m.index + m[0].length)), m] : [s, null]; };
@@ -64,7 +63,7 @@ export function parseQuick(input: string, now = new Date(), lang = "en"): Row {
   if (hit) {
     const d = hit.start.date();
     out.date = ymd(d);
-    if (hit.start.isCertain("hour")) out.time = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    if (hit.start.isCertain("hour")) out.time = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
     if (hit.end && hit.start.isCertain("hour")) out.mins = Math.max(1, Math.round((hit.end.date().getTime() - d.getTime()) / 6e4));
     s = s.slice(0, hit.index) + " " + s.slice(hit.index + hit.text.length);
   }
@@ -93,7 +92,7 @@ export function parseText(text: unknown, fields?: unknown, now = new Date(), loc
   return out;
 }
 
-export const quickAddFunctions: Record<string, A2uiFunction> = {
+export const quickAddFunctions: Record<string, QuickFn> = {
   /** One line as fields: parseText(text: "dinner with Sam fri 7pm #home !2", fields: ["title", "due", "time", "tags", "priority"]) → {title, due, time, tags, priority}. Add `fields` from the list's own names so only they are filled. */
   parseText: { returnType: "any", run: ({ text, fields }, ctx) => parseText(text, fields, new Date(), ctx?.locale ?? "en") },
 };

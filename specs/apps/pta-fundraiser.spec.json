@@ -372,5 +372,19 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "fundraisers": [
+     {
+      "name": "x",
+      "raised": 0,
+      "end": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

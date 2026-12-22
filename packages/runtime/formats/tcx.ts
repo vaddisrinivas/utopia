@@ -3,11 +3,11 @@
 // Size: the file is cut into <Activity> blocks with indexOf and each one parsed alone.
 import { XMLParser } from "fast-xml-parser";
 import type { ImportRow } from "./formats";
+import { asObj as obj } from "@utopia/util/obj";
 
 type Node = Record<string, unknown>;
 const str = (v: unknown) => (v == null ? "" : String(v));
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : v == null || v === "" ? [] : [v]);
-const obj = (v: unknown): Node => (v && typeof v === "object" && !Array.isArray(v) ? (v as Node) : {});
 const num = (v: unknown) => { const n = Number(obj(v).Value ?? v); return v == null || v === "" || Number.isNaN(n) ? undefined : n; };
 const round = (n: number, d = 2) => Math.round(n * 10 ** d) / 10 ** d;
 

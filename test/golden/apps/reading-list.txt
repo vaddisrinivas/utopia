@@ -1,7 +1,7 @@
 # reading-list — Reading List
 
 ## data
-start #0dc1a65bd3 books:[3] draft:object ui:object view:object $me:object
+start #b99f0471a8 books:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "title"
 computed /view/desc = false
 computed /view/list = [{"author":"Frank Herbert","genre":"Sci-fi","id":"s3",…#f8114c6a66
@@ -67,7 +67,7 @@ newer data kept: 2
     Text#title text="## New book"
     TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Piranesi" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
     TextField#in_author label="Author" variant="shortText" value="" placeholder="e.g. Susanna Clarke"
-    TextField#in_genre label="Genre" variant="shortText" value=["Fiction"] placeholder="e.g. Fiction"
+    TextField#in_genre label="Genre" variant="shortText" value="Fiction" placeholder="e.g. Fiction"
     CheckBox#in_read label="Read" value=false
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
@@ -83,7 +83,7 @@ newer data kept: 2
     Text#title text="## Edit book"
     TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Piranesi" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
     TextField#in_author label="Author" variant="shortText" value="" placeholder="e.g. Susanna Clarke"
-    TextField#in_genre label="Genre" variant="shortText" value=["Fiction"] placeholder="e.g. Fiction"
+    TextField#in_genre label="Genre" variant="shortText" value="Fiction" placeholder="e.g. Fiction"
     CheckBox#in_read label="Read" value=false
     Text#f_hist_h text="### History"
     List#f_hist
@@ -125,7 +125,7 @@ dup button={"author":"Frank Herbert","genre":"Sci-fi","id":"s3","read":fa…#92c
   /view/md = "# Reading List\n\n- Dune\n- Dune\n- Piranesi\n- The Gene"
   /view/s/count = 4
   /view/s/pct = 25
-  headless ok "Book copied" #87f1c83c4e
+  headless ok "Book copied" #7fbfd469d0
 edit button={"id":"s3"} →edit
   /draft/author = "Frank Herbert"
   /draft/code = ∅

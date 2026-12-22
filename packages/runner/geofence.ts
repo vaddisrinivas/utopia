@@ -1,6 +1,7 @@
 import { Platform } from "react-native";
 import { log } from "@utopia/net/log";
 import type { Flow } from "@utopia/runner/flows";
+import { ls } from "@utopia/util/store";
 
 /**
  * Place triggers (`when: "place"`, flows.ts): a rule with `lat`, `lng`, `radius` (metres, 100 or more) fires on `arrive` or `leave`.
@@ -41,7 +42,6 @@ export function placeRegions(rules: Flow[]): { regions: Region[]; refused: Flow[
   return { regions, refused };
 }
 
-const ls = () => globalThis.localStorage;
 const readQueue = (): Crossing[] => {
   try {
     return (JSON.parse(ls().getItem(QUEUE) ?? "[]") as Crossing[]).filter((c) => c && typeof c === "object");

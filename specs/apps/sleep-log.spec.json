@@ -6628,5 +6628,34 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "nights": [
+     {
+      "night": "x",
+      "date": "2026-01-01",
+      "hours": 0,
+      "quality": "x",
+      "rating": 0,
+      "score": 0,
+      "bed": "x",
+      "wake": "x",
+      "bedm": 0,
+      "wakem": 0,
+      "caffeine": false,
+      "alcohol": false,
+      "screen": false,
+      "exercise": false,
+      "stress": false,
+      "tags": "x",
+      "nap": false,
+      "note": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

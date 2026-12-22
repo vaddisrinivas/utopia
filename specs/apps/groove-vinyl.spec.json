@@ -423,5 +423,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "records": [
+     {
+      "title": "x",
+      "artist": "x",
+      "cond": "x",
+      "paid": 0
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -117,7 +117,7 @@ dup button={"band":"Mira Soto","best":"Salt","day":"2026-12-03","id":"s3","songs
   /view/s/count = 4
   /view/s/total = 74
   /view/s/week = 4
-  headless ok "Setlist copied" #b738189a72
+  headless ok "Setlist copied" #d57b1c9fe8
 edit button={"id":"s3"} →edit
   /draft/band = "Mira Soto"
   /draft/best = "Salt"

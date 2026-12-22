@@ -9544,5 +9544,92 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "envelopes": [
+     {
+      "name": "x",
+      "budget": 0,
+      "type": "x",
+      "goal": 0,
+      "notes": "x",
+      "by": "2026-01-01"
+     }
+    ],
+    "transactions": [
+     {
+      "what": "x",
+      "amount": 0,
+      "envelope": "x",
+      "date": "2026-01-01",
+      "photo": "x",
+      "account": "x",
+      "ref": "x",
+      "split": "x",
+      "note": "x",
+      "cleared": false
+     }
+    ],
+    "bills": [
+     {
+      "name": "x",
+      "amount": 0,
+      "day": 0,
+      "envelope": "x",
+      "paid": "x",
+      "auto": false
+     }
+    ],
+    "accounts": [
+     {
+      "name": "x",
+      "kind": "x",
+      "balance": 0
+     }
+    ],
+    "deposits": [
+     {
+      "name": "x",
+      "amount": 0,
+      "date": "2026-01-01",
+      "account": "x",
+      "ref": "x"
+     }
+    ],
+    "transfers": [
+     {
+      "name": "x",
+      "amount": 0,
+      "date": "2026-01-01",
+      "account": "x",
+      "ref": "x"
+     }
+    ],
+    "rules": [
+     {
+      "match": "x",
+      "cat": "x",
+      "rename": "x"
+     }
+    ],
+    "presets": [
+     {
+      "name": "x",
+      "preset": "x",
+      "date": "x",
+      "payee": "x",
+      "amount": "x",
+      "debit": "x",
+      "credit": "x",
+      "memo": "x",
+      "dates": "x",
+      "flip": false
+     }
+    ]
+   }
+  }
+ ]
 }

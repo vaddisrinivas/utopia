@@ -10,7 +10,7 @@ const plat = vi.hoisted(() => ({ OS: "web" as string }));
 vi.mock("@utopia/runtime/runtime", () => ({ AppRuntime: class {} }));
 vi.mock("@utopia/runner/headless", () => ({ allowed: () => true, runHeadless: async () => ({ ok: true, text: "Done" }) }));
 vi.mock("@utopia/device/lock", () => ({ lockedApp: () => null }));
-vi.mock("react-native", () => ({ Platform: plat, AppState: { addEventListener: () => ({ remove() {} }) }, Share: {}, Linking: { openURL: vi.fn() }, Alert: {} }));
+vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), AccessibilityInfo: { isReduceTransparencyEnabled: async () => false, addEventListener: () => ({ remove() {} }) }, ...(({ Platform: plat, AppState: { addEventListener: () => ({ remove() {} }) }, Share: {}, Linking: { openURL: vi.fn() }, Alert: {} })) }));
 vi.mock("expo-notifications", () => ({ setNotificationHandler: vi.fn() }));
 vi.mock("expo-constants", () => ({ default: { expoConfig: { extra: {} } } }));
 // expo-* device.ts imports but these tests don't exercise
@@ -30,7 +30,7 @@ vi.mock("expo-location", () => ({}));
 vi.mock("expo-sensors", () => ({}));
 vi.mock("expo-sharing", () => ({}));
 vi.mock("expo-speech", () => ({}));
-vi.mock("react-native-markdown-display", () => ({ MarkdownIt: () => ({}) }));
+vi.mock("react-native-markdown-display", () => ({ default: () => null, MarkdownIt: () => ({}) }));
 
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, String(v)), removeItem: (k: string) => void store.delete(k) } });

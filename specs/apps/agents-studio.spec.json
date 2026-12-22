@@ -1379,5 +1379,33 @@
   "known": [
    "action tick: no button triggers it"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "agents": [
+     {
+      "name": "x",
+      "goal": "x",
+      "grants": "x",
+      "every": "x",
+      "calls": 0,
+      "on": false
+     }
+    ],
+    "runs": [
+     {
+      "agent": "x",
+      "at": 0,
+      "ok": false,
+      "text": "x",
+      "error": "x",
+      "key": "x",
+      "source": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

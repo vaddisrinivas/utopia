@@ -428,34 +428,34 @@ add_money button={"name":"Emergency fund"} toast=["Added 50 to Emergency fund ·
   /view/s/spent = 4082.7
   /view/spent_by/0/value = 1850
   /view/tx = [{"amount":86.4,"date":"2026-12-06","envelope":"Grocer…#5dfd487852
-  headless ok "Added 50 to Sample · 50 saved" #837d387a7d
+  headless ok "Added 50 to Sample · 50 saved" #ad877c1f56
 add_rule button={} toast=["Enter payee words and pick a category"]
-  headless ok "Enter payee words and pick a category" #bc5840f362
+  headless ok "Enter payee words and pick a category" #c0346c6bd5
 bills button={} →bills
-  headless ok "Done" #bc5840f362
+  headless ok "Done" #c0346c6bd5
 cancel button={}
-  headless ok "Done" #bc5840f362
+  headless ok "Done" #c0346c6bd5
 cancel_acct button={}
-  headless ok "Done" #bc5840f362
+  headless ok "Done" #c0346c6bd5
 cancel_bill button={}
-  headless ok "Done" #bc5840f362
+  headless ok "Done" #c0346c6bd5
 cancel_tx button={}
-  headless ok "Done" #bc5840f362
+  headless ok "Done" #c0346c6bd5
 del_acct button={}
-  headless ok "Done" #bc5840f362
+  headless ok "Done" #c0346c6bd5
 del_bill button={}
-  headless ok "Done" #bc5840f362
+  headless ok "Done" #c0346c6bd5
 del_preset args={} toast=["Bank removed"]
-  headless ok "Bank removed" #bc5840f362
+  headless ok "Bank removed" #c0346c6bd5
 del_rule args={} toast=["Rule removed"]
-  headless ok "Rule removed" #bc5840f362
+  headless ok "Rule removed" #c0346c6bd5
 del_tx button={}
-  headless ok "Done" #bc5840f362
+  headless ok "Done" #c0346c6bd5
 dictate button={} native=[["dictate",null]]
   /draft/notes = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
 done button={}
-  headless ok "Done" #bc5840f362
+  headless ok "Done" #c0346c6bd5
 edit button={"id":"s5"} →envelope
   /draft/budget = 120
   /draft/id = "s5"
@@ -463,13 +463,13 @@ edit button={"id":"s5"} →envelope
   /draft/notes = "Two dinners max"
   /draft/type/0 = "Want"
   /ui/editing = "s5"
-  headless ok "That envelope is gone" #bc5840f362
+  headless ok "That envelope is gone" #c0346c6bd5
 edit_acct button={"id":"a1"} →account
   /adraft/balance = 1840.25
   /adraft/id = "a1"
   /adraft/name = "Checking"
   /ui/ea = "a1"
-  headless ok "That account is gone" #bc5840f362
+  headless ok "That account is gone" #c0346c6bd5
 edit_bill button={"id":"b1"} →bill
   /bdraft/amount = 1200
   /bdraft/envelope = ["Rent"]
@@ -478,22 +478,22 @@ edit_bill button={"id":"b1"} →bill
   /bdraft/paid = "2026-12"
   /ui/eb = "b1"
   /ui/opts/0/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/0/id = "0000000000000003"
+  /ui/opts/0/id = "0000000000000004"
   /ui/opts/1/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/1/id = "0000000000000004"
+  /ui/opts/1/id = "0000000000000005"
   /ui/opts/2/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/2/id = "0000000000000005"
+  /ui/opts/2/id = "0000000000000006"
   /ui/opts/3/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/3/id = "0000000000000006"
+  /ui/opts/3/id = "0000000000000007"
   /ui/opts/4/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/4/id = "0000000000000007"
+  /ui/opts/4/id = "0000000000000008"
   /ui/opts/5/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/5/id = "0000000000000008"
+  /ui/opts/5/id = "0000000000000009"
   /ui/opts/6/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/6/id = "0000000000000009"
+  /ui/opts/6/id = "000000000000000a"
   /ui/opts/7/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/7/id = "000000000000000a"
-  headless ok "That bill is gone" #bc5840f362
+  /ui/opts/7/id = "000000000000000b"
+  headless ok "That bill is gone" #c0346c6bd5
 edit_tx button={"id":"t1"} →spend
   /tx/account = [null]
   /tx/amount = 86.4
@@ -505,66 +505,66 @@ edit_tx button={"id":"t1"} →spend
   /tx/what = "Weekly shop"
   /ui/etx = "t1"
   /ui/opts/0/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/0/id = "000000000000000b"
+  /ui/opts/0/id = "000000000000000c"
   /ui/opts/1/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/1/id = "000000000000000c"
+  /ui/opts/1/id = "000000000000000d"
   /ui/opts/2/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/2/id = "000000000000000d"
+  /ui/opts/2/id = "000000000000000e"
   /ui/opts/3/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/3/id = "000000000000000e"
+  /ui/opts/3/id = "000000000000000f"
   /ui/opts/4/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/4/id = "000000000000000f"
+  /ui/opts/4/id = "0000000000000010"
   /ui/opts/5/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/5/id = "0000000000000010"
+  /ui/opts/5/id = "0000000000000011"
   /ui/opts/6/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/6/id = "0000000000000011"
+  /ui/opts/6/id = "0000000000000012"
   /ui/opts/7/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/7/id = "0000000000000012"
+  /ui/opts/7/id = "0000000000000013"
   /ui/was_cat = "Groceries"
-  headless ok "That entry is gone" #bc5840f362
+  headless ok "That entry is gone" #c0346c6bd5
 goals button={} →goals
-  headless ok "Done" #bc5840f362
+  headless ok "Done" #c0346c6bd5
 imp_go button={} toast=["Pick a file first"]
-  headless ok "Pick a file first" #bc5840f362
+  headless ok "Pick a file first" #c0346c6bd5
 imp_pick button={} toast=["That file is empty"] native=[["pickFile",{"text":true}]]
   /imp/file/name = "a.pdf"
   /imp/file/size = 1200
   /imp/file/uri = "file:///docs/a.pdf"
 imp_use args={} toast=["That bank is gone"]
   /ui/row = ∅
-  headless ok "That bank is gone" #7a429efb30
+  headless ok "That bank is gone" #5e3b5dbfe5
 import button={} →import
-  headless ok "Done" #bc5840f362
+  headless ok "Done" #c0346c6bd5
 move_budget button={} toast=["Enter an amount"]
-  headless ok "Enter an amount" #bc5840f362
+  headless ok "Enter an amount" #c0346c6bd5
 new button={} →envelope
-  headless ok "Done" #bc5840f362
+  headless ok "Done" #c0346c6bd5
 new_acct button={} →account
-  headless ok "Done" #bc5840f362
+  headless ok "Done" #c0346c6bd5
 new_bill button={} →bill
   /ui/opts/0/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/0/id = "0000000000000013"
+  /ui/opts/0/id = "0000000000000014"
   /ui/opts/1/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/1/id = "0000000000000014"
+  /ui/opts/1/id = "0000000000000015"
   /ui/opts/2/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/2/id = "0000000000000015"
+  /ui/opts/2/id = "0000000000000016"
   /ui/opts/3/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/3/id = "0000000000000016"
+  /ui/opts/3/id = "0000000000000017"
   /ui/opts/4/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/4/id = "0000000000000017"
+  /ui/opts/4/id = "0000000000000018"
   /ui/opts/5/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/5/id = "0000000000000018"
+  /ui/opts/5/id = "0000000000000019"
   /ui/opts/6/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/6/id = "0000000000000019"
+  /ui/opts/6/id = "000000000000001a"
   /ui/opts/7/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/7/id = "000000000000001a"
-  headless ok "Done" #5a159e7137
+  /ui/opts/7/id = "000000000000001b"
+  headless ok "Done" #4e09188799
 new_goal button={} →envelope
   /draft/type/0 = "Saving"
-  headless ok "Done" #d59569eea4
+  headless ok "Done" #839d91ccf6
 pay button={"id":"b1"} toast=["Paid Rent from Rent"] native=[["haptic",null]]
   /bills/0/paid = "2026-03"
-  /transactions = [{"amount":1200,"at":"2026-03-14T15:09:26.000Z","date"…#1d908464ed
+  /transactions = [{"amount":1200,"at":"2026-03-14T15:09:26.000Z","date"…#98fc597889
   /ui/bill/amount = 1200
   /ui/bill/auto = false
   /ui/bill/day = 1
@@ -575,14 +575,14 @@ pay button={"id":"b1"} toast=["Paid Rent from Rent"] native=[["haptic",null]]
   /view/bills/0/paid = "2026-03"
   /view/list/5/available = 0
   /view/list/5/spent = 1200
-  /view/month = [{"amount":1200,"at":"2026-03-14T15:09:26.000Z","date"…#1d908464ed
+  /view/month = [{"amount":1200,"at":"2026-03-14T15:09:26.000Z","date"…#98fc597889
   /view/rep/bycat/0/label = "Rent"
   /view/rep/bycat/0/value = 2400
   /view/rep/bycat/1/label = "Emergency fund"
   /view/rep/bycat/1/value = 1800
   /view/rep/net/5/out = 1200
   /view/rep/net/5/value = -1200
-  /view/rep/out = [{"amount":1200,"at":"2026-03-14T15:09:26.000Z","date"…#1d908464ed
+  /view/rep/out = [{"amount":1200,"at":"2026-03-14T15:09:26.000Z","date"…#98fc597889
   /view/rep/s/net = -32.7
   /view/rep/s/out = 5232.7
   /view/rep/spent/5/value = 1200
@@ -600,85 +600,85 @@ pay button={"id":"b1"} toast=["Paid Rent from Rent"] native=[["haptic",null]]
   /view/spent_by/0/value = 2400
   /view/spent_by/1/label = "Emergency fund"
   /view/spent_by/1/value = 1800
-  /view/tx = [{"amount":86.4,"date":"2026-12-06","envelope":"Grocer…#4a3bf83f61
-  headless ok "That bill is gone" #d57822d2bc
+  /view/tx = [{"amount":86.4,"date":"2026-12-06","envelope":"Grocer…#7e543afb7e
+  headless ok "That bill is gone" #3a3ccab244
 photo button={} native=[["pickImage",{"camera":true}]]
   /tx/photo = "data:image/jpeg;base64,/9j/AAAA"
 post_due button={}
-  headless ok "Done" #bc5840f362
+  headless ok "Done" #c0346c6bd5
 reconcile button={"id":"a1"} →reconcile
   /ui/ra/balance = 1840.25
   /ui/ra/id = "a1"
   /ui/ra/kind = "Asset"
   /ui/ra/name = "Checking"
   /ui/rbal = 1840.25
-  headless ok "Done" #7cd5fe6cb3
+  headless ok "Done" #0451a847fa
 remove button={}
-  headless ok "Done" #bc5840f362
+  headless ok "Done" #c0346c6bd5
 report button={} →report
-  headless ok "Done" #bc5840f362
+  headless ok "Done" #c0346c6bd5
 rules button={} →rules
-  headless ok "Done" #bc5840f362
+  headless ok "Done" #c0346c6bd5
 save button={} toast=["Envelope is required"]
-  headless ok "Envelope is required" #bc5840f362
+  headless ok "Envelope is required" #c0346c6bd5
 save_acct button={} toast=["Name the account"]
-  headless ok "Name the account" #bc5840f362
+  headless ok "Name the account" #c0346c6bd5
 save_bill button={} toast=["Name the bill"]
-  headless ok "Name the bill" #bc5840f362
+  headless ok "Name the bill" #c0346c6bd5
 save_reconcile button={} toast=["Pick an account to reconcile"]
-  headless ok "Pick an account to reconcile" #bc5840f362
+  headless ok "Pick an account to reconcile" #c0346c6bd5
 save_split button={} toast=["Split off less than the whole amount"]
-  headless ok "Split off less than the whole amount" #bc5840f362
+  headless ok "Split off less than the whole amount" #c0346c6bd5
 save_transfer button={} toast=["Enter an amount"]
-  headless ok "Enter an amount" #bc5840f362
+  headless ok "Enter an amount" #c0346c6bd5
 save_tx button={} toast=["Enter an amount"]
-  headless ok "Enter an amount" #bc5840f362
+  headless ok "Enter an amount" #c0346c6bd5
 share button={} native=[["share","✉️ Envelopes · spent 4,032.70 of 2,350.00 this month, 250.00 left to assign\n• Eating out\n• Emergency fund\n• Fun money\n• Groceri…#b85977b97e
 spend button={} →spend
   /tx/date = "2026-03-14"
   /ui/opts/0/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/0/id = "000000000000001c"
+  /ui/opts/0/id = "0000000000000025"
   /ui/opts/1/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/1/id = "000000000000001d"
+  /ui/opts/1/id = "0000000000000026"
   /ui/opts/2/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/2/id = "000000000000001e"
+  /ui/opts/2/id = "0000000000000027"
   /ui/opts/3/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/3/id = "000000000000001f"
+  /ui/opts/3/id = "0000000000000028"
   /ui/opts/4/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/4/id = "0000000000000020"
+  /ui/opts/4/id = "0000000000000029"
   /ui/opts/5/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/5/id = "0000000000000021"
+  /ui/opts/5/id = "000000000000002a"
   /ui/opts/6/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/6/id = "0000000000000022"
+  /ui/opts/6/id = "000000000000002b"
   /ui/opts/7/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/7/id = "0000000000000023"
-  headless ok "Done" #c1711bb6fc
+  /ui/opts/7/id = "000000000000002c"
+  headless ok "Done" #49ac73bfeb
 spend_in button={"name":"Eating out"} →spend
   /tx/date = "2026-03-14"
   /tx/envelope = ["Eating out"]
   /ui/opts/0/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/0/id = "0000000000000024"
+  /ui/opts/0/id = "0000000000000035"
   /ui/opts/1/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/1/id = "0000000000000025"
+  /ui/opts/1/id = "0000000000000036"
   /ui/opts/2/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/2/id = "0000000000000026"
+  /ui/opts/2/id = "0000000000000037"
   /ui/opts/3/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/3/id = "0000000000000027"
+  /ui/opts/3/id = "0000000000000038"
   /ui/opts/4/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/4/id = "0000000000000028"
+  /ui/opts/4/id = "0000000000000039"
   /ui/opts/5/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/5/id = "0000000000000029"
+  /ui/opts/5/id = "000000000000003a"
   /ui/opts/6/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/6/id = "000000000000002a"
+  /ui/opts/6/id = "000000000000003b"
   /ui/opts/7/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/7/id = "000000000000002b"
-  headless ok "Done" #4eb348f6bb
+  /ui/opts/7/id = "000000000000003c"
+  headless ok "Done" #a3ecb87e80
 split button={} toast=["Save it first, then split it"]
-  headless ok "Save it first, then split it" #bc5840f362
+  headless ok "Save it first, then split it" #c0346c6bd5
 transfer button={} →transfer
-  headless ok "Done" #bc5840f362
+  headless ok "Done" #c0346c6bd5
 worth button={} →worth
-  headless ok "Done" #bc5840f362
+  headless ok "Done" #c0346c6bd5
 
 ## expressions ×234
 {"@call":"ageOfMoney","args":{"income":{"@…#0e8134f413 → 5
@@ -911,7 +911,7 @@ worth button={} →worth
 {"@call":"take","args":{"list":{"@path":"/…#623f10e1c1 → []
 {"@call":"targets","args":{"from":{"@path"…#11c328004f → [{"budget":200,"by":"","goal":3000,"id":"s7","…#8813f6c125
 {"@call":"today","args":{}} → "2026-03-14"
-{"@call":"upsert","args":{"by":"match","it…#80b5d55106 → [{"cat":null,"id":"000000000000002c","match":"","rename":""}]
-{"@call":"upsert","args":{"by":"match","it…#b004a93cca → [{"cat":null,"id":"000000000000002d","match":""}]
-{"@call":"upsert","args":{"by":"name","ite…#89f0930c51 → [{"amount":null,"credit":null,"date":null,"dat…#25672d8daf
+{"@call":"upsert","args":{"by":"match","it…#80b5d55106 → [{"cat":null,"id":"0000000000000045","match":"","rename":""}]
+{"@call":"upsert","args":{"by":"match","it…#b004a93cca → [{"cat":null,"id":"0000000000000046","match":""}]
+{"@call":"upsert","args":{"by":"name","ite…#89f0930c51 → [{"amount":null,"credit":null,"date":null,"dat…#1e8f137a28
 {"@call":"worthTrend","args":{"income":{"@…#9e12004692 → [{"label":"Oct","month":"2025-10","value":609.…#4609acd58a

@@ -1,7 +1,7 @@
 # freelance-client-briefs — Client Briefs
 
 ## data
-start #a0bb0da6e3 briefs:[3] draft:object ui:object view:object $me:object
+start #b204d0e5e8 briefs:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "due"
 computed /view/desc = false
 computed /view/list = [{"client":"Acme","due":"2026-12-10","id":"s2","kind":…#be5ac0050b
@@ -74,7 +74,7 @@ newer data kept: 2
     TextField#in_client label="Client" variant="shortText" value="" placeholder="e.g. Nova" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#922ef210cf
     DateTimeInput#in_due label="Due" enableDate=true quick=false value=""
     TextField#in_scope label="Scope" variant="shortText" value="" placeholder="e.g. 5 pages"
-    TextField#in_kind label="Kind" variant="shortText" value=["Design"] placeholder="e.g. Design"
+    TextField#in_kind label="Kind" variant="shortText" value="Design" placeholder="e.g. Design"
     Text#f_contact variant="caption" text=""
     Button#f_who action=who{}
       Text#f_who_t text="Pick from contacts"
@@ -92,7 +92,7 @@ newer data kept: 2
     TextField#in_client label="Client" variant="shortText" value="" placeholder="e.g. Nova" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#922ef210cf
     DateTimeInput#in_due label="Due" enableDate=true quick=false value=""
     TextField#in_scope label="Scope" variant="shortText" value="" placeholder="e.g. 5 pages"
-    TextField#in_kind label="Kind" variant="shortText" value=["Design"] placeholder="e.g. Design"
+    TextField#in_kind label="Kind" variant="shortText" value="Design" placeholder="e.g. Design"
     Text#f_contact variant="caption" text=""
     Button#f_who action=who{}
       Text#f_who_t text="Pick from contacts"
@@ -121,7 +121,7 @@ newer data kept: 2
 
 ## actions
 add_by_voice args={} toast=["Say what to add"]
-  headless ok "Done" #da31a51891
+  headless ok "Done" #1edd6c1d74
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📨 "}]]
   /ui/added = "added"
 call button={} toast=["No phone number saved — pick from contacts"]
@@ -139,15 +139,15 @@ dictate button={} native=[["dictate",null]]
   /draft/scope = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
 dup button={"client":"Acme","due":"2026-12-10","id":"s2","kind":"Writing"…#258692f45d toast=["Brief copied"] native=[["haptic",null]]
-  /briefs = [{"at":"2026-03-14T15:09:26.000Z","client":"Acme","due…#57d381ee00
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","client":"Acme","due…#57d381ee00
+  /briefs = [{"at":"2026-03-14T15:09:26.000Z","client":"Acme","due…#30771e722e
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","client":"Acme","due…#30771e722e
   /view/chart/0/label = "Writing"
   /view/chart/0/value = 2
   /view/chart/1/label = "Design"
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","client":"Acme","due…#bacd4c4e89
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","client":"Acme","due…#7348e692ed
   /view/md = "# Client Briefs\n\n- Acme\n- Acme\n- Nova\n- Orbit"
   /view/s/count = 4
-  headless ok "Brief copied" #d6b9c82a79
+  headless ok "Brief copied" #5fe0ceba50
 edit button={"id":"s2"} →edit
   /draft/client = "Acme"
   /draft/contact = ∅
@@ -169,24 +169,24 @@ print button={} native=[["print",{"text":"# Client Briefs\n\n- Acme\n- Nova\n- O
 remove button={} toast=["Brief deleted"]
   headless ok "Brief deleted" #67e19d7b69
 row_add args={} native=[["haptic",null]]
-  /briefs = [{"at":"2026-03-14T15:09:26.000Z","client":"New brief"…#46fb430d8e
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","client":"New brief"…#46fb430d8e
+  /briefs = [{"at":"2026-03-14T15:09:26.000Z","client":"New brief"…#a4235c2167
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","client":"New brief"…#a4235c2167
   /view/chart = [{"label":"","value":1},{"label":"Design","value":1},{…#e85197414f
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","client":"New brief"…#d66ef8a37e
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","client":"New brief"…#3ede240993
   /view/md = "# Client Briefs\n\n- New brief\n- Acme\n- Nova\n- Orbit"
   /view/s/count = 4
   /view/s/late = 1
-  headless ok "Done" #001aa7849b
+  headless ok "Done" #fe53ca3e0e
 save button={} toast=["Client is required"]
   headless ok "Client is required" #67e19d7b69
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"freelance-client-briefs.md","text":"# Client Briefs\n\n- Acme\n- Nova\n- Orbit"}]]
 share button={} native=[["share","📨 Client Briefs\n• Acme\n• Nova\n• Orbit"]]
 speak_add button={} native=[["dictate",null],["haptic",null]]
-  /briefs = [{"at":"2026-03-14T15:09:26.000Z","client":"two lattes…#3cbbac3061
+  /briefs = [{"at":"2026-03-14T15:09:26.000Z","client":"two lattes…#528b33b537
   /ui/said = "two lattes and a croissant"
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","client":"two lattes…#3cbbac3061
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","client":"two lattes…#528b33b537
   /view/chart = [{"label":"—","value":1},{"label":"Design","value":1},…#9cb01fcd71
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","client":"two lattes…#a0419ca89b
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","client":"two lattes…#8cb8c99492
   /view/md = "# Client Briefs\n\n- two lattes and a croissant\n- Ac…#500d913d0a
   /view/s/count = 4
 text button={} toast=["No phone number saved — pick from contacts"]

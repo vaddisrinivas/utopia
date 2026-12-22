@@ -1,7 +1,7 @@
 # benchwarmer-draft — Draft Board
 
 ## data
-start #fe08290280 prospects:[3] draft:object ui:object view:object $me:object
+start #2b21990c28 prospects:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "player"
 computed /view/desc = false
 computed /view/list = [{"id":"s2","player":"Dom Hale","round":2,"taken":fals…#c5afd915e6
@@ -65,7 +65,7 @@ newer data kept: 2
   Column#root
     Text#title text="## New prospect"
     TextField#in_player label="Player" variant="shortText" value="" placeholder="e.g. Jake Rivers" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#54e7a9ccf6
-    TextField#in_tier label="Tier" variant="shortText" value=["Tier 1"] placeholder="e.g. Tier 1"
+    TextField#in_tier label="Tier" variant="shortText" value="Tier 1" placeholder="e.g. Tier 1"
     TextField#in_round label="Round" variant="number" value=1
     CheckBox#in_taken label="Taken" value=false
     Button#save variant="primary" action=save{}
@@ -77,7 +77,7 @@ newer data kept: 2
   Column#root
     Text#title text="## Edit prospect"
     TextField#in_player label="Player" variant="shortText" value="" placeholder="e.g. Jake Rivers" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#54e7a9ccf6
-    TextField#in_tier label="Tier" variant="shortText" value=["Tier 1"] placeholder="e.g. Tier 1"
+    TextField#in_tier label="Tier" variant="shortText" value="Tier 1" placeholder="e.g. Tier 1"
     TextField#in_round label="Round" variant="number" value=1
     CheckBox#in_taken label="Taken" value=false
     Text#f_hist_h text="### History"
@@ -115,12 +115,11 @@ dup button={"id":"s2","player":"Dom Hale","round":2,"taken":false,"tier":"Tier 1
   /view/s/count = 4
   /view/s/pct = 25
   /view/s/total = 10
-  headless ok "Prospect copied" #87a8b03c9c
+  headless ok "Prospect copied" #47bab74244
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/player = "Dom Hale"
   /draft/round = 2
-  /draft/tier = "Tier 1"
   /ui/editing = "s2"
   /view/history/0/item = {"id":"s2","player":"Dom Hale","round":2,"taken":false,"tier":"Tier 1"}
   headless ok "Done" #e12a2c567e

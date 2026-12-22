@@ -249,5 +249,19 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "entries": [
+     {
+      "swimmer": "x",
+      "stroke": "x",
+      "best": 0
+     }
+    ]
+   }
+  }
+ ]
 }

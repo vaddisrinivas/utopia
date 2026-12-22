@@ -1,4 +1,5 @@
 import { UserError } from "@utopia/util/say";
+import { localDay } from "@utopia/util/date";
 import type { JsonObject } from "@utopia/a2ui";
 import { isSealed } from "@utopia/sync/applock";
 import { library } from "@utopia/util/libraryPort";
@@ -14,24 +15,24 @@ import { utf8ToBytes } from "@noble/hashes/utils.js";
 import { differ, union } from "@utopia/runtime/session/crdt";
 import { open, seal, space, space2 } from "@utopia/runtime/session/sync";
 import { pickText, sendFile } from "@utopia/sync/files";
+import { isObj } from "@utopia/util/obj";
+import { ls } from "@utopia/util/store";
 
 /**
  * Everything on this device in one file: every app and its data, the order, grants, pins, home folders and the home layout.
- * Never the sync code, History or a secret (AI key, logins, tokens): those stay on the device (ADR 0097). A `vault` an older file carries is ignored.
+ * Never the sync code, History or a secret (AI key, logins, tokens): those stay on the device (the secrets decision (ADR 0108)). A `vault` an older file carries is ignored.
  * A locked app's data stays sealed, with its key wrapped by the sync key (`locks`): restoring it needs that sync code.
  * Consent is per device: as with sync, importing allows only apps that need no permissions; the rest ask on first open.
  */
 export type Backup = { utopia: "backup"; v: 1; at: number; order: string[]; apps: Snapshot["apps"]; data: Snapshot["data"]; grants: Snapshot["grants"]; pinned: string[]; folders: HomeFolder[]; home?: string; locks?: Snapshot["locks"] }; // older files have no folders or locks
 
-const ls = () => globalThis.localStorage;
-const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === "object" && !Array.isArray(x);
 
 export function makeBackup(): Backup {
   const { order, apps, data, grants, folders = [], locks } = library.snapshot();
   return { utopia: "backup", v: 1, at: Date.now(), order, apps: Object.fromEntries(Object.entries(apps).map(([id, p]) => [id, v1to2(p as never) as never])), data, grants, pinned: library.pinned(), folders, home: ls().getItem("utopia:home") ?? undefined, ...(locks && { locks }) };
 }
 
-export const backupName = (d = new Date()) => `utopia-backup-${d.toLocaleDateString("en-CA")}.json`;
+export const backupName = (d = new Date()) => `utopia-backup-${localDay(d.getTime())}.json`;
 
 /**
  * "Encrypt with my sync code": a key of its own from your sync code (not the relay's or the vault's), so any device of yours opens it.

@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- an automation is whatever YAML a person wrote: it is read defensively, and flows.ts runs the typed result */
 import { newId } from "@utopia/util/id";
+import { pad2 } from "@utopia/util/date";
 import { parseText, toYaml } from "@utopia/blocks/yaml";
 import type { Flow, Step } from "./flows";
 
@@ -17,7 +18,6 @@ import type { Flow, Step } from "./flows";
  * (`target: "app/list"`), set_field, run_action (`target: "app/action"`), command, connector (`target: "account/op"`), each with `data`.
  */
 const list = (v: any): any[] => (v == null ? [] : Array.isArray(v) ? v : [v]);
-const pad = (n: unknown) => String(n).padStart(2, "0");
 const tgt = (t: any): string | undefined => (typeof t === "string" ? t : t?.entity_id);
 const v = (name: string) => ({ var: name });
 const day = (d: unknown) => String(d).slice(0, 3).toLowerCase();
@@ -59,7 +59,7 @@ function trig(t: any): Partial<Flow> & { also?: unknown } {
     case "time_pattern": {
       const n = (x: unknown) => /^\/(\d+)$/.exec(String(x ?? ""))?.[1];
       if (n(r.minutes) || n(r.hours)) return { when: "time_pattern", every_minutes: n(r.minutes) ? +n(r.minutes)! : +n(r.hours)! * 60 };
-      return { when: "time", every: r.hours == null ? "hour" : "day", at: `${pad(r.hours ?? 0)}:${pad(r.minutes ?? 0)}` };
+      return { when: "time", every: r.hours == null ? "hour" : "day", at: `${pad2(r.hours ?? 0)}:${pad2(r.minutes ?? 0)}` };
     }
     case "state":
       if (r.to !== undefined && !field) throw new Error("A state trigger with `to` needs an `attribute`: the field that changes.");

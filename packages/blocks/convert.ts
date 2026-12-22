@@ -1,6 +1,8 @@
 // The one versioned Notion <-> Utopia converter (ADR 0073). A Notion API change touches only this file and notion.ts.
 // A Notion export (databases with rows, pages, API JSON verbatim) becomes spec-3 apps: each database an app with a data
 // collection (Notion schema + rows) and one A2UI screen per view; the loose pages an app with one screen per page. Pure.
+import { slug as slugOf } from "@utopia/util/text";
+const kebab = (s: string) => slugOf(s, { fallback: "x" });
 import { schemaUrl } from "../../src/brand";
 import { NOTION_COMPONENT_TYPES } from "./notionCatalog";
 import { databaseToA2ui, toA2ui, type Component } from "./toA2ui";
@@ -53,7 +55,6 @@ const rename = (c: Component, f: (id: string) => string): Component => ({ ...c, 
 const SCHEMA = { $schema: schemaUrl() };
 const txt = (id: string, text: unknown, extra: Record<string, unknown> = {}) => ({ id, component: "Text", text, ...extra });
 const dataSchema = { type: "object", properties: {} };
-const kebab = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "x";
 const meta = (name: string, description: string, id: string, kind: "database" | "pages", wants: string[], rest: Record<string, unknown> = {}) => ({
   ...SCHEMA, spec: "2" as const, name, description,
   utopia: { v: 1 as const, id, icon: kind === "database" ? "table" : "notebook-outline", color: "#37352f", category: "Notion", wants: [...new Set(wants)].map((w) => `component:${w}`), notion: { apiVersion: NOTION_API_VERSION, kind, ...rest }, data: { schema: dataSchema } },

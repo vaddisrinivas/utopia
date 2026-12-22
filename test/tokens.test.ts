@@ -87,3 +87,13 @@ describe("run() with a token", () => {
     expect((await run({ cap: "notes.add", caller: { kind: "app", id: "notes" } })).ok).toBe(true);
   });
 });
+
+describe("a corrupt revocation list", () => {
+  it("refuses every pass, keeps the raw value, and is not overwritten", () => {
+    const t = mint({ secret: owner.secret, to: guest.key, caps: ["notes.add"], now: T0 });
+    localStorage.setItem("utopia:revoked", "{oops");
+    expect(ok(t)).toMatchObject({ ok: false, text: expect.stringMatching(/revoked passes/) });
+    revoked.take({ n: T0 + DAY * 2 }, T0);
+    expect(localStorage.getItem("utopia:revoked")).toBe("{oops");
+  });
+});

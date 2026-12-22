@@ -1,3 +1,5 @@
+import { slug as slugOf } from "@utopia/util/text";
+const slug = (s: string) => slugOf(s, { fallback: "app" });
 import { Platform } from "react-native";
 import { contrast, theme } from "@utopia/theme/theme";
 import { textMark } from "@utopia/blocks/mark";
@@ -134,7 +136,6 @@ export const childManifest = (s: Solo, root: string, icons: ManifestIcon[]) => {
 
 /** The pinned-shortcut request for Android's ShortcutManager (the native module draws the icon from the app's emoji and colour). */
 export const androidShortcut = (s: Solo) => ({ id: s.app, label: s.name, url: childLink(s.app) });
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "app";
 /** A tiny Mac app per child (scripts/mac-child.sh writes it to ~/Applications): its name, a bundle id of its own, and the link it opens. */
 export const macChild = (s: Solo) => ({ name: s.name, bundleId: `${BRAND.macId.replace(/\.[^.]+$/, "")}.child.${slug(s.app)}`, url: childLink(s.app) });
 

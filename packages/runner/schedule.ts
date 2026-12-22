@@ -1,4 +1,5 @@
 import { AppState, Platform } from "react-native";
+import { pad2 } from "@utopia/util/date";
 import { library } from "@utopia/util/libraryPort";
 import { actionName } from "@utopia/runtime/ran";
 import { run as runCap } from "@utopia/runtime/capabilities";
@@ -107,12 +108,11 @@ export function startSchedules(rec: Recorder, also?: () => void) {
 }
 
 export { actionName };
-const pad = (n: number) => String(n).padStart(2, "0");
 const and = (l: string[]) => (l.length > 1 ? w("{list} and {last}", { list: l.slice(0, -1).join(", "), last: l.at(-1) }) : l[0]);
 /** An entry in words, for install, the app page and Your data: "Runs Reset day every day at 00:00". */
 export function scheduleText(s: Entry) {
-  const at = `${pad(s.h)}:${pad(s.m)}`, on = s.days && and(s.days.map((d) => DAY.at(d)));
-  const when = s.every === "hour" ? w(s.m ? (on ? "every hour at :{m} on {on}" : "every hour at :{m}") : on ? "every hour on {on}" : "every hour", { m: pad(s.m), on })
+  const at = `${pad2(s.h)}:${pad2(s.m)}`, on = s.days && and(s.days.map((d) => DAY.at(d)));
+  const when = s.every === "hour" ? w(s.m ? (on ? "every hour at :{m} on {on}" : "every hour at :{m}") : on ? "every hour on {on}" : "every hour", { m: pad2(s.m), on })
     : s.every === "month" ? w("on the 1st of every month at {at}", { at })
     : s.every === "week" ? w("every week on {on} at {at}", { on, at })
     : w(on ? "every {on} at {at}" : "every day at {at}", { on, at });

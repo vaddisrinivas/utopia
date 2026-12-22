@@ -442,5 +442,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "passes": [
+     {
+      "name": "x",
+      "bal": 0,
+      "exp": "2026-01-01",
+      "kind": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

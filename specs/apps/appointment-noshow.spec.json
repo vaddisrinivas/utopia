@@ -408,5 +408,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "bookings": [
+     {
+      "client": "x",
+      "service": "x",
+      "date": "2026-01-01",
+      "noshow": false
+     }
+    ]
+   }
+  }
+ ]
 }

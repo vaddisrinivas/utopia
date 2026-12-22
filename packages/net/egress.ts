@@ -1,12 +1,12 @@
 import { buildPolicy } from "./build";
 import { verify, type Signature } from "@utopia/spec/sign";
+import { ls } from "@utopia/util/store";
 
 // Managed policy (admin/MDM, H081): one JSON file an organisation puts on a device. No server: the file is read from local storage, where the
 // OS's managed config or the admin's script writes it. Each list is an allow-list when present (absent = no limit); `deny` lists permissions
 // no app may use. If a policy key is pinned (`utopia:policyKey`), the file must be signed by it (sign.ts); else the file's presence is the trust.
 export type Policy = { hosts?: string[]; deny?: string[]; relays?: string[]; ai?: string[]; sources?: string[]; signature?: Signature };
 const KEY = "utopia:policy", PIN = "utopia:policyKey", LISTS = ["hosts", "deny", "relays", "ai", "sources"] as const;
-const ls = () => globalThis.localStorage;
 
 /** Why a policy file is not usable, or null. */
 function policyProblem(v: unknown): string | null {

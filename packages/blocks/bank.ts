@@ -1,6 +1,7 @@
 // Bank statements (budget apps): CSV with a column map or a saved/known layout, OFX/QFX, QIF → one row shape; duplicates against
 // what is already there; payee → category rules, learned from past edits; month sums for reports. Pure: apps call these as functions.
 import Papa from "papaparse";
+import { pad2 } from "@utopia/util/date";
 import { hash32 } from "@utopia/util/hash";
 
 /** CSV rows by papaparse: the delimiter is detected, so semicolon and tab exports from European banks read too. */
@@ -66,9 +67,8 @@ export function parseAmount(v: unknown): number | null {
 }
 
 const MON = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-const p2 = (n: number) => String(n).padStart(2, "0");
 const yr = (y: number) => (y < 100 ? 2000 + y : y);
-const ok = (y: number, m: number, d: number) => (m >= 1 && m <= 12 && d >= 1 && d <= 31 ? `${yr(y)}-${p2(m)}-${p2(d)}` : null);
+const ok = (y: number, m: number, d: number) => (m >= 1 && m <= 12 && d >= 1 && d <= 31 ? `${yr(y)}-${pad2(m)}-${pad2(d)}` : null);
 
 /** A statement date → YYYY-MM-DD. order picks between 03/04 meaning March 4 (mdy) and 3 April (dmy); "ymd" for 2026/03/04. */
 export function parseDate(v: unknown, order: "mdy" | "dmy" | "ymd" = "mdy"): string | null {
@@ -252,7 +252,7 @@ export function upsert(list: Item[], by: string, item: Item, id: () => string): 
   return i < 0 ? [...list, { id: id(), ...item }] : list.map((x, j) => (j === i ? { ...x, ...item, id: x.id } : x));
 }
 
-const ym = (d: Date) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}`;
+const ym = (d: Date) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
 /** The last `months` months as chart rows {label, month, value}: sum of `field` per month from `list`, or per key from `series` lists. */
 export function monthly(o: { list?: Item[]; series?: Record<string, Item[]>; date?: string; field?: string; months?: number; to?: string; net?: boolean }): Record<string, unknown>[] {
   const n = Math.max(1, Math.min(36, Number(o.months) || 6)), dk = o.date ?? "date", fk = o.field ?? "amount";

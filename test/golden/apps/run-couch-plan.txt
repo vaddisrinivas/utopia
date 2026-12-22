@@ -124,7 +124,7 @@ dup button={"done":true,"id":"s1","mins":20,"name":"Run 1 / walk 2 x8","week":1}
   /view/s/done = 3
   /view/s/pct = 60
   /view/s/total = 11
-  headless ok "Session copied" #869619c83a
+  headless ok "Session copied" #19a98ab217
 edit button={"id":"s1"} →edit
   /draft/done = true
   /draft/id = "s1"

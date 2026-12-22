@@ -22,7 +22,7 @@ describe("capability manifests and the generator", () => {
     const { CAP_BUILD, CAP_NAME, CAP_PROMPT, CANVAS, capGate } = await import("@utopia/capabilities");
     const { NAME } = await import("@utopia/runtime/perms");
     const { WHY } = await import("@utopia/runtime/why");
-    const { NATIVES } = await import("../src/profile");
+    const { NATIVES } = await import("../scripts/profile");
     const { SYSTEM } = await import("@utopia/ai/prompt");
     expect(PERMISSIONS).toEqual(expect.arrayContaining(["ar", "rtc"])); // every capability manifest feeds the list (2.8 K11 appended rtc after ar)
     expect(SCREEN).toContain("arStart");
@@ -130,7 +130,7 @@ describe("the nav row and name lookups", () => {
   const mountU = async (components: object[], data: Record<string, unknown>) => {
     const { cleanup, render, screen } = await import("@testing-library/react");
     const { A2uiSurface } = await import("@utopia/core/Surface");
-    const { utopiaRendererCatalog } = await import("@utopia/core/utopiaCatalog");
+    const { utopiaRendererCatalog } = await import("@utopia/kit/catalog/utopiaCatalog");
     const { MessageProcessor } = await import("@utopia/a2ui");
     const { CATALOG_ID, utopiaCatalogSpec } = await import("@utopia/runtime/package");
     const processor = new MessageProcessor({ catalogs: [utopiaCatalogSpec] });

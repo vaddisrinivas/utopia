@@ -1,7 +1,7 @@
 // Action links (packages/runtime/runlink.ts): parsing, the per-app switch, the first-run question, refusals, and the list of callable actions.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("react-native", () => ({ Platform: { OS: "web" } }));
+vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), AccessibilityInfo: { isReduceTransparencyEnabled: async () => false, addEventListener: () => ({ remove() {} }) }, ...(({ Platform: { OS: "web" } })) }));
 const mem = vi.hoisted(() => ({ apps: new Map<string, unknown>(), runs: [] as unknown[][], lock: null as string | null, granted: true }));
 vi.mock("@utopia/device/device", () => ({ library: { get: (id: string) => mem.apps.get(id) ?? null, all: () => [...mem.apps.values()] } }));
 vi.mock("@utopia/runner/headless", () => ({ allowed: () => mem.granted, runHeadless: async (...a: unknown[]) => (mem.runs.push(a.slice(0, 3).filter((x) => x !== undefined)), { ok: true, text: "Done" }) }));

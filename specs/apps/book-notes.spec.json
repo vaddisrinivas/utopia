@@ -4307,5 +4307,36 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "notes": [
+     {
+      "book": "x",
+      "note": "x",
+      "page": 0,
+      "kind": "x",
+      "tags": "x",
+      "fav": false
+     }
+    ],
+    "books": [
+     {
+      "title": "x",
+      "author": "x",
+      "shelf": "x",
+      "pages": 0,
+      "page": 0,
+      "rating": 0,
+      "tags": "x",
+      "cover": "x",
+      "review": "x",
+      "finished": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

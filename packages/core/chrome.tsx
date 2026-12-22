@@ -4,8 +4,8 @@
 // An app names meaning (a Button); where it goes is decided here, by the window.
 import { createContext, useEffect, useSyncExternalStore } from "react";
 import { Pressable, Text, View } from "react-native";
-import { Panel } from "./panel";
-import { glyph } from "./glyph";
+import { Panel } from "@utopia/ui/panel";
+import { glyph } from "@utopia/ui/glyph";
 import { theme } from "@utopia/theme/theme";
 import { w } from "./host";
 import { useWindowClass } from "./layout";

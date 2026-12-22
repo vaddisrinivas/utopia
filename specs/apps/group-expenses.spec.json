@@ -5879,5 +5879,56 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "members": [
+     {
+      "label": "x",
+      "value": "x"
+     }
+    ],
+    "groups": [
+     {
+      "label": "x",
+      "value": "x"
+     }
+    ],
+    "expenses": [
+     {
+      "what": "x",
+      "payer": "x",
+      "amount": 0,
+      "currency": "x",
+      "rate": 0,
+      "base": 0,
+      "cat": "x",
+      "date": "2026-01-01",
+      "group": "x",
+      "photo": "x",
+      "split": "x",
+      "people": "x"
+     }
+    ],
+    "splits": [
+     {
+      "exp": "x",
+      "person": "x",
+      "net": 0
+     }
+    ],
+    "payments": [
+     {
+      "from": "x",
+      "to": "x",
+      "amount": 0,
+      "date": "2026-01-01",
+      "note": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

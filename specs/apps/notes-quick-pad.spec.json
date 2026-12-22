@@ -3955,5 +3955,49 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "notes": [
+     {
+      "title": "x",
+      "body": "x",
+      "label": "x",
+      "pinned": false,
+      "locked": false,
+      "photo": "x",
+      "remind": "2026-01-01",
+      "color": "x",
+      "sketch": "x",
+      "archived": false,
+      "folder": "x"
+     }
+    ],
+    "checks": [
+     {
+      "note": "x",
+      "text": "x",
+      "done": false
+     }
+    ],
+    "images": [
+     {
+      "note": "x",
+      "url": "x",
+      "text": "x"
+     }
+    ],
+    "views": [
+     {
+      "name": "x",
+      "q": "x",
+      "tag": "x",
+      "folder": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -345,5 +345,19 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "pieces": [
+     {
+      "piece": "x",
+      "due": "2026-01-01",
+      "done": false
+     }
+    ]
+   }
+  }
+ ]
 }

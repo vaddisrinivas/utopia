@@ -1,3 +1,4 @@
+import { ls } from "@utopia/util/store";
 // Diagnostics: the last 300 things that went wrong, kept on this device only and never sent anywhere.
 // Messages are stored without values: see clean(). "Copy diagnostics" adds only app ids, versions and the build.
 export type Kind = "action" | "computed" | "sync" | "workflow" | "save";
@@ -6,7 +7,6 @@ export type Event = { at: number; app: string; kind: Kind; msg: string };
 const KEY = "utopia:log", MAX = 300, DAY = 86_400_000;
 /** The web build's id (scripts/pwa.mjs writes it into the page), else the native app. */
 export const build = () => (globalThis.document?.querySelector?.('meta[name="utopia-build"]') as { content?: string } | null)?.content ?? "native";
-const ls = () => globalThis.localStorage;
 
 /** A message template with no values: quoted text, URLs and anything after a colon that isn't part of a path are cut ("add needs a list at /x" stays). */
 export const clean = (m: string) =>

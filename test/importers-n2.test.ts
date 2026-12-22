@@ -14,7 +14,7 @@ import { quickAdd } from "@utopia/import/quickadd";
 import { SqliteFile } from "@utopia/runtime/formats/sqlite";
 import { barcode } from "@utopia/blocks/barcode";
 import { withItems } from "@utopia/import/csvApp";
-import { b64 } from "@utopia/blocks/base64";
+import { b64 } from "@utopia/util/bytes";
 
 const app = (f: string) => parsePackage(JSON.parse(readFileSync(`apps/${f}.utopia.json`, "utf8")));
 const into = (a: string, list: string, rows: ImportRow[], src: string) => { const p = app(a); return toImport(p, undefined, list, rows, SOURCES.find((s) => s.id === src)); };

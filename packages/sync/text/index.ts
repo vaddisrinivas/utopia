@@ -1,7 +1,7 @@
 // Live text (RELEASE-2.7 L49): a Yjs text shared between devices, with cursors and comments that follow the text.
 // Persistence reuses the storage Adapter (one doc per update, so nothing is ever overwritten); transport is whatever carries `onUpdate` bytes.
 import * as Y from "yjs";
-import { b64, unb64 } from "@utopia/blocks/base64";
+import { b64, unb64 } from "@utopia/util/bytes";
 import type { Adapter } from "../../../spec/v3/storage";
 
 export type Cursor = { user: string; anchor: unknown; head: unknown };

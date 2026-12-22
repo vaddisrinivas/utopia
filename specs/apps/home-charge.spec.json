@@ -413,5 +413,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "charges": [
+     {
+      "note": "x",
+      "date": "2026-01-01",
+      "kwh": 0,
+      "tariff": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -2,7 +2,7 @@
 // An app only reaches the devices it connected itself. Notifications from bleSubscribe are published as the app's own event (channel.ts), e.g. `<app>.ble`.
 // Imports nothing heavy (no react-native): package.ts loads this through catalog.ts only to learn the permission, in node scripts too; the rest loads when a native runs.
 import { bytesOf, heard } from "./bytes";
-import { b64, unb64 } from "@utopia/blocks/base64";
+import { b64, unb64 } from "@utopia/util/bytes";
 import { desktopBle, desktop } from "@utopia/sync/desktop";
 import { defineNative, type Call } from "./registry";
 

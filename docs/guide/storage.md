@@ -103,7 +103,7 @@ On phones and the Mac app, **Find my devices nearby** (on by default on phones) 
 
 ### The order sync tries (fallbacks)
 
-**All your devices → More → Sync order** is a list, tried in turn, and the first that works ends the round: `nearby, peers, relay, nostr, folder`.
+**All your devices → More → Sync order** is a list, tried in turn, and the first that works ends the round: `nearby, peers, relay, folder` by default. `nostr` joins it only when you choose Nostr as your relay or name it yourself. A guessable code is refused for the public relays.
 
 - **nearby:** your devices on the same Wi-Fi, found now.
 - **peers:** a device's last known address (its LAN or Tailscale address, remembered after you pair or sync nearby), tried directly. Add addresses by hand under **Device addresses**: `host:port`, a Tailscale name works. Phones and the Mac app dial it with the same encrypted channel as a device found nearby (only addresses of your own paired devices, and the other side must still prove it holds your sync code). The web can't open raw connections: there this step says "not available here" and the next one runs.

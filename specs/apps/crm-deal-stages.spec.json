@@ -605,5 +605,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "deals": [
+     {
+      "deal": "x",
+      "stage": "x",
+      "value": 0,
+      "close": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

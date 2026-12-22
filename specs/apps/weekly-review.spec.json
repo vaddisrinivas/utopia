@@ -412,5 +412,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "reviews": [
+     {
+      "week": "x",
+      "wins": "x",
+      "lessons": "x",
+      "score": 0
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -3260,5 +3260,34 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "assignments": [
+     {
+      "task": "x",
+      "subject": "x",
+      "due": "2026-01-01",
+      "time": "x",
+      "priority": "x",
+      "tags": "x",
+      "repeat": "x",
+      "remind": false,
+      "photo": "x",
+      "notes": "x",
+      "done": false
+     }
+    ],
+    "steps": [
+     {
+      "parent": "x",
+      "name": "x",
+      "done": false
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -451,5 +451,21 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "ious": [
+     {
+      "who": "x",
+      "amt": 0,
+      "dir": "x",
+      "due": "2026-01-01",
+      "paid": false
+     }
+    ]
+   }
+  }
+ ]
 }

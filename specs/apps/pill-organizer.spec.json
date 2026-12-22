@@ -4061,5 +4061,50 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "days": [
+     {
+      "day": "x",
+      "slot": "x",
+      "count": 0,
+      "person": "x",
+      "filled": false,
+      "taken": false
+     }
+    ],
+    "meds": [
+     {
+      "name": "x",
+      "strength": "x",
+      "perDose": 0,
+      "slots": "x",
+      "person": "x",
+      "stock": 0,
+      "refillAt": 0,
+      "code": "x",
+      "notes": "x"
+     }
+    ],
+    "log": [
+     {
+      "name": "x",
+      "date": "2026-01-01",
+      "slot": "x",
+      "status": "x",
+      "person": "x"
+     }
+    ],
+    "people": [
+     {
+      "label": "x",
+      "value": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

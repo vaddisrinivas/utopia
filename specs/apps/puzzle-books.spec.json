@@ -419,5 +419,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "puzzles": [
+     {
+      "puzzle": "x",
+      "type": "x",
+      "minutes": 0,
+      "solved": false
+     }
+    ]
+   }
+  }
+ ]
 }

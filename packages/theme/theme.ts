@@ -179,10 +179,11 @@ const lookPal = (mode: Mode) => lookPalette(lookId, mode);
 export const resolveAccent = (id: string, mode: Mode, wallpaper?: string | null): { accent: string; accentText: string } =>
   accentOf(id === "wallpaper" ? (okHex(wallpaper) ? wallpaper : null) : ACCENTS[id] ?? null, mode);
 /** The same for a colour itself (a pack's accent), or the palette's own pair for null. */
-const accentOf = (base: string | null, mode: Mode): { accent: string; accentText: string } => {
+export const accentOf = (base: string | null, mode: Mode): { accent: string; accentText: string } => {
   if (!base) return { accent: lookPal(mode).accent, accentText: lookPal(mode).accentText };
-  const accent = readable(base, lookPal(mode).solidRaised, 4.5); // raised is the hardest of bg/surface/raised in either mode
-  return { accent, accentText: contrast("#ffffff", accent) >= contrast("#000000", accent) ? "#ffffff" : "#000000" };
+  let accent = readable(base, lookPal(mode).solidRaised, 4.5); // raised is the hardest of bg/surface/raised in either mode
+  if (mode === "light") accent = readable(accent, "#ffffff", 4.5); // on a light page a mid-tone fill gets white text, so darken it until white reads (black on a mid blue or teal looks washed out)
+  return { accent, accentText: mode === "light" && contrast("#ffffff", accent) >= 4.5 || contrast("#ffffff", accent) >= contrast("#000000", accent) ? "#ffffff" : "#000000" };
 };
 
 /**

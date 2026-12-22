@@ -2,8 +2,8 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { appFiles } from "../scripts/lib/catalog";
-import { EMOJI_GLYPHS } from "@utopia/core/emojiGlyphs";
-import { canonical, GLYPH_ALIASES } from "@utopia/core/glyphNames";
+import { EMOJI_GLYPHS } from "@utopia/ui/emojiGlyphs";
+import { canonical, GLYPH_ALIASES } from "@utopia/ui/glyphNames";
 import tokens from "@utopia/spec/v2/theme.tokens.json";
 import { SECTION_ICONS } from "@utopia/core/chrome";
 import { tidy } from "@utopia/core/look";
@@ -78,12 +78,12 @@ describe("the icon set", () => {
     for (const [from, to] of Object.entries(GLYPH_ALIASES)) expect(to in MDI, `${from} → ${to}`).toBe(true);
   });
   it("is the only source of icons: nothing but glyph.tsx imports an icon font", () => {
-    const hits = [...files("src"), ...files("packages")].filter((f) => !f.includes("node_modules") && f !== "packages/core/glyph.tsx" && /@expo\/vector-icons/.test(readFileSync(f, "utf8")));
+    const hits = [...files("src"), ...files("packages")].filter((f) => !f.includes("node_modules") && f !== "packages/ui/glyph.tsx" && /@expo\/vector-icons/.test(readFileSync(f, "utf8")));
     expect(hits).toEqual([]);
   });
   it("every icon name written in the shell and the renderer is in the set", () => {
     const RE = [/\bglyph\(\s*"([^"]+)"/g, /\bicon[=:]\s*"([^"]+)"/g, /\bglyph:\s*"([^"]+)"/g, /icon\s*\?\?\s*"([^"]+)"/g];
-    const bad = [...files("src"), ...files("packages/forge")].filter((f) => !f.endsWith(".gen.ts") && !f.includes("/strings/") && f !== "packages/core/glyphNames.ts").flatMap((f) => {
+    const bad = [...files("src"), ...files("packages/forge")].filter((f) => !f.endsWith(".gen.ts") && !f.includes("/strings/") && f !== "packages/ui/glyphNames.ts").flatMap((f) => {
       const s = readFileSync(f, "utf8");
       return RE.flatMap((re) => [...s.matchAll(re)].map((m) => m[1]).filter((n) => /^[a-z][a-z0-9:-]*$/i.test(n) && !isName(n)).map((n) => `${f}: ${n}`));
     });
@@ -108,7 +108,7 @@ describe("polish patterns hold", () => {
   const code = (f: string) => readFileSync(f, "utf8").split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join("\n");
   it("no platform emoji is drawn as a mark in the renderer's board, note toolbar, blocks, Discover or flow pickers", () => {
     const EMOJI = /\p{Extended_Pictographic}/u;
-    for (const f of ["packages/core/board.tsx", "packages/core/richtext.tsx", "packages/spec/src/blocks.ts", "src/shell/sys/discover.ts", "packages/runner/flows.ts", "packages/core/chrome.tsx"]) {
+    for (const f of ["packages/kit/components/board.tsx", "packages/kit/components/richtext.tsx", "packages/spec/src/blocks.ts", "src/shell/sys/discover.ts", "packages/runner/flows.ts", "packages/core/chrome.tsx"]) {
       const hit = code(f).split("\n").filter((l) => EMOJI.test(l.replace(/"(☑|•|❝|🔗|📷|↶)"|✏|(?<=raw\.startsWith\(")✏/gu, "").replace(/\/\/.*$/, "")) && !/TOOL_ICONS|LEAD_MARK|startsWith\("✏"\)|tw\("(✏|👁)/u.test(l));
       expect(hit, f).toEqual([]);
     }
@@ -117,7 +117,7 @@ describe("polish patterns hold", () => {
     expect(readFileSync("packages/runner/flows.ts", "utf8")).not.toMatch(/label: `\$\{p\.utopia\.icon/);
   });
   it("a row's tap is the whole row: a collection draws no Edit or Open button of its own", () => {
-    const src = readFileSync("packages/core/Collection.tsx", "utf8");
+    const src = readFileSync("packages/kit/components/Collection.tsx", "utf8");
     expect(src).not.toMatch(/<Btn small kind="primary"/); // the old per-row button
     expect(src).toMatch(/chevron-right/);
   });
@@ -147,7 +147,7 @@ describe("polish patterns hold", () => {
     const acts = cs.filter((c) => /^g[mfg]?[a-z]?(Go|Home|Discover|History)$/.test(c.id) && c.component === "Button") as { id: string; component: string; variant?: string }[];
     expect(acts.filter((c) => c.variant === "primary").length).toBe(3); // one "Try again" each
     expect(acts.filter((c) => c.variant !== "primary").every((c) => c.variant === "borderless")).toBe(true); // and at most a quiet way out (Home, Discover, History), never a second filled button
-    expect(readFileSync("packages/core/basicCatalog.tsx", "utf8")).toMatch(/<Empty compact icon=/);
+    expect(readFileSync("packages/kit/catalog/basicCatalog.tsx", "utf8")).toMatch(/<Empty compact icon=/);
   });
 });
 
@@ -163,10 +163,10 @@ describe("D5 patterns hold", () => {
     expect(css).toMatch(/:focus-visible\{outline:\$\{theme\.focus\.ring\}px/);
   });
   it("buttons that are buttons, and swatches, wrap in a row: no bordered strip round bordered chips, no chip cut at the screen edge", () => {
-    expect(read("packages/core/basicCatalog.tsx")).toMatch(/variant === "borderless" && node\.kind\(node\.def\(id\)\?\.child\) !== "Glyph"\)\) return <View style=\{\[node\.style, s\.row, s\.wrap/);
+    expect(read("packages/kit/catalog/basicCatalog.tsx")).toMatch(/variant === "borderless" && node\.kind\(node\.def\(id\)\?\.child\) !== "Glyph"\)\) return <View style=\{\[node\.style, s\.row, s\.wrap/);
   });
   it("a title with its notes under it sits close, and a heading is bold at the one section size", () => {
-    const src = read("packages/core/basicCatalog.tsx");
+    const src = read("packages/kit/catalog/basicCatalog.tsx");
     expect(src).toMatch(/pair && \{ gap: theme\.space\(0\.5\) \}/);
     expect(src).toMatch(/h3: \{ fontSize: theme\.font\.h3, fontWeight: theme\.look\.type\.weight\.title/);
     for (const f of readdirSync("apps/system").filter((x) => x.endsWith(".json"))) {
@@ -188,7 +188,7 @@ describe("D5 patterns hold", () => {
     expect(read("src/shell/sys/navbar.ts")).toMatch(/path === href \|\| \(deep && path\.startsWith\(`\$\{href\}\/`\)\)/); // the navigation system app (the sidebar draws it)
   });
   it("a table with no rows draws no header, and Home's second group of apps has a heading like the first", () => {
-    expect(read("packages/core/Collection.tsx")).toMatch(/const body = wide && \(rows\.length \|\| grid\) \? \(/); // an editable grid keeps its head for Add row
+    expect(read("packages/kit/components/Collection.tsx")).toMatch(/const body = wide && \(rows\.length \|\| grid\) \? \(/); // an editable grid keeps its head for Add row
     expect(read("apps/system/start.utopia.json")).toMatch(/"id": "gridBody", "component": "Section", "title": "Apps"/);
   });
   it("no system screen writes an icon's name as text (\"weather-sunset My Day\"): an icon is drawn", () => {
@@ -210,7 +210,7 @@ describe("D6 patterns hold", () => {
       const item = by(String((c.children as { componentId: string }).componentId));
       if (item?.width !== undefined) expect(c.rows, `${c.id} caps its rows`).toBeUndefined();
     }
-    expect(read("packages/core/utopiaCatalog.tsx")).toMatch(/def\.wide === true \? theme\.page\.wide/);
+    expect(read("packages/kit/catalog/utopiaCatalog.tsx")).toMatch(/def\.wide === true \? theme\.page\.wide/);
   });
   it("Home keeps every section (HOME1): pinned, recent, what is coming, the apps' own cards and the apps", () => {
     const ids = new Set(comps("start").map((c) => c.id));

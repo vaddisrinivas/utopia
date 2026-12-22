@@ -1204,5 +1204,37 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "options": [
+     {
+      "name": "x",
+      "emoji": "x"
+     }
+    ],
+    "people": [
+     {
+      "name": "x"
+     }
+    ],
+    "votes": [
+     {
+      "who": "x",
+      "option": "x"
+     }
+    ],
+    "history": [
+     {
+      "q": "x",
+      "winner": "x",
+      "how": "x",
+      "date": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

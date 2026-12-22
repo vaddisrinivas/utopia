@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, it } from "vitest";
-import * as pre from "../packages/validators.gen.js";
+import * as pre from "../packages/util/validators.gen.js";
 import { SCHEMAS, build } from "../scripts/validators-build.mjs";
 import { ed25519 } from "@noble/curves/ed25519.js";
 import { manifestProblems, signManifest } from "@utopia/runtime/package";
@@ -17,8 +17,8 @@ const good: [string, unknown][] = [["a manifest", manifest], ["a scene", scene]]
 const broken = (d: unknown): unknown[] => d && typeof d === "object" ? [{}, [], null, { ...(d as object), version: 99, kind: "nope", entities: "x" }, { ...(d as object), extra: 1 }] : [d];
 
 describe("precompiled validators (no eval)", () => {
-  it("packages/validators.gen.js is current: run `node scripts/validators-build.mjs`", () => expect(readFileSync("packages/validators.gen.js", "utf8")).toBe(build()));
-  it("contains no code that evals at run time", () => expect(readFileSync("packages/validators.gen.js", "utf8").replace(/^\/\/.*$/gm, "")).not.toMatch(/new Function|\beval\(|require\(/));
+  it("packages/util/validators.gen.js is current: run `node scripts/validators-build.mjs`", () => expect(readFileSync("packages/util/validators.gen.js", "utf8")).toBe(build()));
+  it("contains no code that evals at run time", () => expect(readFileSync("packages/util/validators.gen.js", "utf8").replace(/^\/\/.*$/gm, "")).not.toMatch(/new Function|\beval\(|require\(/));
   for (const [name, file] of Object.entries(SCHEMAS) as [keyof typeof pre, string][]) {
     it(`${name}: same verdict and same errors as runtime Ajv on every golden and broken copy of each`, () => {
       const runtime = new Ajv2020({ allErrors: true, strict: false }).compile(read(file));

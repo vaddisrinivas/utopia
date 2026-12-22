@@ -1,6 +1,7 @@
 // Incoming webhooks (docs/design/connectors.md): the relay seals what an outside service posts to a key only this device
 // holds. Pure, so the relay (scripts/relay.mts) seals with it and the device (webhooks.ts) opens with it.
 import { gcm } from "@noble/ciphers/aes.js";
+import { shaHex } from "@utopia/util/hash";
 import { bytesToHex, hexToBytes, randomBytes } from "@noble/ciphers/utils.js";
 import { x25519 } from "@noble/curves/ed25519.js";
 import { hkdf } from "@noble/hashes/hkdf.js";
@@ -10,7 +11,7 @@ const enc = new TextEncoder(), dec = new TextDecoder();
 /** A new hook: `priv` opens what was posted, `k` empties the queue (the relay keeps only its hash). */
 export const newHook = () => ({ priv: bytesToHex(x25519.utils.randomSecretKey()), k: bytesToHex(randomBytes(32)) });
 export const hookIdOf = (priv: string) => bytesToHex(x25519.getPublicKey(hexToBytes(priv)));
-export const lockOf = (k: string) => bytesToHex(sha256(enc.encode(k)));
+export const lockOf = (k: string) => shaHex(enc.encode(k));
 const keyOf = (shared: Uint8Array, eph: Uint8Array, pub: Uint8Array) => hkdf(sha256, shared, new Uint8Array([...eph, ...pub]), enc.encode("utopia-hook-v1"), 32);
 
 /** Seals text to a hook id: a fresh key pair each time, then AES-GCM. Hex of ephemeral key + nonce + ciphertext. */

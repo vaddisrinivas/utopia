@@ -6,9 +6,10 @@ import { v1to2, v2to1 } from "@utopia/spec/src/v1to2";
 import { schemaUrl } from "../src/brand";
 import { compose, hashOf, MARK, type Variant } from "./lib/familygen.mjs";
 import { CLASSES, devices } from "./lib/familyDevices.mjs";
+import type { AppTest } from "./devkit.mts";
 import { extras, withExtras, type Extras } from "@utopia/ai/decompile";
 
-export type Spec = { spec: "1"; variant: Variant; extras?: Extras };
+export type Spec = { spec: "1"; variant: Variant; extras?: Extras; tests?: AppTest[] }; // `tests` is copied to the app's top-level `tests` (scripts/devkit.mts convention; scripts/gen-app-tests.mts writes it)
 /** The app a spec makes: its family composed with the extras laid over. */
 export const makeApp = (s: Spec) => withExtras(compose(s.variant), s.extras ?? {}) as UtopiaPackage;
 /** Which shell family holds an app no parts family makes yet (specs/shell.json lists the turns and calendar apps; no list = singleton, else listed). */
@@ -29,14 +30,15 @@ export function buildSpec(s: Spec): string {
   const seeds = rowLists(pkg); if (seeds.length) pkg.utopia.sample = [...(pkg.utopia.sample ?? []), ...seeds]; // the starting rows are sample data (ADR 0089)
   const problems = [...check(pkg, false, true), ...lint(pkg)].filter((x) => !s.extras?.known?.includes(x));
   if (problems.length) throw new Error(`${s.variant.id}: ${problems.slice(0, 3).join("; ")}`);
-  if (s.extras?.unstamped) return JSON.stringify({ $schema: schemaUrl(), ...(v1to2(pkg as never) as object) });
+  const T = s.tests?.length ? { tests: s.tests } : {};
+  if (s.extras?.unstamped) return JSON.stringify({ $schema: schemaUrl(), ...(v1to2(pkg as never) as object), ...T });
   const body = v1to2(pkg as never) as { utopia: Record<string, unknown> };
-  return JSON.stringify({ $schema: schemaUrl(), ...body, utopia: { ...withNotOn(body.utopia, s.variant.family), [MARK]: { family: s.variant.family, spec: hashOf(s) } } });
+  return JSON.stringify({ $schema: schemaUrl(), ...body, ...T, utopia: { ...withNotOn(body.utopia, s.variant.family), [MARK]: { family: s.variant.family, spec: hashOf(s) } } });
 }
 if (process.argv[1]?.endsWith("spec-build.mts")) {
-  const dir = "specs/apps", bad: string[] = [];
+  const dir = "specs/apps", bad: string[] = [], ids = process.argv.slice(2).filter((x) => !x.startsWith("--")); // ids limit a build to those apps
   let n = 0;
-  for (const f of existsSync(dir) ? readdirSync(dir).filter((x) => x.endsWith(".spec.json")).sort() : []) {
+  for (const f of existsSync(dir) ? readdirSync(dir).filter((x) => x.endsWith(".spec.json") && (!ids.length || ids.includes(x.replace(".spec.json", "")))).sort() : []) {
     const s = JSON.parse(readFileSync(`${dir}/${f}`, "utf8")) as Spec, file = `apps/${s.variant.id}.utopia.json`;
     const text = buildSpec(s);
     if (process.argv.includes("--check")) { if (!existsSync(file) || readFileSync(file, "utf8") !== text) bad.push(`${file} differs from ${f}: run npx tsx scripts/spec-build.mts`); } else writeFileSync(file, text);

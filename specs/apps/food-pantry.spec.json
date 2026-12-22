@@ -619,5 +619,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "items": [
+     {
+      "item": "x",
+      "qty": 0,
+      "cat": "x",
+      "exp": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

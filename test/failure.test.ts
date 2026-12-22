@@ -3,7 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.doMock("expo-localization", () => ({ getLocales: () => [] }));
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: () => null, setItem() {}, removeItem() {} } });
-const { howToFix } = await import("../src/shell/failure");
+const failureMod = await import("../src/shell/failure");
+const say = await import("@utopia/util/say");
+const { howToFix } = failureMod;
 
 describe("howToFix", () => {
   it.each(["Failed to fetch", "Load failed", "TypeError: NetworkError when attempting to fetch resource.", "fetch failed", "The request timed out"])("%s: says to check the connection and that nothing was lost", (m) => {
@@ -26,3 +28,15 @@ describe("howToFix", () => {
     expect(howToFix(undefined)).toBe("Something went wrong. Try again.");
   });
 });
+
+describe("developer text never reaches a person (APPFIX3)", () => {
+  const { plain } = await_plain();
+  it.each(["nav.go is not declared in this app's capabilities", "No capability diagnostics.save", "Stopped halfway: sys.x is only for Utopia's own apps", "chat.y is not an op"])("%s becomes one plain sentence", (m) => {
+    for (const out of [plain(m), howToFix(new Error(m))]) {
+      expect(out).toBe("This app can't do that here.");
+      expect(out).not.toMatch(/nav\.go|diagnostics|capabilit|declared|\bop\b/i);
+    }
+  });
+  it("ordinary text passes through", () => expect(plain("Saved")).toBe("Saved"));
+});
+function await_plain() { return say; }

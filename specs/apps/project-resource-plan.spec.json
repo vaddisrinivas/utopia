@@ -420,5 +420,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "allocations": [
+     {
+      "person": "x",
+      "project": "x",
+      "hours": 0,
+      "week": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

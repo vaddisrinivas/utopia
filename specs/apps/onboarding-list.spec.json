@@ -925,5 +925,19 @@
    "messages"
   ],
   "unstamped": true
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "steps": [
+     {
+      "step": "x",
+      "owner": "x",
+      "done": false
+     }
+    ]
+   }
+  }
+ ]
 }

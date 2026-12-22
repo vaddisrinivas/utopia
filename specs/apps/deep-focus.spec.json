@@ -2634,5 +2634,29 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "sessions": [
+     {
+      "date": "2026-01-01",
+      "mins": 0,
+      "tag": "x",
+      "task": "x",
+      "note": "x"
+     }
+    ],
+    "tasks": [
+     {
+      "name": "x",
+      "tag": "x",
+      "done": false,
+      "rounds": 0
+     }
+    ]
+   }
+  }
+ ]
 }

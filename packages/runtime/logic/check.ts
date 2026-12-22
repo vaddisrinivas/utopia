@@ -1,6 +1,6 @@
+import { isObj } from "@utopia/util/obj";
 // utopia-check for `logic` (ADR 0067): shape, targets, names. Pure; returns plain-language problems.
 type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.isArray(v);
 const list = (v: unknown): unknown[] => (v === undefined ? [] : Array.isArray(v) ? v : [v]);
 const KEYS = new Set(["type", "initial", "entry", "exit", "on", "always", "after", "invoke", "transaction", "states", "meta", "description", "tags", "history", "target", "output"]);
 

@@ -620,5 +620,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "beers": [
+     {
+      "name": "x",
+      "date": "2026-01-01",
+      "style": "x",
+      "rating": 0
+     }
+    ]
+   }
+  }
+ ]
 }

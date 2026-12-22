@@ -12,7 +12,7 @@ import { mergeSnapshots } from "./folderRound";
 // @ts-expect-error tsx-only script path
 import { loadApp } from "../scripts/devkit.mts";
 
-vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
+vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 
 const store = new Map<string, string>();
@@ -391,10 +391,10 @@ describe("YAML is read wherever JSON is", () => {
     expect(directLink("https://example.com/a.json")).toBe("https://example.com/a.json");
     const real = globalThis.fetch, seen: string[] = [], json = JSON.stringify(v1to2(habits()));
     try {
-      globalThis.fetch = (async (u: string) => (seen.push(u), { ok: true, status: 200, text: async () => json })) as never;
+      globalThis.fetch = (async (u: string) => (seen.push(u), new Response(json))) as never;
       expect((await fromAny("https://drive.google.com/file/d/1AbC/view?usp=sharing")).pkg.utopia.id).toBe("habits");
       expect(seen).toEqual(["https://drive.google.com/uc?export=download&id=1AbC"]);
-      globalThis.fetch = (async () => ({ ok: true, status: 200, text: async () => "<!doctype html><html>Sign in</html>" })) as never;
+      globalThis.fetch = (async () => (new Response("<!doctype html><html>Sign in</html>"))) as never;
       await expect(fromAny("https://drive.google.com/file/d/1AbC/view")).rejects.toThrow(/^That address is a web page, not the app file/);
       globalThis.fetch = (async () => { throw new TypeError("Failed to fetch"); }) as never;
       await expect(fromAny("https://drive.google.com/file/d/1AbC/view")).rejects.toThrow(/^That address can't be read from here/);
@@ -411,7 +411,7 @@ describe("YAML is read wherever JSON is", () => {
     expect((await fromAny(yaml)).pkg.utopia.id).toBe("habits");
     expect((await fromAny(JSON.stringify(v1to2(habits())))).pkg.utopia.id).toBe("habits");
     const real = globalThis.fetch;
-    globalThis.fetch = (async (u: string) => ({ ok: !u.includes("gone"), status: 404, text: async () => yaml })) as never;
+    globalThis.fetch = (async (u: string) => (u.includes("gone") ? new Response(yaml, { status: 404 }) : new Response(yaml))) as never;
     try {
       expect((await fromAny("https://example.com/habits.utopia.yaml")).pkg.utopia.id).toBe("habits");
       await expect(fromAny("https://example.com/gone.utopia.yaml")).rejects.toThrow("That address said 404");

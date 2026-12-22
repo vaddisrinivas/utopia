@@ -1,11 +1,12 @@
+import { isObj } from "@utopia/util/obj";
+import { same } from "@utopia/util/json";
+import { djb2xor } from "@utopia/util/strhash";
 // What a watch and its phone say to each other about an app, and how they join it (ADR 0074, ADR 0069). Pure and small: the same file runs in the watch's quickjs bundle
 // (packages/runtime/watch.ts) and on the phone (packages/device/watchsync.ts), so both ends merge the same way. Three parts:
 //  1. `mergeData`: a three-way merge down to the cell (a field of a row), so two devices that edited different fields of one row both keep their edit.
 //  2. `outbox`: which apps have changes not yet sent; kept in the device's own store, so changes made while unpaired go out when pairing happens, none lost.
 //  3. the letters: `sync` (an app's data) and `app` (an app's file in parts, each under a relay letter), and `assemble` to put the parts back.
 type Json = unknown;
-const isObj = (v: Json): v is Record<string, Json> => !!v && typeof v === "object" && !Array.isArray(v);
-const same = (a: Json, b: Json) => JSON.stringify(a) === JSON.stringify(b);
 const isRows = (v: Json): v is { id: string | number }[] => Array.isArray(v) && v.every((x) => isObj(x) && (typeof x.id === "string" || typeof x.id === "number"));
 
 /** A cell both devices changed to different values: where (list, row id, field...), and each side's value. Both are kept; neither is dropped. */
@@ -68,7 +69,7 @@ export function syncLetter(app: string, data: Json): string | null {
 export function readSync(raw: string): { app: string; data: string } | null {
   try { const m = JSON.parse(raw); return m?.v === 1 && m.t === "sync" && typeof m.app === "string" && m.app.length <= 80 && typeof m.data === "string" ? { app: m.app, data: m.data } : null; } catch { return null; }
 }
-const sum = (s: string) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
+const sum = djb2xor;
 /** The version of an app file, to tell whether the watch has it. */
 export const revOf = sum;
 /** `text` as numbered parts of kind `t` ("app": an app file; "data": changes to an app's data), each fitting a letter. Null when it would take more than MAXPARTS. */
@@ -109,7 +110,7 @@ export function assemble(kv: Kv, raw: string): string | null {
 
 // --- data too big for one letter: the changed cells only, in parts, acknowledged; resent until acknowledged ---
 /** A value with keys sorted and rows ordered by id, so two devices that agree print the same text (the agreement's fingerprint). */
-const canon = (v: Json): string => JSON.stringify(v, (_k, x) => (isRows(x) ? [...x].sort((a, b) => String(a.id).localeCompare(String(b.id))) : isObj(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b))) : x));
+const canonRows = (v: Json): string => JSON.stringify(v, (_k, x) => (isRows(x) ? [...x].sort((a, b) => String(a.id).localeCompare(String(b.id))) : isObj(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b))) : x));
 const strip = (o: Json) => (isObj(o) ? Object.fromEntries(Object.entries(o).filter(([k]) => !k.startsWith("$"))) : {});
 /** A change: the path (a key, a row's id, a field...) and the new value; no value means deleted. */
 export type Patch = [string[], Json?][];
@@ -146,7 +147,7 @@ export function outLetters(kv: Kv, app: string, data: Json, base: Json, n: numbe
   const one = syncLetter(app, data);
   if (one) return [one];
   const keep = strip(data), full = base == null || kv.get(`full:${app}`) === "1";
-  const text = JSON.stringify({ bh: full ? "" : sum(canon(strip(base))), patch: full ? [[[], keep]] : diff(strip(base), keep) });
+  const text = JSON.stringify({ bh: full ? "" : sum(canonRows(strip(base))), patch: full ? [[[], keep]] : diff(strip(base), keep) });
   const parts = chunk("data", app, text);
   if (parts) kv.set(`await:${app}`, JSON.stringify({ rev: sum(text), n }));
   return parts ?? [];
@@ -169,7 +170,7 @@ export function takeData(kv: Kv, raw: string, base: Json): { app: string; theirs
   const ack = (ok: boolean) => JSON.stringify({ v: 1, t: "ack", id: g.id, rev: g.rev, ok });
   if (kv.get(`applied:${g.id}`) === g.rev) return { app: g.id, theirs: null, ack: ack(true) }; // a resend of what is joined already
   const { bh, patch } = JSON.parse(g.text) as { bh: string; patch: Patch };
-  if (bh && bh !== sum(canon(strip(base)))) return { app: g.id, theirs: null, ack: ack(false) };
+  if (bh && bh !== sum(canonRows(strip(base)))) return { app: g.id, theirs: null, ack: ack(false) };
   kv.set(`applied:${g.id}`, g.rev);
   return { app: g.id, theirs: JSON.stringify(patched(strip(base), patch)), ack: ack(true) };
 }

@@ -1,3 +1,5 @@
+import { shortId } from "@utopia/util/id";
+import { tryParse } from "@utopia/util/json";
 // Tool pipelines: steps run in order, each step's output is the next one's input, checked by a guard. A layer that flows (and anything else) call;
 // it is not a second workflow engine: no triggers, no rules, no consent: whoever starts a pipeline has already passed those gates.
 // Safe by construction: steps get their input as a frozen value and never write to it, a run is saved after every step (so it resumes after a restart
@@ -17,7 +19,7 @@ export type Run = { id: string; pipeline: string; input: unknown; status: Status
 
 const KEY = "utopia:pipelines", KEEP = 50;
 type Opts = { store?: Pick<Storage, "getItem" | "setItem">; now?: () => number; id?: () => string; signal?: AbortSignal; onProgress?: (run: Run) => void };
-const read = (s: Opts["store"]): Run[] => { try { return JSON.parse(s!.getItem(KEY) ?? "[]"); } catch { return []; } };
+const read = (s: Opts["store"]): Run[] => { return tryParse(s!.getItem(KEY), []); };
 const save = (s: Opts["store"], run: Run) => {
   const all = read(s).filter((r) => r.id !== run.id);
   s!.setItem(KEY, JSON.stringify([...all, run].slice(-KEEP * 2).filter((r, i, a) => r.status === "running" || a.length - i <= KEEP))); // history keeps the last 50 finished runs; a running one is never dropped
@@ -35,7 +37,7 @@ export async function runPipeline<O = unknown>(name: string, steps: Step<never, 
   o.signal?.addEventListener("abort", () => ac.abort(), { once: true });
   const prior = o.resume ? read(store).find((r) => r.id === o.resume) : undefined;
   if (o.resume && (!prior || prior.pipeline !== name)) fail(`No interrupted ${name} run ${o.resume}`);
-  const run: Run = prior ? { ...prior, status: "running", error: undefined } : { id: o.id?.() ?? `${now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, pipeline: name, input, status: "running", at: now(), step: 0, outputs: [], sent: {}, progress: 0 };
+  const run: Run = prior ? { ...prior, status: "running", error: undefined } : { id: o.id?.() ?? `${now().toString(36)}-${shortId(6)}`, pipeline: name, input, status: "running", at: now(), step: 0, outputs: [], sent: {}, progress: 0 };
   const put = () => (save(store, run), o.onProgress?.(run));
   const finish = (status: Status, error?: string) => { run.status = status; run.ended = now(); if (error) run.error = error; put(); };
   put();

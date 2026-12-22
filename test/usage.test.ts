@@ -6,7 +6,7 @@ beforeEach(() => {
   vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) });
   vi.stubGlobal("fetch", vi.fn(() => { throw new Error("no network"); }));
 });
-const { exportUsage, opened, setUsage, usageOn } = await import("@utopia/obs/usage");
+const { exportUsage, opened, setUsage, usageOn } = await import("@utopia/device/obs/usage");
 const T0 = Date.parse("2026-12-20T10:00:00Z");
 
 describe("usage", () => {

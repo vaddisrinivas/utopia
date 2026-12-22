@@ -1,7 +1,8 @@
+import { trimSlash } from "@utopia/util/url";
 import presets from "./mcp-presets.json";
 import { Platform } from "react-native";
 import { accounts, allowApp, appsFor, baseOk, callConnector, cred, mcpOAuth, mcpOps, mcpTools, myRelay, myServers, relayFor, relayOn, serverId, setCred, setRelayOn, setServer, type Connector, type Cred, type Use } from "@utopia/runtime/connectors";
-import { installConnector } from "@utopia/connectors/plugin";
+import { installConnector } from "@utopia/runtime/connectorPlugin";
 import { library } from "@utopia/device/device";
 import { forgetGoogle, googleAccess, googleClientId } from "@utopia/runtime/session/drive";
 import { redirectUri, signIn } from "@utopia/runtime/oauth";
@@ -152,7 +153,7 @@ ops("connections", {
     const viaOAuth = !!x.oauth, token = s(x.token), user = s(x.user), base = s(x.base), appId = s(x.appId);
     try {
       if (u.def.base === "ask" && !baseOk(base)) throw new UserError("That isn't an https:// address");
-      const at = u.def.base === "ask" && { base: base.replace(/\/+$/, "") };
+      const at = u.def.base === "ask" && { base: trimSlash(base) };
       if (viaOAuth && ask && !appId) throw new UserError("Enter your {name} app's client id", { name: u.def.name });
       const next = viaOAuth ? { ...(await signIn(u.def, ask ? appId : o!.clientId)), ...at } : a.type === "google" ? { user: googleClientId() } : { ...(token && { token }), ...(user && { user }), ...at };
       if (viaOAuth) {

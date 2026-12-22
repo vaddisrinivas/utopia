@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import Ajv2020 from "ajv/dist/2020";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Replay } from "@utopia/core/Replay";
+import { Replay } from "../src/shellui/Replay";
 import { REDUCE_MOTION_KEY } from "@utopia/theme/theme";
 import { frames, type DemoTrack } from "../src/shell/demoTrack";
 

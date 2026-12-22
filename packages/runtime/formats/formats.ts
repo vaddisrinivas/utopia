@@ -5,9 +5,10 @@ import { ICAL } from "@utopia/blocks/ical";
 import { lazyLib } from "@utopia/util/lazyLib";
 import { XMLBuilder, XMLParser } from "fast-xml-parser";
 import { parse as yamlParse, stringify as yamlStringify } from "yaml";
+import { asObj as obj } from "@utopia/util/obj";
 export type ImportRow = Record<string, unknown>;
 import { readIcs, writeIcs } from "@utopia/blocks/calendar";
-import { b64 as toBase64, unb64 as fromBase64 } from "@utopia/blocks/base64";
+import { b64 as toBase64, unb64 as fromBase64 } from "@utopia/util/bytes";
 import { parseCsv, toCsv } from "@utopia/blocks/csvText";
 import { parseCsvRows } from "./csv";
 import { MORE } from "./more";
@@ -19,7 +20,6 @@ export type Format = { id: string; label: string; ext: string; mime: string; bin
 
 const str = (v: unknown) => (v == null ? "" : String(v));
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : v == null || v === "" ? [] : [v]);
-const obj = (v: unknown): Row => (v && typeof v === "object" && !Array.isArray(v) ? (v as Row) : {});
 const text = (d: string | Uint8Array) => (typeof d === "string" ? d : new TextDecoder().decode(d)).replace(/^﻿/, "");
 const one = (l: unknown[]) => (l.length > 1 ? l : l[0]); // one value stays a value, several stay a list
 const words = (v: unknown) => str(Array.isArray(v) ? v.join(" ") : v).split(/[\s,]+/).filter(Boolean);

@@ -543,5 +543,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "wines": [
+     {
+      "wine": "x",
+      "style": "x",
+      "score": 0,
+      "notes": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

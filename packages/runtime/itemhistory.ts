@@ -1,8 +1,8 @@
 import type { A2uiFunction } from "@utopia/a2ui";
+import { isObj as isRow } from "@utopia/util/obj";
 
 // One item's history, read from the app's History (restore.ts keeps the last versions of each app and its data).
 type Row = Record<string, unknown>;
-const isRow = (v: unknown): v is Row => !!v && typeof v === "object" && !Array.isArray(v);
 const rows = (v: unknown): Row[] => (Array.isArray(v) ? v.filter(isRow) : []);
 const str = (v: unknown) => (v == null ? "" : String(v));
 

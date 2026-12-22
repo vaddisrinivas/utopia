@@ -417,7 +417,7 @@ newInvoice button={"kind":"Invoice"} →invoice
   /settings/next = 1045
   /view/list = [{"amount":0,"at":"2026-03-14T15:09:26.000Z","client":…#1c2373a52b
   /view/r/byClient = [{"label":"Northwind","value":1128.6},{"label":"Junipe…#02173b41f3
-  headless ok "Done" #69727cc8a7
+  headless ok "Done" #bf3fcd7c9b
 newProject button={} →project
   headless ok "Done" #0219f853ac
 openInv button={"id":"i5"} →invoice

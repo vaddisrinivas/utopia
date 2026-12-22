@@ -1,7 +1,7 @@
 # team-1on1 — 1:1 Topics
 
 ## data
-start #816b050853 topics:[3] draft:object ui:object view:object $me:object
+start #3232685293 topics:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "topic"
 computed /view/desc = false
 computed /view/list = [{"covered":false,"id":"s1","kind":"Growth","person":"…#77f1090d9f
@@ -63,7 +63,7 @@ newer data kept: 2
     Text#title text="## New topic"
     TextField#in_topic label="Topic" variant="shortText" value="" placeholder="e.g. Career path" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a2347abefa
     TextField#in_person label="Person" variant="shortText" value="" placeholder="e.g. Jo"
-    TextField#in_kind label="Kind" variant="shortText" value=["Feedback"] placeholder="e.g. Growth"
+    TextField#in_kind label="Kind" variant="shortText" value="Feedback" placeholder="e.g. Growth"
     CheckBox#in_covered label="Covered" value=false
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
@@ -77,7 +77,7 @@ newer data kept: 2
     Text#title text="## Edit topic"
     TextField#in_topic label="Topic" variant="shortText" value="" placeholder="e.g. Career path" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a2347abefa
     TextField#in_person label="Person" variant="shortText" value="" placeholder="e.g. Jo"
-    TextField#in_kind label="Kind" variant="shortText" value=["Feedback"] placeholder="e.g. Growth"
+    TextField#in_kind label="Kind" variant="shortText" value="Feedback" placeholder="e.g. Growth"
     CheckBox#in_covered label="Covered" value=false
     Text#f_hist_h text="### History"
     List#f_hist
@@ -112,7 +112,7 @@ dup button={"covered":false,"id":"s1","kind":"Growth","person":"Jo","topic":"Car
   /view/md = "# 1:1 Topics\n\n- Career path\n- Career path\n- Deplo…#a87ebf1758
   /view/s/count = 4
   /view/s/pct = 25
-  headless ok "Topic copied" #dbbbb78835
+  headless ok "Topic copied" #00643ede4f
 edit button={"id":"s1"} →edit
   /draft/id = "s1"
   /draft/kind = "Growth"

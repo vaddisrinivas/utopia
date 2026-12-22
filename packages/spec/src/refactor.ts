@@ -1,10 +1,10 @@
 // App-file tools over plain JSON: a canonical order (stable generator output), rename refactors (action, component id, field) and the
 // static dataflow graph ("where does this number come from"). Pure; packages/tools/bin/utopia-check.mts is the CLI, packages/lsp the editor.
 import { KEYS } from "./format";
+import { isObj } from "@utopia/util/obj";
+import { clone } from "@utopia/util/json";
 
 type J = Record<string, unknown>;
-const isObj = (v: unknown): v is J => typeof v === "object" && v !== null && !Array.isArray(v);
-const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 
 /** Same app, keys in one order: name, description, messages, utopia; utopia's known keys in format order, then extensions A–Z; a component starts id, component. Data is untouched. */
 export function canonical<T>(app: T): T {

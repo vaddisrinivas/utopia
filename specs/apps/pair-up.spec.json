@@ -3341,23 +3341,7 @@
         "done": false
        }
       ],
-      "games": [
-       {
-        "id": "g0",
-        "moves": 19,
-        "date": "2026-11-29"
-       },
-       {
-        "id": "g1",
-        "moves": 16,
-        "date": "2026-12-01"
-       },
-       {
-        "id": "g2",
-        "moves": 14,
-        "date": "2026-12-04"
-       }
-      ],
+      "games": [],
       "ui": {
        "first": "",
        "firstS": "",
@@ -3365,7 +3349,7 @@
        "wait": false,
        "moves": 0,
        "pairs": 0,
-       "best": 14,
+       "best": 0,
        "party": 0,
        "pick": {}
       },
@@ -3648,5 +3632,26 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "board": [
+     {
+      "s": "x",
+      "row": 0,
+      "up": false,
+      "done": false
+     }
+    ],
+    "games": [
+     {
+      "moves": 0,
+      "date": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

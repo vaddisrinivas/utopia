@@ -38,6 +38,7 @@ async function use(t: string) {
 provide("notion", "Notion import and export: connection, the pages found, the app to send out, the new pages made", () => ({
   err: one(st.err && { text: st.err }), info: one(st.info && { text: st.info }),
   web: one(web && { text: needApp() }),
+  native: one(!web), // the forms and the localhost redirect only show where Notion's API can be reached
   connected: one(token() && { text: cred(KEY)?.oauth ? w("Signed in with Notion") : w("Connected with your integration token") }),
   notConnected: one(!token()),
   found: (st.found ?? []).slice(0, 50).map((f) => ({ id: f.id, name: `${st.picked.has(f.id) ? "✓ " : ""}${f.kind === "database" ? "▦" : "▤"} ${f.title}` })),

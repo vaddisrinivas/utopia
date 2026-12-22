@@ -1,3 +1,4 @@
+import { shortId } from "@utopia/util/id";
 import * as Notifications from "expo-notifications";
 import { Alert, AppState, Linking, Platform } from "react-native";
 import { onRemoved } from "@utopia/util/removed";
@@ -9,6 +10,7 @@ import { w } from "../../src/shell/strings/localize";
 import { BRAND } from "../../src/brand";
 import { saveFailed } from "@utopia/sync/storage";
 import type { VoiceAsk, VoiceDone } from "@utopia/device/voice";
+import { ls } from "@utopia/util/store";
 
 /**
  * Reminders apps set with {"native": "notify"}. The whole list lives per device in `utopia:reminders` (small, so the web keeps
@@ -23,7 +25,7 @@ type Buttons = { run?: VoiceAsk; done?: string; log?: string };
 type Inbox = (n: Omit<Note, "at">, at: number) => void;
 type Slot = { id: string; at: number; trigger: Notifications.SchedulableNotificationTriggerInput; r: Reminder };
 const KEY = "utopia:reminders", SAID = "utopia:exactAlarmsSaid", CAP = 64, DAY = 864e5;
-const ls = () => globalThis.localStorage, web = () => Platform.OS === "web";
+const web = () => Platform.OS === "web";
 export const reminders = (): Reminder[] => {
   try {
     const l = JSON.parse(ls().getItem(KEY) ?? "[]");
@@ -188,9 +190,9 @@ export async function remind(a: Record<string, unknown>, app: string): Promise<s
     await plan();
     return String(a.cancel);
   }
-  const id = a.id != null && a.id !== "" ? String(a.id) : `r${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`, repeat = repeatOf(a.repeat);
+  const id = a.id != null && a.id !== "" ? String(a.id) : `r${now.toString(36)}${shortId(4)}`, repeat = repeatOf(a.repeat);
   const start = (a.at ? when(a.at) : new Date(now + Math.max(1, Number(a.inSeconds) || 1) * 1000)).getTime();
-  const r: Reminder = { app, id, title: String(a.title ?? "Reminder"), body: String(a.body ?? ""), start, at: 0, v: Math.random().toString(36).slice(2, 10), ...(repeat && { repeat }), ...(typeof a.image === "string" && { image: a.image }),
+  const r: Reminder = { app, id, title: String(a.title ?? "Reminder"), body: String(a.body ?? ""), start, at: 0, v: shortId(8), ...(repeat && { repeat }), ...(typeof a.image === "string" && { image: a.image }),
     ...(a.urgency != null && { urgency: urgencyOf(a.urgency) }), ...(!!a.item && typeof a.item === "object" && typeof (a.item as { list?: unknown }).list === "string" && { item: { list: String((a.item as { list: string }).list), id: String((a.item as { id?: unknown }).id ?? "") } }),
     ...(!!a.run && typeof a.run === "object" && { run: a.run as VoiceAsk }), ...(typeof a.done === "string" && { done: a.done }), ...(typeof a.log === "string" && { log: a.log }) };
   const at = after(r, now);

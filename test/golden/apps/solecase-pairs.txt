@@ -108,7 +108,7 @@ dup button={"brand":"White/Green","id":"s1","name":"Court Classic","paid":90,"si
   /view/md = "# Sole Case\n\n- Court Classic\n- Court Classic\n- Hi…#f875760a68
   /view/s/count = 4
   /view/s/total = 36
-  headless ok "Pair copied" #24ca7a5366
+  headless ok "Pair copied" #d184f5aaa0
 edit button={"id":"s1"} →edit
   /draft/brand = "White/Green"
   /draft/id = "s1"

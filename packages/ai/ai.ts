@@ -1,4 +1,5 @@
 import { withLayers } from "./layers";
+import { utcDay } from "@utopia/util/date";
 import { SPEC_PROMPT, SPEC_SCHEMA, forge, fromFilled } from "./forge";
 import { aiUsed, has } from "@utopia/net/build";
 import { trimTargets } from "@utopia/runtime/targets";
@@ -105,7 +106,9 @@ const device: AI = {
       let s: Session | undefined;
       try {
         s = await lm.create({ initialPrompts: [...(system ? [{ role: "system", content: fit(system, k) }] : []), ...messages.slice(0, -1).map((m) => ({ ...m, content: fit(m.content, k) }))] });
-        return await s.prompt(fit(messages.at(-1)!.content, k), schema ? { responseConstraint: schema } : undefined);
+        const out = await s.prompt(fit(messages.at(-1)!.content, k), schema ? { responseConstraint: schema } : undefined);
+        if (/just echoing back the input/i.test(out)) throw new Error("This device has no built-in AI"); // Chromium's stub model repeats the prompt (system text included) as its answer
+        return out;
       } catch (e) { if ((e as Error)?.name !== "QuotaExceededError" || k >= 8) throw e; } finally { s?.destroy(); }
     }
   },
@@ -117,12 +120,13 @@ export const deviceAI = () => device;
  * Your own AI, from Settings: a server address (any OpenAI-style one; `device` for the browser's model) and/or a key.
  * With only a key, its prefix picks the provider. The key only goes to that server. Null when nothing is set.
  */
+export const mayUse = (name: string, custom = false) => (custom ? has("ai", "custom") && aiAllowed(name) : aiAllowed(name) && has("ai", name.toLowerCase()));
 export function client(key = "", model = "", url = ""): AI | null {
   if (url === DEVICE) return has("ai", "device") ? device : null;
-  if (url) return has("ai", "custom") && aiAllowed(new URL(url).host) ? compat(url, key, model || "default", new URL(url).host) : null; // a managed policy (policy.ts) or the build (build.ts) may limit providers
+  if (url) return mayUse(new URL(url).host, true) ? compat(url, key, model || "default", new URL(url).host) : null; // a managed policy (policy.ts) or the build (build.ts) may limit providers
   if (!key) return null;
   const [, name, base, fallback] = known(key);
-  if (!aiAllowed(name) || !has("ai", name.toLowerCase())) return null;
+  if (!mayUse(name)) return null;
   return name === "Claude" ? claude(key, model || fallback) : compat(base, key, model || fallback, name);
 }
 export const defaultModel = (key: string, url = "") => (url ? "" : !key ? MODEL : known(key)[3]);
@@ -220,7 +224,7 @@ export async function guided(ai: AI, description: string, onStatus?: (s: string)
     onStatus?.(attempt ? "Trying again…" : "Sketching…");
     try {
       // the second try drops the schema: some servers (older Ollama, some providers) refuse one
-      const text = await ai.reply([{ role: "user", content: `App idea: ${description}\nToday is ${new Date().toISOString().slice(0, 10)}.` }], "low", SPEC_PROMPT, attempt ? undefined : SPEC_SCHEMA);
+      const text = await ai.reply([{ role: "user", content: `App idea: ${description}\nToday is ${utcDay()}.` }], "low", SPEC_PROMPT, attempt ? undefined : SPEC_SCHEMA);
       const pkg = forge(fromFilled(extractJson(text) as Parameters<typeof fromFilled>[0])) as unknown as UtopiaPackage;
       const problems = check(pkg, false, true);
       if (!problems.length) return pkg;

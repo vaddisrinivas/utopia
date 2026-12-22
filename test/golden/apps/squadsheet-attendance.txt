@@ -123,7 +123,7 @@ dup button={"day":"2026-12-03","here":true,"id":"s1","name":"Sam Cole","note":""
   /view/s/done = 3
   /view/s/pct = 75
   /view/s/week = 4
-  headless ok "Session copied" #06be670ed5
+  headless ok "Session copied" #6727783a83
 edit button={"id":"s1"} →edit
   /draft/day = "2026-12-03"
   /draft/here = true

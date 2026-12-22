@@ -1,6 +1,8 @@
 // One index over every installed app's list items, for the shell search screen (src/app/find.tsx) and the OS
 // (iOS Core Spotlight, Android app search — src/shell/osSearch.ts). Only apps you allowed are read; string/number
 // fields only, case and accents ignored. Field labels follow a list's shared type (utopia.types / lists) where present.
+import { fold } from "@utopia/util/text";
+export { fold };
 import { isLocked } from "./shut";
 import { library } from "@utopia/util/libraryPort";
 import { shapeOf, type UtopiaPackage } from "./package";
@@ -10,11 +12,11 @@ import { nearby } from "./embed";
 import MiniSearch from "minisearch";
 import { isGameApp } from "../../src/games/entry";
 import { startData } from "./demoData";
+import { isObj } from "@utopia/util/obj";
 
 // The same non-data lists the home screen skips (ui state, drafts), never a shared mount or private key.
 const SKIP = ["view", "ui", "draft", "stats", "$apps", "$me", "$model"];
 const TEXT = /^(title|name|text|note|body|label|what|content|caption|description|summary)$/i;
-export const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 /** "dueDate" / "due_date" → "Due date". */
 const prettify = (f: string) => f.replace(/[_-]+/g, " ").replace(/([a-z0-9])([A-Z])/g, "$1 $2").trim().replace(/^./, (c) => c.toUpperCase());
 
@@ -30,7 +32,6 @@ export type IndexItem = {
 
 export const itemUrl = (app: string, id: string) => link(`app/${encodeURIComponent(app)}?item=${encodeURIComponent(id)}`);
 
-const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 
 /** Every list item of one app as index entries. */
 export function indexApp(app: UtopiaPackage, data: Record<string, unknown> = library.data(app.utopia.id) ?? startData(app)): IndexItem[] {

@@ -530,5 +530,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "plays": [
+     {
+      "game": "x",
+      "day": "2026-01-01",
+      "winner": "x",
+      "players": 0
+     }
+    ]
+   }
+  }
+ ]
 }

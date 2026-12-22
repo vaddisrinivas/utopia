@@ -17,6 +17,7 @@ export const ta: Partial<Record<StringKey, Str>> = {
   "cat.workspaces": "பணியிடங்கள்",
   "language.title": "மொழி",
   "language.device": "சாதனத்தின் மொழி",
+  "language.partial": "பகுதி",
   "language.pack": "மொழியைச் சேர்க்கவும்",
   "language.paste": "மொழித் தொகுப்பை (JSON) ஒட்டவும்",
   "language.install": "நிறுவிப் பயன்படுத்தவும்",

@@ -1467,5 +1467,27 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "kids": [
+     {
+      "name": "x",
+      "goal": 0,
+      "goalName": "x"
+     }
+    ],
+    "tx": [
+     {
+      "kid": "x",
+      "amount": 0,
+      "note": "x",
+      "date": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

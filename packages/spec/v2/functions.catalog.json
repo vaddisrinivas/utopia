@@ -113,6 +113,24 @@
       },
       "returns": "string"
     },
+    "base64Decode": {
+      "args": {
+        "type": "object"
+      },
+      "returns": "string"
+    },
+    "base64Encode": {
+      "args": {
+        "type": "object"
+      },
+      "returns": "string"
+    },
+    "capitalize": {
+      "args": {
+        "type": "object"
+      },
+      "returns": "string"
+    },
     "categorize": {
       "args": {
         "type": "object",
@@ -985,6 +1003,12 @@
       },
       "returns": "boolean"
     },
+    "newId": {
+      "args": {
+        "type": "object"
+      },
+      "returns": "string"
+    },
     "nextDate": {
       "args": {
         "type": "object",
@@ -1474,6 +1498,12 @@
       },
       "returns": "any"
     },
+    "slug": {
+      "args": {
+        "type": "object"
+      },
+      "returns": "string"
+    },
     "sort": {
       "args": {
         "type": "object",
@@ -1697,6 +1727,12 @@
         "type": "object"
       },
       "returns": "validationResult"
+    },
+    "uuid": {
+      "args": {
+        "type": "object"
+      },
+      "returns": "string"
     },
     "view": {
       "args": {

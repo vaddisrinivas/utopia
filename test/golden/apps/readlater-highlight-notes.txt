@@ -88,7 +88,7 @@ newer data kept: 2
 
 ## actions
 add_by_voice args={} toast=["Say what to add"]
-  headless ok "Done" #d6dd274320
+  headless ok "Done" #f055624d07
 cancel button={}
   headless ok "Done" #67e19d7b69
 delete_row button={"id":"s2"} toast=["Highlight deleted"]
@@ -102,12 +102,12 @@ dictate button={} native=[["dictate",null]]
   /draft/note = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
 dup button={"id":"s2","note":"Use","quote":"Less is more","source":"Design"} toast=["Highlight copied"] native=[["haptic",null]]
-  /highlights = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#259286abe5
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#259286abe5
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#f43708bc6d
+  /highlights = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#6e424d2cf3
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#6e424d2cf3
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#855bbc7097
   /view/md = "# Highlights\n\n- Less is more\n- Less is more\n- Shi…#143cf5526c
   /view/s/count = 4
-  headless ok "Highlight copied" #cbe82977f7
+  headless ok "Highlight copied" #13c9e11eb4
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/note = "Use"
@@ -128,10 +128,10 @@ save button={} toast=["Quote is required"]
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"readlater-highlight-notes.md","text":"# Highlights\n\n- Less is more\n- Ship early\n- Start small"}]]
 share button={} native=[["share","🖍️ Highlights\n• Less is more\n• Ship early\n• Start small"]]
 speak_add button={} native=[["dictate",null],["haptic",null]]
-  /highlights = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#7f9b2bc792
+  /highlights = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#6ad82692e4
   /ui/said = "two lattes and a croissant"
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#7f9b2bc792
-  /view/list = [{"id":"s2","note":"Use","quote":"Less is more","sourc…#0e99e79acd
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#6ad82692e4
+  /view/list = [{"id":"s2","note":"Use","quote":"Less is more","sourc…#0987ccad1f
   /view/md = "# Highlights\n\n- Less is more\n- Ship early\n- Start…#5aaaa827d7
   /view/s/count = 4
 

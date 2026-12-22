@@ -125,7 +125,7 @@ newer data kept: 2
 
 ## actions
 add_by_voice args={} toast=["Say what to add"]
-  headless ok "Done" #da32910b13
+  headless ok "Done" #b4da16eda3
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⏱️ "}]]
   /ui/added = "added"
 call button={} toast=["No phone number saved — pick from contacts"]
@@ -145,15 +145,15 @@ dictate button={} native=[["dictate",null]]
   /draft/what = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
 dup button={"date":"2026-11-29","hours":5,"id":"s3","org":"Park Cleanup",…#de5121ba7e toast=["Entry copied"] native=[["haptic",null]]
-  /entries = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-11-29",…#6a601c0fa5
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-11-29",…#6a601c0fa5
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-11-29",…#a1cb547ed1
+  /entries = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-11-29",…#dfc4f8158a
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-11-29",…#dfc4f8158a
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-11-29",…#cdd80af629
   /view/md = "# Volunteer Hours\n\n- Park Cleanup\n- Park Cleanup\n…#82a9a715f9
   /view/s/avg = 4.3
   /view/s/count = 4
   /view/s/total = 17
   /view/s/week = 17
-  headless ok "Entry copied" #f812a43345
+  headless ok "Entry copied" #1ada3e9076
 edit button={"id":"s3"} →edit
   /draft/contact = ∅
   /draft/date = "2026-11-29"
@@ -175,22 +175,22 @@ print button={} native=[["print",{"text":"# Volunteer Hours\n\n- Park Cleanup\n-
 remove button={} toast=["Entry deleted"]
   headless ok "Entry deleted" #67e19d7b69
 row_add args={} native=[["haptic",null]]
-  /entries = [{"at":"2026-03-14T15:09:26.000Z","contact":"","date":…#ae22b80b67
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","contact":"","date":…#ae22b80b67
-  /view/list = [{"date":"2026-11-29","hours":5,"id":"s3","org":"Park …#89269a6604
+  /entries = [{"at":"2026-03-14T15:09:26.000Z","contact":"","date":…#a7e919028d
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","contact":"","date":…#a7e919028d
+  /view/list = [{"date":"2026-11-29","hours":5,"id":"s3","org":"Park …#ccdb55b44e
   /view/md = "# Volunteer Hours\n\n- Park Cleanup\n- Animal Shelter…#dd1fb8174e
   /view/s/avg = 3
   /view/s/count = 4
-  headless ok "Done" #844a43f846
+  headless ok "Done" #204cabe5b3
 save button={} toast=["Organization is required"]
   headless ok "Organization is required" #67e19d7b69
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"volunteer-hours.md","text":"# Volunteer Hours\n\n- Park Cleanup\n- Animal Shelter\n- Food Bank"}]]
 share button={} native=[["share","⏱️ Volunteer Hours\n• Park Cleanup\n• Animal Shelter\n• Food Bank"]]
 speak_add button={} native=[["dictate",null],["haptic",null]]
-  /entries = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#d575a25ad3
+  /entries = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#e05826d9a3
   /ui/said = "two lattes and a croissant"
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#d575a25ad3
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#327249fd3c
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#e05826d9a3
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#49de317f62
   /view/md = "# Volunteer Hours\n\n- two lattes and a croissant\n- …#bd84ae8eca
   /view/s/count = 4
 text button={} toast=["No phone number saved — pick from contacts"]

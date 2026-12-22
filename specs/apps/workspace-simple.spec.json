@@ -222,5 +222,22 @@
    "messages",
    "utopia"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "tasks": [
+     {
+      "title": "x",
+      "stage": "x",
+      "owner": "x",
+      "due": "2026-01-01",
+      "priority": "x",
+      "points": 0
+     }
+    ]
+   }
+  }
+ ]
 }

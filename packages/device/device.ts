@@ -1,6 +1,8 @@
+import { newId } from "@utopia/util/id";
+import { localDay } from "@utopia/util/date";
 import { Platform } from "react-native";
 import { setLibrary } from "@utopia/util/libraryPort";
-import { parseJson } from "@utopia/util/json";
+import { parseJson, tryParse } from "@utopia/util/json";
 import { emitRemoved } from "@utopia/util/removed";
 import { makeRequests, Request } from "@utopia/sync/requests";
 import { type Lock, dropParked, forgetLock, isLocked, isSealed, newLock, parkLock, sealWith, snapLocks, takeLocks, toStore, unlock, unparkLock, unseal, view } from "@utopia/sync/applock";
@@ -29,6 +31,7 @@ import { routeList, type Route } from "@utopia/sync/routes";
 import { climbRace as climb } from "@utopia/sync/net/race";
 import { bytesToHex, randomBytes } from "@noble/hashes/utils.js";
 import { isNostr, nostrIo } from "@utopia/sync/nostrRoute";
+import { setNostrIo } from "@utopia/runtime/session/nostrPort";
 import { googleIo } from "@utopia/sync/google";
 import { blobKey, blobName, putBlobs } from "@utopia/sync/blobs";
 import { BACKUP_KEY, confirmSynced } from "@utopia/spec/src/migrate";
@@ -45,9 +48,9 @@ import { parseText } from "@utopia/blocks/yaml";
 import { blobHome, kept, named, sweep } from "./mediaStore";
 import { netFetch } from "@utopia/net/fetch";
 import * as tokens from "@utopia/spec/tokens";
+import { ls } from "@utopia/util/store";
 const fetch = netFetch("shell");
 /** Everything device-side: the local library (localStorage on every platform; on the web big keys sit in IndexedDB behind it, see storage.ts), files, links, native ops. */
-const ls = () => globalThis.localStorage;
 /** Settings that sync with the library: the language and its digit style (strings/index.ts LANG_KEY, DIGITS_KEY: literals here, this data layer doesn't import the shell). */
 const PREFS = ["utopia:lang", "utopia:digits", "utopia:calendar", "utopia:look", "utopia:config"]; // the language and the look follow you to every device
 export const read = <T,>(k: string, fallback: T): T => {
@@ -107,7 +110,7 @@ ring.read = () => read<Ring>("utopia:keys", {});
 ring.write = (r) => write("utopia:keys", r);
 
 const keys: Record<string, ReturnType<typeof space>> = {};
-const syncSecret = (): { relay: string; code: string } | null => { try { return JSON.parse(secret("sync")); } catch { return null; } };
+const syncSecret = (): { relay: string; code: string } | null => { return tryParse(secret("sync"), null); };
 const synced = new Set<() => void>();
 const dials: { near?: () => Promise<boolean>; peers?: (addrs: string[]) => Promise<boolean> } = {}; // how to reach devices nearby and at known addresses (nearbyHere.ts)
 onChanged(() => synced.forEach((f) => f())); // another tab saved (web): reload like after a sync
@@ -151,7 +154,7 @@ const stored = () => read<crdt.Content | undefined>("utopia:crdt", undefined);
 const identify = () => {
   const k = "utopia:deviceId";
   let id = ls().getItem(k);
-  if (!id) ls().setItem(k, (id = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join("")));
+  if (!id) ls().setItem(k, (id = newId(12)));
   crdt.identify(id, whoAmI());
 };
 /** When the user last edited each app's data (`write` notes it): sync stamps a change with that, not with the time of the sync. */
@@ -196,7 +199,6 @@ const crdtRound = (f: (s: MergeableStore) => Promise<unknown>) =>
     ls().setItem("utopia:wat", JSON.stringify(Object.fromEntries(Object.entries(read<Record<string, number>>("utopia:wat", {})).filter(([, at]) => at > t0)))); // what this round took in
   }));
 
-const dayOf = (ms: number) => new Date(ms).toLocaleDateString("en-CA");
 
 /** The key to sign guests' passes with: this device's ring key once its public half is listed among the roots, else the share's own (its owner key is a root too). */
 const ringSigner = () => { const k = passSigner(); return k && passRoots().includes(keyOf(k)) ? k : null; };
@@ -318,14 +320,14 @@ export const library = {
   opened(id: string, now = Date.now()) {
     tally("app.open");
     write("utopia:usage", { ...library.usage(), [id]: { n: (library.usage()[id]?.n ?? 0) + 1, at: now } });
-    const day = dayOf(now), keep = dayOf(now - 90 * 864e5);
+    const day = localDay(now), keep = localDay(now - 90 * 864e5);
     write(`utopia:opens:${id}`, Object.fromEntries(Object.entries({ ...library.opens(id), [day]: (library.opens(id)[day] ?? 0) + 1 }).filter(([d]) => d >= keep)));
   },
   /** On-device usage (L8): how many times an app was opened each day, the last 90 days. Per device, never in a snapshot, a backup or sync; no telemetry, nothing leaves. */
   opens: (id: string) => read<Record<string, number>>(`utopia:opens:${id}`, {}),
   /** Opens and distinct days with an open, over the last `days` days. */
   opensIn(id: string, days: number, now = Date.now()) {
-    const from = dayOf(now - (days - 1) * 864e5), mine = Object.entries(library.opens(id)).filter(([d]) => d >= from);
+    const from = localDay(now - (days - 1) * 864e5), mine = Object.entries(library.opens(id)).filter(([d]) => d >= from);
     return { opens: mine.reduce((n, [, c]) => n + c, 0), days: mine.length };
   },
   pinned: () => read<string[]>("utopia:pinned", []),
@@ -394,7 +396,7 @@ export const library = {
   /** Your AI as set in Settings, or null. */
   ai: () => client(library.key(), library.model(), library.aiUrl()),
   // --- sync: the whole library as one snapshot, merged with your other devices through an encrypted relay ---
-  /** Never holds a secret (ADR 0097): keys and tokens stay on this device, in secret storage. */
+  /** Never holds a secret (the secrets decision (ADR 0108)): keys and tokens stay on this device, in secret storage. */
   snapshot: (): Snapshot => ({
     order: library.ids(),
     apps: Object.fromEntries(library.all().map((p) => [p.utopia.id, p])),
@@ -513,7 +515,7 @@ export const library = {
   relayFill: () => read<{ used: number; limit: number } | null>("utopia:syncSize", null),
   folderAt: () => read<number>("utopia:folderAt", 0),
   /** The order sync tries its routes (routes.ts): nearby, a known address, your relay, Nostr, your folder. A setting; the first that works ends the round. */
-  routes: (): Route[] => routeList(read<unknown>("utopia:syncRoutes", null)),
+  routes: (): Route[] => { const r = routeList(read<unknown>("utopia:syncRoutes", null)); return library.syncConfig()?.relay === "nostr" && !r.includes("nostr") ? [...r, "nostr"] : r; }, // chosen Nostr relay: its route is on
   /** Saves the order ("" back to the default). Nostr as a fallback to your own relay needs it named here: it is public. */
   setRoutes: (v: string) => (v.trim() ? write("utopia:syncRoutes", routeList(v)) : ls().removeItem("utopia:syncRoutes")),
   /** Which route last carried a sync, for Storage's status. */
@@ -802,6 +804,7 @@ export const library = {
   },
 };
 setLibrary(library); // the lower packages reach the library through the port (ADR 0097)
+setNostrIo(nostrIo); // so does the Nostr transport (runtime cannot import packages/sync)
 declare module "@utopia/util/libraryPort" { interface LibraryPort extends Lib {} }
 type Lib = typeof library;
 /** Passes (ADR 0047) start from this person's devices (the ring) and from the shares this device owns; nothing else. */

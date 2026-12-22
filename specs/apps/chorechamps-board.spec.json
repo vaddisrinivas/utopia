@@ -151,5 +151,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "chores": [
+     {
+      "chore": "x",
+      "kid": "x",
+      "points": 0,
+      "done": false
+     }
+    ]
+   }
+  }
+ ]
 }

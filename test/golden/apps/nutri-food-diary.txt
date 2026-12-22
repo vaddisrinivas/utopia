@@ -1,7 +1,7 @@
 # nutri-food-diary — Food Diary
 
 ## data
-start #2c25a7456b meals:[4] draft:object ui:object view:object $me:object
+start #39c3284405 meals:[4] draft:object ui:object view:object $me:object
 computed /view/sortBy = "date"
 computed /view/desc = true
 computed /view/list = [{"date":"2026-12-01","id":"s1","kcal":320,"meal":"Bre…#e19aeba0f9
@@ -72,7 +72,7 @@ newer data kept: 2
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Oats and berries" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
     DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
     TextField#in_kcal label="Kcal" variant="number" value=0
-    TextField#in_meal label="Meal" variant="shortText" value=["Breakfast"] placeholder="e.g. Breakfast"
+    TextField#in_meal label="Meal" variant="shortText" value="Breakfast" placeholder="e.g. Breakfast"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#cancel variant="borderless" action=cancel{}
@@ -86,7 +86,7 @@ newer data kept: 2
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Oats and berries" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
     DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
     TextField#in_kcal label="Kcal" variant="number" value=0
-    TextField#in_meal label="Meal" variant="shortText" value=["Breakfast"] placeholder="e.g. Breakfast"
+    TextField#in_meal label="Meal" variant="shortText" value="Breakfast" placeholder="e.g. Breakfast"
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
@@ -128,12 +128,11 @@ dup button={"date":"2026-12-01","id":"s1","kcal":320,"meal":"Breakfast","…#29d
   /view/s/count = 5
   /view/s/total = 2010
   /view/s/week = 2010
-  headless ok "Meal copied" #239eac2822
+  headless ok "Meal copied" #d906438665
 edit button={"id":"s1"} →edit
   /draft/date = "2026-12-01"
   /draft/id = "s1"
   /draft/kcal = 320
-  /draft/meal = "Breakfast"
   /draft/name = "Oats and berries"
   /draft/photo = ∅
   /draft/remind = ∅

@@ -356,5 +356,19 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "rounds": [
+     {
+      "name": "x",
+      "style": "x",
+      "tens": 0
+     }
+    ]
+   }
+  }
+ ]
 }

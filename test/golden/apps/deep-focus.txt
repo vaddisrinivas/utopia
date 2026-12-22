@@ -156,7 +156,7 @@ log button={} toast=["Logged by hand"]
   /view/today = 25
   /view/total = 10
   /view/week = 600
-  headless ok "Logged by hand" #5f4e131028
+  headless ok "Logged by hand" #5fac15c316
 pick button={"id":"t1"}
   /ui/task = "t1"
   /view/curName = "Draft chapter 3"

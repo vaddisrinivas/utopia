@@ -2,7 +2,7 @@
 // Both answer the same ops with the same shapes; browsers and phones have neither. One door: call(op, args) → Promise.
 // The shell lists what it has in ping, so a new web build asks before it calls, and an older shell keeps working.
 // Adding a feature is a handler in desktop/mac/ops (Swift) and desktop/tauri/src/ops (Rust); nothing here changes unless the page needs the op's own wiring.
-import { unb64 } from "@utopia/blocks/base64";
+import { unb64 } from "@utopia/util/bytes";
 import { registerOSIndexer } from "./osSearch";
 
 /** Ops the page may name. Which of them a given shell has is in ping's list: `has`. Anything else the shell offers is reachable with call too. */

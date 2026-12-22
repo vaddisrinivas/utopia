@@ -467,7 +467,7 @@ nap_add button={} toast=["Nap logged"] native=[["haptic",null]]
   /naps = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#12283d0cc5
   /view/nap_week = 70
   /view/naps = [{"date":"2026-12-06","id":"p2","mins":20,"note":"Powe…#886382fb58
-  headless ok "Nap logged" #482d73b857
+  headless ok "Nap logged" #e3b02cd1e8
 nap_cancel button={} native=[["notify",{"cancel":"nap"}]]
   headless ok "Done" #580847b784
 nap_del button={"id":"p2"}
@@ -502,15 +502,15 @@ reset_steps button={} toast=["Checklist reset"]
   /view/n_done = 0
   headless ok "Checklist reset" #0d3b7285a5
 save_ev button={} toast=["Evening saved. The checklist is reset for tomorrow."] native=[["notify",{"cancel":"lightsout"}],["haptic",null]]
-  /evenings = [{"alcohol":false,"at":"2026-03-14T15:09:26.000Z","bed…#871b0c1e54
+  /evenings = [{"alcohol":false,"at":"2026-03-14T15:09:26.000Z","bed…#a1387a9256
   /steps/0/done = false
   /steps/1/done = false
   /steps/2/done = false
   /view/done_mins = 0
-  /view/ev_list = [{"alcohol":false,"bed":"22:55","bedm":655,"caffeine":…#482bcbf062
+  /view/ev_list = [{"alcohol":false,"bed":"22:55","bedm":655,"caffeine":…#54c082178f
   /view/left_mins = 34
   /view/n_done = 0
-  headless ok "Evening saved. The checklist is reset for tomorrow." #d662fbbc27
+  headless ok "Evening saved. The checklist is reset for tomorrow." #f9d77c7416
 save_settings args={} toast=["Reminders saved"] native=[["notify",{"at":"2026-03-14T22:11","body":"34 minute routine, then lights out at 22:45.","id":"bedtime","repeat":"day","title":"🌙 Start your …#5f71d9506c
   headless ok "Reminders saved" #580847b784
 save_step button={} toast=["Name the step"]

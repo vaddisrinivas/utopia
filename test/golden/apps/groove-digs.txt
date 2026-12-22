@@ -116,7 +116,7 @@ dup button={"artist":"David Bowie","found":false,"id":"s1","maxp":25,"title":"Hu
   /view/s/pct = 25
   /view/s/total = 95
   /wants = [{"artist":"David Bowie","at":"2026-03-14T15:09:26.000…#77d6e1f4bb
-  headless ok "Want copied" #7e6346d1e3
+  headless ok "Want copied" #af465da8d1
 edit button={"id":"s1"} →edit
   /draft/artist = "David Bowie"
   /draft/id = "s1"

@@ -387,5 +387,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "shows": [
+     {
+      "band": "x",
+      "day": "2026-01-01",
+      "venue": "x",
+      "stars": 0
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -63,7 +63,15 @@ it("the browser's model answers on the device, and is marked small", async () =>
   expect((seen[0] as { role: string }[])[0].role).toBe("system");
 });
 
-it("without a built-in model, the device choice says so", async () => {
+it("Chromium's stub model that echoes the prompt back is treated as no model, so the system prompt never reaches the chat", async () => {
+  vi.stubGlobal("LanguageModel", {
+    availability: async () => "available",
+    create: async () => ({ prompt: async () => "On-device model is not available in Chromium, this API is just echoing back the input: SECRET system", destroy: () => undefined }),
+  });
+  await expect(ask(client("", "", DEVICE)!, "hi")).rejects.toThrow(/no built-in AI/);
+});
+
+it("without a built-in model, the device choice says so",async () => {
   await expect(ask(client("", "", DEVICE)!, "hi")).rejects.toThrow(/no built-in AI/);
 });
 

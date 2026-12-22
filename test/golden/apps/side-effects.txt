@@ -1,7 +1,7 @@
 # side-effects — Side Effects
 
 ## data
-start #02b2689521 effects:[3] draft:object ui:object view:object $me:object
+start #ce9221611d effects:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "date"
 computed /view/desc = true
 computed /view/list = [{"date":"2026-11-09","effect":"Upset stomach","id":"s…#ff2bea6474
@@ -68,7 +68,7 @@ newer data kept: 2
     TextField#in_effect label="Effect" variant="shortText" value="" placeholder="e.g. Drowsy" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#11aad19f7d
     DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
     TextField#in_sev label="Sev" variant="number" value=1
-    TextField#in_med label="Med" variant="shortText" value=["Med A"] placeholder="e.g. Med A"
+    TextField#in_med label="Med" variant="shortText" value="Med A" placeholder="e.g. Med A"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#cancel variant="borderless" action=cancel{}
@@ -80,7 +80,7 @@ newer data kept: 2
     TextField#in_effect label="Effect" variant="shortText" value="" placeholder="e.g. Drowsy" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#11aad19f7d
     DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
     TextField#in_sev label="Sev" variant="number" value=1
-    TextField#in_med label="Med" variant="shortText" value=["Med A"] placeholder="e.g. Med A"
+    TextField#in_med label="Med" variant="shortText" value="Med A" placeholder="e.g. Med A"
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
@@ -123,7 +123,7 @@ dup button={"date":"2026-11-09","effect":"Upset stomach","id":"s3","med":"Med B"
   /view/s/count = 4
   /view/s/total = 17
   /view/s/week = 17
-  headless ok "Effect copied" #399a7905f0
+  headless ok "Effect copied" #b195171381
 edit button={"id":"s3"} →edit
   /draft/date = "2026-11-09"
   /draft/effect = "Upset stomach"

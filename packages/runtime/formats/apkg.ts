@@ -2,13 +2,13 @@
 // Each card is a row (question, answer, deck, labels) with its schedule as FSRS fields (state, due, stability, difficulty, reps, lapses, scheduled_days, last_review), so `fsrs()` carries on where Anki stopped. The note's own fields and the card's own columns stay in `$raw`.
 // Size: only the entries read are unzipped, the SQLite file is read in place (sqlite.ts), media is attached only for the files a note names.
 import { unzipSync } from "fflate";
-import { b64 } from "@utopia/blocks/base64";
+import { b64 } from "@utopia/util/bytes";
 import type { ImportRow } from "./formats";
 import { SqliteFile, type Cell } from "./sqlite";
+import { asObj as obj } from "@utopia/util/obj";
 
 type Json = Record<string, unknown>;
 const str = (v: unknown) => (v == null ? "" : String(v));
-const obj = (v: unknown): Json => (v && typeof v === "object" && !Array.isArray(v) ? (v as Json) : {});
 const arr = (v: unknown): Json[] => (Array.isArray(v) ? v.map(obj) : []);
 const DAY = 86_400_000, MAX_MEDIA = 100 * 1024 * 1024, MAX_COLLECTION = 1024 * 1024 * 1024;
 const ENT: Record<string, string> = { nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", "#39": "'" };

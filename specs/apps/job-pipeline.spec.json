@@ -434,5 +434,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "applications": [
+     {
+      "role": "x",
+      "stage": "x",
+      "date": "2026-01-01",
+      "followup": false
+     }
+    ]
+   }
+  }
+ ]
 }

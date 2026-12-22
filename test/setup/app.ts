@@ -1,6 +1,7 @@
 // Runs before every test file (vitest.config.mts setupFiles): the common words of every language are loaded, so a test reads any table at once (the app loads one
 // language's words as it starts), and Skia's wasm, which only a browser can run, answers "not available" (Node would try to load the .wasm file as JavaScript).
 import { readFileSync } from "node:fs";
+import Module from "node:module";
 import { beforeAll, expect, vi } from "vitest";
 import { net } from "@utopia/net/fetch";
 import { preloadLibs } from "@utopia/util/lazyLib";
@@ -11,7 +12,13 @@ import { LANGUAGES, loadWords } from "../../src/shell/strings/tables";
 
 // The `expo` root: its entry starts Metro's hot reload in any window (jsdom), and expo 58.1's setupHMR imports "./hmr" without an extension, which
 // Node cannot load. Tests never hot-reload: they get expo-modules-core (what `expo` re-exports) with no native modules. A file's own vi.mock("expo") wins.
-vi.mock("expo", async () => ({ ...(await vi.importActual<object>("expo-modules-core")), requireOptionalNativeModule: () => null, reloadAppAsync: async () => undefined, isRunningInExpoGo: () => false }));
+vi.mock("expo", async () => ({ ...(await vi.importActual<object>("expo-modules-core")), requireOptionalNativeModule: () => null, reloadAppAsync: async () => undefined, isRunningInExpoGo: () => false, requireNativeView: () => () => null }));
+// The renderer loads the Android picker with require() (Metro needs that), which vi.mock does not see, and it has no node entry: hook Node loader.
+(globalThis as { nativeFabricUIManager?: unknown }).nativeFabricUIManager = {}; // FlashList v2 refuses to load on iOS/Android without the new architecture; tests that set Platform to ios only need it to import
+const M = Module as unknown as { _load: (r: string, ...a: unknown[]) => unknown };
+const load = M._load;
+M._load = (r, ...a) => (r === "@react-native-community/datetimepicker" ? { default: () => null } : load.call(Module, r, ...a));
+
 vi.mock("@utopia/native/skiaReady", () => ({ skiaReady: () => Promise.reject(new Error("Skia needs a browser or a phone")) }));
 await Promise.all(Object.keys(LANGUAGES).map(loadWords));
 beforeAll(async () => { // a file that vi.mocks the device module gets that mock's library behind the port; the rest get the real one as device.ts loads (ADR 0097)

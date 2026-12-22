@@ -362,5 +362,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "holdings": [
+     {
+      "name": "x",
+      "amount": 0,
+      "rate": 0,
+      "when": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

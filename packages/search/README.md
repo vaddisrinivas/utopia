@@ -7,13 +7,13 @@ On-device search: sharded minisearch index with hash embeddings and a worker.
 Modules other packages, `src/`, scripts or tests import (`@utopia/search/<path>`, importer count):
 
 - `(package root)` (3)
-- `embed` (1, tests only)
+- `embed` (3)
 - `worker` (1, tests only)
 
 ## Dependencies
 
-- Imports: none
-- Imported by: none
+- Imports: `util`
+- Imported by: `ai`
 
 ## Injected / ported
 

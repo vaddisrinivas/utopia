@@ -1,13 +1,17 @@
+import { trimSlash } from "@utopia/util/url";
+import { pad2, utcDay, ymd } from "@utopia/util/date";
 import { basicFunctions, evaluate, ExpressionError, ROOT_SCOPE, toBoolean, type A2uiFunction, type EvalContext } from "@utopia/a2ui";
 import { flat, impact, isSet, missing, numbers, problems, type Errors, type Model } from "./model";
 import { linksTo } from "@utopia/blocks/richtext";
 import { ageOfMoney, BANK_PRESETS, categorize, markDupes, monthly, parseStatement, payee, rollover, statementColumns, targets, upsert, worthTrend, type BankMap } from "@utopia/blocks/bank";
-import { newId } from "@utopia/util/id";
+import { newId, newUuid } from "@utopia/util/id";
+import { b64, unb64, unutf8, utf8 } from "@utopia/util/bytes";
 import { localDay } from "@utopia/util/date";
 import { setGameFns } from "@utopia/blocks/gameFns";
 import * as Cal from "@utopia/blocks/calendar";
 import { typeFunctions } from "./typefns";
 import { transliterate } from "@utopia/blocks/translit";
+import { slug, cap as capitalize } from "@utopia/util/text";
 import { sessionFunctions } from "./session/session";
 import { interchangeFunctions } from "./interchange";
 import { quickAddFunctions } from "@utopia/util/quickadd";
@@ -18,10 +22,10 @@ import { fsrsFunctions } from "@utopia/blocks/fsrs";
 import { historyFunctions } from "./itemhistory";
 import { barcodeFunctions } from "@utopia/blocks/barcode";
 import { indiaFunctions } from "@utopia/blocks/india";
+import { isObj as isRow } from "@utopia/util/obj";
 
 /** Utopia functions: data math for apps, on top of the A2UI basic functions. Pure, JSON in → JSON out. */
 type Row = Record<string, unknown>;
-const isRow = (v: unknown): v is Row => !!v && typeof v === "object" && !Array.isArray(v);
 const list = (v: unknown): Row[] => (Array.isArray(v) ? v : []);
 const num = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const field = (r: unknown, f: unknown) => (typeof f === "string" && f && r && typeof r === "object" ? (r as Row)[f] : r);
@@ -37,8 +41,6 @@ const day = (v: unknown) => new Date(typeof v === "string" || typeof v === "numb
 
 // Dates in local time. A bare "YYYY-MM-DD" is local midnight and gives a bare date back; anything else keeps its clock time.
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]; // same words as a reminder's repeat (package.ts; not imported: it imports this file)
-const pad = (n: number) => String(n).padStart(2, "0");
-const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const bare = (v: unknown) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const when = (v: unknown): Date | null => {
   const d = v == null || v === "" ? new Date() : typeof v === "number" ? new Date(v) : bare(v) ? new Date(`${v}T00:00`) : typeof v === "string" ? new Date(v) : new Date(NaN);
@@ -187,8 +189,10 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
   join: f("string", ({ list: l, sep }) => (Array.isArray(l) ? l : []).map((v) => (v && typeof v === "object" ? JSON.stringify(v) : String(v ?? ""))).join(sep == null ? ", " : String(sep))),
   concat: f("string", ({ values }) => list(values).map((v) => (v == null ? "" : String(v))).join("")),
   now: f("string", () => new Date().toISOString()),
+  newId: f("string", () => newId()),
+  uuid: f("string", () => newUuid()),
   today: f("string", () => localDay(Date.now())),
-  addDays: f("string", ({ date, days }) => new Date(day(date).getTime() + num(days) * 864e5).toISOString().slice(0, 10)),
+  addDays: f("string", ({ date, days }) => utcDay(day(date).getTime() + num(days) * 864e5)),
   nextDate: f("string", ({ date, every, from }) => nextDate(date, every, from) ?? ""),
   /** Monday-first week; always a bare date. */
   startOf: f("string", ({ date, unit }) => {
@@ -198,6 +202,8 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
   }),
   /** Roman letters typed as they sound → an Indian script: transliterate(text: "namaste", to: "hi") = नमस्ते; to is hi, mr, te, kn or ta (default: Utopia's language). */
   transliterate: f("string", ({ text, to }, ctx) => transliterate(String(text ?? ""), String(to ?? ctx?.locale?.split("-")[0] ?? ""))),
+  slug: f("string", ({ text }) => slug(String(text ?? ""))),
+  capitalize: f("string", ({ text }) => capitalize(String(text ?? ""))),
   weekday: f("string", ({ date }) => { const d = when(date); return d ? DAYS[d.getDay()] : ""; }),
   /** short / long / time in the device's language; any other format is the A2UI pattern ("MMM d"). */
   formatDate: f("string", (a, ctx) => {
@@ -213,7 +219,7 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
   random: f("number", ({ min, max }) => Math.floor(num(min) + Math.random() * (num(max ?? 1) - num(min) + 1))),
   shuffle: f("any", ({ list: l }) => list(l).map((v) => [Math.random(), v] as const).sort((a, b) => a[0] - b[0]).map(([, v]) => v)),
   pick: f("any", ({ list: l }) => (list(l).length ? list(l)[Math.floor(Math.random() * list(l).length)] : null)),
-  inFolder: f("any", ({ list: l, folder, field: k }) => { const want = String(folder ?? "").replace(/\/+$/, ""), at = typeof k === "string" && k ? k : "folder"; return want ? list(l).filter((r) => { const p = String(r[at] ?? ""); return p === want || p.startsWith(`${want}/`); }) : list(l); }), // a folder and every folder inside it ("Work" has "Work/Projects")
+  inFolder: f("any", ({ list: l, folder, field: k }) => { const want = trimSlash(String(folder ?? "")), at = typeof k === "string" && k ? k : "folder"; return want ? list(l).filter((r) => { const p = String(r[at] ?? ""); return p === want || p.startsWith(`${want}/`); }) : list(l); }), // a folder and every folder inside it ("Work" has "Work/Projects")
   folders: f("any", ({ list: l, field: k, all }) => { // every folder path and its parents, sorted → [{label: "Work › Projects", value: "Work/Projects"}] for chips
     const at = typeof k === "string" && k ? k : "folder", seen = new Set<string>();
     for (const r of list(l)) String(r[at] ?? "").split("/").map((x) => x.trim()).filter(Boolean).forEach((_, i, parts) => seen.add(parts.slice(0, i + 1).join("/")));
@@ -232,6 +238,7 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
   /** A list as picker options: {label, value} from two fields (value defaults to label); plain values stand for both. */
   options: f("any", ({ list: l, label, value }) => (Array.isArray(l) ? l : []).map((r) => (r && typeof r === "object" ? { label: field(r, label ?? "name"), value: field(r, value ?? label ?? "name") } : { label: r, value: r }))),
   payee: f("string", ({ value }) => payee(value)),
+  base64Encode: f("string", ({ value, url }) => b64(utf8(String(value ?? "")), url === true)), base64Decode: f("string", ({ value }) => { try { return unutf8(unb64(String(value ?? ""))); } catch { return ""; } }),
   upsert: f("any", ({ list: l, by, item }) => upsert(list(l), String(by ?? "id"), (item && typeof item === "object" ? item : {}) as Row, newId)),
   monthly: f("any", ({ list: l, series, date, field: k, months, to, net }) => monthly({ list: list(l), series: series && typeof series === "object" ? Object.fromEntries(Object.entries(series as Row).map(([a, b]) => [a, list(b)])) : undefined, date: date as string, field: k as string, months: num(months), to: to as string, net: toBoolean(net) })),
   targets: f("any", ({ list: l, goal, by, saved, from, match, key }) => targets({ list: list(l), goal: goal as string, by: by as string, saved: saved as string, from: Array.isArray(from) ? list(from) : undefined, match: match as string, key: key as string })),

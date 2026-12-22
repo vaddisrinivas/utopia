@@ -419,5 +419,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "signups": [
+     {
+      "name": "x",
+      "class": "x",
+      "date": "2026-01-01",
+      "paid": false
+     }
+    ]
+   }
+  }
+ ]
 }

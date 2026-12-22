@@ -3,8 +3,8 @@
 import type { JsonObject } from "@utopia/a2ui";
 import { library } from "@utopia/device/device";
 import { perms } from "@utopia/runtime/perms";
+import { ls } from "@utopia/util/store";
 
-const ls = () => globalThis.localStorage;
 const changes = new Set<() => void>();
 /** Screens that list apps redraw after a remove, a reset or an undo. */
 export const listen = (f: () => void) => (changes.add(f), () => void changes.delete(f));

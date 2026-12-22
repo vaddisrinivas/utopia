@@ -116,3 +116,5 @@ public/editor/
 
 # matrix run records (test/matrix.test.ts, docs/contributor/testing.md "Matrix"): local, one line per journey run
 /test-results/
+public/embed.html
+public/embed.js

@@ -403,5 +403,21 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "attacks": [
+     {
+      "name": "x",
+      "date": "2026-01-01",
+      "hours": 0,
+      "level": 0,
+      "med": false
+     }
+    ]
+   }
+  }
+ ]
 }

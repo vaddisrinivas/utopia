@@ -2,9 +2,10 @@
 // Both directions are generated from one table (ROWS below, ops from language.yaml's `v2`), so they cannot drift, and an entry the standard cannot say
 // is carried whole under "x-utopia-v1" instead of being altered: v2to1(v1to2(x)) equals x for every app in the repo (test/v1to2.test.ts).
 import { OPS, OP_V2 } from "./language.gen";
+import { pad2 } from "@utopia/util/date";
+import { isObj } from "@utopia/util/obj";
 
 type J = Record<string, unknown>;
-const isObj = (v: unknown): v is J => !!v && typeof v === "object" && !Array.isArray(v);
 const has = (o: object, k: string) => Object.hasOwn(o, k);
 const sorted = (v: unknown): unknown => (Array.isArray(v) ? v.map(sorted) : isObj(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])])) : v);
 const same = (a: unknown, b: unknown) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
@@ -106,8 +107,7 @@ const exact = (kv: Record<string, string>) => {
 const scheduleIn = (e: unknown) => unraw(e, (y) => {
   const { run, rrule } = y as { run: string; rrule: string }, parts = rrule.split(";").map((p) => p.split("=")), kv = Object.fromEntries(parts);
   if (new Set(parts.map(([k]) => k)).size !== parts.length || !exact(kv)) return y; // a part given twice is not read as the last one // kept as written: v1 would run it some other way (BYMONTHDAY=15 on the 1st), so it stays a rule v1 refuses (check(): "schedule N")
-  const pad = (n: unknown) => String(n).padStart(2, "0");
-  return JSON.parse(JSON.stringify({ run, every: Object.keys(FREQ).find((k) => FREQ[k] === kv.FREQ), at: kv.BYHOUR === undefined ? undefined : `${pad(kv.BYHOUR)}:${pad(kv.BYMINUTE ?? 0)}`, days: kv.BYDAY?.split(",").map((d: string) => DAY3[WEEKDAY.indexOf(d.toLowerCase())]) }));
+  return JSON.parse(JSON.stringify({ run, every: Object.keys(FREQ).find((k) => FREQ[k] === kv.FREQ), at: kv.BYHOUR === undefined ? undefined : `${pad2(kv.BYHOUR)}:${pad2(kv.BYMINUTE ?? 0)}`, days: kv.BYDAY?.split(",").map((d: string) => DAY3[WEEKDAY.indexOf(d.toLowerCase())]) }));
 });
 
 // ---------------------------------------------------------------------------------------------------------------------------------

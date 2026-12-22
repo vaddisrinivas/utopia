@@ -1,7 +1,7 @@
 # quizzard-bank — Quizzard
 
 ## data
-start #45c93bc522 questions:[3] draft:object ui:object view:object $me:object
+start #6cc9aed3be questions:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "q"
 computed /view/desc = false
 computed /view/list = [{"a":"Canberra","cat":"Geography","diff":"Medium","id…#4b53d92757
@@ -58,8 +58,8 @@ newer data kept: 2
     Text#title text="## New question"
     TextField#in_q label="Q" variant="shortText" value="" placeholder="e.g. Capital of Australia?" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5ee9ed0546
     TextField#in_a label="A" variant="shortText" value="" placeholder="e.g. Canberra"
-    TextField#in_cat label="Cat" variant="shortText" value=["Science"] placeholder="e.g. Geography"
-    TextField#in_diff label="Diff" variant="shortText" value=["Easy"] placeholder="e.g. Medium"
+    TextField#in_cat label="Cat" variant="shortText" value="Science" placeholder="e.g. Geography"
+    TextField#in_diff label="Diff" variant="shortText" value="Easy" placeholder="e.g. Medium"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#cancel variant="borderless" action=cancel{}
@@ -70,8 +70,8 @@ newer data kept: 2
     Text#title text="## Edit question"
     TextField#in_q label="Q" variant="shortText" value="" placeholder="e.g. Capital of Australia?" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5ee9ed0546
     TextField#in_a label="A" variant="shortText" value="" placeholder="e.g. Canberra"
-    TextField#in_cat label="Cat" variant="shortText" value=["Science"] placeholder="e.g. Geography"
-    TextField#in_diff label="Diff" variant="shortText" value=["Easy"] placeholder="e.g. Medium"
+    TextField#in_cat label="Cat" variant="shortText" value="Science" placeholder="e.g. Geography"
+    TextField#in_diff label="Diff" variant="shortText" value="Easy" placeholder="e.g. Medium"
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
@@ -101,7 +101,7 @@ dup button={"a":"Canberra","cat":"Geography","diff":"Medium","id":"s1","q…#155
   /view/list = [{"a":"Canberra","at":"2026-03-14T15:09:26.000Z","cat"…#6745b7f1f1
   /view/md = "# Quizzard\n\n- Capital of Australia?\n- Capital of A…#ebc5acf791
   /view/s/count = 4
-  headless ok "Question copied" #ece3dc6f1b
+  headless ok "Question copied" #af880328da
 edit button={"id":"s1"} →edit
   /draft/a = "Canberra"
   /draft/cat = "Geography"

@@ -1,9 +1,9 @@
 import { createEmptyCard, fsrs as scheduler, Rating, State, type Card, type Grade } from "ts-fsrs";
 import type { A2uiFunction } from "@utopia/a2ui";
+import { isObj as isRow } from "@utopia/util/obj";
 
 // Spaced repetition by the FSRS memory model (ts-fsrs, MIT): a card is plain fields on a row.
 type Row = Record<string, unknown>;
-const isRow = (v: unknown): v is Row => !!v && typeof v === "object" && !Array.isArray(v);
 const str = (v: unknown) => (v == null ? "" : String(v));
 
 const RATE: Record<string, Grade> = { again: Rating.Again, hard: Rating.Hard, good: Rating.Good, easy: Rating.Easy, "1": Rating.Again, "2": Rating.Hard, "3": Rating.Good, "4": Rating.Easy };

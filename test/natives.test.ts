@@ -4,7 +4,7 @@ import { NATIVE, PERMISSIONS, gate } from "@utopia/runtime/package";
 
 const os = vi.hoisted(() => ({ OS: "web", Version: 34 }));
 const sent = vi.hoisted(() => ({ publish: vi.fn() }));
-vi.mock("react-native", () => ({ Platform: os, PermissionsAndroid: { PERMISSIONS: { BLUETOOTH_SCAN: "scan", BLUETOOTH_CONNECT: "connect", ACCESS_FINE_LOCATION: "fine" }, requestMultiple: async (l: string[]) => Object.fromEntries(l.map((p) => [p, "granted"])) } }));
+vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), AccessibilityInfo: { isReduceTransparencyEnabled: async () => false, addEventListener: () => ({ remove() {} }) }, ...(({ Platform: os, PermissionsAndroid: { PERMISSIONS: { BLUETOOTH_SCAN: "scan", BLUETOOTH_CONNECT: "connect", ACCESS_FINE_LOCATION: "fine" }, requestMultiple: async (l: string[]) => Object.fromEntries(l.map((p) => [p, "granted"])) } })) }));
 vi.mock("@utopia/sync/channel", () => ({ open: () => ({ publish: sent.publish }) }));
 
 const { natives } = await import("@utopia/native/registry");

@@ -2,7 +2,7 @@ import * as Localization from "expo-localization";
 import { pluralCategory } from "@utopia/a2ui/functions";
 import { en, type Str, type StringKey } from "./en";
 import { packProblems } from "./check";
-import { LANGUAGES, loadWords } from "./tables";
+import { LANGUAGES, PARTIAL_BELOW, loadWords, wordCoverage } from "./tables";
 import { onConfig, writeConfig } from "@utopia/runtime/appsettingsConfig";
 
 export { LANGUAGES,  } from "./tables";
@@ -18,6 +18,13 @@ export const packs = () => (installed ??= readPacks());
 export const languages = () => [...new Set([...Object.keys(LANGUAGES), ...Object.keys(packs())])];
 /** A language's name in itself. */
 export const langName = (l: string) => packs()[l]?.name ?? LANGUAGES[l as keyof typeof LANGUAGES]?.[0] ?? l;
+/** Languages whose words catalog lacks a large share of the English common words (measured once, lazily; redraws when known). */
+const partials = new Set<string>();
+let measuring: Promise<void> | undefined;
+export const isPartial = (l: string): boolean => {
+  measuring ??= Promise.all(Object.keys(LANGUAGES).filter((k) => k !== "en").map((k) => wordCoverage(k).then((c) => { if (c < PARTIAL_BELOW) partials.add(k); }))).then(changed);
+  return partials.has(l);
+};
 const known = (l?: string | null): l is string => !!l && (l in LANGUAGES || l in packs());
 /** A language's shell strings: the built-in table with an installed pack over it. */
 const table = (l: string): Partial<Record<StringKey, Str>> => ({ ...LANGUAGES[l as keyof typeof LANGUAGES]?.[1], ...(packs()[l]?.strings as Partial<Record<StringKey, Str>>) });

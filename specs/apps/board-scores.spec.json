@@ -385,5 +385,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "results": [
+     {
+      "game": "x",
+      "winner": "x",
+      "score": 0,
+      "date": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

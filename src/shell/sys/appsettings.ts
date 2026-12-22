@@ -25,7 +25,7 @@ import { one, tile, lazyApp } from "./kit";
 import { STATE } from "./sync";
 import "./collection";
 import "./ways";
-import { enabled, setEnabled, type Signal } from "@utopia/obs";
+import { enabled, setEnabled, type Signal } from "@utopia/device/obs";
 import "./people";
 import "./shared";
 const app = lazyApp("appsettings");
@@ -52,8 +52,8 @@ provide("appsettings", "The route's app (`?id`) as one settings page: its own op
       id, name, description: pkg.description ? w(pkg.description) : "", ...tile(pkg),
       options: one(fields.length, { switchOpts: fields.filter((f) => f.type === "switch"), choiceOpts: fields.filter((f) => f.type === "choice"), textOpts: fields.filter((f) => f.type === "text") }), // the lists sit inside the one section's item: its children read them relative to it
       switches: [
-        ...one(ask.length, sw("grant", "", granted ? w("Allowed to use everything it asks for") : w("Not allowed yet"), granted, ask.map((l) => `• ${l}`).join("\n") + (granted ? "" : `\n${w("It asks when you open it.")}`))),
-        ...switchable(u.permissions ?? []).map((p) => sw("perm", p, w("{name} can use {p2}", { name, p2: nameOf(p) }), !perms.isDenied(id, p), week[p] ? w("Used {n} times this week", { n: week[p] }) : "")),
+        ...one(ask.length, sw("grant", "", granted ? w("Allowed to use everything it asks for") : w("Allow everything it asks for"), granted, ask.map((l) => `• ${l}`).join("\n") + (granted ? "" : `\n${w("It asks when you open it.")}`))),
+        ...switchable(u.permissions ?? []).map((p) => sw("perm", p, w("{name} can use {p2}", { name, p2: nameOf(p) }), granted && !perms.isDenied(id, p), week[p] ? w("Used {n} times this week", { n: week[p] }) : "")),
         ...(u.uses ?? []).map((x) => { const [src, key] = x.split("/"); return sw("read", x, w("Reads {app} › {key}", { app: nm(library.get(src), src), key }), !links.isOff(id, x), w("another app's data")); }),
         ...one(u.assistant ? 1 : 0, sw("notes", "", w("{name} can add its own AI notes and skills", { name }), assistantAccepted(id), w("Fenced as data; it cannot change permissions or skip a tap"))),
         sw("flows", "", w("Workflows can use {name}", { name }), library.flows(id), w("Rules in Workflows may read its new items and add items to it")),

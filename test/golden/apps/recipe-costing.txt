@@ -199,7 +199,7 @@ newer data kept: 2
 
 ## actions
 add_by_voice args={} toast=["Say what to add"]
-  headless ok "Done" #5f6328fb87
+  headless ok "Done" #62b841ed28
 after_save args={}
   headless ok "Done" #67e19d7b69
 ai_next_do button={}
@@ -231,24 +231,24 @@ dictate button={} native=[["dictate",null]]
   /draft/notes = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
 dup button={"cost":1.6,"date":"2026-12-17","id":"s3","menu":"Seasonal","n…#ee98f62178 toast=["Recipe copied"] native=[["haptic",null]]
-  /recipes = [{"at":"2026-03-14T15:09:26.000Z","cost":1.6,"date":"2…#0a8b979d2f
+  /recipes = [{"at":"2026-03-14T15:09:26.000Z","cost":1.6,"date":"2…#a4b8f035a0
   /view/ai_names = "Gingerbread latte, Gingerbread latte, Cinnamon bun, Flat white"
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","cost":1.6,"date":"2…#0a8b979d2f
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","cost":1.6,"date":"2…#a4b8f035a0
   /view/chart/0/label = "Seasonal"
   /view/chart/0/value = 3.2
   /view/chart/1/label = "Drinks"
   /view/chart/1/value = 1.1
   /view/chart/2/label = "Bakes"
   /view/chart/2/value = 0.9
-  /view/day = [{"at":"2026-03-14T15:09:26.000Z","cost":1.6,"date":"2…#0a8b979d2f
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","cost":1.6,"date":"2…#7490f7b836
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","cost":1.6,"date":"2…#a4b8f035a0
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","cost":1.6,"date":"2…#ee92a7fba5
   /view/md = "# Recipe Costing\n\n- Gingerbread latte\n- Gingerbrea…#833b0cebf6
   /view/s/avg = 1.3
   /view/s/count = 4
   /view/s/scaled = 5.2
   /view/s/total = 5.2
   /view/s/week = 4
-  headless ok "Recipe copied" #0d475141e9
+  headless ok "Recipe copied" #bbfd0b50c9
 edit button={} →edit
   /draft = ∅
   /ui/editing = ∅
@@ -319,15 +319,15 @@ record button={} native=[["record",null]]
 remove button={} toast=["Recipe deleted"]
   headless ok "Recipe deleted" #67e19d7b69
 row_add args={} native=[["haptic",null]]
-  /recipes = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#3924c84216
+  /recipes = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#e2b339de4d
   /view/ai_names = "Gingerbread latte, Cinnamon bun, Flat white, New recipe"
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#3924c84216
-  /view/day = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#3924c84216
-  /view/list = [{"cost":1.6,"date":"2026-12-17","id":"s3","menu":"Sea…#020579058a
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#e2b339de4d
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#e2b339de4d
+  /view/list = [{"cost":1.6,"date":"2026-12-17","id":"s3","menu":"Sea…#ce8f93bdb3
   /view/md = "# Recipe Costing\n\n- Gingerbread latte\n- Cinnamon b…#39970d8b3c
   /view/s/avg = 0.9
   /view/s/count = 4
-  headless ok "Done" #b564ecf3c4
+  headless ok "Done" #755f9042ba
 save button={} toast=["Recipe is required"]
   headless ok "Recipe is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
@@ -337,13 +337,13 @@ share button={} native=[["share","Recipe Costing\n• Gingerbread latte\n• Cin
 speak button={"more":"Syrup, milk, espresso","text":"Gingerbread latte"} native=[["speak","Gingerbread latte. Syrup, milk, espresso"]]
   headless ok "Done" #67e19d7b69
 speak_add button={} native=[["dictate",null],["haptic",null]]
-  /recipes = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#736049bf75
+  /recipes = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#09d2eae5f5
   /ui/said = "two lattes and a croissant"
   /view/ai_names = "two lattes and a croissant, Gingerbread latte, Cinnam…#9605750cc9
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#736049bf75
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#09d2eae5f5
   /view/chart = [{"label":"—","value":0},{"label":"Drinks","value":1.1…#ed07a869f2
-  /view/day = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#736049bf75
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#5487b100b2
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#09d2eae5f5
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#966f8c5ccb
   /view/md = "# Recipe Costing\n\n- two lattes and a croissant\n- G…#77c5f9a5a1
   /view/s/count = 4
 unlock button={} native=[["unlock",null]]

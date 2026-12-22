@@ -122,7 +122,7 @@ dup button={"exported":true,"id":"s2","photo":"Aunt's portrait","preset":…#39d
   /view/s/done = 2
   /view/s/pct = 50
   /view/s/total = 17
-  headless ok "Photo copied" #6fc75ec586
+  headless ok "Photo copied" #c5cb2597d9
 edit button={"id":"s2"} →edit
   /draft/exported = true
   /draft/id = "s2"

@@ -1,5 +1,7 @@
 import { createMergeableStore, getHash, getHlcFunctions, getRowHash, getTableHash, getTablesHash, type MergeableStore } from "tinybase";
 import { w } from "@utopia/util/say";
+import { isObj } from "@utopia/util/obj";
+import { clone } from "@utopia/util/json";
 
 /**
  * The merge engine of sync: a TinyBase MergeableStore (CRDT, one timestamp per cell) holding the library snapshot.
@@ -23,9 +25,8 @@ import { w } from "@utopia/util/say";
 type Json = unknown;
 type Obj = Record<string, Json>;
 type Rows = Map<string, Record<string, string>>;
-const isObj = (v: Json): v is Obj => !!v && typeof v === "object" && !Array.isArray(v);
 const idList = (v: Json): v is { id: string | number }[] => Array.isArray(v) && v.length > 0 && v.every((x) => isObj(x) && (typeof x.id === "string" || typeof x.id === "number"));
-const T = "j", K = "k", F = "f", D = "d", H = "h", ORD = "\0o", VAULT = '["vault"]'; // the vault's entries are each a cell: the newer `at` wins (vault.ts)
+const T = "j", K = "k", F = "f", D = "d", H = "h", ORD = "\0o", VAULT = '["vault"]'; // legacy vault rows from an older device are dropped on the way in; secrets stay on the device (commit 8d577fb5d)
 const ATOMIC = new Set(["vault", "locks", "apps", "push", "workspaces"]); // entries that are one piece (a signed app, a sealed blob, a wrapped key): never mixed cell by cell
 const sealed = (v: Json) => isObj(v) && typeof v.$sealed === "string"; // a locked app's data
 
@@ -37,7 +38,7 @@ export function flatten(v: Json, path: unknown[] = [], out: Rows = new Map()): R
     for (const x of v) flatten(x, [...path, [x.id]], out);
   } else if (isObj(v)) {
     for (const [k, x] of Object.entries(v)) {
-      if (!path.length && k === "vault") continue; // an older device's sealed secrets: ignored, never merged or sent on (ADR 0097)
+      if (!path.length && k === "vault") continue; // an older device's sealed secrets: ignored, never merged or sent on (the secrets decision (ADR 0108))
       if (!whole && k !== ORD && (idList(x) || (isObj(x) && !sealed(x) && Object.keys(x).length))) flatten(x, [...path, k], out);
       else if (x !== undefined) cells[k] = JSON.stringify(x);
     }
@@ -91,7 +92,7 @@ function each(c: Content, f: (t: string, r: string, k: string, cell: Stamped) =>
 }
 /** `c` without the cells `drop` names (no deleted markers left behind), and without rows and tables that empties. */
 function without(c: Content, drop: (t: string, r: string, k: string, cell: Stamped) => boolean): Content {
-  const out = JSON.parse(JSON.stringify(c)), all = tables(out);
+  const out = clone(c), all = tables(out);
   for (const [t, tv] of Object.entries(all)) {
     for (const [r, rv] of Object.entries(tv[0])) {
       for (const [k, cell] of Object.entries(rv[0])) if (drop(t, r, k, cell)) delete rv[0][k];
@@ -121,7 +122,7 @@ const boxes = new WeakMap<object, Box>();
 let me: { id: string; name: string } | undefined;
 const clientOf = (id: string) => { const s = createMergeableStore(id, () => 1); s.setCell("x", "x", "x", 1); return decodeHlc((s.getMergeableContent() as never as [[Record<string, [Record<string, [Record<string, Stamped>]>]>]])[0][0].x[0].x[0].x[1])[2]; };
 export const identify = (id: string, name: string) => void (me = { id, name });
-/** Secrets never ride a sync (ADR 0097): a `vault` row an older device wrote is dropped on the way in and never sent on. Nothing local is touched: secrets live in secret storage, not here. */
+/** Secrets never ride a sync (the secrets decision (ADR 0108)): a `vault` row an older device wrote is dropped on the way in and never sent on. Nothing local is touched: secrets live in secret storage, not here. */
 const noVault = (c: Content): Content => (tables(c)[T]?.[0][VAULT] ? without(c, (t, r) => t === T && r === VAULT) : c);
 const make = (content: Content | undefined, clock: () => number) => {
   const s = createMergeableStore(me?.id, clock, Infinity);
@@ -284,7 +285,7 @@ function clashes(local: Content, theirs: Content, base: Content, held: (r: strin
 export const wire = (s: MergeableStore, now = Date.now()) => (me && s.setRow(D, clientOf(me.id), { n: me.name }), compact(s, now), { v: VERSION, crdt: withHeld(s) });
 /** The content with the cells this device holds back put in again where it has nothing newer: what it sends on must not drop them from the relay, or the device they came from would think they got through. */
 function withHeld(s: MergeableStore) {
-  const c = JSON.parse(JSON.stringify(s.getMergeableContent())) as Content, row = Object.entries(tables(c)[H]?.[0][devId()]?.[0] ?? {});
+  const c = clone(s.getMergeableContent()) as Content, row = Object.entries(tables(c)[H]?.[0][devId()]?.[0] ?? {});
   for (const [key, [json]] of row) {
     const [r, k] = key.split("\0"), cell = json == null ? undefined : (JSON.parse(json as string) as [string, Stamped])[1], t = r ? T : F, rw = r || "f", at = (tables(c)[t] ??= [{}, "", 0])[0][rw]?.[0][k];
     if (cell && (!at || at[1] < cell[1])) ((tables(c)[t][0][rw] ??= [{}, "", 0])[0][k] = cell);

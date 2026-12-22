@@ -1529,5 +1529,20 @@
   "known": [
    "icon button with no label at r_delete"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "days": [
+     {
+      "messages": 0,
+      "channel": "x",
+      "date": "2026-01-01",
+      "note": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

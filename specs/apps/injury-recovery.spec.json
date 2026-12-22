@@ -412,5 +412,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "days": [
+     {
+      "injury": "x",
+      "date": "2026-01-01",
+      "pain": 0,
+      "status": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -1,6 +1,6 @@
 // USB / serial devices (natives serialOpen, serialWrite, serialRead, serialClose): Web Serial in Chrome and Edge (web, Windows), the Mac app's own serial ports (desktop/mac/ops/Serial.swift). No phone has a maintained
 // Expo-compatible serial library (react-native-usb-serialport: 2024, react-native-serialport: 2022), so phones say so instead of pretending.
-import { b64, unb64 } from "@utopia/blocks/base64";
+import { b64, unb64 } from "@utopia/util/bytes";
 import { bytesOf, heard } from "./bytes";
 import { desktop, onDesktop } from "@utopia/sync/desktop";
 import { defineNative, type Call } from "./registry";

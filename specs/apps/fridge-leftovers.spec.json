@@ -418,5 +418,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "leftovers": [
+     {
+      "dish": "x",
+      "made": "2026-01-01",
+      "days": 0,
+      "eaten": false
+     }
+    ]
+   }
+  }
+ ]
 }

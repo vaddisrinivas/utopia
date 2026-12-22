@@ -4,7 +4,7 @@ import type { Flow } from "@utopia/runner/flows";
 
 // A mutable Platform: flip OS to test the iOS cap against the other platforms. Native modules stay absent, so syncPlaces is inert here.
 const rn = vi.hoisted(() => ({ Platform: { OS: "ios" as string } }));
-vi.mock("react-native", () => rn);
+vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), AccessibilityInfo: { isReduceTransparencyEnabled: async () => false, addEventListener: () => ({ remove() {} }) }, ...(rn) }));
 
 const { placeRegions, syncPlaces, drainCrossings } = await import("@utopia/runner/geofence");
 

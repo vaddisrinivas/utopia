@@ -2,7 +2,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { utopiaRendererCatalog } from "@utopia/core/utopiaCatalog";
+import { utopiaRendererCatalog } from "@utopia/kit/catalog/utopiaCatalog";
 import { utopiaCatalogSpec } from "@utopia/runtime/package";
 
 const apps = () => execFileSync("git", ["ls-files", "apps"], { encoding: "utf8" }).split("\n").filter((f) => f.endsWith(".utopia.json"));
@@ -18,8 +18,8 @@ describe("checker, installer and renderer agree", () => {
   }, 120_000);
   it("every component an app draws and check() accepts has a renderer", () => {
     const drawn = new Set(apps().flatMap((f) => [...typesOf(JSON.parse(readFileSync(f, "utf8")))]));
-    // AppView adds its own renderers on top of the catalog (`OWN = { ...utopiaRendererCatalog.components, AppPreview, GridLayout, ... }`): read them from there
-    const own = new Set(/components: \{ \.\.\.utopiaRendererCatalog\.components, ([^}]*?)(?:Embed:|\}\s*\})/.exec(readFileSync("packages/core/AppView.tsx", "utf8"))?.[1].match(/\b[A-Z]\w+/g) ?? []);
+    // AppView adds its own renderers on top of the catalog (`components: { ...base.components, AppPreview, GridLayout, ... }`): read them from there
+    const own = new Set(/components: \{ \.\.\.base\.components, ([^}]*?)(?:Embed:|\}\s*\})/.exec(readFileSync("packages/core/AppView.tsx", "utf8"))?.[1].match(/\b[A-Z]\w+/g) ?? []);
     const missing = [...drawn].filter((t) => utopiaCatalogSpec.components.has(t) && !(t in utopiaRendererCatalog.components) && !own.has(t));
     expect(missing).toEqual([]);
   });

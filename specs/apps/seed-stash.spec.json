@@ -382,5 +382,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "packets": [
+     {
+      "name": "x",
+      "kind": "x",
+      "packets": 0,
+      "expires": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

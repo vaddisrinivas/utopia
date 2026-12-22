@@ -481,5 +481,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "books": [
+     {
+      "title": "x",
+      "author": "x",
+      "genre": "x",
+      "read": false
+     }
+    ]
+   }
+  }
+ ]
 }

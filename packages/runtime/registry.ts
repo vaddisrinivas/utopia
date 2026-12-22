@@ -5,6 +5,7 @@
 import { library } from "@utopia/util/libraryPort";
 import { type FieldType, type Op, type UtopiaPackage, coerce, initialData, shapeOf, typeOf } from "./package";
 import { callable } from "./runlink";
+import { isObj } from "@utopia/util/obj";
 
 /** The kind of value an argument carries, so a caller can shape and validate what it sends. Same vocabulary apps use for list fields. */
 export type ArgType = FieldType;
@@ -13,7 +14,6 @@ type Arg = { name: string; type: ArgType };
 /** One callable action, fully described for an outside caller. */
 export type Action = { app: string; appName: string; icon?: string; action: string; name: string; args: Arg[] };
 
-const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 
 /** Every field name an app has and its type, read from each list's shape and each scalar top-level value (first wins). */
 function fieldTypes(p: UtopiaPackage): Record<string, ArgType> {

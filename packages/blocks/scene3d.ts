@@ -3,6 +3,7 @@
 // Units: metres for position and size, degrees for rotation. A `size` or `scale` of one number is a cube.
 import { hostOk } from "./draw";
 import { LIMITS, bytesOf } from "@utopia/spec/src/format";
+import { isObj as obj } from "@utopia/util/obj";
 
 /** Every node kind Scene3D draws. ARScene draws the first six. */
 export const NODE_KINDS = ["box", "sphere", "plane", "cylinder", "text", "model", "extrude", "group"] as const;
@@ -35,7 +36,6 @@ export const PRESETS: Record<string, Required<Pick<Material3D, "color" | "metal"
   matte: { color: "#e5e7eb", metal: 0, rough: 1 }, emissive: { color: "#facc15", metal: 0, rough: 0.6, glow: true }, wire: { color: "#e5e7eb", metal: 0, rough: 0.6, wire: true },
 };
 
-const obj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 const vec = (v: unknown, n = 3): Vec3 | undefined => (Array.isArray(v) && v.length === n && v.every((x) => typeof x === "number" && Number.isFinite(x)) ? (v as Vec3) : undefined);
 /** A size as 3 numbers: one number is a cube, and [width, height] gets a depth of 2 cm. */
 const size = (v: unknown): Vec3 | undefined => (typeof v === "number" && v > 0 ? [v, v, v] : Array.isArray(v) && v.length === 2 && v.every((x) => typeof x === "number" && x > 0) ? [v[0], v[1], 0.02] : vec(v));

@@ -10,16 +10,17 @@ import { lockOf } from "@utopia/net/hookbox";
 import { shapeOf } from "@utopia/runtime/package";
 import { typeOfList } from "@utopia/blocks/types";
 import { netFetch } from "@utopia/net/fetch";
+import { ls } from "@utopia/util/store";
+import { tryParse } from "@utopia/util/json";
 const fetch = netFetch("publish");
 
 export type { Format } from "./feed";
 /** Per published list, kept on this device: the public id the relay serves, the write key only we hold, and which formats are on. */
 type State = { id: string; key: string; formats: Formats };
-const ls = () => globalThis.localStorage;
 const slot = (app: string, key: string) => `utopia:publish:${app}/${key}`;
 const rand = () => bytesToHex(randomBytes(16)); // 32 hex: the relay's id shape, and far too large to guess
 
-export const stateOf = (app: string, key: string): State | null => { try { return JSON.parse(ls().getItem(slot(app, key)) ?? "null"); } catch { return null; } };
+export const stateOf = (app: string, key: string): State | null => { return tryParse(ls().getItem(slot(app, key)), null); };
 const setState = (app: string, key: string, s: State | null) => (s ? ls().setItem(slot(app, key), JSON.stringify(s)) : ls().removeItem(slot(app, key)));
 /** Any format on means the list is published. */
 export const isPublished = (app: string, key: string) => Object.values(stateOf(app, key)?.formats ?? {}).some(Boolean);

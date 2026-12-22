@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { Game, type GameEvent } from "@utopia/blocks/game";
 import { gameProblems, type GameDef } from "@utopia/blocks/gameDef";
 import { AppView } from "@utopia/core/AppView";
-import { Replay } from "@utopia/core/Replay";
+import { Replay } from "../src/shellui/Replay";
 import { frames, type DemoTrack } from "../src/shell/demoTrack";
 import { REDUCE_MOTION_KEY } from "@utopia/theme/theme";
 import { check, parsePackage, surfaces } from "@utopia/runtime/package";

@@ -18,7 +18,7 @@ export default defineCapability({
       },
     },
   },
-  renderer: { from: "packages/core/thumb3d", export: "THUMB3D" },
+  renderer: { from: "packages/kit/capabilities/thumb3d/renderer", export: "THUMB3D" },
   skill: "skill.md",
   when: "thumbnails?|gallery|3\\s?d (list|catalog)",
   fallback: "Thumb3D draws on the web; on phones it shows a placeholder cube",

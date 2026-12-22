@@ -174,7 +174,7 @@ newer data kept: 2
 
 ## actions
 add_by_voice args={} toast=["Say what to add"]
-  headless ok "Done" #3bf88c5ac4
+  headless ok "Done" #00a31dd267
 after_save args={}
   headless ok "Done" #67e19d7b69
 ai_next_do button={}
@@ -203,17 +203,17 @@ dictate button={} native=[["dictate",null]]
   /draft/notes = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
 dup button={"date":"2026-11-18","id":"s3","notes":"","photo":true,"place"…#d4c99104ea toast=["Bird copied"] native=[["haptic",null]]
-  /birds = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-11-18",…#3796a5c587
+  /birds = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-11-18",…#ca54fac488
   /view/ai_names = "Goldcrest, Goldcrest, Kingfisher, Barn owl"
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-11-18",…#3796a5c587
-  /view/day = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-11-18",…#3796a5c587
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-11-18",…#1521bd119f
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-11-18",…#ca54fac488
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-11-18",…#ca54fac488
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-11-18",…#6111f72fbb
   /view/md = "# Bird Life List\n\n- Goldcrest\n- Goldcrest\n- Kingfisher\n- Barn owl"
   /view/s/count = 4
   /view/s/done = 3
   /view/s/pct = 75
   /view/s/week = 4
-  headless ok "Bird copied" #a8e7303618
+  headless ok "Bird copied" #5e1d336475
 edit button={} →edit
   /draft = ∅
   /ui/editing = ∅
@@ -268,15 +268,15 @@ record button={} native=[["record",null]]
 remove button={} toast=["Bird deleted"]
   headless ok "Bird deleted" #67e19d7b69
 row_add args={} native=[["haptic",null]]
-  /birds = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#659748a750
+  /birds = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#f5726a08db
   /view/ai_names = "Goldcrest, Kingfisher, Barn owl, New bird"
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#659748a750
-  /view/day = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#659748a750
-  /view/list = [{"date":"2026-11-18","id":"s3","notes":"","photo":tru…#478069f6f3
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#f5726a08db
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#f5726a08db
+  /view/list = [{"date":"2026-11-18","id":"s3","notes":"","photo":tru…#178874b33f
   /view/md = "# Bird Life List\n\n- Goldcrest\n- Kingfisher\n- Barn owl\n- New bird"
   /view/s/count = 4
   /view/s/pct = 50
-  headless ok "Done" #6a0eabd651
+  headless ok "Done" #3ea6f22625
 save button={} toast=["Species is required"]
   headless ok "Species is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
@@ -286,12 +286,12 @@ share button={} native=[["share","Bird Life List\n• Goldcrest\n• Kingfisher\
 speak button={"more":"","text":"Goldcrest"} native=[["speak","Goldcrest. "]]
   headless ok "Done" #67e19d7b69
 speak_add button={} native=[["dictate",null],["haptic",null]]
-  /birds = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#84a7102cb0
+  /birds = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#c425dc9712
   /ui/said = "two lattes and a croissant"
   /view/ai_names = "two lattes and a croissant, Goldcrest, Kingfisher, Barn owl"
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#84a7102cb0
-  /view/day = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#84a7102cb0
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#4d5d47070e
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#c425dc9712
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#c425dc9712
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#fff7294036
   /view/md = "# Bird Life List\n\n- two lattes and a croissant\n- G…#15819beeda
   /view/s/count = 4
   /view/s/pct = 50

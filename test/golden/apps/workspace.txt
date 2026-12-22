@@ -210,7 +210,7 @@ ws_drop button={} native=[["dropFile",{}]]
 ws_event_add button={} toast=["Event added"]
   /events = [{"at":"2026-03-14T15:09:26.000Z","date":"","id":"0000…#295905449b
   /view/ws/ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Utopia//C…#b38ab9e72c
-  headless ok "Event added" #846a9853b9
+  headless ok "Event added" #eec0b0113d
 ws_event_del button={"id":"e1"}
   /events = [{"date":"2026-12-17","id":"e2","mins":60,"notes":"Bri…#bef1b37dd7
   /view/ws/ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Utopia//C…#ab26a73b4a
@@ -228,9 +228,9 @@ ws_ics_in button={} toast=["No file picked"] native=[["pickFile",{"text":true}]]
 ws_ics_out button={} native=[["shareFile",{"mime":"text/calendar","name":"workspace.ics","text":"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Utopia//Calendar//EN\r\nCALSC…#c67084b315
 ws_mail button={} native=[["email",{"body":"","subject":"Workspace summary"}]]
 ws_money_add button={} toast=["Entry added"]
-  /ledger = [{"amount":0,"at":"2026-03-14T15:09:26.000Z","cat":"",…#a932670886
+  /ledger = [{"amount":0,"at":"2026-03-14T15:09:26.000Z","cat":"",…#1a4d720c4f
   /view/ws/byCat = [{"label":"","value":0},{"label":"Events","value":645}…#3ce6be6810
-  headless ok "Entry added" #c3d0ba8c80
+  headless ok "Entry added" #7d73bf43ad
 ws_money_del button={"id":"m1"}
   /ledger = [{"amount":600,"cat":"Events","date":"2026-12-05","id"…#d95259d9a6
   /view/ws/in = 0
@@ -249,7 +249,7 @@ ws_person_del button={"id":"c1"}
   headless ok "Done" #3f8ad13d1c
 ws_person_mail button={"id":"c1"} native=[["email",{"subject":"Hello"}]]
 ws_person_pick button={} native=[["pickContact",null]]
-  /people = [{"at":"2026-03-14T15:09:26.000Z","company":"","email"…#16d4587706
+  /people = [{"at":"2026-03-14T15:09:26.000Z","company":"","email"…#597cc05fc5
   /view/ws/people = 4
   /view/ws/vcard = "BEGIN:VCARD\nVERSION:3.0\nFN:Ada Lovelace\nTEL:+15550…#b2e72c168e
   /ws/contact/email = "ada@example.com"
@@ -258,13 +258,13 @@ ws_person_pick button={} native=[["pickContact",null]]
 ws_person_show button={"id":"c1"}
   headless ok "Done" #db300402fe
 ws_task_add button={} toast=["Task added"]
-  /tasks = [{"at":"2026-03-14T15:09:26.000Z","due":"","id":"00000…#67e6d5f00d
+  /tasks = [{"at":"2026-03-14T15:09:26.000Z","due":"","id":"00000…#b686fdabd5
   /view/ws/byStage/0/label = "Todo"
   /view/ws/byStage/0/value = 3
   /view/ws/byStage/1/label = "Doing"
   /view/ws/byStage/1/value = 1
   /view/ws/open = 4
-  headless ok "Task added" #2a3199ee70
+  headless ok "Task added" #8e1b192b82
 ws_task_count button={} toast=["Points counted"] native=[["tool",{"id":"data.group","input":{"by":"owner","field":"points","op":"sum","rows":[{"due":"2026-12-18","id":"k1","owner":"Ana","points":3,"…#b1613e875a
   headless ok "Points counted" #3f8ad13d1c
 ws_task_del button={"id":"k1"}

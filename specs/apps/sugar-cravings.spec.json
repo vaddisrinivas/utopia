@@ -385,5 +385,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "cravings": [
+     {
+      "trigger": "x",
+      "date": "2026-01-01",
+      "strength": 0,
+      "gave": false
+     }
+    ]
+   }
+  }
+ ]
 }

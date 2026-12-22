@@ -100,7 +100,7 @@ newer data kept: 2
 
 ## actions
 add_by_voice args={} toast=["Say what to add"]
-  headless ok "Done" #76ce660f21
+  headless ok "Done" #2ae1451c6e
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💻 "}]]
   /ui/added = "added"
 cancel button={}
@@ -117,13 +117,13 @@ dictate button={} native=[["dictate",null]]
   /draft/done = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
 dup button={"date":"2026-12-02","done":"Icons","id":"s3","next":"Review","who":"Mei"} toast=["Update copied"] native=[["haptic",null]]
-  /updates = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-02",…#5ae1761c4c
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-02",…#5ae1761c4c
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-02",…#8ef3641e78
+  /updates = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-02",…#a06fdce790
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-02",…#a06fdce790
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-02",…#2d0141e758
   /view/md = "# Async Updates\n\n- Mei\n- Mei\n- Ana\n- Raj"
   /view/s/count = 4
   /view/s/week = 4
-  headless ok "Update copied" #3ac01b7e44
+  headless ok "Update copied" #403c217c2e
 edit button={"id":"s3"} →edit
   /draft/date = "2026-12-02"
   /draft/done = "Icons"
@@ -148,9 +148,9 @@ send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"standup
 share button={} native=[["share","💻 Async Updates\n• Mei\n• Ana\n• Raj"]]
 speak_add button={} native=[["dictate",null],["haptic",null]]
   /ui/said = "two lattes and a croissant"
-  /updates = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#a4728c983e
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#a4728c983e
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#41239051c6
+  /updates = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#089b328e08
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#089b328e08
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#5a929be627
   /view/md = "# Async Updates\n\n- two lattes and a croissant\n- Mei\n- Ana\n- Raj"
   /view/s/count = 4
 

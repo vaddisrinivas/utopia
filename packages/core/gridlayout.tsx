@@ -23,7 +23,7 @@ export const GridLayout: ComponentRenderer = ({ def, node }) => {
   const shell = (id: string, body: unknown, style?: object) => !editing ? (
     <View key={id} style={[{ borderRadius: theme.round.lg }, style]}>{body as never}</View>
   ) : (
-    <Pressable key={id} role={editing ? "button" : undefined} aria-label={editing ? `${tw("Select")} ${items[at(id)]?.label ?? ""}` : undefined} aria-selected={editing ? sel === id : undefined} disabled={!editing} onPress={() => pick(id)} style={[{ borderRadius: theme.round.lg, borderWidth: editing ? 2 : 0, borderColor: sel === id ? theme.color.accent : "transparent" }, style]}>{body as never}{bar(id)}</Pressable>
+    <Pressable key={id} role="group" aria-label={`${tw("Select")} ${items[at(id)]?.label ?? ""}`} aria-current={sel === id} disabled={!editing} onPress={() => pick(id)} style={[{ borderRadius: theme.round.lg, borderWidth: editing ? 2 : 0, borderColor: sel === id ? theme.color.accent : "transparent" }, style]}>{body as never}{bar(id)}</Pressable>
   );
   const pan = (id: string, centre: { x: number; y: number }, centres: { id: string; x: number; y: number }[]) => PanResponder.create({
     onMoveShouldSetPanResponder: (_e, g) => editing && Math.abs(g.dx) + Math.abs(g.dy) > 8,

@@ -406,5 +406,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "traditions": [
+     {
+      "name": "x",
+      "when": "x",
+      "story": "x",
+      "done": false
+     }
+    ]
+   }
+  }
+ ]
 }

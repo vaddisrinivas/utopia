@@ -1,6 +1,8 @@
+import { newId } from "@utopia/util/id";
 import { ed25519 } from "@noble/curves/ed25519.js";
 import { bytesToHex, hexToBytes } from "@noble/curves/utils.js";
 import { canon, keyOf } from "./sign";
+import { ls } from "@utopia/util/store";
 
 // ADR 0047 part 1: capability tokens (auth.token). A UCAN-style token says "`aud` may run these capabilities, for this long", signed by `iss`'s device key.
 // Root tokens are signed by a key the verifier trusts (the owner's devices); a delegated token names its parent in `prf` and may only narrow it.
@@ -15,15 +17,16 @@ export type Verified = { ok: true; att: Token["att"]; iss: string; aud: string; 
 export const trust = { roots: (): readonly string[] => [] };
 
 const body = (t: Omit<Token, "sig">) => new TextEncoder().encode(canon(t));
-const nonce = () => bytesToHex(crypto.getRandomValues(new Uint8Array(12)));
+const nonce = () => newId(12);
 const bad = (text: string) => ({ ok: false as const, text });
-const ls = () => globalThis.localStorage;
 const REVOKED = "utopia:revoked";
 
 /** Revoked token nonces (with the time each token ends, so the list prunes itself). Grow-only: a sync merge unions it. */
 export const revoked = {
+  /** True when the stored list can't be read: every pass is refused (verify) and the raw value is kept, until a sync brings a good one. */
+  broken: (): boolean => { const r = ls().getItem(REVOKED); if (r === null) return false; try { const v = JSON.parse(r); return !v || typeof v !== "object" || Array.isArray(v); } catch { return true; } },
   list: (now = Date.now()): Record<string, number> => { try { return Object.fromEntries(Object.entries(JSON.parse(ls().getItem(REVOKED) ?? "{}") as Record<string, number>).filter(([, e]) => e > now)); } catch { return {}; } },
-  take: (more: Record<string, number> | undefined, now = Date.now()) => { if (more && typeof more === "object") ls().setItem(REVOKED, JSON.stringify({ ...more, ...revoked.list(now), ...Object.fromEntries(Object.entries(more).filter(([k, e]) => typeof e === "number" && e > now)) })); },
+  take: (more: Record<string, number> | undefined, now = Date.now()) => { if (revoked.broken()) return; if (more && typeof more === "object") ls().setItem(REVOKED, JSON.stringify({ ...more, ...revoked.list(now), ...Object.fromEntries(Object.entries(more).filter(([k, e]) => typeof e === "number" && e > now)) })); },
 };
 /** Refuse this token (and, through it, everything delegated from it) from now on, on every device after the next sync. */
 export const revoke = (token: string) => { const t = parse(token); if (t) revoked.take({ [t.nnc]: t.exp }); };
@@ -56,6 +59,7 @@ const within = (c: Token, p: Token) => c.exp <= p.exp && c.nbf >= p.nbf && c.att
  */
 export function verify(token: string, o: { roots: readonly string[]; aud?: string; now?: number; revoked?: Record<string, number> }): Verified {
   const now = o.now ?? Date.now(), gone = o.revoked ?? revoked.list(now);
+  if (!o.revoked && revoked.broken()) return bad("The list of revoked passes can't be read, so no pass is trusted until it syncs again");
   const walk = (s: string, depth: number): { t: Token; root: string } | string => {
     const t = parse(s);
     if (!t || depth > MAX_DEPTH || (t.prf?.length ?? 0) > 1) return "This pass isn't one Utopia can read.";

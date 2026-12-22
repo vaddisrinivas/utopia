@@ -12,6 +12,7 @@ import tier6 from "../../eval/apps/tier6.json";
 import tier7 from "../../eval/apps/tier7.json";
 import heldout from "../../eval/apps/heldout12.json";
 import { generate, guided, Talk, type AI } from "./ai";
+import { clone } from "@utopia/util/json";
 import { generateFromIntent } from "./intentgen";
 import type { Intent } from "./intent";
 import { surfaces, type UtopiaPackage } from "@utopia/runtime/package";
@@ -30,7 +31,7 @@ export type Mode = "guided" | "freehand" | "intent";
 const lists = (p: UtopiaPackage) => Object.keys(metaOf(p).lists ?? {});
 const models = (p: UtopiaPackage): Obj[] => Object.values(metaOf(p).model ?? {}) as Obj[];
 const rx = (arg: unknown) => new RegExp(String(arg), "i");
-const components = (p: UtopiaPackage) => new Set<string>(JSON.parse(JSON.stringify(p.messages ?? [])).flatMap((m: Obj) => (m.createSurface?.components ?? []).map((c: Obj) => String(c.component))));
+const components = (p: UtopiaPackage) => new Set<string>(clone(p.messages ?? []).flatMap((m: Obj) => (m.createSurface?.components ?? []).map((c: Obj) => String(c.component))));
 
 /** true/false when the structure answers, undefined when only the judge can. */
 export function structural(p: UtopiaPackage, f: Feature): boolean | undefined {
@@ -65,7 +66,7 @@ export function structural(p: UtopiaPackage, f: Feature): boolean | undefined {
 const JUDGE_SYSTEM = "You judge whether a generated app meets a list of required features. Be strict and literal: a feature is met only if the app really has it. Reply with JSON only.";
 export const JUDGE_SCHEMA = { type: "object", additionalProperties: false, required: ["results"], properties: { results: { type: "array", items: { type: "object", additionalProperties: false, required: ["id", "met", "reason"], properties: { id: { type: "string" }, met: { type: "boolean" }, reason: { type: "string" } } } } } };
 const summary = (p: UtopiaPackage) => {
-  const u = metaOf(p), comps = JSON.parse(JSON.stringify(p.messages ?? [])).flatMap((m: Obj) => m.createSurface ? [{ screen: m.createSurface.surfaceId, parts: (m.createSurface.components ?? []).map((c: Obj) => `${c.component}${typeof c.text === "string" ? `:${c.text.slice(0, 40)}` : c.label ? `:${c.label}` : ""}`).slice(0, 60) }] : []);
+  const u = metaOf(p), comps = clone(p.messages ?? []).flatMap((m: Obj) => m.createSurface ? [{ screen: m.createSurface.surfaceId, parts: (m.createSurface.components ?? []).map((c: Obj) => `${c.component}${typeof c.text === "string" ? `:${c.text.slice(0, 40)}` : c.label ? `:${c.label}` : ""}`).slice(0, 60) }] : []);
   return JSON.stringify({ name: p.name, description: p.description, lists: u.lists, model: u.model, session: u.session, shares: u.shares, permissions: u.permissions, schedule: u.schedule, computed: Object.keys(u.computed ?? {}), actions: Object.keys(u.actions ?? {}), screens: comps }).slice(0, 7000);
 };
 type Verdict = { id: string; met: boolean; reason: string; by: "structure" | "judge" };

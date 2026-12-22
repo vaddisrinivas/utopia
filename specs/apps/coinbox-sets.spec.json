@@ -298,5 +298,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "years": [
+     {
+      "year": "x",
+      "series": "x",
+      "have": false,
+      "cost": 0
+     }
+    ]
+   }
+  }
+ ]
 }

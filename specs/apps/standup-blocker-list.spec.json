@@ -360,5 +360,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "blockers": [
+     {
+      "blocker": "x",
+      "owner": "x",
+      "since": "2026-01-01",
+      "resolved": false
+     }
+    ]
+   }
+  }
+ ]
 }

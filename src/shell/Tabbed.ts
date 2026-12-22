@@ -1,1 +1,1 @@
-export { Tabbed } from "@utopia/core/shellFrames";
+export { Tabbed } from "../shellui/frames";

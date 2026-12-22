@@ -13,7 +13,7 @@ const ROWS = [{ id: "a", name: "Oats", qty: 2, price: 3.5, bought: false }, { id
 const META = [{ field: "qty", label: "Qty", editable: "number", total: "sum" }, { field: "price", label: "Price", editable: "number", total: "sum" }, { field: "bought", label: "Bought", editable: "check" }];
 const mount = async (list: Record<string, unknown> = {}, rows: unknown[] = ROWS, extra: Record<string, unknown> = {}) => {
   const { A2uiSurface } = await import("@utopia/core/Surface");
-  const { utopiaRendererCatalog } = await import("@utopia/core/utopiaCatalog");
+  const { utopiaRendererCatalog } = await import("@utopia/kit/catalog/utopiaCatalog");
   const { CATALOG_ID, utopiaCatalogSpec } = await import("@utopia/runtime/package");
   const components = [{ id: "root", component: "List", children: { path: "/rows" }, item: { title: "name", meta: META }, ...list }];
   const processor = new MessageProcessor({ catalogs: [utopiaCatalogSpec] });

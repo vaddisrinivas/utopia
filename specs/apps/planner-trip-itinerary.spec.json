@@ -2723,5 +2723,25 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "stops": [
+     {
+      "title": "x",
+      "kind": "x",
+      "date": "2026-01-01",
+      "time": "x",
+      "cost": 0,
+      "booked": false,
+      "ref": "x",
+      "address": "x",
+      "note": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

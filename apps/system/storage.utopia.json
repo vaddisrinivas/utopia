@@ -245,7 +245,7 @@
           {
             "id": "code",
             "component": "TextField",
-            "variant": "url",
+            "variant": "obscured",
             "weight": 1,
             "placeholder": "Sync code",
             "value": {"@path": "/code"},

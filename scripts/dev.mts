@@ -3,6 +3,7 @@
 // Like test-app.mts but it stays open and re-runs on change; it never writes, builds or uploads.
 import { watch } from "node:fs";
 import { formatVersion, loadApp, runCases, validate, type WithCases } from "./devkit.mts";
+import { openLink, serveApp } from "./lib/serve-app";
 import type { UtopiaPackage } from "@utopia/runtime/package";
 
 const file = process.argv[2];
@@ -41,6 +42,8 @@ const schedule = () => {
   running = running.then(async () => { queued = false; await once().catch((e) => console.log(`  ${(e as Error).message}`)); });
 };
 
+const { url } = await serveApp(() => loadApp(file), Number(process.env.DEV_PORT ?? 0));
+console.log(`open in a web build: ${openLink(url)}`);
 console.log(`watching ${file} — save it to re-check (Ctrl-C to stop)`);
 schedule();
 let timer: NodeJS.Timeout | undefined;

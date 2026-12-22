@@ -9,7 +9,7 @@ import { ops, provide, system } from "../capabilities";
 import { howToFix } from "../failure";
 import { codeKind, heldFor, openCode } from "../incoming";
 import { said, w } from "../strings/localize";
-import { inviteIn, linkProblem } from "@utopia/runtime/onebox";
+import { inviteIn, linkProblem, localFileIn } from "@utopia/runtime/onebox";
 import { one, tile, lazyApp } from "./kit";
 const app = lazyApp("open");
 
@@ -49,7 +49,7 @@ provide("open", "The app being opened (from a link, file, QR or Create), what it
     if (cur.got || cur.error) return void advance();
     try {
       const url = Platform.OS === "web" ? globalThis.location.href : (await Linking.getInitialURL()) ?? "", here = inviteIn(url); const bad = linkProblem(url); if (bad) throw bad; if (/^(share|code|sync|live)$/.test(codeKind(here) ?? "")) return void (await openCode(here, "replace").catch((e: Error) => { cur.error = said(e, false); })); // error-ok: picks the code path; the sentence comes from said(e)
-      cur.got = await readSource({ kind: "link", input: here });
+      const file = localFileIn(url); cur.got = await readSource(file ? { kind: "url", input: file } : { kind: "link", input: here });
       advance();
     } catch (e) {
       cur.error = (e as { template?: string }).template || /^This link/.test((e as Error).message) ? said(e, false) : w("This link doesn't contain a valid Utopia app."); // a UserError (too big, ...) says its own limit and next step

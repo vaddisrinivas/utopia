@@ -1,8 +1,10 @@
 import { sha256 } from "@noble/hashes/sha2.js";
+import { UserError } from "@utopia/util/say";
+import { shaHex } from "@utopia/util/hash";
 import { bytesToHex } from "@noble/curves/utils.js";
 import brand from "../../brand.json";
 import cat from "./toolcatalog.json";
-import { b64 } from "@utopia/blocks/base64";
+import { b64 } from "@utopia/util/bytes";
 import pkg from "../../package.json";
 import { extraMirrors, fetchFirst } from "@utopia/runtime/mirrors";
 import { follows, learn, signers, stolen, verify, type Signature } from "@utopia/spec/sign";
@@ -97,13 +99,13 @@ export function checkFamily(fam: string): Promise<Checked> {
   const p = (async () => {
     let idx = await toolIndex(), f = idx.families[fam], res: Response;
     if (!f) throw new Error(`No tools family ${fam}`);
-    if (denied("families", fam)) throw new Error(`The ${fam} tools were switched off by the publisher`);
+    if (denied("families", fam)) throw new UserError(`The ${fam} tools were switched off by the publisher`);
     // an index the browser kept can name a script the site no longer has: ask for the current index once
-    const fetchIt = () => get(`/toolpack/${f.file}`, false, async (r) => { if (bytesToHex(sha256(new Uint8Array(await r.arrayBuffer()))) !== f.sha256) throw new Error(`The ${fam} tools didn't match their signature, so they were not run`); });
+    const fetchIt = () => get(`/toolpack/${f.file}`, false, async (r) => { if (shaHex(new Uint8Array(await r.arrayBuffer())) !== f.sha256) throw new UserError(`The ${fam} tools didn't match their signature, so they were not run`); });
     res = await fetchIt().catch(async (e) => { idx = await toolIndex(true); f = idx.families[fam]; if (!f) throw e; return fetchIt(); });
     const bytes = new Uint8Array(await res.arrayBuffer()), url = `${base}/toolpack/${f.file}`;
     const digest = sha256(bytes);
-    if (bytesToHex(digest) !== f.sha256) { await kept(url, null); throw new Error(`The ${fam} tools didn't match their signature, so they were not run`); }
+    if (bytesToHex(digest) !== f.sha256) { await kept(url, null); throw new UserError(`The ${fam} tools didn't match their signature, so they were not run`); }
     return { code: new TextDecoder().decode(bytes), url, digest };
   })();
   checked.set(fam, p);
@@ -121,7 +123,7 @@ export function loadFamily(fam: string): Promise<Loaded> {
     const c = await checkFamily(fam);
     if (!reg()) await run(c.code, c.url, c.digest);
     const r = reg();
-    if (!r) throw new Error(`The ${fam} tools didn't start`);
+    if (!r) throw new UserError(`The ${fam} tools didn't start`);
     return r;
   })();
   loaded.set(fam, p);

@@ -90,7 +90,7 @@ const f = (id: string, o: Omit<Feature, "id">): Feature => ({ id, ...o });
 const T = (path: RegExp, text?: RegExp): Probe[] => [["windows", path, text], ["linux", path, text]];
 const FEATURES: Feature[] = [
   f("shell", { fam: ["*"] }), // pure shell logic: JS on every platform, no OS API behind it
-  f("core", { ops: ["fetch", "tool", "publish", "connector", "dropFile", "invite", "navigate", "picture", "loop", "mediaSearch", "agent"] }),
+  f("core", { ops: ["fetch", "tool", "publish", "connector", "dropFile", "invite", "navigate", "picture", "loop", "mediaSearch", "agent", "webrtc.call", "media.render", "media.trim", "audio.spatial", "video.seek"] }),
   f("camera", { hw: ["camera"], ops: ["pickImage", "scan", "pickVideo"], fam: ["scan"], api: "a=CameraX / ML Kit;i=AVFoundation / VisionKit;m=AVFoundation;w=MediaCapture;l=PipeWire;b=getUserMedia", probe: [["mac", /^desktop\/mac\/ops\/Scan\.swift$/]], bridge: { mac: "mac-ops" } }),
   f("photos", { hw: ["camera"], ops: ["savePhoto", "thumbnail"], api: "a=MediaStore;i=PhotoKit;m=PhotoKit;w=Windows.Storage Pictures;l=xdg portal;b=File System Access" }),
   f("ocr", { ops: ["ocr"], api: "a=ML Kit text recognition;i=Vision;m=Vision;w=Windows.Media.Ocr;b=TextDetector", probe: [["mac", /^desktop\/mac\/main\.swift$/, /Vision|VNRecognizeText/]] }),
@@ -257,7 +257,7 @@ function opRow(op: string): Row {
 }
 const RN: Fine[] = ["android", "ios", "ipados", "tvAndroid"];
 const DEVICE_FINE: Record<string, Fine[]> = { phone: ["android", "ios"], tablet: ["ipados", "android"], desktop: ["mac", "windows", "linux"], web: ["web"], headset: ["headset"] };
-const rendererFile = (name: string) => files.filter((p) => /^packages\/core\/.*\.tsx$/.test(p)).find((p) => new RegExp(`(^|[\\s,{(])${name}\\s*[:=(]|case "${name}"|"${name}"`).test(read(p))) ?? "packages/core/utopiaCatalog.tsx";
+const rendererFile = (name: string) => files.filter((p) => /^packages\/core\/.*\.tsx$/.test(p)).find((p) => new RegExp(`(^|[\\s,{(])${name}\\s*[:=(]|case "${name}"|"${name}"`).test(read(p))) ?? "packages/kit/catalog/utopiaCatalog.tsx";
 const NO_TVOS: Record<string, string> = { Slider: "@react-native-community/slider", DateTimeInput: "@react-native-community/datetimepicker", Rive: "rive-react-native", Embed: "react-native-webview", Game: "react-native-webview" };
 function componentRow(name: string, kind: Row["kind"] = "component"): Row {
   const spec = specOf(name), cap = MANIFESTS.find((m) => name in m.components), file = rendererFile(name), fine = empty();

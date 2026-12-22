@@ -1,7 +1,7 @@
 # kanban-bug-lane — Bug Lanes
 
 ## data
-start #b86c541f6d bugs:[3] draft:object ui:object view:object $me:object
+start #ff1c854108 bugs:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "title"
 computed /view/desc = false
 computed /view/list = [{"id":"s1","owner":"Ana","sev":"Critical","state":"Fi…#be4f61ffdb
@@ -61,8 +61,8 @@ newer data kept: 2
   Column#root
     Text#title text="## New bug"
     TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Crash on save" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
-    TextField#in_sev label="Sev" variant="shortText" value=["Low"] placeholder="e.g. Critical"
-    TextField#in_state label="State" variant="shortText" value=["Open"] placeholder="e.g. Fixing"
+    TextField#in_sev label="Sev" variant="shortText" value="Low" placeholder="e.g. Critical"
+    TextField#in_state label="State" variant="shortText" value="Open" placeholder="e.g. Fixing"
     TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Ana"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
@@ -73,8 +73,8 @@ newer data kept: 2
   Column#root
     Text#title text="## Edit bug"
     TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Crash on save" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
-    TextField#in_sev label="Sev" variant="shortText" value=["Low"] placeholder="e.g. Critical"
-    TextField#in_state label="State" variant="shortText" value=["Open"] placeholder="e.g. Fixing"
+    TextField#in_sev label="Sev" variant="shortText" value="Low" placeholder="e.g. Critical"
+    TextField#in_state label="State" variant="shortText" value="Open" placeholder="e.g. Fixing"
     TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Ana"
     Text#f_hist_h text="### History"
     List#f_hist
@@ -105,7 +105,7 @@ dup button={"id":"s1","owner":"Ana","sev":"Critical","state":"Fixing","ti…#b73
   /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#eb1569a9ca
   /view/md = "# Bug Lanes\n\n- Crash on save\n- Crash on save\n- Sl…#33dfb0e176
   /view/s/count = 4
-  headless ok "Bug copied" #6917d48aa5
+  headless ok "Bug copied" #9b03d44df8
 edit button={"id":"s1"} →edit
   /draft/id = "s1"
   /draft/owner = "Ana"

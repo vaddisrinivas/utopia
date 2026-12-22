@@ -116,6 +116,9 @@ components:
   Section:
     group: utopia
     doc: 'A titled part of a page: `title`, `children`; with an `action`, a "See all" button on the title line runs it, so give it a `context` with the section''s `id`. Put a card List inside and "See all" can open the whole collection.'
+  Disclosure:
+    group: utopia
+    doc: 'A `title` line that opens and closes its `child` (ADR 0106); closed at first. `open` bound to a boolean path keeps the state in the app''s data, else the screen keeps it. Reads as a button with aria-expanded.'
   GridLayout:
     group: utopia
     doc: 'Cells on a 4, 8 or 12 column grid by window width (ADR 0079): `items` (a bound list of `{id, label, cols, rows}`; `full: true` takes the whole width), `template` (the component each item draws, in its own scope). With `edit` a tap selects a cell (written to the bound `selected`) and a drag moves it: `onMove` runs with `$event.id` and `$event.to`. Resizing, removing and Undo are the app''s own actions on the selected cell.'

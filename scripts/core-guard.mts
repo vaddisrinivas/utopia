@@ -10,7 +10,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 export const CORE = [
   "packages/core/", "packages/a2ui/", "src/app/",                            // the renderer, the protocol, the routes and the boot (src/app/_layout.tsx) (ADR 0098)
   "src/renderer/", "src/a2ui/",                                              // tombstones: the old paths stay core for one release so a lane resurrecting one is flagged (ADR 0098)
-  "src/brand.ts", "src/brandErrors.ts", "src/profile.ts", "app.config.ts",   // who the app is, which natives it links
+  "src/brand.ts", "src/brandErrors.ts", "app.config.ts",   // who the app is, which natives it links
   "packages/native/registry.ts",                                            // the native-op registry: the one door to the hardware
   "bootstrap/",                                                             // the frozen bootstrap JSON every device boots (ADR 0076), signed in bootstrap/manifest.json by scripts/bootstrap-sign.mts
 ];

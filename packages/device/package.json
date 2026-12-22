@@ -6,7 +6,6 @@
     "@utopia/a2ui": "*",
     "@utopia/ai": "*",
     "@utopia/blocks": "*",
-    "@utopia/metrics": "*",
     "@utopia/native": "*",
     "@utopia/net": "*",
     "@utopia/profiles": "*",

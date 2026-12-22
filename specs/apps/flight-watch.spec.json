@@ -469,5 +469,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "flights": [
+     {
+      "name": "x",
+      "date": "2026-01-01",
+      "route": "x",
+      "status": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

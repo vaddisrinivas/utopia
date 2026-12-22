@@ -1,3 +1,5 @@
+import { slug as slugOf } from "@utopia/util/text";
+const slug = (id: string) => `tool-${slugOf(id)}`;
 import { CATALOG_ID, type UtopiaPackage } from "@utopia/runtime/package";
 import type { Field, Group, ToolInfo } from "./kit";
 import list from "./list.json";
@@ -6,7 +8,6 @@ const LOOK: Record<Group, [string, string]> = {
   text: ["🔤", "#6d8bff"], data: ["🧮", "#22b8a6"], dev: ["🛠️", "#8b7bff"], encode: ["🔣", "#4fb3ff"], crypto: ["🔐", "#e0627a"], number: ["🔢", "#f0a43a"], time: ["⏱️", "#3cc47c"],
   image: ["🖼️", "#ff7a59"], pdf: ["📄", "#e5484d"], files: ["🗂️", "#9aa5b1"], audio: ["🎚️", "#c069ff"], design: ["🎨", "#ff5fa2"], business: ["💼", "#2f9e72"], network: ["🌐", "#3a8dde"],
 };
-const slug = (id: string) => `tool-${id.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
 const label = (f: Field) => f.label ?? f.name.replace(/[-_]/g, " ").replace(/^\w/, (c) => c.toUpperCase());
 
 /** A tool becomes an ordinary Utopia app: a form from its inputs, a Run button, the result with Copy / Share. */

@@ -1117,5 +1117,20 @@
    "messages"
   ],
   "unstamped": true
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "actions": [
+     {
+      "action": "x",
+      "owner": "x",
+      "due": "2026-01-01",
+      "done": false
+     }
+    ]
+   }
+  }
+ ]
 }

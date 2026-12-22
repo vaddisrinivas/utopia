@@ -13,8 +13,8 @@ import { link } from "../../src/brand";
 import { w as tw } from "./host";
 import { A2uiSurface, type ComponentRenderer, type RendererCatalog } from "./Surface";
 import { InWidget, AppLookProvider } from "./look";
-import { glyph } from "./glyph";
-import { IconTile, Panel } from "./panel";
+import { glyph } from "@utopia/ui/glyph";
+import { IconTile, Panel } from "@utopia/ui/panel";
 import { alpha, appColor, readable, theme } from "@utopia/theme/theme";
 import { LinearGradient } from "expo-linear-gradient";
 

@@ -340,5 +340,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "offers": [
+     {
+      "company": "x",
+      "salary": 0,
+      "remote": "x",
+      "perks": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

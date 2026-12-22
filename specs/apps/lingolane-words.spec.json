@@ -2906,5 +2906,36 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "words": [
+     {
+      "word": "x",
+      "meaning": "x",
+      "example": "x",
+      "lang": "x",
+      "level": 0,
+      "due": "2026-01-01",
+      "seen": "2026-01-01",
+      "photo": "x"
+     }
+    ],
+    "langs": [
+     {
+      "label": "x",
+      "value": "x"
+     }
+    ],
+    "reviews": [
+     {
+      "date": "2026-01-01",
+      "ok": false
+     }
+    ]
+   }
+  }
+ ]
 }

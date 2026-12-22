@@ -1,6 +1,7 @@
 import { Platform } from "react-native";
 import { theme } from "@utopia/theme/theme";
 import { afterHome } from "@utopia/util/lazyLib";
+import { BASE_URL } from "@utopia/util/baseUrl";
 
 /** On the web, Utopia installs like an app (Add to Home Screen / Install) and opens offline. */
 export function installable() {
@@ -9,7 +10,7 @@ export function installable() {
     document.head.appendChild(Object.assign(document.createElement(tag), attrs));
   head("meta", { name: "theme-color", content: theme.color.bg }); // browser bars, and the Mac app's window, which reads it
   if (!location.protocol.startsWith("http")) return;
-  const base = process.env.EXPO_BASE_URL ?? ""; // "/utopia" on GitHub Pages
+  const base = BASE_URL; // "/utopia" on GitHub Pages
   head("link", { rel: "manifest", href: `${base}/manifest.webmanifest` });
   head("link", { rel: "apple-touch-icon", href: `${base}/icon-180.png` });
   head("meta", { name: "apple-mobile-web-app-capable", content: "yes" });

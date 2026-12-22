@@ -1,12 +1,12 @@
 import { UserError } from "@utopia/util/say";
+import { shaHex } from "@utopia/util/hash";
 // Your library as a folder: every app and its data is a plain JSON file, merged both ways with whatever the folder holds.
 // The folder can be anything that syncs: Google Drive, OneDrive, Dropbox or iCloud (via the system picker), a folder
 // rclone/Syncthing keeps in sync, or a WebDAV address (`rclone serve webdav gdrive:Utopia`, Nextcloud, Koofr…).
-import { sha256 } from "@noble/hashes/sha2.js";
-import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
+import { utf8ToBytes } from "@noble/hashes/utils.js";
 import type { JsonObject } from "@utopia/a2ui";
 import type { Lock } from "./applock";
-import { b64 } from "@utopia/blocks/base64";
+import { b64, basicAuth } from "@utopia/util/bytes";
 import { callConnector, type Connector, type Cred } from "@utopia/runtime/connector";
 import type { UtopiaPackage } from "@utopia/runtime/package";
 import type { MergeableStore } from "tinybase";
@@ -120,7 +120,7 @@ const filed = ({ order, grants, signers, locks, folders, apps, data }: Snapshot)
 // Media an app keeps (a sound, a recording, a phone's photo) is a plain file in the folder, f-<app>-<hash>.<ext>: named by
 // its bytes (sha256), so two devices adding the same file agree on one name. The app id is safe; no user text is ever in a name.
 const NAME = "f-[a-z0-9][a-z0-9-]*-[0-9a-f]{16}\\.[a-z0-9]{1,5}", EXT = /^(?:mp3|m4a|aac|wav|ogg|opus|flac|webm|mp4|m4v|mov|jpe?g|png|gif|webp|heic|avif|pdf|txt|csv|zip|glb|gltf)$/;
-export const sum = (b: Uint8Array) => bytesToHex(sha256(b)).slice(0, 16);
+export const sum = (b: Uint8Array) => shaHex(b, 16);
 /** `hash`: the hex sha256 of the bytes (a phone's own digest of the file gives the same as `sum`). */
 export const fileName = (app: string, hash: string, ext: string) =>
   `f-${/^[a-z0-9][a-z0-9-]*$/.test(app) ? app : "utopia"}-${hash.slice(0, 16).toLowerCase()}.${EXT.test((ext = ext.toLowerCase())) ? ext : "bin"}`;
@@ -155,7 +155,7 @@ export async function folderFiles(s: Store) {
 
 /** A WebDAV folder: rclone (`rclone serve webdav remote:Utopia --addr :8080`), Nextcloud, Koofr, pCloud and others. */
 export const davStore = (base: string, user = "", pass = ""): Store => {
-  const root = base.replace(/\/?$/, "/"), auth: Record<string, string> = user ? { authorization: `Basic ${btoa(`${user}:${pass}`)}` } : {};
+  const root = base.replace(/\/?$/, "/"), auth: Record<string, string> = user ? { authorization: basicAuth(user, pass) } : {};
   const req = async (n: string, init: RequestInit = {}) => fetch(root + encodeURIComponent(n), { ...init, headers: { ...auth, ...(init.headers as object) } });
   const put = async (n: string, body: BodyInit, type: string) => {
     const r = await req(n, { method: "PUT", body, headers: { "content-type": type } });

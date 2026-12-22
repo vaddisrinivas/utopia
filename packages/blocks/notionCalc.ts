@@ -2,6 +2,7 @@
 // is read as it is, so an imported or exported database keeps its expressions byte for byte; only the computed VALUES are ours to keep fresh. Pure and total:
 // a formula this file cannot read (or a rollup whose relation is not here) leaves the value it already had (a Notion import keeps Notion's answer), never an error on screen.
 import type { Database, DateValue, FormulaValue, Page, PropertySchema, PropertyValue, RollupValue } from "./notion";
+import { utcDay } from "@utopia/util/date";
 import { plain } from "./notionView";
 
 export type Db = { schema: { id?: string; properties: Record<string, PropertySchema> }; rows: Page[] };
@@ -13,7 +14,7 @@ type Ctx = { page: Page; schema: Record<string, PropertySchema>; lookup?: Lookup
 
 const isD = (v: unknown): v is D => !!v && typeof v === "object" && !Array.isArray(v) && "d" in (v as object);
 const ms = (v: V): number => (isD(v) ? Date.parse(v.d) : typeof v === "string" ? Date.parse(v) : typeof v === "number" ? v : NaN);
-const iso = (t: number, full: boolean) => (full ? new Date(t).toISOString() : new Date(t).toISOString().slice(0, 10));
+const iso = (t: number, full: boolean) => (full ? new Date(t).toISOString() : utcDay(t));
 const mk = (t: number, full = true): D => ({ d: iso(t, full) });
 const num = (v: V): number => (typeof v === "number" ? v : typeof v === "boolean" ? Number(v) : typeof v === "string" && v.trim() !== "" ? Number(v) : isD(v) ? ms(v) : NaN);
 const text = (v: V): string => (v === null ? "" : typeof v === "string" ? v : typeof v === "number" ? (Number.isInteger(v) ? String(v) : String(Math.round(v * 1e10) / 1e10)) : typeof v === "boolean" ? String(v) : isD(v) ? v.d : v.map(text).join(", "));

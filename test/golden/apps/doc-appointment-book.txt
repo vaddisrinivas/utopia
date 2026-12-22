@@ -1,7 +1,7 @@
 # doc-appointment-book — Doctor Appointments
 
 ## data
-start #1ad0112d4c appointments:[3] draft:object ui:object view:object $me:object
+start #f5db1fb75e appointments:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "date"
 computed /view/desc = true
 computed /view/list = [{"date":"2026-12-10","doctor":"Dr. Shah","id":"s1","k…#722278c765
@@ -70,7 +70,7 @@ newer data kept: 2
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Annual physical" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
     DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
     TextField#in_doctor label="Doctor" variant="shortText" value="" placeholder="e.g. Dr. Shah"
-    TextField#in_kind label="Kind" variant="shortText" value=["GP"] placeholder="e.g. GP"
+    TextField#in_kind label="Kind" variant="shortText" value="GP" placeholder="e.g. GP"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#cancel variant="borderless" action=cancel{}
@@ -86,7 +86,7 @@ newer data kept: 2
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Annual physical" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
     DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
     TextField#in_doctor label="Doctor" variant="shortText" value="" placeholder="e.g. Dr. Shah"
-    TextField#in_kind label="Kind" variant="shortText" value=["GP"] placeholder="e.g. GP"
+    TextField#in_kind label="Kind" variant="shortText" value="GP" placeholder="e.g. GP"
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
@@ -132,13 +132,12 @@ dup button={"date":"2026-12-10","doctor":"Dr. Shah","id":"s1","kind":"GP"…#135
   /view/md = "# Doctor Appointments\n\n- Annual physical\n- Annual …#5a71567866
   /view/s/count = 4
   /view/s/week = 4
-  headless ok "Appointment copied" #b23a5d38fd
+  headless ok "Appointment copied" #9f62708a90
 edit button={"id":"s1"} →edit
   /draft/contact = ∅
   /draft/date = "2026-12-10"
   /draft/doctor = "Dr. Shah"
   /draft/id = "s1"
-  /draft/kind = "GP"
   /draft/name = "Annual physical"
   /draft/photo = ∅
   /draft/remind = ∅

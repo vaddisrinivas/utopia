@@ -2,8 +2,10 @@
 // (never touching existing ones). Rate-limit aware (3 requests/s, Retry-After), resumable (state records every created id).
 // Only documented endpoints. The fetch is injected: tests replay saved fixtures, nothing here touches the network itself.
 import { NOTION_API_VERSION, type NotionExport, type UtopiaApp } from "./convert";
+import { utcDay } from "@utopia/util/date";
 import { appsToNotion } from "./convert";
 import type { Block, Database, Page, PropertySchema, PropertyValue, RichText } from "./notion";
+import { fnvHex4 } from "@utopia/util/hash";
 
 export type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body?: string }) => Promise<{ status: number; headers: { get(k: string): string | null }; json(): Promise<unknown> }>;
 export type ApiOptions = { fetch?: FetchLike; base?: string; /** Minimum ms between requests (Notion allows about 3 a second). 0 in tests. */ gap?: number; sleep?: (ms: number) => Promise<void>; retries?: number };
@@ -222,7 +224,7 @@ export async function exportToNotion(api: NotionApi, x: NotionExport, o: ExportO
 
   const rootKey = "root";
   if (!has(`made:${rootKey}`)) {
-    const p = await api.req<any>("POST", "/pages", { parent: { type: "page_id", page_id: o.parent }, properties: { title: { title: richOf(o.title ?? `Imported from Utopia ${new Date().toISOString().slice(0, 10)}`) } } });
+    const p = await api.req<any>("POST", "/pages", { parent: { type: "page_id", page_id: o.parent }, properties: { title: { title: richOf(o.title ?? `Imported from Utopia ${utcDay()}`) } } });
     await made({ kind: "page", id: p.id, title: o.title ?? "Imported from Utopia", url: p.url }, rootKey);
   }
   const root = created[0] ?? { kind: "page" as const, id: state.ids[rootKey], title: o.title ?? "" };
@@ -298,7 +300,7 @@ export async function archiveAll(api: NotionApi, ids: { id: string; kind: "page"
 }
 
 // ---- any Utopia app -> Notion JSON ----
-const hex = (s: string) => { let h = 0x811c9dc5; const o: string[] = []; for (let r = 0; r < 4; r++) { for (const ch of `${r}:${s}`) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0; o.push(h.toString(16).padStart(8, "0")); } return o.join(""); };
+const hex = fnvHex4;
 const uuid = (s: string) => { const h = hex(s); return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`; };
 const rt = (s: string): RichText => [{ type: "text", text: { content: s, link: null }, annotations: { bold: false, italic: false, strikethrough: false, underline: false, code: false, color: "default" }, plain_text: s, href: null }];
 type JS = { type?: string; format?: string; enum?: unknown[]; items?: JS; properties?: Record<string, JS> };

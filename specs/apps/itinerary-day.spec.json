@@ -400,5 +400,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "stops": [
+     {
+      "name": "x",
+      "day": "2026-01-01",
+      "kind": "x",
+      "cost": 0
+     }
+    ]
+   }
+  }
+ ]
 }

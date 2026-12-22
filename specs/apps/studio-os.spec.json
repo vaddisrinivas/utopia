@@ -11751,5 +11751,126 @@
     }
    ]
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "clients": [
+     {
+      "name": "x",
+      "email": "x",
+      "phone": "x",
+      "currency": "x",
+      "status": "x",
+      "ref": "x",
+      "notes": "x"
+     }
+    ],
+    "contacts": [
+     {
+      "name": "x",
+      "client": "x",
+      "role": "x",
+      "email": "x",
+      "phone": "x"
+     }
+    ],
+    "deals": [
+     {
+      "title": "x",
+      "client": "x",
+      "cname": "x",
+      "value": 0,
+      "currency": "x",
+      "usd": 0,
+      "stage": "x",
+      "due": "2026-01-01",
+      "owner": "x"
+     }
+    ],
+    "projects": [
+     {
+      "name": "x",
+      "client": "x",
+      "cname": "x",
+      "status": "x",
+      "start": "2026-01-01",
+      "due": "2026-01-01",
+      "budgetHours": 0,
+      "rate": 0
+     }
+    ],
+    "tasks": [
+     {
+      "title": "x",
+      "project": "x",
+      "status": "x",
+      "start": "2026-01-01",
+      "due": "2026-01-01",
+      "est": 0,
+      "assignee": "x",
+      "priority": "x"
+     }
+    ],
+    "entries": [
+     {
+      "date": "2026-01-01",
+      "project": "x",
+      "pname": "x",
+      "task": "x",
+      "minutes": 0,
+      "hours": 0,
+      "billable": false,
+      "invoiced": false,
+      "note": "x"
+     }
+    ],
+    "docs": [
+     {
+      "num": "x",
+      "kind": "x",
+      "client": "x",
+      "cname": "x",
+      "currency": "x",
+      "issued": "2026-01-01",
+      "due": "2026-01-01",
+      "status": "x",
+      "taxRate": 0,
+      "subtotal": 0,
+      "tax": 0,
+      "total": 0,
+      "paid": 0,
+      "owedUsd": 0,
+      "usd": 0,
+      "month": "x",
+      "note": "x"
+     }
+    ],
+    "lines": [
+     {
+      "doc": "x",
+      "what": "x",
+      "qty": 0,
+      "price": 0,
+      "total": 0
+     }
+    ],
+    "payments": [
+     {
+      "doc": "x",
+      "amount": 0,
+      "date": "2026-01-01",
+      "method": "x"
+     }
+    ],
+    "rates": [
+     {
+      "code": "x",
+      "perUsd": 0
+     }
+    ]
+   }
+  }
+ ]
 }

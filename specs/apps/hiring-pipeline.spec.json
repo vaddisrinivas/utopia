@@ -525,5 +525,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "candidates": [
+     {
+      "name": "x",
+      "stage": "x",
+      "interview": "2026-01-01",
+      "notes": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -147,5 +147,20 @@
     }
    ]
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "ideas": [
+     {
+      "idea": "x",
+      "detail": "x",
+      "potential": 0,
+      "tried": false
+     }
+    ]
+   }
+  }
+ ]
 }

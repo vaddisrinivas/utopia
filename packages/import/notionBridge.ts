@@ -1,5 +1,6 @@
 // Notion bridge logic (ADR 0073, moved out of the shell by ADR 0079): installing what was read, the OAuth exchange and sending an app out.
 // The Settings › Notion handler (src/shell/sys/notion.ts) keeps only the screen state and the ops; text and toasts come in as `w`.
+import { b64, utf8 } from "@utopia/util/bytes";
 import { UserError } from "@utopia/util/say";
 import { library } from "@utopia/util/libraryPort";
 import { initialData, parsePackage } from "@utopia/runtime/package";
@@ -38,7 +39,7 @@ export async function oauthToken(c: { user?: string; token?: string }, w: W): Pr
   const req = new AuthRequest({ clientId: c.user!, redirectUri: to, extraParams: { owner: "user" } });
   const r = await req.promptAsync(discovery);
   if (r.type !== "success") throw new UserError("Notion sign-in was cancelled");
-  const basic = globalThis.btoa(`${c.user}:${c.token ?? ""}`);
+  const basic = b64(utf8(`${c.user}:${c.token ?? ""}`));
   const res = await fetch(discovery.tokenEndpoint, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Basic ${basic}` }, body: JSON.stringify({ grant_type: "authorization_code", code: r.params.code, redirect_uri: to }) });
   const j = (await res.json()) as { access_token?: string; error_description?: string };
   if (!j.access_token) throw new UserError(j.error_description ? "Notion sign-in failed: {why}" : "Notion sign-in failed", { why: j.error_description });

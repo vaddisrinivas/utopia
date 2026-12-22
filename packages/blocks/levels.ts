@@ -1,12 +1,15 @@
+import { isObj } from "@utopia/util/obj";
+export { isObj } from "@utopia/util/obj";
 // Levels (ADR 0078): every UI piece and action comes at several heights, each a YAML shorthand for the one below; only level 0 reaches the renderer.
 // A node is `{use: "Name", id, ...props}` among the components of a screen (UI), or an action written as a Step list / Action / Flow / Automation (actions).
 // `long:` on a node drops one level: an array replaces what the node would expand to, an object is merged onto its first component.
 //   UI      0 catalog component · 1 Styled · 2 Piece · 3 Block · 4 Page      (expandUI / expandOnce)
 //   Action  0 op · 1 Step · 2 Action · 3 Flow · 4 Automation                 (actionOnce / expandActions)
 // build() in workspaceTemplate.ts is these expanders applied to a blueprint; the short form (ADR 0077) is a Dashboard and a List per list.
+import { cap } from "@utopia/util/text";
+import { clone } from "@utopia/util/json";
+export { cap };
 type J = Record<string, any>;
-export const isObj = (v: unknown): v is J => !!v && typeof v === "object" && !Array.isArray(v);
-export const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 export const slug = (s: string) => s.replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "x";
 const words = (k: string) => cap(k.replace(/[-_]+/g, " "));
 export const P = (path: string) => ({ "@path": path });
@@ -231,7 +234,7 @@ export function expandActions(actions: J, at: (string | number)[] = []): Out {
 
 /** A whole app with its levels expanded: screens' nodes to catalog components, actions to ops, automations to `utopia.schedule` (their workflow rules come from flowsOf). */
 export function expandApp(app: J): J {
-  const out = JSON.parse(JSON.stringify(app)) as J;
+  const out = clone(app) as J;
   (out.messages ?? []).forEach((m: J, i: number) => { const s = m.createSurface; if (s?.components?.some((c: J) => c.use)) s.components = expandUI(s.components, ["messages", i, "createSurface", "components"]); });
   const u = out.utopia ?? {}, auto = isObj(u.automations) ? u.automations : {}, all = { ...(u.actions ?? {}), ...Object.fromEntries(Object.entries(auto).map(([k, v]) => [k, { use: "Automation", ...(v as J) }])) };
   if (Object.values(all).some((d) => actionLevel(d) !== 0)) {

@@ -1,5 +1,6 @@
 // Call signalling (K11): the messages two peers trade over the relay to set up a WebRTC link. The relay only carries opaque, end-to-end encrypted frames (ADR 0003), so this is the plaintext inside.
 import { z } from "zod";
+import { tryParse } from "@utopia/util/json";
 
 /** A call is a full mesh: at most this many people (each holds MAX_PEERS - 1 links). */
 export const MAX_PEERS = 4;
@@ -15,6 +16,6 @@ export type SignalMsg = z.infer<typeof SignalMsg>;
 
 /** Parse an incoming frame; null when it is not a v1 signal. */
 export const parseSignal = (raw: unknown): SignalMsg | null => {
-  const r = SignalMsg.safeParse(typeof raw === "string" ? (() => { try { return JSON.parse(raw); } catch { return null; } })() : raw);
+  const r = SignalMsg.safeParse(typeof raw === "string" ? (() => { return tryParse(raw, null); })() : raw);
   return r.success ? r.data : null;
 };

@@ -477,16 +477,16 @@ ex_chart button={"name":"Barbell deadlift"} →chart
   /view/exn = "Barbell deadlift"
   headless ok "Done" #5958beaa4e
 finish button={} toast=["Session logged"] native=[["notify",{"cancel":"hiit"}],["awake",false],["haptic",null],["speak","Session logged."]]
-  /sessions = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#a4aacfcab0
+  /sessions = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#3ac85e5516
   /ui/party = 1
   /view/brief = "Sessions this week: 9. Minutes of training this week:…#f5f1f623f2
-  /view/dayl = [{"date":"2026-12-06","id":"s8","kind":"HIIT","mins":1…#e53da586f7
-  /view/rpe = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#a4aacfcab0
+  /view/dayl = [{"date":"2026-12-06","id":"s8","kind":"HIIT","mins":1…#862ad980fe
+  /view/rpe = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#3ac85e5516
   /view/s/hiit = 9
   /view/s/mins = 650
   /view/s/n = 18
   /view/trend/13/value = 1
-  /view/week = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#a4aacfcab0
+  /view/week = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#3ac85e5516
 log_mv button={"id":"m4"} →lift
   /draft/date = "2026-03-14"
   /draft/kg = 60

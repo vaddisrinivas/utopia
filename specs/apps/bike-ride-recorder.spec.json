@@ -654,5 +654,21 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "rides": [
+     {
+      "name": "x",
+      "date": "2026-01-01",
+      "km": 0,
+      "mins": 0,
+      "climb": 0
+     }
+    ]
+   }
+  }
+ ]
 }

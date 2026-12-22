@@ -1,4 +1,5 @@
 import { fingerprint, verify, type Signature } from "@utopia/spec/sign";
+import { localDay } from "@utopia/util/date";
 
 // What a custom build allows (docs/guide/custom-builds.md). `npm run build:custom` signs the build profile's manifest and puts it in
 // EXPO_PUBLIC_UTOPIA_BUILD, which Expo inlines into the bundle. No manifest = a stock build, nothing limited. Everything here only
@@ -45,7 +46,7 @@ export const buildPolicy = (): { hosts?: string[]; deny?: string[]; relays?: str
 export function aiUsed(now = Date.now()): boolean {
   const cap = limit("aiPerDay");
   if (cap === undefined) return true;
-  const k = `utopia:aiday:${new Date(now).toLocaleDateString("en-CA")}`, n = Number(globalThis.localStorage?.getItem(k) ?? 0);
+  const k = `utopia:aiday:${localDay(now)}`, n = Number(globalThis.localStorage?.getItem(k) ?? 0);
   if (n >= cap) return false;
   globalThis.localStorage?.setItem(k, String(n + 1));
   return true;

@@ -570,5 +570,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "guests": [
+     {
+      "guest": "x",
+      "host": "x",
+      "arrive": "2026-01-01",
+      "ok": false
+     }
+    ]
+   }
+  }
+ ]
 }

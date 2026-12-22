@@ -1,7 +1,7 @@
 # clubpage-meetings — Club Page
 
 ## data
-start #b3ffa7a908 meetings:[3] draft:object ui:object view:object $me:object
+start #2209f0e1c4 meetings:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "meets"
 computed /view/desc = true
 computed /view/list = [{"book":"Pachinko","host":"Ben","id":"s2","meets":"20…#a1e8cc757a
@@ -65,7 +65,7 @@ newer data kept: 2
     TextField#in_book label="Book" variant="shortText" value="" placeholder="e.g. The Midnight Library" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ba3620348c
     DateTimeInput#in_meets label="Meets" enableDate=true quick=false value=""
     TextField#in_host label="Host" variant="shortText" value="" placeholder="e.g. Anna"
-    TextField#in_status label="Status" variant="shortText" value=["Voting"] placeholder="e.g. Chosen"
+    TextField#in_status label="Status" variant="shortText" value="Voting" placeholder="e.g. Chosen"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#cancel variant="borderless" action=cancel{}
@@ -77,7 +77,7 @@ newer data kept: 2
     TextField#in_book label="Book" variant="shortText" value="" placeholder="e.g. The Midnight Library" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ba3620348c
     DateTimeInput#in_meets label="Meets" enableDate=true quick=false value=""
     TextField#in_host label="Host" variant="shortText" value="" placeholder="e.g. Anna"
-    TextField#in_status label="Status" variant="shortText" value=["Voting"] placeholder="e.g. Chosen"
+    TextField#in_status label="Status" variant="shortText" value="Voting" placeholder="e.g. Chosen"
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
@@ -115,14 +115,13 @@ dup button={"book":"Pachinko","host":"Ben","id":"s2","meets":"2027-01-09"…#096
   /view/md = "# Club Page\n\n- Pachinko\n- Pachinko\n- The Midnight…#084e9dd7d9
   /view/s/count = 4
   /view/s/week = 4
-  headless ok "Meeting copied" #4892d52f37
+  headless ok "Meeting copied" #937aa53063
 edit button={"id":"s2"} →edit
   /draft/book = "Pachinko"
   /draft/host = "Ben"
   /draft/id = "s2"
   /draft/meets = "2027-01-09"
   /draft/remind = ∅
-  /draft/status = "Voting"
   /ui/editing = "s2"
   /view/history/0/item = {"book":"Pachinko","host":"Ben","id":"s2","meets":"202…#0964a02edb
   headless ok "Done" #e12a2c567e

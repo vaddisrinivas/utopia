@@ -2,7 +2,7 @@ import "./nav";
 import * as Clipboard from "expo-clipboard";
 import { BRAND } from "../../brand";
 import { library } from "@utopia/device/device";
-import { report, diag, type SyncState, type Why } from "@utopia/sync/syncStatus";
+import { report, diag, waiting, type SyncState, type Why } from "@utopia/sync/syncStatus";
 import { ops, provide, system } from "../capabilities";
 import { locale } from "../strings";
 import { nm, w } from "../strings/localize";
@@ -37,15 +37,15 @@ provide("sync", "Where the data is overall and per app, last success and error, 
     lines: [
       { text: w("Last success: {when}", { when: when(d.ok) }) },
       { text: d.err ? w("Last error: {msg}", { msg: said(d.err.why, d.err.msg) }) : w("Last error: none") },
-      { text: w("Pending changes: {n}", { n: all.pending }) },
+      { text: w("Pending changes: {n}", { n: waiting(on, all.pending) }) },
       { text: d.probe ? (d.probe.up ? w("Relay: reachable ({ms} ms)", { ms: d.probe.ms }) : w("Relay: can't be reached")) : w("Relay: not checked") },
       ...one(library.syncedVia(), { text: w("Route: {via}", { via: library.syncedVia() }) }),
     ],
-    apps: library.all().map((p) => { const s = apps[p.utopia.id]; return { id: p.utopia.id, name: nm(p), sub: `${STATE[s.state].label()}${s.pending ? ` · ${w("{n} waiting", { n: s.pending })}` : ""}` }; }),
+    apps: library.all().map((p) => { const s = apps[p.utopia.id]; return { id: p.utopia.id, name: nm(p), sub: `${STATE[s.state].label()}${waiting(on, s.pending) ? ` · ${w("{n} waiting", { n: waiting(on, s.pending) })}` : ""}` }; }),
   };
 });
 ops("sync", {
-  now: ["Sync now; says whether it worked", "", async () => { try { await library.sync(true); return w("✓ Synced"); } catch (e) { return `✗ ${(e as Error).message}`; } }, "string"],
+  now: ["Sync now; says whether it worked", "", async () => { if (!library.syncConfig() && !library.folderAt()) return w("Sync is off"); try { await library.sync(true); return w("✓ Synced"); } catch (e) { return `✗ ${(e as Error).message}`; } }, "string"],
   check: ["Check whether the relay can be reached", "", async () => { const r = await library.probe(); return r ? (r.up ? w("Relay: reachable ({ms} ms)", { ms: r.ms }) : w("Relay: can't be reached")) : w("Relay: not checked"); }, "string"],
   copy: ["Copy sync diagnostics: states and counts only, no code, address, app name or data", "", async () => {
     const { all } = library.dataStates();

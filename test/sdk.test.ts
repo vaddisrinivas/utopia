@@ -1,10 +1,10 @@
 // SDK (ADR 0067): typed TS compiles to the app JSON; notes written in the SDK equals apps/notes.utopia.json; spec 3 fields validate.
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "fs";
-import { app, call, el, compile, demo, event, machine, path, problems, screen, step, ui } from "@utopia/sdk/src";
-import { decompile } from "@utopia/sdk/src/decompile";
-import { validateFile } from "@utopia/sdk/src/validate";
-import tinyExample from "@utopia/sdk/examples/tiny";
+import { app, call, el, compile, demo, event, machine, path, problems, screen, step, ui } from "@utopia/forge/sdk/src";
+import { decompile } from "@utopia/forge/sdk/src/decompile";
+import { validateFile } from "@utopia/forge/sdk/src/validate";
+import tinyExample from "@utopia/forge/sdk/examples/tiny";
 
 const tiny = (extra = {}) => app({ name: "Tiny", description: "d", screens: [screen("home", [ui.Text("t", { text: path("/n") }), ui.Button("b", { child: "t", action: event("bump") }), ui.Column("root", { children: ["b"] })], { dataModel: { n: 1 } })], utopia: { v: 1, id: "tiny", actions: { bump: [{ set: "/n", to: call("add", { a: path("/n"), b: 1 }) }] } }, ...extra });
 

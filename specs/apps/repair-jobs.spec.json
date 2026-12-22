@@ -319,5 +319,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "jobs": [
+     {
+      "item": "x",
+      "cust": "x",
+      "status": "x",
+      "cost": 0
+     }
+    ]
+   }
+  }
+ ]
 }

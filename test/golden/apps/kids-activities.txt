@@ -1,7 +1,7 @@
 # kids-activities — Kids Activities
 
 ## data
-start #4535832591 activities:[3] draft:object ui:object view:object $me:object
+start #b9e38864c4 activities:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "name"
 computed /view/desc = false
 computed /view/list = [{"day":"Sat","id":"s1","kid":"Sam","name":"Football",…#1b00c76c24
@@ -66,8 +66,8 @@ newer data kept: 2
   Column#root
     Text#title text="## New activity"
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Football" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
-    TextField#in_kid label="Kid" variant="shortText" value=["Sam"] placeholder="e.g. Sam"
-    TextField#in_day label="Day" variant="shortText" value=["Mon"] placeholder="e.g. Sat"
+    TextField#in_kid label="Kid" variant="shortText" value="Sam" placeholder="e.g. Sam"
+    TextField#in_day label="Day" variant="shortText" value="Mon" placeholder="e.g. Sat"
     CheckBox#in_paid label="Paid" value=false
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
@@ -78,8 +78,8 @@ newer data kept: 2
   Column#root
     Text#title text="## Edit activity"
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Football" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
-    TextField#in_kid label="Kid" variant="shortText" value=["Sam"] placeholder="e.g. Sam"
-    TextField#in_day label="Day" variant="shortText" value=["Mon"] placeholder="e.g. Sat"
+    TextField#in_kid label="Kid" variant="shortText" value="Sam" placeholder="e.g. Sam"
+    TextField#in_day label="Day" variant="shortText" value="Mon" placeholder="e.g. Sat"
     CheckBox#in_paid label="Paid" value=false
     Text#f_hist_h text="### History"
     List#f_hist
@@ -114,11 +114,10 @@ dup button={"day":"Sat","id":"s1","kid":"Sam","name":"Football","paid":true} toa
   /view/s/count = 4
   /view/s/done = 2
   /view/s/pct = 50
-  headless ok "Activity copied" #e5db8ae4be
+  headless ok "Activity copied" #ff113f887b
 edit button={"id":"s1"} →edit
   /draft/day = "Sat"
   /draft/id = "s1"
-  /draft/kid = "Sam"
   /draft/name = "Football"
   /draft/paid = true
   /ui/editing = "s1"

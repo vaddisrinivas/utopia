@@ -169,5 +169,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "photos": [
+     {
+      "photo": "x",
+      "preset": "x",
+      "rating": 0,
+      "exported": false
+     }
+    ]
+   }
+  }
+ ]
 }

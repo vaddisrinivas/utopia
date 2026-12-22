@@ -562,5 +562,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "rides": [
+     {
+      "route": "x",
+      "date": "2026-01-01",
+      "fare": 0,
+      "why": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -6,7 +6,7 @@ let listener: (a: { params?: Record<string, unknown> }) => void = () => undefine
 const setItems = vi.fn(async () => undefined);
 vi.mock("expo-quick-actions", () => ({ initial: { id: "/inbox", title: "Inbox", params: { path: "/inbox" } }, isSupported: async () => true, setItems, addListener: (f: typeof listener) => ((listener = f), { remove: vi.fn() }) }));
 vi.mock("../src/shell/commands", () => ({ COMMANDS: [{ id: "open", run }] }));
-vi.mock("react-native", () => ({ Platform: { OS: "ios" } }));
+vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), AccessibilityInfo: { isReduceTransparencyEnabled: async () => false, addEventListener: () => ({ remove() {} }) }, ...(({ Platform: { OS: "ios" } })) }));
 
 const { PLACES, startQuickActions } = await import("@utopia/native/quickActions");
 

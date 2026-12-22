@@ -1,7 +1,7 @@
 # preg-appointments — Antenatal Appointments
 
 ## data
-start #4f219d6dba appointments:[3] draft:object ui:object view:object $me:object
+start #33932bb4ba appointments:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "date"
 computed /view/desc = true
 computed /view/list = [{"date":"2026-12-09","id":"s1","kind":"Scan","name":"…#b6d1014a47
@@ -71,7 +71,7 @@ newer data kept: 2
     Text#title text="## New appointment"
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. 12-week scan" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
     DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
-    TextField#in_kind label="Kind" variant="shortText" value=["Midwife"] placeholder="e.g. Scan"
+    TextField#in_kind label="Kind" variant="shortText" value="Midwife" placeholder="e.g. Scan"
     TextField#in_notes label="Notes" variant="shortText" value="" placeholder="e.g. Bring full bladder"
     CheckBox#f_remind label="Remind me on the Date" value=false
     Button#save variant="primary" action=save{}
@@ -86,7 +86,7 @@ newer data kept: 2
     Text#title text="## Edit appointment"
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. 12-week scan" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
     DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
-    TextField#in_kind label="Kind" variant="shortText" value=["Midwife"] placeholder="e.g. Scan"
+    TextField#in_kind label="Kind" variant="shortText" value="Midwife" placeholder="e.g. Scan"
     TextField#in_notes label="Notes" variant="shortText" value="" placeholder="e.g. Bring full bladder"
     CheckBox#f_remind label="Remind me on the Date" value=false
     Text#f_hist_h text="### History"
@@ -106,7 +106,7 @@ newer data kept: 2
 
 ## actions
 add_by_voice args={} toast=["Say what to add"]
-  headless ok "Done" #d7182296e4
+  headless ok "Done" #b475b24f8d
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🩺 "}]]
   /ui/added = "added"
 cancel button={}
@@ -124,14 +124,14 @@ dictate button={} native=[["dictate",null]]
   /draft/notes = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
 dup button={"date":"2026-12-09","id":"s1","kind":"Scan","name":"12-week s…#c386854229 toast=["Appointment copied"] native=[["haptic",null]]
-  /appointments = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-09",…#14c1622a48
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-09",…#14c1622a48
+  /appointments = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-09",…#45f09982c2
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-09",…#45f09982c2
   /view/chart/0/value = 2
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-09",…#14c1622a48
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-09",…#45f09982c2
   /view/md = "# Antenatal Appointments\n\n- 12-week scan\n- 12-week…#fb7b445322
   /view/s/count = 4
   /view/s/week = 4
-  headless ok "Appointment copied" #8d2eda6e98
+  headless ok "Appointment copied" #03f4e55c25
 edit button={"id":"s1"} →edit
   /draft/date = "2026-12-09"
   /draft/id = "s1"
@@ -157,11 +157,11 @@ save button={} toast=["Appointment is required"]
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"preg-appointments.md","text":"# Antenatal Appointments\n\n- 12-week scan\n- Midwife visit\n- Glucose test"}]]
 share button={} native=[["share","🩺 Antenatal Appointments\n• 12-week scan\n• Midwife visit\n• Glucose test"]]
 speak_add button={} native=[["dictate",null],["haptic",null]]
-  /appointments = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#798309b9a8
+  /appointments = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#e4e165ac77
   /ui/said = "two lattes and a croissant"
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#798309b9a8
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#e4e165ac77
   /view/chart = [{"label":"—","value":1},{"label":"Scan","value":1},{"…#6fb483402b
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#798309b9a8
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#e4e165ac77
   /view/md = "# Antenatal Appointments\n\n- two lattes and a croiss…#62f21a85b0
   /view/s/count = 4
 

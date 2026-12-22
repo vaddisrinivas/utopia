@@ -958,5 +958,18 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "rounds": [
+     {
+      "score": 0,
+      "date": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

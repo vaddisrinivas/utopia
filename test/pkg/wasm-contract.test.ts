@@ -1,6 +1,6 @@
-// @utopia/wasm contract: the permission table behind every sandbox backend (pure, no engine started).
+// @utopia/runtime/wasm contract: the permission table behind every sandbox backend (pure, no engine started).
 import { describe, expect, it } from "vitest";
-import { DEFAULT_LIMITS, SandboxError, createSandbox, entryOf, grantedNames, makeDispatcher, type HostEntry } from "@utopia/wasm";
+import { DEFAULT_LIMITS, SandboxError, createSandbox, entryOf, grantedNames, makeDispatcher, type HostEntry } from "@utopia/runtime/wasm";
 
 const table: Record<string, HostEntry> = {
   add: (a, b) => (a as number) + (b as number),

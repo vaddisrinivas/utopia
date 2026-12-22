@@ -3,8 +3,8 @@ import type { JsonObject } from "@utopia/a2ui";
 import { newId } from "@utopia/util/id";
 import { coerce, initialData, shapeOf, typeOf, type Shape, type UtopiaPackage } from "@utopia/runtime/package";
 import { parseCsv, toCsv } from "@utopia/blocks/csvText";
+import { isObj } from "@utopia/util/obj";
 
-const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === "object" && !Array.isArray(x);
 const HIDDEN = new Set(["id", "at"]); // the runtime adds these; they are not columns
 
 /** The lists an app has: those with a shape, or holding items now. */

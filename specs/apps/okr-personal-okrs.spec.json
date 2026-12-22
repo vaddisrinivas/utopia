@@ -461,5 +461,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "objectives": [
+     {
+      "objective": "x",
+      "result": "x",
+      "pct": 0,
+      "area": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

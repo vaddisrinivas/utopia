@@ -380,7 +380,7 @@ add_found args={} toast=["Added"] native=[["haptic",null]]
   /view/m/Breakfast = [{"at":"2026-03-14T15:09:26.000Z","carbs":0,"date":"20…#ffdb9833d3
   /view/streak = 1
   /view/today = [{"at":"2026-03-14T15:09:26.000Z","carbs":0,"date":"20…#ffdb9833d3
-  headless ok "Added" #661ded665d
+  headless ok "Added" #faeb2ea86f
 add_now button={} →add
   /ui/meal/0 = "Snack"
   headless ok "Done" #f265ff0055
@@ -389,11 +389,11 @@ add_open button={"meal":"Breakfast"} →add
 add_scanned button={} toast=["Scan a barcode first"]
   headless ok "Scan a barcode first" #67e19d7b69
 again button={"carbs":54,"fat":7,"food":"Oatmeal and berries","kcal":320,"m…#c9707741af toast=["Added to today"] native=[["haptic",null]]
-  /foods = [{"at":"2026-03-14T15:09:26.000Z","carbs":54,"date":"2…#bbeb3583a5
+  /foods = [{"at":"2026-03-14T15:09:26.000Z","carbs":54,"date":"2…#b69062c530
   /stats/last = "2026-03-14"
   /stats/streak = 1
-  /view/list = [{"carbs":54,"date":"2026-12-07","fat":7,"food":"Oatme…#240d50da74
-  /view/m/Breakfast = [{"at":"2026-03-14T15:09:26.000Z","carbs":54,"date":"2…#cfef0268f4
+  /view/list = [{"carbs":54,"date":"2026-12-07","fat":7,"food":"Oatme…#f0a4334e86
+  /view/m/Breakfast = [{"at":"2026-03-14T15:09:26.000Z","carbs":54,"date":"2…#fadc316028
   /view/macrokcal/0/value = 44
   /view/macrokcal/1/value = 216
   /view/macrokcal/2/value = 63
@@ -407,9 +407,9 @@ again button={"carbs":54,"fat":7,"food":"Oatmeal and berries","kcal":320,"m…#c
   /view/s/protein = 11
   /view/s/week = 16010
   /view/streak = 1
-  /view/today = [{"at":"2026-03-14T15:09:26.000Z","carbs":54,"date":"2…#cfef0268f4
+  /view/today = [{"at":"2026-03-14T15:09:26.000Z","carbs":54,"date":"2…#fadc316028
   /view/trend/13/value = 320
-  headless ok "Added to today" #f82debdc43
+  headless ok "Added to today" #f9139685e2
 ai_est button={} toast=["Describe what you ate first"]
   headless ok "Describe what you ate first" #67e19d7b69
 ai_use button={} toast=["Tap Estimate first"]
@@ -445,19 +445,19 @@ ex_save button={} toast=["Enter the calories burned"]
   headless ok "Enter the calories burned" #67e19d7b69
 fast_done args={} toast=["Fast complete"] native=[["haptic",null]]
   /fastcur = ∅
-  /fasts = [{"date":"2026-12-06","goal":16,"hours":16.5,"id":"x0"…#c8c91199a3
-  /view/fasts = [{"date":"2026-12-06","goal":16,"hours":16.5,"id":"x0"…#c8c91199a3
-  headless ok "Fast complete" #29b854d4ee
+  /fasts = [{"date":"2026-12-06","goal":16,"hours":16.5,"id":"x0"…#687b2d0dbe
+  /view/fasts = [{"date":"2026-12-06","goal":16,"hours":16.5,"id":"x0"…#687b2d0dbe
+  headless ok "Fast complete" #06588e8d68
 fast_toggle button={} toast=["Fast started"] native=[["notify",{"at":"2026-03-15T07:09:26.000Z","body":"You made it to 16 hours. Time to eat.","id":"fast","title":"Fast complete"}],["haptic",null]]
-  /fastcur = [{"at":"2026-03-14T15:09:26.000Z","end":"2026-03-15T07…#99b0bb80d9
-  /view/fc = {"at":"2026-03-14T15:09:26.000Z","end":"2026-03-15T07:…#3f86880c4f
-  headless ok "Fast started" #bb5c2f8e5e
+  /fastcur = [{"at":"2026-03-14T15:09:26.000Z","end":"2026-03-15T07…#6c30ee0bb8
+  /view/fc = {"at":"2026-03-14T15:09:26.000Z","end":"2026-03-15T07:…#2d03fa5547
+  headless ok "Fast started" #e360baec58
 log_my button={"carbs":52,"fat":9,"kcal":340,"name":"Overnight oats","protein":14} toast=["Logged"] native=[["haptic",null]]
-  /foods = [{"at":"2026-03-14T15:09:26.000Z","carbs":52,"date":"2…#103e292191
+  /foods = [{"at":"2026-03-14T15:09:26.000Z","carbs":52,"date":"2…#acabbfeb87
   /stats/last = "2026-03-14"
   /stats/streak = 1
-  /view/list = [{"carbs":54,"date":"2026-12-07","fat":7,"food":"Oatme…#75837b6c6a
-  /view/m/Breakfast = [{"at":"2026-03-14T15:09:26.000Z","carbs":52,"date":"2…#8adc3143c7
+  /view/list = [{"carbs":54,"date":"2026-12-07","fat":7,"food":"Oatme…#ab524082fe
+  /view/m/Breakfast = [{"at":"2026-03-14T15:09:26.000Z","carbs":52,"date":"2…#cce596ded0
   /view/macrokcal/0/value = 56
   /view/macrokcal/1/value = 208
   /view/macrokcal/2/value = 81
@@ -471,17 +471,17 @@ log_my button={"carbs":52,"fat":9,"kcal":340,"name":"Overnight oats","protein":1
   /view/s/protein = 14
   /view/s/week = 16030
   /view/streak = 1
-  /view/today = [{"at":"2026-03-14T15:09:26.000Z","carbs":52,"date":"2…#8adc3143c7
+  /view/today = [{"at":"2026-03-14T15:09:26.000Z","carbs":52,"date":"2…#cce596ded0
   /view/trend/13/value = 340
-  headless ok "Logged" #81389f06c4
+  headless ok "Logged" #2837017257
 log_plan args={} toast=["Logged from your plan"] native=[["haptic",null]]
-  /foods = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#b354714e0c
+  /foods = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#41b26d06ad
   /stats/last = "2026-03-14"
   /stats/streak = 1
-  /view/list = [{"carbs":54,"date":"2026-12-07","fat":7,"food":"Oatme…#f0818da6eb
+  /view/list = [{"carbs":54,"date":"2026-12-07","fat":7,"food":"Oatme…#ab1b201428
   /view/streak = 1
-  /view/today = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#b53b86ad50
-  headless ok "Logged from your plan" #182a0478f2
+  /view/today = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#8eafa730a0
+  headless ok "Logged from your plan" #47fe38e928
 manual button={} →edit
   /draft/date = "2026-03-14"
   headless ok "Done" #3c3fdf06c4
@@ -516,9 +516,9 @@ water_down button={}
   headless ok "Done" #67e19d7b69
 water_up button={} native=[["haptic",null]]
   /view/s/water = 1
-  /view/wt = {"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14","…#d96d7a24bc
-  /waterlog = [{"date":"2026-12-07","glasses":6,"id":"h0"},{"date":"…#76384df01b
-  headless ok "Done" #1796d1e38e
+  /view/wt = {"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14","…#f8a000c4bf
+  /waterlog = [{"date":"2026-12-07","glasses":6,"id":"h0"},{"date":"…#20073fefe4
+  headless ok "Done" #b1b33b792d
 weigh button={} toast=["Enter your weight"]
   headless ok "Enter your weight" #67e19d7b69
 

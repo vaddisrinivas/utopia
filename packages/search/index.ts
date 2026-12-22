@@ -1,9 +1,11 @@
 // ADR 0066: one on-device index across all apps. Docs hash to one of N minisearch shards (N=1 on desktop, several on phones so each
 // stays ~10-30k docs); shards are persisted and loaded lazily on first query/write; a query fans out to the shards and merges by score.
+import { fold } from "@utopia/util/text";
 import MiniSearch from "minisearch";
 import type { Adapter, Change, Doc, Search, SearchHit } from "../../spec/v3/storage";
 import { cosine, hashEmbedder, type Embedder } from "./embed";
 import { hash32 } from "@utopia/util/hash";
+import { b64 as bytesB64, unb64 as bytesUnb64 } from "@utopia/util/bytes";
 export { hashEmbedder, type Embedder } from "./embed";
 
 /** Where shards live (kv, files, sqlite blob...). Values are strings. */
@@ -17,13 +19,12 @@ export type Options = {
   embedder?: Embedder;
 };
 
-const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const SEP = "\u0000";
 const text = (doc: Doc, fields: string[]) => fields.map((f) => doc[f]).filter((v) => typeof v === "string" || typeof v === "number").map(String);
 const mk = () => new MiniSearch<{ k: string; t: string; b: string }>({ idField: "k", fields: ["t", "b"], processTerm: (t) => fold(t), searchOptions: { prefix: true, boost: { t: 2 } } });
 
-const b64 = (u: Int8Array) => { let s = ""; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...new Uint8Array(u.buffer, u.byteOffset + i, Math.min(8192, u.length - i))); return btoa(s); };
-const unb64 = (s: string) => { const r = atob(s), u = new Int8Array(r.length); for (let i = 0; i < r.length; i++) u[i] = r.charCodeAt(i); return u; };
+const b64 = (u: Int8Array) => bytesB64(new Uint8Array(u.buffer, u.byteOffset, u.length));
+const unb64 = (s: string) => new Int8Array(bytesUnb64(s).buffer);
 
 type Shard = { ms: MiniSearch<{ k: string; t: string; b: string }>; vec: Map<string, Int8Array>; dirty: boolean };
 

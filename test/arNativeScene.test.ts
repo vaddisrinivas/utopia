@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arSceneJson } from "@utopia/core/arNative";
+import { arSceneJson } from "@utopia/kit/components/arNative";
 import type { SceneDoc } from "@utopia/scene";
 
 // An AR scene with a pin kept at the session origin, a sound and a ball (the fitness form-check / home finder shape).

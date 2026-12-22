@@ -186,8 +186,8 @@ describe("the sync ladder", () => {
   it("routeList: known routes once each in the order given; junk falls back to the default", () => {
     expect(routeList("relay, folder, relay, bogus")).toEqual(["relay", "folder"]);
     expect(routeList(["nostr", "nearby"])).toEqual(["nostr", "nearby"]);
-    expect(routeList("bogus")).toEqual(["nearby", "peers", "relay", "nostr", "folder"]);
-    expect(routeList(null)).toHaveLength(5);
+    expect(routeList("bogus")).toEqual(["nearby", "peers", "relay", "folder"]); // no public relays by default
+    expect(routeList(null)).toHaveLength(4);
   });
   it("climb: skips what isn't set up, moves on past a failure or a miss, stops at the first that works", async () => {
     const seen: string[] = [], fails: string[] = [];
@@ -198,7 +198,7 @@ describe("the sync ladder", () => {
       nostr: () => { seen.push("nostr"); return Promise.resolve(true); },
       folder: () => { seen.push("folder"); return Promise.resolve(true); },
     };
-    expect(await climb(routeList(null), run, (r) => fails.push(r))).toEqual({ via: "nostr", tried: 3 });
+    expect(await climb(routeList("nearby, peers, relay, nostr, folder"), run, (r) => fails.push(r))).toEqual({ via: "nostr", tried: 3 });
     expect(seen).toEqual(["nearby", "relay", "nostr"]);
     expect(fails).toEqual(["relay"]);
   });

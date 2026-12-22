@@ -342,5 +342,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "risks": [
+     {
+      "risk": "x",
+      "level": "x",
+      "plan": "x",
+      "handled": false
+     }
+    ]
+   }
+  }
+ ]
 }

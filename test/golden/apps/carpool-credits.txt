@@ -1,7 +1,7 @@
 # carpool-credits — Carpool Credits
 
 ## data
-start #d4abe2e56f rides:[3] draft:object ui:object view:object $me:object
+start #08a31d01e1 rides:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "date"
 computed /view/desc = true
 computed /view/list = [{"date":"2026-12-03","id":"s3","km":15,"role":"Driver…#53935c2082
@@ -68,7 +68,7 @@ newer data kept: 2
     TextField#in_with label="With" variant="shortText" value="" placeholder="e.g. Ana" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a79bc393cc
     DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
     TextField#in_km label="Km" variant="number" value=0
-    TextField#in_role label="Role" variant="shortText" value=["Driver"] placeholder="e.g. Driver"
+    TextField#in_role label="Role" variant="shortText" value="Driver" placeholder="e.g. Driver"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#cancel variant="borderless" action=cancel{}
@@ -84,7 +84,7 @@ newer data kept: 2
     TextField#in_with label="With" variant="shortText" value="" placeholder="e.g. Ana" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a79bc393cc
     DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
     TextField#in_km label="Km" variant="number" value=0
-    TextField#in_role label="Role" variant="shortText" value=["Driver"] placeholder="e.g. Driver"
+    TextField#in_role label="Role" variant="shortText" value="Driver" placeholder="e.g. Driver"
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
@@ -128,7 +128,7 @@ dup button={"date":"2026-12-03","id":"s3","km":15,"role":"Driver","with":"Ana"} 
   /view/s/count = 4
   /view/s/total = 60
   /view/s/week = 60
-  headless ok "Ride copied" #b4f9d48edf
+  headless ok "Ride copied" #5573e928aa
 edit button={"id":"s3"} →edit
   /draft/date = "2026-12-03"
   /draft/id = "s3"
@@ -136,7 +136,6 @@ edit button={"id":"s3"} →edit
   /draft/photo = ∅
   /draft/place = ∅
   /draft/remind = ∅
-  /draft/role = "Driver"
   /draft/with = "Ana"
   /ui/editing = "s3"
   /view/history/0/item = {"date":"2026-12-03","id":"s3","km":15,"role":"Driver","with":"Ana"}

@@ -18,7 +18,7 @@ export default defineCapability({
       check: (def, { at, suggest }) => gameProblems(def.game, suggest).map((m) => `${at}: game ${m}`), // rules and entities are the game's own data (gameDef.ts), not paths into the app's
     },
   },
-  renderer: { from: "packages/core/game", export: "GAME" },
+  renderer: { from: "packages/kit/capabilities/game/renderer", export: "GAME" },
   skill: "skill.md",
   when: "\\b(games?|arcade|platformer|maze|shooter|racing)\\b|tilt (to|game)|physics",
   fallback: "Games need WebAssembly in the browser; without it the game shows a one-line note instead",

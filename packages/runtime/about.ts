@@ -1,7 +1,8 @@
 import type { About, UtopiaPackage } from "@utopia/spec/src/format";
+import { isObj } from "@utopia/util/obj";
+import { same } from "@utopia/util/json";
 
 /** What an app says about itself (utopia.about): shown on its page, kept through every edit; the assistant and updates are held to it. */
-const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 const strings = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "string");
 
 /** What is wrong with an `about` block (check() reports these). */
@@ -14,7 +15,6 @@ export function aboutProblems(a: unknown): string[] {
   return out;
 }
 
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const made = (p: UtopiaPackage) => p.messages.flatMap((m) => ("createSurface" in m ? [m.createSurface] : []));
 const components = (p: UtopiaPackage) => made(p).flatMap((s) => (s.components ?? []) as { id?: string; [k: string]: unknown }[]);
 const surface = (p: UtopiaPackage, id: string) => made(p).find((s) => s.surfaceId === id);
@@ -55,7 +55,7 @@ export function changes(base: UtopiaPackage, next: UtopiaPackage): string[] {
   rm("permissions", gone(a.permissions ?? [], b.permissions ?? []));
   add("lists", gone(lists(b), lists(a))); add("actions", gone(keys(b.actions), keys(a.actions))); add("screens", gone(screens(next), screens(base)));
   add("permissions", gone(b.permissions ?? [], a.permissions ?? [])); add("schedules", gone((b.schedule ?? []).map((s) => s.run), (a.schedule ?? []).map((s) => s.run)));
-  const same = (x: unknown, y: unknown) => JSON.stringify(x) === JSON.stringify(y), sc = (p: UtopiaPackage) => Object.fromEntries(made(p).map((s) => [s.surfaceId as string, s.components]));
+  const sc = (p: UtopiaPackage) => Object.fromEntries(made(p).map((s) => [s.surfaceId as string, s.components]));
   const edited = (x: Record<string, unknown>, y: Record<string, unknown>) => keys(x).filter((k) => k in y && !same(x[k], y[k])); // kept but changed: a tweak ("harder", "blue") is not nothing
   const ea = edited(a.actions ?? {}, b.actions ?? {}), es = edited(sc(base), sc(next));
   if (ea.length) out.push(`Changes actions: ${ea.join(", ")}`);

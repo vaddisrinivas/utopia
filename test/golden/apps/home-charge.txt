@@ -1,7 +1,7 @@
 # home-charge — Home Charging Cost
 
 ## data
-start #61e9c60f11 charges:[3] draft:object ui:object view:object $me:object
+start #2ea4552e52 charges:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "date"
 computed /view/desc = true
 computed /view/list = [{"date":"2026-12-06","id":"s3","kwh":15,"note":"Sunny…#0b613e30fc
@@ -68,7 +68,7 @@ newer data kept: 2
     TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Overnight" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dda9940469
     DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
     TextField#in_kwh label="Kwh" variant="number" value=0
-    TextField#in_tariff label="Tariff" variant="shortText" value=["Peak"] placeholder="e.g. Off-peak"
+    TextField#in_tariff label="Tariff" variant="shortText" value="Peak" placeholder="e.g. Off-peak"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#cancel variant="borderless" action=cancel{}
@@ -80,7 +80,7 @@ newer data kept: 2
     TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Overnight" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dda9940469
     DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
     TextField#in_kwh label="Kwh" variant="number" value=0
-    TextField#in_tariff label="Tariff" variant="shortText" value=["Peak"] placeholder="e.g. Off-peak"
+    TextField#in_tariff label="Tariff" variant="shortText" value="Peak" placeholder="e.g. Off-peak"
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
@@ -125,7 +125,7 @@ dup button={"date":"2026-12-06","id":"s3","kwh":15,"note":"Sunny noon","tariff":
   /view/s/count = 4
   /view/s/total = 67
   /view/s/week = 67
-  headless ok "Charge copied" #b17f7a444a
+  headless ok "Charge copied" #0630dec519
 edit button={"id":"s3"} →edit
   /draft/date = "2026-12-06"
   /draft/id = "s3"

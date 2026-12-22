@@ -5335,5 +5335,37 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "items": [
+     {
+      "name": "x",
+      "qty": 0,
+      "aisle": "x",
+      "store": "x",
+      "note": "x",
+      "got": false,
+      "photo": "x",
+      "code": "x"
+     }
+    ],
+    "staples": [
+     {
+      "name": "x",
+      "aisle": "x"
+     }
+    ],
+    "meals": [
+     {
+      "name": "x",
+      "date": "2026-01-01",
+      "ings": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -271,5 +271,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "tackle": [
+     {
+      "item": "x",
+      "type": "x",
+      "qty": 0,
+      "restock": false
+     }
+    ]
+   }
+  }
+ ]
 }

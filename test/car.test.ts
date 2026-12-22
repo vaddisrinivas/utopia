@@ -4,8 +4,8 @@ import { createRequire } from "node:module";
 import { describe, expect, it, vi } from "vitest";
 
 const native = vi.hoisted(() => ({ car: undefined as (() => string) | undefined }));
-vi.mock("expo", () => ({ requireOptionalNativeModule: () => ({ car: () => native.car?.(), addListener: () => ({ remove: () => undefined }) }) }));
-vi.mock("react-native", () => ({ Platform: { OS: "web", select: (o: Record<string, unknown>) => o.web ?? o.default }, AppState: { addEventListener: () => ({ remove: () => undefined }) }, Text: "Text", View: "View", StyleSheet: { create: (s: unknown) => s, flatten: (s: unknown) => s }, Dimensions: { get: () => ({ width: 400, height: 800 }) }, PixelRatio: { get: () => 2, getFontScale: () => 1 } }));
+vi.mock("expo", async () => ({ ...(await vi.importActual<object>("expo-modules-core")), isRunningInExpoGo: () => false, reloadAppAsync: async () => undefined, requireNativeView: () => () => null, ...(({ requireOptionalNativeModule: () => ({ car: () => native.car?.(), addListener: () => ({ remove: () => undefined }) }) })) }));
+vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), AccessibilityInfo: { isReduceTransparencyEnabled: async () => false, addEventListener: () => ({ remove() {} }) }, ...(({ Platform: { OS: "web", select: (o: Record<string, unknown>) => o.web ?? o.default }, AppState: { addEventListener: () => ({ remove: () => undefined }) }, Text: "Text", View: "View", StyleSheet: { create: (s: unknown) => s, flatten: (s: unknown) => s }, Dimensions: { get: () => ({ width: 400, height: 800 }) }, PixelRatio: { get: () => 2, getFontScale: () => 1 } })) }));
 const { readCar } = await import("../src/shell/car");
 const { carManifest } = createRequire(import.meta.url)("../plugins/car.js") as { carManifest: (m: unknown) => { manifest: Record<string, any> } }; // eslint-disable-line @typescript-eslint/no-explicit-any
 

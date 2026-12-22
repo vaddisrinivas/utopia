@@ -1,5 +1,7 @@
 import { Gunzip, unzipSync } from "fflate";
 import { UserError } from "@utopia/util/say";
+const BINARY = "That is a binary file, not an app file (.utopia.json or .utopia.yaml).";
+import { parseJson } from "@utopia/util/json";
 
 // PASTE1: any file address -> the text of one app file. Download (one hop to the real file when the first answer is a web page or a small pointer),
 // unpack a .zip/.gz, then sniff: not HTML, not binary. The caller parses and validates the text.
@@ -27,7 +29,7 @@ export function fileBehind(html: string, base: string): string | null {
   return pick ? abs(pick) : null;
 }
 /** A small JSON pointer some hosts answer with instead of the file (pCloud's public link: `{hosts, path}`). */
-const pointerTo = (s: string): string | null => { if (!s.startsWith("{") || s.length > 4000) return null; try { const j = JSON.parse(s) as { hosts?: unknown[]; path?: unknown }; return Array.isArray(j.hosts) && typeof j.hosts[0] === "string" && typeof j.path === "string" ? `https://${j.hosts[0]}${j.path}` : null; } catch { return null; } };
+const pointerTo = (s: string): string | null => { if (!s.startsWith("{") || s.length > 4000) return null; try { const j = parseJson(s) as { hosts?: unknown[]; path?: unknown }; return Array.isArray(j.hosts) && typeof j.hosts[0] === "string" && typeof j.path === "string" ? `https://${j.hosts[0]}${j.path}` : null; } catch { return null; } };
 
 type Big = (bytes?: number) => Error;
 /** Bytes -> app text. A zip gives its one app file (none or several is said), a gzip its content (capped as it inflates); anything with NUL bytes or invalid UTF-8 is not an app file. */
@@ -46,8 +48,8 @@ export function textOf(b: Uint8Array, limit: number, big: Big): string {
     raw = new Uint8Array(n); out.reduce((at, c) => (raw.set(c, at), at + c.length), 0);
   }
   if (raw.length > limit) throw big(raw.length);
-  if (raw.subarray(0, 4096).includes(0)) throw new UserError("That is a binary file, not an app file (.utopia.json or .utopia.yaml).");
-  try { return new TextDecoder("utf-8", { fatal: true }).decode(raw).replace(/^﻿/, ""); } catch { throw new UserError("That is a binary file, not an app file (.utopia.json or .utopia.yaml)."); }
+  if (raw.subarray(0, 4096).includes(0)) throw new UserError(BINARY);
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(raw).replace(/^﻿/, ""); } catch { throw new UserError(BINARY); }
 }
 
 /** Downloads an address to app text. `direct` rewrites a share page to its download address first. One more hop is followed when the answer is a web page or a pointer. */

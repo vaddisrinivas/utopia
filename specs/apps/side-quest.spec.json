@@ -789,5 +789,26 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "deck": [
+     {
+      "text": "x"
+     }
+    ],
+    "days": [
+     {
+      "date": "2026-01-01",
+      "quest": "x",
+      "who": "x",
+      "done": false,
+      "note": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

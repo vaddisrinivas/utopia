@@ -385,5 +385,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "alarms": [
+     {
+      "spot": "x",
+      "kind": "x",
+      "tested": "2026-01-01",
+      "ok": false
+     }
+    ]
+   }
+  }
+ ]
 }

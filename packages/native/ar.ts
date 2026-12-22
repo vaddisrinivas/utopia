@@ -1,4 +1,4 @@
-// The AR gate (native arStart; ARScene in packages/core/ar.tsx): the permission "ar" and the model size cap. The viewing itself is the one 3D engine (WebXR) or the system viewer (ADR 0049).
+// The AR gate (native arStart; ARScene in packages/kit/capabilities/ar/renderer.tsx): the permission "ar" and the model size cap. The viewing itself is the one 3D engine (WebXR) or the system viewer (ADR 0049).
 import { MAX_MODEL_BYTES } from "@utopia/blocks/scene3d";
 import { defineNative, type Call } from "./registry";
 import { netFetch } from "@utopia/net/fetch";

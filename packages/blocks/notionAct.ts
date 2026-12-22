@@ -4,6 +4,7 @@
 // A step is `{set: {Prop: value}, where?: filter}` (every row, or the ones matching), `{add: {Prop: value}}` (a new page), `{open: noteId}` or `{notify: {title, at: "20:00", repeat: "day"}}` (buttons only).
 // A value is a literal, `@today`, `@now`, or `=formula` in Notion's formula syntax over the row (`=prop("Streak") + 1`). Pure; never deletes.
 import type { Block, Page } from "./notion";
+import { localDay, pad2 } from "@utopia/util/date";
 import { compile } from "./notionCalc";
 import { newRow, setCell } from "./notionEdit";
 import { isDb, mapBlocks, walk, type DbBlock, type Rec } from "./notionTree";
@@ -13,9 +14,8 @@ export type Notice = { title?: string; body?: string; at?: string; repeat?: stri
 export type Step = { set?: Rec; add?: Rec; open?: string; notify?: Notice; where?: Rec };
 export type Button = { id: string; label: string; do: Step[] };
 export type Auto = { id: string; label?: string; every?: "day" | "week" | "month"; do: Step[]; last?: string };
-const pad = (n: number) => String(n).padStart(2, "0");
 /** The person's own day (not UTC) as `2026-12-15`. */
-export const dayOf = (now: number) => { const d = new Date(now); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+export const dayOf = (now: number) => localDay(now);
 const shiftDay = (day: string, n: number) => { const d = new Date(`${day}T12:00:00`); d.setDate(d.getDate() + n); return dayOf(d.getTime()); };
 const gap = (a: string, b: string) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 864e5);
 /** `@today`, `@tomorrow`, `@yesterday` (and `@now`) inside a filter or a value, as the day they mean. */
@@ -70,7 +70,7 @@ export function press(children: Block[], block: string, button: string, row = ""
     if (!btn) return b;
     const r = apply(b.child_database.database, btn.do, now, row || undefined);
     open = r.open ?? "";
-    if (r.notify) { const [h, m] = (r.notify.at ?? "09:00").split(":").map(Number), t = new Date(now); t.setHours(h || 0, m || 0, 0, 0); if (t.getTime() <= now) t.setDate(t.getDate() + 1); notify = { id: `${block}:${button}`, title: r.notify.title ?? btn.label, body: r.notify.body ?? String(b.child_database.title ?? ""), at: `${dayOf(t.getTime())}T${pad(t.getHours())}:${pad(t.getMinutes())}`, ...(r.notify.repeat ? { repeat: r.notify.repeat } : {}) }; }
+    if (r.notify) { const [h, m] = (r.notify.at ?? "09:00").split(":").map(Number), t = new Date(now); t.setHours(h || 0, m || 0, 0, 0); if (t.getTime() <= now) t.setDate(t.getDate() + 1); notify = { id: `${block}:${button}`, title: r.notify.title ?? btn.label, body: r.notify.body ?? String(b.child_database.title ?? ""), at: `${dayOf(t.getTime())}T${pad2(t.getHours())}:${pad2(t.getMinutes())}`, ...(r.notify.repeat ? { repeat: r.notify.repeat } : {}) }; }
     return { ...b, child_database: { ...b.child_database, database: r.db } } as Block;
   });
   return { children: next, open, notify };

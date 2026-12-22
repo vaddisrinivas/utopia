@@ -434,5 +434,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "jobs": [
+     {
+      "job": "x",
+      "miles": 0,
+      "day": "2026-01-01",
+      "cost": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

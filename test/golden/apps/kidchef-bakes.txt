@@ -124,7 +124,7 @@ dup button={"day":"2026-12-05","helper":"Mia","id":"s3","name":"Banana bread","s
   /view/s/count = 4
   /view/s/total = 17
   /view/s/week = 17
-  headless ok "Bake copied" #7bdaeced88
+  headless ok "Bake copied" #3dc9a4cbc7
 edit button={"id":"s3"} →edit
   /draft/day = "2026-12-05"
   /draft/helper = "Mia"

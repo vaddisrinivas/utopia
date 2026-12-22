@@ -6,6 +6,7 @@ import type { A2uiFunction } from "@utopia/a2ui";
 import { needOf, type Need } from "@utopia/runtime/session/carrier";
 import type { Share, Slice } from "@utopia/runtime/session/shared";
 import type { Phase, SessionDef } from "@utopia/spec/src/parts";
+import { isObj } from "@utopia/util/obj";
 export type { SessionDef };
 
 /**
@@ -30,7 +31,6 @@ const TURNS = ["each", "all", "one"] as const;
 /** The default names of the two lists a session lives in. */
 const sessionLists = (def: Partial<SessionDef>) => ({ sessions: def.lists?.sessions ?? "sessions", moves: def.lists?.moves ?? "moves" });
 
-const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 const rows = (v: unknown): Move[] => (Array.isArray(v) ? v.filter(isObj) as Move[] : []);
 const text = (v: unknown) => (v == null ? "" : String(v));
 const lt = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0); // code units, not locale: every device orders alike

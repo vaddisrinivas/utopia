@@ -82,3 +82,8 @@ export function report(o: { state: SyncState; why?: Why; on: boolean; route: str
     `relay reachable: ${o.diag.probe ? `${o.diag.probe.up ? "yes" : "no"} (${o.diag.probe.ms} ms, ${ago(o.diag.probe.at)})` : "not checked"}`,
   ].join("\n");
 }
+
+/** Changes waiting to go: zero when sync is off, since nothing is queued then (the count would only be edits since the last base, growing without bound). */
+export const waiting = (on: boolean, n: number) => (on ? n : 0);
+/** The one way sizes are written anywhere (Storage, Apps list): KB under 1 MB, MB under 1 GB, else GB. */
+export const sizeText = (n: number) => (n < 1048576 ? `${Math.max(1, Math.ceil(n / 1024))} KB` : n < 1073741824 ? `${(n / 1048576).toFixed(1)} MB` : `${(n / 1073741824).toFixed(1)} GB`);

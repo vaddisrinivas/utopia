@@ -150,3 +150,8 @@ it("game: an unknown id with no entry link says not found with a way home, not O
   expect(open("game", { id: "no-such-game" }).state()).toMatchObject({ wait: [{ text: "Game not found." }], lost: [{}], entry: [] });
   expect(open("game", { id: "no-such-game", url: "https://x.test/g.json" }).state()).toMatchObject({ wait: [{ text: "Opening…" }], lost: [] });
 });
+
+it("sync now: with sync off it says so instead of a false success", async () => {
+  const sys = SYSTEM.sync;
+  expect(await sys.ops!.now({} as never)).not.toMatch(/Synced/);
+});

@@ -2,10 +2,10 @@
 import jsonLogic from "json-logic-js";
 import { localDay } from "@utopia/util/date";
 import type { A2uiFunction } from "@utopia/a2ui";
+import { isObj as isRow } from "@utopia/util/obj";
 
 // Saved views: a filter, sort and grouping kept as data and run by one function (JSON Logic for the filter).
 type Row = Record<string, unknown>;
-const isRow = (v: unknown): v is Row => !!v && typeof v === "object" && !Array.isArray(v);
 const rows = (v: unknown): Row[] => (Array.isArray(v) ? v.filter(isRow) : []);
 const str = (v: unknown) => (v == null ? "" : String(v));
 

@@ -12,7 +12,7 @@ export const ROUTE_ABOUT: Record<Route, string> = {
 export const routeList = (v: unknown): Route[] => {
   const raw = Array.isArray(v) ? v : typeof v === "string" ? v.split(/[\s,>→]+/) : [];
   const out = [...new Set(raw.map((x) => String(x).trim().toLowerCase()).filter((x): x is Route => (ROUTES as readonly string[]).includes(x)))];
-  return out.length ? out : [...ROUTES];
+  return out.length ? out : ROUTES.filter((r) => r !== "nostr"); // the public relays are a choice, never a default
 };
 /**
  * Tries each route in order. `run[route]` gives undefined when the route isn't set up here (skipped), else whether a round happened

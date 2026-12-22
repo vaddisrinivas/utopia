@@ -102,7 +102,7 @@ newer data kept: 2
 
 ## actions
 add_by_voice args={} toast=["Say what to add"]
-  headless ok "Done" #ab650f218d
+  headless ok "Done" #ee0c7210e2
 cancel button={}
   headless ok "Done" #67e19d7b69
 delete_row button={"id":"s1"} toast=["Pattern deleted"]
@@ -116,15 +116,15 @@ delete_row button={"id":"s1"} toast=["Pattern deleted"]
   /view/s/total = 11
   headless ok "Pattern deleted" #67e19d7b69
 dup button={"id":"s1","kind":"thud","notes":"","pattern":"Door knock","strength":6} toast=["Pattern copied"] native=[["haptic",null]]
-  /patterns = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#78ae363662
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#78ae363662
+  /patterns = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#17cb43b3a7
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#17cb43b3a7
   /view/chart/0/value = 12
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#1061dfa261
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#a4e00d2cd5
   /view/md = "# World Haptics\n\n- Door knock\n- Door knock\n- Engine\n- Metronome"
   /view/s/avg = 5.8
   /view/s/count = 4
   /view/s/total = 23
-  headless ok "Pattern copied" #88115177af
+  headless ok "Pattern copied" #38ffe8196a
 edit button={"id":"s1"} →edit
   /draft/id = "s1"
   /draft/kind = "thud"
@@ -143,27 +143,27 @@ print button={} native=[["print",{"text":"# World Haptics\n\n- Door knock\n- Eng
 remove button={} toast=["Pattern deleted"]
   headless ok "Pattern deleted" #67e19d7b69
 row_add args={} native=[["haptic",null]]
-  /patterns = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#c1fe6d00ad
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#c1fe6d00ad
+  /patterns = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#89be89e9e4
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#89be89e9e4
   /view/chart/0/label = "tick"
   /view/chart/0/value = 3
   /view/chart/1/label = "thud"
   /view/chart/1/value = 6
-  /view/list = [{"id":"s1","kind":"thud","notes":"","pattern":"Door k…#e16f1b9be9
+  /view/list = [{"id":"s1","kind":"thud","notes":"","pattern":"Door k…#8b59233363
   /view/md = "# World Haptics\n\n- Door knock\n- Engine\n- Metronome\n- New pattern"
   /view/s/avg = 4.3
   /view/s/count = 4
-  headless ok "Done" #0451346a90
+  headless ok "Done" #aa6c45b0db
 save button={} toast=["Pattern is required"]
   headless ok "Pattern is required" #67e19d7b69
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"world-haptics.md","text":"# World Haptics\n\n- Door knock\n- Engine\n- Metronome"}]]
 share button={} native=[["share","World Haptics\n• Door knock\n• Engine\n• Metronome"]]
 speak_add button={} native=[["dictate",null],["haptic",null]]
-  /patterns = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#7123c01eab
+  /patterns = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#d1af0f5cb4
   /ui/said = "two lattes and a croissant"
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#7123c01eab
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#d1af0f5cb4
   /view/chart = [{"label":"—","value":0},{"label":"thud","value":6},{"…#1cb3ca9518
-  /view/list = [{"id":"s1","kind":"thud","notes":"","pattern":"Door k…#214b86fc71
+  /view/list = [{"id":"s1","kind":"thud","notes":"","pattern":"Door k…#4d6fa89f15
   /view/md = "# World Haptics\n\n- Door knock\n- Engine\n- Metronom…#5883ed5d72
   /view/s/count = 4
 

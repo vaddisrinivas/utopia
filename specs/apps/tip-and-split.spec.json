@@ -765,5 +765,20 @@
   "known": [
    "icon button with no label at rd"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "diners": [
+     {
+      "id": "x",
+      "name": "x",
+      "amount": 0,
+      "settled": false
+     }
+    ]
+   }
+  }
+ ]
 }

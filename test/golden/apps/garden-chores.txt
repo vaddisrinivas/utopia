@@ -1,7 +1,7 @@
 # garden-chores — Garden Chores
 
 ## data
-start #25d9364657 jobs:[3] draft:object ui:object view:object $me:object
+start #682c13e0e1 jobs:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "due"
 computed /view/desc = false
 computed /view/list = [{"done":false,"due":"2026-11-22","id":"s1","job":"Rak…#3ed03042c4
@@ -66,7 +66,7 @@ newer data kept: 2
   Column#root
     Text#title text="## New job"
     TextField#in_job label="Job" variant="shortText" value="" placeholder="e.g. Rake leaves" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#689a77b4e1
-    TextField#in_zone label="Zone" variant="shortText" value=["Lawn"] placeholder="e.g. Lawn"
+    TextField#in_zone label="Zone" variant="shortText" value="Lawn" placeholder="e.g. Lawn"
     DateTimeInput#in_due label="Due" enableDate=true quick=false value=""
     CheckBox#in_done label="Done" value=false
     Button#save variant="primary" action=save{}
@@ -80,7 +80,7 @@ newer data kept: 2
   Column#root
     Text#title text="## Edit job"
     TextField#in_job label="Job" variant="shortText" value="" placeholder="e.g. Rake leaves" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#689a77b4e1
-    TextField#in_zone label="Zone" variant="shortText" value=["Lawn"] placeholder="e.g. Lawn"
+    TextField#in_zone label="Zone" variant="shortText" value="Lawn" placeholder="e.g. Lawn"
     DateTimeInput#in_due label="Due" enableDate=true quick=false value=""
     CheckBox#in_done label="Done" value=false
     Text#f_hist_h text="### History"
@@ -118,14 +118,13 @@ dup button={"done":false,"due":"2026-11-22","id":"s1","job":"Rake leaves","zone"
   /view/list = [{"at":"2026-03-14T15:09:26.000Z","done":false,"due":"…#29d5d2f23c
   /view/md = "# Garden Chores\n\n- Rake leaves\n- Rake leaves\n- Mu…#41e6984a86
   /view/s/count = 4
-  headless ok "Job copied" #516c898ada
+  headless ok "Job copied" #f77f4f0f3a
 edit button={"id":"s1"} →edit
   /draft/due = "2026-11-22"
   /draft/id = "s1"
   /draft/job = "Rake leaves"
   /draft/photo = ∅
   /draft/remind = ∅
-  /draft/zone = "Lawn"
   /ui/editing = "s1"
   /view/history/0/item = {"done":false,"due":"2026-11-22","id":"s1","job":"Rake…#7ae6d9d113
   headless ok "Done" #e12a2c567e

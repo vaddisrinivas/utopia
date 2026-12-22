@@ -433,5 +433,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "checkins": [
+     {
+      "note": "x",
+      "date": "2026-01-01",
+      "energy": 0,
+      "risk": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

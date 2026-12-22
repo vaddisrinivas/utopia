@@ -7,10 +7,11 @@ import { bytesToHex, hexToBytes } from "@noble/hashes/utils.js";
 import { sha256hex } from "@utopia/util/hash";
 import { finalizeEvent, getPublicKey, type Event } from "nostr-tools/pure";
 import { SimplePool } from "nostr-tools/pool";
-import { b64, unb64 } from "@utopia/blocks/base64";
+import { b64, unb64 } from "@utopia/util/bytes";
 import { relayAllowed } from "@utopia/net/egress";
 import type { Io } from "@utopia/runtime/session/sync";
 import { UserError } from "@utopia/util/say";
+import { tryParse } from "@utopia/util/json";
 
 /** Free public relays that take NIP-78 app data up to tens of KB (checked 2026-12). One that's down is skipped; any one holding the newest copy is enough. */
 const RELAYS = ["wss://nos.lol", "wss://relay.primal.net", "wss://relay.snort.social", "wss://offchain.pub"];
@@ -49,7 +50,7 @@ export function nostrIo(relay: string, s: { id: string; key: Uint8Array }, pool:
   // What this device last wrote: if another device's write at that revision stands instead, ours was overtaken (relays keep the
   // later one), so the next merge must not read our changes as deleted on their side (fork: merged with no base)
   const MINE = `utopia:nostrMine:${s.id}`, ls = () => globalThis.localStorage;
-  const mine = (): { rev: number; h: string } | null => { try { return JSON.parse(ls()?.getItem(MINE) ?? "null"); } catch { return null; } };
+  const mine = (): { rev: number; h: string } | null => { return tryParse(ls()?.getItem(MINE), null); };
   /**
    * Public relays forget what nobody touches. Reading the copy that stands is the moment to put it back where it has gone: the same signed events
    * go to every relay again, at most once a day for a space (the relays keep the later of two equal ones, so it changes nothing where it is already).

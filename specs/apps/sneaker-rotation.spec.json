@@ -483,5 +483,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "sneakers": [
+     {
+      "shoe": "x",
+      "brand": "x",
+      "wears": 0,
+      "deadstock": false
+     }
+    ]
+   }
+  }
+ ]
 }

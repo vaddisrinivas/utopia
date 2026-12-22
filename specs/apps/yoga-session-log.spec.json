@@ -422,5 +422,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "sessions": [
+     {
+      "name": "x",
+      "date": "2026-01-01",
+      "mins": 0,
+      "style": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

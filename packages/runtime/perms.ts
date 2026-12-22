@@ -1,14 +1,17 @@
+import { newUuid } from "@utopia/util/id";
 import { CAP_NAME } from "@utopia/capabilities";
 import { NATIVE, type Permission } from "./package";
 import { permAllowed } from "@utopia/net/egress";
 import { w } from "@utopia/util/say";
+import { b64 as bytesB64, unb64, unutf8, utf8 } from "@utopia/util/bytes";
 import { saveFailed } from "@utopia/net/failed";
 import { canon, keygen, keyOf } from "@utopia/spec/sign";
 import { auditLog } from "./safety";
 import { holds as holdsInvite, sign as signInvite } from "./session/invite";
+import { ls } from "@utopia/util/store";
 
 // Per-device, never in a sync snapshot or backup (like consent): which declared permissions you switched off per app, and a value-free use log.
-const ls = () => globalThis.localStorage, LOG = "utopia:uselog", MAX = 500, WEEK = 7 * 86_400_000;
+const LOG = "utopia:uselog", MAX = 500, WEEK = 7 * 86_400_000;
 const denyKey = (id: string) => `utopia:deny:${id}`;
 const read = <T,>(k: string): T | null => {
   const raw = ls()?.getItem(k); // no localStorage (Node, a worker) reads as no key
@@ -143,17 +146,17 @@ export function workspaceDeny(caller: Caller, cap: string): string | null {
 }
 
 // Invite links: signed by the owner (or a person in the "admin" group), short-lived, usable once; accepting adds the person to the group.
-const LINK = "utopia-ws:", b64 = (s: string) => btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const LINK = "utopia-ws:", b64 = (s: string) => bytesB64(utf8(s), true);
 type Inv = { v: 1; id: string; ws: string; group: string; from: string; exp: number };
 /** A link that lets one person into `group` of workspace `ws` until `exp` (default 1 day). */
 export function inviteLink(ws: string, group: string, secret: string, o: { ttl?: number; now?: number } = {}): string {
-  const body: Inv = { v: 1, id: crypto.randomUUID(), ws, group, from: keyOf(secret), exp: (o.now ?? Date.now()) + (o.ttl ?? 86_400_000) };
+  const body: Inv = { v: 1, id: newUuid(), ws, group, from: keyOf(secret), exp: (o.now ?? Date.now()) + (o.ttl ?? 86_400_000) };
   return LINK + b64(JSON.stringify({ ...body, sig: signInvite(secret, canon(body)) }));
 }
 /** Take `person` in through a link: an error sentence, or "" when added. A link works once (replays and expired or forged links are refused). */
 export function acceptInvite(link: string, person: string, now = Date.now()): string {
   let inv: (Inv & { sig: string }) | undefined;
-  try { inv = JSON.parse(atob(link.slice(LINK.length).replace(/-/g, "+").replace(/_/g, "/"))); } catch { /* falls to the check below */ }
+  try { inv = JSON.parse(unutf8(unb64(link.slice(LINK.length)))); } catch { /* falls to the check below */ }
   const ws = link.startsWith(LINK) && inv && workspaces.get(inv.ws);
   if (!inv || !ws) return "That isn't an invite to a workspace you hold.";
   const { sig, ...body } = inv;

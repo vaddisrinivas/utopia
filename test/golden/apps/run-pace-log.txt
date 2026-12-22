@@ -342,23 +342,23 @@ quick button={"km":5,"mins":32,"type":"Easy"} →add
 remove button={} toast=["Run deleted"]
   headless ok "Run deleted" #67e19d7b69
 save button={} toast=["🏅 New best pace for 5K or more!","Run saved"] native=[["haptic",null]]
-  /runs = [{"at":"2026-03-14T15:09:26.000Z","date":"","feel":"St…#193d19b858
+  /runs = [{"at":"2026-03-14T15:09:26.000Z","date":"","feel":"St…#8d1177c6b5
   /view/badges/0/got = true
   /view/bytype = [{"label":"Easy","value":5}]
-  /view/done = [{"at":"2026-03-14T15:09:26.000Z","date":"","feel":"St…#c2a8dfa683
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","date":"","feel":"St…#c2a8dfa683
+  /view/done = [{"at":"2026-03-14T15:09:26.000Z","date":"","feel":"St…#9dc50cd7ed
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","date":"","feel":"St…#9dc50cd7ed
   /view/pace_p5 = "6:00"
   /view/pace_p5_S = 360
   /view/pace_p5_m = 6
-  /view/pr/l5 = [{"at":"2026-03-14T15:09:26.000Z","date":"","feel":"St…#c2a8dfa683
+  /view/pr/l5 = [{"at":"2026-03-14T15:09:26.000Z","date":"","feel":"St…#9dc50cd7ed
   /view/pr/maxkm = 5
   /view/pr/p5 = 6
-  /view/pr/r5 = {"at":"2026-03-14T15:09:26.000Z","date":"","feel":"Ste…#29202af744
-  /view/pr/rl = {"at":"2026-03-14T15:09:26.000Z","date":"","feel":"Ste…#29202af744
-  /view/runs = [{"at":"2026-03-14T15:09:26.000Z","date":"","feel":"St…#c2a8dfa683
+  /view/pr/r5 = {"at":"2026-03-14T15:09:26.000Z","date":"","feel":"Ste…#61338d7508
+  /view/pr/rl = {"at":"2026-03-14T15:09:26.000Z","date":"","feel":"Ste…#61338d7508
+  /view/runs = [{"at":"2026-03-14T15:09:26.000Z","date":"","feel":"St…#9dc50cd7ed
   /view/s/count = 1
   /view/s/total = 5
-  headless ok "Run saved" #96cdf09b2c
+  headless ok "Run saved" #49d31b94dd
 share button={} native=[["share","🏃 My week in Pace Log: 0 km in 0 runs, avg pace – /km, 3-day streak. March challenge: 0 of 120 km."]]
 shareRun button={"text":"🏃 Long run · 18 Oct: 12 km in 75 min (6:15 /km) #PaceLog"} native=[["share","🏃 Long run · 18 Oct: 12 km in 75 min (6:15 /km) #PaceLog"]]
 timeup button={}

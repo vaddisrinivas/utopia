@@ -1034,5 +1034,28 @@
     "rate": 0
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "scenarios": [
+     {
+      "name": "x",
+      "targetIncome": 0,
+      "expenses": 0,
+      "taxPercent": 0,
+      "billableHoursWeek": 0,
+      "vacationWeeks": 0,
+      "bufferPercent": 0,
+      "reviewDate": "2026-01-01",
+      "notes": "x",
+      "annualHours": 0,
+      "annualNeed": 0,
+      "rate": 0
+     }
+    ]
+   }
+  }
+ ]
 }

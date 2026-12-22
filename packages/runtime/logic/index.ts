@@ -20,7 +20,7 @@ export type Registry = {
 };
 export type Retry = { max: number; delayMs?: number; factor?: number };
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+import { sleep } from "@utopia/util/time";
 export async function withRetry<T>(fn: () => Promise<T> | T, { max, delayMs = 0, factor = 2 }: Retry): Promise<T> {
   for (let i = 0; ; i++) {
     try { return await fn(); } catch (e) {

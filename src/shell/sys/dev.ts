@@ -1,6 +1,7 @@
 // The developer screens (ADR 0079, ADR 0076): design (every token and shell component), eval (the app-maker benchmark on this browser's own model) and debug (parity replays), as system apps.
 // Only in builds made with EXPO_PUBLIC_UTOPIA_DEBUG=1: the flag is inlined at build time, so any other build folds the require in registry.ts away (no recordings, no replayer, no benchmark in the bundle).
 import { Platform } from "react-native";
+import { utcDay } from "@utopia/util/date";
 import { deviceAI, onDevice } from "@utopia/ai/ai";
 import { PROMPTS, TIERS, markdown, runOne, type Run, type Scorecard } from "@utopia/ai/appEval";
 import { ACCENTS, theme, variants } from "@utopia/theme/theme";
@@ -25,7 +26,7 @@ export const design = system("design", designApp);
 
 // --- eval: /eval, the benchmark on Chrome's built-in model, for browsers where it cannot run headless ---
 let tier = 1, status = "", runs: Run[] = [], busy = false, stop = false;
-const card = (): Scorecard => ({ model: "Chrome built-in model", date: new Date().toISOString().slice(0, 10), attempts: 2, judge: "the same built-in model", judgeCalls: 0, priceNote: "free: on device, tokens not counted", runs });
+const card = (): Scorecard => ({ model: "Chrome built-in model", date: utcDay(), attempts: 2, judge: "the same built-in model", judgeCalls: 0, priceNote: "free: on device, tokens not counted", runs });
 const save = (name: string, text: string, type: string) => {
   if (Platform.OS !== "web") return;
   const a = document.createElement("a");

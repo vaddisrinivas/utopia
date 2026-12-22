@@ -300,5 +300,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "wants": [
+     {
+      "name": "x",
+      "set": "x",
+      "maxp": 0,
+      "found": false
+     }
+    ]
+   }
+  }
+ ]
 }

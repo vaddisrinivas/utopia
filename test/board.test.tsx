@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { MessageProcessor } from "@utopia/a2ui";
 import { A2uiSurface } from "@utopia/core/Surface";
-import { utopiaRendererCatalog } from "@utopia/core/utopiaCatalog";
+import { utopiaRendererCatalog } from "@utopia/kit/catalog/utopiaCatalog";
 import { addColumn, applyRules, columnsFor, columnsOf, lay, moveCard, nudge, over, removeColumn, renameColumn, setWip, shiftColumn, type Card } from "@utopia/blocks/board";
 import { utopiaCatalogSpec, type UtopiaPackage } from "@utopia/runtime/package";
 import { checkV1 as check } from "./support/v1";

@@ -1,3 +1,4 @@
+import { newUuid } from "@utopia/util/id";
 import { z } from "zod";
 import { PERMISSIONS } from "@utopia/spec/src/format";
 import { irreversible } from "@utopia/net/guard";
@@ -144,7 +145,7 @@ export const useStorage = (r: Resolve | undefined, cross: typeof mayCross = () =
 type Core = { writes: boolean; run: (a: any, ad: Adapter) => Promise<unknown> }; // eslint-disable-line @typescript-eslint/no-explicit-any
 const CORE: Record<string, Core> = {
   "data.read": { writes: false, run: async (a, ad) => (await ad.get(a.collection, a.id)) ?? null },
-  "data.write": { writes: true, run: async (a, ad) => { const id = a.id ?? crypto.randomUUID(); await ad.put(a.collection, { ...a.value, id }); return { id }; } },
+  "data.write": { writes: true, run: async (a, ad) => { const id = a.id ?? newUuid(); await ad.put(a.collection, { ...a.value, id }); return { id }; } },
   "data.delete": { writes: true, run: async (a, ad) => { await ad.del(a.collection, a.id); return { id: a.id }; } },
   "data.query": { writes: false, run: (a, ad) => ad.query(a.collection, { where: a.where, orderBy: a.orderBy, limit: a.limit, cursor: a.cursor }) },
   "data.aggregate": { writes: false, run: (a, ad) => ad.aggregate(a.collection, a.where, { op: a.op, field: a.field, groupBy: a.groupBy }) },

@@ -4,7 +4,7 @@ import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BASIC_CATALOG_ID, MessageProcessor, basicCatalogSpec } from "@utopia/a2ui";
 import { A2uiSurface } from "@utopia/core/Surface";
-import { basicRendererCatalog } from "@utopia/core/basicCatalog";
+import { basicRendererCatalog } from "@utopia/kit/catalog/basicCatalog";
 vi.mock("expo", async () => ({ ...(await vi.importActual<object>("expo-modules-core")), requireOptionalNativeModule: () => null, reloadAppAsync: async () => undefined, isRunningInExpoGo: () => false }));
 const fake = vi.hoisted(() => {
   const handlers: Record<string, (e: never) => void> = {};

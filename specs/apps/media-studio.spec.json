@@ -3,7 +3,9 @@
  "variant": {
   "family": "listed",
   "id": "media-studio",
-  "replaces": ["media-studio-simple"],
+  "replaces": [
+   "media-studio-simple"
+  ],
   "name": "Media studio",
   "desc": "Capture or import photos, video and audio; crop, filter, trim, caption; make collages; export and share; a library with albums.",
   "icon": "image-multiple",
@@ -4450,5 +4452,47 @@
    "messages",
    "utopia"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "media": [
+     {
+      "name": "x",
+      "kind": "x",
+      "uri": "x",
+      "thumb": "x",
+      "album": "x",
+      "caption": "x",
+      "filter": "x",
+      "crop": "x",
+      "start": 0,
+      "end": 0,
+      "dur": 0,
+      "fav": false,
+      "date": "2026-01-01",
+      "text": "x"
+     }
+    ],
+    "albums": [
+     {
+      "name": "x",
+      "note": "x"
+     }
+    ],
+    "collages": [
+     {
+      "name": "x",
+      "layout": "x",
+      "a": "x",
+      "b": "x",
+      "c": "x",
+      "d": "x",
+      "date": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

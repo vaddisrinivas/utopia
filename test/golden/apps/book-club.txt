@@ -188,7 +188,7 @@ newer data kept: 2
 
 ## actions
 add_by_voice args={} toast=["Say what to add"]
-  headless ok "Done" #62aa71b55f
+  headless ok "Done" #befefe68b1
 after_save args={}
   headless ok "Done" #67e19d7b69
 ai_next_do button={}
@@ -217,16 +217,16 @@ dictate button={} native=[["dictate",null]]
   /ui/heard = "two lattes and a croissant"
   /view/words = 26
 dup button={"book":"Klara and the Sun","id":"s3","meeting":"2027-01-13","…#ed315ec64f toast=["Pick copied"] native=[["haptic",null]]
-  /picks = [{"at":"2026-03-14T15:09:26.000Z","book":"Klara and th…#6aae760f3d
+  /picks = [{"at":"2026-03-14T15:09:26.000Z","book":"Klara and th…#d5bcca7049
   /view/ai_names = "Klara and the Sun, Klara and the Sun, Station Eleven,…#670232f44a
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","book":"Klara and th…#6aae760f3d
-  /view/day = [{"at":"2026-03-14T15:09:26.000Z","book":"Klara and th…#6aae760f3d
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","book":"Klara and th…#895b3c6bee
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","book":"Klara and th…#d5bcca7049
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","book":"Klara and th…#d5bcca7049
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","book":"Klara and th…#b7adaf8ec2
   /view/md = "# Book Club\n\n- Klara and the Sun\n- Klara and the S…#4beaacb4a7
   /view/s/count = 4
   /view/s/pct = 25
   /view/s/week = 4
-  headless ok "Pick copied" #a891ed4303
+  headless ok "Pick copied" #afc9289541
 edit button={} →edit
   /draft = ∅
   /ui/editing = ∅
@@ -286,15 +286,15 @@ record button={} native=[["record",null]]
 remove button={} toast=["Pick deleted"]
   headless ok "Pick deleted" #67e19d7b69
 row_add args={} native=[["haptic",null]]
-  /picks = [{"at":"2026-03-14T15:09:26.000Z","audio":"","book":"N…#77c48fee7d
+  /picks = [{"at":"2026-03-14T15:09:26.000Z","audio":"","book":"N…#0d4a6f1a69
   /view/ai_names = "Klara and the Sun, Station Eleven, The Remains of the Day, New pick"
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","audio":"","book":"N…#77c48fee7d
-  /view/day = [{"at":"2026-03-14T15:09:26.000Z","audio":"","book":"N…#77c48fee7d
-  /view/list = [{"book":"Klara and the Sun","id":"s3","meeting":"2027…#3693bd4941
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","audio":"","book":"N…#0d4a6f1a69
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","audio":"","book":"N…#0d4a6f1a69
+  /view/list = [{"book":"Klara and the Sun","id":"s3","meeting":"2027…#a47f991c70
   /view/md = "# Book Club\n\n- Klara and the Sun\n- Station Eleven\…#ed49caeb65
   /view/s/count = 4
   /view/s/pct = 25
-  headless ok "Done" #8bc7a6c749
+  headless ok "Done" #ae4acb4e53
 save button={} toast=["Book is required"]
   headless ok "Book is required" #67e19d7b69
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"book-club.md","text":"# Book Club\n\n- Klara and the Sun\n- Station Eleven\n- The Remains of the Day"}]]
@@ -302,12 +302,12 @@ share button={} native=[["share","Book Club\n• Klara and the Sun\n• Station 
 speak button={"more":"","text":"Klara and the Sun"} native=[["speak","Klara and the Sun. "]]
   headless ok "Done" #67e19d7b69
 speak_add button={} native=[["dictate",null],["haptic",null]]
-  /picks = [{"at":"2026-03-14T15:09:26.000Z","book":"two lattes a…#b924009b17
+  /picks = [{"at":"2026-03-14T15:09:26.000Z","book":"two lattes a…#c67f4828f9
   /ui/said = "two lattes and a croissant"
   /view/ai_names = "two lattes and a croissant, Klara and the Sun, Statio…#8d82b097a6
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","book":"two lattes a…#b924009b17
-  /view/day = [{"at":"2026-03-14T15:09:26.000Z","book":"two lattes a…#b924009b17
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","book":"two lattes a…#e6935c6eb3
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","book":"two lattes a…#c67f4828f9
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","book":"two lattes a…#c67f4828f9
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","book":"two lattes a…#eb3a0fda17
   /view/md = "# Book Club\n\n- two lattes and a croissant\n- Klara …#50afd22899
   /view/s/count = 4
   /view/s/pct = 25

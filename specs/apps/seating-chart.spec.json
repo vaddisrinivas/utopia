@@ -310,5 +310,19 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "seats": [
+     {
+      "student": "x",
+      "table": 0,
+      "need": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

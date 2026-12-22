@@ -116,7 +116,7 @@ describe("Plot3D without WebGL or WebGPU", () => {
   });
   it("says so when there is no data", () => {
     run([{ component: "Plot3D", data: { "@path": "/rows" } }], { rows: [] });
-    expect(screen.getByText("No data yet")).toBeTruthy();
+    expect(screen.getByText("Nothing to chart yet")).toBeTruthy();
   });
 });
 

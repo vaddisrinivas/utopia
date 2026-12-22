@@ -1,12 +1,13 @@
-// The Game component (packages/core/game.tsx) as data: its JSON contract, the fix-it checks, input mapping and the picture of one frame. The pure half: no React, no physics library,
+// The Game component (packages/kit/capabilities/game/renderer.tsx) as data: its JSON contract, the fix-it checks, input mapping and the picture of one frame. The pure half: no React, no physics library,
 // so check() and the app's tests load it cheaply. The engine (rules, physics, the fixed timestep) is game.ts. Apps never carry code (ADR 0021): a rule is an expression the shell's evaluator runs, and
 // only the functions in GAME_FUNCTIONS (plus the game's own `functions`) are callable.
-import { b64 } from "./base64";
+import { b64 } from "@utopia/util/bytes";
 import type { Cmd } from "./draw";
 import { expandPreset, PRESET_KEYS, PRESETS } from "./gamePresets";
+import { isObj } from "@utopia/util/obj";
+export { isObj } from "@utopia/util/obj";
 
 type Obj = Record<string, unknown>;
-export const isObj = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.isArray(v);
 
 /** The built-in functions a rule may call (all pure; `rand` and `randInt` draw from the game's seed so a replay comes out the same). Everything else is refused. */
 export const GAME_FUNCTIONS = [

@@ -8,7 +8,7 @@ import { checkV1 as check } from "./support/v1";
 import { TYPE_IDS, typeShape } from "@utopia/blocks/types";
 import { contributesProblems } from "@utopia/runtime/contributes";
 
-vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
+vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 vi.mock("expo", () => ({ requireOptionalNativeModule: () => null, requireNativeModule: () => ({}) }));
 const store = new Map<string, string>();
@@ -24,7 +24,7 @@ const sections = () => listed(settingsOf(contributing()), hidden);
 const base = (contributes?: unknown): UtopiaPackage => ({
   name: "Garden", description: "Plants", utopia: { v: 1, id: "garden", category: "Plants", ...(contributes ? { contributes } : {}) },
   messages: [
-    { version: "1.0", createSurface: { surfaceId: "home", catalogId: "https://utopia.dev/catalog/v1", dataModel: { n: 4, goal: 10, note: "Water the ferns", plants: [{ id: "1", name: "Fern" }, { id: "2", name: "Aloe" }, { id: "3", name: "Mint" }, { id: "4", name: "Basil" }] }, components: [{ id: "root", component: "Button", child: "l", event: { name: "water" } }, { id: "l", component: "Text", text: "Water" }] } },
+    { version: "1.0", createSurface: { surfaceId: "home", catalogId: "https://utopia.dev/catalog/v1", dataModel: { n: 4, goal: 10, note: "Water the ferns", plants: [{ id: "1", name: "Fern" }, { id: "2", name: "Aloe" }, { id: "3", name: "Mint" }, { id: "4", name: "Basil" }] }, components: [{ id: "root", component: "Button", child: "l", action: { event: { name: "water" } } }, { id: "l", component: "Text", text: "Water" }] } },
     { version: "1.0", createSurface: { surfaceId: "tips", catalogId: "https://utopia.dev/catalog/v1", dataModel: {}, components: [{ id: "root", component: "Text", text: "Tips" }] } },
   ],
 } as unknown as UtopiaPackage);

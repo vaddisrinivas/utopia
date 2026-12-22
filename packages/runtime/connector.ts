@@ -1,5 +1,7 @@
 // A connector: an outside service as data (docs/design/connectors.md), and one call to it. Pure: no device, no storage,
 // so scripts (scripts/connector.mts) and the package lint use it too. Accounts and consent: connectors.ts.
+import { trimSlash } from "@utopia/util/url";
+import { shaHex } from "@utopia/util/hash";
 import ipaddr from "ipaddr.js";
 import { hmac } from "@noble/hashes/hmac.js";
 import { sha1 } from "@noble/hashes/legacy.js";
@@ -7,9 +9,11 @@ import { sha256, sha512 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import { ROOT_SCOPE, evaluate } from "@utopia/a2ui/expressions";
 import { basicFunctions } from "@utopia/a2ui/functions";
-import { b64 } from "@utopia/blocks/base64";
+import { b64, basicAuth } from "@utopia/util/bytes";
 import { netFetch } from "@utopia/net/fetch";
 import type { Auth, Connector, OAuth, Op, Sign } from "@utopia/spec/src/parts";
+import { isObj } from "@utopia/util/obj";
+import { tryParse } from "@utopia/util/json";
 export type { Connector, OAuth, Op, Sign };
 /** One cap for any answer, bytes or text: a service reply is held whole in memory (and a relay passes it whole); 25 MB is far above any list a person reads. */
 const ANSWER_BYTES = 25 * 2 ** 20;
@@ -23,7 +27,6 @@ const fetch = netFetch("connector", { kind: "mcp" });
 export type Cred = { token?: string; user?: string; base?: string; oauth?: true; refresh?: string; until?: number };
 
 const ID = /^[a-z0-9][a-z0-9-]*$/, METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "PROPFIND"], AUTH = ["none", "bearer", "header", "basic", "query", "google", "oauth"];
-const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 const local = (u: URL) => ["localhost", "127.0.0.1", "[::1]"].includes(u.hostname);
 /** A base URL a token may go to: https, or http on this machine (a local n8n). */
 export const baseOk = (b: string) => {
@@ -116,7 +119,7 @@ export function fwdRefusal(url: string, base: string, builtins: string[]): strin
   let u: URL, b: URL;
   try {
     u = new URL(url);
-    b = new URL(`${base.replace(/\/+$/, "")}/`);
+    b = new URL(`${trimSlash(base)}/`);
   } catch {
     return "not a web address";
   }
@@ -133,7 +136,7 @@ function authorize(c: Connector, cred: Cred, headers: Record<string, string>, ur
   if (c.sign) return;
   if (cred.oauth || a.type === "bearer" || a.type === "google" || a.type === "oauth") headers.authorization = `Bearer ${t}`;
   else if (a.type === "header") headers[a.name!] = t;
-  else if (a.type === "basic") headers.authorization = `Basic ${btoa(`${cred.user ?? ""}:${t}`)}`;
+  else if (a.type === "basic") headers.authorization = basicAuth(cred.user ?? "", t);
   else if (a.type === "query" && url) url.searchParams.set(a.name!, t);
 }
 
@@ -154,7 +157,7 @@ export function sign(c: Connector, cred: Cred, method: string, url: URL, headers
     headers[s.header] = (s.prefix ?? "") + (s.encoding === "base64" ? b64(mac) : bytesToHex(mac));
     return;
   }
-  const amz = now.toISOString().replace(/[-:]|\.\d+/g, ""), day = amz.slice(0, 8), scope = `${day}/${s.region}/${s.service}/aws4_request`, s3 = s.service === "s3", payload = bytesToHex(sha256(bytes));
+  const amz = now.toISOString().replace(/[-:]|\.\d+/g, ""), day = amz.slice(0, 8), scope = `${day}/${s.region}/${s.service}/aws4_request`, s3 = s.service === "s3", payload = shaHex(bytes);
   headers["x-amz-date"] = amz;
   if (s3) headers["x-amz-content-sha256"] = payload;
   const sent: Record<string, string> = { host: url.host };
@@ -163,7 +166,7 @@ export function sign(c: Connector, cred: Cred, method: string, url: URL, headers
   const query = [...url.searchParams].map(([k, v]) => [enc(k), enc(v)]).sort(([a, b], [x, y]) => (a === x ? (b < y ? -1 : 1) : a < x ? -1 : 1)).map(([k, v]) => `${k}=${v}`).join("&");
   const canon = [method, path, query, names.map((n) => `${n}:${sent[n]}\n`).join(""), names.join(";"), payload].join("\n");
   const hm = (k: Uint8Array | string, m: string) => hmac(sha256, typeof k === "string" ? utf8ToBytes(k) : k, utf8ToBytes(m));
-  const sig = bytesToHex(hm(hm(hm(hm(hm(`AWS4${cred.token ?? ""}`, day), s.region), s.service), "aws4_request"), `AWS4-HMAC-SHA256\n${amz}\n${scope}\n${bytesToHex(sha256(utf8ToBytes(canon)))}`));
+  const sig = bytesToHex(hm(hm(hm(hm(hm(`AWS4${cred.token ?? ""}`, day), s.region), s.service), "aws4_request"), `AWS4-HMAC-SHA256\n${amz}\n${scope}\n${shaHex(utf8ToBytes(canon))}`));
   headers.authorization = `AWS4-HMAC-SHA256 Credential=${cred.user ?? ""}/${scope}, SignedHeaders=${names.join(";")}, Signature=${sig}`;
 }
 
@@ -185,7 +188,7 @@ async function send(c: Connector, url: string, base: string, method: string, hea
     const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 15_000);
     let r: Response;
     try {
-      r = await f(via ? `${via.replace(/\/+$/, "")}/fwd` : url, via ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url, base, method, headers, body: sent }), signal: stop.signal } : { method, headers, body: sent as BodyInit, signal: stop.signal });
+      r = await f(via ? `${trimSlash(via)}/fwd` : url, via ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url, base, method, headers, body: sent }), signal: stop.signal } : { method, headers, body: sent as BodyInit, signal: stop.signal });
     } catch (e) {
       throw new Error(stop.signal.aborted ? `${c.name} didn't answer` : via ? `Couldn't reach your relay: ${(e as Error).message}` : c.browser === false && typeof document !== "undefined" ? `${c.name} doesn't answer browsers: use Utopia on your phone, or send it through your relay (Settings → Connections)` : `Couldn't reach ${c.name}: ${(e as Error).message}`);
     } finally {
@@ -231,7 +234,7 @@ type Ready = { o: Op; base: string; url: URL; method: string; headers: Record<st
 function prepare(c: Connector, op: string, args: Record<string, unknown>, cred: Cred): Ready {
   const o = Object.hasOwn(c.ops, op) ? c.ops[op] : undefined;
   if (!o || typeof o.path !== "string") throw new Error(`${c.name} has no ${op}`);
-  const base = (c.base === "ask" ? cred.base ?? "" : c.base).replace(/\/+$/, "");
+  const base = trimSlash(c.base === "ask" ? cred.base ?? "" : c.base);
   if (!baseOk(base)) throw new Error(`${c.name} needs a web address: connect it in Settings → Connections`);
   if (c.auth.type !== "none" && !cred.token) throw new Error(`Connect ${c.name} in Settings → Connections`);
   const path = o.path.replace(PH, (_, k) => {
@@ -351,7 +354,7 @@ const mcpParse = (text: string): unknown => {
     for (let i = datas.length - 1; i >= 0; i--) try { const j = JSON.parse(datas[i]); if (isObj(j)) return j; } catch {}
     return undefined;
   }
-  try { return JSON.parse(t); } catch { return undefined; }
+  return tryParse(t, undefined);
 };
 /** The text of a tool result's `content` items, joined (for an error, or when there's nothing structured). */
 const mcpText = (result: Record<string, unknown>): string =>
@@ -361,7 +364,7 @@ const mcpValue = (result: unknown): unknown => {
   if (!isObj(result)) return result;
   if (result.structuredContent !== undefined) return result.structuredContent;
   const text = mcpText(result);
-  if (text) { try { return JSON.parse(text); } catch { return text; } }
+  if (text) { return tryParse(text, text); }
   return result.content ?? result;
 };
 type Conn = { client: import("@modelcontextprotocol/sdk/client/index.js").Client; sid?: string; st: { f: typeof fetch; via?: string; stateless?: boolean; down?: boolean } };
@@ -420,7 +423,7 @@ async function mcpRpc(c: Connector, endpoint: string, method: string, params: un
 }
 /** The endpoint: a query string is kept (some hosted servers put the user in it), but only the rest has to be a base a token may go to. */
 const mcpBase = (c: Connector, cred: Cred) => {
-  const b = c.base === "ask" ? cred.base ?? "" : c.base, q = b.indexOf("?"), at = (q < 0 ? b : b.slice(0, q)).replace(/\/+$/, "");
+  const b = c.base === "ask" ? cred.base ?? "" : c.base, q = b.indexOf("?"), at = trimSlash(q < 0 ? b : b.slice(0, q));
   if (!baseOk(at)) throw new Error(`${c.name} needs a web address: connect it in Settings → Connections`);
   if (c.auth.type !== "none" && !cred.token) throw new Error(`Connect ${c.name} in Settings → Connections`);
   return q < 0 ? at : at + b.slice(q);
@@ -460,7 +463,7 @@ export async function mcpOAuth(base: string, www: string | undefined, redirect: 
     return j;
   };
   const at = new URL(base), meta = /resource_metadata="([^"]+)"/.exec(www ?? "")?.[1] ?? `${at.origin}/.well-known/oauth-protected-resource`;
-  const pr = await json(meta).catch(() => ({}) as Record<string, unknown>), issuer = String((Array.isArray(pr.authorization_servers) && pr.authorization_servers[0]) || at.origin).replace(/\/+$/, "");
+  const pr = await json(meta).catch(() => ({}) as Record<string, unknown>), issuer = trimSlash(String((Array.isArray(pr.authorization_servers) && pr.authorization_servers[0]) || at.origin));
   const iu = new URL(issuer), path = iu.pathname === "/" ? "" : iu.pathname;
   const as = await json(`${iu.origin}/.well-known/oauth-authorization-server${path}`).catch(() => json(`${iu.origin}/.well-known/openid-configuration${path}`));
   if (typeof as.authorization_endpoint !== "string" || typeof as.token_endpoint !== "string" || typeof as.registration_endpoint !== "string") throw new Error(`${iu.host} doesn't let apps register: paste a token instead`);

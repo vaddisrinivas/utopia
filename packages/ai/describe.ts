@@ -2,6 +2,7 @@
 // No new model path: the one `AI` of the gateway (ai.ts) writes the short file; everything after it is deterministic. A reply that fails
 // (YAML, ShortError with its path and fix, check()) goes back to the model with the exact message, twice at most.
 import { fullApp } from "@utopia/blocks/shortForm";
+import { utcDay } from "@utopia/util/date";
 import { parseText } from "@utopia/blocks/yaml";
 import type { AI } from "./ai";
 import { autoTrack } from "@utopia/runtime/demoData";
@@ -62,7 +63,7 @@ export function build(text: string): Described | string[] {
 
 /** One sentence in, an app out. Up to three replies; each failure goes back to the model with its exact messages. */
 export async function describeApp(ai: AI, sentence: string, onStatus?: (s: string) => void): Promise<Described> {
-  const messages: { role: "user" | "assistant"; content: string }[] = [{ role: "user", content: `App idea: ${sentence.trim()}\nToday is ${new Date().toISOString().slice(0, 10)}.` }];
+  const messages: { role: "user" | "assistant"; content: string }[] = [{ role: "user", content: `App idea: ${sentence.trim()}\nToday is ${utcDay()}.` }];
   let problems: string[] = [];
   for (let attempt = 0; attempt < 3; attempt++) {
     onStatus?.(attempt ? `Fixing ${attempt}…` : "Imagining…");

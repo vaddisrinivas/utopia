@@ -357,5 +357,19 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "sessions": [
+     {
+      "name": "x",
+      "grip": "x",
+      "reps": 0
+     }
+    ]
+   }
+  }
+ ]
 }

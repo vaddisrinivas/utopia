@@ -556,5 +556,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "trees": [
+     {
+      "species": "x",
+      "dbh": 0,
+      "health": "x",
+      "date": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -462,5 +462,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "charges": [
+     {
+      "station": "x",
+      "date": "2026-01-01",
+      "amt": 0,
+      "card": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -577,5 +577,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "stays": [
+     {
+      "name": "x",
+      "in": "2026-01-01",
+      "nights": 0,
+      "conf": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

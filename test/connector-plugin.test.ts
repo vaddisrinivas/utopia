@@ -4,8 +4,8 @@ import { ed25519 } from "@noble/curves/ed25519.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import { signManifest } from "@utopia/runtime/package";
-import { CONNECTORS } from "@utopia/connectors";
-import { clientIdFor, installConnector, removeConnector } from "@utopia/connectors/plugin";
+import { BUILT_INS as CONNECTORS } from "@utopia/runtime/builtins";
+import { clientIdFor, installConnector, removeConnector } from "@utopia/runtime/connectorPlugin";
 
 const sk = ed25519.utils.randomSecretKey();
 const pack = (c: object, over: object = {}) => {

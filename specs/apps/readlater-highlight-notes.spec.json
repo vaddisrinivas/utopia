@@ -217,5 +217,19 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "highlights": [
+     {
+      "quote": "x",
+      "source": "x",
+      "note": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

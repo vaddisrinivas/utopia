@@ -2,6 +2,7 @@
 // the request keeps what was asked and the record as the asker saw it, and accepting never overwrites a newer edit silently.
 import { z } from "zod";
 import { UserError } from "@utopia/util/say";
+import { same, tryParse } from "@utopia/util/json";
 
 export const Request = z.object({
   id: z.string(), app: z.string(), record: z.string(), from: z.string(), at: z.number(),
@@ -15,7 +16,6 @@ export const Request = z.object({
 export type Request = z.infer<typeof Request>;
 export type Rec = Record<string, unknown>;
 
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 /** A new open request; `change` is trimmed to fields that differ from `base`. */
 export function ask(r: { id: string; app: string; record: string; from: string; at: number; base: Rec; change: Rec; note?: string }): Request {
@@ -39,7 +39,7 @@ export const decline = (req: Request): Request => ({ ...req, status: "declined" 
 const KEY = "utopia:requests";
 export type Requests = { list: () => Request[]; add: (r: Request) => Request; decide: (id: string, accepted: boolean, current: Rec) => { request: Request; record: Rec; clashes: string[] } };
 export function makeRequests(store: Pick<Storage, "getItem" | "setItem">): Requests {
-  const list = (): Request[] => { try { return JSON.parse(store.getItem(KEY) ?? "[]"); } catch { return []; } };
+  const list = (): Request[] => { return tryParse(store.getItem(KEY), []); };
   const put = (all: Request[]) => store.setItem(KEY, JSON.stringify(all));
   const add = (r: Request) => { const all = list(); if (!all.some((x) => x.id === r.id)) put([...all, r]); return r; }; // idempotent by id: a retried delivery lists once
   const decide: Requests["decide"] = (id, ok, current) => {

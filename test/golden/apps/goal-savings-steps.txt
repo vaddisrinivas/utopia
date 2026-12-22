@@ -113,7 +113,7 @@ dup button={"done":true,"due":"2026-12-05","id":"s1","step":"Research gear"} toa
   /view/s/count = 4
   /view/s/done = 2
   /view/s/pct = 50
-  headless ok "Step copied" #c7563834b9
+  headless ok "Step copied" #5e8f52332f
 edit button={"id":"s1"} →edit
   /draft/done = true
   /draft/due = "2026-12-05"

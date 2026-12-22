@@ -141,7 +141,7 @@ dup button={"billable":true,"client":"Acme","date":"2026-12-03","hours":4…#eb8
   /view/s/pct = 75
   /view/s/total = 12
   /view/s/week = 12
-  headless ok "Session copied" #1953c10cdc
+  headless ok "Session copied" #f1d693801a
 edit button={"id":"s3"} →edit
   /draft/billable = true
   /draft/client = "Acme"

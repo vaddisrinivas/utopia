@@ -256,5 +256,19 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "chores": [
+     {
+      "title": "x",
+      "day": "x",
+      "done": false
+     }
+    ]
+   }
+  }
+ ]
 }

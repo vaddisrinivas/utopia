@@ -8,26 +8,25 @@
 // moved? {date: {date, time, mins, title}}, tz? (IANA zone its date/time are in; "" = wherever you are), place, notes, link,
 // uid?, updated? (ISO), src? ("google"|"caldav"|"device"|"ics"), gid? (the remote's id), organizer?, guests? [{email, name, status}]}.
 import type RealICAL from "ical.js";
+import { hhmm, pad2, utcDay } from "@utopia/util/date";
 import { ICAL } from "./ical";
 import { RRule, Weekday, type Options } from "rrule";
 
 import { locale } from "@utopia/util/say";
+import { isObj } from "@utopia/util/obj";
 type Row = Record<string, unknown>;
-const isObj = (v: unknown): v is Row => !!v && typeof v === "object" && !Array.isArray(v);
 const str = (v: unknown) => (v == null ? "" : String(v));
 const num = (v: unknown, d = 0) => (Number.isFinite(Number(v)) && v !== "" && v != null ? Number(v) : d);
-const pad = (n: number, w = 2) => String(n).padStart(w, "0");
 const list = (v: unknown): Row[] => (Array.isArray(v) ? v.filter(isObj) : []);
 
 // ── Dates as day numbers (UTC arithmetic on plain dates: no daylight-saving surprises) ──
 const DAY = 864e5;
 const dn = (s: string) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / DAY : NaN; };
-const ds = (n: number) => { const d = new Date(n * DAY); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`; };
+const ds = (n: number) => { const d = new Date(n * DAY); return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`; };
 const wd = (n: number) => new Date(n * DAY).getUTCDay(); // 0 = Sunday
 const ymd = (n: number) => { const d = new Date(n * DAY); return [d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()] as const; };
 const dOf = (y: number, m: number, d: number) => Date.UTC(y, m - 1, d) / DAY;
 const hm = (t: string) => { const m = /^(\d{1,2}):(\d{2})/.exec(t); return m ? +m[1] * 60 + +m[2] : 0; };
-const hhmm = (mins: number) => `${pad(Math.floor(mins / 60))}:${pad(mins % 60)}`;
 
 // ── Time zones (Intl) ──
 /** This device's zone, e.g. "Europe/Berlin". */
@@ -60,7 +59,7 @@ export function instant(date: string, time: string, tz = ""): number {
 /** Wall date and time of an instant in `tz` ("" = this device). */
 export function wall(ms: number, tz = ""): { date: string; time: string } {
   const d = new Date(tz ? ms + offset(tz, ms) : ms - new Date(ms).getTimezoneOffset() * 6e4);
-  return { date: d.toISOString().slice(0, 10), time: d.toISOString().slice(11, 16) };
+  return { date: utcDay(d), time: d.toISOString().slice(11, 16) };
 }
 
 // ── Repeat rules ──
@@ -77,7 +76,7 @@ export function parseRule(text: unknown): Rule | null {
   if (!freq || !["DAILY", "WEEKLY", "MONTHLY", "YEARLY"].includes(freq)) return null;
   const r: Rule = { freq, interval: Math.max(1, o.interval ?? 1) };
   if (o.count) r.count = o.count;
-  if (o.until) r.until = o.until.toISOString().slice(0, 10);
+  if (o.until) r.until = utcDay(o.until);
   const days = many(o.byweekday as (Weekday | number)[] | null).map((w) => (typeof w === "number" ? { n: 0, d: (w + 1) % 7 } : { n: w.n ?? 0, d: (w.weekday + 1) % 7 }));
   if (days.length) r.byday = days;
   for (const k of ["bymonthday", "bymonth", "bysetpos"] as const) { const v = many(o[k]).filter((n) => n !== 0); if (v.length) r[k] = v; }
@@ -242,10 +241,10 @@ type When = { date: string; time: string; tz: string };
 /** A DATE or DATE-TIME as {date, time, tz}: UTC ("Z") turned into this device's wall time and zone. */
 function when(t: unknown, tzid: unknown, tzHere: string): When {
   if (!(t instanceof ICAL.Time)) return { date: "", time: "", tz: "" };
-  const date = `${t.year}-${pad(t.month)}-${pad(t.day)}`;
+  const date = `${t.year}-${pad2(t.month)}-${pad2(t.day)}`;
   if (t.isDate) return { date, time: "", tz: "" };
   if (t.zone?.tzid === "UTC") return { ...wall(Date.UTC(t.year, t.month - 1, t.day, t.hour, t.minute), tzHere), tz: tzHere };
-  return { date, time: `${pad(t.hour)}:${pad(t.minute)}`, tz: str(tzid) };
+  return { date, time: `${pad2(t.hour)}:${pad2(t.minute)}`, tz: str(tzid) };
 }
 const whenOf = (p: RealICAL.Property | null, tzHere: string) => when(p?.getFirstValue(), p?.getParameter("tzid"), tzHere);
 const mailto = (v: unknown) => str(v).replace(/^mailto:/i, "");

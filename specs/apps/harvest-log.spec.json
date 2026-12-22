@@ -385,5 +385,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "harvests": [
+     {
+      "crop": "x",
+      "kg": 0,
+      "day": "2026-01-01",
+      "note": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

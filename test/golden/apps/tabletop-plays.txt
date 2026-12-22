@@ -126,7 +126,7 @@ dup button={"day":"2026-12-05","game":"Azul","id":"s3","players":4,"winner":"Ben
   /view/s/count = 4
   /view/s/total = 17
   /view/s/week = 17
-  headless ok "Play copied" #cde208d078
+  headless ok "Play copied" #562b746dd0
 edit button={"id":"s3"} →edit
   /draft/code = ∅
   /draft/day = "2026-12-05"

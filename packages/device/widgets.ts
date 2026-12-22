@@ -8,11 +8,11 @@ import { getAt, parsePointer, setAt, type JsonObject } from "@utopia/a2ui";
 import { library } from "./device";
 import { widget as lines } from "./home";
 import { prepare } from "@utopia/runtime/demoData";
+import { ls } from "@utopia/util/store";
 
 export type { WidgetDef, WidgetSize, WidgetSource };
 /** Components a widget may use: display only, no embedding of pages, no scripts. */
 export const WIDGET_COMPONENTS = new Set(["Column", "Row", "List", "Text", "Stat", "Progress", "Ring", "Plot", "Chart", "Glyph", "Badge", "Heatmap", "Countdown", "Avatar", "Divider", "Section", "Button", "Image", "Icon", "Svg"]);
-const ls = () => globalThis.localStorage;
 const read = <T,>(k: string, d: T): T => { try { return (JSON.parse(ls().getItem(k) ?? "null") as T) ?? d; } catch { return d; } };
 const put = (k: string, v: unknown) => ls().setItem(k, JSON.stringify(v));
 const SIZES = new Set<string>(WIDGET_SIZES);
@@ -149,7 +149,8 @@ export const custom = {
 // --- the builder: sources and a layout, no code ---
 export type Layout = "stat" | "list" | "ring" | "chart" | "mixed";
 export const LAYOUTS: Layout[] = ["stat", "list", "ring", "chart", "mixed"];
-const cap = (s: string) => s.replace(/[-_]/g, " ").replace(/^./, (c) => c.toUpperCase());
+import { cap as capText } from "@utopia/util/text";
+const cap = (s: string) => capText(s.replace(/[-_]/g, " "));
 /** A widget from picked sources and a layout. Each source path is mounted at the same path under its app id (`/money/balance`). */
 export function build(o: { title: string; sources: WidgetSource[]; layout: Layout; id?: string; field?: string }): WidgetDef {
   const first = o.sources[0], p0 = first?.paths[0] ?? "/value", at = (s: WidgetSource, p: string) => `/${s.app}${p}`, name = (p: string) => cap(p.split("/").pop() ?? p);

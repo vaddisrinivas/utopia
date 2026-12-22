@@ -1,7 +1,7 @@
-// @utopia/metrics contract: opt-in local counters, the export schema and retention.
+// @utopia/device/metrics contract: opt-in local counters, the export schema and retention.
 import { describe, expect, it } from "vitest";
-import { createMetrics, retention } from "@utopia/metrics";
-import { DAY, EVENT, MetricsExport, MetricsStore } from "@utopia/metrics/schema";
+import { createMetrics, retention } from "@utopia/device/metrics";
+import { DAY, EVENT, MetricsExport, MetricsStore } from "@utopia/device/metrics/schema";
 
 const kv = () => { const m = new Map<string, string>(); return { get: (k: string) => m.get(k) ?? null, set: (k: string, v: string) => void m.set(k, v), m }; };
 const clock = (d: string) => () => new Date(`${d}T12:00:00Z`);

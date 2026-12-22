@@ -1,4 +1,5 @@
 import { pbkdf2 } from "@noble/hashes/pbkdf2.js";
+import { shaHex } from "@utopia/util/hash";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, hexToBytes, utf8ToBytes } from "@noble/hashes/utils.js";
 import { requireOptionalNativeModule } from "expo";
@@ -19,7 +20,7 @@ type Salted = { alg: "pbkdf2-sha256"; i: number; s: string; h: string };
 type Lock = { app: string; pin?: string | Salted };
 const ROUNDS = 20000; // ~17 ms in Node, so roughly 100 ms on a phone (Hermes has no JIT)
 const pinning = requireOptionalNativeModule<{ start(): boolean; stop(): boolean }>("UtopiaPin");
-const legacy = (pin: string) => bytesToHex(sha256(utf8ToBytes(`utopia-lock:${pin}`)));
+const legacy = (pin: string) => shaHex(utf8ToBytes(`utopia-lock:${pin}`));
 const derive = (pin: string, salt: Uint8Array, i: number) => bytesToHex(pbkdf2(sha256, utf8ToBytes(pin), salt, { c: i, dkLen: 32 }));
 const salted = (pin: string): Salted => {
   const salt = globalThis.crypto.getRandomValues(new Uint8Array(16));

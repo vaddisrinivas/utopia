@@ -1669,5 +1669,33 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "sessions": [
+     {
+      "name": "x",
+      "seed": "x",
+      "players": "x"
+     }
+    ],
+    "moves": [
+     {
+      "sid": "x",
+      "n": 0,
+      "by": "x",
+      "type": "x",
+      "data": "x"
+     }
+    ],
+    "prompts": [
+     {
+      "text": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

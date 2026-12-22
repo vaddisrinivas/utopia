@@ -250,5 +250,19 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "builds": [
+     {
+      "build": "x",
+      "stage": "x",
+      "cost": 0
+     }
+    ]
+   }
+  }
+ ]
 }

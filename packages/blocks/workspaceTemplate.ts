@@ -5,9 +5,9 @@ import { schemaUrl } from "../../src/brand";
 import type { RowProp, RowSpec } from "./notionRows";
 import { btn, call, cap, expandUI, P, slug } from "./levels";
 import { calc } from "./calc";
+import { isObj } from "@utopia/util/obj";
 
 type J = Record<string, unknown>;
-const isObj = (v: unknown): v is J => !!v && typeof v === "object" && !Array.isArray(v);
 export type Kind = "text" | "longtext" | "number" | "slider" | "date" | "checkbox" | "select" | "url" | "email" | "phone";
 export type Field = { key: string; label: string; kind: Kind; options?: string[]; min?: number; max?: number; steps?: number; time?: boolean; money?: string; /** a formula over the other fields, worked out when the row is saved (calc.ts) */ calc?: string };
 /** A short-form action (ADR 0077): a button on the edit page that sets fields on the row. */

@@ -3,7 +3,7 @@ import { execSync } from "node:child_process";
 import { describe, expect, it, vi } from "vitest";
 
 const rn = vi.hoisted(() => ({ Platform: { OS: "ios" as string } }));
-vi.mock("react-native", () => rn);
+vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), AccessibilityInfo: { isReduceTransparencyEnabled: async () => false, addEventListener: () => ({ remove() {} }) }, ...(rn) }));
 
 describe("platform adapters", () => {
   it("picks the exact platform, then native for a phone or desktop app, then web, and says so when none fits", async () => {

@@ -5,6 +5,7 @@
 // so package.ts (and scripts/publish.mts through it) and the renderer share one resolver.
 
 import { w as say } from "@utopia/util/say";
+import { isObj } from "@utopia/util/obj";
 
 /** One block: a template, `root` the id of its top component, `components` the template (existing catalog components only). */
 export type Block = { root: string; components: Record<string, unknown>[]; props?: string[]; slots?: string[] };
@@ -12,7 +13,6 @@ export type Block = { root: string; components: Record<string, unknown>[]; props
 export type ComponentPack = { id: string; name: string; icon?: string; description?: string; blocks: Record<string, Block> };
 
 const ID = /^[a-z0-9][a-z0-9-]*$/, BLOCK = /^[A-Za-z][A-Za-z0-9]*$/, IDENT = /^[A-Za-z_]\w*$/;
-const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 const said = (v: unknown) => typeof v === "string" && v.trim() !== "";
 
 // The built-in packs every Utopia ships. Shared, so any app may name one by id without carrying its own copy.

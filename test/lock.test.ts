@@ -3,8 +3,8 @@ import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({ start: vi.fn(() => true), stop: vi.fn(() => true), face: true, pass: true, os: { OS: "ios" } }));
-vi.mock("expo", () => ({ requireOptionalNativeModule: () => ({ start: m.start, stop: m.stop }) }));
-vi.mock("react-native", () => ({ Platform: m.os }));
+vi.mock("expo", async () => ({ ...(await vi.importActual<object>("expo-modules-core")), isRunningInExpoGo: () => false, reloadAppAsync: async () => undefined, requireNativeView: () => () => null, ...(({ requireOptionalNativeModule: () => ({ start: m.start, stop: m.stop }) })) }));
+vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), AccessibilityInfo: { isReduceTransparencyEnabled: async () => false, addEventListener: () => ({ remove() {} }) }, ...(({ Platform: m.os })) }));
 vi.mock("expo-local-authentication", () => ({
   hasHardwareAsync: async () => m.face,
   isEnrolledAsync: async () => m.face,

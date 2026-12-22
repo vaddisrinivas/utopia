@@ -1,5 +1,7 @@
 import type { UtopiaPackage } from "./package";
 import { v1to2 } from "@utopia/spec/src/v1to2";
+import { isObj } from "@utopia/util/obj";
+import { same } from "@utopia/util/json";
 
 // A preset is a spec 2 app that is another app with changes: `{ "extends": "<base id>", "patch": [ ...JSON Patch ops ] }`, stored as apps/presets/<id>.preset.json.
 // The catalog expands it to the full file at load, so Discover, install, links, shares, sync and packs see the same app id and file as before:
@@ -11,10 +13,8 @@ export type Op = { op: "replace" | "add" | "remove"; path: string; value?: unkno
 /** `swap`: words changed everywhere they occur (the name, the icon, the id…), applied first; `patch`: what is left. */
 export type Preset = { extends: string; swap?: [string, string][]; patch: Op[] };
 
-const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 const esc = (k: string) => k.replace(/~/g, "~0").replace(/\//g, "~1");
 const unesc = (k: string) => k.replace(/~1/g, "/").replace(/~0/g, "~");
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 /** The ops that turn `a` into `b`. */
 export function diff(a: unknown, b: unknown, at = ""): Op[] {

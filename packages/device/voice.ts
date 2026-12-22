@@ -1,3 +1,4 @@
+import { shortId } from "@utopia/util/id";
 // Voice (docs/guide/voice.md): Siri, Shortcuts and Spotlight (App Intents), Google Assistant (shortcuts) and Gemini (AppFunctions) reach
 // every app through four generic native intents (open an app, run an action, add to a list, ask the assistant) that take the app and the
 // action as parameters. This is their JS side: the index they read (the apps and their actions, from runlink.ts' callable list) and the
@@ -104,7 +105,7 @@ export async function voice(r: VoiceAsk, here = false, ai?: (text: string) => Pr
     if (!text) return { ok: false, text: `Say what to add to ${pkg.name}.` };
     if (!here) return confirm;
     const data = { ...(library.data(id) ?? initialData(pkg)) }, items = Array.isArray(data[l.key]) ? data[l.key] as Json[] : [];
-    library.save(id, { ...data, [l.key]: [...items, { id: Math.random().toString(36).slice(2, 10), at: Date.now(), [l.field]: text }] });
+    library.save(id, { ...data, [l.key]: [...items, { id: shortId(8), at: Date.now(), [l.field]: text }] });
     told(id);
     return { ok: true, text: `Added ${text} to ${pkg.name}` };
   }

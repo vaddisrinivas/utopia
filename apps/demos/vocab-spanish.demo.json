@@ -101,7 +101,7 @@
   {
    "do": "tap",
    "target": {
-    "label": "Unlock"
+    "label": "Again"
    }
   },
   {
@@ -115,7 +115,7 @@
   {
    "do": "tap",
    "target": {
-    "label": "Summarize"
+    "label": "Hard"
    }
   },
   {

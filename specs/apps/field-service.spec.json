@@ -1458,5 +1458,33 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "customers": [
+     {
+      "name": "x",
+      "phone": "x",
+      "address": "x",
+      "ref": "x"
+     }
+    ],
+    "jobs": [
+     {
+      "title": "x",
+      "customer": "x",
+      "tech": "x",
+      "date": "2026-01-01",
+      "slot": "x",
+      "minutes": 0,
+      "parts": "x",
+      "notes": "x",
+      "status": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

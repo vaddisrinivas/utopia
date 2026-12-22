@@ -1,7 +1,7 @@
 # chorechamps-allowance — Pocket Money
 
 ## data
-start #4629d778be entrys:[3] draft:object ui:object view:object $me:object
+start #b8deb8902a entrys:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "day"
 computed /view/desc = true
 computed /view/list = [{"amount":2,"day":"2026-12-05","id":"s3","kind":"Save…#2ad0262866
@@ -68,7 +68,7 @@ newer data kept: 2
     TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Weekly allowance" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dda9940469
     DateTimeInput#in_day label="Day" enableDate=true quick=false value=""
     TextField#in_amount label="Amount ($)" variant="number" value=0
-    TextField#in_kind label="Kind" variant="shortText" value=["Earned"] placeholder="e.g. Earned"
+    TextField#in_kind label="Kind" variant="shortText" value="Earned" placeholder="e.g. Earned"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#cancel variant="borderless" action=cancel{}
@@ -80,7 +80,7 @@ newer data kept: 2
     TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Weekly allowance" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dda9940469
     DateTimeInput#in_day label="Day" enableDate=true quick=false value=""
     TextField#in_amount label="Amount ($)" variant="number" value=0
-    TextField#in_kind label="Kind" variant="shortText" value=["Earned"] placeholder="e.g. Earned"
+    TextField#in_kind label="Kind" variant="shortText" value="Earned" placeholder="e.g. Earned"
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
@@ -125,7 +125,7 @@ dup button={"amount":2,"day":"2026-12-05","id":"s3","kind":"Saved","note":"Piggy
   /view/s/count = 4
   /view/s/total = 12
   /view/s/week = 12
-  headless ok "Entry copied" #d678417453
+  headless ok "Entry copied" #dddacee1c9
 edit button={"id":"s3"} →edit
   /draft/amount = 2
   /draft/day = "2026-12-05"

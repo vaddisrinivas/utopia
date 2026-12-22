@@ -1735,5 +1735,29 @@
   "known": [
    "action clear_search: no button triggers it"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "grades": [
+     {
+      "student": "x",
+      "assignment": "x",
+      "score": 0,
+      "date": "2026-01-01",
+      "notes": "x"
+     }
+    ],
+    "tasks": [
+     {
+      "assignment": "x",
+      "due": "2026-01-01",
+      "ungraded": 0,
+      "total": 0
+     }
+    ]
+   }
+  }
+ ]
 }

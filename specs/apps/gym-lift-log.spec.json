@@ -9702,5 +9702,80 @@
   "known": [
    "lists exercises: ssn looks like an identifier; type \"id\" keeps leading zeros and is never summed (a \"number\" is for amounts)"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "lifts": [
+     {
+      "name": "x",
+      "date": "2026-01-01",
+      "kg": 0,
+      "reps": 0,
+      "sets": 0,
+      "muscle": "x",
+      "rpe": 0,
+      "e1rm": 0,
+      "vol": 0,
+      "warm": false
+     }
+    ],
+    "exercises": [
+     {
+      "name": "x",
+      "muscle": "x",
+      "kg": 0,
+      "reps": 0,
+      "sets": 0,
+      "inc": 0,
+      "tags": "x",
+      "pr": 0,
+      "e1rm": 0,
+      "prdate": "2026-01-01",
+      "custom": false,
+      "ss": "x",
+      "ssn": 0
+     }
+    ],
+    "routines": [
+     {
+      "name": "x",
+      "program": "x",
+      "order": 0,
+      "tag": "x",
+      "note": "x"
+     }
+    ],
+    "programs": [
+     {
+      "name": "x",
+      "level": "x",
+      "days": 0,
+      "note": "x"
+     }
+    ],
+    "sessions": [
+     {
+      "name": "x",
+      "date": "2026-01-01",
+      "mins": 0,
+      "kind": "x",
+      "rounds": 0,
+      "rpe": 0,
+      "score": 0
+     }
+    ],
+    "body": [
+     {
+      "date": "2026-01-01",
+      "weight": 0,
+      "waist": 0,
+      "chest": 0,
+      "arm": 0
+     }
+    ]
+   }
+  }
+ ]
 }

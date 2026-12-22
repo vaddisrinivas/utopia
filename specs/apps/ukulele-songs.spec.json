@@ -419,5 +419,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "songs": [
+     {
+      "song": "x",
+      "chords": 0,
+      "ease": "x",
+      "know": false
+     }
+    ]
+   }
+  }
+ ]
 }

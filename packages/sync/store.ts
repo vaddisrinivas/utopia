@@ -2,9 +2,9 @@ import { Directory, File } from "expo-file-system";
 import { drimeOn, forgetDrime, openDrime } from "./drime";
 import { openDav, type Store } from "./folder";
 import { secret, setSecret } from "@utopia/net/secrets";
+import { ls } from "@utopia/util/store";
 
 /** Phones: a folder picked with the system picker (Files on iOS — iCloud, Drive, OneDrive, Dropbox — or any folder on Android), WebDAV, or Drime (drime.ts). */
-const ls = () => globalThis.localStorage;
 export const pickFolder = async () => {
   const d = await Directory.pickDirectoryAsync();
   ls().setItem("utopia:folder", d.uri);

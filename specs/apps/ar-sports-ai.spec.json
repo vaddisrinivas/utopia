@@ -239,56 +239,15 @@
       }
      ],
      "dataModel": {
-      "rooms": [
-       {
-        "id": 1,
-        "name": "Friday hoops"
-       }
-      ],
-      "throws": [
-       {
-        "room": 1,
-        "sport": "hoop",
-        "who": "Ana",
-        "pts": 9,
-        "round": 1
-       },
-       {
-        "room": 1,
-        "sport": "darts",
-        "who": "Ana",
-        "pts": 85,
-        "round": 1
-       },
-       {
-        "room": 1,
-        "sport": "putt",
-        "who": "Bo",
-        "pts": 7,
-        "round": 1
-       },
-       {
-        "room": 1,
-        "sport": "hoop",
-        "who": "Bo",
-        "pts": 12,
-        "round": 1
-       },
-       {
-        "room": 1,
-        "sport": "darts",
-        "who": "Cy",
-        "pts": 60,
-        "round": 1
-       }
-      ],
+      "rooms": [],
+      "throws": [],
       "draft": {
        "name": "",
        "id": "",
        "tip": ""
       },
       "ui": {
-       "room": 1,
+       "room": 0,
        "me": ""
       },
       "sc_hoop": 0,
@@ -315,5 +274,26 @@
    "messages",
    "utopia"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "rooms": [
+     {
+      "name": "x"
+     }
+    ],
+    "throws": [
+     {
+      "room": 0,
+      "sport": "x",
+      "who": "x",
+      "pts": 0,
+      "round": 0
+     }
+    ]
+   }
+  }
+ ]
 }

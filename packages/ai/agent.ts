@@ -1,3 +1,4 @@
+import { shortId } from "@utopia/util/id";
 // The assistant that runs the app (chat.tsx): an AI SDK tool loop on this device; nothing in between. Its brain is this device's model
 // first, your cloud key when needed (brain.ts). Its tools are the MCP server's (packages/ai/mcp.ts: list apps, read one, every app action),
 // your MCP servers', search, edit_list, and every shell command (src/shell/commands.ts: what you can do by hand in Utopia). Each request
@@ -13,7 +14,8 @@ import { Platform } from "react-native";
 import { makeMcpServer, workspaceAgent } from "./mcp";
 import { COMMANDS, command, commandOf, schemaOf } from "../../src/shell/commands";
 import { replyIn } from "../../src/shell/strings";
-import { DEVICE, known } from "./ai";
+import { DEVICE, known, mayUse } from "./ai";
+import { aiUsed } from "@utopia/net/build";
 import { isShut } from "@utopia/runtime/shut";
 import { brain, type Brain } from "./brain";
 import { overBudget, stuck } from "@utopia/runtime/budget";
@@ -38,8 +40,11 @@ import { prepare as prepareData, startData } from "@utopia/runtime/demoData";
 
 /** The same AI from Settings as an AI SDK model (here, not in ai.ts, so the AI SDK loads with the chat only), for the assistant's tool loop. Phones stream through expo/fetch. Null for none or the browser's own model. */
 export function languageModel(key = "", model = "", url = ""): LanguageModel | null {
-  const fetch = netFetch("ai", { kind: "ai", ...(Platform.OS !== "web" && { real: streamingFetch as unknown as typeof globalThis.fetch }) });
+  const inner = netFetch("ai", { kind: "ai", ...(Platform.OS !== "web" && { real: streamingFetch as unknown as typeof globalThis.fetch }) });
+  const fetch: typeof inner = (u, i) => (aiUsed() ? inner(u, i) : Promise.reject(new Error("This build's AI requests for today are used up"))); // the same daily budget as ai.ts post()
   if (url === DEVICE || (!url && !key)) return null;
+  if (url && !mayUse(new URL(url).host, true)) return null; // the same provider policy as ai.ts client()
+  if (!url && !mayUse(known(key)[1])) return null;
   if (url) return createOpenAICompatible({ name: new URL(url).host, baseURL: url, apiKey: key || undefined, fetch })(model || "default");
   const [, name, base, fallback] = known(key);
   return name === "Claude"
@@ -75,7 +80,7 @@ export function editList({ app, list, add, update, remove }: { app: string; list
   if (!items) return { ok: false, text: `${app} has no list ${list}` };
   if (update && !items.some((x) => x.id === update.id)) return { ok: false, text: `No item ${String(update.id)}` };
   const undo = before(app);
-  if (add) items.push({ id: Math.random().toString(36).slice(2, 10), at: Date.now(), ...add });
+  if (add) items.push({ id: shortId(8), at: Date.now(), ...add });
   if (update) { const i = items.findIndex((x) => x.id === update.id); items[i] = { ...items[i], ...update }; }
   if (remove) items.splice(items.findIndex((x) => x.id === remove) >>> 0, 1);
   library.save(app, { ...data, [list]: items });

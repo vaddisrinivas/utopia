@@ -651,5 +651,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "pairs": [
+     {
+      "pair": "x",
+      "goal": "x",
+      "last": "2026-01-01",
+      "mtgs": 0
+     }
+    ]
+   }
+  }
+ ]
 }

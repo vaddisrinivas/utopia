@@ -435,5 +435,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "measurements": [
+     {
+      "kid": "x",
+      "height": 0,
+      "date": "2026-01-01",
+      "note": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

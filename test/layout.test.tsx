@@ -25,7 +25,7 @@ describe("window classes (U040)", () => {
 
 async function mount(row: Record<string, unknown>, width: number) {
   win.width = width;
-  const { basicRendererCatalog } = await import("@utopia/core/basicCatalog");
+  const { basicRendererCatalog } = await import("@utopia/kit/catalog/basicCatalog");
   const processor = new MessageProcessor({ catalogs: [basicCatalogSpec] });
   const components = [{ id: "root", component: "Row", children: ["a", "b"], ...row }, { id: "a", component: "Text", text: "A" }, { id: "b", component: "Text", text: "B" }];
   processor.process([{ version: "1.0", createSurface: { surfaceId: "s", catalogId: BASIC_CATALOG_ID, components, dataModel: {} } }]);
@@ -56,7 +56,7 @@ describe("Row hints in the renderer", () => {
   });
   it("an expanded root Column lays its sections out in one column (LAYOUT2)", async () => {
     win.width = 1440;
-    const { basicRendererCatalog } = await import("@utopia/core/basicCatalog");
+    const { basicRendererCatalog } = await import("@utopia/kit/catalog/basicCatalog");
     const processor = new MessageProcessor({ catalogs: [basicCatalogSpec] });
     const components = [{ id: "root", component: "Column", children: ["h1", "p1", "h2", "p2"] }, { id: "h1", component: "Text", text: "## One" }, { id: "p1", component: "Card", child: "t1" }, { id: "t1", component: "Text", text: "x" }, { id: "h2", component: "Text", text: "## Two" }, { id: "p2", component: "Card", child: "t2" }, { id: "t2", component: "Text", text: "y" }];
     processor.process([{ version: "1.0", createSurface: { surfaceId: "s", catalogId: BASIC_CATALOG_ID, components, dataModel: {} } }]);
@@ -68,7 +68,7 @@ describe("Row hints in the renderer", () => {
 
 describe("empty List (T023)", () => {
   async function list(items: unknown[], extra: Record<string, unknown>) {
-    const { basicRendererCatalog } = await import("@utopia/core/basicCatalog");
+    const { basicRendererCatalog } = await import("@utopia/kit/catalog/basicCatalog");
     const processor = new MessageProcessor({ catalogs: [basicCatalogSpec] });
     const components = [{ id: "root", component: "List", children: { componentId: "t", path: "/items" }, ...extra }, { id: "t", component: "Text", text: { "@path": "n" } }];
     processor.process([{ version: "1.0", createSurface: { surfaceId: "s", catalogId: BASIC_CATALOG_ID, components, dataModel: { items, q: "milk" } } }]);
@@ -104,7 +104,7 @@ describe("as of (T022)", () => {
     expect(ago("2026-12-12T11:57:00Z", "es", now)).toBe("hace 3 minutos");
   });
   it("Text shows a badge and ≈ for an estimate", async () => {
-    const { basicRendererCatalog } = await import("@utopia/core/basicCatalog");
+    const { basicRendererCatalog } = await import("@utopia/kit/catalog/basicCatalog");
     const processor = new MessageProcessor({ catalogs: [basicCatalogSpec] });
     processor.process([{ version: "1.0", createSurface: { surfaceId: "s", catalogId: BASIC_CATALOG_ID, components: [{ id: "root", component: "Text", text: "42", asOf: new Date(Date.now() - 5 * 60_000).toISOString(), estimated: true }], dataModel: {} } }]);
     const r = render(createElement(A2uiSurface, { processor, surfaceId: "s", catalogs: [basicRendererCatalog] }));
@@ -129,7 +129,7 @@ describe("content width class (LAYOUT1)", () => {
 
 describe("Column padding (ERRPAD1)", () => {
   it("a numeric padding is a space token, so a Column's text does not touch the screen edge", async () => {
-    const { basicRendererCatalog } = await import("@utopia/core/basicCatalog");
+    const { basicRendererCatalog } = await import("@utopia/kit/catalog/basicCatalog");
     const processor = new MessageProcessor({ catalogs: [basicCatalogSpec] });
     const components = [{ id: "root", component: "Column", padding: 4, children: ["a"] }, { id: "a", component: "Text", text: "Hello" }];
     processor.process([{ version: "1.0", createSurface: { surfaceId: "s", catalogId: BASIC_CATALOG_ID, components, dataModel: {} } }]);
@@ -141,7 +141,7 @@ describe("Column padding (ERRPAD1)", () => {
 
 describe("align on a container places its children, not the container (FIX1-align)", () => {
   it("sibling rows with align:center share one left edge: none is shrunk and centred in its Column", async () => {
-    const { basicRendererCatalog } = await import("@utopia/core/basicCatalog");
+    const { basicRendererCatalog } = await import("@utopia/kit/catalog/basicCatalog");
     const processor = new MessageProcessor({ catalogs: [basicCatalogSpec] });
     const row = (id: string, text: string) => [{ id, component: "Row", align: "center", children: [`${id}t`] }, { id: `${id}t`, component: "Text", text }];
     const components = [{ id: "root", component: "Column", children: ["r1", "r2"] }, ...row("r1", "Renew library card"), ...row("r2", "Call the plumber")];
@@ -154,7 +154,7 @@ describe("align on a container places its children, not the container (FIX1-alig
 
 describe("weighted Row children may shrink (FIX2-layout)", () => {
   it("a child with weight in a Row gets min-width 0 so a stepper field cannot overflow into its neighbour", async () => {
-    const { basicRendererCatalog } = await import("@utopia/core/basicCatalog");
+    const { basicRendererCatalog } = await import("@utopia/kit/catalog/basicCatalog");
     const processor = new MessageProcessor({ catalogs: [basicCatalogSpec] });
     const components = [{ id: "root", component: "Row", children: ["a", "b"] }, { id: "a", component: "Text", text: "EUR", weight: 1 }, { id: "b", component: "Text", text: "Worth", weight: 2 }];
     processor.process([{ version: "1.0", createSurface: { surfaceId: "s", catalogId: BASIC_CATALOG_ID, components, dataModel: {} } }]);
@@ -162,5 +162,14 @@ describe("weighted Row children may shrink (FIX2-layout)", () => {
     const weighted = [...r.container.querySelectorAll("div")].filter((d) => getComputedStyle(d).flexGrow === "2" || getComputedStyle(d).flexGrow === "1").filter((d) => ["EUR", "Worth"].includes(d.textContent ?? ""));
     expect(weighted.length).toBeGreaterThan(0);
     for (const d of weighted) expect(getComputedStyle(d).minWidth).toBe("0px");
+    const row = [...r.container.querySelectorAll("div")].find((d) => d.textContent === "EURWorth" && getComputedStyle(d).flexDirection === "row");
+    expect(getComputedStyle(row!).width).toBe("100%"); // a row of weighted children fills its parent, so a label beside a switch never collapses to one letter per line
+    const field = [{ id: "root", component: "Row", children: ["m", "s"] }, { id: "m", component: "TextField", label: "Minutes", variant: "number", value: "5", weight: 1 }, { id: "s", component: "TextField", label: "Serves", variant: "number", value: "2", weight: 1 }];
+    r.unmount();
+    processor.process([{ version: "1.0", createSurface: { surfaceId: "t", catalogId: BASIC_CATALOG_ID, components: field, dataModel: {} } }]);
+    const r2 = render(createElement(A2uiSurface, { processor, surfaceId: "t", catalogs: [basicRendererCatalog] }));
+    const inputs = [...r2.container.querySelectorAll("input")];
+    expect(inputs.length).toBe(2);
+    for (const i of inputs) expect(getComputedStyle(i).minWidth).toBe("0px"); // a number field's input shrinks to its half of the row, so the stepper is not pushed off the screen (group 15)
   }, 90000);
 });

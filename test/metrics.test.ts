@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { MetricsExport } from "@utopia/metrics/schema";
-import { createMetrics, retention, type KV } from "@utopia/metrics";
+import { MetricsExport } from "@utopia/device/metrics/schema";
+import { createMetrics, retention, type KV } from "@utopia/device/metrics";
 
 const mem = (): KV & { m: Map<string, string> } => { const m = new Map<string, string>(); return { m, get: (k) => m.get(k) ?? null, set: (k, v) => void m.set(k, v) }; };
 const at = (d: string) => () => new Date(`${d}T10:00:00Z`);

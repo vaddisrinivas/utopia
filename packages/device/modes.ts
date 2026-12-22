@@ -1,11 +1,12 @@
 // Modes (docs/guide/modes.md): a named set of which apps and widgets home shows, which apps may notify, a theme, and commands
 // (src/shell/commands.ts) run on enter and on exit. What switches one is a Workflows rule (flows.ts) whose step is the command `enter_mode`
 // or `leave_mode`, so time, place, Wi-Fi, Bluetooth, charging and the OS's own focus are the engine's triggers (osModes.ts adds
-// the new ones); an iPhone Focus maps straight to a mode (fromFocus). Mode definitions travel to your other devices (vault.ts);
+// the new ones); an iPhone Focus maps straight to a mode (fromFocus). Mode definitions should travel to your other devices (follow-up, ADR 0108);
 // which one is on stays per device.
 import { newId } from "@utopia/util/id";
 import { library } from "./device";
 import { osState, startOsModes, tellModes, type OsState } from "./osModes";
+import { ls } from "@utopia/util/store";
 
 type Step = { do: string; with?: Record<string, unknown> };
 export type Mode = {
@@ -29,7 +30,6 @@ type On = { id: string; by: string; at: number; theme?: string | null; was?: Rec
 const MODES = "utopia:modes", ON = "utopia:mode", THEME = "utopia:theme"; // THEME_KEY (renderer/theme.ts), not imported: this loads in tests and the background
 /** The Settings keys a mode may change (theme.ts, strings/index.ts). */
 const LOOKS = { density: "utopia:density", font: "utopia:font", textScale: "utopia:textScale", lang: "utopia:lang" } as const;
-const ls = () => globalThis.localStorage;
 const read = <T,>(k: string, d: T): T => {
   try {
     return (JSON.parse(ls().getItem(k) ?? "null") as T) ?? d;

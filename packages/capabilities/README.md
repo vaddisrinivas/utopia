@@ -22,8 +22,8 @@ Modules other packages, `src/`, scripts or tests import (`@utopia/capabilities/<
 
 ## Dependencies
 
-- Imports: `blocks`, `runtime`, `spec`
-- Imported by: `ai`, `device`, `native`, `runtime`, `scene`
+- Imports: `blocks`, `spec`
+- Imported by: `ai`, `core`, `kit`, `native`, `runtime`, `scene`
 
 ## Injected / ported
 

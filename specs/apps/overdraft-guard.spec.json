@@ -390,5 +390,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "alerts": [
+     {
+      "name": "x",
+      "when": "2026-01-01",
+      "amount": 0,
+      "risk": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -1,16 +1,16 @@
 // Devkit (ADR 0067): state inspector with time travel, hot reload, debugger, editor schemas. Pure: the CLI/shell wire it to files and the screen.
 // Reuses the SDK (compile, problems, validateFile) and the runtime's explain; builds and checks stay in sdk/bin/build.mts and utopia-check.
-import { compile, problems, type AppDef, type AppFile } from "@utopia/sdk/src";
-import { validateFile } from "@utopia/sdk/src/validate";
+import { compile, problems, type AppDef, type AppFile } from "@utopia/forge/sdk/src";
+import { validateFile } from "@utopia/forge/sdk/src/validate";
 import type { Lib } from "@utopia/spec/src/modules";
 import { v2to1 } from "@utopia/spec/src/v1to2";
 import { explainValue, sources, whatIf } from "@utopia/runtime/explain";
 import type { UtopiaPackage } from "@utopia/runtime/package";
+import { isObj } from "@utopia/util/obj";
+import { same } from "@utopia/util/json";
 
 type Data = Record<string, unknown>;
 export type Change = { path: string; before: unknown; after: unknown };
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-const isObj = (v: unknown): v is Data => typeof v === "object" && v !== null && !Array.isArray(v);
 /** Paths whose value differs: objects descend, anything else (lists included) is one change. */
 export function changes(a: unknown, b: unknown, at = ""): Change[] {
   if (isObj(a) && isObj(b)) return [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap((k) => changes(a[k], b[k], `${at}/${k}`));

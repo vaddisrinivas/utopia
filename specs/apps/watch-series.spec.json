@@ -345,5 +345,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "series": [
+     {
+      "show": "x",
+      "season": 0,
+      "status": "x",
+      "caughtup": false
+     }
+    ]
+   }
+  }
+ ]
 }

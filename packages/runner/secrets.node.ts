@@ -4,12 +4,22 @@
 import { chmodSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Secret } from "@utopia/net/secrets";
+import { parseJson } from "@utopia/util/json";
 
 const path = () => process.env.UTOPIA_SECRETS ?? join(dirname(process.env.UTOPIA_STORE ?? "utopia-data/store.json"), "secrets.json");
 let mem: Record<string, string> | null = null;
 const load = (): Record<string, string> => {
   if (mem) return mem;
-  try { mem = JSON.parse(readFileSync(path(), "utf8")) as Record<string, string>; } catch { mem = {}; }
+  let raw: string;
+  try { raw = readFileSync(path(), "utf8"); } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return (mem = {});
+    throw e; // unreadable: do not pretend it is empty
+  }
+  try { mem = parseJson<Record<string, string>>(raw); } catch (e) {
+    // corrupt: keep the bytes recoverable, never overwrite them with a one-key file
+    renameSync(path(), `${path()}.bad-${Date.now()}`);
+    throw new Error(`secrets file corrupt, moved aside: ${(e as Error).message}`); // error-ok: headless host console, names the real cause
+  }
   return mem;
 };
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { natives } from "@utopia/native/registry";
 import { wireMedia } from "@utopia/native/mediaNative";
-import { createMetrics } from "@utopia/metrics";
+import { createMetrics } from "@utopia/device/metrics";
 import { newShare } from "@utopia/runtime/session/shared";
 
 const wav = () => { const n = 16000, b = new Uint8Array(44 + n), v = new DataView(b.buffer), s = (o: number, t: string) => b.set(new TextEncoder().encode(t), o);

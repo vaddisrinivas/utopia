@@ -387,5 +387,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "assignments": [
+     {
+      "title": "x",
+      "class": "x",
+      "due": "2026-01-01",
+      "collected": false
+     }
+    ]
+   }
+  }
+ ]
 }

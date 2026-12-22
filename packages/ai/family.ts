@@ -1,6 +1,7 @@
 // Family templates → apps. A family template (catalog/families/<family>.template.json) lists parts (catalog/parts/*.json);
 // a variant (catalog/variants/<family>/<id>.json) names one app: fields, seed, accent. compose() lays every part that fits the
 // variant's fields into one spec-1 package (the shape forge writes), and the caller turns it into a spec-2 file. Pure and deterministic.
+import { cap } from "@utopia/util/text";
 import { neededPerms, type UtopiaPackage } from "@utopia/runtime/package";
 import { catalog } from "./family.gen";
 import vocab from "@utopia/spec/vocabulary.json";
@@ -29,7 +30,6 @@ export type Part = {
   form?: { fields?: string[]; edit?: string[]; components?: J[] }; hooks?: Record<string, J[]>; extend?: { shape?: J; draft?: J; carry?: string[] }; schedule?: J[]; rowActions?: J[]; actions?: J; keys?: J; widget?: J[]; contributes?: J; accepts?: J; menu?: J[]; settings?: J[];
 };
 export const CAT = "https://utopia.dev/catalog/v1";
-const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
 const P = (path: string) => ({ "@path": path });
 const C = (fn: string, args: Record<string, unknown> = {}) => ({ "@call": fn, args });
 

@@ -272,5 +272,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "courses": [
+     {
+      "title": "x",
+      "cost": 0,
+      "topic": "x",
+      "finished": false
+     }
+    ]
+   }
+  }
+ ]
 }

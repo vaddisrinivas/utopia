@@ -1,4 +1,5 @@
 import { gcm } from "@noble/ciphers/aes.js";
+import { shaHex } from "@utopia/util/hash";
 import { bytesToHex, randomBytes } from "@noble/ciphers/utils.js";
 import { argon2id } from "@noble/hashes/argon2.js";
 import { hkdf } from "@noble/hashes/hkdf.js";
@@ -20,7 +21,7 @@ const enc = new TextEncoder(), dec = new TextDecoder();
 /** A sync code → the space id the relay sees and the key it never sees. */
 export function space(code: string) {
   const key = pbkdf2(sha256, code.trim().toLowerCase().replace(/\s+/g, "-"), "utopia-sync-v1", { c: 60_000, dkLen: 32 });
-  return { id: bytesToHex(sha256(new Uint8Array([...key, 1]))).slice(0, 32), key };
+  return { id: shaHex(new Uint8Array([...key, 1]), 32), key };
 }
 /**
  * Key derivation v2 (blob tag ut4): Argon2id (12 MiB, 3 passes, 1 lane: OWASP's low-memory setting; about 0.1 s on Node, memoised per code) turns the

@@ -918,5 +918,45 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "spend": [
+     {
+      "label": "x",
+      "value": 0
+     }
+    ],
+    "week": [
+     {
+      "label": "x",
+      "value": 0
+     }
+    ],
+    "log": [
+     {
+      "date": "2026-01-01",
+      "minutes": 0
+     }
+    ],
+    "picks": [
+     {
+      "name": "x",
+      "caption": "x",
+      "icon": "x"
+     }
+    ],
+    "team": [
+     {
+      "name": "x",
+      "status": "x",
+      "tone": "x",
+      "icon": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -2,12 +2,13 @@
 // on load and on sync receive. Pure JSON in, pure JSON out; no imports from src/. Never loses data: the old copy stays under BACKUP until
 // the next successful sync (confirmSynced), a failed migration returns the data untouched with a plain-words reason, and every step is idempotent.
 import type { Doc, Migration } from "../../../spec/v3/storage";
+import { isObj } from "@utopia/util/obj";
+import { clone } from "@utopia/util/json";
 
 type J = Record<string, unknown>;
 export const VERSION_KEY = "$version";
 export const BACKUP_KEY = "$backup";
-const isObj = (v: unknown): v is J => !!v && typeof v === "object" && !Array.isArray(v);
-const clone = <T>(v: T): T => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
+const cloneOr = <T>(v: T): T => (v === undefined ? v : clone(v));
 
 /** A declarative step. Paths are JSON Pointers into the data; `*` stands for every item of a list (or every value of an object). */
 export type Step =
@@ -51,13 +52,13 @@ const target = (from: string[], match: string[], to: string[]): string[] => { le
 
 /** One step on a copy of the data; the same step run again on its own output changes nothing. */
 export function applyStep(data: J, s: Step): J {
-  const d = clone(data);
+  const d = cloneOr(data);
   if (s.do === "fn") {
     const f = FNS.get(s.name);
     if (!f) throw new Error(`the step "${s.name}" isn't available in this version of Utopia`);
     return f(d, s.args);
   }
-  if (s.do === "default") { for (const p of expand(d, parse(s.path))) if (!has(d, p) || get(d, p) === undefined) set(d, p, clone(s.value)); return d; }
+  if (s.do === "default") { for (const p of expand(d, parse(s.path))) if (!has(d, p) || get(d, p) === undefined) set(d, p, cloneOr(s.value)); return d; }
   const from = parse(s.from), to = s.do === "split" ? [] : parse(s.to);
   // list items go from the last to the first so removing one never shifts a path still to be read
   for (const m of expand(d, from).reverse()) {
@@ -93,9 +94,9 @@ export function migrateData(data: J, spec: Spec): Outcome {
   if (from === to) return { ok: true, data, from, to, changed: false };
   let at = from;
   try {
-    let cur = clone(data);
+    let cur = cloneOr(data);
     delete cur[BACKUP_KEY];
-    const keep = isObj(data[BACKUP_KEY]) ? (data[BACKUP_KEY] as J) : { [VERSION_KEY]: from, data: clone({ ...data, [BACKUP_KEY]: undefined }) }; // the oldest unsynced copy wins
+    const keep = isObj(data[BACKUP_KEY]) ? (data[BACKUP_KEY] as J) : { [VERSION_KEY]: from, data: cloneOr({ ...data, [BACKUP_KEY]: undefined }) }; // the oldest unsynced copy wins
     for (let n = from + 1; n <= to; n++) {
       at = n;
       for (const s of spec.steps?.[String(n)] ?? []) cur = applyStep(cur, s);

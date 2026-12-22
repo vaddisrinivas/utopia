@@ -1,1 +1,1 @@
-export { SettingsFrame, useSplit } from "@utopia/core/shellFrames";
+export { SettingsFrame, useSplit } from "../../shellui/frames";

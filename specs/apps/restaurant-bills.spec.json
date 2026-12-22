@@ -465,5 +465,21 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "meals": [
+     {
+      "place": "x",
+      "date": "2026-01-01",
+      "total": 0,
+      "cuisine": "x",
+      "photo": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { decodeAsk, decodeWatch, watchDone, watchGlance, watchLayout, watchSession } from "@utopia/device/watch";
 
 const mod = vi.hoisted(() => ({ sent: [] as string[], listener: null as null | ((m: { json: string }) => void), removed: 0 }));
-vi.mock("expo", () => ({
+vi.mock("expo", async () => ({
+  ...(await vi.importActual<object>("expo-modules-core")), isRunningInExpoGo: () => false, reloadAppAsync: async () => undefined,
   requireOptionalNativeModule: () => ({
     send: (j: string) => mod.sent.push(j),
     addListener: (_: string, f: (m: { json: string }) => void) => ((mod.listener = f), { remove: () => (mod.removed++, (mod.listener = null)) }),

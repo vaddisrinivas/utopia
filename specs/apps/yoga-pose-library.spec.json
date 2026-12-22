@@ -451,5 +451,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "poses": [
+     {
+      "name": "x",
+      "level": "x",
+      "secs": 0,
+      "notes": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

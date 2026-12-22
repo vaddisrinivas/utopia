@@ -1,8 +1,8 @@
 import type { A2uiFunction } from "@utopia/a2ui";
+import { isObj as isRow } from "@utopia/util/obj";
 
 // Nested rows (subtasks, outlines, folders, sub-categories): a flat list with a parent field, read in outline order.
 type Row = Record<string, unknown>;
-const isRow = (v: unknown): v is Row => !!v && typeof v === "object" && !Array.isArray(v);
 const rows = (v: unknown): Row[] => (Array.isArray(v) ? v.filter(isRow) : []);
 const str = (v: unknown) => (v == null ? "" : String(v));
 const key = (v: unknown, d: string) => (typeof v === "string" && v ? v : d);

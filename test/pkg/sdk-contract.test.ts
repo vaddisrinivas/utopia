@@ -1,7 +1,7 @@
-// @utopia/sdk contract: the typed builders compile to the app JSON; problems() and validateFile() report on it.
+// @utopia/forge/sdk contract: the typed builders compile to the app JSON; problems() and validateFile() report on it.
 import { describe, expect, it } from "vitest";
-import { app, call, compile, demo, el, event, machine, path, problems, screen, step, ui, type AppDef } from "@utopia/sdk/src";
-import { validateFile } from "@utopia/sdk/src/validate";
+import { app, call, compile, demo, el, event, machine, path, problems, screen, step, ui, type AppDef } from "@utopia/forge/sdk/src";
+import { validateFile } from "@utopia/forge/sdk/src/validate";
 
 const def = (over: Partial<AppDef> = {}): AppDef => app({
   name: "Probe", description: "contract probe", utopia: { id: "probe" },

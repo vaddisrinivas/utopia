@@ -1312,5 +1312,20 @@
    "messages"
   ],
   "unstamped": true
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "items": [
+     {
+      "name": "x",
+      "aisle": "x",
+      "qty": 0,
+      "got": false
+     }
+    ]
+   }
+  }
+ ]
 }

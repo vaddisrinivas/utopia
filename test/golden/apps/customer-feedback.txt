@@ -1,7 +1,7 @@
 # customer-feedback — Customer Feedback
 
 ## data
-start #edc7391c90 comments:[3] draft:object ui:object view:object $me:object
+start #cf2ed20490 comments:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "date"
 computed /view/desc = true
 computed /view/list = [{"actioned":false,"date":"2026-12-05","id":"s3","mood…#202c78ae13
@@ -72,7 +72,7 @@ newer data kept: 2
   Column#root
     Text#title text="## New comment"
     TextField#in_summary label="Summary" variant="shortText" value="" placeholder="e.g. Coffee was cold" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8bbc05aefc
-    TextField#in_mood label="Mood" variant="shortText" value=["Love"] placeholder="e.g. Complaint"
+    TextField#in_mood label="Mood" variant="shortText" value="Love" placeholder="e.g. Complaint"
     DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
     CheckBox#in_actioned label="Actioned" value=false
     Button#save variant="primary" action=save{}
@@ -86,7 +86,7 @@ newer data kept: 2
   Column#root
     Text#title text="## Edit comment"
     TextField#in_summary label="Summary" variant="shortText" value="" placeholder="e.g. Coffee was cold" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#8bbc05aefc
-    TextField#in_mood label="Mood" variant="shortText" value=["Love"] placeholder="e.g. Complaint"
+    TextField#in_mood label="Mood" variant="shortText" value="Love" placeholder="e.g. Complaint"
     DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
     CheckBox#in_actioned label="Actioned" value=false
     Text#f_hist_h text="### History"
@@ -134,7 +134,7 @@ dup button={"actioned":false,"date":"2026-12-05","id":"s3","mood":"Compla…#6ba
   /view/s/count = 4
   /view/s/pct = 25
   /view/s/week = 4
-  headless ok "Comment copied" #ad0cd28b89
+  headless ok "Comment copied" #3f55597da5
 edit button={"id":"s3"} →edit
   /draft/contact = ∅
   /draft/date = "2026-12-05"

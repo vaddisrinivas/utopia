@@ -387,5 +387,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "donations": [
+     {
+      "item": "x",
+      "qty": 0,
+      "from": "x",
+      "date": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

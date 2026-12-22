@@ -419,5 +419,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "lifts": [
+     {
+      "driver": "x",
+      "match": "2026-01-01",
+      "seats": 0,
+      "confirmed": false
+     }
+    ]
+   }
+  }
+ ]
 }

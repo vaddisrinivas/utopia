@@ -163,7 +163,7 @@ dup button={"group":"Clothes","id":"s8","name":"Socks","ok":false,"qty":4…#f5a
   /view/s/left = 7
   /view/s/pct = 30
   /view/s/total = 19
-  headless ok "Item copied" #91b4de0515
+  headless ok "Item copied" #6ecd0d09bf
 edit button={"id":"s8"} →edit
   /draft/group = "Clothes"
   /draft/id = "s8"
@@ -195,12 +195,12 @@ suggest button={} toast=["✨ Added the AI's suggestions"]
   /ui/plans = "Flight to Lisbon, Hotel check-in, Dinner in Alfama, T…#ce3a92ffc3
   headless refused "AI is not connected — add a key in Utopia settings"
 t_beach button={} toast=["Added what was missing"] native=[["haptic",null]]
-  /items = [{"group":"Documents","id":"s1","name":"Passport","ok"…#e3b79c02b7
-  /view/base = [{"group":"Documents","id":"s1","name":"Passport","ok"…#e3b79c02b7
+  /items = [{"group":"Documents","id":"s1","name":"Passport","ok"…#9d113abc84
+  /view/base = [{"group":"Documents","id":"s1","name":"Passport","ok"…#9d113abc84
   /view/chart/1/value = 4
   /view/chart/2/value = 3
   /view/chart/3/value = 5
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","group":"Clothes","i…#14105d84ce
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","group":"Clothes","i…#d3c77dcc17
   /view/md = "# Carry-on Check\n\n- Flip-flops\n- Hat\n- Socks\n- S…#d6889a3454
   /view/s/avg = 1.4
   /view/s/count = 14
@@ -208,28 +208,28 @@ t_beach button={} toast=["Added what was missing"] native=[["haptic",null]]
   /view/s/liquids = 3
   /view/s/pct = 21
   /view/s/total = 20
-  headless ok "Added what was missing" #dd80ab9510
+  headless ok "Added what was missing" #51a68fe1ad
 t_city button={} toast=["Added what was missing"] native=[["haptic",null]]
-  /items = [{"group":"Documents","id":"s1","name":"Passport","ok"…#07ee385de6
-  /view/base = [{"group":"Documents","id":"s1","name":"Passport","ok"…#07ee385de6
+  /items = [{"group":"Documents","id":"s1","name":"Passport","ok"…#2cc1b7df23
+  /view/base = [{"group":"Documents","id":"s1","name":"Passport","ok"…#2cc1b7df23
   /view/chart/0/value = 3
   /view/chart/1/value = 6
   /view/chart/3/value = 3
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","group":"Clothes","i…#64d3205271
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","group":"Clothes","i…#3355dac2e1
   /view/md = "# Carry-on Check\n\n- Light jacket\n- Socks\n- T-shir…#26e3d4c6cc
   /view/s/avg = 1.4
   /view/s/count = 14
   /view/s/left = 11
   /view/s/pct = 21
   /view/s/total = 20
-  headless ok "Added what was missing" #fa9ec9c4b1
+  headless ok "Added what was missing" #3136bf34a6
 t_cold button={} toast=["Added what was missing"] native=[["haptic",null]]
-  /items = [{"group":"Documents","id":"s1","name":"Passport","ok"…#837449ae94
-  /view/base = [{"group":"Documents","id":"s1","name":"Passport","ok"…#837449ae94
+  /items = [{"group":"Documents","id":"s1","name":"Passport","ok"…#b73e3a52bb
+  /view/base = [{"group":"Documents","id":"s1","name":"Passport","ok"…#b73e3a52bb
   /view/chart/1/value = 4
   /view/chart/2/value = 3
   /view/chart/3/value = 5
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","group":"Clothes","i…#ddbafac8ad
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","group":"Clothes","i…#cfdc9f661a
   /view/md = "# Carry-on Check\n\n- Gloves\n- Socks\n- T-shirts\n- …#cc614fee86
   /view/s/avg = 1.4
   /view/s/count = 14
@@ -237,20 +237,20 @@ t_cold button={} toast=["Added what was missing"] native=[["haptic",null]]
   /view/s/liquids = 3
   /view/s/pct = 21
   /view/s/total = 20
-  headless ok "Added what was missing" #5adaafaba6
+  headless ok "Added what was missing" #9c1139cdc2
 t_work button={} toast=["Added what was missing"] native=[["haptic",null]]
-  /items = [{"group":"Documents","id":"s1","name":"Passport","ok"…#81d023614e
-  /view/base = [{"group":"Documents","id":"s1","name":"Passport","ok"…#81d023614e
+  /items = [{"group":"Documents","id":"s1","name":"Passport","ok"…#5d54dcf33d
+  /view/base = [{"group":"Documents","id":"s1","name":"Passport","ok"…#5d54dcf33d
   /view/chart/1/value = 6
   /view/chart/3/value = 3
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","group":"Clothes","i…#0b23f7d517
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","group":"Clothes","i…#da486897d8
   /view/md = "# Carry-on Check\n\n- Smart shirt\n- Socks\n- T-shirt…#0e132e072a
   /view/s/avg = 1.5
   /view/s/count = 13
   /view/s/left = 10
   /view/s/pct = 23
   /view/s/total = 19
-  headless ok "Added what was missing" #180b5f042d
+  headless ok "Added what was missing" #aaee5615d0
 toggle button={"id":"s8","v":false} native=[["haptic",null]]
   /items/7/ok = true
   /view/base/7/ok = true

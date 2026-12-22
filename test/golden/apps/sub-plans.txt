@@ -105,7 +105,7 @@ newer data kept: 2
 
 ## actions
 add_by_voice args={} toast=["Say what to add"]
-  headless ok "Done" #060e8fb294
+  headless ok "Done" #98975c3dea
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🆘 "}]]
   /ui/added = "added"
 cancel button={}
@@ -124,15 +124,15 @@ dictate button={} native=[["dictate",null]]
   /draft/task = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
 dup button={"date":"2026-12-08","id":"s1","period":"Period 1","ready":tru…#9bdbaa200b toast=["Day copied"] native=[["haptic",null]]
-  /days = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-08",…#225c88fbf5
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-08",…#225c88fbf5
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-08",…#225c88fbf5
+  /days = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-08",…#24c03802d1
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-08",…#24c03802d1
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-08",…#24c03802d1
   /view/md = "# Substitute Plans\n\n- Period 1\n- Period 1\n- Period 3\n- Recess"
   /view/s/count = 4
   /view/s/done = 3
   /view/s/pct = 75
   /view/s/week = 4
-  headless ok "Day copied" #9ec93146ba
+  headless ok "Day copied" #18036b9d9a
 edit button={"id":"s1"} →edit
   /draft/date = "2026-12-08"
   /draft/id = "s1"
@@ -156,10 +156,10 @@ save button={} toast=["Period is required"]
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"sub-plans.md","text":"# Substitute Plans\n\n- Period 1\n- Period 3\n- Recess"}]]
 share button={} native=[["share","🆘 Substitute Plans\n• Period 1\n• Period 3\n• Recess"]]
 speak_add button={} native=[["dictate",null],["haptic",null]]
-  /days = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#61f988083e
+  /days = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#f431e39d73
   /ui/said = "two lattes and a croissant"
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#61f988083e
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#61f988083e
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#f431e39d73
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#f431e39d73
   /view/md = "# Substitute Plans\n\n- two lattes and a croissant\n-…#de1b56f45b
   /view/s/count = 4
   /view/s/pct = 50

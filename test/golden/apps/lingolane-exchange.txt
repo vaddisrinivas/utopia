@@ -1,7 +1,7 @@
 # lingolane-exchange — Chat Partners
 
 ## data
-start #c7243a4997 chats:[3] draft:object ui:object view:object $me:object
+start #ba43649ec6 chats:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "day"
 computed /view/desc = true
 computed /view/list = [{"day":"2026-12-05","id":"s3","lang":"Spanish","mins"…#9839339e27
@@ -68,7 +68,7 @@ newer data kept: 2
     TextField#in_partner label="Partner" variant="shortText" value="" placeholder="e.g. Marta" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#eedebc9f0b
     DateTimeInput#in_day label="Day" enableDate=true quick=false value=""
     TextField#in_mins label="Mins" variant="number" value=0
-    TextField#in_lang label="Lang" variant="shortText" value=["Spanish"] placeholder="e.g. Spanish"
+    TextField#in_lang label="Lang" variant="shortText" value="Spanish" placeholder="e.g. Spanish"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#cancel variant="borderless" action=cancel{}
@@ -82,7 +82,7 @@ newer data kept: 2
     TextField#in_partner label="Partner" variant="shortText" value="" placeholder="e.g. Marta" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#eedebc9f0b
     DateTimeInput#in_day label="Day" enableDate=true quick=false value=""
     TextField#in_mins label="Mins" variant="number" value=0
-    TextField#in_lang label="Lang" variant="shortText" value=["Spanish"] placeholder="e.g. Spanish"
+    TextField#in_lang label="Lang" variant="shortText" value="Spanish" placeholder="e.g. Spanish"
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
@@ -124,11 +124,10 @@ dup button={"day":"2026-12-05","id":"s3","lang":"Spanish","mins":45,"partner":"M
   /view/s/count = 4
   /view/s/total = 140
   /view/s/week = 140
-  headless ok "Chat copied" #630e4a1cc0
+  headless ok "Chat copied" #0d428feacc
 edit button={"id":"s3"} →edit
   /draft/day = "2026-12-05"
   /draft/id = "s3"
-  /draft/lang = "Spanish"
   /draft/mins = 45
   /draft/partner = "Marta"
   /draft/photo = ∅

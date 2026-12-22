@@ -5,11 +5,11 @@ import Ajv2020 from "ajv/dist/2020";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 // jsdom has no WebGPU/WebGL2/Skia: the game canvas and the 3D scene render nothing here (the game and scene tests cover them)
-vi.mock("@utopia/core/GameView", () => ({ default: () => null }));
+vi.mock("@utopia/kit/capabilities/game/GameView", () => ({ default: () => null }));
 vi.mock("@utopia/native/skiaReady", () => ({ skiaReady: async () => undefined }));
-vi.mock("@utopia/core/draw", async (orig) => { const m = await orig<typeof import("@utopia/core/draw")>(); return { ...m, DRAW: { ...m.DRAW, Scene3D: () => null } }; });
-vi.mock("@utopia/core/scene3dBar", async (orig) => ({ ...(await orig<typeof import("@utopia/core/scene3dBar")>()), DrawScene: () => null }));
-import { Replay } from "@utopia/core/Replay";
+vi.mock("@utopia/kit/components/draw", async (orig) => { const m = await orig<typeof import("@utopia/kit/components/draw")>(); return { ...m, DRAW: { ...m.DRAW, Scene3D: () => null } }; });
+vi.mock("@utopia/kit/components/scene3dBar", async (orig) => ({ ...(await orig<typeof import("@utopia/kit/components/scene3dBar")>()), DrawScene: () => null }));
+import { Replay } from "../src/shellui/Replay";
 import { REDUCE_MOTION_KEY } from "@utopia/theme/theme";
 import { demoState, endDemo, startDemo } from "../src/shell/demo";
 import type { DemoTrack } from "../src/shell/demoTrack";

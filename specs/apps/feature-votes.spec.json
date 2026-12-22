@@ -276,5 +276,25 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "features": [
+     {
+      "title": "x",
+      "note": "x",
+      "status": "x"
+     }
+    ],
+    "ballots": [
+     {
+      "title": "x",
+      "n": 0
+     }
+    ]
+   }
+  }
+ ]
 }

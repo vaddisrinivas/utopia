@@ -29,7 +29,7 @@
       "packages"
     ],
     "excludes": [],
-    "count": 17,
+    "count": 6,
     "why": "ids and jitter from one helper; lowered by DIAG1"
   },
   "randomUUID": {
@@ -39,7 +39,7 @@
       "packages"
     ],
     "excludes": [],
-    "count": 2,
+    "count": 1,
     "why": "one id helper (no helper exists yet); lowered by DIAG1"
   },
   "toLocale": {
@@ -71,7 +71,7 @@
       "packages"
     ],
     "excludes": [],
-    "count": 207,
+    "count": 173,
     "why": "storage through one adapter; lowered by STO-C"
   },
   "byteCapLiterals": {
@@ -81,7 +81,7 @@
       "packages"
     ],
     "excludes": [],
-    "count": 6,
+    "count": 5,
     "why": "caps live in the one limits table with a reason; lowered by LIMITS2"
   },
   "throwNewError": {
@@ -93,7 +93,7 @@
       "packages/runtime"
     ],
     "excludes": [],
-    "count": 255,
+    "count": 245,
     "why": "typed errors; count only, TAX1 owns the taxonomy; lowered by ERR2"
   },
   "pressableNoLabel": {
@@ -106,8 +106,8 @@
   "jsonParse": {
     "pattern": "JSON\\.parse\\(",
     "scope": ["src", "packages"],
-    "excludes": [],
-    "count": 265,
+    "excludes": ["packages/util/json\\.ts"],
+    "count": 237,
     "why": "untrusted text is parsed through one checked parser (size cap, typed error); lowered by PARSE-C"
   }
 }

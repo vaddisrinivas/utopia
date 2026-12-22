@@ -6,7 +6,7 @@ import type { Store } from "@utopia/sync/folder";
 import { parsePackage, type UtopiaPackage } from "@utopia/runtime/package";
 
 const m = vi.hoisted(() => ({ os: { OS: "web" }, pass: true, level: 2, app: [] as ((s: string) => void)[] }));
-vi.mock("react-native", () => ({ Platform: m.os, Alert: {}, Linking: {}, Share: {}, AppState: { addEventListener: (_: string, f: (s: string) => void) => (m.app.push(f), { remove() {} }) } }));
+vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), AccessibilityInfo: { isReduceTransparencyEnabled: async () => false, addEventListener: () => ({ remove() {} }) }, ...(({ Platform: m.os, Alert: {}, Linking: {}, Share: {}, AppState: { addEventListener: (_: string, f: (s: string) => void) => (m.app.push(f), { remove() {} }) } })) }));
 vi.mock("expo-local-authentication", () => ({ getEnrolledLevelAsync: async () => m.level, authenticateAsync: async () => ({ success: m.pass }) }));
 for (const x of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(x, () => ({}));
 

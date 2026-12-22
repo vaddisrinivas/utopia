@@ -364,5 +364,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "jars": [
+     {
+      "name": "x",
+      "goal": 0,
+      "saved": 0,
+      "by": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

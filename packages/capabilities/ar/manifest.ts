@@ -14,7 +14,7 @@ export default defineCapability({
       check: (def, { meta }) => arProblems(def, meta),
     },
   },
-  renderer: { from: "packages/core/ar", export: "AR" },
+  renderer: { from: "packages/kit/capabilities/ar/renderer", export: "AR" },
   permissions: { ar: { name: "the camera for augmented reality", why: "Camera for augmented reality" } },
   screenNatives: ["arStart"],
   gate: (meta, kind, args) => { // models the AR scene loads: the app's own files, or https on a declared host

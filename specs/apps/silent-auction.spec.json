@@ -151,5 +151,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "lots": [
+     {
+      "item": "x",
+      "bid": 0,
+      "bidder": "x",
+      "sold": false
+     }
+    ]
+   }
+  }
+ ]
 }

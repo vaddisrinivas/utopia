@@ -460,5 +460,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "readings": [
+     {
+      "sky": "x",
+      "temp": 0,
+      "date": "2026-01-01",
+      "notes": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

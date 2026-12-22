@@ -1,6 +1,7 @@
 // App → spec: reads a spec-1 package (what a spec-2 file compiles to) and infers the Variant that compose() would need to make
 // it again (ADR 0089). Pure. `same()` is the round-trip check: what must stay identical for saved data and permissions.
 import type { Field, J, Variant } from "./family";
+import { clone } from "@utopia/util/json";
 
 const TYPES = new Set(["text", "longtext", "number", "choice", "bool", "date"]);
 const comps = (p: J, surface: string): J[] => p.messages?.find((m: J) => m.createSurface?.surfaceId === surface)?.createSurface?.components ?? [];
@@ -150,7 +151,7 @@ export function extras(orig: J, made: J): Extras {
 }
 /** `made` (spec-1, from compose) with the extras laid over it; does not change `made`. */
 export function withExtras(made: J, x: Extras): J {
-  const p = JSON.parse(JSON.stringify(made));
+  const p = clone(made);
   Object.assign(p.utopia.computed ??= {}, x.computed); Object.assign(p.utopia.actions ??= {}, x.actions); Object.assign(p.utopia.lists ??= {}, x.lists);
   for (const [ln, fs] of Object.entries(x.fields ?? {})) Object.assign(p.utopia.lists[ln], fs);
   for (const k of x.dropComputed ?? []) delete p.utopia.computed[k];
@@ -175,7 +176,12 @@ export function withExtras(made: J, x: Extras): J {
   }
   Object.assign(p.utopia, x.top);
   p.messages.push(...(x.surfaces ?? []));
-  if (x.data) Object.assign(p.messages[0].createSurface.dataModel, x.data);
+  if (x.data) {
+    // a list default that is an array only suits a ChoicePicker; a text input shown that array prints raw JSON (["Meat"]), so it gets the first value
+    const picked = new Set<string>(); JSON.stringify(p.messages, (_, v) => { if (v?.component === "ChoicePicker" && typeof v.value?.["@path"] === "string") picked.add(v.value["@path"]); return v; });
+    const draft = x.data.draft && typeof x.data.draft === "object" ? Object.fromEntries(Object.entries(x.data.draft as J).map(([k, v]) => [k, Array.isArray(v) && v.length === 1 && typeof v[0] === "string" && !picked.has(`/draft/${k}`) ? v[0] : v])) : undefined;
+    Object.assign(p.messages[0].createSurface.dataModel, x.data, draft ? { draft } : {});
+  }
   for (const [sid, byId] of Object.entries(x.props ?? {})) {
     const cs: J[] = p.messages.find((m: J) => m.createSurface?.surfaceId === sid).createSurface.components;
     for (const [id, o] of Object.entries(byId)) Object.assign(cs.find((c) => c.id === id), o);

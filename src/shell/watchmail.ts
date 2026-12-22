@@ -15,10 +15,10 @@ import { outbox, readSync, syncStatus } from "@utopia/runtime/watchSync";
 type Native = { send(json: string): void; addListener(e: "message", f: (m: { json: string }) => void): { remove(): void } };
 const mod = requireOptionalNativeModule<Native>("UtopiaWatch");
 const MAX = 8000; // sealed it is twice that in hex, under the relay's 16 KB for a letter
-const nap = (ms: number) => new Promise((r) => setTimeout(r, ms));
+import { sleep } from "@utopia/util/time";
+import { ls } from "@utopia/util/store";
 
 /** The phone's side of a watch's own data (ADR 0074): the apps a watch carries are those that list "watch" in targets.devices. */
-const ls = () => globalThis.localStorage;
 const io: Io = { data: (id) => library.data(id), save: (id, d) => library.save(id, d as never), get: (k) => ls().getItem(k), set: (k, v) => ls().setItem(k, v), keep: (found) => library.keepBoth(found), backup: (id) => library.keep(id, "Before the watch emptied a table") };
 const carried = () => library.all().filter((a) => (a.utopia.targets?.devices as string[] | undefined)?.includes("watch"));
 const queue = outbox(io, "utopia:watchOutbox");
@@ -112,7 +112,7 @@ export function startWatchMail(answer: (a: WatchAsk) => Promise<string>) {
   void (async () => {
     while (alive) {
       const p = paired();
-      if (!p) { await nap(5000); continue; }
+      if (!p) { await sleep(5000); continue; }
       try {
         const m = mailOf(p);
         await m.make();
@@ -124,7 +124,7 @@ export function startWatchMail(answer: (a: WatchAsk) => Promise<string>) {
           if (a) await m.post(p.id, "h", toWatch(p, watchDone(a.id, await answer(a))));
         }
         await deliver();
-      } catch { await nap(5000); }
+      } catch { await sleep(5000); }
     }
   })();
   return () => { alive = false; on.remove(); off(); saved(); };

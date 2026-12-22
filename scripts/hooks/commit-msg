@@ -1,3 +1,0 @@
-#!/bin/sh
-# git config core.hooksPath scripts/hooks   (see scripts/commit-msg.mts)
-exec node "$(git rev-parse --show-toplevel)/scripts/commit-msg.mts" "$1"

@@ -428,5 +428,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "dreams": [
+     {
+      "dream": "x",
+      "why": "x",
+      "when": "2026-01-01",
+      "status": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

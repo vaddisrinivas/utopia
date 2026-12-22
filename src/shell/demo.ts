@@ -42,14 +42,15 @@ export function loadSample(id: string) {
   library.keep(id, "Before sample data");
   library.save(id, withSample(pkg, library.data(id)));
   tell(); // the open app starts again from its data
-  set({ asking: "" });
+  set({ asking: "", playing: "" }); // a replay still mounted would draw its Skip bar over the freshly loaded rows
 }
 /** Start fresh: only demo rows go; what the person added stays. The toast offers Undo. */
 export function startFresh(id: string) {
   const before = library.data(id);
-  set({ asking: "" });
+  set({ asking: "", playing: "" });
   if (!before || !demoCount(before)) return;
   library.save(id, withoutDemo(before));
   tell();
   toast(w("Sample data removed"), () => { library.save(id, before); tell(); });
 }
+export { Replay } from "../shellui/Replay"; // the ghost-pointer player lives with the demo state (ADR 0110)

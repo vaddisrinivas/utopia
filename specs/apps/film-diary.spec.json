@@ -534,5 +534,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "reviews": [
+     {
+      "film": "x",
+      "stars": 0,
+      "take": "x",
+      "date": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

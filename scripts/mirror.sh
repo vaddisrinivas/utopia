@@ -9,8 +9,10 @@
 # so this refuses (bring the commit into the branch, or MIRROR_ALLOW_FOREIGN=1 to overwrite it on purpose).
 # Nothing is released: the web app, APK and DMG change only through a vX.Y.Z tag (release.yml). Refuses a dirty tree, a scan hit, or nothing new.
 set -euo pipefail; cd "$(dirname "$0")/.."
-BR=${1:-master}; [ "$BR" = --push ] && BR=master; PUSH=; [[ " $* " == *" --push "* ]] && PUSH=1
 die() { echo "mirror: $*" >&2; exit 1; }
+BR=; PUSH=; ONLY=; while [ $# -gt 0 ]; do case "$1" in --push) PUSH=1;; --only) [ -n "${2:-}" ] || die "--only needs a step name substring"; ONLY=$2; shift;; *) [ -n "$BR" ] || BR=$1;; esac; shift; done; BR=${BR:-master}
+[ -z "$ONLY" ] || [ -z "$PUSH" ] || die "--only never pushes: a partial run is not the gate"
+. scripts/mirror-flags.sh; waive_parse || die "bad MIRROR_WAIVE (form: <step substring>=<reason>; ...)"
 [ -z "$(git status --porcelain --untracked-files=no)" ] || die "uncommitted changes: commit them first"
 git rev-parse -q --verify "$BR^{commit}" >/dev/null || die "no branch named $BR"
 git fetch -q origin main
@@ -35,8 +37,14 @@ npx -s tsx scripts/brand-check.mts >/dev/null || die "brand check failed (npm ru
 LOGD=$HOME/.cache/utopia-mirror/$(date +%Y%m%d-%H%M%S); mkdir -p "$LOGD"; echo "mirror: logs in $LOGD" >&2
 FAILS=; NF=0; FL=$'\n'   # FAILS: "a, b" for the summary; FL: newline list of names, for the prerequisite test
 fail() { NF=$((NF+1)); FAILS+="${FAILS:+, }$1"; FL+="$2"$'\n'; }
-run() { local n=$1 k=${1//[^A-Za-z0-9._-]/_}; shift; echo "mirror: $n" >&2
-  "$@" >"$LOGD/$k.log" 2>&1 || { tail -25 "$LOGD/$k.log" >&2; fail "$n" "$n"; echo "mirror: $n FAILED (log: $LOGD/$k.log)" >&2; }; }
+run() { local n=$1 k=${1//[^A-Za-z0-9._-]/_} w; shift
+  [ -z "$ONLY" ] || [[ "$n" == *"$ONLY"* ]] || return 0
+  if reused "$n" "$k"; then echo "mirror: $n reused (same tree, $MIRROR_RESUME)" >&2; cp "$MIRROR_RESUME/$k.ok" "$LOGD/$k.ok"; return 0; fi
+  echo "mirror: $n" >&2
+  if "$@" >"$LOGD/$k.log" 2>&1; then fp >"$LOGD/$k.ok"; return 0; fi
+  tail -25 "$LOGD/$k.log" >&2
+  if waive_for "$n"; then w=$WAIVE_WHY; WAIVED+="$n: $w"$'\n'; echo "mirror: $n FAILED but WAIVED: $w (log: $LOGD/$k.log)" >&2; return 0; fi
+  fail "$n" "$n"; echo "mirror: $n FAILED (log: $LOGD/$k.log)" >&2; }
 # needs <prerequisite step> <step> <command...>: skipped when the prerequisite failed or was skipped
 needs() { local d=$1 n=$2; shift 2; if [[ "$FL" == *$'\n'"$d"$'\n'* ]]; then echo "mirror: $n skipped (needs $d)" >&2; fail "$n (skipped: needs $d)" "$n"; else run "$n" "$@"; fi; }
 run "install from the lock file" npm ci --no-audit --no-fund # tests what is locked, not what this machine drifted to
@@ -65,11 +73,14 @@ for c in $(git log --no-merges --format=%H "$RANGE"); do
 done
 [[ "$RANGE" == *..* ]] && { needs "install from the lock file" "core guard (ADR 0059)" node scripts/core-guard.mts "$RANGE"; }
 needs "install from the lock file" "freeze after v2.7.0 (ADR 0075)" node scripts/freeze.mts  # no-op until the tag exists # core is frozen: a commit that changes it links an Accepted ADR
-summary() { [ "$NF" -eq 0 ] && { echo "mirror: all steps passed (logs: $LOGD)" >&2; return 0; }
+[ -n "$ONLY" ] || waive_unused || die "fix MIRROR_WAIVE"
+[ -z "$WAIVED" ] || { echo "mirror: WAIVED (failed, accepted on purpose):" >&2; printf "  %s" "$WAIVED" >&2; }
+summary() { [ "$NF" -eq 0 ] && { echo "mirror: all steps passed${WAIVED:+ (with waivers)} (logs: $LOGD)" >&2; [ -z "$ONLY" ] || echo "mirror: dry run, partial (--only '$ONLY')" >&2; return 0; }
   echo "mirror: $NF failed: $FAILS" >&2; echo "mirror: full logs in $LOGD/<step>.log" >&2; return 1; }
 summary || exit 1   # nothing below (the message, the commit, the push) runs unless every step passed
+[ -z "$ONLY" ] || exit 0   # partial run: no message, no commit, no push
 MSG=$W/msg; { echo "Snapshot $(git rev-parse --short "$BR"): $(git log --no-merges --format=%s "$RANGE" | wc -l | tr -d ' ') changes"; echo
-  git log --no-merges -n 200 --format='- %s' "$RANGE"; echo; echo "Mirror-Of: $(git rev-parse "$BR")"; echo "Tools-Of: $TOOLS"; } > "$MSG"
+  git log --no-merges -n 200 --format='- %s' "$RANGE"; echo; echo "Mirror-Of: $(git rev-parse "$BR")"; echo "Tools-Of: $TOOLS"; [ -z "$WAIVED" ] || printf "%s" "$WAIVED" | sed "s/^/Waived: /"; } > "$MSG"
 cat "$MSG"
 [ -n "$PUSH" ] || { echo; echo "mirror: dry run, nothing pushed (add --push)"; exit 0; }
 [ "$NF" -eq 0 ] || die "refusing to push: $NF step(s) failed"

@@ -1,3 +1,4 @@
+import { shortId } from "@utopia/util/id";
 // Quick actions (docs/guide/voice.md, "Widgets, notifications and shortcuts"): commands and app actions the person picked, each with its
 // values fixed, so a tap runs it outside Utopia's screens — the Actions widget (src/shell/widget.*.tsx), Android launcher shortcuts and
 // Routines (modules/utopia-voice pushes them), and links. Each is a voice request (voice.ts), run as a tap on this device: a destructive
@@ -7,10 +8,10 @@ import type { Command } from "../../src/shell/commands";
 import { contributors, shortcutsOf, type Quick } from "@utopia/runtime/contributes";
 import { library } from "./device";
 import { names, SHELL, voice, type VoiceAsk, type VoiceDone } from "./voice";
+import { ls } from "@utopia/util/store";
 
 export type { Quick };
 const KEY = "utopia:quick", TRUST = "utopia:quickKey", RAN = "utopia:quickRan";
-const ls = () => globalThis.localStorage;
 const hear = new Set<() => void>();
 
 /** Commands no fixed button can do, with why. Every other command can be a quick action (widget, notification, launcher shortcut). */
@@ -33,7 +34,7 @@ export const onQuick = (f: () => void) => (hear.add(f), () => void hear.delete(f
 
 /** Adds one; `label` defaults to the action's name (and the app's, when it isn't Utopia's own). */
 export function addQuick(ask: VoiceAsk, label?: string): Quick {
-  const n = names(ask), q: Quick = { key: Math.random().toString(36).slice(2, 10), label: label?.trim() || (ask.app === SHELL ? n.action : `${n.action} · ${n.app}`), ask };
+  const n = names(ask), q: Quick = { key: shortId(8), label: label?.trim() || (ask.app === SHELL ? n.action : `${n.action} · ${n.app}`), ask };
   save([...quick(), q]);
   return q;
 }
@@ -47,7 +48,7 @@ export const quickOf = (said: string) => withApps().find((q) => [q.key, q.label,
  */
 export function trustKey() {
   let k = ls().getItem(TRUST);
-  if (!k) ls().setItem(TRUST, (k = Array.from({ length: 4 }, () => Math.random().toString(36).slice(2, 10)).join("")));
+  if (!k) ls().setItem(TRUST, (k = Array.from({ length: 4 }, () => shortId(8)).join("")));
   return k;
 }
 /** The quick action as a `<scheme>://voice/<do>?…&key=…` link. */

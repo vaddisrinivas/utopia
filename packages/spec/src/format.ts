@@ -1,6 +1,8 @@
 import type { ServerMessage } from "@utopia/a2ui";
 import type { Connector, Contributes, Model, SessionDef } from "./parts";
 import type { ComponentPack } from "./blocks";
+import { isObj } from "@utopia/util/obj";
+export { isObj } from "@utopia/util/obj";
 
 
 /**
@@ -205,5 +207,4 @@ export const schedules = (p: UtopiaPackage) => (Array.isArray(p.utopia.schedule)
 export const connectorIds = (meta: Partial<UtopiaMeta>) => (Array.isArray(meta.connectors) ? meta.connectors : []).map((c) => (typeof c === "string" ? c : isObj(c) ? String(c.id) : "")).filter(Boolean);
 /** What install shows for them: a built-in one's id, or an app's own one's name and host. */
 export const connectorAsks = (meta: Partial<UtopiaMeta>) => (Array.isArray(meta.connectors) ? meta.connectors : []).map((c) => (typeof c === "string" ? c : isObj(c) ? `${String(c.name ?? c.id)}${typeof c.base === "string" && /^https?:\/\/[^/]+/.test(c.base) ? ` (${c.base.split("/")[2]})` : ""}` : ""));
-export const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 export const kb = (v: unknown) => Math.ceil(JSON.stringify(v).length / 1024);

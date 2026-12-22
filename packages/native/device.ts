@@ -41,7 +41,7 @@ import { openFolder } from "@utopia/sync/store";
 import { homeStore } from "@utopia/sync/sealed";
 import { remind } from "./reminders";
 import "./calendarContacts";
-import { b64, unb64 } from "@utopia/blocks/base64";
+import { b64, unb64 } from "@utopia/util/bytes";
 import { runTool, ToolStopped, type FileIO, type Shown } from "@utopia/runtime/toolhost";
 import { w } from "../../src/shell/strings/localize";
 import { runConnector } from "@utopia/runtime/connectors";
@@ -110,7 +110,7 @@ if (!isWeb()) Notifications.setNotificationHandler({ handleNotification: async (
   const loud = !calm && !(await import("@utopia/device/modes")).hushed(String(n.request.content.data?.app ?? ""), r?.urgency);
   return { shouldShowBanner: loud, shouldShowList: true, shouldPlaySound: loud, shouldSetBadge: false };
 } });
-const timeout = <T,>(p: Promise<T>, ms: number, msg: string) => Promise.race([p, new Promise<never>((_, no) => setTimeout(() => no(new Error(msg)), ms))]);
+import { timeout } from "@utopia/util/time";
 /** A native choice sheet; resolves the picked index, or -1 on cancel. */
 const choose = (title: string, options: string[]) =>
   new Promise<number>((done) => Alert.alert(title, undefined, [...options.map((text, i) => ({ text, onPress: () => done(i) })), { text: "Cancel", style: "cancel" as const, onPress: () => done(-1) }], { cancelable: true, onDismiss: () => done(-1) }));

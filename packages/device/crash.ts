@@ -1,21 +1,20 @@
 // Crash reports (docs/guide/privacy.md): uncaught errors and rejected promises, scrubbed, grouped by their stack, kept on this device.
 // Nothing leaves until you tap Send in Settings › Diagnostics, or turn on "Send automatically", and only where brand.json's `crash` points.
 // An endpoint gets the report sealed to the brand's public key; a GitHub or mailto link opens prefilled for you to send yourself.
-import { sha256 } from "@noble/hashes/sha2.js";
-import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import { Linking, Platform } from "react-native";
+import { shaHex } from "@utopia/util/hash";
 import { BRAND } from "../../src/brand";
 import { crashKind } from "../../src/brandErrors";
 import { sealTo } from "@utopia/net/hookbox";
 import { build, clean } from "@utopia/net/log";
 import { netFetch } from "@utopia/net/fetch";
+import { ls } from "@utopia/util/store";
 const fetch = netFetch("crash");
 
 export type Crash = { id: string; name: string; msg: string; stack: string[]; count: number; first: number; last: number; build: string; os: string; sent?: number };
 export type CrashTo = { kind: "github" | "mailto" | "endpoint"; to: string; key?: string };
 
 const KEY = "utopia:crashes", AUTO = "utopia:crashes:auto", MAX = 30, FRAMES = 12;
-const ls = () => globalThis.localStorage;
 
 /** Values out of free text: emails, phone numbers, tokens and keys, home folders (they name the user), long numbers. */
 export const scrub = (s: string) =>
@@ -46,7 +45,7 @@ export function shape(e: unknown): Pick<Crash, "name" | "msg" | "stack"> {
 
 /** Same kind, message and functions/files (line numbers left out, so one bug groups across builds): same id. */
 export const groupId = (c: Pick<Crash, "name" | "msg" | "stack">) =>
-  bytesToHex(sha256(utf8ToBytes([c.name, c.msg, ...c.stack.slice(0, 5).map((f) => f.replace(/:\d+:\d+\)$/, ")"))].join("\n")))).slice(0, 12);
+  shaHex([c.name, c.msg, ...c.stack.slice(0, 5).map((f) => f.replace(/:\d+:\d+\)$/, ")"))].join("\n"), 12);
 
 export const crashes = (): Crash[] => {
   try {

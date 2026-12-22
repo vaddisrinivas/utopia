@@ -11,7 +11,7 @@ const cfg = JSON.parse(readFileSync(new URL("./core-fitness.json", import.meta.u
   ceilings: Record<string, Ceil>;
 };
 
-const SINGLES = ["src/brand.ts", "src/brandErrors.ts", "src/profile.ts", "app.config.ts", "packages/native/registry.ts"];
+const SINGLES = ["src/brand.ts", "src/brandErrors.ts", "app.config.ts", "packages/native/registry.ts"];
 const DIRS = ["packages/core", "packages/a2ui", "src/app"];
 const sh = (c: string) => execSync(c, { encoding: "utf8", maxBuffer: 1 << 26 });
 const tracked = (...p: string[]) => sh(`git ls-files -- ${p.join(" ")}`).split("\n").filter(Boolean);

@@ -13,7 +13,7 @@ import ipaddr from "ipaddr.js";
 import { cors } from "hono/cors";
 import { rateLimiter } from "hono-rate-limiter";
 import { Agent, fetch as pinnedFetch } from "undici";
-import { CONNECTORS } from "@utopia/connectors";
+import { BUILT_INS as CONNECTORS } from "@utopia/runtime/builtins";
 import { blockedAddress, fwdRefusal } from "@utopia/runtime/connector";
 import { type Format, type Published, mime, render, served } from "@utopia/sync/feed";
 import { lockOf, sealTo } from "@utopia/net/hookbox";

@@ -1,7 +1,8 @@
 // A web game's entry (docs/decisions/0026-sealed-web-games.md): what it is, where it came from, its pinned files and what it needs.
 // The one shape the catalog, "Add a game", the publish script and the runtime all read. Loose, so a newer Utopia may add a field.
-import { sha256 } from "@noble/hashes/sha2.js";
-import { bytesToHex } from "@noble/hashes/utils.js";
+import { slug as slugOf } from "@utopia/util/text";
+import { shaHex } from "@utopia/util/hash";
+const slug = (s: string) => slugOf(s, { max: 40, fallback: "game" });
 import { z } from "zod";
 
 /** Permissive licences only (ADR 0026), as SPDX ids. */
@@ -50,12 +51,11 @@ export function parseEntry(input: unknown): GameEntry {
   return r.data;
 }
 
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "game";
 /** A game's id: its name and a short hash of its repository, so a new commit keeps the saves and two games named alike stay apart. */
-export const gameId = (e: Pick<GameEntry, "name" | "repo">) => `${slug(e.name)}-${bytesToHex(sha256(new TextEncoder().encode(e.repo))).slice(0, 6)}`;
+export const gameId = (e: Pick<GameEntry, "name" | "repo">) => `${slug(e.name)}-${shaHex(new TextEncoder().encode(e.repo), 6)}`;
 /** The hidden apps that hold a game's saves, scores and room (src/games/store.ts) are named `wg-…`: lists of the person's apps leave them out. */
 export const isGameApp = (id: string) => id.startsWith("wg-");
-export const hex = (b: Uint8Array) => bytesToHex(sha256(b));
+export const hex = (b: Uint8Array) => shaHex(b);
 
 /** What a game would like, in plain lines: the permission screen shows exactly these, and the runtime grants nothing more. */
 export const asks = (e: Pick<GameEntry, "hosts" | "needs">): string[] => [

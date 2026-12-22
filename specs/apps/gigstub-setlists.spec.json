@@ -370,5 +370,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "setlists": [
+     {
+      "band": "x",
+      "day": "2026-01-01",
+      "best": "x",
+      "songs": 0
+     }
+    ]
+   }
+  }
+ ]
 }

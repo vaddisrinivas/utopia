@@ -561,5 +561,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "ingredients": [
+     {
+      "name": "x",
+      "qty": 0,
+      "supplier": "x",
+      "reorder": false
+     }
+    ]
+   }
+  }
+ ]
 }

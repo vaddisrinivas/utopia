@@ -132,7 +132,7 @@ dup button={"done":false,"have":10,"id":"s2","name":"Beer","need":24} toast=["Dr
   /view/s/count = 4
   /view/s/pct = 25
   /view/s/total = 72
-  headless ok "Drink copied" #e5d0754297
+  headless ok "Drink copied" #c5f70d3ff8
 edit button={"id":"s2"} →edit
   /draft/code = ∅
   /draft/have = 10

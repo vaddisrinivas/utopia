@@ -190,7 +190,7 @@ newer data kept: 2
 
 ## actions
 add_by_voice args={} toast=["Say what to add"]
-  headless ok "Done" #935b7c1e37
+  headless ok "Done" #cd3dd929bb
 after_save args={}
   headless ok "Done" #67e19d7b69
 ai_next_do button={}
@@ -220,23 +220,23 @@ dictate button={} native=[["dictate",null]]
   /draft/lesson = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
 dup button={"date":"2026-12-17","id":"s3","lesson":"Endgame technique","o…#bcc898d6fe toast=["Game copied"] native=[["haptic",null]]
-  /games = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-17",…#ad6396ad90
+  /games = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-17",…#bca13206c2
   /view/ai_names = "Club Sam, Club Sam, Online 1500, Alex"
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-17",…#ad6396ad90
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-17",…#bca13206c2
   /view/chart/0/label = "Draw"
   /view/chart/0/value = 2760
   /view/chart/1/label = "Win"
   /view/chart/1/value = 1420
   /view/chart/2/label = "Loss"
   /view/chart/2/value = 1510
-  /view/day = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-17",…#ad6396ad90
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-17",…#6656a726b7
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-17",…#bca13206c2
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-17",…#cd54481bea
   /view/md = "# Chess Games\n\n- Club Sam\n- Club Sam\n- Online 1500\n- Alex"
   /view/s/avg = 1422.5
   /view/s/count = 4
   /view/s/total = 5690
   /view/s/week = 4
-  headless ok "Game copied" #32dc780002
+  headless ok "Game copied" #2d5e21bd12
 edit button={} →edit
   /draft = ∅
   /ui/editing = ∅
@@ -305,17 +305,17 @@ record button={} native=[["record",null]]
 remove button={} toast=["Game deleted"]
   headless ok "Game deleted" #67e19d7b69
 row_add args={} native=[["haptic",null]]
-  /games = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#7687ef6bc2
+  /games = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#fb45e56fac
   /view/ai_names = "Club Sam, Online 1500, Alex, New game"
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#7687ef6bc2
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#fb45e56fac
   /view/chart/0/value = 1820
-  /view/day = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#7687ef6bc2
-  /view/list = [{"date":"2026-12-17","id":"s3","lesson":"Endgame tech…#0e49ffd21c
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#fb45e56fac
+  /view/list = [{"date":"2026-12-17","id":"s3","lesson":"Endgame tech…#7c7ceb9f05
   /view/md = "# Chess Games\n\n- Club Sam\n- Online 1500\n- Alex\n- New game"
   /view/s/avg = 1177.5
   /view/s/count = 4
   /view/s/total = 4710
-  headless ok "Done" #f840f14ba8
+  headless ok "Done" #8efdabd03b
 save button={} toast=["Opponent is required"]
   headless ok "Opponent is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
@@ -325,13 +325,13 @@ share button={} native=[["share","Chess Games\n• Club Sam\n• Online 1500\n�
 speak button={"more":"Endgame technique","text":"Club Sam"} native=[["speak","Club Sam. Endgame technique"]]
   headless ok "Done" #67e19d7b69
 speak_add button={} native=[["dictate",null],["haptic",null]]
-  /games = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#75cfb35057
+  /games = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#47a0e64c40
   /ui/said = "two lattes and a croissant"
   /view/ai_names = "two lattes and a croissant, Club Sam, Online 1500, Alex"
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#75cfb35057
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#47a0e64c40
   /view/chart = [{"label":"—","value":0},{"label":"Win","value":1420},…#eab33bf4d6
-  /view/day = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#75cfb35057
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#69a092fe6d
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#47a0e64c40
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#3eef393539
   /view/md = "# Chess Games\n\n- two lattes and a croissant\n- Club…#9e58475f5c
   /view/s/count = 4
 unlock button={} native=[["unlock",null]]

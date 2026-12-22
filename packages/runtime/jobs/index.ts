@@ -6,7 +6,9 @@
 import { verifyHook } from "@utopia/net/guard";
 import { agentGate } from "../safety";
 import { start, type ActionPort, type Json, type Registry } from "../logic";
-import { createSandbox, type Json as WJson } from "@utopia/wasm";
+import { createSandbox, type Json as WJson } from "../wasm";
+import { tryParse } from "@utopia/util/json";
+import { djb2add } from "@utopia/util/hash";
 
 export type Trigger =
   | { kind: "time"; everyMs: number; from?: number } // fires once per slot of `everyMs` since `from` (default 0); a missed slot fires once, never a backlog
@@ -70,10 +72,10 @@ export function claimKey(job: Job, e: Event, d: Pick<Deps, "secrets">): { key: s
   }
   return { why: "not this trigger" };
 }
-const hash = (s: string) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+const hash = djb2add;
 
 const FIRED = (id: string) => `jobs:fired:${id}`, MAX_KEYS = 200;
-const fired = (d: Deps, id: string): string[] => { try { return JSON.parse(d.store.get(FIRED(id)) ?? "[]"); } catch { return []; } };
+const fired = (d: Deps, id: string): string[] => { return tryParse(d.store.get(FIRED(id)), []); };
 
 /** Offers one event to one job. Fires the workflow at most once per key, across restarts; refuses what doesn't verify. */
 export async function fire(job: Job, e: Event, d: Deps, now = Date.now()): Promise<Outcome> {

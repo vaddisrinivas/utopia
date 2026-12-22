@@ -1,6 +1,7 @@
 // Actionable hints for an app that passes check(): each has a stable code, what is missing and a one-line fix with an example.
 // Pure and generic (reads only the app itself, never a prompt or checklist). Shown by eval/agentic/validate.mts; reusable by the generator's repair loop.
 import type { UtopiaPackage } from "@utopia/runtime/package";
+import { clone } from "@utopia/util/json";
 
 export type Diag = { code: string; fix: string };
 type Obj = Record<string, any>;
@@ -11,7 +12,7 @@ const MONEY = WORDS("price|cost|total|balance|budget|spend|owe|paid|salary|fee|r
 function words(p: UtopiaPackage): string {
   const out: string[] = [], u = p.utopia as unknown as Obj;
   const walk = (v: unknown, key = "") => { if (typeof v === "string") { if (!/^(component|id|catalogId|version|surfaceId|event|name|action|surface|path)$/.test(key)) out.push(v); } else if (Array.isArray(v)) v.forEach((x) => walk(x, key)); else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) walk(x, k); };
-  walk(JSON.parse(JSON.stringify(p.messages ?? [])));
+  walk(clone(p.messages ?? []));
   out.push(u.name ?? "", ...Object.values<Obj>(u.lists ?? {}).flatMap((l) => Object.keys(l)), ...Object.keys(u.lists ?? {}));
   return out.join(" \n ");
 }
@@ -23,7 +24,7 @@ const stem = (w: string) => w.toLowerCase().replace(/(ies|es|s)$/, "");
 export function diagnose(p: UtopiaPackage): Diag[] {
   const u = p.utopia as unknown as Obj, text = JSON.stringify(p), flat = text.replace(/\s/g, ""), label = words(p), out: Diag[] = [];
   const lists = Object.keys(u.lists ?? {}), model: Obj = u.model ?? {}, actions: Obj = u.actions ?? {};
-  const comps = (JSON.parse(JSON.stringify(p.messages ?? [])) as Obj[]).flatMap((m) => (m.createSurface ? [m.createSurface as Obj] : []));
+  const comps = (clone(p.messages ?? []) as Obj[]).flatMap((m) => (m.createSurface ? [m.createSurface as Obj] : []));
   const names = new Set(comps.flatMap((s) => (s.components ?? []).map((c: Obj) => String(c.component))));
   const hasRel = Object.values<Obj>(model).some((m) => Object.keys(m.relations ?? {}).length);
 

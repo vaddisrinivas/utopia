@@ -28,7 +28,7 @@ Apps draw screens from these components only. The catalog id is `https://utopia.
 | `Button` | Runs an action when tapped. `variant`: `primary`, `borderless`, or `danger` (red, for Remove and the like); it can be bound, e.g. primary when chosen. |
 | `TextField` | Text input; variants shortText, longText, number, obscured, email, phone, url, code. `suggest` (a bound list of strings, or of rows with `suggestKey`; `suggestMax`, default 6) offers matching values as you type, a combobox with a listbox: arrows move, Enter or a tap takes one, Escape closes; with rows it offers the values the app has already used. `quickAdd` (a path) makes Enter write the typed line as fields to that path first ("milk tomorrow 5pm #shop !high" gives title, due, time, tags, priority; `quickFields` limits it to the names the list has), then `onSubmit` runs. |
 | `CheckBox` | Yes/no input. `variant: "switch"` draws a switch; with an `action` it runs that instead of writing `value`. |
-| `ChoicePicker` | Pick one or several options, as chips or checkboxes; `displayStyle: "menu"` is one compact dropdown row for a long list (the pick shows on it, the options open under it); `direction: "horizontal"` puts the chips on one line that swipes on a phone and wraps where there is room. Sort and filter bars are ChoicePickers bound to data: `options` `[{label, value}]`, `value` a path; a computed value then reads it (`sort` with `by` the picked key, `filter` with `where`). |
+| `ChoicePicker` | Pick one or several options, as chips or checkboxes; `displayStyle: "menu"` is one compact dropdown row for a long list (the pick shows on it, the options open under it); chips always wrap onto more lines (nothing scrolls sideways; `direction` is not read). Sort and filter bars are ChoicePickers bound to data: `options` `[{label, value}]`, `value` a path; a computed value then reads it (`sort` with `by` the picked key, `filter` with `where`). |
 | `Slider` | A number between min and max. |
 | `DateTimeInput` | Date and/or time. Quick chips (Today, Tomorrow, Next week) show only when `quick` is true. |
 
@@ -56,6 +56,7 @@ From `apps/tip-and-split.utopia.json`, a text field bound to data:
 | `Board` | Columns of cards from one list (`data`, column in `field`): drag cards between columns and places, add/rename/reorder columns with WIP limits (`columns` bound to data), several boards (`board`), labels, due dates, checklist progress (`checks`), and workflow `rules` on a move. |
 | `Page` | The screen as a page: `children` in one column no wider than the theme's page width (1200), centred, with the theme's padding. Make it the root of an app that should read well on a desktop. |
 | `Section` | A titled part of a page: `title`, `children`; with an `action`, a "See all" button on the title line runs it, so give it a `context` with the section's `id`. Put a card List inside and "See all" can open the whole collection. |
+| `Disclosure` | A `title` line that opens and closes its `child` (ADR 0106); closed at first. `open` bound to a boolean path keeps the state in the app's data, else the screen keeps it. Reads as a button with aria-expanded. |
 | `GridLayout` | Cells on a 4, 8 or 12 column grid by window width (ADR 0079): `items` (a bound list of `{id, label, cols, rows}`; `full: true` takes the whole width), `template` (the component each item draws, in its own scope). With `edit` a tap selects a cell (written to the bound `selected`) and a drag moves it: `onMove` runs with `$event.id` and `$event.to`. Resizing, removing and Undo are the app's own actions on the selected cell. |
 | `AppPreview` | A live app inside a screen, never saving: `app` is the bound app file as JSON text (an object in the data would have its own paths read as the screen's), shown at its own starting data; it starts again when the file changes. For a screen that shows a draft before it is installed. |
 
@@ -164,6 +165,9 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `avg` | number |
 | `bankPresets` | any |
 | `barcode` | string |
+| `base64Decode` | string |
+| `base64Encode` | string |
+| `capitalize` | string |
 | `categorize` | any |
 | `concat` | string |
 | `count` | number |
@@ -246,6 +250,7 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `moveOne` | any |
 | `mul` | number |
 | `neq` | boolean |
+| `newId` | string |
 | `nextDate` | string |
 | `nextStart` | string |
 | `not` | boolean |
@@ -286,6 +291,7 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `sessionState` | any |
 | `shuffle` | any |
 | `skipOne` | any |
+| `slug` | string |
 | `sort` | any |
 | `startOf` | string |
 | `statement` | any |
@@ -311,6 +317,7 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `upiLink` | string |
 | `upsert` | any |
 | `urlCheck` | validationResult |
+| `uuid` | string |
 | `view` | any |
 | `waLink` | string |
 | `weekday` | string |

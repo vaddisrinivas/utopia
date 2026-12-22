@@ -217,13 +217,13 @@ from_card button={"company":"Navy Labs","email":"grace@example.com","met":"2026�
   /view/groups/1/label = "Client"
   /view/list = [{"company":"Nova","email":"ana@example.com","every":1…#88088355eb
   /view/s/count = 5
-  headless ok "Added Sample" #70587b455f
+  headless ok "Added Sample" #7519726532
 log button={} toast=["Logged"] native=[["haptic",null]]
-  /touches = [{"at":"2026-03-14T15:09:26.000Z","contact":"","date":…#2cff615499
-  /view/hist = [{"contact":"s2","date":"2026-12-04","id":"t2","kind":…#fbe5d7c0ac
+  /touches = [{"at":"2026-03-14T15:09:26.000Z","contact":"","date":…#f0e870a6be
+  /view/hist = [{"contact":"s2","date":"2026-12-04","id":"t2","kind":…#5d98fe768b
   /view/s/week = 5
   /view/trend/13/value = 1
-  headless ok "Logged" #49a80e9476
+  headless ok "Logged" #53a9d918ef
 log_del button={"id":"t2"}
   /touches = [{"contact":"s1","date":"2026-12-02","id":"t1","kind":…#c2e5ad7f83
   /view/hist = [{"contact":"s1","date":"2026-12-02","id":"t1","kind":…#c2e5ad7f83

@@ -1108,5 +1108,20 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "commute picks": [
+     {
+      "title": "x",
+      "day": "2026-01-01",
+      "mins": 0,
+      "route": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -1,7 +1,7 @@
 # focus-blocks — Focus Blocks
 
 ## data
-start #ed7876b96d blocks:[3] draft:object ui:object view:object $me:object
+start #957a1d463e blocks:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "date"
 computed /view/desc = true
 computed /view/list = [{"date":"2026-12-08","goal":"Bookkeeping","id":"s2","…#fb9d4f6dee
@@ -68,7 +68,7 @@ newer data kept: 2
   Column#root
     Text#title text="## New block"
     TextField#in_goal label="Goal" variant="shortText" value="" placeholder="e.g. Draft proposal" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#37f387470a
-    TextField#in_slot label="Slot" variant="shortText" value=["Morning"] placeholder="e.g. Morning"
+    TextField#in_slot label="Slot" variant="shortText" value="Morning" placeholder="e.g. Morning"
     DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
     CheckBox#in_kept label="Kept" value=false
     Button#save variant="primary" action=save{}
@@ -80,7 +80,7 @@ newer data kept: 2
   Column#root
     Text#title text="## Edit block"
     TextField#in_goal label="Goal" variant="shortText" value="" placeholder="e.g. Draft proposal" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#37f387470a
-    TextField#in_slot label="Slot" variant="shortText" value=["Morning"] placeholder="e.g. Morning"
+    TextField#in_slot label="Slot" variant="shortText" value="Morning" placeholder="e.g. Morning"
     DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
     CheckBox#in_kept label="Kept" value=false
     Text#f_hist_h text="### History"
@@ -122,7 +122,7 @@ dup button={"date":"2026-12-08","goal":"Bookkeeping","id":"s2","kept":fal…#29e
   /view/s/count = 4
   /view/s/pct = 25
   /view/s/week = 4
-  headless ok "Block copied" #d7dadef427
+  headless ok "Block copied" #60626ca679
 edit button={"id":"s2"} →edit
   /draft/date = "2026-12-08"
   /draft/goal = "Bookkeeping"

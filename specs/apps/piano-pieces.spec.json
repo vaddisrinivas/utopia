@@ -264,5 +264,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "pieces": [
+     {
+      "piece": "x",
+      "composer": "x",
+      "bpm": 0,
+      "status": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

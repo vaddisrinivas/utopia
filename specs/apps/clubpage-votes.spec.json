@@ -565,5 +565,19 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "candidates": [
+     {
+      "title": "x",
+      "votes": 0,
+      "genre": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

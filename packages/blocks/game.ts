@@ -18,7 +18,7 @@ export type Thing = { id: string; tags: string[]; sprite: Sprite; x: number; y: 
 
 const num = (v: unknown, d = 0) => (typeof v === "number" && Number.isFinite(v) ? v : Number.isFinite(Number(v)) && v !== null && v !== "" && v !== undefined && typeof v !== "object" ? Number(v) : d);
 const fn = (run: (a: Record<string, number>) => number | boolean): A2uiFunction => ({ returnType: "any", run: (args) => run(Object.fromEntries(Object.entries(args).map(([k, v]) => [k, num(v)]))) });
-const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
+import { clamp } from "@utopia/util/math";
 const AXIS = /^(tilt:|pad:axis:)/, PRESS = /^(tap|swipe:|key:|pad:button:|drag$)/;
 
 export class Game {

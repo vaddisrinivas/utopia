@@ -5,6 +5,7 @@ import { toast } from "@utopia/core/ui";
 import { forgetFolder, pickFolder } from "@utopia/sync/store";
 import { secret, setSecret } from "@utopia/net/secrets";
 import { keepStorage, storageState } from "@utopia/sync/persist";
+import { sizeText } from "@utopia/sync/syncStatus";
 import { webPasskeySupported } from "@utopia/sync/webPasskey";
 import { BRAND } from "../../brand";
 import { asLink } from "@utopia/runtime/session/findcode";
@@ -28,13 +29,13 @@ import { ops, provide, system } from "../capabilities";
 import { w } from "../strings/localize";
 import { ago, locale, t } from "../strings";
 import { fail, safe, lazyApp } from "./kit";
+import { ls } from "@utopia/util/store";
 const app = lazyApp("storage");
-const ls = () => globalThis.localStorage, web = Platform.OS === "web";
+const web = Platform.OS === "web";
 const s = (v: unknown) => String(v ?? "").trim(), one = (on: unknown, x: object = {}) => (on ? [x] : []);
 const dav = () => JSON.parse(secret("dav") || "null") as DavSecret | null;
 const folderName = () => ls().getItem("utopia:folderName") ?? (dav() ? new URL(dav()!.url).host : "");
 const synced = () => w("✓ Synced {length} apps · {p2}", { length: library.ids().length, p2: new Date().toLocaleTimeString(locale()) });
-const mb = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : `${Math.max(0.1, n / 1e6).toFixed(1)} MB`);
 const kept = { text: "" }; // what the browser says about keeping it, once asked
 const keptText = () => kept.text || (web ? w("Checking…") : w("On this device. The system keeps it until you delete the app."));
 let radios = false, locked = false; // this device can find others nearby; your Google account's data needs the code your other devices use
@@ -47,13 +48,13 @@ const inUse = () => {
   if (library.syncConfig()?.relay === "google") return { mode: "google", text: w("Your Google account, {p1}", { p1: at(library.syncedAt()) }) };
   if (library.syncConfig()) return { mode: "relay", text: `${w("All your devices")}, ${at(library.syncedAt())}${library.syncedVia() ? ` (${w("by {via}", { via: library.syncedVia() })})` : ""}` };
   if (dav() || name) return { mode: "folder", text: `${driveOn() || drimeOn() ? name : `${dav() ? dav()!.connector?.name ?? "WebDAV" : "Folder"} ${name ?? ""}`.trim()}, ${at(library.folderAt())}` };
-  return { mode: "device", text: w("This device only, nothing leaves it") };
+  return { mode: "device", text: w("This device only: sync is off, nothing has left it") };
 };
 
 /** Lines under All your devices: the relay's size limit coming close, public Nostr relays as the only copy (syncWarn.ts). */
 const warnings = () => {
   const c = library.syncConfig(), nostrOnly = !!c && isNostr(c.relay) && !folderName() && !library.folderAt();
-  const stay = c ? [{ text: w("Keys and tokens stay on this device. On a new device, add them again.") }] : []; // ADR 0097: secrets never sync
+  const stay = c ? [{ text: w("Keys and tokens stay on this device. On a new device, add them again.") }] : []; // the secrets decision (ADR 0108): secrets never sync
   return [...stay, ...relayWarnings({ size: c && c.relay !== "google" && !isNostr(c.relay) ? library.relayFill() : null, nostrOnly, backupAt: plan().last?.at ?? 0 }).map((x) => ({
     text: x.kind === "size"
       ? w("Your synced data takes {pct}% of this relay's {limit} MB limit. Past it sync stops: remove large items or use a relay with a higher limit.", { pct: x.pct, limit: Math.round(x.limit / 1048576) })
@@ -123,7 +124,7 @@ provide("storage", "Where your data lives: what is in use, the folder, Google Dr
   reset: () => void (locked = false),
   warm: async () => {
     radios = !!(await radio());
-    if (web) await keepStorage().then(storageState).then((x) => void (kept.text = `${x.persistent ? w("Kept: the browser won't delete it when space runs low.") : w("Not guaranteed: the browser may delete it when space runs low or after a long time away.")}${x.used != null ? ` ${x.quota ? w("{used} used of {quota}.", { used: mb(x.used), quota: mb(x.quota) }) : w("{used} used.", { used: mb(x.used) })}` : ""}`));
+    if (web) await keepStorage().then(storageState).then((x) => void (kept.text = `${x.persistent ? w("Kept: the browser won't delete it when space runs low.") : w("Not guaranteed: the browser may delete it when space runs low or after a long time away.")}${x.used != null ? ` ${x.quota ? w("{used} used of {quota}.", { used: sizeText(x.used), quota: sizeText(x.quota) }) : w("{used} used.", { used: sizeText(x.used) })}` : ""}`));
   },
 });
 ops("storage", {
@@ -168,10 +169,10 @@ ops("storage", {
   relaySync: ["Sync through a relay under a code (one place at a time); empty fields turn sync off; returns a status line", "relay:string code:string", async (a) => {
     const relay = s(a.relay), code = s(a.code);
     if (!relay || !code) return (await command("sync_off"), w("Sync off"));
+    if (isNostr(relay) && codeLevel(code) === "weak") return w("This sync code is easy to guess (about {bits} bits), and public relays would hold your data. Nothing was sent: use Make a code, or a long phrase.", { bits: codeBits(code) }); // warn before anything reaches a public relay
     library.setSync({ relay, code });
     void startNearby(); // its tag comes from the code
-    forgetDrive();
-    void forgetFolder();
+    forgetDrive(); void forgetFolder();
     const weak = codeLevel(code) === "weak" ? ` · ${w("This sync code is easy to guess (about {bits} bits). Anyone who guesses it can read your synced data. Use Make a code, or a long phrase.", { bits: codeBits(code) })}` : ""; // a typed code only warns: a pairing link is never refused
     return (await safe(async () => (await library.sync(), tell(), synced()))()) + weak; // a failure keeps its warning too
   }, "string"],

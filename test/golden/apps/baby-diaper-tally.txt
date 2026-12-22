@@ -1,7 +1,7 @@
 # baby-diaper-tally — Nappy Tally
 
 ## data
-start #56c1686035 changes:[3] draft:object ui:object view:object $me:object
+start #768a87c6e0 changes:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "date"
 computed /view/desc = true
 computed /view/list = [{"count":3,"date":"2026-12-01","id":"s1","kind":"Wet"…#dfb72be624
@@ -75,7 +75,7 @@ newer data kept: 2
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Morning" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
     DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
     TextField#in_count label="Count (x)" variant="number" value=0
-    TextField#in_kind label="Kind" variant="shortText" value=["Wet"] placeholder="e.g. Wet"
+    TextField#in_kind label="Kind" variant="shortText" value="Wet" placeholder="e.g. Wet"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#cancel variant="borderless" action=cancel{}
@@ -87,7 +87,7 @@ newer data kept: 2
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Morning" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
     DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
     TextField#in_count label="Count (x)" variant="number" value=0
-    TextField#in_kind label="Kind" variant="shortText" value=["Wet"] placeholder="e.g. Wet"
+    TextField#in_kind label="Kind" variant="shortText" value="Wet" placeholder="e.g. Wet"
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
@@ -118,7 +118,6 @@ edit button={"id":"s1"} →edit
   /draft/count = 3
   /draft/date = "2026-12-01"
   /draft/id = "s1"
-  /draft/kind = "Wet"
   /draft/name = "Morning"
   /draft/remind = ∅
   /ui/editing = "s1"

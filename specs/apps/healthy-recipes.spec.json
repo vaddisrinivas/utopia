@@ -3144,5 +3144,48 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "recipes": [
+     {
+      "name": "x",
+      "type": "x",
+      "diet": "x",
+      "minutes": 0,
+      "servings": 0,
+      "kcal": 0,
+      "protein": 0,
+      "photo": "x",
+      "steps": "x",
+      "tried": false
+     }
+    ],
+    "ingredients": [
+     {
+      "recipe": "x",
+      "qty": 0,
+      "unit": "x",
+      "name": "x"
+     }
+    ],
+    "plan": [
+     {
+      "day": "x",
+      "n": 0,
+      "recipe": "x",
+      "kcal": 0
+     }
+    ],
+    "shopping": [
+     {
+      "name": "x",
+      "done": false
+     }
+    ]
+   }
+  }
+ ]
 }

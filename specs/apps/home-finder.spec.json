@@ -3421,5 +3421,24 @@
    "messages",
    "utopia"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "things": [
+     {
+      "name": "x",
+      "room": "x",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "tag": "x",
+      "seen": "2026-01-01",
+      "note": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

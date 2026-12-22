@@ -4,6 +4,7 @@ import { ed25519, x25519 } from "@noble/curves/ed25519.js";
 import { hkdf } from "@noble/hashes/hkdf.js";
 import { hmac } from "@noble/hashes/hmac.js";
 import { sha256 } from "@noble/hashes/sha2.js";
+import { shaHex } from "@utopia/util/hash";
 import * as crdt from "@utopia/runtime/session/crdt";
 import type { DeviceDescriptor as Desc } from "@utopia/runtime/descriptor";
 import { canon } from "@utopia/spec/sign";
@@ -37,14 +38,14 @@ const enc = new TextEncoder(), dec = new TextDecoder(), cat = (...a: Uint8Array[
 const hex = bytesToHex, unhex = hexToBytes;
 const SEEN = 6 * 36e5, ASK = 7 * 864e5;
 
-const idOf = (pub: string) => hex(sha256(unhex(pub))).slice(0, 16);
+const idOf = (pub: string) => shaHex(unhex(pub), 16);
 /** The short code a joining device and the approving one both show, so you can tell it is the device in your hand. */
 export const check = (pub: string) => { const n = new DataView(sha256(unhex(pub)).buffer).getUint32(0) % 1e6; return `${String(n).padStart(6, "0").replace(/(...)(...)/, "$1-$2")}`; };
 
 /** A space open to every holder of the code, with its own label. */
 const room = (code: string, label: string): Space => ({ id: hex(hkdf(sha256, codeMaster(code), undefined, enc.encode(`utopia/devices/v1/${label}/id`), 16)), key: hkdf(sha256, codeMaster(code), undefined, enc.encode(`utopia/devices/v1/${label}/key`), 32) });
 /** A recovery key's own address: a sealed note nobody without the key can read, found by its public key alone. */
-const recSpace = (pub: string): Space => ({ id: hex(sha256(enc.encode(`utopia/devices/v1/recovery${pub}`))).slice(0, 32), key: sha256(unhex(pub)) });
+const recSpace = (pub: string): Space => ({ id: shaHex(enc.encode(`utopia/devices/v1/recovery${pub}`), 32), key: sha256(unhex(pub)) });
 
 /** `data` sealed to a public key: an ephemeral x25519 key, HKDF, AES-GCM; `ctx` is authenticated, so a wrap only opens where it was made for. */
 function wrap(pub: string, data: Uint8Array, ctx: string) {
@@ -246,7 +247,7 @@ export async function publish(keep: Keep, io: Rooms, d: Desc, now = Date.now()):
   return true;
 }
 // Passes (ADR 0047): each device signs with a key made from its own secret and lists the public half in its ring entry, so every device of this person can tell a pass of theirs.
-const tokSecret = (st: State) => hex(sha256(cat(enc.encode("utopia/token/v1"), unhex(st.secret))));
+const tokSecret = (st: State) => shaHex(cat(enc.encode("utopia/token/v1"), unhex(st.secret)));
 const tokPub = (st: State) => hex(ed25519.getPublicKey(unhex(tokSecret(st))));
 /** The secret this device signs passes with. */
 export const signer = (st: State | null): string | null => (st?.key && !st.revoked ? tokSecret(st) : null);

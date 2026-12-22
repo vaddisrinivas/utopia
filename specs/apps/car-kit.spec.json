@@ -333,5 +333,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "items": [
+     {
+      "name": "x",
+      "where": "x",
+      "qty": 0,
+      "ok": false
+     }
+    ]
+   }
+  }
+ ]
 }

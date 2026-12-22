@@ -1,8 +1,8 @@
+import { cap } from "@utopia/util/text";
 // Dates as the person reads them: "Tomorrow, 3:00 PM", "Mon, Dec 14", never "2026-12-14 15:00".
 const ISO = /\b(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::\d{2})?)?(?![\d-])/g;
 /** A leading date (and time) then " · " then what it is for: an agenda line. */
 export const AGENDA = /^\s*(\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2})?)\s*·\s*([^]+)$/;
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** One ISO date, with its time if it has one, in the language of `locale`: today, tomorrow and yesterday by name, the next days by weekday, else weekday and date (the year only when it is not this one). */
 export const when = (iso: string, locale: string, now = new Date()): string => {

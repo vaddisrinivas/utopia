@@ -492,5 +492,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "visits": [
+     {
+      "museum": "x",
+      "exhibit": "x",
+      "date": "2026-01-01",
+      "visited": false
+     }
+    ]
+   }
+  }
+ ]
 }

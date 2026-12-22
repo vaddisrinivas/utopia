@@ -1,7 +1,7 @@
 # school-forms — School Forms
 
 ## data
-start #3e25e099d0 forms:[3] draft:object ui:object view:object $me:object
+start #25a430a276 forms:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "due"
 computed /view/desc = false
 computed /view/list = [{"due":"2026-11-20","id":"s1","kid":"Sam","name":"Mus…#1436381ca6
@@ -70,7 +70,7 @@ newer data kept: 2
   Column#root
     Text#title text="## New form"
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Museum trip consent" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
-    TextField#in_kid label="Kid" variant="shortText" value=["Sam"] placeholder="e.g. Sam"
+    TextField#in_kid label="Kid" variant="shortText" value="Sam" placeholder="e.g. Sam"
     DateTimeInput#in_due label="Due" enableDate=true quick=false value=""
     CheckBox#in_signed label="Signed" value=false
     Button#save variant="primary" action=save{}
@@ -82,7 +82,7 @@ newer data kept: 2
   Column#root
     Text#title text="## Edit form"
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Museum trip consent" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
-    TextField#in_kid label="Kid" variant="shortText" value=["Sam"] placeholder="e.g. Sam"
+    TextField#in_kid label="Kid" variant="shortText" value="Sam" placeholder="e.g. Sam"
     DateTimeInput#in_due label="Due" enableDate=true quick=false value=""
     CheckBox#in_signed label="Signed" value=false
     Text#f_hist_h text="### History"
@@ -124,11 +124,10 @@ dup button={"due":"2026-11-20","id":"s1","kid":"Sam","name":"Museum trip …#efd
   /view/s/count = 4
   /view/s/done = 2
   /view/s/pct = 50
-  headless ok "Form copied" #bf3c81b0d8
+  headless ok "Form copied" #f088c8a501
 edit button={"id":"s1"} →edit
   /draft/due = "2026-11-20"
   /draft/id = "s1"
-  /draft/kid = "Sam"
   /draft/name = "Museum trip consent"
   /draft/remind = ∅
   /draft/signed = true

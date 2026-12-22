@@ -598,5 +598,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "orders": [
+     {
+      "customer": "x",
+      "status": "x",
+      "total": 0,
+      "date": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -2,8 +2,8 @@
 import type { UtopiaPackage } from "@utopia/spec/src/format";
 import { checkLogic } from "./logic/check";
 import { getAt, parsePointer } from "@utopia/a2ui/pointer";
+import { isObj } from "@utopia/util/obj";
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /** Extension keys: `x-<vendor>-name` or a reverse-DNS name (`com.example.thing`). Utopia never uses either, so no future key can clash. */
 export const isExtensionKey = (k: string) => /^x-[a-z0-9]+-\S+$/i.test(k) || /^[a-z][a-z0-9]*(\.[a-z][a-z0-9-]*)+$/i.test(k);

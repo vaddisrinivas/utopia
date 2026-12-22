@@ -384,5 +384,21 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "calls": [
+     {
+      "job": "x",
+      "cust": "x",
+      "date": "2026-01-01",
+      "amt": 0,
+      "paid": false
+     }
+    ]
+   }
+  }
+ ]
 }

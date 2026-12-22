@@ -385,5 +385,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "contracts": [
+     {
+      "name": "x",
+      "ends": "2026-01-01",
+      "type": "x",
+      "renewed": false
+     }
+    ]
+   }
+  }
+ ]
 }

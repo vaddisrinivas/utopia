@@ -328,5 +328,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "recipes": [
+     {
+      "name": "x",
+      "type": "x",
+      "mins": 0,
+      "easy": 0
+     }
+    ]
+   }
+  }
+ ]
 }

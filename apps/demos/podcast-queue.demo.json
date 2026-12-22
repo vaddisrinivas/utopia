@@ -101,7 +101,7 @@
   {
    "do": "tap",
    "target": {
-    "label": "Unlock"
+    "label": "Pick one for me"
    }
   },
   {
@@ -115,7 +115,7 @@
   {
    "do": "tap",
    "target": {
-    "label": "Summarize"
+    "label": "Unlock"
    }
   },
   {

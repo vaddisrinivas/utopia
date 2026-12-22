@@ -329,9 +329,9 @@ newer data kept: 2
 
 ## actions
 after_sync args={} native=[["notify",{"at":"2026-03-16T09:20:00.000Z","body":"09:30 Room 4","id":"ev-s1","repeat":["mon","tue","wed","thu","fri"],"title":"📅 Team stand-…#d344547c39
-  headless ok "Done" #22637c1d58
+  headless refused "Calendar is doing that too often"
 all_kinds button={}
-  headless ok "Done" #22637c1d58
+  headless ok "Done" #994af0137b
 attach button={} native=[["pickFile",{}]]
   /draft/file = "file:///docs/a.pdf"
   /ui/picked/name = "a.pdf"
@@ -346,16 +346,16 @@ bring_blocks button={} toast=["Brought in your Day Blocks: 6. They are events on
   /view/tasks = [{"date":"2026-01-01","done":false,"id":"s4","kind":"0…#d5066b5cc4
   /view/tasksDone = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-07",…#af2aa9e459
   /view/year = [{"allDay":true,"date":"2026-01-01","done":false,"id":…#a5579f9de6
-  headless ok "Brought in your Day Blocks: 0. They are events on the Focus a…#489eaa0d20 #d889c521fc
+  headless ok "Brought in your Day Blocks: 0. They are events on the Focus a…#489eaa0d20 #7efbe76676
 cancel button={}
-  headless ok "Done" #22637c1d58
+  headless ok "Done" #994af0137b
 cancel_cal args={}
-  headless ok "Done" #22637c1d58
+  headless ok "Done" #994af0137b
 del_cal button={"id":"0"} toast=["The first calendar stays: rename it instead"]
-  headless ok "Calendar removed: its events moved to the first one" #4fa910b153
+  headless ok "Calendar removed: its events moved to the first one" #8bf4298812
 directions event={} toast=["Add a place first"]
 duplicate args={} toast=["Save it first"]
-  headless ok "Save it first" #22637c1d58
+  headless ok "Save it first" #994af0137b
 edit button={} →event
   /draft/date = ∅
   /draft/done = ∅
@@ -379,18 +379,18 @@ edit button={} →event
   /ui/rf/raw = ""
   /ui/rf/repeat = [""]
   /ui/rf/until = ""
-  headless ok "Done" #e8bda06585
+  headless ok "Done" #f9712cb23e
 edit_cal button={"id":"0","name":"Personal"}
   /ui/cal/id = "0"
   /ui/cal/name = "Personal"
   /view/calEdit = [{"id":"c"}]
-  headless ok "Done" #308ae58ea5
+  headless ok "Done" #34ead640b5
 end_here args={} toast=["Open it from its date in the calendar first"]
-  headless ok "Open it from its date in the calendar first" #22637c1d58
+  headless ok "Open it from its date in the calendar first" #994af0137b
 go_cals button={} →calendars
-  headless ok "Done" #22637c1d58
+  headless ok "Done" #994af0137b
 go_sync button={} →more
-  headless ok "Done" #22637c1d58
+  headless ok "Done" #994af0137b
 ics_in button={} native=[["pickFile",{"text":true,"types":["text/calendar"]}]]
   /ui/file/name = "a.pdf"
   /ui/file/size = 1200
@@ -401,49 +401,49 @@ import button={} toast=["Phone calendar: 0 new, 0 changed, 0 gone"] native=[["ev
   /ui/m/push = []
   /ui/m/stats = {"added":0,"removed":0,"sent":0,"updated":0}
   /ui/sync/device = "2026-03-14T15:09:26.000Z"
-  headless ok "Phone calendar: 0 new, 0 changed, 0 gone" #05ddf22a4b
+  headless refused "Calendar is doing that too often"
 invite event={} toast=["Add guests and save first"]
 moved args={} toast=["Moved to  "] native=[["notify",{"cancel":"ev-"}],["notify",{"cancel":"ev--2"}],["haptic",null]]
   /ui/it = ∅
-  headless ok "Moved to  " #e707f47119
+  headless ok "Moved to  " #94d6b0648d
 new button={} →event
   /draft/date = "2026-03-14"
-  headless ok "Done" #8790195663
+  headless ok "Done" #0552a6a34a
 new_at args={} →event
   /draft/date = ∅
   /draft/time = ∅
-  headless ok "Done" #8caf711ee9
+  headless ok "Done" #fa22816423
 new_cal button={}
   /ui/cal/id = "new"
   /view/calEdit = [{"id":"c"}]
-  headless ok "Done" #5f1e6028c9
+  headless ok "Done" #d8f5c53421
 new_focus button={} →event
   /draft/date = "2026-03-14"
   /draft/kind/0 = "5"
   /draft/lead/0 = "0"
   /draft/task = true
   /draft/title = "Focus block"
-  headless ok "Done" #685db1c61a
+  headless ok "Done" #8a40cb6622
 next_day button={}
   /ui/day = "2026-03-15"
   /view/d = "2026-03-15"
   /view/dayShort = "Sun, Mar 15"
   /view/dayTitle = "Sunday, March 15"
-  headless ok "Done" #7a591bc3fa
+  headless ok "Done" #c73dacb347
 next_week button={}
   /ui/day = "2026-03-21"
   /view/d = "2026-03-21"
   /view/dayShort = "Sat, Mar 21"
   /view/dayTitle = "Saturday, March 21"
   /view/wk = "2026-03-16"
-  headless ok "Done" #a504a8cc13
+  headless ok "Done" #56fe8ebcc1
 open_link event={} toast=["Add a link first"]
 plan_slot button={"time":"08:00"} →event
   /draft/date = "2026-03-14"
   /draft/time = "08:00"
   /ui/slot/date = "2026-03-14"
   /ui/slot/time = "08:00"
-  headless ok "Done" #4332b69208
+  headless ok "Done" #9173067725
 prev_day button={}
   /ui/day = "2026-03-13"
   /view/d = "2026-03-13"
@@ -452,34 +452,34 @@ prev_day button={}
   /view/dayTitle = "Friday, March 13"
   /view/planFree = [{"mins":90,"time":"08:00","until":"09:30"},{"mins":48…#e524d53e3b
   /view/s/hours = 2.3
-  headless ok "Done" #84ff5793da
+  headless ok "Done" #f1220bab01
 prev_week button={}
   /ui/day = "2026-03-07"
   /view/d = "2026-03-07"
   /view/dayShort = "Sat, Mar 7"
   /view/dayTitle = "Saturday, March 7"
   /view/wk = "2026-03-02"
-  headless ok "Done" #7e5c9f3556
+  headless ok "Done" #ccd37aac38
 print_agenda button={} native=[["print",{"text":"**Monday, March 16**\n\n- 09:30–09:45 Team stand-up · Room 4\n- 10:00–12:00 Deep work\n\n**Tuesday, March 17**\n\n- 09:30–0…#b8328a6980
 quick_add button={} toast=["Type what and when, like: Lunch with Sam Friday 1pm at Bistro"]
-  headless ok "Type what and when, like: Lunch with Sam Friday 1pm at Bistro" #22637c1d58
+  headless ok "Type what and when, like: Lunch with Sam Friday 1pm at Bistro" #994af0137b
 refresh_reminders args={} native=[["notify",{"at":"2026-03-16T09:20:00.000Z","body":"09:30 Room 4","id":"ev-s1","repeat":["mon","tue","wed","thu","fri"],"title":"📅 Team stand-…#d344547c39
-  headless ok "Done" #22637c1d58
+  headless refused "Calendar is doing that too often"
 remind_one args={} native=[["notify",{"cancel":"ev-"}],["notify",{"cancel":"ev--2"}]]
-  headless ok "Done" #22637c1d58
+  headless ok "Done" #994af0137b
 remove args={} toast=["Event deleted"] native=[["notify",{"cancel":"ev-"}],["notify",{"cancel":"ev--2"}]]
-  headless ok "Event deleted" #22637c1d58
+  headless ok "Event deleted" #994af0137b
 rsvp button={"id":"s13","status":"yes"} toast=["Add your email under Guests first"]
 save button={} toast=["Give it a title"]
-  headless ok "Give it a title" #22637c1d58
+  headless ok "Give it a title" #994af0137b
 save_cal args={} toast=["Give the calendar a name"]
-  headless ok "Give the calendar a name" #22637c1d58
+  headless ok "Give the calendar a name" #994af0137b
 save_one args={} toast=["Open it from its date in the calendar first"]
-  headless ok "Open it from its date in the calendar first" #22637c1d58
+  headless ok "Open it from its date in the calendar first" #994af0137b
 share button={} native=[["share","📅 Calendar: next 7 days\n• Team stand-up\n• Deep work\n• Team stand-up\n• Yoga class\n• Team stand-up\n• Deep work\n• Team stand-up…#edeeb6c19f
 share_link event={} toast=["Save it first"]
 skip_one args={} toast=["Open it from its date in the calendar first"]
-  headless ok "Open it from its date in the calendar first" #22637c1d58
+  headless ok "Open it from its date in the calendar first" #994af0137b
 sync_caldav button={} toast=["CalDAV: 0 new, 0 changed, 0 gone, 16 sent"] native=[["connector",{"use":"caldav.pull"}],["connector",{"file":"s1@utopia.ics","ics":"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Utopia//Calendar/…#43a53a7c7f
   /events/0/src = "caldav"
   /events/0/uid = "s1@utopia"
@@ -2055,13 +2055,13 @@ sync_caldav button={} toast=["CalDAV: 0 new, 0 changed, 0 gone, 16 sent"] native
   /view/year/557/uid = "s3@utopia"
   /view/year/558/src = "caldav"
   /view/year/558/uid = "s6@utopia"
-  headless ok "CalDAV: 0 new, 0 changed, 0 gone, 0 sent" #f2cc45aaff
+  headless refused "Calendar is doing that too often"
 sync_feed button={} toast=["Subscribed calendar: 0 new, 0 changed, 0 gone"] native=[["connector",{"use":"feed.pull"}],["notify",{"at":"2026-03-16T09:20:00.000Z","body":"09:30 Room 4","id":"ev-s1","repeat":["mon","tue","wed","…#d08ce75d1d
   /ui/m/events = [{"date":"2026-01-05","done":false,"id":"s1","kind":"1…#9932163a53
   /ui/m/push = []
   /ui/m/stats = {"added":0,"removed":0,"sent":0,"updated":0}
   /ui/sync/feed = "2026-03-14T15:09:26.000Z"
-  headless ok "Subscribed calendar: 0 new, 0 changed, 0 gone" #802399467f
+  headless refused "Calendar is doing that too often"
 sync_google button={} toast=["Google Calendar: 0 new, 0 changed, 0 gone, 16 sent"] native=[["connector",{"from":"2025-12-14T00:00:00Z","use":"gcal.list"}],["connector",{"event":{"description":"Three lines each: done, next, blocked."…#9447ae09c0
   /events/0/src = "google"
   /events/0/uid = "s1@utopia"
@@ -3637,19 +3637,19 @@ sync_google button={} toast=["Google Calendar: 0 new, 0 changed, 0 gone, 16 sent
   /view/year/557/uid = "s3@utopia"
   /view/year/558/src = "google"
   /view/year/558/uid = "s6@utopia"
-  headless ok "Google Calendar: 0 new, 0 changed, 0 gone, 0 sent" #8b8b6858fa
+  headless refused "Calendar is doing that too often"
 tick button={"done":false,"id":"s1","task":false} toast=["Open it and tick “It's a task” to track it"]
-  headless ok "Done" #22637c1d58
+  headless ok "Done" #994af0137b
 to_calendar event={} toast=["Pick a date first"]
 to_today button={}
   /ui/day = "2026-03-14"
-  headless ok "Done" #6704ade5dc
+  headless ok "Done" #63f1833e8a
 use_slot button={"time":"08:00"}
   /draft/time = "08:00"
-  headless ok "Done" #c465b965fa
+  headless ok "Done" #ef49c69afb
 video_link button={} toast=["Video call link added: guests join from the link, no account needed"]
   /draft/link = "https://meet.jit.si/Utopia110534277155762431"
-  headless ok "Video call link added: guests join from the link, no account needed" #132d16eb46
+  headless ok "Video call link added: guests join from the link, no account needed" #19a1839370
 
 ## expressions ×180
 {"@call":"addDays","args":{"date":{"@call"…#2f92b67f4a → "2026-04-17"

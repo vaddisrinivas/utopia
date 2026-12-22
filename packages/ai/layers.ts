@@ -3,6 +3,7 @@
 import { readConfig } from "@utopia/runtime/appsettingsConfig";
 import { asData } from "@utopia/runtime/guard";
 import { library } from "@utopia/util/libraryPort";
+import { ls } from "@utopia/util/store";
 
 export type Skill = { name: string; description: string; body: string };
 export type Layer = { prompt?: string; skills?: Skill[] };
@@ -21,7 +22,6 @@ export function clean(l: unknown): Layer {
 }
 export const userLayer = (): Layer => clean({ prompt: readConfig("ai.prompt"), skills: readConfig("ai.skills") });
 
-const ls = () => globalThis.localStorage;
 const granted = (): string[] => { try { const v = JSON.parse(ls()?.getItem(GRANTS) ?? "[]"); return Array.isArray(v) ? v.map(String) : []; } catch { return []; } };
 export const assistantAccepted = (id: string) => granted().includes(id);
 /** Accept (or take back) an app's own AI notes; they stay off until this is called. */

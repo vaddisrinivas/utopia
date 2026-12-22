@@ -373,5 +373,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "quotes": [
+     {
+      "name": "x",
+      "store": "x",
+      "price": 0,
+      "date": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

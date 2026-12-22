@@ -699,5 +699,22 @@
     ]
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "picks": [
+     {
+      "player": "x",
+      "team": "x",
+      "week": "x",
+      "gameDate": "2026-01-01",
+      "status": "x",
+      "points": 0
+     }
+    ]
+   }
+  }
+ ]
 }

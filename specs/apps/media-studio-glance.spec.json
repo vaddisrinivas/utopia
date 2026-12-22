@@ -1480,5 +1480,36 @@
    "messages",
    "utopia"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "media": [
+     {
+      "name": "x",
+      "kind": "x",
+      "uri": "x",
+      "thumb": "x",
+      "album": "x",
+      "caption": "x",
+      "filter": "x",
+      "crop": "x",
+      "start": 0,
+      "end": 0,
+      "dur": 0,
+      "fav": false,
+      "date": "2026-01-01",
+      "text": "x"
+     }
+    ],
+    "albums": [
+     {
+      "name": "x",
+      "note": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

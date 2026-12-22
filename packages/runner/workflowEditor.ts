@@ -3,6 +3,8 @@
  * (packages/runtime/bridge.ts). It opens a workflow from `/$apps/$yaml`, edits it as Blockly blocks (model.ts) and applies it with the app's
  * own `applyYaml` action, so the YAML box, the engine and this editor all read and write the same automation. Layout goes under `ui`.
  */
+import { slug as slugOf } from "@utopia/util/text";
+const slug = (s: string) => slugOf(s);
 import * as Blockly from "blockly/core";
 import * as En from "blockly/msg/en";
 import { fromAutomation as engine } from "@utopia/runner/automation";
@@ -36,7 +38,6 @@ new ResizeObserver(() => Blockly.svgResize(ws)).observe($("ws"));
 
 const say = (text: string, bad = false) => { const e = $("msg"); e.textContent = text; e.className = bad ? "bad" : ""; };
 const state = () => Blockly.serialization.workspaces.save(ws) as any;
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 /** The workflow as shown now: its blocks as an automation, given an id once it has a name (the id is how a later save finds it). */
 function current(): Record<string, any> {

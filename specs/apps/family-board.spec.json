@@ -1770,5 +1770,29 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "members": [
+     {
+      "name": "x"
+     }
+    ],
+    "events": [
+     {
+      "title": "x",
+      "who": "x",
+      "date": "2026-01-01",
+      "time": "x",
+      "kind": "x",
+      "place": "x",
+      "driver": "x",
+      "when": "2026-01-01"
+     }
+    ]
+   }
+  }
+ ]
 }

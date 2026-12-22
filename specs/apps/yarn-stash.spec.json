@@ -355,5 +355,19 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "yarns": [
+     {
+      "yarn": "x",
+      "weight": "x",
+      "skeins": 0
+     }
+    ]
+   }
+  }
+ ]
 }

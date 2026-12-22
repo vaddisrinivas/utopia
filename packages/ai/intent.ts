@@ -1,6 +1,7 @@
 // INTENT (GEN3, ADR 0089): the model writes ~300 tokens of structure, this file builds the app. One definition (the zod shape); the JSON Schema,
 // the types and the compiler all read it. The compiler lays extras (lists, model, schedule, shares, computed, actions, one surface) over the
 // `listed` shell family through withExtras, the same layer the catalog apps compile from, so the result passes check() by construction.
+import { cap } from "@utopia/util/text";
 import { z } from "zod";
 import type { J } from "./family";
 import { check, type UtopiaPackage } from "@utopia/runtime/package";
@@ -33,7 +34,6 @@ export const unwrapIntent = (raw: unknown): unknown => (raw && typeof raw === "o
 export const PRESET_KINDS = ["pairs", "echo", "tap"];
 const P = (path: string) => ({ "@path": path });
 const call = (fn: string, args: Record<string, unknown>) => ({ "@call": fn, args });
-const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
 const MONEY = /price|cost|amount|total|budget|fee|rent|salary|spend|paid|owe|balance|income|wage|bill/i;
 
 /** Why an intent cannot be built (coded, for the repair round). Empty = buildable. */

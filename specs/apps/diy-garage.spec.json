@@ -272,5 +272,20 @@
     "day": ""
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "jobs": [
+     {
+      "name": "x",
+      "level": "x",
+      "parts": 0,
+      "done": false
+     }
+    ]
+   }
+  }
+ ]
 }

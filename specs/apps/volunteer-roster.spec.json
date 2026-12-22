@@ -461,5 +461,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "volunteers": [
+     {
+      "name": "x",
+      "skill": "x",
+      "phone": "x",
+      "free": false
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -429,5 +429,19 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "sellers": [
+     {
+      "seller": "x",
+      "sold": 0,
+      "team": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

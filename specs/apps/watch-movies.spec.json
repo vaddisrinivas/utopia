@@ -347,5 +347,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "movies": [
+     {
+      "title": "x",
+      "service": "x",
+      "rating": 0,
+      "seen": false
+     }
+    ]
+   }
+  }
+ ]
 }

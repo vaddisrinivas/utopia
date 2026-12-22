@@ -9159,5 +9159,86 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "meals": [
+     {
+      "name": "x",
+      "date": "2026-01-01",
+      "slot": "x",
+      "prep": 0,
+      "kcal": 0,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 0,
+      "eaten": false
+     }
+    ],
+    "recipes": [
+     {
+      "name": "x",
+      "slot": "x",
+      "prep": 0,
+      "kcal": 0,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 0
+     }
+    ],
+    "ingredients": [
+     {
+      "recipe": "x",
+      "item": "x",
+      "qty": "x"
+     }
+    ],
+    "shop": [
+     {
+      "item": "x",
+      "qty": "x",
+      "recipe": "x",
+      "date": "x",
+      "done": false
+     }
+    ],
+    "weights": [
+     {
+      "date": "2026-01-01",
+      "kg": 0
+     }
+    ],
+    "waterlog": [
+     {
+      "date": "2026-01-01",
+      "glasses": 0
+     }
+    ],
+    "exercise": [
+     {
+      "name": "x",
+      "date": "2026-01-01",
+      "mins": 0,
+      "kcal": 0
+     }
+    ],
+    "fasts": [
+     {
+      "date": "2026-01-01",
+      "hours": 0,
+      "goal": 0
+     }
+    ],
+    "fastcur": [
+     {
+      "start": "x",
+      "end": "x",
+      "goal": 0
+     }
+    ]
+   }
+  }
+ ]
 }

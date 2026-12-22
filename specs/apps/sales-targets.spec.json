@@ -151,5 +151,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "targets": [
+     {
+      "month": "x",
+      "target": 0,
+      "closed": 0,
+      "hit": false
+     }
+    ]
+   }
+  }
+ ]
 }

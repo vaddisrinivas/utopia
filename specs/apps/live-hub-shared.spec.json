@@ -513,5 +513,42 @@
    "messages: this list is kept as real content, rows and all; mark it sample (utopia.data.sample) if it is demo data",
    "rooms: this list is kept as real content, rows and all; mark it sample (utopia.data.sample) if it is demo data"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "people": [
+     {
+      "name": "x",
+      "status": "x",
+      "device": "x",
+      "battery": 0,
+      "phone": "x",
+      "seen": "2026-01-01"
+     }
+    ],
+    "messages": [
+     {
+      "room": "x",
+      "from": "x",
+      "text": "x",
+      "replyTo": "x",
+      "kind": "x",
+      "media": "x",
+      "up": 0,
+      "heart": 0,
+      "at": "x"
+     }
+    ],
+    "rooms": [
+     {
+      "name": "x",
+      "kind": "x",
+      "unread": 0
+     }
+    ]
+   }
+  }
+ ]
 }

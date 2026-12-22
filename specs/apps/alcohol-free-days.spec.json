@@ -2320,5 +2320,24 @@
    "utopia",
    "messages"
   ]
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "days": [
+     {
+      "date": "2026-01-01",
+      "dry": false,
+      "drinks": 0,
+      "urge": 0,
+      "trigger": "x",
+      "mood": "x",
+      "skip": false,
+      "note": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

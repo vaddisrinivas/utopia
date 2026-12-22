@@ -2,9 +2,9 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { parsePackage } from "@utopia/runtime/package";
-import { changes, note, plain, report, stateOf, type Diag } from "@utopia/sync/syncStatus";
+import { changes, note, plain, report, sizeText, stateOf, waiting, type Diag } from "@utopia/sync/syncStatus";
 
-vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
+vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech", "expo-crypto"]) vi.doMock(m, () => ({}));
 let disk = new Map<string, string>(), keychain = new Map<string, string>(), relayUp = true;
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k) } });
@@ -113,7 +113,26 @@ describe("reading the status writes nothing", () => {
     library.dataStates();
     library.dataState("habits");
     expect(keychain.has("sync")).toBe(false);
-    library.snapshot(); // no vault to seal any more (ADR 0097): a snapshot makes no code either
+    library.snapshot(); // no vault to seal any more (the secrets decision (ADR 0108)): a snapshot makes no code either
     expect(keychain.has("sync")).toBe(false);
+  });
+});
+
+describe("APPFIX5: counters tell one truth", () => {
+  it("pending is zero when sync is off", () => {
+    expect(waiting(false, 3990)).toBe(0);
+    expect(waiting(true, 8)).toBe(8);
+  });
+  it("one size format: KB, MB, GB, same scale everywhere", () => {
+    expect(sizeText(100)).toBe("1 KB");
+    expect(sizeText(2.5 * 1048576)).toBe("2.5 MB");
+    expect(sizeText(10.7 * 1073741824)).toBe("10.7 GB");
+  });
+  it("shell shows the same size helper and sync gate; every app version has release notes", async () => {
+    for (const f of ["storage", "collection"]) expect(readFileSync(`src/shell/sys/${f}.ts`, "utf8")).toContain("sizeText");
+    expect(readFileSync("src/shell/sys/sync.ts", "utf8")).toContain("waiting(on, all.pending)");
+    const v = JSON.parse(readFileSync("app.json", "utf8")).expo.version as string;
+    const { whatsNew } = await import("@utopia/device/whatsnew");
+    expect(whatsNew(v).release).toBe(v);
   });
 });

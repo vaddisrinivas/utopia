@@ -1,4 +1,4 @@
-// ADR 0100: Utopia as an A2A (Agent2Agent) server. Transport-free like mcp.ts: the same tools, grants, budget, audit and owner tap, offered as
+// ADR 0102: Utopia as an A2A (Agent2Agent) server. Transport-free like mcp.ts: the same tools, grants, budget, audit and owner tap, offered as
 // an Agent Card (skills = tools) and the JSON-RPC `message/send` call. A data part {tool, args} runs one tool; a text part names a tool with no args.
 import type { McpAgent, McpTool, makeMcpServer } from "./mcp";
 

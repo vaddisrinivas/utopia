@@ -9,6 +9,7 @@ import { receive, reply, type Envelope } from "@utopia/sync/jobs";
 import type { Mail } from "@utopia/sync/live";
 import { history, runPipeline, type Step } from "./pipeline";
 import { retry } from "./trace";
+import { tryParse } from "@utopia/util/json";
 
 export type Status = "queued" | "running" | "done" | "dead";
 export type Item = { key: string; env: Envelope; status: Status; attempt: number; max: number; due: number; runId: string; error?: string; result?: Json; replied?: boolean };
@@ -30,7 +31,7 @@ const KEY = "utopia:jobs", KEEP = 200;
 export function makeQueue(o: Opts) {
   const now = o.now ?? Date.now, backoff = o.backoff ?? [30_000, 120_000, 600_000], MAX = o.max ?? 4;
   let warned = false;
-  const items = (): Item[] => { try { return JSON.parse(o.store.getItem(KEY) ?? "[]"); } catch { return []; } };
+  const items = (): Item[] => { return tryParse(o.store.getItem(KEY), []); };
   const save = (all: Item[]) => o.store.setItem(KEY, JSON.stringify([...all.filter((i) => i.status !== "done"), ...all.filter((i) => i.status === "done").slice(-KEEP)]));
   const put = (it: Item) => save([...items().filter((i) => i.key !== it.key), it]);
   const exec: Exec = o.exec ?? (async (j) => (await import("@utopia/runtime/capabilities")).run({ cap: j.cap, args: j.args, caller: { kind: "job", id: j.from } }));

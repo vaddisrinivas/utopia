@@ -459,5 +459,20 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "students": [
+     {
+      "name": "x",
+      "here": false,
+      "date": "2026-01-01",
+      "note": "x"
+     }
+    ]
+   }
+  }
+ ]
 }

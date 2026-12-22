@@ -14,7 +14,7 @@ test("first run: the welcome shows, no sample data anywhere, and What's new is h
     await page.getByRole("button", { name: /Start fresh|Start/ }).first().waitFor({ timeout: 20000 });
     await page.screenshot({ path: join(shots, "1-first-run.png") });
   });
-  check("a new person is not told what's new", (await page.getByText("What's new in Utopia 2.7").count()) === 0);
+  check("a new person is not told what's new", (await page.getByText("What's new in Utopia 2.8.6").count()) === 0);
 });
 
 for (const [n, id] of [[2, "money"], [3, "habits"], [4, "my-day"], [7, "food"], [8, "notes"], [9, "fitness"], [10, "business-card"]] as const) {
@@ -45,7 +45,7 @@ test("cold /app/daily-journal (no session, no Home first) renders the app, not a
 test("What's new shows once after an update", async ({ person }) => {
   const { page } = await person({ init: `try { localStorage.removeItem("utopia:whatsnew"); } catch {}`, viewport: { width: 1000, height: 900 } });
   await page.goto(`${url}/`, { waitUntil: "networkidle" });
-  const card = page.getByRole("button", { name: "What's new in Utopia 2.7" });
+  const card = page.getByRole("button", { name: "What's new in Utopia 2.8.6" });
   await step("Home points at it", async () => { await card.waitFor({ timeout: 20000 }); await page.screenshot({ path: join(shots, "5-whatsnew-card.png") }); });
   await card.click();
   await step("the screen lists what changed", async () => {

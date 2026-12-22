@@ -357,5 +357,19 @@
     "found": {}
    }
   }
- }
+ },
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "drinks": [
+     {
+      "name": "x",
+      "kind": "x",
+      "glasses": 0
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -9,7 +9,7 @@ for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-cam
 vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
 vi.doMock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn(), back: vi.fn(), canDismiss: () => false } }));
 const { signManifest } = await import("@utopia/runtime/package");
-const { CONNECTORS } = await import("@utopia/connectors");
+const { BUILT_INS: CONNECTORS } = await import("@utopia/runtime/builtins");
 
 it("pasting a signed connector package in Connections installs it; a bad one is refused in words", async () => {
   const { act: wait, cleanup, fireEvent, render, screen } = await import("@testing-library/react");

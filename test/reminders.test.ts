@@ -7,8 +7,9 @@ type Req = { identifier: string; content: { title: string; body: string }; trigg
 const os = vi.hoisted(() => ({ OS: "ios" }));
 const n = vi.hoisted(() => ({ pending: new Map<string, Req>(), received: [] as (() => void)[], exact: { granted: true }, perm: { granted: true }, alert: vi.fn(), openExact: vi.fn(async () => ({ granted: true })) }));
 const app = vi.hoisted(() => ({ active: (_: string) => {} }));
-vi.mock("react-native", () => ({ Platform: os, AppState: { addEventListener: (_: string, f: (s: string) => void) => ((app.active = f), { remove() {} }) }, Alert: { alert: n.alert }, Linking: { openSettings: vi.fn() } }));
+vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), AccessibilityInfo: { isReduceTransparencyEnabled: async () => false, addEventListener: () => ({ remove() {} }) }, ...(({ Platform: os, AppState: { addEventListener: (_: string, f: (s: string) => void) => ((app.active = f), { remove() {} }) }, Alert: { alert: n.alert }, Linking: { openSettings: vi.fn() } })) }));
 vi.mock("expo-notifications", () => ({
+  setNotificationHandler: () => {},
   SchedulableTriggerInputTypes: { DATE: "date", DAILY: "daily", WEEKLY: "weekly", MONTHLY: "monthly", YEARLY: "yearly" },
   requestPermissionsAsync: vi.fn(async () => n.perm),
   getAllScheduledNotificationsAsync: async () => [...n.pending.values()],

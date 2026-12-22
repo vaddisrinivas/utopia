@@ -1134,7 +1134,7 @@ build button={} toast=["Plan built: 64 sessions up to race day"] native=[["hapti
   /workouts/99/at = "2026-03-14T15:09:26.000Z"
   /workouts/99/id = "0000000000000040"
   /workouts/99/notes = ""
-  headless ok "Plan built: 64 sessions up to race day" #c87b8b7b84
+  headless ok "Plan built: 64 sessions up to race day" #11396d4094
 cancel button={}
   headless ok "Done" #f374fbebd7
 edit button={"id":"w11"} →edit
@@ -1198,8 +1198,8 @@ remove button={} toast=["Session deleted"]
   headless ok "Session deleted" #f374fbebd7
 save button={} toast=["Session saved"] native=[["haptic",null]]
   /view/s/ndue = 1
-  /workouts = [{"akm":0,"amins":0,"apace":0,"at":"2026-03-14T15:09:2…#0d1fb44f36
-  headless ok "Session saved" #9d02cb7110
+  /workouts = [{"akm":0,"amins":0,"apace":0,"at":"2026-03-14T15:09:2…#2067e70bcd
+  headless ok "Session saved" #7ff6f10d1a
 share button={} native=[["share","🏅 Spring City Marathon: 407 days to go, goal pace 5:40 /km. This week 0 of 0 km, 0-week streak, 19 sessions done."]]
 shareSession button={"text":"🏅  ·  (planned)"} native=[["share","🏅  ·  (planned)"]]
 timeup button={}
