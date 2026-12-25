@@ -108,9 +108,9 @@ const Plot: ComponentRenderer = ({ def, node }) => {
   return <View onLayout={(e) => e.nativeEvent.layout.width > 0 && setW(e.nativeEvent.layout.width)} /* a hidden screen measures 0: keep the last width */ style={[{ gap: 8, overflow: "hidden" }, node.style]} {...node.a11y}><Title node={node} t={def.title} />{data.length ? (picture ? <View role="img" aria-label={says}><View ref={inert}>{chart}</View></View> : chart) : <Text style={{ color: c.muted }}>{tw("No data yet")}</Text>}{keyed ? key : null}{!line && all.length > rows.length ? <Text style={{ color: c.muted, fontSize: theme.size.sm }}>{tw("Showing the first {shown} of {total} points", { shown: rows.length, total: all.length })}</Text> : null}</View>;
 };
 
-/** A day's button is a finger wide; the room between the weeks is taken off again, so the month is as tall as before. */
+/** A day's button is a finger wide where the month has room, else its own seventh (never over the next day); the room between the weeks is taken off again, so the month is as tall as before. */
 const dayCells = () => ({
-  "stylesheet.day.basic": { base: { width: theme.minTarget, height: theme.minTarget, alignItems: "center", justifyContent: "center" }, text: { marginTop: 0, fontSize: theme.size.md, color: c.text }, selected: { backgroundColor: c.accent, borderRadius: theme.minTarget / 2 } },
+  "stylesheet.day.basic": { base: { width: "100%", maxWidth: theme.minTarget, height: theme.minTarget, alignItems: "center", justifyContent: "center" }, text: { marginTop: 0, fontSize: theme.size.md, color: c.text }, selected: { backgroundColor: c.accent, borderRadius: theme.minTarget / 2 } },
   "stylesheet.calendar.main": { week: { marginVertical: 1, flexDirection: "row", justifyContent: "space-around" } }
 });
 /** The day a dated value falls on here: a moment with a zone ("…Z") is turned to local time, anything else is read as written. */

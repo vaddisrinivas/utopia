@@ -1,6 +1,6 @@
 // Every app that needs a library (dates, money, phone numbers, units), opened before it is in: once it comes, the running app shows what one opened afterwards shows, with no row twice.
 import { readdirSync, readFileSync } from "node:fs";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { ownData, parsePackage } from "@utopia/runtime/package";
 import { AppRuntime } from "@utopia/runtime/runtime";
 import { loadTypes, typesPending } from "@utopia/runtime/typefns";
@@ -11,6 +11,7 @@ it("fills in every such app where it stands", async () => {
   const early = readdirSync("apps").filter((f) => f.endsWith(".utopia.json")).map((f) => parsePackage(JSON.parse(readFileSync(`apps/${f}`, "utf8")))).filter(typesPending).map((pkg) => ({ pkg, rt: open(pkg) }));
   expect(early.length).toBeGreaterThan(200);
   await loadTypes();
+  vi.useFakeTimers({ toFake: ["Date"] }); // one instant for both sides: a computed calendar file carries the time it was made (DTSTAMP)
   const wrong = early.flatMap(({ pkg, rt }) => {
     rt.take(ownData(rt.data));
     const now = ownData(rt.data), after = ownData(open(pkg, now).data);

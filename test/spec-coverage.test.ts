@@ -8,15 +8,13 @@ import { compose } from "../scripts/lib/familygen.mjs";
 
 const specs = existsSync("specs/apps") ? readdirSync("specs/apps").filter((f) => f.endsWith(".spec.json")) : [];
 it("has specs", () => { expect(specs.length).toBeGreaterThan(0); });
-it("compose(spec) + extras is equivalent to its app", () => {
+it.each(specs)("compose(spec) + extras is equivalent to its app: %s", (f) => { // one case per app: all in one does not fit a case's time on CI
   const bad: string[] = [];
-  for (const f of specs) {
-    const s = JSON.parse(readFileSync(`specs/apps/${f}`, "utf8"));
-    const app = compile(JSON.parse(readFileSync(`apps/${s.variant.id}.utopia.json`, "utf8")));
-    const d = diff(app, makeApp(s));
-    if (d.length) bad.push(`${s.variant.id}: ${d.slice(0, 3)}`);
-    if (JSON.stringify(JSON.parse(buildSpec(s))) !== JSON.stringify(JSON.parse(readFileSync(`apps/${s.variant.id}.utopia.json`, "utf8")))) bad.push(`${s.variant.id}: drift`);
-  }
+  const s = JSON.parse(readFileSync(`specs/apps/${f}`, "utf8"));
+  const app = compile(JSON.parse(readFileSync(`apps/${s.variant.id}.utopia.json`, "utf8")));
+  const d = diff(app, makeApp(s));
+  if (d.length) bad.push(`${s.variant.id}: ${d.slice(0, 3)}`);
+  if (JSON.stringify(JSON.parse(buildSpec(s))) !== JSON.stringify(JSON.parse(readFileSync(`apps/${s.variant.id}.utopia.json`, "utf8")))) bad.push(`${s.variant.id}: drift`);
   expect(bad).toEqual([]);
 });
 it("a spec never makes a bigger app than the hand-written one it came from (+2%)", () => {

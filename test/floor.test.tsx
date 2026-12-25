@@ -2,7 +2,7 @@
 // Code older than its data writes nothing and says so (ADR 0174, packages/util/floor.ts); a lock or an erase still goes through.
 import { act, cleanup, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { bolted, floorOf, READS, tooNew } from "@utopia/util/floor";
 import { mirror } from "@utopia/sync/storage/kv";
 
@@ -42,6 +42,8 @@ afterEach(async () => {
   await vi.dynamicImportSettled(); // the tools the layout loads on the side
 });
 
+// Ask Utopia's engine is loaded by a 3 s timer the shell sets (src/shell/sys/chat.ts). A timer set after those fires after them: then its import is awaited.
+afterAll(async () => { await new Promise((r) => setTimeout(r, 3000)); await vi.dynamicImportSettled(); });
 describe("the form of the data", () => {
   it("missing is 1; anything that isn't a whole number is too new", () => {
     expect([floorOf(null), floorOf(undefined), floorOf("1"), floorOf("2")]).toEqual([1, 1, 1, 2]);

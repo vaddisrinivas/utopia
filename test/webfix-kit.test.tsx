@@ -9,11 +9,16 @@ import { AppRuntime } from "@utopia/runtime/runtime";
 import { readFileSync } from "node:fs";
 import { loadTypes } from "@utopia/runtime/typefns";
 import { compile } from "../scripts/lib/catalog";
+import GameView from "@utopia/kit/capabilities/game/GameView";
+import { theme } from "@utopia/theme/theme";
 // The chart and calendar libraries share one aliased stub file, so one mock: keep its other exports, watch the line chart, and
 // draw the calendar's arrows as the library does (a focusable box, with no role or name, around what it is handed to draw).
-vi.mock("react-native-calendars", async (stub) => ({ ...(await stub<object>()), Circle: (p: { r: number; fill?: string }) => <circle r={p.r} fill={p.fill} />, LineChart: (p: never) => ((line.props = p), null), Calendar: (p: { renderArrow?: (to: string) => React.ReactNode }) => <>{["left", "right"].map((d) => <div key={d} tabIndex={0}>{p.renderArrow?.(d)}</div>)}</> }));
+vi.mock("react-native-calendars", async (stub) => ({ ...(await stub<object>()), Circle: (p: { r: number; fill?: string }) => <circle r={p.r} fill={p.fill} />, LineChart: (p: never) => ((line.props = p), null), Calendar: (p: { renderArrow?: (to: string) => React.ReactNode; theme: object }) => (month.theme = p.theme, <>{["left", "right"].map((d) => <div key={d} tabIndex={0}>{p.renderArrow?.(d)}</div>)}</>) }));
+vi.mock("@shopify/react-native-skia", () => ({ Canvas: () => null, Fill: () => null, Group: () => null, ImageSVG: () => null, Skia: {} }));
+vi.mock("@utopia/native/SkiaDraw", () => ({ Scene: () => null, useSizes: () => null }));
 
 const line = vi.hoisted(() => ({ props: undefined as undefined | { spacing: number; xAxisLabelTextStyle: { width: number; minWidth?: number; marginLeft?: number } } }));
+const month = vi.hoisted(() => ({ theme: undefined as unknown }));
 const show = (components: Record<string, unknown>[], data: Record<string, unknown> = {}) => {
   const pkg = parsePackage({
     name: "T", description: "t", utopia: { v: 1, id: "t" },
@@ -53,6 +58,19 @@ const openApp = async (id: string, screenId: string) => {
   await act(async () => void ((rt.stack = [screenId]), rt.processor.process({ version: "1.0", updateDataModel: { surfaceId: screenId, path: "/", value: rt.data } })));
   return view.container;
 };
+
+describe("narrow screens", () => {
+  it("a day of the month is at most its own seventh, so it never lies over the next day", async () => {
+    show([{ id: "c", component: "Calendar", data: P("/rows"), dateKey: "d" }], { rows: [] });
+    await vi.waitFor(() => expect(month.theme).toBeDefined());
+    expect((month.theme as Record<string, { base: object }>)["stylesheet.day.basic"].base).toMatchObject({ width: "100%", maxWidth: theme.minTarget });
+  });
+  it("a game's spoken status, in its 1 px box, is one line and not a letter a line", () => {
+    const no = () => undefined;
+    render(<GameView game={{ world: { w: 100, h: 100 }, entities: [] } as never} w={320} label="Game" still hosts={[]} level={0} autoplay={false} ok={() => false} onScore={no} onLevel={no} onEnd={no} />);
+    expect(getComputedStyle(screen.getAllByText(/^Ready/)[1]).whiteSpace).toBe("nowrap");
+  });
+});
 
 describe("app screens", () => {
   it("HIIT: the run screen with no circuit picked shows no half-filled round line", async () => {

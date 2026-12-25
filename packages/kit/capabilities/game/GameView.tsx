@@ -161,7 +161,7 @@ export default function GameView({ game, w, label, still, hosts, level, autoplay
         <Btn label={word} onPress={toggle} strong />
         <Btn label="Restart" onPress={restart} />
         <Text importantForAccessibility="no-hide-descendants" aria-hidden style={{ color: c.muted, flex: 1 }}>{g.brief()}</Text>
-        <Text accessibilityLiveRegion="polite" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", opacity: 0 }}>{line}</Text>
+        <Text accessibilityLiveRegion="polite" numberOfLines={1} /* unwrapped: in a 1 px box it would stand a letter a line */ style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", opacity: 0 }}>{line}</Text>
       </View>
     </View>
   );

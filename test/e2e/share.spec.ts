@@ -79,7 +79,7 @@ const joinBySettings = async (p: Page, link: string) => {
   await p.getByLabel("More", { exact: true }).click();
   await p.getByLabel("Shared app link").fill(link);
   await p.getByRole("button", { name: "Join", exact: true }).click();
-  await p.waitForFunction((id) => !!document.body.innerText && true, APP);
+  await p.waitForURL(new RegExp(`/app/${APP}`)); // joining ends by opening the app: a page load before that (the step's next line) cuts it off
 };
 /** The row of a device asking to join (or a member), then its button. */
 const rowButton = (p: Page, title: string, button: string) => p.getByText(title).first().locator(`xpath=ancestor::*[.//*[@role="button" and normalize-space()="${button}"]][1]`).getByRole("button", { name: new RegExp(`^${button}(:|$)`) });
