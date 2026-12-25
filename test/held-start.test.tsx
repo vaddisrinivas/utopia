@@ -42,6 +42,7 @@ afterEach(async () => {
   cleanup();
   await (await import("../packages/runtime/startersLoad")).loadStarters(); // still loading when the modules reset, it would land in a registry with no library
   await settle();
+  await vi.dynamicImportSettled(); // the tools the layout loads on the side
 });
 
 describe("a held device, from the start of the shell", () => {

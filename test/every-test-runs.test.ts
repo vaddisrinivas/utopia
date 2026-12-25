@@ -35,6 +35,13 @@ describe("every test file belongs to a run", () => {
     expect(out.length).toBeGreaterThan(0);
     expect(out.filter((f) => !tests.includes(f) || !ci.includes(`npx vitest run ${f}`))).toEqual([]);
   });
+  it("coverage shards skip the floors only because one job checks them on every shard's blob", () => {
+    const ci = readFileSync(".github/workflows/ci.yml", "utf8"), n = Number(/--shard="\$SHARD\/(\d+)" --reporter=default --reporter=blob/.exec(ci)?.[1]);
+    expect(ci).toContain(`shard: [${Array.from({ length: n }, (_, i) => i + 1).join(", ")}]`);
+    expect(ci).toContain(`-eq ${n} # a lost blob`);
+    expect(ci).toMatch(/run: npm run test:coverage -- --merge-reports\n/);
+    expect(ci).toMatch(/needs: \[pin, .*\bcoverage-floors\b/);
+  });
   it("every browser spec has a playwright project", () => {
     const pw = readFileSync("playwright.config.ts", "utf8");
     expect(tests.filter(browser).map((f) => f.slice(9, -8)).filter((s) => !pw.includes(`"${s}"`) && !pw.includes(`${s}.spec`) && !pw.includes(`${s}\\.spec`))).toEqual([]);

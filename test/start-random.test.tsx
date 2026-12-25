@@ -36,6 +36,7 @@ it("starts with nothing the phone only sets up later", async () => {
   const main = (JSON.parse(readFileSync("package.json", "utf8")) as { main: string }).main;
   await import(/* @vite-ignore */ main === "expo-router/entry" ? main : `../${main}`);
   expect(globalThis.crypto.getRandomValues).toBeTypeOf("function");
+  await vi.dynamicImportSettled(); // the layout loads the tools on the side: still loading at the end of the file, the run fails
 });
 
 it("has no weaker source for what guards something", () => {

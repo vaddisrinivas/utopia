@@ -18,6 +18,9 @@ export const LONG = [
 const asked = process.argv.flatMap((a, i) => (a === "--exclude" ? [process.argv[i + 1]!] : []));
 const skipped = [...(process.env.UTOPIA_LONG === "skip" ? LONG : []), ...asked], only = process.env.UTOPIA_LONG === "only";
 
+// One shard of a coverage run holds only part of the numbers: it writes them to a blob, and the floors are checked once, on all blobs merged (ci.yml, job coverage-floors).
+const part = process.argv.includes("--reporter=blob") && process.argv.some((a) => a.startsWith("--shard="));
+
 // Renderer tests run React Native components through react-native-web in jsdom.
 export default defineConfig({
   resolve: {
@@ -53,7 +56,7 @@ export default defineConfig({
       reportOnFailure: true,
       reporter: ["json-summary", "text-summary"],
       reportsDirectory: "review/coverage",
-      thresholds: {
+      thresholds: part ? undefined : {
         "packages/{runtime,sync,device,ai,blocks}/**": { lines: 92, branches: 81 }, // what was src/utopia
         "packages/a2ui/**": { lines: 96, branches: 85 },
         "packages/{core,theme}/**": { lines: 85, branches: 71 },

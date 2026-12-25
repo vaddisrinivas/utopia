@@ -118,15 +118,19 @@ jobs:
         env:
           CASES: 'locked and unlocked again|a change nobody else touched|the other version, chosen by|deleted, then the same entry new|relay, clock 4 min behind, no image, 2 devices|lock on, its device leaves it|an hour ahead once|two sealed versions that wait|without Web Locks|could not be stored|holds up another tab|by relay: two devices on 2\.8\.7|the check sees|by name: life|between rounds; the laptop is away|his merged into hers|by relay, 2 devices > changed here, and the change back|a locked app opens under the new code|a full disk changes nothing|locked 0 then 1|that backup opens|the same edit sent again|three texts, sent in the order acd|shared alone, without own sync|in step, each adds one|while it is locked nothing shows'
 
-  # The whole suite once more with the coverage floors per area (vitest.config.mts), which a shard cannot check. It runs the fuzz, long-lived data, containment,
+  # The whole suite once more under coverage, in eight shards (in one job it does not fit the time limit), then job coverage-floors checks the floors per area (vitest.config.mts) on the merged numbers. It runs the fuzz, long-lived data, containment,
   # corpus and perf-budget tests too (the nightly runs the fuzzers longer, the mutation tests and the 2,000-app perf run: nightly-quality.yml).
   coverage:
-    name: coverage (without the long files)
+    name: coverage (shard ${{ matrix.shard }}/8, without the long files)
     needs: pin
     if: github.event_name != 'pull_request' # the full matrix runs on main, tags and nightly; a PR runs pr-fast (scripts/check-pr.mjs)
     env: { TOOLS_SHA: "${{ needs.pin.outputs.sha }}", UTOPIA_LONG: skip }
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false }
@@ -138,7 +142,31 @@ jobs:
       - run: npm ci
       - run: eval "$TOOLS" && mkdir -p public/toolpack && git archive FETCH_HEAD dist | tar -x -C public/toolpack --strip-components=1
       - run: npx playwright install --with-deps --only-shell chromium # test/a11yTree.test.ts reads a page in a real browser
-      - run: npm run test:coverage -- --exclude test/startup-bundle.test.ts # it needs dist: job `web` runs it after its build
+      - run: npm run test:coverage -- --shard="$SHARD/8" --reporter=default --reporter=blob --exclude test/startup-bundle.test.ts # startup-bundle needs dist: job `web` runs it after its build
+        env: { SHARD: "${{ matrix.shard }}" }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: "coverage-blob-${{ matrix.shard }}", path: .vitest/blob, include-hidden-files: true, if-no-files-found: error }
+
+  coverage-floors:
+    name: coverage floors
+    needs: [coverage, pin]
+    if: github.event_name != 'pull_request'
+    env: { TOOLS_SHA: "${{ needs.pin.outputs.sha }}", UTOPIA_LONG: skip }
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: eval "$TOOLS" # the same files the shards measured
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with: { pattern: coverage-blob-*, path: .vitest/blob, merge-multiple: true }
+      - run: test "$(find .vitest/blob -name '*.json' | wc -l)" -eq 8 # a lost blob would lower the numbers
+      - run: npm run test:coverage -- --merge-reports
 
   # Nothing a person made may be lost: sync model, crash and fault injection, upgrades, destructive actions, concurrency, locked apps (docs/maintainer/data-loss-tests.md). Blocks the build.
   dataloss:
@@ -345,7 +373,7 @@ jobs:
   ci:
     name: ci
     if: ${{ always() }}
-    needs: [pin, static, pr-fast, test, long-selection, coverage, dataloss, web, e2e, apps, pr]
+    needs: [pin, static, pr-fast, test, long-selection, coverage, coverage-floors, dataloss, web, e2e, apps, pr]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

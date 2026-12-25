@@ -39,6 +39,7 @@ afterEach(async () => {
   cleanup();
   await (await import("../packages/runtime/startersLoad")).loadStarters();
   await settle();
+  await vi.dynamicImportSettled(); // the tools the layout loads on the side
 });
 
 describe("the form of the data", () => {

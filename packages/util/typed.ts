@@ -8,7 +8,7 @@ import { ls, readJson, writeJson } from "./store";
 type Block = { id: string };
 /** `was` became `now`, after the block `after` ("" = at the start). */
 export type Typed = { after: string; was: Block[]; now: Block[] };
-const KEY = "utopia:typed", str = canon; // not the order of the keys: a block comes back from a sync with them in another one
+const KEY = "utopia:draft", str = canon; // not the order of the keys: a block comes back from a sync with them in another one
 let app: string | null = null;
 /** Someone is in the block editor: its page has the focus, which the app cannot see from outside. */
 export const caret = { on: false };
@@ -18,7 +18,7 @@ export const saveUnsaved = () => unsaved.forEach((save) => save());
 
 /** The app on screen; null for a locked one: its text is never written outside its sealed data. */
 export const typedIn = (id: string | null) => void (app = id);
-export const dropTyped = () => { try { ls()?.removeItem(KEY); } catch { /* no store: nothing was kept */ } };
+export const dropTyped = () => { try { const was = ls().getItem(KEY), drop = () => void (ls().getItem(KEY) === was && ls().removeItem(KEY)), q = globalThis.navigator?.locks; void (q ? q.request("utopia:storage", drop) : drop()); } catch { /* no store: nothing was kept */ } }; // after the save has landed: on web the store writes behind the call, holding this lock, and a reload stops it
 export const keepTyped = (doc: string, was: Block[], now: Block[]) => !!app && writeJson(KEY, { app, doc, typed: typedFrom(was, now) });
 /** The blocks that `now` changed in `was`. */
 export function typedFrom<B extends Block>(was: B[], now: B[]): Typed {

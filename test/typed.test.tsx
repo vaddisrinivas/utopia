@@ -13,6 +13,7 @@ vi.doMock("react-native-webview", () => {
 const { BlockEditor } = await import("@utopia/kit/components/doc/richEditor");
 const { dropTyped, keepTyped, typedFor, typedIn, withTyped } = await import("@utopia/util/typed");
 const { emitRemoved } = await import("@utopia/util/removed");
+const { keepForms } = await import("@utopia/device/forms");
 beforeEach(() => { vi.useFakeTimers(); localStorage.clear(); typedIn("notes"); });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
@@ -73,4 +74,23 @@ it("the same note with its keys in another order (as a sync leaves it) is not an
   keepTyped("n1", [p("a", "one")], [p("a", "one typed")]);
   const synced = Object.fromEntries(Object.entries(p("a", "one")).reverse()) as unknown as Block;
   expect(withTyped([synced], typedFor("n1")!)).toEqual([p("a", "one typed")]);
+});
+it("the list of half-filled forms is kept apart from the draft, and a draft an older Utopia left in its place does not stop a sync", () => {
+  keepTyped("n1", [], [p("a", "hi")]);
+  expect(keepForms({}, {}, undefined)).toEqual({}); // it reads its list: the draft is not in its place
+  expect(typedFor("n1")).not.toBeNull();
+  localStorage.setItem("utopia:typed", JSON.stringify({ app: "notes", doc: "n1" }));
+  expect(keepForms({}, {}, undefined)).toEqual({});
+});
+it("on the web the save lands a moment later: the draft stays until then, so a reload in between loses nothing", () => {
+  const waiting: (() => void)[] = [];
+  vi.stubGlobal("navigator", { locks: { request: async (_: string, f: () => void) => void waiting.push(f) } });
+  const e = open([]);
+  type([p("a", "hi")]);
+  act(() => void vi.advanceTimersByTime(600));
+  expect(e.saved).toEqual([[p("a", "hi")]]);
+  expect(typedFor("n1")).not.toBeNull(); // reloaded here: the store still holds the page as it was
+  waiting.splice(0).forEach((landed) => landed());
+  expect(typedFor("n1")).toBeNull();
+  vi.unstubAllGlobals();
 });

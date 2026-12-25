@@ -30,7 +30,7 @@ const TYPED = "utopia:typed";
 /** The apps with something half typed here. The first time (after the update from a Utopia that didn't note it) what is filled in now counts as typed here. */
 const typed = (): string[] => {
   const had = readJson<string[] | null>(TYPED, null);
-  if (had) return had;
+  if (Array.isArray(had)) return had; // 2.8.8 also kept the editor's draft under this key
   const now = library.ids().filter((id) => open(id, library.data(id)));
   writeJson(TYPED, now);
   return now;
