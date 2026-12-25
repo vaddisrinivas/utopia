@@ -47,28 +47,36 @@
      "item": "Fuji X-T4",
      "type": "Body",
      "value": 1200,
-     "packed": true
+     "packed": true,
+     "date": "2026-12-15",
+     "notes": ""
     },
     {
      "id": "s2",
      "item": "35mm f/1.4",
      "type": "Lens",
      "value": 550,
-     "packed": true
+     "packed": true,
+     "date": "2026-12-16",
+     "notes": ""
     },
     {
      "id": "s3",
      "item": "Carbon tripod",
      "type": "Tripod",
      "value": 180,
-     "packed": false
+     "packed": false,
+     "date": "2026-12-17",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "item": "Fuji X-T4",
      "type": "Body",
      "value": 1200,
-     "packed": true
+     "packed": true,
+     "date": "2026-12-15",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +88,34 @@
    "do": "tap",
    "target": {
     "label": "+ Item"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Tap a tag"
    }
   },
   {

@@ -1,0 +1,117 @@
+{
+ "version": 1,
+ "title": "Memory Match tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Memory Match: Flip cards and find the pairs in as few moves as you can."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a round: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/rounds",
+   "value": [
+    {
+     "id": "s1",
+     "name": "Round",
+     "score": 24,
+     "day": "2026-12-12"
+    },
+    {
+     "id": "s2",
+     "name": "Round",
+     "score": 18,
+     "day": "2026-12-13"
+    },
+    {
+     "id": "demo-new",
+     "name": "Round",
+     "score": 24,
+     "day": "2026-12-12"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Round"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Share live"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

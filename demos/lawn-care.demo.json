@@ -47,28 +47,36 @@
      "task": "Final mow",
      "kind": "Mow",
      "due": "2026-11-14",
-     "done": true
+     "done": true,
+     "until": "2026-11-16",
+     "notes": ""
     },
     {
      "id": "s2",
      "task": "Autumn feed",
      "kind": "Feed",
      "due": "2026-11-25",
-     "done": false
+     "done": false,
+     "until": "2026-11-28",
+     "notes": ""
     },
     {
      "id": "s3",
      "task": "Overseed patches",
      "kind": "Seed",
      "due": "2026-12-10",
-     "done": false
+     "done": false,
+     "until": "2026-12-14",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "task": "Final mow",
      "kind": "Mow",
      "due": "2026-11-14",
-     "done": true
+     "done": true,
+     "until": "2026-11-16",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +88,34 @@
    "do": "tap",
    "target": {
     "label": "+ Task"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Tap a tag"
    }
   },
   {

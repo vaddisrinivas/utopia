@@ -1,0 +1,131 @@
+{
+ "version": 1,
+ "title": "Day Itinerary tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Day Itinerary: Hour-by-hour plan for each travel day."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a stop: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/stops",
+   "value": [
+    {
+     "id": "s1",
+     "name": "Old town walk",
+     "day": "2026-12-14",
+     "kind": "Sight",
+     "cost": 0,
+     "time": "09:30"
+    },
+    {
+     "id": "s2",
+     "name": "Seafood lunch",
+     "day": "2026-12-14",
+     "kind": "Food",
+     "cost": 25,
+     "time": "13:00"
+    },
+    {
+     "id": "s3",
+     "name": "Tram 28",
+     "day": "2026-12-15",
+     "kind": "Transit",
+     "cost": 3,
+     "time": "16:00"
+    },
+    {
+     "id": "demo-new",
+     "name": "Old town walk",
+     "day": "2026-12-14",
+     "kind": "Sight",
+     "cost": 0,
+     "time": "09:30"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Stop"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

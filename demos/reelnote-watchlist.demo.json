@@ -47,28 +47,36 @@
      "title": "Arrival",
      "genre": "Sci-Fi",
      "where": "Stream",
-     "seen": false
+     "seen": false,
+     "date": "2026-12-15",
+     "notes": ""
     },
     {
      "id": "s2",
      "title": "Paddington 2",
      "genre": "Comedy",
      "where": "Stream",
-     "seen": true
+     "seen": true,
+     "date": "2026-12-16",
+     "notes": ""
     },
     {
      "id": "s3",
      "title": "Parasite",
      "genre": "Thriller",
      "where": "Disc",
-     "seen": false
+     "seen": false,
+     "date": "2026-12-17",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "title": "Arrival",
      "genre": "Sci-Fi",
      "where": "Stream",
-     "seen": false
+     "seen": false,
+     "date": "2026-12-15",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +88,34 @@
    "do": "tap",
    "target": {
     "label": "+ Film"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Pick one for me"
    }
   },
   {

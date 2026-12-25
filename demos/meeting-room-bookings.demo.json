@@ -1,0 +1,127 @@
+{
+ "version": 1,
+ "title": "Room Bookings tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Room Bookings: Book meeting rooms by date and slot; a double booking is pointed out."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a booking: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/bookings",
+   "value": [
+    {
+     "id": "s1",
+     "room": "Atlas",
+     "date": "2026-12-07",
+     "slot": "Morning",
+     "team": "Design"
+    },
+    {
+     "id": "s2",
+     "room": "Birch",
+     "date": "2026-12-07",
+     "slot": "Afternoon",
+     "team": "Sales"
+    },
+    {
+     "id": "s3",
+     "room": "Atlas",
+     "date": "2026-12-08",
+     "slot": "Afternoon",
+     "team": "Eng"
+    },
+    {
+     "id": "demo-new",
+     "room": "Atlas",
+     "date": "2026-12-07",
+     "slot": "Morning",
+     "team": "Design"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Booking"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Summarize"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

@@ -4,7 +4,7 @@
  "steps": [
   {
    "do": "caption",
-   "text": "Mood Check-in: Rate mood daily with a few notes."
+   "text": "Mood Check-in: Rate your mood daily with a few notes and see the trend."
   },
   {
    "do": "open",
@@ -47,35 +47,40 @@
      "name": "Slow start",
      "date": "2026-12-01",
      "score": 5,
-     "mood": "Okay"
+     "mood": "Okay",
+     "notes": ""
     },
     {
      "id": "s2",
      "name": "Good meeting",
      "date": "2026-12-02",
      "score": 7,
-     "mood": "Good"
+     "mood": "Good",
+     "notes": ""
     },
     {
      "id": "s3",
      "name": "Rainy day",
      "date": "2026-12-03",
      "score": 4,
-     "mood": "Low"
+     "mood": "Low",
+     "notes": ""
     },
     {
      "id": "s4",
      "name": "Weekend trip",
      "date": "2026-12-05",
      "score": 9,
-     "mood": "Great"
+     "mood": "Great",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "name": "Slow start",
      "date": "2026-12-01",
      "score": 5,
-     "mood": "Okay"
+     "mood": "Okay",
+     "notes": ""
     }
    ]
   },
@@ -87,6 +92,34 @@
    "do": "tap",
    "target": {
     "label": "+ Checkin"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Make a PDF"
    }
   },
   {

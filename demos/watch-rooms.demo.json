@@ -1,0 +1,139 @@
+{
+ "version": 1,
+ "title": "Watch Rooms tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Watch Rooms: Plan watch-together rooms and keep what you saw."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a room: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/rooms",
+   "value": [
+    {
+     "id": "s1",
+     "what": "Film night",
+     "time": "2026-12-24",
+     "who": "Friends",
+     "done": false,
+     "until": "2026-12-24",
+     "notes": ""
+    },
+    {
+     "id": "s2",
+     "what": "Match day",
+     "time": "2026-12-27",
+     "who": "Dad, Uncle",
+     "done": false,
+     "until": "2026-12-27",
+     "notes": ""
+    },
+    {
+     "id": "s3",
+     "what": "Series finale",
+     "time": "2026-12-30",
+     "who": "Ana",
+     "done": false,
+     "until": "2026-12-30",
+     "notes": ""
+    },
+    {
+     "id": "demo-new",
+     "what": "Film night",
+     "time": "2026-12-24",
+     "who": "Friends",
+     "done": false,
+     "until": "2026-12-24",
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Room"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Pick the film first, then invite."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

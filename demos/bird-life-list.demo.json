@@ -47,28 +47,32 @@
      "species": "Barn owl",
      "place": "Wetland trail",
      "date": "2026-11-02",
-     "photo": false
+     "photo": false,
+     "notes": ""
     },
     {
      "id": "s2",
      "species": "Kingfisher",
      "place": "River bend",
      "date": "2026-11-10",
-     "photo": true
+     "photo": true,
+     "notes": ""
     },
     {
      "id": "s3",
      "species": "Goldcrest",
      "place": "Pine wood",
      "date": "2026-11-18",
-     "photo": true
+     "photo": true,
+     "notes": ""
     },
     {
      "id": "demo-new",
      "species": "Barn owl",
      "place": "Wetland trail",
      "date": "2026-11-02",
-     "photo": false
+     "photo": false,
+     "notes": ""
     }
    ]
   },
@@ -80,6 +84,34 @@
    "do": "tap",
    "target": {
     "label": "+ Bird"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Pick one for me"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
    }
   },
   {

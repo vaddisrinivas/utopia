@@ -1,0 +1,139 @@
+{
+ "version": 1,
+ "title": "Shop Orders tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Shop Orders: Customer orders, totals and fulfilment."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add an order: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/orders",
+   "value": [
+    {
+     "id": "s1",
+     "order": "Mia: 2 mugs",
+     "total": 28,
+     "status": "Paid",
+     "notes": "Gift wrap.",
+     "shipped": false,
+     "date": "2026-12-15"
+    },
+    {
+     "id": "s2",
+     "order": "Ola: tote bag",
+     "total": 18,
+     "status": "Shipped",
+     "notes": "",
+     "shipped": true,
+     "date": "2026-12-16"
+    },
+    {
+     "id": "s3",
+     "order": "Raj: poster set",
+     "total": 42,
+     "status": "New",
+     "notes": "Ask for address.",
+     "shipped": false,
+     "date": "2026-12-17"
+    },
+    {
+     "id": "demo-new",
+     "order": "Mia: 2 mugs",
+     "total": 28,
+     "status": "Paid",
+     "notes": "Gift wrap.",
+     "shipped": false,
+     "date": "2026-12-15"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Order"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Send as calendar file"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Read a calendar file"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Tick when shipped."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

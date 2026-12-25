@@ -48,7 +48,8 @@
      "subj": "Math",
      "date": "2026-12-07",
      "taught": false,
-     "mats": "Fraction tiles"
+     "mats": "Fraction tiles",
+     "until": "2026-12-09"
     },
     {
      "id": "s2",
@@ -56,7 +57,8 @@
      "subj": "Science",
      "date": "2026-12-08",
      "taught": false,
-     "mats": "Poster, jars"
+     "mats": "Poster, jars",
+     "until": "2026-12-11"
     },
     {
      "id": "s3",
@@ -64,7 +66,8 @@
      "subj": "English",
      "date": "2026-12-09",
      "taught": false,
-     "mats": "Nature photos"
+     "mats": "Nature photos",
+     "until": "2026-12-13"
     },
     {
      "id": "demo-new",
@@ -72,7 +75,8 @@
      "subj": "Math",
      "date": "2026-12-07",
      "taught": false,
-     "mats": "Fraction tiles"
+     "mats": "Fraction tiles",
+     "until": "2026-12-09"
     }
    ]
   },
@@ -84,6 +88,34 @@
    "do": "tap",
    "target": {
     "label": "+ Lesson"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Plan"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Edit"
    }
   },
   {

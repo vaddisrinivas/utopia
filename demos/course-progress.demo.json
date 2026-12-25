@@ -47,28 +47,32 @@
      "course": "Intro to ML",
      "platform": "Coursera",
      "progress": 60,
-     "due": "2026-12-20"
+     "due": "2026-12-20",
+     "notes": ""
     },
     {
      "id": "s2",
      "course": "Figma Basics",
      "platform": "Udemy",
      "progress": 100,
-     "due": "2026-11-10"
+     "due": "2026-11-10",
+     "notes": ""
     },
     {
      "id": "s3",
      "course": "CS50",
      "platform": "edX",
      "progress": 25,
-     "due": "2027-01-15"
+     "due": "2027-01-15",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "course": "Intro to ML",
      "platform": "Coursera",
      "progress": 60,
-     "due": "2026-12-20"
+     "due": "2026-12-20",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +84,34 @@
    "do": "tap",
    "target": {
     "label": "+ Course"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Pick one for me"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
    }
   },
   {

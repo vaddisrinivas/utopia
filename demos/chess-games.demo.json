@@ -47,28 +47,32 @@
      "opponent": "Alex",
      "result": "Win",
      "rating": 1420,
-     "lesson": "Castled too late but won"
+     "lesson": "Castled too late but won",
+     "date": "2026-12-15"
     },
     {
      "id": "s2",
      "opponent": "Online 1500",
      "result": "Loss",
      "rating": 1510,
-     "lesson": "Missed a fork"
+     "lesson": "Missed a fork",
+     "date": "2026-12-16"
     },
     {
      "id": "s3",
      "opponent": "Club Sam",
      "result": "Draw",
      "rating": 1380,
-     "lesson": "Endgame technique"
+     "lesson": "Endgame technique",
+     "date": "2026-12-17"
     },
     {
      "id": "demo-new",
      "opponent": "Alex",
      "result": "Win",
      "rating": 1420,
-     "lesson": "Castled too late but won"
+     "lesson": "Castled too late but won",
+     "date": "2026-12-15"
     }
    ]
   },
@@ -80,6 +84,34 @@
    "do": "tap",
    "target": {
     "label": "+ Game"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Pick one for me"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
    }
   },
   {

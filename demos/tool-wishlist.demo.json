@@ -47,28 +47,36 @@
      "tool": "Block plane",
      "priority": "Need",
      "price": 120,
-     "bought": false
+     "bought": false,
+     "date": "2026-12-15",
+     "notes": ""
     },
     {
      "id": "s2",
      "tool": "Router",
      "priority": "Want",
      "price": 200,
-     "bought": true
+     "bought": true,
+     "date": "2026-12-16",
+     "notes": ""
     },
     {
      "id": "s3",
      "tool": "Bandsaw",
      "priority": "Someday",
      "price": 650,
-     "bought": false
+     "bought": false,
+     "date": "2026-12-17",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "tool": "Block plane",
      "priority": "Need",
      "price": 120,
-     "bought": false
+     "bought": false,
+     "date": "2026-12-15",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +88,34 @@
    "do": "tap",
    "target": {
     "label": "+ Tool"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Tap a tag"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
    }
   },
   {

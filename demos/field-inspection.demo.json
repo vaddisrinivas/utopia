@@ -1,0 +1,130 @@
+{
+ "version": 1,
+ "title": "Site Inspection tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Site Inspection: Check a site against a list, geotag it, attach photos, sync back."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add an inspection: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/inspections",
+   "value": [
+    {
+     "id": "s1",
+     "name": "Pump house",
+     "when": "2026-12-13",
+     "status": "Pass",
+     "score": 92,
+     "fixed": true,
+     "notes": ""
+    },
+    {
+     "id": "s2",
+     "name": "North gate",
+     "when": "2026-12-16",
+     "status": "Follow up",
+     "score": 61,
+     "fixed": false,
+     "notes": ""
+    },
+    {
+     "id": "demo-new",
+     "name": "Pump house",
+     "when": "2026-12-13",
+     "status": "Pass",
+     "score": 92,
+     "fixed": true,
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Works offline; syncs when you are back online."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

@@ -47,28 +47,32 @@
      "title": "Flying over the city",
      "date": "2026-11-03",
      "tone": "Pleasant",
-     "story": "Gliding above rooftops"
+     "story": "Gliding above rooftops",
+     "folder": "Personal"
     },
     {
      "id": "s2",
      "title": "Lost exam",
      "date": "2026-11-06",
      "tone": "Stressful",
-     "story": "Could not find the room"
+     "story": "Could not find the room",
+     "folder": "Work"
     },
     {
      "id": "s3",
      "title": "Talking dog",
      "date": "2026-11-09",
      "tone": "Strange",
-     "story": "Gave me directions"
+     "story": "Gave me directions",
+     "folder": "Ideas"
     },
     {
      "id": "demo-new",
      "title": "Flying over the city",
      "date": "2026-11-03",
      "tone": "Pleasant",
-     "story": "Gliding above rooftops"
+     "story": "Gliding above rooftops",
+     "folder": "Personal"
     }
    ]
   },
@@ -80,6 +84,34 @@
    "do": "tap",
    "target": {
     "label": "+ Dream"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
    }
   },
   {

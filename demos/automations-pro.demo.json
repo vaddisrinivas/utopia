@@ -4,7 +4,7 @@
  "steps": [
   {
    "do": "caption",
-   "text": "Automations Pro: every rule, dry run and undo."
+   "text": "Automations Pro: every rule, dry runs and the history."
   },
   {
    "do": "highlight",

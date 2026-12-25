@@ -1,0 +1,139 @@
+{
+ "version": 1,
+ "title": "Multitrack Mixer tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Multitrack Mixer: Tracks with gain, pan, mute and solo."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a track: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/tracks",
+   "value": [
+    {
+     "id": "s1",
+     "title": "Voice",
+     "gain": 0,
+     "pan": 0,
+     "mute": false,
+     "solo": false,
+     "notes": ""
+    },
+    {
+     "id": "s2",
+     "title": "Guitar",
+     "gain": -6,
+     "pan": -40,
+     "mute": false,
+     "solo": false,
+     "notes": ""
+    },
+    {
+     "id": "s3",
+     "title": "Room tone",
+     "gain": -12,
+     "pan": 40,
+     "mute": true,
+     "solo": false,
+     "notes": ""
+    },
+    {
+     "id": "demo-new",
+     "title": "Voice",
+     "gain": 0,
+     "pan": 0,
+     "mute": false,
+     "solo": false,
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Track"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Tap a take to edit it."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

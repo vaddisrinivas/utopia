@@ -47,28 +47,32 @@
      "moment": "Lost first tooth",
      "kid": "Ava",
      "day": "2026-11-09",
-     "story": "Wiggled it at dinner"
+     "story": "Wiggled it at dinner",
+     "until": "2026-11-11"
     },
     {
      "id": "s2",
      "moment": "Rode without stabilisers",
      "kid": "Sam",
      "day": "2026-11-15",
-     "story": "Park loop"
+     "story": "Park loop",
+     "until": "2026-11-18"
     },
     {
      "id": "s3",
      "moment": "Said 'bubble'",
      "kid": "Leo",
      "day": "2026-12-01",
-     "story": ""
+     "story": "",
+     "until": "2026-12-05"
     },
     {
      "id": "demo-new",
      "moment": "Lost first tooth",
      "kid": "Ava",
      "day": "2026-11-09",
-     "story": "Wiggled it at dinner"
+     "story": "Wiggled it at dinner",
+     "until": "2026-11-11"
     }
    ]
   },
@@ -79,7 +83,35 @@
   {
    "do": "tap",
    "target": {
-    "label": "+ Milestone"
+    "label": "+ Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Summarize"
    }
   },
   {

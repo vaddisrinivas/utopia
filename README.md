@@ -1,6 +1,6 @@
 # Utopia apps
 
-**955 apps.** Each is one signed JSON file that runs in Utopia on phones, tablets and the web. They're described, not coded, and carry no code.
+**964 apps.** Each is one signed JSON file that runs in Utopia on phones, tablets and the web. They're described, not coded, and carry no code.
 
 **Get them:** in Utopia open Settings, go to App sources and add `https://raw.githubusercontent.com/vaddisrinivas/utopia/apps/index.json` (or this folder's own `index.json` URL). Every one shows up in Discover, and updates arrive on their own.
 **Make one:** describe it in Utopia ("✨ Make it"), or write a spec and forge it.
@@ -9,11 +9,12 @@
 | | App | What it does |
 |---|---|---|
 | check-circle-outline | **Action Items** | Who owes what after meetings, with deadlines. |
-| bullhorn-variant-outline | **Ad Spend** | Compare ad campaigns by spend and leads. |
+| bullhorn-variant-outline | **Ad Spend** | Compare ad campaigns by spend and channel. |
 | mailbox-open-outline | **Address Change** | Update your new address everywhere. |
 | star-david | **Advent Plan** | Daily family activities for December. |
+| robot-outline | **Agents Studio** | Define your own agents: goal, what each may touch, how often it runs. |
 | receipt | **Airport Checklist** | Day-of-travel airport checklist. |
-| compass | **Aisle Map** | Grocery list sorted by store sections. |
+| compass | **Aisle Map** | Grocery list with the store section of each thing. |
 | cancel | **Alcohol-free Days** | Count alcohol-free days: a running streak, a weekly goal and drink limit, urges, moods and triggers, milestones, a calendar and a daily check-in reminder. |
 | emoticon-sick-outline | **Allergy Log** | Track allergic reactions and exposures. |
 | bank | **Allowance Bank** | Kids pocket-money ledger of earnings and spending. |
@@ -22,13 +23,11 @@
 | fish | **Anime Queue** | Anime to watch, with episode counts. |
 | weather-hurricane | **Anxiety Triggers** | Map what sets off anxiety and what helps. |
 | power-plug-outline | **Appliance Care** | Schedule descaling, servicing and deep cleans. |
-| walk | **No-Show Tracker** | Track missed appointments and ask for deposits. |
+| walk | **No-Show Tracker** | Track missed appointments. |
 | fish | **Aquarium Care** | Water changes, tests and feeding for the tank. |
 | creation | **AR Sports Coach** | Ask for three tips from your own scores. |
-| watch-variant | **AR Sports Glance** | The leader, your points and your round at a glance, on the home screen and the watch. |
 | basketball | **AR Sports Pro** | Everything in AR Sports with stats by sport and a results export. |
 | basketball | **AR Sports Together** | Play with your group: invite them and every phone sees the same rounds and scores live. |
-| basketball | **AR Sports Simple** | One game, one screen: flick to shoot hoops. |
 | basketball | **AR Sports** | Hoop shot, mini putt and darts with real physics. Flick to throw, put the course in your room with AR (or play in 3D), keep rounds and a leaderboard with friends. |
 | monitor | **Asset Register** | Equipment the business owns and where it lives. |
 | timer-cog-outline | **Athlete Times** | Race and drill times for each athlete. |
@@ -36,11 +35,9 @@
 | repeat | **Audio Loop** | Loop your sounds or a YouTube video: line up several tracks and recordings, set how many times each plays, and stop after a while (1h, 2h…) or at a clock time. Audio keeps going with the screen off. Past loops replay in one tap. |
 | headphones | **Audiobooks** | Audiobooks, hours and narrator. |
 | creation | **Automations Assistant** | Say what should happen; the AI drafts the rule, you save it, it waits off. |
-| watch-variant | **Automations Glance** | Rules on, runs today, and one tap to undo or pause. |
-| robot-industrial-outline | **Automations Pro** | All rules, dry runs, undo, and a history you can filter by what happened. |
+| robot-industrial-outline | **Automations Pro** | All rules, dry runs, and a history you can filter by what happened. |
 | account-group-outline | **Automations Together** | A shared rule book: invite the household, anyone can run a rule, everyone sees the log. |
-| toggle-switch-outline | **Automations Simple** | Your rules, each with On or Off and Run now. |
-| robot-outline | **Automations** | When something happens (a time, a place, the battery, an app's data, a connector, a webhook, your voice), do steps across your apps. Every rule is shown in plain words, can be dry-run, logged and undone. |
+| robot-outline | **Automations** | When something happens (a time, a place, the battery, an app's data, a connector, a webhook, your voice), do steps across your apps. Every rule is shown in plain words, can be dry-run, and every run is logged. |
 | van-passenger | **Away Game Travel** | Plan rides and times for away games. |
 | safety-goggles | **Nappy Tally** | Count wet and dirty nappies each day. |
 | baby-bottle | **Baby Feed Log** | Log feeds with type and amount. |
@@ -68,8 +65,8 @@
 | bird | **Bird Sightings** | Citizen science bird counts. |
 | cake-variant-outline | **Birthdays** | Never forget a family or friend birthday. |
 | tent | **Block Party** | Organise a street or building party. |
-| stethoscope | **Blood Pressure** | Log readings to share with your doctor. |
-| water-outline | **Blood Sugar** | Track glucose readings against meals. |
+| stethoscope | **Blood Pressure** | Write down readings, see the trend and take a page of them to your doctor. |
+| water-outline | **Blood Sugar** | Write down glucose readings around meals, see the trend and take it to an appointment. |
 | dice-multiple-outline | **Board Game Shelf** | Board games you own and how they play. |
 | trophy | **Score Keeper** | Record winners and scores from games. |
 | ruler | **Body Measures** | Track waist, chest and other measurements. |
@@ -81,7 +78,7 @@
 | boxing-glove | **Boxing Rounds** | Log rounds on bag and pads. |
 | weather-windy | **Breathwork** | Paced breathing with a spoken, timed guide: pick a pattern (box, 4-7-8, coherent, sigh), watch the phase countdown and ring of rounds, and log mood before and after. Includes a 7-day program, ambient sounds, streaks, a daily reminder and an AI coach. |
 | earth | **Bucket Places** | Places you dream of visiting. |
-| bucket | **Budget Buckets** | Split monthly income into spending buckets. |
+| bucket | **Budget Buckets** | Planned and spent for each spending bucket. |
 | bug-outline | **Bug Bash** | Bugs found, severity and who fixes them. |
 | circle-multiple-outline | **Bulk Bin Prices** | Unit prices for bulk bin items. |
 | battery | **Burnout Check** | Weekly check-in on energy and drains. |
@@ -104,7 +101,8 @@
 | credit-card | **Card Watch** | Track credit card balances, limits and due dates. |
 | cards-playing-outline | **Card Vault** | Catalogue trading cards by set, condition and value. |
 | magnify | **Card Wants** | Cards you need to finish a set. |
-| car-side | **Carpool Credits** | Ride shares given and received. |
+| heart-outline | **Care Circle** | One shared list for a person you look after: check-ins, medication doses and who covers which day. |
+| car-side | **Carpool Credits** | Rides you gave and rides you got, with who and how far. |
 | van-passenger | **Carpool Roster** | Share school runs with other parents. |
 | car | **Carpool Rota** | Rotate driving duties for school or practice. |
 | bag-suitcase-outline | **Carry-on Check** | A packing list by bag that passes security: liquids in the clear bag, ready-made lists, the forecast there, AI ideas, and your trip's next stops. |
@@ -119,11 +117,11 @@
 | puzzle-outline | **Puzzle Streak** | Puzzle sets and solve counts. |
 | music | **Choir Setlist** | Songs for each choir or band performance. |
 | broom | **Chore Wheel** | Share household chores fairly and tick them off. |
-| cash-multiple | **Pocket Money** | Track allowance paid and spent for each child. |
+| cash-multiple | **Pocket Money** | Track allowance earned, spent and saved. |
 | broom | **Chore Champs** | Kids' chore chart with a tick for each done job. |
 | gift-outline | **Reward Shop** | Rewards kids can buy with stars. |
 | star-outline | **Star Jar** | Count gold stars earned for good behaviour. |
-| calendar-outline | **Weekly Rota** | Rotate chores between kids through the week. |
+| calendar-outline | **Weekly Rota** | Which kid does which chore on which day, ticked off afresh each week. |
 | bank-outline | **Civic Reports** | Track issues you've reported to the city. |
 | meditation | **Class Schedule** | Classes and sessions you teach with attendance counts. |
 | content-cut | **Class Supplies** | Supplies a teacher still needs. |
@@ -133,6 +131,7 @@
 | receipt | **Clients & Jobs** | Clients, their jobs and where each job stands, with linked lists, delete rules and checks. |
 | terrain | **Climbing Log** | Record sends and projects on the wall. |
 | terrain | **Climbing Routes** | Log routes you've climbed or projected. |
+| microphone | **Clip Trimmer** | Record a clip, set its start and end. |
 | receipt | **Club Dues** | Track who has paid annual or monthly dues. |
 | account-multiple-outline | **Club Page** | Plan book club meetings, picks and venues. |
 | message-text-outline | **Discussion Deck** | Collect discussion questions for each book. |
@@ -148,13 +147,14 @@
 | chart-bar | **Coin Set Progress** | Track which years you have for a coin series. |
 | satellite-uplink | **Cold Outreach** | Fast daily outreach counter with channel logging, goals, and trends. |
 | cube-outline | **Cold Plunge** | Track cold exposure sessions. |
+| rocket-launch | **Comet Dash** | Catch the stars before the timer ends. |
 | calendar | **Community Events** | Calendar of temple, church or neighborhood events. |
 | hand-back-right-outline | **Garden Work Days** | Work day tasks for a shared garden. |
 | bug-outline | **Compost Bins** | Track community compost bin temps and turning. |
 | recycle | **Compost Log** | Keep your compost balanced and turned. |
 | stethoscope | **Consult Notes** | Short notes after each client session or consult. |
 | calendar | **Content Calendar** | Plan posts and newsletters ahead of time. |
-| draw | **Contract Dates** | Contract start, end and renewal dates in one place. |
+| draw | **Contract Dates** | When each contract runs out, with a warning before it does and the paper itself. |
 | toolbox | **Coping Toolkit** | A menu of coping tools for hard moments. |
 | school-outline | **Course Tracker** | Online courses with module progress. |
 | message-text-outline | **Touchpoints** | Log every client conversation. |
@@ -165,9 +165,9 @@
 | message-text-outline | **Customer Feedback** | Collect comments and fix what keeps coming up. |
 | package | **Customer Orders** | Track online shop orders from packed to delivered. |
 | hand-peace | **Promises Made** | Commitments you made to customers so none are forgotten. |
-| calendar | **Next Period Predictor** | Predict upcoming periods from past cycles. |
+| calendar | **Next Period Predictor** | Write down the first day of each period and see an estimate of the next one. |
 | flower-tulip-outline | **Cycle Notes** | Track cycle days, symptoms and energy. |
-| egg | **Ovulation Log** | Log temperature and ovulation test results. |
+| egg | **Ovulation Log** | Write down temperature and ovulation test results. |
 | flower-tulip-outline | **Period Tracker** | Log periods, flow and symptoms; see your next period, fertile window and cycle stats, with a reminder and an optional Face ID lock. |
 | weather-night | **Cycle Symptom Notes** | Symptoms, mood and intensity through your cycle phases, with predictions, charts, a reminder and an optional Face ID lock. |
 | bike | **Cycling Rides** | Track rides, distance and conditions. |
@@ -224,7 +224,7 @@
 | tent | **Event Supplies** | Supplies to buy or borrow for an event. |
 | note-edit-outline | **Exam Prep** | Syllabus topics ranked by confidence. |
 | bag-suitcase-outline | **Expense Claims** | Work expenses to claim back from your employer. |
-| eye | **Eye Rests** | Follow the 20-20-20 rule for eye strain. |
+| eye | **Eye Rests** | Count the breaks you give your eyes, and where. |
 | calendar | **Family Board** | The family's week on one calendar: pickups, lessons and parties, who it's for, who's driving, the day's homework, 30-minute reminders, directions in one tap. |
 | broom | **Chore Quest** | Family chore rota: who does what, points per job, a live leaderboard and a weekly ring. Confetti when every chore is done. |
 | calendar-month-outline | **Family Events** | One shared list of everyone's plans. |
@@ -244,12 +244,14 @@
 | vote-outline | **Feature Votes** | Vote on what Utopia builds next. Votes are your data: they sync between your devices and feed the public roadmap page. |
 | bird | **Feeder Watch** | Count birds that visit your feeder. |
 | leaf-circle-outline | **Ferments** | Kimchi, kombucha and ferments in progress. |
+| hard-hat | **Site Inspection** | Check a site against a list, geotag it, attach photos, sync back. |
 | notebook | **Field Notebook** | Offline forms for surveys and inspections with photos, checklists, signatures, GPS pins and tracks, QR asset tags, PDF reports and CSV export. |
 | microscope | **Field Notes** | Observations from field research. |
 | tools | **Field Service** | Jobs for a small repair or install crew: customers, visits by technician and slot, a job that moves new → scheduled → on site → done → invoiced. |
+| clipboard-text-outline | **Field Survey** | Fill survey forms offline with a place and a photo; they sync back later. |
 | bus | **Field Trips** | Plan school field trips and permission slips. |
 | filmstrip | **Film Diary** | Short reviews of what you watched. |
-| weather-windy | **Filter Changes** | Never miss an HVAC, water or vacuum filter swap. |
+| weather-windy | **Filter Changes** | Know when each HVAC, water or vacuum filter is due for a swap. |
 | fish | **Fish Species** | Species caught with best size. |
 | fish | **Fishing Trips** | Trips, spots and catch results. |
 | timer-outline | **Seven Minute Plan** | Quick circuit of short exercises to tick off. |
@@ -265,11 +267,11 @@
 | arm-flex-outline | **Fitness Simple** | Log a set and see your week: one screen, big buttons. |
 | arm-flex-outline | **Fitness** | Strength, HIIT, running, steps and yoga in one place: guided workouts with rest and interval timers, programs, personal records, pace and distance, daily steps, flows, streaks and weekly charts. |
 | cards-playing-outline | **Flashcard Deck** | Question-and-answer cards for any subject, in your own decks: spaced review, a quiz, pictures, hints, and cards read aloud. |
-| airplane | **Flight Watch** | Flights booked with times and gates. |
+| airplane | **Flight Watch** | Flights booked with times and gates, and the boarding pass with each. |
 | barrel | **Fluid Check** | Oil, coolant and washer fluid checks. |
 | wall | **Foam Rolling** | Roll tight muscles after training. |
 | wall | **Focus Blocks** | Plan protected work blocks for the week. |
-| coffee-outline | **Break Planner** | Schedule and count micro breaks. |
+| coffee-outline | **Break Planner** | Count micro breaks and see which kind you take. |
 | brain | **Deep Sessions** | Log long no-distraction sessions. |
 | cancel | **Distraction Log** | Note what pulled you off task. |
 | food-apple-outline | **Pomo Rounds** | Task-first pomodoro: pick a task, run a round, and a short break starts by itself, with a long one every few rounds. Rounds count per task and project, an alert rings even with the app closed, and history, calendar and charts show where the time went; shares its sessions with Deep Focus. |
@@ -282,10 +284,9 @@
 | clock-outline | **Waiting On** | List things waiting on others with ask date. |
 | creation | **Food Assistant** | Say or snap what you ate; it logs the calories and macros. Ask what to eat next. |
 | watch-variant | **Food Glance** | Calories left today on the home screen and the watch; saved meals one tap away. |
-| food-variant | **Pantry Stock** | Stock levels for a community food pantry. |
+| food-variant | **Pantry Stock** | What a community food pantry has, and what expires first. |
 | nutrition | **Food Pro** | Macros and micros with daily totals from the data tools, barcode, photo and label logging, saved meals. |
 | account-group-outline | **Food Together** | A household's saved meals and diary: invite people, anyone can log a shared meal. |
-| food-apple-outline | **Food Simple** | How much you have eaten today, and one tap to log what you eat often. |
 | truck-delivery-outline | **Truck Menu** | Menu items and prices for a food truck. |
 | pot-steam-outline | **Food** | Recipes you can scale and cook step by step, a weekly meal plan that builds your shopping list, and a food diary with nutrition. |
 | image-frame | **Edit Queue** | Queue photos waiting for editing and export. |
@@ -297,8 +298,8 @@
 | palette-outline | **Gig Pipeline** | Track freelance gigs from pitch to paid. |
 | image-frame | **Portfolio Work** | Plan case studies to add to your portfolio. |
 | currency-usd | **Rate Notes** | Record project rates and hours to tune pricing. |
-| bank | **Tax Set Aside** | Set aside a share of each payment for taxes. |
-| food-takeout-box-outline | **Leftovers** | Eat leftovers before they go off. |
+| bank | **Tax Set Aside** | What you set aside for tax from each payment. |
+| food-takeout-box-outline | **Leftovers** | Leftovers with the days they keep, so the oldest goes first. |
 | cube-outline | **Fridge Watch** | See what is in the fridge and expiry dates. |
 | cash-fast | **Fuel Budget** | Monthly fuel spend versus budget. |
 | card-account-details-outline | **Fuel Card Ledger** | Fuel card transactions and monthly total. |
@@ -368,15 +369,13 @@
 | note-edit-outline | **Interview Scores** | Score candidates after each interview. |
 | bag-personal-outline | **New Hire Steps** | Checklist for onboarding a new hire. |
 | bullhorn-variant-outline | **Open Roles** | List open roles with openings and deadlines. |
-| briefcase | **Hiring Pipeline** | Candidates for open roles and their interview stage. |
+| briefcase | **Hiring Pipeline** | Candidates for open roles: the stage, the next interview, the CV and what is still to do. |
 | phone-outline | **Reference Checks** | Track reference calls for finalists. |
 | cash-multiple | **Hobby Budget** | Spending on your hobbies by category. |
 | email-heart-outline | **Holiday Cards** | Track who gets a holiday card this year. |
-| home-outline | **Home Charging Cost** | Home charging cost against tariff. |
+| home-outline | **Home Charging Cost** | Home charging in kWh at peak, off-peak and solar times. |
 | creation | **Home finder AI** | Ask in your own words, where are my keys; the AI helps when the name does not match. |
-| watch-variant | **Home finder Glance** | One button: say what you lost, and the last four things you looked for. |
 | account-group-outline | **Home finder Together** | One list of where things are, shared with the household: anyone can pin or move an item. |
-| magnify | **Home finder Simple** | Say or type what you are looking for, and see which room it is in. |
 | map-marker-radius-outline | **Home finder** | Pin where things are in your home, then find them with an AR arrow, a 3D floor map, a tag that follows the item, or your voice. Shows only when you are home. |
 | home-outline | **Home Inventory** | Catalogue belongings for insurance. |
 | wrench | **Repair Queue** | Keep a running list of fixes around the house. |
@@ -394,6 +393,7 @@
 | home-heart | **House Sitting** | Notes for whoever minds your house while away. |
 | home-heart | **Household** | The whole home in one place: chores that rotate and earn points, rewards, a shared family board and calendar, shopping and to-do lists, a home inventory with rooms, receipts and warranties, and upkeep schedules. Everyone sees changes live. |
 | chart-line | **HRV Log** | Heart rate variability as a recovery signal. |
+| video-outline | **Huddle Rooms** | Quick calls with a shared board, for a few people. |
 | lightbulb-outline | **Idea Inbox** | Capture business and side-project ideas before they vanish. |
 | bicycle | **Indoor Rides** | Trainer sessions with watts and intervals. |
 | bandage | **Injury Recovery** | Track pain and rehab progress. |
@@ -411,17 +411,17 @@
 | briefcase | **Job Tracker** | Track job applications and their status. |
 | microphone | **Interview Prep** | Prep notes and dates for each interview. |
 | web | **Networking Notes** | Log contacts at target companies. |
-| scale-balance | **Offer Compare** | Compare job offers on pay and perks. |
+| scale-balance | **Offer Compare** | Compare job offers on pay, place of work and deadline. |
 | file-document-outline | **Resume Variants** | Track resume versions sent to each role. |
-| cup-outline | **Gratitude Jar** | Record three things you are thankful for. |
-| weather-sunset | **Morning Pages** | Free-write each morning and track words. |
+| cup-outline | **Gratitude Jar** | Write down what you are thankful for. |
+| weather-sunset | **Morning Pages** | Free-write each morning and note how many words. |
 | book-outline | **One Line Day** | Write one line about each day. |
 | book-open-page-variant-outline | **Journal Prompts** | Prompts for reflective writing. |
 | mirror | **Weekly Reflect** | A weekly review of wins and lessons. |
 | bag-suitcase-outline | **Trip Diary** | Daily trip diary entries with places. |
 | balloon | **Joy List** | Small things that reliably lift your mood. |
 | link-variant | **Jump Rope** | Count jumps and rounds. |
-| bug-outline | **Bug Lanes** | Triage bugs by severity and status. |
+| bug-outline | **Bug Lanes** | Triage bugs by severity and status, and hand one to a colleague with a note. |
 | draw | **Content Flow** | Track posts from idea to published. |
 | puzzle-outline | **Life Board** | A personal board with backlog, next and finished columns. |
 | pot-steam | **Cook Board** | Recipes to try, cooking and favorites. |
@@ -442,19 +442,20 @@
 | ticket | **Kitchen Tickets** | Small kitchen order tickets with prep status. |
 | needle | **Knitting Projects** | Knitting projects, yarn and row progress. |
 | test-tube | **Lab Results** | Keep blood test values over time. |
+| lamp | **Desk Lamp** | Look around a small 3D scene of your desk things. |
 | account-voice | **Language Circle** | Topics and phrases for a conversation club. |
 | account-voice | **Language Partners** | Language exchange partners and meetups. |
 | headphones | **Immersion Media** | Shows, songs and videos in your target language. |
 | weather-night | **Late Night Bites** | Places that deliver late and their cutoff times. |
-| snail | **Late Payers** | Overdue invoices with reminder history. |
+| snail | **Late Payers** | Overdue invoices and the last reminder you sent. |
 | basket | **Laundry** | Track loads from wash to wardrobe. |
 | leaf | **Lawn Care** | Mowing, feeding and seeding schedule. |
-| leaf | **Lawn Routes** | Mowing or snow clearing route for clients. |
+| leaf | **Lawn Routes** | Mowing or snow clearing route for clients, with a photo and a signature when it is done. |
 | magnet | **Lead Tracker** | Sales leads from first touch to closed deal. |
 | chart-bar | **League Standings** | Wins and losses for each team in the league. |
 | school-outline | **Learning Budget** | Courses and books you plan to buy with your training budget. |
 | school-outline | **Learning Lab** | Flashcards with real spaced repetition, learn, test and match modes, quizzes, lessons, languages, class mode and an optional AI deck maker. Replaces Flashcards, Quizzard, vocabulary and study-log apps. |
-| beach | **Leave Planner** | Plan days off and see how much leave remains. |
+| beach | **Leave Planner** | Plan days off and see how much of the year's leave remains. |
 | food-apple | **Lesson Planner** | Plan lessons by subject and day. |
 | format-letter-case | **Lexi Hunt** | Hunt the hidden five-letter word in six tries, with an on-screen keyboard and streaks. |
 | school | **Library Holds** | Library books on hold and due dates. |
@@ -466,10 +467,8 @@
 | account-voice | **Lingo Lane** | Save new foreign words with their meaning and an example sentence, hear them, and learn them with spaced review and a quiz. |
 | human-male-female-child | **List Share** | Family shared to-buy list with who requested it. |
 | creation | **Live Hub Assistant** | Ask what you missed in the chat; it answers from the messages. |
-| watch-variant | **Live Hub Glance** | Unread and who is online, on the home screen, the watch and the car. |
 | forum | **Live Hub Pro** | Replies, reactions and voice notes, all rooms, and who is online. |
 | account-group-outline | **Live Hub Together** | Invite friends to a room: messages and who is online are shared live. |
-| message-text-outline | **Live Hub Simple** | One chat, one big Send button. |
 | forum-outline | **Live Hub** | Chat with groups, replies, reactions and voice notes; calls; watch parties in sync; read-aloud and voice reply for the car; who is online. |
 | timer-sand | **Loan Clock** | Track loans with balance, rate and payoff date. |
 | hand-heart-outline | **Loans Lent** | Remember money you lent and when it is due back. |
@@ -483,36 +482,37 @@
 | basket | **Market Sales** | Daily sales at a stall or pop-up. |
 | karate | **Martial Arts** | Techniques learned and belt progress. |
 | division | **Problem Set** | Math problems tackled and difficulty. |
-| food-apple-outline | **Meal Prep** | Plan batch meals for the week. |
+| food-apple-outline | **Meal Prep** | Plan batch meals for the week and shop for them once. |
 | snowflake | **Freezer Inventory** | What is in the freezer and when it went in. |
-| human-queue | **Caregiver Dose Sheet** | Dose schedule for someone you care for. |
+| human-queue | **Caregiver Dose Sheet** | Doses to give someone you care for, each with its day, and a history of those given. |
 | pill | **Daily Dose Checklist** | Every dose with a repeating reminder, taken and missed history, refill warnings, people you care for and a PDF report. |
-| note-edit-outline | **Medicine Notes** | Notes on interactions and how to take each medicine. |
+| note-edit-outline | **Medicine Notes** | Your own notes on how to take each medicine. It checks nothing: ask your pharmacist. |
 | alert-outline | **Missed Dose Log** | Record missed doses and the reason. |
-| bell | **Refill Alerts** | Track pill counts and when to refill. |
+| bell | **Refill Alerts** | Write down how many pills are left and when to refill. |
 | needle | **Vaccine Record** | Record vaccines received and boosters due. |
 | om | **Meditation Log** | Track sitting sessions and how they went. |
-| pill | **Medication Doses** | Tick off each medication dose daily. |
-| clipboard | **Meeting Notes** | Agenda, notes and decisions for each meeting. |
+| pill | **Medication Doses** | Tick off each medicine every day, with a daily reminder and a count of what is left. |
+| clipboard | **Meeting Notes** | Agenda and notes for each meeting, and who does what by when. |
 | scale-balance | **Decision Records** | Log decisions with context and date. |
-| note-text-outline | **Meeting Minutes** | Short minutes and action items from meetings. |
+| note-text-outline | **Meeting Minutes** | Short minutes, and the action items from every meeting in one place. |
 | note-edit-outline | **Meeting Notes** | Quick notes and decisions from every meeting. |
 | handshake | **One On Ones** | Notes and topics for recurring 1:1s. |
-| door | **Room Bookings** | Book meeting rooms by date and slot. |
+| door | **Room Bookings** | Book meeting rooms by date and slot; a double booking is pointed out. |
 | account-multiple-outline | **Member Directory** | Contact info for club or congregation members. |
+| cards | **Memory Match** | Flip cards and find the pairs in as few moves as you can. |
 | handshake | **Mentor Matches** | Pair mentors with mentees and track meetings. |
 | star-shooting-outline | **Sky Events** | Eclipses, meteor showers and conjunctions. |
 | flash | **Meter Readings** | Log gas, electric and water meter readings. |
-| timer-cog-outline | **Meter Timer** | Parking meter expiry reminders. |
+| timer-cog-outline | **Meter Timer** | What you paid for parking, where and when. |
 | music-circle-outline | **Tempo Targets** | Tempo goals for passages and etudes. |
 | car | **Mileage Log** | Log business trips for tax claims. |
 | flag-checkered | **Milestone Map** | Key project milestones and their target dates. |
 | palette-outline | **Latte Art Practice** | Practice latte art patterns and scores. |
 | food-apple | **Mindful Eating** | Notice hunger, pace and fullness. |
-| tools | **Service Calls** | Log mobile mechanic or handyman service calls. |
+| tools | **Service Calls** | Service calls: the job, a photo, the customer's signature and what is not paid yet. |
 | sync | **Mobility Drills** | Daily mobility work for stiff joints. |
 | cash-fast | **Money** | Budgets and envelopes, bills with reminders, goals, net worth over time and a shared household, in any currency. By hand or from a bank file, never linked to a bank. |
-| emoticon-happy-outline | **Mood Check-in** | Rate mood daily with a few notes. |
+| emoticon-happy-outline | **Mood Check-in** | Rate your mood daily with a few notes and see the trend. |
 | ferris-wheel | **Emotion Wheel Log** | Name emotions precisely and what triggered them. |
 | flower-outline | **Three Good Things** | Write three good things from each day. |
 | emoticon-happy-outline | **Mood Journal** | Log your mood in two taps, then what you did and why. Trends, a calendar, streaks, prompts, photos, weather and locked entries. |
@@ -521,6 +521,7 @@
 | package | **Moving Boxes** | Label boxes so unpacking is painless. |
 | truck-delivery-outline | **Moving Day** | Countdown tasks before and after you move. |
 | chart-bar | **Mileage Efficiency** | Fuel economy per tank over time. |
+| microphone | **Multitrack Mixer** | Tracks with gain, pan, mute and solo. |
 | bank-outline | **Museum Visits** | Museums and exhibits to visit. |
 | music-note | **Theory Concepts** | Music theory concepts to understand. |
 | weather-sunset | **My Day** | Tasks, reminders and your day plan in one place: quick add in plain words, Today, Inbox and Upcoming, repeats, lists, priorities, subtasks, a time-blocking day planner, stats, and sharing with assigned tasks. |
@@ -533,21 +534,21 @@
 | bank | **Net Worth** | List assets and debts to see your net position. |
 | handshake | **Network Notes** | Remember people you met and when to follow up. |
 | cancel | **No-Spend Days** | Count days you spent nothing. |
-| note-text-outline | **Card Notes** | Colored note cards with tags. |
+| note-text-outline | **Card Notes** | Note cards with tags, pictures and lists you can tick. |
 | archive-outline | **Folder Notes** | Notes sorted into folders. |
 | note-edit-outline | **Quick Pad** | Jot quick notes with labels, colours, checklists, sketches, photos, text from photos, [[links]], folders, an archive, reminders and locks; pin the ones you need daily. |
 | content-cut | **Snippet Shelf** | Save text snippets and quotes to reuse. |
-| microphone-outline | **Voice Notes Log** | Log spoken ideas with a transcript line. |
+| microphone-outline | **Voice Notes Log** | Record spoken ideas and keep the words beside them. |
 | note-edit-outline | **Notes** | Notes, checklists and books in one place: rich text, folders and tags, pins, search, [[links]], templates, attachments, a Trash, quick capture and a shelf of book highlights. |
 | silverware-fork-knife | **Food Diary** | Log meals and calories through the day. |
 | food-steak | **Macro Split Tracker** | Track protein, carbs and fat grams. |
 | calendar-month-outline | **Weekly Meal Plan** | Plan your week of meals with calories and macros, keep a recipe library, get a shopping list built from the week's recipes and tick meals off as eaten against your daily target. Also tracks water, weight, fasting, steps, exercise and a logging streak. |
-| food-apple-outline | **Healthy Recipe Box** | Save healthy recipes with calories and time. |
+| food-apple-outline | **Healthy Recipe Box** | Healthy recipes with calories, time and ingredients, and one shopping list. |
 | candy | **Added Sugar Watch** | Track added sugar by food. |
-| pill | **Vitamin Checklist** | Daily vitamins and supplements to take. |
+| pill | **Vitamin Checklist** | Daily vitamins and supplements to tick off, with a reminder. |
 | weather-night | **Observing Log** | Log each stargazing session. |
 | sword-cross | **Offer Compare** | Compare job offers on pay, perks and gut feel. |
-| clock-time-nine-outline | **Office Hours** | Log arrival and leave times to keep track of overtime. |
+| clock-time-nine-outline | **Office Hours** | Hours worked each day, and which days ran over. |
 | image-filter-hdr-outline | **Priority Stack** | Rank team priorities for the quarter. |
 | star-four-points-outline | **Personal OKRs** | Personal objectives with measurable results. |
 | compass | **Quarter OKRs** | Objectives with key results and progress. |
@@ -557,14 +558,14 @@
 | waves | **Open Water Swims** | Log lake and sea swims with conditions. |
 | moped-outline | **Order Tracker** | Track takeout orders from placed to delivered. |
 | tshirt-crew-outline | **Outgrown Clothes** | Sort kids' clothes to pass on or keep. |
-| shield | **Overdraft Guard** | Watch low-balance days and upcoming debits. |
+| shield | **Overdraft Guard** | Upcoming debits and how risky each one is. |
 | creation | **Highlight Vault** | Keep favourite passages from books with page numbers. |
 | timer-outline | **Page Pulse** | Log reading sessions with pages and minutes. |
 | bookmark | **Book Hold Shelf** | Save book recommendations with who suggested them. |
 | brush | **Paint Inventory** | Paints you own, to avoid rebuying. |
 | palette-outline | **Painting Projects** | Paintings in progress with medium and stage. |
 | cards-playing-outline | **Pair Up** | Memory pairs on a 4×4 board: fewest moves wins, shuffled every game. |
-| carrot | **Use-It-Up Ideas** | Ideas for ingredients about to expire. |
+| carrot | **Use-It-Up Ideas** | Dishes for what has to be used first, with one shopping list for the rest. |
 | food-variant | **Pantry Stock** | Know what's low in the pantry before shopping. |
 | phone-outline | **Parent Contacts** | Log calls and emails with parents. |
 | bus | **Park & Ride** | Park-and-ride lots with price and frequency. |
@@ -572,10 +573,8 @@
 | glass-cocktail | **Party Bar Stock** | Drinks needed and on hand for a party. |
 | message-text-outline | **Caption Battle** | A party game for three or more: everyone writes a secret caption for the same prompt, everyone votes, then the captions are revealed. Pass one device around, or share the session. |
 | creation | **Party Game Assistant** | Ask for a new question and it writes four funny answers. |
-| watch-variant | **Party Game Glance** | The party leader and round at a glance, on the home screen and the watch. |
 | party-popper | **Party Game Pro** | Everything in Party Game with your own question deck, results export and a warm-up game; the host controls rounds. |
 | party-popper | **Party Game Together** | Play with your whole group: invite them and every phone sees the same rounds and scores live. |
-| party-popper | **Party Game Simple** | Join a party and tap your answer: one screen, four big buttons. |
 | party-popper | **Party Game** | Odd Pack: a party game for friends. Everyone picks an answer in secret and the answer fewest chose scores most. Phones join by code or QR; a TV board shows rounds, timer and scores. |
 | party-popper | **Party Guests** | Track RSVPs and dietary needs for your party. |
 | balloon | **Party Shopping** | Everything to buy for the big day. |
@@ -583,7 +582,7 @@
 | file-document-outline | **Past Papers** | Practice papers attempted and scores. |
 | calendar-month-outline | **Paycheck Plan** | Plan what each paycheck covers before it arrives. |
 | bug | **Pest Watch** | Record garden and house pest sightings. |
-| stethoscope | **Pet Vet Visits** | Log vet visits, treatments and next checks. |
+| stethoscope | **Pet Vet Visits** | Log vet visits, treatments and what they cost. |
 | image-frame | **Edit Queue** | Photos waiting to be edited. |
 | camera | **Shot List** | Photos you plan to shoot and where. |
 | camera-outline | **Photo Spots** | Great places to take pictures with best time. |
@@ -604,10 +603,11 @@
 | calendar | **Calendar** | Month, week, day, agenda and year views; events with places, repeats, time zones, two reminders and guests; coloured calendars; quick add in plain words; day planning with tasks and free time; .ics, Google, CalDAV and phone calendar. |
 | school-outline | **Term Planner** | Plan assignments and exams across the term. |
 | airplane | **Trip Itinerary** | Plan a trip day by day: stops with times, bookings and costs, a budget, the forecast there, and your packing list from Carry-on Check. |
-| silverware-fork-knife | **Week Planner** | Plan weekly meals and prep. |
+| silverware-fork-knife | **Week Planner** | Meals for each day of the week, with one shopping list. |
+| flower | **Plant on My Table** | Put plant shapes on a surface at real size. |
 | flower-pollen-outline | **Plant Watering** | Watering and feeding schedules per plant: overdue first, reminders when due, a care history and weather hints. |
 | chart-line | **Player Stats** | Track game-by-game player box scores with totals, averages, filters, and player history. |
-| repeat | **Plug-In Reminders** | Reminders to plug in at the right time. |
+| repeat | **Plug-In Reminders** | The days to plug in, and where. |
 | microphone-outline | **Podcast Queue** | Episodes lined up to listen to. |
 | radio | **Podcast Shows** | Shows you follow and how much you like them. |
 | feather | **Poetry Drafts** | Poems in progress and their stage. |
@@ -636,7 +636,7 @@
 | scale-balance | **Price Compare** | Compare the same item across stores. |
 | chart-line-variant | **Price Drop** | Record observed prices to catch a drop. |
 | bullhorn-outline | **Price Rise** | Plan price increases and tell each client in time. |
-| label | **Price List** | Your products and services with cost and price. |
+| label | **Price List** | Your products and services with their prices. |
 | eye-outline | **Price Watch** | Watch prices of things you plan to buy. |
 | camera-outline | **Progress Photos** | Schedule and note progress photo sessions. |
 | folder-multiple-outline | **Project Board** | Tasks by status for a small project. |
@@ -647,7 +647,7 @@
 | chart-bar | **Project Tasks** | Plan project tasks with owners, due dates, priorities and hour estimates; work in short cycles, track what's blocked. |
 | calendar | **Promo Calendar** | Sales and promo events to plan buys around. |
 | file-multiple-outline | **Proposals** | Pitches and proposals waiting on a reply. |
-| food-steak | **Protein Tracker** | Count grams of protein per meal. |
+| food-steak | **Protein Tracker** | Count grams of protein per meal and see today against your goal. |
 | school | **PTA Agenda** | Agenda items for school parent meetings. |
 | cash-multiple | **Fundraiser Tracker** | Track money raised by each school fundraiser. |
 | arm-flex-outline | **Pull-up Tracker** | Count pull-ups and chase the next rep. |
@@ -683,25 +683,25 @@
 | repeat | **Review Tally** | Count cards reviewed each day. |
 | timer-sand | **Spacing Schedule** | Track when each topic is due for review. |
 | safety-goggles | **Receipt Box** | Keep receipts you may need for returns, warranty or tax. |
-| cake-variant-outline | **Recipe Costing** | Work out cost per serving for menu items. |
+| cake-variant-outline | **Recipe Costing** | Write down what each menu item costs you per serving. |
 | test-tube | **Cooking Experiments** | Recipe tweaks and how they turned out. |
-| bowl-mix-outline | **Batch Planner** | Scale recipes to feed more people. |
+| bowl-mix-outline | **Batch Planner** | Type a recipe once and get the amounts for more people, or fewer. |
 | recycle | **Recycling Log** | Track recycling drops with clean data, weekly progress, and pickup timing. |
 | popcorn | **Film Diary** | Log every film you watch with a rating and date. |
 | sofa-outline | **Binge Meter** | Count episodes left in each series. |
 | pizza | **Movie Night Picks** | Let the household vote on tonight's film. |
 | television | **Series Tracker** | Track which episode you are on in each show. |
 | movie-open-outline | **Reel Watchlist** | Save films to watch with where and who with. |
-| link-variant | **Refer & Earn** | Track referral bonuses given and received. |
+| link-variant | **Refer & Earn** | Track referral bonuses and which are paid. |
 | link-variant | **Referral Ledger** | Who referred whom and any thank-you owed. |
-| label | **Refill Tracker** | Never run out of prescriptions. |
+| label | **Refill Tracker** | Write down when each prescription needs a refill, and which are ordered. |
 | home-group | **Rent Roll** | Rent due from tenants and who has paid. |
 | needle | **Repair Cafe** | Items brought to a community repair cafe. |
 | wrench | **Repair Jobs** | Track customer repair jobs in a small shop. |
 | content-cut | **Craft Projects** | Misc crafts and the supplies they need. |
 | abacus | **Dining Out Ledger** | Restaurant spending by month and cuisine. |
 | heart-outline | **Resting Heart Rate** | Morning resting heart rate trend with averages, reminders, and context. |
-| file-document-outline | **Resume Versions** | Track which resume and cover letter went to which role. |
+| file-document-outline | **Resume Versions** | Your resume versions, the kind of job each is for, and which one is current. |
 | undo | **Return Tracker** | Track items to return and refund deadlines. |
 | trophy | **Reward Chart** | Stars for good habits and chores. |
 | receipt | **Ride Receipts** | Taxi and rideshare trips with fares. |
@@ -711,7 +711,7 @@
 | bed | **Room Compare** | Compare hotel options by price and features. |
 | cup-outline | **Shared Groceries** | Who bought the shared basics. |
 | sofa-outline | **Guest Notices** | Warn housemates about overnight visitors. |
-| sync | **Round Up** | Round purchases up and stash the spare change. |
+| sync | **Round Up** | Write down purchases and the spare change you put aside. |
 | compass | **Route Notes** | Best routes and backups for regular trips. |
 | rowing | **Rowing Sessions** | Erg and water row sessions. |
 | cube-outline | **Cube Times** | Speedcubing solve times. |
@@ -723,8 +723,8 @@
 | shoe-sneaker | **Shoe Mileage** | Track kilometers per pair of shoes so you retire them on time. |
 | shoe-sneaker | **Running Shoes** | Track shoe mileage and retirement. |
 | bow-arrow | **Sales Targets** | Monthly sales target against what you have closed. |
-| content-cut | **Salon Book** | Appointments for a small salon by stylist and time. |
-| cup-outline | **Sauce Shelf** | Sauces and dressings you can make and store. |
+| content-cut | **Salon Book** | Appointments for a small salon: who, what and when. |
+| cup-outline | **Sauce Shelf** | Sauces you made, and how many days each still keeps. |
 | spa-outline | **Sauna Sessions** | Log heat sessions and recovery. |
 | map-marker-outline | **Saved Spots** | Places you want to remember with notes. |
 | pig-variant-outline | **Savings Goals** | Name what you are saving for and track the pot. |
@@ -738,7 +738,7 @@
 | pencil | **School Supplies** | Back-to-school and mid-year supply lists. |
 | flask-outline | **Home Experiments** | Safe science experiments to try. |
 | fleur-de-lis | **Scout Badges** | Merit badge progress for scouts. |
-| monitor | **Screen Breaks** | Take regular breaks from the screen. |
+| monitor | **Screen Breaks** | A daily list of breaks from the screen: tick them off, each with its own reminder. |
 | cellphone | **Screen Time** | Keep an eye on kids' daily screen minutes. |
 | seat | **Seat Notes** | Favorite seats and airline quirks. |
 | seat | **Seating Chart** | Who sits where in the classroom. |
@@ -752,7 +752,10 @@
 | music | **Sheet Music** | Scores in your library and where to find them. |
 | bookshelf | **Shelfmark** | Track books you want to read, are reading and finished. |
 | bullseye-arrow | **Yearly Reading Goal** | Count books finished toward a yearly reading goal. |
-| calendar-month-outline | **Shift Roster** | Who works which shift in a small team. |
+| calendar-month-outline | **Shift Roster** | Who works which shift in a small team; a shift given twice to one person is pointed out. |
+| cart-outline | **Shop Orders** | Customer orders, totals and fulfilment. |
+| lifebuoy | **Service Desk** | Support tickets, priority and who is on them. |
+| cash-register | **Shop Till** | Sell, take things back, see what runs low and close the day. Works without internet, and on two tills at once. |
 | rocket | **Showcase** | Every Utopia kit element in one launch-week dashboard. |
 | alert-outline | **Side Effects** | Note side effects of new medication. |
 | puzzle-outline | **Side Income** | Track side hustle earnings by source. |
@@ -765,24 +768,27 @@
 | map-outline | **Skill Roadmap** | Skills to learn and the next milestone. |
 | weather-night | **Bedtime Streak** | Track bedtimes hit versus planned. |
 | thought-bubble-outline | **Dream Notes** | Jot dreams right after waking. |
-| bed | **Sleep Hygiene** | Nightly checklist for better sleep. |
+| bed | **Sleep Hygiene** | A checklist for the evening, with a daily reminder. |
 | sleep | **Sleep Log** | A morning sleep diary: log bed and wake times, rate the night, tag caffeine, alcohol or late screens, and watch your score, sleep debt, schedule consistency and chronotype. Naps, a bedtime reminder, sleep sounds, a breathing exercise and an AI coach included. |
 | white-balance-sunny | **Wake-up Rating** | Rate how rested you feel on waking. |
 | weather-night | **Wind-down Routine** | An evening routine that gets you to bed on time: a checklist, a countdown to your target bedtime, a reminder at bedtime minus the routine, breathing, sleep sounds and a nap timer. Log each evening and rate the morning to see whether a full routine really gives you more sleep. |
-| alarm-light-outline | **Alarm Checks** | Test smoke and CO alarms and swap batteries. |
+| alarm-light-outline | **Alarm Checks** | Which smoke and CO alarms you tested, when, and whether they work. |
 | fruit-citrus | **Snack Schedule** | Who brings team snacks each game. |
 | seed-outline | **Snack Swaps** | Healthier snacks to reach for. |
 | calendar | **Sneaker Drops** | Upcoming releases and your raffle status. |
 | shoe-sneaker | **Sneaker Rotation** | Sneakers you own and wear counts. |
 | soccer | **Soccer Training** | Skill sessions and match notes. |
 | handshake | **Social Connection** | Keep up with people who matter. |
+| sofa | **Sofa in My Room** | Place furniture shapes in your room to check the fit. |
 | white-balance-sunny | **Solar Output** | Daily kWh produced by your panels. |
+| orbit-variant | **Solar System** | The planets as spheres you can orbit. |
 | shoe-sneaker | **Sole Case** | Catalogue sneaker pairs, sizes and what you paid. |
-| calendar-month-outline | **Release Calendar** | Upcoming sneaker releases and raffle dates. |
+| calendar-month-outline | **Release Calendar** | Upcoming sneaker releases, and whether you entered the raffle. |
 | sync | **Wear Rotation** | Track how often each pair is worn. |
 | music | **Song Wishlist** | Songs you want to learn to play or sing. |
 | bookshelf | **SOP Library** | Short how-to steps for repeatable business tasks. |
 | bread-slice-outline | **Sourdough Log** | Bakes with hydration, proof time and notes. |
+| microphone | **Spatial Mix** | Place each sound in 3D space around the listener. |
 | format-letter-case | **Spelling Practice** | Practise this week's spelling words. |
 | credit-card | **Spend Log** | Jot down every purchase and see where money goes. |
 | cash-fast | **Split** | Share costs with friends, flatmates and trips: split equally, by shares, percent or exact amounts, in any currency, see who owes whom, settle up with the fewest payments, and keep it live on everyone's phone. |
@@ -800,11 +806,11 @@
 | mailbox-outline | **Stamp Album** | Stamps by country and year. |
 | laptop | **Async Updates** | Post written async updates for remote teams. |
 | wall | **Blocker List** | Track blockers until resolved. |
-| human-handsdown | **Standup Notes** | Yesterday, today and blockers for standup. |
+| human-handsdown | **Standup Notes** | What each person does today, and who is blocked. |
 | hand-clap | **Kudos Wall** | Give shout-outs to teammates. |
 | human-handsdown | **Standup Log** | Daily yesterday, today and blockers in one line each. |
 | heart-multiple-outline | **Team Pulse** | Record the daily team mood. |
-| barley | **Staple Stock** | Pantry staples with minimum levels to restock. |
+| barley | **Staple Stock** | What staples you have, how many you want to keep, and what to buy. |
 | telescope | **Stargazing Log** | Record what you saw in the night sky. |
 | telescope | **Sky Targets** | Celestial objects to observe this season. |
 | bed-outline | **Stay Book** | Hotel stays with dates and confirmation codes. |
@@ -817,10 +823,10 @@
 | chart-bar | **Stock Take** | Count shelf stock and flag low items. |
 | book-open-page-variant-outline | **Branching Story** | Read a story together and choose what happens next: choices change later scenes, every step is kept, and you can write your own. |
 | lightbulb-outline | **Story Ideas** | Capture story premises before they vanish. |
-| fire | **Habit Streaks** | Track daily habits and streak length. |
+| fire | **Habit Streaks** | Tick your daily habits and see how many days in a row. |
 | weight-lifter | **Gym Streak** | Count consecutive gym days. |
 | account-voice | **Daily Language** | Log daily language practice streak. |
-| sprout-outline | **Clean Days** | Count days since a habit you quit. |
+| sprout-outline | **Clean Days** | Write down how many days since a habit you quit, and why. |
 | fountain-pen | **Writing Streak** | Daily writing words and streak. |
 | balloon | **Block Party** | Plan a block party: tasks and supplies. |
 | emoticon-angry-outline | **Stress Log** | Rate stress and spot the pattern. |
@@ -850,7 +856,7 @@
 | bell | **Low Fuel Spots** | Remember cheap and reliable fuel stops on routes. |
 | flash | **Tap Sprint** | Reflex games: most taps in 10 seconds, and stop the hidden clock at exactly 5.00 s. |
 | face-recognition | **Tasting Notes** | Wine tasting notes with score. |
-| bank-outline | **Tax Set-Aside** | Move a share of every payment into a tax pot. |
+| bank-outline | **Tax Set-Aside** | Payments you got, and which have had their tax moved to the pot. |
 | tea-outline | **Tea Cabinet** | Teas you own and steeping notes. |
 | tea-outline | **Tea Shelf** | Teas in the cupboard with steep times. |
 | account-voice | **1:1 Topics** | Keep a running agenda for each one-on-one. |
@@ -860,7 +866,7 @@
 | newspaper | **Tech Articles** | Articles and papers to read later. |
 | satellite | **Astro Kit** | Eyepieces, filters and accessories. |
 | tennis | **Tennis Drills** | Drills and rally goals for tennis practice. |
-| turkey | **Feast Prep** | Countdown for a big family dinner. |
+| turkey | **Feast Prep** | Who does what, and by when, for a big family dinner. |
 | ladder | **Exposure Ladder** | Rank feared situations and work up step by step. |
 | toolbox | **Coping Skills Tried** | Log coping skills and how well they worked. |
 | sofa-outline | **Therapy Session Prep** | Jot topics to bring to your next session. |
@@ -868,13 +874,13 @@
 | note-edit-outline | **Therapy Homework** | Keep assignments from therapy and mark them done. |
 | sofa-outline | **Therapy Notes** | Capture takeaways after each session. |
 | thought-bubble-outline | **Thought Records** | Challenge unhelpful thoughts CBT style. |
-| receipt | **Client Clock** | Clock hours per client with a billable flag. |
-| chef-hat | **Shift Log** | Log shifts with start, hours and tips. |
+| receipt | **Client Clock** | Hours for each client, a target for the week, and a bill from the hours not billed yet. |
+| chef-hat | **Shift Log** | Shifts worked: the day, the hours and the tips. |
 | timer-outline | **Task Timer** | Log time spent on tasks. |
 | magnify | **Time Audit** | See where your day goes by category. |
 | clock-time-three-outline | **Weekly Hours** | Track hours worked per day against a target. |
-| abacus | **Tip & Split** | Bill, tip and people in, fair share out. Instantly. |
-| cup-outline | **Tip Jar** | Record daily tips and split them fairly. |
+| abacus | **Tip & Split** | Bill, tip and people in, fair share out. Split by item, see who pays whom, and keep it live on everyone's phone. |
+| cup-outline | **Tip Jar** | Record daily tips and which are paid out. |
 | bell-ring-outline | **Stay Tips** | Tips and service charges while traveling. |
 | check-circle-outline | **Daily Three** | Pick three tasks that matter today and tick them off. |
 | inbox-arrow-down-outline | **Task Inbox** | Capture tasks fast then sort them by due date. |
@@ -886,7 +892,7 @@
 | bicycle | **Bike Repair Queue** | Community bike repair day queue. |
 | hammer | **Tool Wishlist** | Workshop tools you want and their price. |
 | tooth | **Tooth Tracker** | Record wobbly and lost baby teeth. |
-| ferris-wheel | **Tour Bookings** | Tours and tickets booked for a trip. |
+| ferris-wheel | **Tour Bookings** | Tours and tickets booked for a trip, each with its papers; every currency has its own total. |
 | medal | **Tournament Matches** | Track matches and winners in a tournament. |
 | puzzle-outline | **Toy Rotation** | Rotate toys to keep play fresh. |
 | traffic-cone | **Trail Conditions** | Report current trail conditions for hikers. |
@@ -898,22 +904,22 @@
 | mailbox-outline | **Stamp Album Index** | Keep an index of stamps by country and year. |
 | tree-outline | **Tree Inventory** | Inventory trees in a neighborhood or park. |
 | credit-card | **Trip Budget** | Track what the trip is costing you. |
-| map-outline | **Trip Itinerary** | Lay out each day of the trip in order. |
-| bag-suitcase-outline | **Trip Packing** | Pack the right things for every trip. |
+| map-outline | **Trip Itinerary** | Lay out each day of the trip in order of time. |
+| bag-suitcase-outline | **Trip Packing** | Pack the right things for every trip: keep a list under a name and use it again. |
 | airplane | **Trip Pot** | A group trip in one place: countdown to take-off, shared costs with who-owes-who, packing per person, the map and a guide. |
-| car-estate | **Road Trip Splits** | Split fuel, tolls and food on road trips. |
+| car-estate | **Road Trip Splits** | Split fuel, tolls and food on road trips, in several currencies: who owes whom, one currency at a time. |
 | bag-suitcase-outline | **Trip Split** | Shared trip costs: who paid what, who owes whom. |
 | help-circle-outline | **Trivia Night** | Keep team scores for pub or school trivia. |
 | school | **Tutoring Sessions** | Schedule and bill tutoring sessions. |
-| tire | **Tyre Check** | Check tyre pressure and tread monthly. |
+| tire | **Tyre Check** | Write down the tyre pressure at each check. |
 | music | **Uke Songbook** | Ukulele songs and chord ease. |
 | key | **Valet Notes** | Valet and garage tickets with claim numbers. |
 | bookmark | **Vendor Quotes** | Compare quotes from several vendors side by side. |
 | hospital | **Vet Visits** | Keep vet appointments and results together. |
 | disc | **Vinyl Crate** | Your vinyl records with condition. |
 | magnify-scan | **Vinyl Wants** | Records you are hunting for, with a price cap. |
-| passport | **Visa & Docs** | Travel documents with expiry and status. |
-| lotion-outline | **Vitamin Stack** | Know what you take and why. |
+| passport | **Visa & Docs** | Travel documents with a photo or a file, and a warning before they run out. |
+| lotion-outline | **Vitamin Stack** | Tick off your daily vitamins, see what is left in the box and note why you take each. |
 | baguette | **French Phrases** | Useful French phrases you want to remember. |
 | translate | **Kanji Tracker** | Track kanji you are studying and your recall. |
 | translate | **Spanish Vocab** | Spanish words to learn, with meaning and mastery. |
@@ -933,16 +939,16 @@
 | cup-outline | **Glass Counter** | Tap to count glasses of water. |
 | water-outline | **Water Intake** | Count glasses of water through the day. |
 | water-outline | **Water Quality** | Citizen science stream or well tests. |
-| alarm | **Drink Reminder Slots** | Set daily slots to remind you to drink. |
+| alarm | **Drink Reminder Slots** | Daily slots for a glass of water, each with its own reminder. |
 | weather-partly-rainy | **Weather Log** | Daily backyard weather readings. |
 | weather-partly-rainy | **Weather Wardrobe** | Match clothes with forecast per day. |
-| calendar-month-outline | **Weekly Menu** | Plan dinners for the week. |
-| magnify | **Weekly Review** | A short review each week: wins, lessons, next focus. |
+| calendar-month-outline | **Weekly Menu** | Plan dinners for the next seven days and put them on one shopping list. |
+| magnify | **Weekly Review** | A short review each week: wins, lessons and a score. |
 | scale-balance | **Weight Trend** | Weigh in weekly and watch the trend. |
 | sprout-outline | **Wellbeing Goals** | Small goals for body and mind. |
 | vote-outline | **Pick Together** | Settle group decisions: everyone gets one vote on the same phone, a live tally, then decide, spin a wheel or shake for a random pick. |
 | glass-tulip | **Spirits Shelf** | Spirits collection with fill level and notes. |
-| weather-night | **Wind-down Routine** | Evening steps to ease into sleep. |
+| weather-night | **Wind-down Routine** | An evening routine to ease into sleep: tick the steps off each night. |
 | glass-wine | **Wine Notes** | Tasting notes on bottles you try. |
 | snowflake | **Winter Prep** | Get the house ready for the cold months. |
 | tree-outline | **Woodworking Builds** | Wood projects with stage and cost. |
@@ -953,6 +959,9 @@
 | account-group-outline | **Workspace Together** | A shared task board for a team: invite them, everyone sees the same cards. |
 | check-circle-outline | **Workspace Simple** | Your open tasks on one screen. Type a task, tap Add. |
 | view-dashboard-outline | **Workspace** | Tasks, a calendar, people and money in one place, with Notes one tap away: databases, views, formulas, import, export and sharing. |
+| vibrate | **World Haptics** | Haptic patterns you can feel. |
+| cube | **Placements** | Objects you placed in real rooms. |
+| toy-brick | **World Toys** | Physics toys: bounce, stack, fling. |
 | clock-outline | **Worry Time** | Park worries and revisit them in one slot. |
 | draw | **Writing Log** | Daily word counts for your writing projects. |
 | needle | **Yarn Stash** | Inventory of yarn skeins. |

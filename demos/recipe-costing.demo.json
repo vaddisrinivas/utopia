@@ -4,7 +4,7 @@
  "steps": [
   {
    "do": "caption",
-   "text": "Recipe Costing: Work out cost per serving for menu items."
+   "text": "Recipe Costing: Write down what each menu item costs you per serving."
   },
   {
    "do": "open",
@@ -47,28 +47,32 @@
      "name": "Flat white",
      "cost": 1.1,
      "menu": "Drinks",
-     "notes": "18g coffee, 180ml milk"
+     "notes": "18g coffee, 180ml milk",
+     "date": "2026-12-15"
     },
     {
      "id": "s2",
      "name": "Cinnamon bun",
      "cost": 0.9,
      "menu": "Bakes",
-     "notes": "Flour, butter, cinnamon, sugar"
+     "notes": "Flour, butter, cinnamon, sugar",
+     "date": "2026-12-16"
     },
     {
      "id": "s3",
      "name": "Gingerbread latte",
      "cost": 1.6,
      "menu": "Seasonal",
-     "notes": "Syrup, milk, espresso"
+     "notes": "Syrup, milk, espresso",
+     "date": "2026-12-17"
     },
     {
      "id": "demo-new",
      "name": "Flat white",
      "cost": 1.1,
      "menu": "Drinks",
-     "notes": "18g coffee, 180ml milk"
+     "notes": "18g coffee, 180ml milk",
+     "date": "2026-12-15"
     }
    ]
   },
@@ -80,6 +84,34 @@
    "do": "tap",
    "target": {
     "label": "+ Recipe"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Keep screen on"
    }
   },
   {

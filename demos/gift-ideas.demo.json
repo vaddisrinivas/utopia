@@ -47,28 +47,40 @@
      "gift": "Hiking socks",
      "who": "Dad",
      "price": 18,
-     "bought": false
+     "bought": false,
+     "date": "2026-12-15",
+     "until": "2026-12-17",
+     "notes": ""
     },
     {
      "id": "s2",
      "gift": "Lego set",
      "who": "Sam",
      "price": 40,
-     "bought": true
+     "bought": true,
+     "date": "2026-12-16",
+     "until": "2026-12-19",
+     "notes": ""
     },
     {
      "id": "s3",
      "gift": "Pottery class",
      "who": "Mum",
      "price": 55,
-     "bought": false
+     "bought": false,
+     "date": "2026-12-17",
+     "until": "2026-12-21",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "gift": "Hiking socks",
      "who": "Dad",
      "price": 18,
-     "bought": false
+     "bought": false,
+     "date": "2026-12-15",
+     "until": "2026-12-17",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +92,34 @@
    "do": "tap",
    "target": {
     "label": "+ Idea"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Summarize"
    }
   },
   {

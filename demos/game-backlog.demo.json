@@ -47,28 +47,36 @@
      "game": "Hades II",
      "platform": "PC",
      "hours": 30,
-     "started": true
+     "started": true,
+     "date": "2026-12-15",
+     "notes": ""
     },
     {
      "id": "s2",
      "game": "Elden Ring",
      "platform": "PS5",
      "hours": 100,
-     "started": false
+     "started": false,
+     "date": "2026-12-16",
+     "notes": ""
     },
     {
      "id": "s3",
      "game": "Hollow Knight",
      "platform": "Switch",
      "hours": 35,
-     "started": false
+     "started": false,
+     "date": "2026-12-17",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "game": "Hades II",
      "platform": "PC",
      "hours": 30,
-     "started": true
+     "started": true,
+     "date": "2026-12-15",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +88,34 @@
    "do": "tap",
    "target": {
     "label": "+ Game"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Pick one for me"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
    }
   },
   {

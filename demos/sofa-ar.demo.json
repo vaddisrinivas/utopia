@@ -1,0 +1,123 @@
+{
+ "version": 1,
+ "title": "Sofa in My Room tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Sofa in My Room: Place furniture shapes in your room to check the fit."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a piece: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/pieces",
+   "value": [
+    {
+     "id": "s1",
+     "name": "Sofa",
+     "width": 200,
+     "room": "Living"
+    },
+    {
+     "id": "s2",
+     "name": "Table",
+     "width": 120,
+     "room": "Living"
+    },
+    {
+     "id": "s3",
+     "name": "Desk",
+     "width": 140,
+     "room": "Office"
+    },
+    {
+     "id": "demo-new",
+     "name": "Sofa",
+     "width": 200,
+     "room": "Living"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Piece"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Share live"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

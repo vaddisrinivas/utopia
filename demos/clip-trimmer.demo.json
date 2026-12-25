@@ -1,0 +1,139 @@
+{
+ "version": 1,
+ "title": "Clip Trimmer tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Clip Trimmer: Record a clip, set its start and end."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a clip: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/clips",
+   "value": [
+    {
+     "id": "s1",
+     "title": "Voice memo",
+     "start": 2,
+     "end": 58,
+     "fade": true,
+     "date": "2026-12-15",
+     "notes": ""
+    },
+    {
+     "id": "s2",
+     "title": "Interview intro",
+     "start": 0,
+     "end": 30,
+     "fade": false,
+     "date": "2026-12-16",
+     "notes": ""
+    },
+    {
+     "id": "s3",
+     "title": "Song idea",
+     "start": 5,
+     "end": 95,
+     "fade": true,
+     "date": "2026-12-17",
+     "notes": ""
+    },
+    {
+     "id": "demo-new",
+     "title": "Voice memo",
+     "start": 2,
+     "end": 58,
+     "fade": true,
+     "date": "2026-12-15",
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Clip"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Tap a take to edit it."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

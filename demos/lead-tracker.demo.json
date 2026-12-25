@@ -47,28 +47,36 @@
      "company": "Greenway Foods",
      "stage": "Demo",
      "value": 5400,
-     "next": "2026-12-09"
+     "next": "2026-12-09",
+     "until": "2026-12-11",
+     "notes": ""
     },
     {
      "id": "s2",
      "company": "Pixel Print",
      "stage": "New",
      "value": 1200,
-     "next": "2026-12-07"
+     "next": "2026-12-07",
+     "until": "2026-12-10",
+     "notes": ""
     },
     {
      "id": "s3",
      "company": "Halo Gym",
      "stage": "Proposal",
      "value": 3800,
-     "next": "2026-12-14"
+     "next": "2026-12-14",
+     "until": "2026-12-18",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "company": "Greenway Foods",
      "stage": "Demo",
      "value": 5400,
-     "next": "2026-12-09"
+     "next": "2026-12-09",
+     "until": "2026-12-11",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +88,34 @@
    "do": "tap",
    "target": {
     "label": "+ Lead"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Send as calendar file"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Read a calendar file"
    }
   },
   {

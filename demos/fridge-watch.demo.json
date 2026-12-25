@@ -47,35 +47,40 @@
      "name": "Eggs",
      "exp": "2026-12-14",
      "shelf": "Middle",
-     "qty": 12
+     "qty": 12,
+     "notes": ""
     },
     {
      "id": "s2",
      "name": "Milk",
      "exp": "2026-12-08",
      "shelf": "Door",
-     "qty": 1
+     "qty": 1,
+     "notes": ""
     },
     {
      "id": "s3",
      "name": "Chicken",
      "exp": "2026-12-07",
      "shelf": "Bottom",
-     "qty": 2
+     "qty": 2,
+     "notes": ""
     },
     {
      "id": "s4",
      "name": "Leftover rice",
      "exp": "2026-12-09",
      "shelf": "Top",
-     "qty": 1
+     "qty": 1,
+     "notes": ""
     },
     {
      "id": "demo-new",
      "name": "Eggs",
      "exp": "2026-12-14",
      "shelf": "Middle",
-     "qty": 12
+     "qty": 12,
+     "notes": ""
     }
    ]
   },
@@ -87,6 +92,34 @@
    "do": "tap",
    "target": {
     "label": "+ Food"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Used"
    }
   },
   {

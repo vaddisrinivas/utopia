@@ -47,28 +47,36 @@
      "word": "la biblioteca",
      "meaning": "library",
      "level": "Known",
-     "mastered": true
+     "mastered": true,
+     "date": "2026-12-15",
+     "notes": ""
     },
     {
      "id": "s2",
      "word": "aprovechar",
      "meaning": "to make the most of",
      "level": "Learning",
-     "mastered": false
+     "mastered": false,
+     "date": "2026-12-16",
+     "notes": ""
     },
     {
      "id": "s3",
      "word": "madrugada",
      "meaning": "early morning",
      "level": "New",
-     "mastered": false
+     "mastered": false,
+     "date": "2026-12-17",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "word": "la biblioteca",
      "meaning": "library",
      "level": "Known",
-     "mastered": true
+     "mastered": true,
+     "date": "2026-12-15",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +88,34 @@
    "do": "tap",
    "target": {
     "label": "+ Word"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Again"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Hard"
    }
   },
   {

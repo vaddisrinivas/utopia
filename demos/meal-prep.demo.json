@@ -4,7 +4,7 @@
  "steps": [
   {
    "do": "caption",
-   "text": "Meal Prep: Plan batch meals for the week."
+   "text": "Meal Prep: Plan batch meals for the week and shop for them once."
   },
   {
    "do": "open",
@@ -47,28 +47,36 @@
      "dish": "Chicken quinoa bowl",
      "day": "Mon",
      "kcal": 520,
-     "packed": true
+     "packed": true,
+     "date": "2026-12-15",
+     "notes": ""
     },
     {
      "id": "s2",
      "dish": "Lentil curry",
      "day": "Tue",
      "kcal": 480,
-     "packed": true
+     "packed": true,
+     "date": "2026-12-16",
+     "notes": ""
     },
     {
      "id": "s3",
      "dish": "Salmon and greens",
      "day": "Wed",
      "kcal": 560,
-     "packed": false
+     "packed": false,
+     "date": "2026-12-17",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "dish": "Chicken quinoa bowl",
      "day": "Mon",
      "kcal": 520,
-     "packed": true
+     "packed": true,
+     "date": "2026-12-15",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +88,34 @@
    "do": "tap",
    "target": {
     "label": "+ Meal"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Put on the list"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Got it"
    }
   },
   {

@@ -47,28 +47,44 @@
      "beans": "Ethiopia Guji",
      "method": "V60",
      "score": 9,
-     "notes": "Blueberry, tea-like"
+     "notes": "Blueberry, tea-like",
+     "date": "2026-12-15",
+     "dose": 15,
+     "water": 250,
+     "secs": 165
     },
     {
      "id": "s2",
      "beans": "Colombia Huila",
      "method": "Aeropress",
      "score": 7,
-     "notes": "Caramel, a bit flat"
+     "notes": "Caramel, a bit flat",
+     "date": "2026-12-16",
+     "dose": 14,
+     "water": 220,
+     "secs": 90
     },
     {
      "id": "s3",
      "beans": "House blend",
      "method": "Espresso",
      "score": 6,
-     "notes": "Bitter, grind finer"
+     "notes": "Bitter, grind finer",
+     "date": "2026-12-17",
+     "dose": 18,
+     "water": 36,
+     "secs": 28
     },
     {
      "id": "demo-new",
      "beans": "Ethiopia Guji",
      "method": "V60",
      "score": 9,
-     "notes": "Blueberry, tea-like"
+     "notes": "Blueberry, tea-like",
+     "date": "2026-12-15",
+     "dose": 15,
+     "water": 250,
+     "secs": 165
     }
    ]
   },
@@ -80,6 +96,34 @@
    "do": "tap",
    "target": {
     "label": "+ Brew"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Keep screen on"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Pick one for me"
    }
   },
   {

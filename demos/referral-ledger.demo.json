@@ -47,28 +47,40 @@
      "referrer": "Sara Lopez",
      "lead": "Orbit Labs",
      "value": 3200,
-     "thanked": true
+     "thanked": true,
+     "date": "2026-12-15",
+     "until": "2026-12-17",
+     "notes": ""
     },
     {
      "id": "s2",
      "referrer": "Dan K.",
      "lead": "Pixel Print",
      "value": 1200,
-     "thanked": false
+     "thanked": false,
+     "date": "2026-12-16",
+     "until": "2026-12-19",
+     "notes": ""
     },
     {
      "id": "s3",
      "referrer": "Nora",
      "lead": "Halo Gym",
      "value": 3800,
-     "thanked": false
+     "thanked": false,
+     "date": "2026-12-17",
+     "until": "2026-12-21",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "referrer": "Sara Lopez",
      "lead": "Orbit Labs",
      "value": 3200,
-     "thanked": true
+     "thanked": true,
+     "date": "2026-12-15",
+     "until": "2026-12-17",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +92,34 @@
    "do": "tap",
    "target": {
     "label": "+ Referral"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Summarize"
    }
   },
   {

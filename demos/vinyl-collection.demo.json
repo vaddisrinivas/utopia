@@ -47,28 +47,36 @@
      "album": "Kind of Blue",
      "artist": "Miles Davis",
      "condition": "VG+",
-     "playedLately": true
+     "playedLately": true,
+     "date": "2026-12-15",
+     "notes": ""
     },
     {
      "id": "s2",
      "album": "Rumours",
      "artist": "Fleetwood Mac",
      "condition": "VG",
-     "playedLately": false
+     "playedLately": false,
+     "date": "2026-12-16",
+     "notes": ""
     },
     {
      "id": "s3",
      "album": "Blue Train",
      "artist": "John Coltrane",
      "condition": "Mint",
-     "playedLately": false
+     "playedLately": false,
+     "date": "2026-12-17",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "album": "Kind of Blue",
      "artist": "Miles Davis",
      "condition": "VG+",
-     "playedLately": true
+     "playedLately": true,
+     "date": "2026-12-15",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +88,34 @@
    "do": "tap",
    "target": {
     "label": "+ Record"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Tap a tag"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
    }
   },
   {

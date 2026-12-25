@@ -1,0 +1,117 @@
+{
+ "version": 1,
+ "title": "Plant on My Table tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Plant on My Table: Put plant shapes on a surface at real size."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a plant: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/plants",
+   "value": [
+    {
+     "id": "s1",
+     "name": "Fern",
+     "height": 40,
+     "added": "2026-12-01"
+    },
+    {
+     "id": "s2",
+     "name": "Cactus",
+     "height": 25,
+     "added": "2026-12-05"
+    },
+    {
+     "id": "demo-new",
+     "name": "Fern",
+     "height": 40,
+     "added": "2026-12-01"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Plant"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Share live"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

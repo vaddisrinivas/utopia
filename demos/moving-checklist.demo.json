@@ -47,35 +47,50 @@
      "task": "Book movers",
      "when": "2026-11-10",
      "who": "Me",
-     "done": true
+     "done": true,
+     "until": "2026-11-12",
+     "repeat": "Never",
+     "notes": ""
     },
     {
      "id": "s2",
      "task": "Forward mail",
      "when": "2026-11-20",
      "who": "Partner",
-     "done": false
+     "done": false,
+     "until": "2026-11-23",
+     "repeat": "Never",
+     "notes": ""
     },
     {
      "id": "s3",
      "task": "Final meter reading",
      "when": "2026-12-01",
      "who": "Me",
-     "done": false
+     "done": false,
+     "until": "2026-12-05",
+     "repeat": "Never",
+     "notes": ""
     },
     {
      "id": "s4",
      "task": "Return old keys",
      "when": "2026-12-02",
      "who": "Landlord",
-     "done": false
+     "done": false,
+     "until": "2026-12-04",
+     "repeat": "Never",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "task": "Book movers",
      "when": "2026-11-10",
      "who": "Me",
-     "done": true
+     "done": true,
+     "until": "2026-11-12",
+     "repeat": "Never",
+     "notes": ""
     }
    ]
   },
@@ -87,6 +102,34 @@
    "do": "tap",
    "target": {
     "label": "+ Task"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Pull from my calendar"
    }
   },
   {

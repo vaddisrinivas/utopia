@@ -47,28 +47,36 @@
      "what": "Bake cake",
      "time": "2026-12-12",
      "who": "Mum",
-     "done": false
+     "done": false,
+     "until": "2026-12-14",
+     "notes": ""
     },
     {
      "id": "s2",
      "what": "Set up tables",
      "time": "2026-12-13",
      "who": "Dad",
-     "done": false
+     "done": false,
+     "until": "2026-12-16",
+     "notes": ""
     },
     {
      "id": "s3",
      "what": "Guests arrive",
      "time": "2026-12-13",
      "who": "Everyone",
-     "done": false
+     "done": false,
+     "until": "2026-12-17",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "what": "Bake cake",
      "time": "2026-12-12",
      "who": "Mum",
-     "done": false
+     "done": false,
+     "until": "2026-12-14",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +88,34 @@
    "do": "tap",
    "target": {
     "label": "+ Step"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Edit"
    }
   },
   {

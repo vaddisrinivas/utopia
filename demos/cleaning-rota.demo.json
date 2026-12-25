@@ -47,28 +47,40 @@
      "chore": "Wipe counters",
      "freq": "Daily",
      "who": "Closer",
-     "done": true
+     "done": true,
+     "date": "2026-12-15",
+     "until": "2026-12-17",
+     "notes": ""
     },
     {
      "id": "s2",
      "chore": "Clean grinder",
      "freq": "Weekly",
      "who": "Ana",
-     "done": false
+     "done": false,
+     "date": "2026-12-16",
+     "until": "2026-12-19",
+     "notes": ""
     },
     {
      "id": "s3",
      "chore": "Deep clean fridge",
      "freq": "Monthly",
      "who": "Ben",
-     "done": false
+     "done": false,
+     "date": "2026-12-17",
+     "until": "2026-12-21",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "chore": "Wipe counters",
      "freq": "Daily",
      "who": "Closer",
-     "done": true
+     "done": true,
+     "date": "2026-12-15",
+     "until": "2026-12-17",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +92,34 @@
    "do": "tap",
    "target": {
     "label": "+ Chore"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Tap a tag"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
    }
   },
   {

@@ -47,35 +47,50 @@
      "name": "Maya Chen",
      "pos": "Guard",
      "num": 7,
-     "paid": true
+     "paid": true,
+     "date": "2026-12-15",
+     "until": "2026-12-17",
+     "notes": ""
     },
     {
      "id": "s2",
      "name": "Leo Park",
      "pos": "Forward",
      "num": 23,
-     "paid": false
+     "paid": false,
+     "date": "2026-12-16",
+     "until": "2026-12-19",
+     "notes": ""
     },
     {
      "id": "s3",
      "name": "Ana Ruiz",
      "pos": "Center",
      "num": 12,
-     "paid": true
+     "paid": true,
+     "date": "2026-12-17",
+     "until": "2026-12-21",
+     "notes": ""
     },
     {
      "id": "s4",
      "name": "Sam Okoye",
      "pos": "Utility",
      "num": 4,
-     "paid": false
+     "paid": false,
+     "date": "2026-12-18",
+     "until": "2026-12-20",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "name": "Maya Chen",
      "pos": "Guard",
      "num": 7,
-     "paid": true
+     "paid": true,
+     "date": "2026-12-15",
+     "until": "2026-12-17",
+     "notes": ""
     }
    ]
   },
@@ -87,6 +102,34 @@
    "do": "tap",
    "target": {
     "label": "+ Player"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
    }
   },
   {

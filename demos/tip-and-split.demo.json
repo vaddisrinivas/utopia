@@ -1,0 +1,10 @@
+{"version":1,"title":"Tip & Split tour","steps":[
+{"do":"caption","text":"Tip & Split: bill, tip and people in, fair share out."},
+{"do":"highlight","target":{"label":"Split by item"}},
+{"do":"tap","target":{"label":"Split by item"}},
+{"do":"caption","text":"Each person's items get the tip on top."},
+{"do":"set","path":"/draft/name","value":"Dev"},
+{"do":"tap","target":{"label":"Add person"}},
+{"do":"caption","text":"Settle up says who pays whom; tap Paid as money moves."},
+{"do":"highlight","target":{"label":"Invite the table"}}
+]}

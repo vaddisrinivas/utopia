@@ -1,0 +1,139 @@
+{
+ "version": 1,
+ "title": "Service Desk tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Service Desk: Support tickets, priority and who is on them."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a ticket: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/tickets",
+   "value": [
+    {
+     "id": "s1",
+     "ticket": "Refund not received",
+     "priority": "High",
+     "details": "Order paid twice.",
+     "resolved": false,
+     "date": "2026-12-15",
+     "until": "2026-12-17"
+    },
+    {
+     "id": "s2",
+     "ticket": "Change delivery address",
+     "priority": "Normal",
+     "details": "",
+     "resolved": true,
+     "date": "2026-12-16",
+     "until": "2026-12-18"
+    },
+    {
+     "id": "s3",
+     "ticket": "Login fails",
+     "priority": "Urgent",
+     "details": "Reset mail missing.",
+     "resolved": false,
+     "date": "2026-12-17",
+     "until": "2026-12-17"
+    },
+    {
+     "id": "demo-new",
+     "ticket": "Refund not received",
+     "priority": "High",
+     "details": "Order paid twice.",
+     "resolved": false,
+     "date": "2026-12-15",
+     "until": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Ticket"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Send as calendar file"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Read a calendar file"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Tick when resolved."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

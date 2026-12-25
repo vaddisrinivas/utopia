@@ -1,0 +1,117 @@
+{
+ "version": 1,
+ "title": "Comet Dash tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Comet Dash: Catch the stars before the timer ends."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a run: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/runs",
+   "value": [
+    {
+     "id": "s1",
+     "name": "Run",
+     "score": 200,
+     "day": "2026-12-12"
+    },
+    {
+     "id": "s2",
+     "name": "Run",
+     "score": 150,
+     "day": "2026-12-13"
+    },
+    {
+     "id": "demo-new",
+     "name": "Run",
+     "score": 200,
+     "day": "2026-12-12"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Run"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Share live"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

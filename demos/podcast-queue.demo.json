@@ -47,28 +47,36 @@
      "episode": "The Ocean's Memory",
      "show": "Radiolab",
      "length": 55,
-     "heard": false
+     "heard": false,
+     "date": "2026-12-15",
+     "notes": ""
     },
     {
      "id": "s2",
      "episode": "Hardcore History 70",
      "show": "Dan Carlin",
      "length": 210,
-     "heard": false
+     "heard": false,
+     "date": "2026-12-16",
+     "notes": ""
     },
     {
      "id": "s3",
      "episode": "Ep 112",
      "show": "99% Invisible",
      "length": 30,
-     "heard": true
+     "heard": true,
+     "date": "2026-12-17",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "episode": "The Ocean's Memory",
      "show": "Radiolab",
      "length": 55,
-     "heard": false
+     "heard": false,
+     "date": "2026-12-15",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +88,34 @@
    "do": "tap",
    "target": {
     "label": "+ Episode"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Pick one for me"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
    }
   },
   {

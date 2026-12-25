@@ -47,28 +47,36 @@
      "name": "Standing desk",
      "price": 420,
      "store": "Brand site",
-     "bought": false
+     "bought": false,
+     "date": "2026-12-15",
+     "notes": ""
     },
     {
      "id": "s2",
      "name": "Noise-cancelling headphones",
      "price": 199,
      "store": "Amazon",
-     "bought": false
+     "bought": false,
+     "date": "2026-12-16",
+     "notes": ""
     },
     {
      "id": "s3",
      "name": "Monitor arm",
      "price": 55,
      "store": "Used",
-     "bought": true
+     "bought": true,
+     "date": "2026-12-17",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "name": "Standing desk",
      "price": 420,
      "store": "Brand site",
-     "bought": false
+     "bought": false,
+     "date": "2026-12-15",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +88,34 @@
    "do": "tap",
    "target": {
     "label": "+ Item"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add the new lines"
    }
   },
   {

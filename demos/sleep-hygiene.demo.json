@@ -4,7 +4,7 @@
  "steps": [
   {
    "do": "caption",
-   "text": "Sleep Hygiene: Nightly checklist for better sleep."
+   "text": "Sleep Hygiene: A checklist for the evening, with a daily reminder."
   },
   {
    "do": "open",
@@ -47,28 +47,36 @@
      "name": "No caffeine",
      "when": "Afternoon",
      "min": 240,
-     "done": true
+     "done": true,
+     "date": "2026-12-15",
+     "notes": ""
     },
     {
      "id": "s2",
      "name": "Dim lights",
      "when": "Evening",
      "min": 60,
-     "done": false
+     "done": false,
+     "date": "2026-12-16",
+     "notes": ""
     },
     {
      "id": "s3",
      "name": "Phone out of room",
      "when": "Bedtime",
      "min": 10,
-     "done": false
+     "done": false,
+     "date": "2026-12-17",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "name": "No caffeine",
      "when": "Afternoon",
      "min": 240,
-     "done": true
+     "done": true,
+     "date": "2026-12-15",
+     "notes": ""
     }
    ]
   },
@@ -91,8 +99,36 @@
    "screen": "home"
   },
   {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
    "do": "caption",
-   "text": "Reset each evening."
+   "text": "Untick them each evening."
   },
   {
    "do": "caption",

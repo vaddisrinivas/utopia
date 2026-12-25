@@ -47,28 +47,32 @@
      "title": "Moss on north face",
      "site": "Oak Ridge",
      "date": "2026-11-11",
-     "detail": "Dense, damp"
+     "detail": "Dense, damp",
+     "folder": "Personal"
     },
     {
      "id": "s2",
      "title": "Stream pH check",
      "site": "Mill Creek",
      "date": "2026-11-18",
-     "detail": "Neutral"
+     "detail": "Neutral",
+     "folder": "Work"
     },
     {
      "id": "s3",
      "title": "Fox tracks",
      "site": "Hill Trail",
      "date": "2026-11-25",
-     "detail": "Fresh snow"
+     "detail": "Fresh snow",
+     "folder": "Ideas"
     },
     {
      "id": "demo-new",
      "title": "Moss on north face",
      "site": "Oak Ridge",
      "date": "2026-11-11",
-     "detail": "Dense, damp"
+     "detail": "Dense, damp",
+     "folder": "Personal"
     }
    ]
   },
@@ -80,6 +84,34 @@
    "do": "tap",
    "target": {
     "label": "+ Note"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
    }
   },
   {

@@ -4,7 +4,7 @@
  "steps": [
   {
    "do": "caption",
-   "text": "Morning Pages: Free-write each morning and track words."
+   "text": "Morning Pages: Free-write each morning and note how many words."
   },
   {
    "do": "open",
@@ -47,28 +47,32 @@
      "title": "Clear head",
      "date": "2026-12-01",
      "words": 420,
-     "text": "Woke early"
+     "text": "Woke early",
+     "folder": "Personal"
     },
     {
      "id": "s2",
      "title": "Worries",
      "date": "2026-12-02",
      "words": 380,
-     "text": "Deadline fears"
+     "text": "Deadline fears",
+     "folder": "Work"
     },
     {
      "id": "s3",
      "title": "Plans",
      "date": "2026-12-03",
      "words": 510,
-     "text": "Next steps"
+     "text": "Next steps",
+     "folder": "Ideas"
     },
     {
      "id": "demo-new",
      "title": "Clear head",
      "date": "2026-12-01",
      "words": 420,
-     "text": "Woke early"
+     "text": "Woke early",
+     "folder": "Personal"
     }
    ]
   },
@@ -80,6 +84,34 @@
    "do": "tap",
    "target": {
     "label": "+ Page"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
    }
   },
   {

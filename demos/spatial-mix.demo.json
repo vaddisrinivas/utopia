@@ -1,0 +1,135 @@
+{
+ "version": 1,
+ "title": "Spatial Mix tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Spatial Mix: Place each sound in 3D space around the listener."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a source: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/sources",
+   "value": [
+    {
+     "id": "s1",
+     "title": "Narrator",
+     "azimuth": 0,
+     "elevation": 0,
+     "distance": 1,
+     "notes": ""
+    },
+    {
+     "id": "s2",
+     "title": "Rain",
+     "azimuth": 120,
+     "elevation": 45,
+     "distance": 8,
+     "notes": ""
+    },
+    {
+     "id": "s3",
+     "title": "Footsteps",
+     "azimuth": -90,
+     "elevation": 0,
+     "distance": 3,
+     "notes": ""
+    },
+    {
+     "id": "demo-new",
+     "title": "Narrator",
+     "azimuth": 0,
+     "elevation": 0,
+     "distance": 1,
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Source"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Tap a take to edit it."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

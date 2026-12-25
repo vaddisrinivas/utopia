@@ -47,28 +47,36 @@
      "bake": "Country loaf",
      "hydration": 75,
      "result": "Great",
-     "date": "2026-11-03"
+     "date": "2026-11-03",
+     "notes": "",
+     "proof": 12
     },
     {
      "id": "s2",
      "bake": "Rye mix",
      "hydration": 80,
      "result": "Okay",
-     "date": "2026-11-10"
+     "date": "2026-11-10",
+     "notes": "",
+     "proof": 16
     },
     {
      "id": "s3",
      "bake": "Seeded boule",
      "hydration": 72,
      "result": "Dense",
-     "date": "2026-11-17"
+     "date": "2026-11-17",
+     "notes": "",
+     "proof": 9
     },
     {
      "id": "demo-new",
      "bake": "Country loaf",
      "hydration": 75,
      "result": "Great",
-     "date": "2026-11-03"
+     "date": "2026-11-03",
+     "notes": "",
+     "proof": 12
     }
    ]
   },
@@ -80,6 +88,34 @@
    "do": "tap",
    "target": {
     "label": "+ Bake"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Keep screen on"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Pick one for me"
    }
   },
   {

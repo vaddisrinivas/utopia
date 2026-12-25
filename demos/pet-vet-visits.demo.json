@@ -4,7 +4,7 @@
  "steps": [
   {
    "do": "caption",
-   "text": "Pet Vet Visits: Log vet visits, treatments and next checks."
+   "text": "Pet Vet Visits: Log vet visits, treatments and what they cost."
   },
   {
    "do": "open",
@@ -47,28 +47,36 @@
      "name": "Annual check",
      "date": "2026-12-02",
      "pet": "Dog",
-     "cost": 65
+     "cost": 65,
+     "until": "2026-12-04",
+     "notes": ""
     },
     {
      "id": "s2",
      "name": "Dental clean",
      "date": "2026-12-09",
      "pet": "Cat",
-     "cost": 180
+     "cost": 180,
+     "until": "2026-12-12",
+     "notes": ""
     },
     {
      "id": "s3",
      "name": "Booster",
      "date": "2026-12-15",
      "pet": "Rabbit",
-     "cost": 40
+     "cost": 40,
+     "until": "2026-12-19",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "name": "Annual check",
      "date": "2026-12-02",
      "pet": "Dog",
-     "cost": 65
+     "cost": 65,
+     "until": "2026-12-04",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +88,34 @@
    "do": "tap",
    "target": {
     "label": "+ Visit"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Tap a tag"
    }
   },
   {

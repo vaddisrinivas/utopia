@@ -47,28 +47,32 @@
      "client": "Acme",
      "amount": 800,
      "chase": "2026-12-08",
-     "chased": true
+     "chased": true,
+     "notes": ""
     },
     {
      "id": "s2",
      "client": "Lumen",
      "amount": 1500,
      "chase": "2026-12-09",
-     "chased": false
+     "chased": false,
+     "notes": ""
     },
     {
      "id": "s3",
      "client": "Echo",
      "amount": 450,
      "chase": "2026-12-10",
-     "chased": false
+     "chased": false,
+     "notes": ""
     },
     {
      "id": "demo-new",
      "client": "Acme",
      "amount": 800,
      "chase": "2026-12-08",
-     "chased": true
+     "chased": true,
+     "notes": ""
     }
    ]
   },
@@ -80,6 +84,34 @@
    "do": "tap",
    "target": {
     "label": "+ Invoice"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add the new lines"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
    }
   },
   {

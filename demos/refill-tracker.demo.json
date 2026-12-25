@@ -4,7 +4,7 @@
  "steps": [
   {
    "do": "caption",
-   "text": "Refill Tracker: Never run out of prescriptions."
+   "text": "Refill Tracker: Write down when each prescription needs a refill, and which are ordered."
   },
   {
    "do": "open",
@@ -47,28 +47,32 @@
      "med": "Levothyroxine",
      "due": "2026-11-18",
      "pharm": "CVS",
-     "ordered": true
+     "ordered": true,
+     "notes": ""
     },
     {
      "id": "s2",
      "med": "Inhaler",
      "due": "2026-12-02",
      "pharm": "Walgreens",
-     "ordered": false
+     "ordered": false,
+     "notes": ""
     },
     {
      "id": "s3",
      "med": "Sertraline",
      "due": "2026-12-10",
      "pharm": "Mail order",
-     "ordered": false
+     "ordered": false,
+     "notes": ""
     },
     {
      "id": "demo-new",
      "med": "Levothyroxine",
      "due": "2026-11-18",
      "pharm": "CVS",
-     "ordered": true
+     "ordered": true,
+     "notes": ""
     }
    ]
   },
@@ -79,7 +83,35 @@
   {
    "do": "tap",
    "target": {
-    "label": "+ Prescription"
+    "label": "+ Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Unlock"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Summarize"
    }
   },
   {

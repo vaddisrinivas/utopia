@@ -47,28 +47,36 @@
      "kr": "Reach 50k MRR",
      "progress": 62,
      "area": "Revenue",
-     "notes": "Two enterprise deals pending."
+     "notes": "Two enterprise deals pending.",
+     "date": "2026-12-15",
+     "until": "2026-12-17"
     },
     {
      "id": "s2",
      "kr": "Ship mobile app",
      "progress": 35,
      "area": "Product",
-     "notes": "Beta in January."
+     "notes": "Beta in January.",
+     "date": "2026-12-16",
+     "until": "2026-12-19"
     },
     {
      "id": "s3",
      "kr": "Hire 2 engineers",
      "progress": 50,
      "area": "People",
-     "notes": "One offer out."
+     "notes": "One offer out.",
+     "date": "2026-12-17",
+     "until": "2026-12-21"
     },
     {
      "id": "demo-new",
      "kr": "Reach 50k MRR",
      "progress": 62,
      "area": "Revenue",
-     "notes": "Two enterprise deals pending."
+     "notes": "Two enterprise deals pending.",
+     "date": "2026-12-15",
+     "until": "2026-12-17"
     }
    ]
   },
@@ -79,7 +87,35 @@
   {
    "do": "tap",
    "target": {
-    "label": "+ Key result"
+    "label": "+ Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Send as calendar file"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Read a calendar file"
    }
   },
   {

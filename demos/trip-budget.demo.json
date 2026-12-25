@@ -47,28 +47,32 @@
      "what": "Flights",
      "cat": "Transport",
      "cost": 620,
-     "day": "2026-11-05"
+     "day": "2026-11-05",
+     "notes": ""
     },
     {
      "id": "s2",
      "what": "Apartment",
      "cat": "Stay",
      "cost": 480,
-     "day": "2026-11-06"
+     "day": "2026-11-06",
+     "notes": ""
     },
     {
      "id": "s3",
      "what": "Museum tickets",
      "cat": "Activities",
      "cost": 60,
-     "day": "2026-12-27"
+     "day": "2026-12-27",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "what": "Flights",
      "cat": "Transport",
      "cost": 620,
-     "day": "2026-11-05"
+     "day": "2026-11-05",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +84,34 @@
    "do": "tap",
    "target": {
     "label": "+ Expense"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add the new lines"
    }
   },
   {

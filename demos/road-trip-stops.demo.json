@@ -47,28 +47,40 @@
      "place": "Services at Leicester",
      "kind": "Fuel",
      "miles": 100,
-     "visited": false
+     "visited": false,
+     "date": "2026-12-15",
+     "until": "2026-12-17",
+     "notes": ""
     },
     {
      "id": "s2",
      "place": "Lake District lunch",
      "kind": "Food",
      "miles": 260,
-     "visited": false
+     "visited": false,
+     "date": "2026-12-16",
+     "until": "2026-12-19",
+     "notes": ""
     },
     {
      "id": "s3",
      "place": "Hotel Carlisle",
      "kind": "Sleep",
      "miles": 330,
-     "visited": false
+     "visited": false,
+     "date": "2026-12-17",
+     "until": "2026-12-21",
+     "notes": ""
     },
     {
      "id": "demo-new",
      "place": "Services at Leicester",
      "kind": "Fuel",
      "miles": 100,
-     "visited": false
+     "visited": false,
+     "date": "2026-12-15",
+     "until": "2026-12-17",
+     "notes": ""
     }
    ]
   },
@@ -80,6 +92,34 @@
    "do": "tap",
    "target": {
     "label": "+ Stop"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Send as calendar file"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Read a calendar file"
    }
   },
   {

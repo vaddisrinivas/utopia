@@ -47,35 +47,50 @@
      "name": "Pasta",
      "shelf": "Dry goods",
      "qty": 3,
-     "low": false
+     "low": false,
+     "date": "2026-12-15",
+     "notes": "",
+     "keep": 2
     },
     {
      "id": "s2",
      "name": "Chopped tomatoes",
      "shelf": "Cans",
      "qty": 1,
-     "low": true
+     "low": true,
+     "date": "2026-12-16",
+     "notes": "",
+     "keep": 3
     },
     {
      "id": "s3",
      "name": "Flour",
      "shelf": "Baking",
      "qty": 1,
-     "low": true
+     "low": true,
+     "date": "2026-12-17",
+     "notes": "",
+     "keep": 2
     },
     {
      "id": "s4",
      "name": "Cumin",
      "shelf": "Spices",
      "qty": 1,
-     "low": false
+     "low": false,
+     "date": "2026-12-18",
+     "notes": "",
+     "keep": 1
     },
     {
      "id": "demo-new",
      "name": "Pasta",
      "shelf": "Dry goods",
      "qty": 3,
-     "low": false
+     "low": false,
+     "date": "2026-12-15",
+     "notes": "",
+     "keep": 2
     }
    ]
   },
@@ -98,8 +113,36 @@
    "screen": "home"
   },
   {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Bought"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
    "do": "caption",
-   "text": "Update qty after each shop."
+   "text": "Say how many to keep; what is below is under To buy."
   },
   {
    "do": "caption",

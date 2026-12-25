@@ -47,28 +47,40 @@
      "bug": "Cart empties on refresh",
      "severity": "Major",
      "steps": "Add item, reload page.",
-     "fixed": false
+     "fixed": false,
+     "date": "2026-12-15",
+     "until": "2026-12-17",
+     "who": "Ana"
     },
     {
      "id": "s2",
      "bug": "Typo on pricing",
      "severity": "Minor",
      "steps": "Open pricing page.",
-     "fixed": true
+     "fixed": true,
+     "date": "2026-12-16",
+     "until": "2026-12-19",
+     "who": "Ben"
     },
     {
      "id": "s3",
      "bug": "Payment fails on Safari",
      "severity": "Critical",
      "steps": "Checkout using Safari.",
-     "fixed": false
+     "fixed": false,
+     "date": "2026-12-17",
+     "until": "2026-12-21",
+     "who": "Ana"
     },
     {
      "id": "demo-new",
      "bug": "Cart empties on refresh",
      "severity": "Major",
      "steps": "Add item, reload page.",
-     "fixed": false
+     "fixed": false,
+     "date": "2026-12-15",
+     "until": "2026-12-17",
+     "who": "Ana"
     }
    ]
   },
@@ -80,6 +92,34 @@
    "do": "tap",
    "target": {
     "label": "+ Bug"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Show all"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Send as calendar file"
    }
   },
   {

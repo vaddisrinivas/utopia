@@ -4,7 +4,7 @@
  "steps": [
   {
    "do": "caption",
-   "text": "Blood Pressure: Log readings to share with your doctor."
+   "text": "Blood Pressure: Write down readings, see the trend and take a page of them to your doctor."
   },
   {
    "do": "open",
@@ -47,28 +47,40 @@
      "note": "Before coffee",
      "date": "2026-11-03",
      "sys": 122,
-     "time": "Morning"
+     "time": "Morning",
+     "notes": "",
+     "dia": 78,
+     "pulse": 64
     },
     {
      "id": "s2",
      "note": "After walk",
      "date": "2026-11-04",
      "sys": 118,
-     "time": "Afternoon"
+     "time": "Afternoon",
+     "notes": "",
+     "dia": 82,
+     "pulse": 70
     },
     {
      "id": "s3",
      "note": "Stressful day",
      "date": "2026-11-06",
      "sys": 135,
-     "time": "Evening"
+     "time": "Evening",
+     "notes": "",
+     "dia": 80,
+     "pulse": 66
     },
     {
      "id": "demo-new",
      "note": "Before coffee",
      "date": "2026-11-03",
      "sys": 122,
-     "time": "Morning"
+     "time": "Morning",
+     "notes": "",
+     "dia": 78,
+     "pulse": 64
     }
    ]
   },
@@ -80,6 +92,34 @@
    "do": "tap",
    "target": {
     "label": "+ Reading"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Make a PDF"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Print"
    }
   },
   {
