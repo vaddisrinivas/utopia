@@ -4,7 +4,7 @@ import { UserError } from "@utopia/util/say";
 const failed = new Set<(e: unknown) => void>();
 let missed: unknown; // a failure before the banner was listening
 /** A full browser quota or disk: the one failure a person can fix (free space), so it becomes a UserError. The old value is still stored (setItem threw before changing it); the new one stays in memory for this visit. */
-export const isFull = (e: unknown) => (e as Error)?.name === "QuotaExceededError" || (e as { code?: number })?.code === 22 || /quota|no space/i.test(String((e as Error)?.message)); // error-ok: a detector (decides which sentence), says nothing itself
+const isFull = (e: unknown) => (e as Error)?.name === "QuotaExceededError" || (e as { code?: number })?.code === 22 || /quota|no space/i.test(String((e as Error)?.message)); // error-ok: a detector (decides which sentence), says nothing itself
 /** Every failed save, on any platform (a full disk, a full browser quota): the banner says so. */
 export const saveFailed = (raw: unknown) => {
   const e = isFull(raw) && !(raw instanceof UserError) ? new UserError("Storage is full: free some space and try again") : raw;

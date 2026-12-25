@@ -15,6 +15,7 @@ vi.doMock("react-native-webview", async (orig) => { // the tests' one stub file 
   });
   return { ...(await orig<object>()), WebView };
 });
+const PHONE = "../packages/kit/components/doc/editorHtml.ts"; vi.doMock("../packages/kit/components/doc/editorHtml", () => import(PHONE)); // the phone's own file: tests resolve the web one first, which has nothing to wait for
 const { AppView } = await import("@utopia/core/AppView");
 const { AppRuntime } = await import("@utopia/runtime/runtime");
 const { parsePackage } = await import("@utopia/runtime/package");

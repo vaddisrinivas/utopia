@@ -146,7 +146,7 @@ async function present(io: Rooms, code: string) {
 export const ownCheck = (st: State) => { const c = cardOf({ ...st, ...st.next }); return check(c.pub + c.sign); };
 export const status = (raw: State | null): Status => { const st = current(raw); return !st ? "off" : st.revoked || (st.ask?.length && st.ask.every((q) => q.me)) ? "revoked" : !st.key ? "waiting" : st.ask?.length || st.lacks ? "held" : "on"; };
 /** The second number, on both screens (ADR 0124): from the content key and the joining device's keys, so a list made by anyone else shows another one. */
-export const matchOf = (key: Uint8Array, keys: string) => six(sha256(cat(enc.encode("utopia/devices/v2/match"), key, unhex(keys)))).replace(/^.../, "$&-");
+const matchOf = (key: Uint8Array, keys: string) => six(sha256(cat(enc.encode("utopia/devices/v2/match"), key, unhex(keys)))).replace(/^.../, "$&-");
 /** On the approving device: the number for a device it let in. */
 export const matchFor = (st: State, id: string) => { const d = listOf(st).get(id)!; return matchOf(keyOf(st), d.pub + d.sign); };
 /** On the joining device: the number for the key waiting to be used, or "". */

@@ -24,7 +24,7 @@ export const over = (put: { at: number; n?: number }, days: number, { day, seen 
 
 const last = new Map<string, number>();
 /** Whether this run has lasted ten minutes since `key` last counted a day: moving the clock on again and again within a minute is no day. The first in a run counts, for nothing is known of the time before it. */
-export function reallyPassed(key: string, now = performance.now()): boolean {
+function reallyPassed(key: string, now = performance.now()): boolean {
   const was = last.get(key);
   if (was !== undefined && now - was < 6e5) return false;
   last.set(key, now);

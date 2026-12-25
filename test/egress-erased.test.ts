@@ -2,6 +2,7 @@
 // An erased device keeps nothing: the log of outgoing requests is written a second after a request, so it must not land after the erase.
 import { expect, it, vi } from "vitest";
 import { netFetch } from "@utopia/net/fetch";
+import { takePagesDown } from "@utopia/sync/publish";
 
 it("writes no request log once the device is erased, neither the one waiting nor a later one", async () => {
   const disk = new Map<string, string>();
@@ -18,4 +19,10 @@ it("writes no request log once the device is erased, neither the one waiting nor
   await get("https://relay.example.test/new");
   await vi.advanceTimersByTimeAsync(1100);
   expect(JSON.parse(disk.get("utopia:egress")!)).toHaveLength(1);
+});
+
+it("taking pages down does not fail where the store is gone by the time it runs", async () => {
+  vi.stubGlobal("localStorage", undefined);
+  await expect(takePagesDown()).resolves.toEqual([]);
+  vi.unstubAllGlobals();
 });

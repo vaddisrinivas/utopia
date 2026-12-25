@@ -424,7 +424,7 @@ function migrate(old: string, pkg: UtopiaPackage, vouched: boolean) {
   write("utopia:alias", { ...read<Record<string, string>>("utopia:alias", {}), [old]: id });
 }
 /** Both pinned, and `next` to the key `old` is pinned to (or one its publisher moved to). */
-export const samePublisher = (old: string, next: string) => { const a = library.signer(old), b = library.signer(next); return !!a && !!b && follows(a, b); };
+const samePublisher = (old: string, next: string) => { const a = library.signer(old), b = library.signer(next); return !!a && !!b && follows(a, b); };
 /** An app with that id is here: a share of it is joined only after the person chooses (sys/open.ts). */
 export class SameApp extends UserError {
   constructor(readonly invite: string, readonly app: string, readonly title: string) { super("You already have {name}: open the invite link to choose what happens to yours", { name: title }); }

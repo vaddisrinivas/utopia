@@ -75,7 +75,7 @@ export const stateOf = (app: string): Going["state"] => {
 };
 export const going = (ws: string): Going[] => (record(ws).apps ?? []).flatMap((id) => { const p = library.get(id); return p ? [{ id, name: p.name, state: notIn(id, ws) ? ("never" as const) : stateOf(id) }] : []; });
 /** Where a workspace is shared when nobody says otherwise. */
-export const usualRelay = () => defaultRelay() || (/^https?:/.test(library.syncConfig()?.relay ?? "") ? library.syncConfig()!.relay : "");
+const usualRelay = () => defaultRelay() || (/^https?:/.test(library.syncConfig()?.relay ?? "") ? library.syncConfig()!.relay : "");
 
 const row = (ws: string, app: string, extra: Partial<Row> = {}): Row => ({ id: app, name: library.get(app)?.name ?? app, by: me(ws), at: Date.now(), ...extra });
 const put = (i: Index, r: Row): Partial<Index> => ({ apps: [...i.apps.filter((x) => x.id !== r.id), r], out: i.out.filter((x) => x.id !== r.id) });

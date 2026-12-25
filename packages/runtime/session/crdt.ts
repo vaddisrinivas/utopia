@@ -868,7 +868,7 @@ const saw = (c: Content, cell: Stamped, local: Content, join = false): boolean |
   return there ? (t == null ? undefined : t >= cell[1]) : when(cell) > OLD && (who === devId() || row(local)?.t?.[0] != null) ? false : undefined;
 };
 /** Whether content with the runs `its` has the edit stamped `at`, whose device is known here to have `ours` too: undefined when it is in no run. A run can start inside an earlier one: the last to start counts. */
-export const seenInRun = (at: number, its: Run[], ours: Run[]): boolean | undefined => {
+const seenInRun = (at: number, its: Run[], ours: Run[]): boolean | undefined => {
   const from = Math.max(...[...its, ...ours].filter((x) => x[0] <= at && at <= x[1]).map((x) => x[0]));
   return Number.isFinite(from) ? its.some((x) => x[0] === from && x[1] >= at) : undefined;
 };

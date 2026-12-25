@@ -15,7 +15,7 @@ import { typeOfList } from "@utopia/blocks/types";
 import { relayAllowed } from "@utopia/net/egress";
 import { UserError, w } from "@utopia/util/say";
 import { netFetch } from "@utopia/net/fetch";
-import { ls } from "@utopia/util/store";
+import { ls, readJson } from "@utopia/util/store";
 import { tryParse } from "@utopia/util/json";
 const fetch = netFetch("publish");
 
@@ -89,7 +89,7 @@ export async function setFormat(app: string, key: string, fmt: Format, on: boole
  */
 const DOWN = "utopia:pagesDown";
 type Down = Pick<State, "id" | "key" | "relay" | "older"> & { ws: string };
-const waiting = (): Down[] => { const l = tryParse<unknown>(ls().getItem(DOWN), null); return Array.isArray(l) ? l : []; };
+const waiting = (): Down[] => { const l = readJson<unknown>(DOWN, null); return Array.isArray(l) ? l : []; }; // also read after the store is gone
 const setWaiting = (l: Down[]) => (l.length ? ls().setItem(DOWN, JSON.stringify(l)) : ls().removeItem(DOWN));
 async function tryDown(x: Down) {
   const relay = relayOf(x), r = relay ? await Promise.race([takeDown(relay, x, fetch), new Promise<null>((ok) => setTimeout(() => ok(null), 5000))]) : null;

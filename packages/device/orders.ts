@@ -64,7 +64,7 @@ export function judge(orders: Order[], listed: Listed) {
 type Facts = { me: string; orders: Order[]; answers: Answer[]; listed: Listed; /** a removal waits for an answer here */ question: boolean; /** by giver: the highest number refused here with "No, keep it" */ no: Record<string, number>; unlock: boolean; only: boolean; /** days this device was really on since the erase locked it */ seen: number; /** orders nothing here follows, now or later: they came while their kind was switched off */ passed?: string[] };
 export type Turn = { do: "open"; both?: string[] } | { do: "lock" | "confirm" | "erase"; order: Order } | { do: "wait"; order: Order; days: number } | { do: "stay"; order: Order; why: "unlock" | "only" };
 /** This device's own orders that nobody answered. */
-export const openOf = (me: string, orders: Order[], answers: Answer[]) => orders.filter((o) => o.by.id === me && !answers.some((a) => a.order === o.id));
+const openOf = (me: string, orders: Order[], answers: Answer[]) => orders.filter((o) => o.by.id === me && !answers.some((a) => a.order === o.id));
 /**
  * What this device does now. When in doubt it locks and waits: an erase whose giver didn't know of an order this device has open may come from a relay that shows each a
  * different list, so it needs ordering again (that one knows it).

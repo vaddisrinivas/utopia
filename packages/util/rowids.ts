@@ -50,7 +50,7 @@ function twice(v: unknown): boolean {
 }
 
 /** `data` with every list at any depth repaired against the same list in `before`; the same object when nothing repeats. */
-export const distinctRows = <T,>(data: T, before?: unknown): T => (twice(data) ? rebuild(data, before) : data);
+const distinctRows = <T,>(data: T, before?: unknown): T => (twice(data) ? rebuild(data, before) : data);
 /** The same for an app's data, except the parts named in `own` (calculated or this device's, never merged): there one record may stand several times, a repeating event once per day. */
 export function distinctData<T extends Record<string, unknown>>(data: T, before: Record<string, unknown> | undefined, own: ReadonlySet<string>): T {
   const to = Object.entries(data).map(([k, v]) => [k, own.has(k) ? v : distinctRows(v, before?.[k])] as const);

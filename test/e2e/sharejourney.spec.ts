@@ -33,9 +33,9 @@ const pair = async (p: Page) => {
   await p.keyboard.press("Enter");
   await confirmSync(p);
 };
-/** The text a QR on screen says, read from its pixels the way a camera would. */
+/** The text a QR on screen says, read from its pixels the way a camera would. Named by its size, so this waits for the QR: the start-up picture is a drawing too. */
 const readQr = async (p: Page) => {
-  const svg = await p.locator("svg").filter({ has: p.locator("path") }).last().evaluate((e) => e.outerHTML);
+  const svg = await p.locator('svg[viewBox="0 0 180 180"]').last().evaluate((e) => e.outerHTML);
   // The sheet draws a ~1000-character link at ~1.3 px per module, which no decoder reads; a camera held close sees the same code large, so the code is redrawn big on a white page.
   const big = await p.context().newPage();
   await big.setContent(`<body style="margin:0;background:#fff;padding:60px"><div style="width:1200px;height:1200px">${svg.replace(/<svg /, '<svg style="width:100%;height:100%" ')}</div>`);

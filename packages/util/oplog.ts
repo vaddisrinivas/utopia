@@ -21,7 +21,7 @@ export const snapFile = (opId: string) => `snap-${opId}.json`;
 export const opsFile = (device: string) => `ops-${device}.jsonl`;
 export const logFile = (device: string) => `log-${device}.jsonl`;
 /** The app itself; every other name in the folder is the person's state. */
-export const isApp = (name: string) => name === APP_FILE;
+const isApp = (name: string) => name === APP_FILE;
 /** The only way share, publish and catalogue code take files from an app's folder. */
 export const appPart = <T,>(dir: Record<string, T>): Record<string, T> => Object.fromEntries(Object.entries(dir).filter(([name]) => isApp(name)));
 

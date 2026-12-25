@@ -14,7 +14,7 @@ import type { ComponentRenderer } from "@utopia/core/Surface";
 import { theme } from "@utopia/theme/theme";
 import { canon } from "@utopia/util/json";
 import { caret, dropTyped, keepTyped, typedFor, typedFrom, unsaved, withTyped } from "@utopia/util/typed";
-import { editorHtml } from "./editorHtml";
+import { editorHtml, flush } from "./editorHtml";
 
 const c = theme.color, EMPTY: Block[] = [], WEB = isWeb(), REST = 500, LONGEST = 4000;
 const palette = () => `:root{--bg:${c.bg};--text:${c.text};--muted:${c.muted};--border:${c.border};--raised:${c.raised};--accent:${c.accent};--pop:${c.solidSurface};--font:${theme.fontFamily}}:root{color-scheme:${theme.mode}}html,body{background:transparent}`; // the page behind it shows through
@@ -46,7 +46,7 @@ export function BlockEditor({ value: val, onChange, pages, readOnly, onOpen, onE
     mine.current = b; sent.current.push(s); cb.current.onChange(b); busy.current = setTimeout(save);
     if (doc) dropTyped();
   };
-  useEffect(() => { const now = () => { save(); if (process.env.EXPO_OS !== "web" && ready.current && web.current) return new Promise<void>((ok) => { const late = setTimeout(ok, 1000); flushed.current = () => (clearTimeout(late), save(), ok()); /* comes back after every letter typed before this */ web.current!.injectJavaScript(`window.ReactNativeWebView.postMessage("flushed");true`); }); }, away = AppState.addEventListener("change", () => save()); unsaved.add(now); return () => (unsaved.delete(now), away.remove(), save(), void (caret.on = false)); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- Android stops timers once the app is out of sight
+  useEffect(() => { const now = () => { save(); if (ready.current && web.current) return flush(web.current, flushed, save); }, away = AppState.addEventListener("change", () => save()); unsaved.add(now); return () => (unsaved.delete(now), away.remove(), save(), void (caret.on = false)); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- Android stops timers once the app is out of sight
   const hear = (raw: unknown) => { // a message that is not one of the page's shapes is ignored
     const m = EditorToApp.safeParse(typeof raw === "string" ? JSON.parse(raw) : raw); if (!m.success) return;
     const d = m.data, k = cb.current;
@@ -75,7 +75,7 @@ export function BlockEditor({ value: val, onChange, pages, readOnly, onOpen, onE
   const key = pages.map((p) => `${p.id}${p.title}`).join("|");
   useEffect(() => post({ v: V, t: "pages", pages }), [key]); // eslint-disable-line react-hooks/exhaustive-deps
   useImperativeHandle(focus, () => (at: "start" | "end") => post({ v: V, t: "focus", at }));
-  return <View aria-label={label} style={{ flex: 1 }}>{!WEB && html === undefined ? null : <WebView ref={web as never} originWhitelist={["*"]} source={WEB ? { uri: "/editor/index.html" } : { html: html! }} onLoad={() => post({ v: V, t: "hello" })} onMessage={(e: WebViewMessageEvent) => (process.env.EXPO_OS !== "web" && e.nativeEvent.data === "flushed" ? flushed.current() : hear(e.nativeEvent.data))} hideKeyboardAccessoryView keyboardDisplayRequiresUserAction={false} style={{ backgroundColor: "transparent" }} />}</View>;
+  return <View aria-label={label} style={{ flex: 1 }}>{!WEB && html === undefined ? null : <WebView ref={web as never} originWhitelist={["*"]} source={WEB ? { uri: "/editor/index.html" } : { html: html! }} onLoad={() => post({ v: V, t: "hello" })} onMessage={(e: WebViewMessageEvent) => (e.nativeEvent.data === "flushed" ? flushed.current() : hear(e.nativeEvent.data))} hideKeyboardAccessoryView keyboardDisplayRequiresUserAction={false} style={{ backgroundColor: "transparent" }} />}</View>;
 }
 
 export const RichEditor: ComponentRenderer = ({ def, node }) => (

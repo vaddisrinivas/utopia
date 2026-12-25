@@ -87,7 +87,7 @@ export async function readBlocks(api: NotionApi, id: string): Promise<Block[]> {
   for (const b of blocks) if (b.has_children && b.type !== "child_page" && b.type !== "child_database") b.children = await readBlocks(api, b.id);
   return blocks;
 }
-export async function readPage(api: NotionApi, id: string): Promise<Page> {
+async function readPage(api: NotionApi, id: string): Promise<Page> {
   const p = await api.req<Page>("GET", `/pages/${id}`);
   const children = await readBlocks(api, id);
   return children.length ? { ...p, children } : p;

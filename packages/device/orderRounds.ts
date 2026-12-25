@@ -126,7 +126,7 @@ function touched(content: Json, unsent: Set<string>, since: number): Cell[] {
   return all.filter(([, r, k, cell]) => unsent.has(`${r}\0${k}`) || decode(cell[1])[0] >= since);
 }
 /** The cells of a store no finished round has carried, and any touched since a day before the last one: too many do no harm, whoever takes them in sees only what is new there. Newest first, up to `room` characters. */
-export function unsentIn(content: Json, unsent: Set<string>, since: number, room: number): { content: Json; changes: number; lost: number } {
+function unsentIn(content: Json, unsent: Set<string>, since: number, room: number): { content: Json; changes: number; lost: number } {
   const all = touched(content, unsent, since);
   all.sort((a, b) => (a[3][1] < b[3][1] ? 1 : -1));
   const [[tables] = [{}]] = content as unknown as [[Cells]], out: Cells = { d: tables.d ?? [{}] } as Cells;

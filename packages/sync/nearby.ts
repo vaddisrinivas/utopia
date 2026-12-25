@@ -55,7 +55,7 @@ const want = async (ch: Chan, t: string, wait = MACHINE) => {
   return m;
 };
 /** The other device's name is its own claim: one line, no control or direction characters, cut short. */
-export const peerName = (v: unknown) => [...String(v ?? "").replace(/[\s\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/gu, " ").trim()].slice(0, 40).join("") || "A device";
+const peerName = (v: unknown) => [...String(v ?? "").replace(/[\s\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/gu, " ").trim()].slice(0, 40).join("") || "A device";
 type Secret = { relay: string; code: string };
 /** What the new device's person is asked, with the number to type on the other device. */
 export type Ask = (name: string, number: string) => Promise<boolean>;

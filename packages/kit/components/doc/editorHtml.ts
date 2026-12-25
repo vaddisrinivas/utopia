@@ -1,2 +1,3 @@
 // The editor page as one string: the WebView source on iOS and Android (scripts/build-editor.mts). The web has its own file (editorHtml.web.ts).
 export const editorHtml = (): Promise<string> => import("@utopia/editor/html.gen").then((m) => m.editorHtml);
+export const flush = (page: { injectJavaScript: (js: string) => void }, heard: { current: () => void }, save: () => void): Promise<void> => new Promise((ok) => { const late = setTimeout(ok, 1000); heard.current = () => (clearTimeout(late), save(), ok()); page.injectJavaScript(`window.ReactNativeWebView.postMessage("flushed");true`); }); // the page's messages come late: done once this is answered, so after every letter typed before it (at most 1 s)

@@ -7,6 +7,6 @@ export const readLock = (): { app?: string; pin?: unknown } | null => {
   return tryParse(globalThis.localStorage?.getItem(LOCK_KEY), null);
 };
 /** Shown instead of any app on a device locked as lost (the app frame draws it). */
-export const HELD_APP = "sys-held";
+const HELD_APP = "sys-held";
 /** The one app Utopia shows, if any: locked as lost, then what the manager's rules say (ADR 0172), then the person's own choice. */
 export const lockedApp = (): string | null => (heldBy() ? HELD_APP : ruledApp() ?? readLock()?.app ?? null);
