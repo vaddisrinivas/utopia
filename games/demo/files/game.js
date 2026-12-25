@@ -1,33 +1,36 @@
-// Orb Dash: steer the glowing orb with the pointer, collect cubes for 10 seconds.
-// A small original demo of Utopia's bridge: it saves your best, posts each score, and shares scores with friends in a room. three.js is bundled beside it (three.min.js).
+// Orb Dash: steer the glowing orb with the pointer, collect squares for 10 seconds.
+// A small original demo of Utopia's bridge: it saves your best, posts each score, and shares scores with friends in a room. Plain WebGL, no library.
 "use strict";
 const $ = (id) => document.getElementById(id), log = (t) => ($("log").textContent = t);
 const ROUND = 10;
-const renderer = new THREE.WebGLRenderer({ canvas: $("c"), antialias: true });
-const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(55, 1, 0.1, 100);
-camera.position.set(0, 9, 7), camera.lookAt(0, 0, 0);
-scene.background = new THREE.Color(0x0b1020);
-scene.add(new THREE.HemisphereLight(0xaab8ff, 0x101030, 1.4));
-const sun = new THREE.DirectionalLight(0xffffff, 1.5);
-sun.position.set(3, 8, 4), scene.add(sun);
-const ground = new THREE.Mesh(new THREE.CircleGeometry(8, 48), new THREE.MeshStandardMaterial({ color: 0x1a2250 }));
-ground.rotation.x = -Math.PI / 2;
-scene.add(ground);
-const orb = new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 16), new THREE.MeshStandardMaterial({ color: 0xffd34d, emissive: 0xaa7700 }));
-scene.add(orb);
-const cubes = [];
-const cubeMat = new THREE.MeshStandardMaterial({ color: 0x4de1c1 });
-for (let i = 0; i < 14; i++) {
-  const c = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.6), cubeMat);
-  cubes.push(c), scene.add(c);
-}
-const respawn = (c) => { const a = Math.random() * Math.PI * 2, r = 1 + Math.random() * 6; c.position.set(Math.cos(a) * r, 0.3, Math.sin(a) * r); };
-cubes.forEach(respawn);
-
-const ray = new THREE.Raycaster(), floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), at = new THREE.Vector3(), target = new THREE.Vector3();
+// the whole renderer: each thing is one point, placed and sized in pixels, round when asked
+const canvas = $("c"), gl = canvas.getContext("webgl");
+if (!gl) throw new Error("This game needs WebGL");
+const program = gl.createProgram();
+for (const [type, source] of [
+  [gl.VERTEX_SHADER, "attribute vec2 pos; uniform float size; void main() { gl_Position = vec4(pos, 0.0, 1.0); gl_PointSize = size; }"],
+  [gl.FRAGMENT_SHADER, "precision mediump float; uniform vec3 color; uniform bool disc; void main() { if (disc && distance(gl_PointCoord, vec2(0.5)) > 0.5) discard; gl_FragColor = vec4(color, 1.0); }"],
+]) { const sh = gl.createShader(type); gl.shaderSource(sh, source); gl.compileShader(sh); gl.attachShader(program, sh); }
+gl.linkProgram(program);
+gl.useProgram(program);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+gl.enableVertexAttribArray(0);
+gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+const u = (name) => gl.getUniformLocation(program, name);
+// positions are in field units, -8 to 8 both ways; the field fits the shorter side of the screen
+const unit = () => Math.min(innerWidth, innerHeight) / 16;
+const dot = (p, size, rgb, disc) => {
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([(p.x * unit() * 2) / innerWidth, (-p.y * unit() * 2) / innerHeight]), gl.STREAM_DRAW);
+  gl.uniform1f(u("size"), size * unit()), gl.uniform3fv(u("color"), rgb), gl.uniform1i(u("disc"), disc);
+  gl.drawArrays(gl.POINTS, 0, 1);
+};
+const orb = { x: 0, y: 0 }, target = { x: 0, y: 0 };
+const respawn = (c) => { const a = Math.random() * Math.PI * 2, r = 1 + Math.random() * 6; c.x = Math.cos(a) * r, c.y = Math.sin(a) * r; };
+const squares = Array.from({ length: 14 }, () => ({}));
+squares.forEach(respawn);
 addEventListener("pointermove", (e) => {
-  ray.setFromCamera({ x: (e.clientX / innerWidth) * 2 - 1, y: -(e.clientY / innerHeight) * 2 + 1 }, camera);
-  if (ray.ray.intersectPlane(floor, at)) target.copy(at).clampLength(0, 7.5);
+  target.x = Math.max(-7.5, Math.min(7.5, (e.clientX - innerWidth / 2) / unit()));
+  target.y = Math.max(-7.5, Math.min(7.5, (e.clientY - innerHeight / 2) / unit()));
 });
 
 let left = 0, score = 0, save = { best: 0, plays: 0, me: "p" + Math.floor(Math.random() * 9000 + 1000) }, room = null;
@@ -59,17 +62,19 @@ window.utopia.room.subscribe((r) => {
 });
 
 let last = performance.now();
-renderer.setAnimationLoop((now) => {
+const frame = (now) => {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  const w = innerWidth, h = innerHeight;
-  if (renderer.domElement.width !== w || renderer.domElement.height !== h) renderer.setSize(w, h, false), (camera.aspect = w / h), camera.updateProjectionMatrix();
-  orb.position.lerp(target, Math.min(1, dt * 8)).setY(0.5);
-  cubes.forEach((c) => {
-    c.rotation.y += dt * 2;
-    if (left > 0 && c.position.distanceTo(orb.position) < 0.9) score++, respawn(c);
+  if (canvas.width !== innerWidth || canvas.height !== innerHeight) canvas.width = innerWidth, canvas.height = innerHeight, gl.viewport(0, 0, innerWidth, innerHeight);
+  orb.x += (target.x - orb.x) * Math.min(1, dt * 8), orb.y += (target.y - orb.y) * Math.min(1, dt * 8);
+  gl.clearColor(0.043, 0.063, 0.125, 1), gl.clear(gl.COLOR_BUFFER_BIT);
+  squares.forEach((c) => {
+    if (left > 0 && Math.hypot(c.x - orb.x, c.y - orb.y) < 0.9) score++, respawn(c);
+    dot(c, 0.6, [0.3, 0.88, 0.76], false);
   });
+  dot(orb, 1, [1, 0.83, 0.3], true);
   if (left > 0) { left -= dt; status(); if (left <= 0) void finish(); }
-  renderer.render(scene, camera);
-});
+  requestAnimationFrame(frame);
+};
+requestAnimationFrame(frame);
 window.utopia.load().then((s) => { if (s) save = { ...save, ...s }; status(); }, () => status());
