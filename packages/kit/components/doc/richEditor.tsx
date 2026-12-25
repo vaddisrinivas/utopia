@@ -13,7 +13,7 @@ import { V, type AppToEditor, type PageRef } from "@utopia/editor/protocol";
 import type { ComponentRenderer } from "@utopia/core/Surface";
 import { theme } from "@utopia/theme/theme";
 import { canon } from "@utopia/util/json";
-import { caret, dropTyped, keepTyped, typedFor, typedFrom, withTyped } from "@utopia/util/typed";
+import { caret, dropTyped, keepTyped, typedFor, typedFrom, unsaved, withTyped } from "@utopia/util/typed";
 import { editorHtml } from "./editorHtml";
 
 const c = theme.color, EMPTY: Block[] = [], WEB = isWeb(), REST = 500, LONGEST = 4000;
@@ -46,7 +46,7 @@ export function BlockEditor({ value: val, onChange, pages, readOnly, onOpen, onE
     mine.current = b; sent.current.push(s); cb.current.onChange(b); busy.current = setTimeout(save);
     if (doc) dropTyped();
   };
-  useEffect(() => { const away = AppState.addEventListener("change", () => save()); return () => (away.remove(), save(), void (caret.on = false)); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- Android stops timers once the app is out of sight
+  useEffect(() => { const now = () => save(), away = AppState.addEventListener("change", now); unsaved.add(now); return () => (unsaved.delete(now), away.remove(), save(), void (caret.on = false)); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- Android stops timers once the app is out of sight
   const hear = (raw: unknown) => { // a message that is not one of the page's shapes is ignored
     const m = EditorToApp.safeParse(typeof raw === "string" ? JSON.parse(raw) : raw); if (!m.success) return;
     const d = m.data, k = cb.current;

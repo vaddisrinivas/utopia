@@ -14,7 +14,9 @@ export const LONG = [
   ...["dataloss/twoTabs", "dataloss/locks"],
   ...["own-sync", "no-own-sync", "folder", "workspace", "workspace-own-sync"].map((n) => `dataloss/share-answers-${n}`),
 ].map((n) => `test/${n}.test.ts`);
-const skipped = process.env.UTOPIA_LONG === "skip" ? LONG : [], only = process.env.UTOPIA_LONG === "only";
+// Each project has its own `exclude`, which makes vitest ignore `--exclude` on the command line: take it from there (ci.yml's shards leave out the file that needs dist/).
+const asked = process.argv.flatMap((a, i) => (a === "--exclude" ? [process.argv[i + 1]!] : []));
+const skipped = [...(process.env.UTOPIA_LONG === "skip" ? LONG : []), ...asked], only = process.env.UTOPIA_LONG === "only";
 
 // Renderer tests run React Native components through react-native-web in jsdom.
 export default defineConfig({

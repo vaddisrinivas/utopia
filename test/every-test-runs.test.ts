@@ -30,6 +30,11 @@ describe("every test file belongs to a run", () => {
   it("vitest or a browser gate takes it, or OUTSIDE says why not", () => expect(tests.filter((f) => !runs(f) && !browser(f) && !OUTSIDE[f])).toEqual([]));
   it("LONG names no file that is gone", () => expect((LONG as string[]).filter((f) => !tests.includes(f))).toEqual([]));
   it("OUTSIDE names no file that is gone or that runs", () => expect(Object.keys(OUTSIDE).filter((f) => !tests.includes(f) || runs(f))).toEqual([]));
+  it("a file ci.yml leaves out with --exclude is run by name in another step", () => {
+    const ci = readFileSync(".github/workflows/ci.yml", "utf8"), out = [...ci.matchAll(/--exclude (\S+)/g)].map((m) => m[1]!);
+    expect(out.length).toBeGreaterThan(0);
+    expect(out.filter((f) => !tests.includes(f) || !ci.includes(`npx vitest run ${f}`))).toEqual([]);
+  });
   it("every browser spec has a playwright project", () => {
     const pw = readFileSync("playwright.config.ts", "utf8");
     expect(tests.filter(browser).map((f) => f.slice(9, -8)).filter((s) => !pw.includes(`"${s}"`) && !pw.includes(`${s}.spec`) && !pw.includes(`${s}\\.spec`))).toEqual([]);

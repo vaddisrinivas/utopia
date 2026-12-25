@@ -5,10 +5,9 @@ import { unzipSync } from "fflate";
 import { b64 } from "@utopia/util/bytes";
 import type { ImportRow } from "./formats";
 import { SqliteFile, type Cell } from "./sqlite";
-import { asObj as obj } from "@utopia/util/obj";
+import { asObj as obj, asText as str } from "@utopia/util/obj";
 
 type Json = Record<string, unknown>;
-const str = (v: unknown) => (v == null ? "" : String(v));
 const arr = (v: unknown): Json[] => (Array.isArray(v) ? v.map(obj) : []);
 const DAY = 86_400_000, MAX_MEDIA = 100 * 1024 * 1024, MAX_COLLECTION = 1024 * 1024 * 1024;
 const ENT: Record<string, string> = { nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", "#39": "'" };

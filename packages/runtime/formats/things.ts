@@ -1,11 +1,9 @@
 // Things 3 → task rows. Things has no export file of its own; what people hold is JSON in the shape of its URL scheme (`things:///json?data=…`: to-dos, projects, headings with `attributes`, checklist items) or a flat dump with `uuid`, `status`, `deadline`, `project`, `area` (things.py, shortcuts).
 // Both read here, and so does a pasted `things:///json?data=` link. To-dos become rows (title, notes, due = deadline, scheduled = when, done, labels, project, area, heading, checklist); projects and areas are rows too (kind: project, area) so none of the file is lost. Whatever else a record says stays in `$raw`.
 import type { ImportRow } from "./formats";
-import { asObj as obj } from "@utopia/util/obj";
+import { asList as arr, asObj as obj, asText as str } from "@utopia/util/obj";
 
 type Node = Record<string, unknown>;
-const str = (v: unknown) => (v == null ? "" : String(v));
-const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : v == null || v === "" ? [] : [v]);
 const pick = (a: Node, ...keys: string[]) => keys.map((k) => a[k]).find((v) => v != null && v !== "");
 type Ctx = { project?: string; area?: string; heading?: string };
 

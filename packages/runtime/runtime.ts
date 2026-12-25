@@ -1,4 +1,5 @@
 import { clone } from "@utopia/util/json";
+import { saveUnsaved } from "@utopia/util/typed";
 import { A2UI_VERSION, MessageProcessor, ROOT_SCOPE, evaluate, formatString, getAt, parsePointer, setAt, toBoolean, toDisplayString, type A2uiError, type A2uiFunction, type ActionMessage, type EvalContext, type JsonObject } from "@utopia/a2ui";
 import { inputsOf } from "./inputs";
 import { loadTypes, typesPending } from "./typefns";
@@ -274,6 +275,7 @@ export class AppRuntime {
 
   /** Back on the screens it was left on. They get the data at once: a write to a screen that has none yet would be taken for all of the app's data. */
   resume(stack: string[]) {
+    saveUnsaved();
     this.stack = stack;
     this.show();
   }
@@ -407,6 +409,7 @@ export class AppRuntime {
   async run(ops: Op[], event: Record<string, unknown>): Promise<Result> {
     const wait = this.heard(ops, this.ready(ops));
     if (wait) await wait;
+    saveUnsaved(); // before the snapshot an undo goes back to
     const act: Act = { awaited: false, steps: 0, key: JSON.stringify([ops, event]), said: [] }, data = this.data, stack = this.stack, t0 = Date.now(), by = this.by;
     if (this.asking.has(act.key!)) return { status: "cancelled", errors: [] }; // the same tap again while its reminder is still being set up: once is enough
     let result: Result;
@@ -568,7 +571,7 @@ export class AppRuntime {
     inc: (op, event) => this.incOp(op, event),
     reset: (op, event) => this.resetOp(op, event),
     go: (op, event) => this.goOp(op, event),
-    back: () => void (this.stack.length > 1 && (this.stack = this.stack.slice(0, -1))),
+    back: () => void (this.stack.length > 1 && (saveUnsaved(), (this.stack = this.stack.slice(0, -1)))), // typed while the action waited
     each: (op, event, act) => this.eachOp(op, event, act),
     if: (op, event, act) => this.steps(((toBoolean(this.eval(op.if, event)) ? op.then : op.else) as Op[] | undefined) ?? [], event, act),
     toast: (op, event, act) => {
@@ -667,7 +670,7 @@ export class AppRuntime {
   private goOp(op: Op, event: Record<string, unknown>) {
     const to = typeof op.go === "string" ? op.go : this.eval(op.go, event);
     if (typeof to !== "string" || !this.processor.getSurface(to)) throw new Error(`Unknown screen ${String(to)}`);
-    if (to !== this.current) this.stack = [...this.stack, to];
+    if (to !== this.current) { saveUnsaved(); this.stack = [...this.stack, to]; }
   }
 
   private eachOp(op: Op, event: Record<string, unknown>, act: Act) {

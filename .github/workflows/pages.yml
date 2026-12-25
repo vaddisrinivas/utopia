@@ -53,6 +53,18 @@ jobs:
         continue-on-error: true
         with: { persist-credentials: false, ref: updates, path: .updates }
       - run: if [ -d .updates/files ]; then rm -rf .updates/.git && cp -r .updates dist/updates; fi
+      # The Mac app's signed list (scripts/site-sign.mts) rides on `updates` as site.json: published only when every file it names is what this build made.
+      - name: The Mac app's signed list
+        run: |
+          node -e '
+            const fs = require("fs"), list = ".updates/site.json";
+            if (!fs.existsSync(list)) process.exit(0);
+            const seen = (n) => { try { const d = fs.readFileSync("dist/" + n); return d.length + " " + require("crypto").createHash("sha256").update(d).digest("hex"); } catch { return ""; } };
+            let bad = "all";
+            try { bad = Object.entries(JSON.parse(Buffer.from(JSON.parse(fs.readFileSync(list)).body, "base64")).files).filter(([n, f]) => seen(n) !== f.size + " " + f.sha256).length; } catch {}
+            if (bad === 0) fs.copyFileSync(list, "dist/site.json");
+            else console.log("::warning::site.json left out: " + bad + " listed files missing or different in this build");
+          '
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with: { path: dist, include-hidden-files: true } # dist/.well-known
       - id: d

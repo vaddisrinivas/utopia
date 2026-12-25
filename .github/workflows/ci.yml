@@ -44,10 +44,7 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      - run: eval "$TOOLS"
-      - run: npm run typecheck
-      - if: ${{ !cancelled() }}
-        run: npm run brand:check
+      - run: npm run brand:check
       # Every contract (docs/contracts, contracts/index.json): versions, published schemas, goldens and migrations agree; a breaking change without a major version and a no-loss migration fails here.
       - if: ${{ !cancelled() }}
         run: npm run contracts:check
@@ -57,6 +54,11 @@ jobs:
         run: npm run knip
       - if: ${{ !cancelled() }}
         run: npm run size:code # the maintained-code metric (R6): hand-written lines per area, failing on a jump over the budget in scripts/size-budget.json
+      # The tools are laid over only now, as scripts/mirror.sh does: lint, knip and size:code judge this checkout alone; typecheck then reads the tools' source too.
+      - if: ${{ !cancelled() }}
+        run: eval "$TOOLS"
+      - if: ${{ !cancelled() }}
+        run: npm run typecheck
       - if: ${{ !cancelled() }}
         run: npm audit --audit-level=high
       # Every installed package's registry signature (and provenance attestation, where it has one) verifies: a tampered tarball fails here.
@@ -83,6 +85,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false }
+      - run: git fetch --depth 1 origin "+refs/tags/v*:refs/tags/v*" # the release tags: the mixed-version tests read old code, open-asks reads every release
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ matrix.node }}
@@ -102,6 +105,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false }
+      - run: git fetch --depth 1 origin "+refs/tags/v2.8.7:refs/tags/v2.8.7" # the released code the mixed-version tests read
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 26
@@ -126,6 +130,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false }
+      - run: git fetch --depth 1 origin "+refs/tags/v*:refs/tags/v*" # the release tags: the mixed-version tests read old code, open-asks reads every release
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 26
@@ -133,8 +138,7 @@ jobs:
       - run: npm ci
       - run: eval "$TOOLS" && mkdir -p public/toolpack && git archive FETCH_HEAD dist | tar -x -C public/toolpack --strip-components=1
       - run: npx playwright install --with-deps --only-shell chromium # test/a11yTree.test.ts reads a page in a real browser
-      - run: npm run -s build:web && cp dist/index.html dist/404.html # the startup-bundle test needs dist
-      - run: npm run test:coverage
+      - run: npm run test:coverage -- --exclude test/startup-bundle.test.ts # it needs dist: job `web` runs it after its build
 
   # Nothing a person made may be lost: sync model, crash and fault injection, upgrades, destructive actions, concurrency, locked apps (docs/maintainer/data-loss-tests.md). Blocks the build.
   dataloss:
@@ -147,6 +151,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false }
+      - run: git fetch --depth 1 origin "+refs/tags/v2.8.7:refs/tags/v2.8.7" # the released code the mixed-version tests read
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 26
@@ -182,6 +187,9 @@ jobs:
       - run: node scripts/budget.mjs dist public/toolpack
       # The web build must not grow past scripts/bundle-budgets.json (startup scripts, the whole build, the largest chunk; gzipped).
       - run: npm run bundle:check
+      # The startup-bundle test, here because it reads the build (the shards and coverage leave it out). No dist/ is a failure, never a skip.
+      - if: ${{ !cancelled() }}
+        run: npx vitest run test/startup-bundle.test.ts
       # The hidden /debug parity screen (docs/design/parity.md), for test/e2e/parity.spec.ts. In review/: ignored by git, lint and tsc.
       - run: EXPO_PUBLIC_UTOPIA_DEBUG=1 npx expo export -p web --output-dir review/web-debug && node scripts/pwa.mjs review/web-debug
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

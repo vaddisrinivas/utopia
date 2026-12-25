@@ -22,3 +22,6 @@ export const safeKeys = (v: unknown): unknown => {
     return [name, safeKeys(x)];
   }));
 };
+/** A foreign file's value as text ("" for none), and as a list (one value is a list of one). */
+export const asText = (v: unknown) => (v == null ? "" : String(v));
+export const asList = (v: unknown): unknown[] => (Array.isArray(v) ? v : v == null || v === "" ? [] : [v]);

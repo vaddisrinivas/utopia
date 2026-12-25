@@ -12,6 +12,9 @@ const KEY = "utopia:typed", str = canon; // not the order of the keys: a block c
 let app: string | null = null;
 /** Someone is in the block editor: its page has the focus, which the app cannot see from outside. */
 export const caret = { on: false };
+/** Saves of what still waits in an open editor: run before the screen changes, as the app takes writes only from the screen on top. */
+export const unsaved = new Set<() => void>();
+export const saveUnsaved = () => unsaved.forEach((save) => save());
 
 /** The app on screen; null for a locked one: its text is never written outside its sealed data. */
 export const typedIn = (id: string | null) => void (app = id);

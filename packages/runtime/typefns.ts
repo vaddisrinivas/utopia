@@ -121,7 +121,6 @@ const seg = typeof Intl !== "undefined" && "Segmenter" in Intl ? new (Intl as un
 const FALLBACK = /\P{M}(?:\p{M}*?[\u094D\u09CD\u0A4D\u0ACD\u0B4D\u0BCD\u0C4D\u0CCD\u0D4D\u200D]\p{L})*\p{M}*/gu;
 /** The text's user-perceived characters ("తెలుగు" is 3, a family emoji is 1). */
 export const graphemes = (t: string, segmenter = seg): string[] => (segmenter ? [...segmenter.segment(t)].map((x) => x.segment) : t.match(FALLBACK) ?? []);
-const hasSegmenter = !!seg;
 
 /** Phones: libphonenumber-js min metadata (checks length and prefix per country, not that the line exists). */
 const phone = (fn: string, v: unknown, country: unknown): PhoneNumber | undefined => {

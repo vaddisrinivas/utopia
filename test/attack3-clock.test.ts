@@ -4,7 +4,6 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { build } from "esbuild";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import * as crdt from "@utopia/runtime/session/crdt";
 import * as sync from "@utopia/runtime/session/sync";
@@ -307,19 +306,9 @@ it.runIf(process.env.SAME)("the stand-in and the real relay end the same", async
   say({ done: process.env.SAME, before: process.env.BEFORE, on: "stand-in in memory against scripts/relay.mts over HTTP", ...n, writes: sent });
 }, 7_200_000);
 
-/** FIXSYNC and the build before it (from git), for the smallest case the lives found. */
-async function preFix(): Promise<Code> {
-  const dir = mkdtempSync(join(tmpdir(), "pre-")), out = join(import.meta.dirname, `.pre-${process.pid}.mjs`);
-  try {
-    execFileSync("tar", ["-x", "-C", dir], { input: execFileSync("git", ["archive", "2166f6664^", "packages"], { maxBuffer: 1 << 29 }) });
-    writeFileSync(join(dir, "entry.ts"), 'export * from "./packages/runtime/session/crdt";');
-    await build({ entryPoints: [join(dir, "entry.ts")], outfile: out, bundle: true, format: "esm", platform: "neutral", mainFields: ["module", "main"], packages: "external", logLevel: "error",
-      plugins: [{ name: "u", setup: (b) => b.onResolve({ filter: /^@utopia\// }, (x) => b.resolve(`./packages/${x.path.slice(8)}`, { resolveDir: dir, kind: x.kind })) }] });
-    return await import(/* @vite-ignore */ out);
-  } finally { rmSync(dir, { recursive: true, force: true }); rmSync(out, { force: true }); }
-}
-const pre = await preFix();
-for (const [name, code, off, wait] of [["this code", crdt, -200, 201], ["this code, no long wait after", crdt, -200, 1], ["this code, two days behind", crdt, -2, 3], ["control: clock right", crdt, 0, 201], ["before FIXSYNC", pre, -200, 201]] as [string, Code, number, number][])
+/** The released 2.8.7, a build without the fix: it brings the deleted entry back. */
+const pre = (v287 as any).crdt as Code;
+for (const [name, code, off, wait] of [["this code", crdt, -200, 201], ["this code, no long wait after", crdt, -200, 1], ["this code, two days behind", crdt, -2, 3], ["control: clock right", crdt, 0, 201], ["on 2.8.7", pre, -200, 201]] as [string, Code, number, number][])
   (code === pre ? it.fails : it)(`${name}: a phone whose clock is ${-off} days behind takes in a new entry; it is deleted elsewhere: it stays deleted`, async () => {
     clock = T0; relay = files = undefined;
     const [a, b, c] = ["a", "b", "c"].map((x) => new Dev(x, code)) as [Dev, Dev, Dev];

@@ -464,6 +464,9 @@
   "notes"
  ],
  "test/notes-app.test.ts": "all",
+ "test/notes-back-typed.test.tsx": [
+  "notes"
+ ],
  "test/notes-database.test.tsx": [
   "notes"
  ],
